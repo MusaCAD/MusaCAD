@@ -975,7 +975,7 @@ void MainWindow::build_contextual_tabs() {
 
     // --- The Block Editor's own tab while BEDIT is open (AutoCAD's Open/Save and Close). ---
     const int bedit_page = ribbon_->add_contextual_tab(QStringLiteral("Block Editor"), QColor(225, 180, 110),
-                                                       [](const RibbonSel& s) { return s.block_editor; });
+                                                       [](const RibbonSel& s) { return s.block_editor && !s.block_test; });
     RibbonPanel* bopen = ribbon_->add_panel(bedit_page, QStringLiteral("Open/Save"), 100);
     bopen->set_representative_icon(ribbon_icon(QStringLiteral("assets/ribbon/refedit.svg")));
     RibbonPanel* bclose = ribbon_->add_panel(bedit_page, QStringLiteral("Close"), 90);
@@ -998,7 +998,13 @@ void MainWindow::build_contextual_tabs() {
     };
     bedit_cmd(bopen, QStringLiteral("Edit\nBlock"), "BEDIT", "edit");
     bedit_cmd(bopen, QStringLiteral("Save\nBlock"), "BSAVE", "save");
+    bedit_cmd(bopen, QStringLiteral("Test\nBlock"), "BTESTBLOCK", "test");
     bedit_cmd(bclose, QStringLiteral("Close Block\nEditor"), "BCLOSE", "close");
+    const int test_page = ribbon_->add_contextual_tab(QStringLiteral("Test Block"), QColor(225, 180, 110),
+                                                      [](const RibbonSel& s) { return s.block_test; });
+    RibbonPanel* test_close = ribbon_->add_panel(test_page, QStringLiteral("Close"), 100);
+    test_close->set_representative_icon(ribbon_icon(QStringLiteral("assets/ribbon/refedit.svg")));
+    bedit_cmd(test_close, QStringLiteral("Close Test\nBlock"), "BCLOSETEST", "close-test");
 }
 
 void MainWindow::sync_ribbon_context() {
@@ -1008,20 +1014,23 @@ void MainWindow::sync_ribbon_context() {
     const core::SelectionSummary s = viewport_->selection_summary();
     fill_contextual_fields(s);
     const bool bedit = viewport_->block_editor();
+    const bool block_test = viewport_->block_test();
     if (s.count == last_ctx_count_ && s.kind_plus1 == last_ctx_kind1_ &&
-        s.family_plus1 == last_ctx_family1_ && bedit == last_ctx_bedit_) {
+        s.family_plus1 == last_ctx_family1_ && bedit == last_ctx_bedit_ && block_test == last_ctx_block_test_) {
         return; // selection signature unchanged -- nothing to re-evaluate
     }
     last_ctx_count_ = s.count;
     last_ctx_kind1_ = s.kind_plus1;
     last_ctx_family1_ = s.family_plus1;
     last_ctx_bedit_ = bedit;
+    last_ctx_block_test_ = block_test;
     RibbonSel rs;
     rs.count = s.count;
     rs.mixed = s.mixed;
     rs.kind_plus1 = s.kind_plus1;
     rs.family_plus1 = s.family_plus1;
     rs.block_editor = bedit;
+    rs.block_test = block_test;
     ribbon_->update_contextual(rs);
 }
 
@@ -11795,6 +11804,13 @@ void MainWindow::close_document_tab(std::uint64_t id) {
     if (id == 0 || viewport_ == nullptr) {
         return;
     }
+    if (viewport_->block_editor()) {
+        QMessageBox::information(this, QStringLiteral("Block Editor"),
+                                 viewport_->block_test()
+                                     ? QStringLiteral("Close Test Block, then close the Block Editor before closing drawings.")
+                                     : QStringLiteral("Close the Block Editor before closing drawings. Choose whether to save its changes there."));
+        return;
+    }
     bool found = false;
     bool dirty = false;
     QString name;
@@ -11832,6 +11848,13 @@ void MainWindow::closeEvent(QCloseEvent* event) {
 bool MainWindow::save_all_before_quit() {
     if (viewport_ == nullptr) {
         return true;
+    }
+    if (viewport_->block_editor()) {
+        QMessageBox::information(this, QStringLiteral("Block Editor"),
+                                 viewport_->block_test()
+                                     ? QStringLiteral("Close Test Block, then close the Block Editor before quitting.")
+                                     : QStringLiteral("Close the Block Editor before quitting. Choose whether to save its changes there."));
+        return false;
     }
     const std::vector<core::DocumentInfo> docs = viewport_->documents();
     for (const core::DocumentInfo& d : docs) {
@@ -13378,6 +13401,73 @@ void MainWindow::seed_demo_scene() {
         const double a = (static_cast<double>(i) / kRays) * 2.0 * 3.14159265358979;
         engine_->submit(AddLineCommand{center, center + Vec2{40.0 * std::cos(a), 40.0 * std::sin(a)}});
     }
+}
+
+bool MainWindow::selftest_block_editor() {
+    const auto pump = [](auto pred) {
+        for (int i = 0; i < 2000; ++i) {
+            QCoreApplication::processEvents();
+            if (pred()) {
+                return true;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
+    bool all = true;
+    const auto check = [&](bool ok, const char* label) {
+        std::printf("[selftest] blocks %s: %s\n", label, ok ? "PASS" : "FAIL");
+        all = all && ok;
+    };
+    processor_->cancel();
+    engine_->submit(core::NewDocumentCommand{});
+    pump([this] { return viewport_->line_vertex_count() == 0; });
+    engine_->submit(core::AddLineCommand{{0, 0}, {100, 0}, processor_->begin_group()});
+    engine_->submit(core::SelectAllCommand{});
+    engine_->submit(core::DefineBlockCommand{"TEST_PANEL", {0, 0}, processor_->begin_group()});
+    engine_->submit(core::BlockEditCommand{core::BlockEditCommand::Op::Open, "TEST_PANEL", true,
+                                          processor_->begin_group()});
+    check(pump([this] { return viewport_->block_editor(); }), "Block Editor opens");
+    auto* test = findChild<QToolButton*>(QStringLiteral("ribbon.bedit.test"));
+    check(test != nullptr && pump([&] { return test->isVisible(); }), "Test Block button is visible");
+    if (test != nullptr) {
+        test->click();
+    }
+    check(pump([this] { return viewport_->block_test() && viewport_->selection_count() == 1; }),
+          "ribbon starts a test with one selected reference");
+    auto* close = findChild<QToolButton*>(QStringLiteral("ribbon.bedit.close-test"));
+    check(close != nullptr && pump([&] { return close->isVisible(); }), "Close Test Block button is visible");
+    check(test != nullptr && !test->isVisible(), "authoring controls are hidden in the test");
+    QTimer::singleShot(0, this, [this] {
+        if (auto* message = findChild<QMessageBox*>()) {
+            message->accept();
+        }
+    });
+    check(!save_all_before_quit(), "quit waits for the editor to close");
+    QTimer::singleShot(0, this, [this] {
+        if (auto* message = findChild<QMessageBox*>()) {
+            message->accept();
+        }
+    });
+    close_document_tab(viewport_->active_document_id());
+    check(viewport_->block_test(), "closing a drawing waits for the test to close");
+    viewport_->zoom_extents();
+    const QString shot = qEnvironmentVariable("MUSACAD_BLOCK_TEST_SHOT");
+    if (!shot.isEmpty()) {
+        grab().save(shot);
+        request_viewport_capture((shot + ".viewport.png").toStdString());
+        pump([&] { return QFileInfo::exists(shot + ".viewport.png"); });
+    }
+    if (close != nullptr) {
+        close->click();
+    }
+    check(pump([this] { return viewport_->block_editor() && !viewport_->block_test(); }),
+          "close returns to authoring");
+    check(test != nullptr && pump([&] { return test->isVisible(); }), "authoring controls return");
+    engine_->submit(core::BlockEditCommand{core::BlockEditCommand::Op::Close, {}, false,
+                                          processor_->begin_group()});
+    check(pump([this] { return !viewport_->block_editor(); }), "editor closes");
+    return all;
 }
 
 } // namespace musacad::ui

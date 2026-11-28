@@ -141,6 +141,24 @@ int main(int argc, char* argv[]) {
     std::printf("Lit pixels         : %zu of %d\n", lit, W * H);
     check(lit > 1000, "geometry rasterized to the framebuffer");
 
+    // BTESTBLOCK and document switches restore a parked local geometry revision.
+    // Equal revisions must not leave the outgoing scene's buffers on the GPU.
+    std::printf("\n== Restored scene with the same local revision ==\n");
+    core::GeometryStore replacement;
+    replacement.add_line(Vec2{0, 0}, Vec2{100, 100});
+    core::RenderSnapshot restored;
+    core::build_render_snapshot(replacement, kernel, restored);
+    restored.geometry_version = snap.geometry_version;
+    restored.copied_geometry_id = snap.copied_geometry_id + 1;
+    renderer.render(*target, restored, cam);
+    check(renderer.stats().line_instances == 1 && renderer.stats().scene_uploaded_bytes > 0,
+          "a different scene uploads even when its local revision matches");
+    renderer.render(*target, restored, cam);
+    check(renderer.stats().scene_uploaded_bytes == 0, "the restored scene stays cached on the next frame");
+    renderer.render(*target, snap, cam);
+    check(renderer.stats().line_instances == kCount && renderer.stats().scene_uploaded_bytes > 0,
+          "returning to the previous scene restores its buffers");
+
     // ----- Lineweight proof: a single horizontal line's on-screen thickness -----
     // AutoCAD-accurate mapping: px = mm * (DPI / 25.4), zoom-independent. We pin a
     // 96-DPI assumption (3.7795 px/mm) so the expected pixel widths are checkable

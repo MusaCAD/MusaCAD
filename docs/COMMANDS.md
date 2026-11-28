@@ -570,6 +570,7 @@ phase covered **import, display, and selection**; authoring followed under issue
 | ATTDEF / ATTRIB — block attribute text | ATT | Implemented (issue #25: ATTDEF, INSERT value prompts, ATTDISP, ATTEDIT; DXF ATTDEF and INSERT+ATTRIB) |
 | XREF | XR | Implemented (issue #25): attach / detach / reload / ?, re-read on open, native v32, DXF block flag 4 with the path; a drawing in other units (INSUNITS) comes in scaled to this one's (#81) |
 | BEDIT -- the Edit Block Definition window, then the Block Editor: the block's objects alone on screen, edited with every command; the Block Editor ribbon tab; BSAVE keeps the changes in the definition (every reference follows, attribute values kept by tag), BCLOSE leaves, asking to save | BE / -BEDIT / BSAVE / BCLOSE | Implemented (#75) |
+| BTESTBLOCK opens a temporary test session from the unsaved Block Editor contents; BCLOSETEST discards test changes and restores the editor, selection and undo history | BTESTBLOCK / BCLOSETEST | Implemented (#75) |
 | BLOCKREPLACE -- the block to replace and the block to replace it with (from the drawing's blocks): every reference of the one, nested references too, becomes the other, attribute values kept by tag; -BLOCKREPLACE asks at the command line. The old definition stays until PURGE | BLOCKREPLACE / -BLOCKREPLACE | Implemented (#75) |
 | The block gallery: Insert's drop-down on Home ▸ Block and Insert ▸ Block, the drawing's blocks as pictures; a pick inserts that block | ribbon | Implemented (#78) |
 

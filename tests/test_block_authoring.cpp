@@ -211,3 +211,202 @@ TEST_CASE("#32 properties palette: Center X/Y, Radius and End X/Y are editable a
     REQUIRE(saw);
     engine.stop();
 }
+
+TEST_CASE("BTESTBLOCK isolates unsaved editor content and restores selection and undo history", "[block-test]") {
+    namespace fs = std::filesystem;
+    const fs::path input = fs::temp_directory_path() / "musacad_block_test_input.musa";
+    const fs::path output = fs::temp_directory_path() / "musacad_block_test_output.musa";
+    const fs::path forbidden = fs::temp_directory_path() / "musacad_block_test_forbidden.musa";
+    fs::remove(forbidden);
+    io::Document doc;
+    io::DocBlockDef block;
+    block.name = "BOX";
+    block.base = {5, 5};
+    block.units = 4;
+    block.lines.push_back(io::DocLine{{0, 0}, {10, 0}, {}});
+    doc.block_defs.push_back(block);
+    io::DocInsert reference;
+    reference.block_name = "BOX";
+    reference.pos = {100, 100};
+    doc.inserts.push_back(reference);
+    doc.circles.push_back(io::DocCircle{{50, 50}, 3, {}});
+    REQUIRE(io::save_native(doc, input.string()).ok);
+
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {9999, 9999}, 1});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.has_bounds; }));
+    const auto other_doc = engine.snapshot().active_document_id;
+    engine.submit(CreateDocumentCommand{});
+    engine.submit(OpenDocumentCommand{input.string()});
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::Open, "BOX", true, 10});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.block_editor; }));
+    engine.submit(AddLineCommand{{0, 10}, {20, 10}, 11});
+    engine.submit(SelectAllCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.selection.size() == 2; }));
+    const auto selected = engine.snapshot().selection;
+    const auto doc_id = engine.snapshot().active_document_id;
+    const auto editor_dirty = engine.snapshot().dirty;
+    const auto editor_line_count = engine.snapshot().line_vertices.size();
+
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::Test, {}, true, 12});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.block_test; }));
+    REQUIRE(engine.snapshot().block_editor);
+    REQUIRE(engine.snapshot().selection.size() == 1);
+    REQUIRE(engine.snapshot().selection[0].kind == EntityKind::Insert);
+    REQUIRE(engine.snapshot().bounds_max.x == Approx(20.0)); // includes the unsaved line
+    REQUIRE(engine.snapshot().bounds_max.y == Approx(10.0)); // no host circle or distant reference
+    REQUIRE(engine.snapshot().dirty == editor_dirty);
+
+    engine.submit(MoveSelectionCommand{{200, 0}, 13});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.bounds_max.x > 200; }));
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.bounds_max.x < 21; }));
+    engine.submit(RedoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.bounds_max.x > 200; }));
+
+    engine.submit(SaveDocumentCommand{forbidden.string()});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status.find("before saving or changing drawings") != std::string::npos; }));
+    REQUIRE_FALSE(fs::exists(forbidden));
+    engine.submit(CreateDocumentCommand{});
+    engine.submit(SwitchDocumentCommand{other_doc});
+    engine.submit(CloseDocumentCommand{other_doc});
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::Save, {}, true, 14});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status.find("before editing or saving the definition") != std::string::npos; }));
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::Test, {}, true, 14});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.block_test && s.bounds_max.x < 21; }));
+    REQUIRE(engine.snapshot().documents.size() == 2);
+    REQUIRE(engine.snapshot().active_document_id == doc_id);
+
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::CloseTest, {}, true, 15});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.block_editor && !s.block_test; }));
+    REQUIRE(engine.snapshot().selection == selected);
+    REQUIRE(engine.snapshot().line_vertices.size() == editor_line_count);
+    REQUIRE(engine.snapshot().dirty == editor_dirty);
+    REQUIRE(engine.snapshot().active_document_id == doc_id);
+    // Undo belongs to the editor again: it removes the line drawn before the test.
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.bounds_max.y < 1; }));
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::Close, {}, true, 16});
+    REQUIRE(wait_until(engine, [](const auto& s) { return !s.block_editor; }));
+    engine.submit(SaveDocumentCommand{output.string()});
+    REQUIRE(wait_until(engine, [](const auto& s) { return !s.dirty; }));
+    io::Document result;
+    REQUIRE(io::load_native(output.string(), result).ok);
+    REQUIRE(result.block_defs.size() == 1);
+    REQUIRE(result.block_defs[0].lines.size() == 1);
+    REQUIRE(result.block_defs[0].base == Vec2{5, 5});
+    REQUIRE(result.block_defs[0].units == 4);
+    REQUIRE(result.inserts.size() == 1);
+    REQUIRE(result.inserts[0].pos == Vec2{100, 100});
+    REQUIRE(result.circles.size() == 1);
+    REQUIRE(result.lines.empty());
+    engine.submit(SwitchDocumentCommand{other_doc});
+    REQUIRE(wait_until(engine, [&](const auto& s) { return s.active_document_id == other_doc; }));
+    REQUIRE(engine.snapshot().bounds_max == Vec2{9999, 9999});
+    REQUIRE(engine.snapshot().dirty);
+    engine.stop();
+    fs::remove(input);
+    fs::remove(output);
+}
+
+TEST_CASE("Block test commands require an editor and an active test respectively", "[block-test]") {
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::Test});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "The Block Editor is not open (BEDIT first)."; }));
+    REQUIRE_FALSE(engine.snapshot().block_test);
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::CloseTest});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "No block test is open (BTESTBLOCK first)."; }));
+    REQUIRE_FALSE(engine.snapshot().block_test);
+    engine.stop();
+
+    ProcHarness h;
+    h.proc.submit_line("BTESTBLOCK");
+    REQUIRE(h.last<BlockEditCommand>() != nullptr);
+    REQUIRE(h.last<BlockEditCommand>()->op == BlockEditCommand::Op::Test);
+    h.proc.submit_line("BCLOSETEST");
+    REQUIRE(h.last<BlockEditCommand>()->op == BlockEditCommand::Op::CloseTest);
+}
+
+TEST_CASE("Block tests reject empty or unsupported content without leaving the editor", "[block-test]") {
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {10, 0}, 1});
+    engine.submit(SelectAllCommand{});
+    engine.submit(DefineBlockCommand{"BOX", {}, 2});
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::Open, "BOX", true, 3});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.block_editor; }));
+
+    SECTION("unsupported objects remain available for correction") {
+        engine.submit(AddPointCommand{{25, 25}, 4, {}});
+        engine.submit(BlockEditCommand{BlockEditCommand::Op::Test});
+        REQUIRE(wait_until(engine, [](const auto& s) { return s.status.find("Remove or convert") != std::string::npos; }));
+        REQUIRE(engine.snapshot().points.size() == 1);
+    }
+    SECTION("an empty block cannot be tested") {
+        engine.submit(SelectAllCommand{});
+        engine.submit(EraseSelectionCommand{4});
+        engine.submit(BlockEditCommand{BlockEditCommand::Op::Test});
+        REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Add objects to the block before testing it."; }));
+    }
+    REQUIRE(engine.snapshot().block_editor);
+    REQUIRE_FALSE(engine.snapshot().block_test);
+    engine.stop();
+}
+
+TEST_CASE("BTESTBLOCK does not interrupt in-place reference editing", "[block-test]") {
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {10, 0}, 1});
+    engine.submit(SelectAllCommand{});
+    engine.submit(DefineBlockCommand{"BOX", {}, 2});
+    engine.submit(RefEditCommand{{5, 0}, 1.0, 3});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status.find("REFCLOSE") != std::string::npos; }));
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::Test});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "The Block Editor is not open (BEDIT first)."; }));
+    REQUIRE_FALSE(engine.snapshot().block_test);
+    engine.submit(RefCloseCommand{false, 4});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.selection.size() == 1 && s.selection[0].kind == EntityKind::Insert; }));
+    engine.stop();
+}
+
+TEST_CASE("Block tests retain nested definitions for display and plotting", "[block-test]") {
+    const auto input = std::filesystem::temp_directory_path() / "musacad_nested_block_test.musa";
+    io::Document doc;
+    io::DocBlockDef child;
+    child.name = "CHILD";
+    child.lines.push_back(io::DocLine{{0, 0}, {10, 0}, {}});
+    doc.block_defs.push_back(child);
+    io::DocBlockDef parent;
+    parent.name = "PARENT";
+    parent.lines.push_back(io::DocLine{{0, 0}, {10, 0}, {}});
+    io::DocInsert nested;
+    nested.block_name = "CHILD";
+    nested.pos = {100, 10};
+    parent.inserts.push_back(nested);
+    doc.block_defs.push_back(parent);
+    io::DocInsert reference;
+    reference.block_name = "PARENT";
+    reference.pos = {1000, 1000};
+    doc.inserts.push_back(reference);
+    REQUIRE(io::save_native(doc, input.string()).ok);
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(OpenDocumentCommand{input.string()});
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::Open, "PARENT", true, 1});
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::Test});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.block_test; }));
+    REQUIRE(engine.snapshot().bounds_max == Vec2{110, 10});
+    REQUIRE(engine.snapshot().line_vertices.size() == 4);
+    const auto before = engine.plot_snapshot_version();
+    engine.submit(BuildPlotSnapshotCommand{0.01});
+    REQUIRE(wait_until(engine, [&](const auto&) { return engine.plot_snapshot_version() != before; }));
+    REQUIRE(engine.plot_snapshot().line_vertices.size() == 4);
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::CloseTest});
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::Close, {}, false, 2});
+    REQUIRE(wait_until(engine, [](const auto& s) { return !s.block_editor; }));
+    REQUIRE(engine.snapshot().bounds_max == Vec2{1110, 1010});
+    engine.stop();
+    std::filesystem::remove(input);
+}

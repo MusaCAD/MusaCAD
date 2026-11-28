@@ -3239,9 +3239,15 @@ private:
 /// [Yes/No] <Yes>:`, then the drawing back. BSAVE: the block saved, the editor kept open.
 class BlockEditUiCommand final : public ICommand {
 public:
-    enum class Mode : std::uint8_t { Open, OpenTyped, Close, Save };
+    enum class Mode : std::uint8_t { Open, OpenTyped, Close, Save, Test, CloseTest };
     explicit BlockEditUiCommand(Mode mode) : mode_(mode) {}
     std::string name() const override {
+        if (mode_ == Mode::Test) {
+            return "BTESTBLOCK";
+        }
+        if (mode_ == Mode::CloseTest) {
+            return "BCLOSETEST";
+        }
         return mode_ == Mode::Close ? "BCLOSE" : mode_ == Mode::Save ? "BSAVE" : mode_ == Mode::OpenTyped ? "-BEDIT" : "BEDIT";
     }
     void start(CommandContext& ctx) override;

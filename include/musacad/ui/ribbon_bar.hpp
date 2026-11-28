@@ -48,6 +48,7 @@ struct RibbonSel {
     int kind_plus1 = 0;
     int family_plus1 = 0;
     bool block_editor = false; ///< BEDIT is open
+    bool block_test = false;   ///< BTESTBLOCK is open
 };
 
 /// A labelled group of icon+label buttons inside a ribbon tab (e.g. "Draw"). Re-renders

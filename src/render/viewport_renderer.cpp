@@ -369,6 +369,7 @@ void ViewportRenderer::upload_scene(const core::RenderSnapshot& snapshot) {
     fill_batches_ = snapshot.fill_batches;
 
     uploaded_version_ = snapshot.geometry_version;
+    uploaded_geometry_id_ = snapshot.copied_geometry_id;
     stats_.scene_uploaded_bytes = line_bytes + scratch_.size() * sizeof(float);
 }
 
@@ -565,7 +566,10 @@ void ViewportRenderer::render_view(const core::RenderSnapshot& snapshot, const C
 
     // Scene geometry: re-upload only when the scene geometry changed (not on
     // cursor/selection/snap-only publishes).
-    if (snapshot.geometry_version != uploaded_version_) {
+    // A parked document or Block Editor can have the same local revision as the
+    // outgoing scene. The engine's geometry identity distinguishes those payloads.
+    if (snapshot.geometry_version != uploaded_version_ ||
+        snapshot.copied_geometry_id != uploaded_geometry_id_) {
         upload_scene(snapshot);
     }
     stats_.uploaded_version = uploaded_version_;

@@ -202,6 +202,7 @@ private:
     }
 
     std::uint64_t uploaded_version_ = ~0ull;
+    std::uint64_t uploaded_geometry_id_ = ~0ull;
     std::size_t line_count_ = 0;  ///< scene line instances currently on GPU
     std::size_t point_count_ = 0; ///< scene point instances currently on GPU
     std::size_t fill_count_ = 0;  ///< scene fill vertices currently on GPU

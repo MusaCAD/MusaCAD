@@ -122,6 +122,7 @@ public:
     /// + vertices + text) via the command line; both render.
     bool selftest_mtext();
     bool selftest_drafting();
+    bool selftest_block_editor();
     /// Real-window self-test: PR palette multiplicity (none/one/many-same/mixed),
     /// universal + text property edits via the panel, observed store change + undo.
     bool selftest_properties();
@@ -551,6 +552,7 @@ private:
     int last_ctx_count_ = -1;
     int last_ctx_kind1_ = -1;
     int last_ctx_family1_ = -1;
+    bool last_ctx_block_test_ = false;
     bool last_ctx_bedit_ = false; ///< BEDIT was open at the last contextual check
     QTabBar* file_tabs_ = nullptr;          // multi-document tab strip (mirrors the engine)
     QTabBar* layout_tabs_ = nullptr;        // Model + layouts (mirrors the engine's layout table)

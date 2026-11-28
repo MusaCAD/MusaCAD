@@ -267,6 +267,10 @@ int main(int argc, char* argv[]) {
                 app.exit(window.selftest_updates() ? 0 : 1);
                 return;
             }
+            if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("blocks")) {
+                app.exit(window.selftest_block_editor() ? 0 : 1);
+                return;
+            }
             if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("drafting")) {
                 app.exit(window.selftest_drafting() ? 0 : 1);
                 return;
@@ -291,10 +295,11 @@ int main(int argc, char* argv[]) {
             const bool ok_cmds = window.selftest_commands();
             const bool ok_vports = window.selftest_vports();
             const bool ok_band = window.selftest_scale_band();
+            const bool ok_blocks = window.selftest_block_editor();
             const bool ok = ok_delete && ok_modify && ok_dialog && ok_persist && ok_theme &&
                             ok_layers && ok_annotation && ok_grips && ok_mtext && ok_props &&
                             ok_linetype && ok_dimprops && ok_dyn && ok_pdlg && ok_dwg &&
-                            ok_cmds && ok_vports && ok_band && ok_updates && ok_drafting;
+                            ok_cmds && ok_vports && ok_band && ok_updates && ok_drafting && ok_blocks;
             std::printf("[selftest] overall: %s\n", ok ? "PASS" : "FAIL");
             app.exit(ok ? 0 : 1);
         });

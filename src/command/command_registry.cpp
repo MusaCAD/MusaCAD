@@ -400,10 +400,14 @@ CommandRegistry CommandRegistry::make_default() {
         "assets/ribbon/block.svg", "Open the Block Editor on a block: its objects to edit, the rest of the drawing hidden.");
     reg({"-BEDIT"}, [] { return std::make_unique<BlockEditUiCommand>(BlockEditUiCommand::Mode::OpenTyped); }, "",
         "Open the Block Editor on the block named at the command line.");
-    reg({"BCLOSE"}, [] { return std::make_unique<BlockEditUiCommand>(BlockEditUiCommand::Mode::Close); }, "",
+    reg({"BCLOSE"}, [] { return std::make_unique<BlockEditUiCommand>(BlockEditUiCommand::Mode::Close); }, "assets/ribbon/block-close.svg",
         "Close the Block Editor, saving the block or not.");
-    reg({"BSAVE"}, [] { return std::make_unique<BlockEditUiCommand>(BlockEditUiCommand::Mode::Save); }, "",
+    reg({"BSAVE"}, [] { return std::make_unique<BlockEditUiCommand>(BlockEditUiCommand::Mode::Save); }, "assets/ribbon/save.svg",
         "Save the block in the Block Editor, which stays open.");
+    reg({"BTESTBLOCK"}, [] { return std::make_unique<BlockEditUiCommand>(BlockEditUiCommand::Mode::Test); },
+        "assets/ribbon/block-test.svg", "Try the current block in a temporary session without changing its definition.");
+    reg({"BCLOSETEST"}, [] { return std::make_unique<BlockEditUiCommand>(BlockEditUiCommand::Mode::CloseTest); },
+        "assets/ribbon/block-close.svg", "Discard test changes and return to the Block Editor.");
     reg({"EXTRIM"}, [] { return std::make_unique<ExtrimUiCommand>(); }, "",
         "Trim everything crossing a cutting edge on one side of it.");
     reg({"VPSYNC"}, [] { return std::make_unique<VpSyncUiCommand>(); }, "",
