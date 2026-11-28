@@ -289,6 +289,7 @@ TEST_CASE("BTESTBLOCK isolates unsaved editor content and restores selection and
     REQUIRE(wait_until(engine, [](const auto& s) { return s.bounds_max.y < 1; }));
     engine.submit(BlockEditCommand{BlockEditCommand::Op::Close, {}, true, 16});
     REQUIRE(wait_until(engine, [](const auto& s) { return !s.block_editor; }));
+    REQUIRE(engine.snapshot().bounds_max == Vec2{105, 95});
     engine.submit(SaveDocumentCommand{output.string()});
     REQUIRE(wait_until(engine, [](const auto& s) { return !s.dirty; }));
     io::Document result;

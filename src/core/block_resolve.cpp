@@ -24,10 +24,10 @@ namespace {
 
 constexpr std::size_t kMaxCurveSegments = 4096;
 
-Mat3 insert_matrix(const InsertData& ins) {
-    // Apply scale, then rotation, then translation to a local point.
+Mat3 insert_matrix(const InsertData& ins, Vec2 base) {
+    // Place the definition's base point at the reference's insertion point.
     return Mat3::translation(ins.pos) * Mat3::rotation(ins.rotation) *
-           Mat3::scale({ins.scale_x, ins.scale_y});
+           Mat3::scale({ins.scale_x, ins.scale_y}) * Mat3::translation({-base.x, -base.y});
 }
 
 std::size_t curve_segments(double radius, double sweep_abs, double tolerance) {
@@ -328,7 +328,7 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
         }
         const ResolvedProps inh = member_props(store, nested.props, inherited);
         const std::vector<std::string> nested_values = store.insert_attribs(nested);
-        emit_block(store, bd->content, xform * insert_matrix(nested), inh, tol, depth + 1,
+        emit_block(store, bd->content, xform * insert_matrix(nested, bd->base), inh, tol, depth + 1,
                    &nested_values, out, fills);
     }
 }
@@ -344,7 +344,7 @@ void resolve_insert(const GeometryStore& store, const InsertData& ins, double to
     const Layer* il = store.layer(ins.props.layer);
     const ResolvedProps inherited = resolve(ins.props, il != nullptr ? *il : Layer{});
     const std::vector<std::string> values = store.insert_attribs(ins);
-    emit_block(store, bd->content, insert_matrix(ins), inherited, tolerance, 0, &values, out, fills);
+    emit_block(store, bd->content, insert_matrix(ins, bd->base), inherited, tolerance, 0, &values, out, fills);
 }
 
 void resolve_block_shape(const GeometryStore& store, std::uint16_t block, double scale, double tolerance,
@@ -354,7 +354,8 @@ void resolve_block_shape(const GeometryStore& store, std::uint16_t block, double
         return;
     }
     const std::vector<std::string> none(bd->content.attdefs.size()); // an empty value draws nothing
-    emit_block(store, bd->content, Mat3::scale({scale, scale}), ResolvedProps{}, tolerance, 0, &none, out, nullptr);
+    const Mat3 transform = Mat3::scale({scale, scale}) * Mat3::translation({-bd->base.x, -bd->base.y});
+    emit_block(store, bd->content, transform, ResolvedProps{}, tolerance, 0, &none, out, nullptr);
 }
 
 } // namespace musacad::core
