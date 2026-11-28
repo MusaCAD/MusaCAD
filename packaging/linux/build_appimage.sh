@@ -76,13 +76,10 @@ install -Dm644 "$REPO_ROOT/assets/branding/musacad_logo.svg" \
 #    documented fallback for a Qt app with no windowing system.
 echo "==> Running linuxdeploy + qt plugin"
 export QMAKE
-#    `wayland-generic` + `wayland-egl` (with the shell/graphics/decoration integration
-#    plugins below) let the app run NATIVELY on a Wayland session instead of through
-#    XWayland. That removes one compositor hop -- a whole display refresh of pointer
-#    latency -- from every frame. Qt's default platform order ("wayland;xcb") picks it
-#    automatically when the session is Wayland; xcb remains for X11 sessions.
-export EXTRA_PLATFORM_PLUGINS="libqxcb.so;libqwayland-generic.so;libqwayland-egl.so;libqoffscreen.so;libqminimal.so"
-export EXTRA_QT_PLUGINS="svg;imageformats/qsvg;iconengines/qsvgicon;styles;wayland-shell-integration;wayland-graphics-integration-client;wayland-decoration-client"
+QT_PLUGINS="$("$QMAKE" -query QT_INSTALL_PLUGINS)"
+# Keep native Wayland, X11 and headless support without assuming one Qt version's
+# plugin filenames or integration directories.
+source "$REPO_ROOT/packaging/linux/qt_plugins.sh" "$QT_PLUGINS"
 export OUTPUT="$OUT"
 rm -f "$REPO_ROOT/$OUT"
 # Pass 1: deploy the app, Qt, and the plugins the qt plugin knows how to copy.
@@ -101,12 +98,11 @@ rm -f "$REPO_ROOT/$OUT"
 # QT_QPA_PLATFORM=wayland, which is now part of the release check. Copy it in from the
 # host Qt; its own libraries (WaylandEglClientHwIntegration, wayland-egl) were already
 # deployed by pass 1, and libEGL is a host graphics library that must stay unbundled.
-QT_PLUGINS="$("$QMAKE" -query QT_INSTALL_PLUGINS)"
 CLIENT_INTEGRATION="$QT_PLUGINS/wayland-graphics-integration-client/libqt-plugin-wayland-egl.so"
 if [[ -f "$CLIENT_INTEGRATION" ]]; then
   install -Dm755 "$CLIENT_INTEGRATION" \
           "$APPDIR/usr/plugins/wayland-graphics-integration-client/libqt-plugin-wayland-egl.so"
-else
+elif [[ -f "$QT_PLUGINS/platforms/libqwayland-generic.so" ]]; then
   echo "WARNING: $CLIENT_INTEGRATION not found; the AppImage will fall back to XWayland"
 fi
 

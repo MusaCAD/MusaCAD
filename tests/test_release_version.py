@@ -60,5 +60,51 @@ class ReleaseVersionTests(unittest.TestCase):
             self.assertNotEqual(run().returncode, 0)
 
 
+@unittest.skipIf(os.name == "nt", "AppImage packaging runs on Linux")
+class QtPluginTests(unittest.TestCase):
+    def run_plugins(self, root):
+        helper = ROOT / "packaging/linux/qt_plugins.sh"
+        return subprocess.run([
+            "bash", "-c",
+            'set -e; source "$1" "$2"; printf "%s\\n" "$EXTRA_PLATFORM_PLUGINS" "$EXTRA_QT_PLUGINS"',
+            "qt-plugins", str(helper), str(root),
+        ], capture_output=True, text=True, timeout=10)
+
+    def platform_files(self, root, names):
+        directory = root / "platforms"
+        directory.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            (directory / name).touch()
+
+    def test_split_and_unified_wayland_plugins(self):
+        required = {"libqxcb.so", "libqoffscreen.so", "libqminimal.so"}
+        for wayland in ({"libqwayland-generic.so", "libqwayland-egl.so"}, {"libqwayland.so"}):
+            with self.subTest(wayland=wayland), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory) / "Qt plugins"
+                self.platform_files(root, required | wayland)
+                result = self.run_plugins(root)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                platforms, extra = result.stdout.splitlines()
+                self.assertEqual(set(platforms.split(";")), required | wayland)
+                self.assertNotIn("wayland-graphics-integration-client", extra)
+                (root / "wayland-graphics-integration-client").mkdir()
+                result = self.run_plugins(root)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("wayland-graphics-integration-client", result.stdout.splitlines()[1])
+
+    def test_missing_headless_or_wayland_plugins_fail(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.platform_files(root, {"libqxcb.so", "libqminimal.so", "libqwayland.so"})
+            result = self.run_plugins(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("libqoffscreen.so", result.stderr)
+            (root / "platforms/libqoffscreen.so").touch()
+            (root / "platforms/libqwayland.so").unlink()
+            result = self.run_plugins(root)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Wayland platform plugins are missing", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

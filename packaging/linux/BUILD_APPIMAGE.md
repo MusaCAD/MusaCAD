@@ -3,7 +3,10 @@
 A single self-contained `MusaCAD-<version>-x86_64.AppImage` that bundles `musacad_app`
 plus all Qt 6 runtime libraries and the plugins it needs at runtime (the **qsvg** image
 plugin + **qsvgicon** icon engine — required for the ribbon/branding SVGs — and the **xcb**
-platform plugin). It runs on any reasonably recent glibc Linux without installing Qt.
+platform plugin). Qt does not need to be installed on the target system.
+
+CI builds on Ubuntu 24.04 to keep the bundled libraries compatible with that system
+and Pop!_OS 24.04. A build on a newer distribution may require newer system libraries.
 
 ## One command
 
@@ -23,7 +26,10 @@ This is the same script CI runs (`.github/workflows/build-linux.yml`). It:
    - `usr/share/icons/hicolor/scalable/apps/org.musacad.MusaCAD.svg` (the logo, named to match the
      desktop file's `Icon=org.musacad.MusaCAD`; AppImage supports scalable icons, so no PNG raster is needed)
 4. Runs `linuxdeploy --plugin qt`, which pulls in Qt's libraries + plugins. `EXTRA_QT_PLUGINS`
-   pins `svg;imageformats/qsvg;iconengines/qsvgicon;styles`; `EXTRA_PLATFORM_PLUGINS` pins xcb, the two Wayland platform plugins (so the app runs natively on a Wayland session rather than through XWayland, which costs a display refresh of pointer latency per frame), offscreen and minimal.
+   includes SVG, image, icon and style plugins. `EXTRA_PLATFORM_PLUGINS` includes xcb,
+   offscreen, minimal and the Wayland platform plugins found in the Qt installation.
+   Available Wayland integration directories are included too. Packaging fails if a
+   required platform plugin is missing.
    `QMAKE` defaults to `qmake6` (the qt plugin uses it to locate Qt).
 5. Emits `MusaCAD-<version>-x86_64.AppImage` in the repo root (~32 MB).
 
@@ -64,3 +70,6 @@ env -u DISPLAY -u WAYLAND_DISPLAY ./MusaCAD-0.9.0-x86_64.AppImage --plot /path/t
 
 Verify the package being released: launch the window, open a drawing and inspect
 the plotted PDF. A successful headless check does not test the viewport.
+
+CI runs the packaged application outside the checkout. It checks a drawing, plots a
+PDF and runs the Block Editor UI test under Xvfb with software rendering.
