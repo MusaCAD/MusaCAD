@@ -7,14 +7,14 @@
 # Reused verbatim by .github/workflows/build-linux.yml, so it must be self-contained:
 # it downloads linuxdeploy + linuxdeploy-plugin-qt + appimagetool on demand.
 #
-# Usage:  packaging/linux/build_appimage.sh [VERSION]   (default VERSION=0.1.0)
+# Usage:  packaging/linux/build_appimage.sh [VERSION]   (default: CMake source version)
 # Env:    QMAKE   path to qmake6 (default: autodetected)
 #         BUILD   1 = (re)configure + build the release preset first (default: 1)
 set -euo pipefail
 
-VERSION="${1:-0.1.0}"
 ARCH="x86_64"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+VERSION="$(python3 "$REPO_ROOT/scripts/release_version.py" "${1:-}")"
 cd "$REPO_ROOT"
 
 TOOLS_DIR="${TOOLS_DIR:-$REPO_ROOT/packaging/linux/.tools}"   # gitignored cache

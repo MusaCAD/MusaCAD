@@ -34,19 +34,7 @@ jobs:
         id: ver
         env:
           INPUT_VERSION: ${{ inputs.version }}
-        run: |
-          python3 - <<'PY'
-          import os, pathlib, re
-          source = pathlib.Path('CMakeLists.txt').read_text()
-          version = re.search(r'project\(MusaCAD\s+VERSION\s+(\d+\.\d+\.\d+)', source)[1]
-          requested = os.environ.get('INPUT_VERSION', '')
-          if os.environ['GITHUB_EVENT_NAME'] == 'push':
-              requested = os.environ['GITHUB_REF_NAME'].removeprefix('v')
-          if requested and requested != version:
-              raise SystemExit(f'Version {requested!r} does not match source version {version}')
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write(f'version={version}\n')
-          PY
+        run: python3 scripts/release_version.py --github-output
 
       - name: Install Qt 6
         uses: jurplel/install-qt-action@v4

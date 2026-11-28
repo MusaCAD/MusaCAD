@@ -34,6 +34,7 @@ have no FUSE). The produced AppImage itself runs via FUSE *or* the same extract-
 
 - A working `cmake --preset release` build (system Qt 6, a C++23 compiler).
 - `qmake6` on `PATH` (Debian/Ubuntu: `qmake6` from `qt6-base-dev`).
+- Python 3 for the source-version check.
 - `curl`, and network access on first run (to fetch the deploy tools).
 
 ## What is NOT bundled (by design)

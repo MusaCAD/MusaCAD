@@ -17,6 +17,7 @@ VERSION="${1:?VERSION}"
 BIN="${2:?path to musacad_app}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$HERE/../.." && pwd)"
+VERSION="$(python3 "$REPO_ROOT/scripts/release_version.py" "$VERSION")"
 APP="MusaCAD.app"
 
 # Qt tools: macdeployqt next to qmake, wherever the kit is.

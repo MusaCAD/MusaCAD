@@ -68,6 +68,12 @@ if(NOT MUSACAD_BUILD_TESTS)
     return()
 endif()
 
+find_package(Python3 COMPONENTS Interpreter QUIET)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME release_version
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test_release_version.py")
+endif()
+
 include(FetchContent)
 FetchContent_Declare(
     Catch2

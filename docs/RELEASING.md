@@ -20,6 +20,9 @@ and `packaging/macos/BUILD_MACOS.md`.
 ## Versioning
 
 - `project(MusaCAD VERSION X.Y.Z ...)` in the top `CMakeLists.txt` is the source of truth.
+  `scripts/release_version.py` checks it for all three platform workflows and the local
+  packaging scripts. A blank manual version uses the source version; a mismatched
+  version or tag fails before packaging.
 - Tags are `vX.Y.Z`. On the current branch, a tag triggers the Linux, Windows and
   macOS build workflows. Older tags may have a different workflow set.
 - Stable 0.9.0 has Linux and Windows assets. Its Mac build is available separately

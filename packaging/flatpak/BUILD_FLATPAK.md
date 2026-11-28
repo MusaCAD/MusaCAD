@@ -15,7 +15,7 @@ flatpak install --user -y flathub org.kde.Platform//6.11 org.kde.Sdk//6.11 org.f
 ```
 
 `org.flatpak.Builder` provides `flatpak-builder` as a flatpak (no distro package / root needed).
-You also need `rsync` on the host.
+You also need `rsync` and Python 3 on the host.
 
 ## One command
 

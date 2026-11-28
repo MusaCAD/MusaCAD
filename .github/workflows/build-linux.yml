@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version string for the AppImage filename (e.g. 0.1.0)"
+        description: "Package version (blank uses CMakeLists.txt)"
         required: false
-        default: "0.1.0"
+        default: ""
   push:
     tags:
       - "v*"
@@ -25,14 +25,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Derive version
+      - name: Derive and validate version
         id: ver
-        run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
-          fi
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: python3 scripts/release_version.py --github-output
 
       - name: Install build + Qt 6 dependencies
         run: |
