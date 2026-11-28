@@ -14707,10 +14707,10 @@ void GeometryEngine::apply_fillet_join(EntityHandle h1, EntityHandle h2, Vec2 pi
             // Reversed: from the far end back to vertex 1, then the corner.
             for (int k = n - 1; k >= 1; --k) {
                 pts.push_back(sd.v[static_cast<std::size_t>(k)]);
-                bs.push_back(k >= 1 ? -sd.b[static_cast<std::size_t>(k - 1)] : 0.0);
+                // The last segment runs from vertex 1 to the corner and is straight.
+                bs.push_back(k > 1 ? -sd.b[static_cast<std::size_t>(k - 1)] : 0.0);
             }
             pts.push_back(P);
-            bs.back() = 0.0; // vertex 1 -> corner: the picked segment, straight
             bs.push_back(0.0);
         } else {
             if (sd.seg != n - 2) {
@@ -14719,9 +14719,8 @@ void GeometryEngine::apply_fillet_join(EntityHandle h1, EntityHandle h2, Vec2 pi
             }
             for (int k = 0; k <= n - 2; ++k) {
                 pts.push_back(sd.v[static_cast<std::size_t>(k)]);
-                bs.push_back(sd.b[static_cast<std::size_t>(k)]);
+                bs.push_back(k == n - 2 ? 0.0 : sd.b[static_cast<std::size_t>(k)]);
             }
-            bs.back() = 0.0;
             pts.push_back(P);
             bs.push_back(0.0);
         }
@@ -18327,6 +18326,9 @@ bool GeometryEngine::join_same_kind(const std::vector<EntityHandle>& ents, doubl
                 return false; // another degree, unclamped ends, or closed: not joined here
             }
             pieces.push_back(spline::Piece{std::vector<Vec2>(cv.begin(), cv.end()), k});
+        }
+        if (pieces.empty()) {
+            return false;
         }
         spline::Piece chain = std::move(pieces.front());
         pieces.erase(pieces.begin());
