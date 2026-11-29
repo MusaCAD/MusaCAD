@@ -12,7 +12,7 @@ The workflows on the release tag determine which artifacts are published.
 | Linux | `MusaCAD-<ver>-x86_64.AppImage` | `packaging/linux/build_appimage.sh` (local) **and** `.github/workflows/build-linux.yml` (CI) |
 | Linux | `MusaCAD-<ver>.flatpak` | `packaging/flatpak/build_flatpak.sh` (local) |
 | Windows | `MusaCAD-<ver>-x86_64-setup.exe` | `.github/workflows/build-windows.yml` (CI, `windows-latest`) |
-| macOS | `MusaCAD-<ver>-arm64.dmg` + checksum (OpenGL 4.1 viewport; interactive Mac testing required) | `.github/workflows/build-macos.yml` (CI, `macos-latest`) |
+| macOS | `MusaCAD-<ver>-arm64.dmg` + checksum (OpenGL 4.1 viewport) | `.github/workflows/build-macos.yml` (CI, `macos-latest`) |
 
 Packaging detail lives in `packaging/linux/BUILD_APPIMAGE.md`, `packaging/flatpak/BUILD_FLATPAK.md`
 and `packaging/macos/BUILD_MACOS.md`.

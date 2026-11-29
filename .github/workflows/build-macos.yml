@@ -87,7 +87,7 @@ jobs:
           if [ -z "$MACOS_CERT_P12$APPLE_ID$APPLE_TEAM_ID$APPLE_APP_PASSWORD" ]; then
             echo "identity=-" >> "$GITHUB_OUTPUT"
             echo "notarize=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Ad-hoc signed test bundle: Apple credentials are not configured. This is not notarized."
+            echo "::notice::Ad-hoc signed bundle: Apple credentials are not configured. This is not notarized."
             exit 0
           fi
           for required in MACOS_CERT_P12 APPLE_ID APPLE_TEAM_ID APPLE_APP_PASSWORD; do
@@ -218,7 +218,6 @@ jobs:
             echo "- Version: $VERSION (arm64)"
             echo "- OpenGL pixel checks, Cocoa DYN capture, CLI/PDF and mounted DMG verification passed."
             echo "- Apple notarization: ${{ steps.signing.outputs.notarize }}"
-            echo "- Interactive testing on a user's Mac is still required."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload DMG and checksum

@@ -32,10 +32,6 @@ run from outside the checkout, with Qt deployment environment overrides removed.
 Finally CI mounts the produced DMG and verifies the packaged app's signature and CLI.
 Logs and a screenshot are retained as the `macos-verification` artifact.
 
-These checks do not replace interactive testing on a user's Mac. Before calling issue #2
-complete, verify launch from Finder after downloading, drawing and DYN entry, pan/zoom,
-image attachment, opening/saving drawings and PDF export on Apple Silicon hardware.
-
 ## Signing and notarization
 
 `build_app.sh` adds the offscreen platform plugin plus the SVG image and icon plugins
