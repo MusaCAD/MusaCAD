@@ -14,4 +14,3 @@ not launch, retain the macOS version, release version and output of:
 Report these at https://github.com/MusaCAD/MusaCAD/issues/2.
 
 The viewport now uses OpenGL 4.1 Core, the profile available on macOS.
-Interactive testing on Apple Silicon hardware is still needed.
