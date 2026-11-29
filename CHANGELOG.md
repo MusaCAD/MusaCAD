@@ -6,7 +6,7 @@
 All notable changes to Musa CAD are recorded here. This project aims to follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.10.0 - 2026-11-29
 
 ### Added
 - Test Block (`BTESTBLOCK`) opens a temporary reference from the current Block Editor
