@@ -5,9 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version string for the AppImage filename (e.g. 0.1.0)"
+        description: "Package version (blank uses CMakeLists.txt)"
         required: false
-        default: "0.1.0"
+        default: ""
   push:
     tags:
       - "v*"
@@ -17,7 +17,8 @@ permissions:
 
 jobs:
   appimage:
-    runs-on: ubuntu-latest
+    # Keep the packaged libraries compatible with Ubuntu/Pop!_OS 24.04.
+    runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.ver.outputs.version }}
 
@@ -25,14 +26,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Derive version
+      - name: Derive and validate version
         id: ver
-        run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
-          fi
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: python3 scripts/release_version.py --github-output
 
       - name: Install build + Qt 6 dependencies
         run: |
@@ -42,8 +41,8 @@ jobs:
             qt6-base-dev qt6-base-dev-tools qt6-svg-dev qt6-wayland \
             libgl1-mesa-dev libegl1-mesa-dev \
             libxcb-cursor0 libfuse2 file curl
-          # qt6-wayland provides the wayland-generic / wayland-egl platform plugins and
-          # the client buffer integration that build_appimage.sh bundles for native
+          # qt6-wayland provides the platform plugins and client buffer integration
+          # that build_appimage.sh bundles for native
           # Wayland sessions; without it linuxdeploy-plugin-qt aborts.
           # libfuse2 lets the produced AppImage run; the deploy tools themselves use
           # APPIMAGE_EXTRACT_AND_RUN (set by build_appimage.sh).
@@ -51,12 +50,24 @@ jobs:
       - name: Build AppImage
         run: packaging/linux/build_appimage.sh ${{ steps.ver.outputs.version }}
 
-      - name: Smoke-test the AppImage (headless load + plot)
+      - name: Verify packaged drawing, plotting and block controls
         run: |
           sudo apt-get install -y --no-install-recommends xvfb poppler-utils
-          # Generate a trivial DXF and confirm the bundled binary loads + plots a vector PDF.
-          xvfb-run -a env APPIMAGE_EXTRACT_AND_RUN=1 QT_QPA_PLATFORM=offscreen \
-            ./MusaCAD-${{ steps.ver.outputs.version }}-x86_64.AppImage --appimage-version || true
+          APPIMAGE="$GITHUB_WORKSPACE/MusaCAD-${{ steps.ver.outputs.version }}-x86_64.AppImage"
+          FIXTURE="$GITHUB_WORKSPACE/tests/fixtures/cli_demo.musa"
+          VERIFY_DIR="$(mktemp -d)"
+          trap 'rm -rf "$VERIFY_DIR"' EXIT
+          cd "$VERIFY_DIR"
+          env -u DISPLAY -u WAYLAND_DISPLAY APPIMAGE_EXTRACT_AND_RUN=1 \
+            timeout 120 "$APPIMAGE" --check "$FIXTURE"
+          env -u DISPLAY -u WAYLAND_DISPLAY APPIMAGE_EXTRACT_AND_RUN=1 \
+            timeout 120 "$APPIMAGE" --plot "$FIXTURE" "$VERIFY_DIR/verify.pdf" --paper A4
+          test -s "$VERIFY_DIR/verify.pdf"
+          pdfinfo "$VERIFY_DIR/verify.pdf"
+          xvfb-run -a -s '-screen 0 1920x1080x24' env \
+            APPIMAGE_EXTRACT_AND_RUN=1 QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 \
+            QT_SCALE_FACTOR=1 XDG_CONFIG_HOME="$VERIFY_DIR/config" \
+            MUSACAD_SELFTEST=blocks timeout 120 "$APPIMAGE"
 
       - name: Upload AppImage artifact
         uses: actions/upload-artifact@v4

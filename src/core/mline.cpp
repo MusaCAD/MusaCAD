@@ -148,6 +148,9 @@ Geometry geometry(const MLineData& m, const MLineStyle& style) {
         order[e] = e;
     }
     std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return d[a] > d[b]; });
+    if (order.empty()) {
+        return g;
+    }
     const std::size_t top = order.front();
     const std::size_t bottom = order.back();
 

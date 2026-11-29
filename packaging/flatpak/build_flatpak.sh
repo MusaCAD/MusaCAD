@@ -7,13 +7,13 @@
 # Prereqs (user-level, no root):
 #     flatpak install --user -y flathub org.kde.Platform//6.11 org.kde.Sdk//6.11 org.flatpak.Builder
 #
-# Usage:  packaging/flatpak/build_flatpak.sh [VERSION]   (default VERSION=0.1.0)
+# Usage:  packaging/flatpak/build_flatpak.sh [VERSION]   (default: CMake source version)
 set -euo pipefail
 
-VERSION="${1:-0.1.0}"
 APPID="org.musacad.MusaCAD"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$HERE/../.." && pwd)"
+VERSION="$(python3 "$REPO_ROOT/scripts/release_version.py" "${1:-}")"
 SRC="$HERE/.src"                 # clean source tree the manifest points at (gitignored)
 BUILDDIR="$HERE/build"           # flatpak-builder output (gitignored)
 REPODIR="$HERE/.repo"            # local ostree repo (gitignored)

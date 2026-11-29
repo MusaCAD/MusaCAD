@@ -1805,6 +1805,7 @@ bool ViewportWindow::render_frame(RenderSession& state) {
         }
         selection_w_.store(snap.selection_size.x, std::memory_order_relaxed);
         block_editor_.store(snap.block_editor, std::memory_order_relaxed);
+        block_test_.store(snap.block_test, std::memory_order_relaxed);
         selection_h_.store(snap.selection_size.y, std::memory_order_relaxed);
     }
     grip_preview_count_.store(static_cast<int>(snap.grip_preview_segments.size()),

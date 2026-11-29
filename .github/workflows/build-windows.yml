@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version string for the installer filename (e.g. 0.1.0)"
+        description: "Package version (blank uses CMakeLists.txt)"
         required: false
-        default: "0.1.0"
+        default: ""
   push:
     tags:
       - "v*"
@@ -26,15 +26,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Derive version
+      - name: Derive and validate version
         id: ver
         shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
-          fi
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: python scripts/release_version.py --github-output
 
       - name: Install Qt 6
         uses: jurplel/install-qt-action@v4
@@ -104,6 +101,32 @@ jobs:
           rem --include-plugins qoffscreen: `--plot` forces Qt's offscreen platform (docs/ARCHITECTURE.md)
           rem and windeployqt bundles only qwindows by itself -- without it the installed
           rem `musacad --plot` cannot start.
+
+      - name: Verify bundled command-line loading and plotting
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $launcher = Join-Path $env:GITHUB_WORKSPACE 'staging\musacad.exe'
+          $work = Join-Path $env:RUNNER_TEMP 'MusaCAD-測試'
+          New-Item -ItemType Directory -Path $work -Force | Out-Null
+          Copy-Item tests\fixtures\cli_demo.musa (Join-Path $work 'drawing.musa')
+          # Use the deployed Qt files, without the build-time Qt installation on PATH.
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          Remove-Item Env:QT_PLUGIN_PATH, Env:QT_QPA_PLATFORM_PLUGIN_PATH -ErrorAction SilentlyContinue
+          Push-Location $work
+          try {
+            & $launcher --check (Join-Path $work 'drawing.musa')
+            if ($LASTEXITCODE -ne 0) { throw 'Bundled drawing check failed.' }
+            $pdf = Join-Path $work 'drawing.pdf'
+            & $launcher --plot (Join-Path $work 'drawing.musa') $pdf --paper A4
+            if ($LASTEXITCODE -ne 0) { throw 'Bundled PDF plot failed.' }
+            $bytes = [IO.File]::ReadAllBytes($pdf)
+            if ($bytes.Length -lt 5 -or [Text.Encoding]::ASCII.GetString($bytes, 0, 5) -ne '%PDF-') {
+              throw 'The plot did not produce a PDF.'
+            }
+          } finally {
+            Pop-Location
+          }
 
       - name: Package with NSIS
         shell: pwsh

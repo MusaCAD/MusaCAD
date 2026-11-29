@@ -76,7 +76,7 @@ build/release/bin/musacad_gl_compat
 QT_ROOT_DIR=~/Qt/6.9.3/macos packaging/macos/build_app.sh 0.9.0 build/release/bin/musacad_app
 ```
 
-Needs Qt 6 (`macdeployqt`), Ninja and `rsvg-convert` (`brew install ninja librsvg`).
+Needs Python 3, Qt 6 (`macdeployqt`), Ninja and `rsvg-convert` (`brew install ninja librsvg`).
 Set `MACOS_SIGN_IDENTITY` to an installed Developer ID identity to sign with it; the
 local script defaults to ad-hoc signing. The workflow contains the DMG/notarization steps.
 

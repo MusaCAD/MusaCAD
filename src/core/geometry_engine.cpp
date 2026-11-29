@@ -9277,6 +9277,80 @@ void GeometryEngine::apply_layer_merge(const LayerMergeCommand& c) {
 
 void GeometryEngine::apply_block_edit(const BlockEditCommand& c) {
     using Op = BlockEditCommand::Op;
+    if (c.op == Op::CloseTest) {
+        if (!block_test_editor_) {
+            report("No block test is open (BTESTBLOCK first).");
+            return;
+        }
+        load_active(*block_test_editor_);
+        block_test_editor_.reset();
+        report("Block test closed. Test changes discarded; the Block Editor is unchanged.");
+        return;
+    }
+    if (block_test_editor_ && c.op == Op::Test) {
+        // Start again from the unchanged editor, discarding the previous test.
+        load_active(*block_test_editor_);
+        block_test_editor_.reset();
+    }
+    if (block_test_editor_) {
+        report("Close the block test (BCLOSETEST) before editing or saving the definition.");
+        return;
+    }
+    if (c.op == Op::Test) {
+        if (!refedit_.active || !refedit_.bedit) {
+            report("The Block Editor is not open (BEDIT first).");
+            return;
+        }
+        const BlockDef* original = store_.block(refedit_.block);
+        if (original == nullptr) {
+            report("The block definition is no longer available.");
+            return;
+        }
+        BlockDef definition = *original;
+        definition.content = {};
+        std::vector<EntityHandle> shown;
+        const auto live = all_live();
+        for (const EntityHandle h : live) {
+            const EntityProps* p = store_.props(h);
+            if (p != nullptr && !p->hidden() && p->space() == store_.active_space()) {
+                shown.push_back(h);
+            }
+        }
+        std::vector<EntityHandle> taken;
+        int skipped = 0;
+        collect_block_content(shown, definition.content, taken, skipped);
+        if (skipped != 0) {
+            report("The block contains objects it cannot store. Remove or convert them before testing.");
+            return;
+        }
+        if (taken.empty()) {
+            report("Add objects to the block before testing it.");
+            return;
+        }
+        // Keep tables, nested definitions and fonts, but none of the host drawing's
+        // entities. The editor itself is moved aside with its original undo history.
+        GeometryStore test_store = store_;
+        for (const EntityHandle h : live) {
+            test_store.remove(h);
+        }
+        const std::uint16_t block = refedit_.block;
+        test_store.redefine_block(block, definition);
+        EntityProps props{};
+        props.set_space(test_store.active_space());
+        const EntityHandle instance = test_store.add_insert(block, definition.base, 1.0, 1.0, 0.0, props);
+        block_test_editor_ = std::make_unique<DocState>();
+        park_active(*block_test_editor_);
+        reset_active_state();
+        store_ = std::move(test_store);
+        Vec2 lo{}, hi{};
+        if (entity_aabb(store_, instance, lo, hi)) {
+            grid_.insert(instance, lo, hi);
+        }
+        selection_ = {instance};
+        geom_dirty_ = true;
+        report("Test Block: \"" + definition.name + "\". BCLOSETEST returns to the Block Editor.");
+        return;
+    }
     if (c.op == Op::Open) {
         if (refedit_.active) {
             report(refedit_.bedit ? "The Block Editor is open: BCLOSE it first." : "A reference is being edited: REFCLOSE it first.");
@@ -9445,9 +9519,8 @@ void GeometryEngine::apply_refclose(const RefCloseCommand& c) {
             temp.push_back(create_indexed(local));
             source.push_back(h);
         }
-        BlockDef def;
-        def.name = bd->name;
-        def.base = bd->base;
+        BlockDef def = *bd;
+        def.content = {};
         std::vector<EntityHandle> taken;
         collect_block_content(temp, def.content, taken, skipped);
         for (std::size_t i = 0; i < temp.size(); ++i) {
@@ -14634,10 +14707,10 @@ void GeometryEngine::apply_fillet_join(EntityHandle h1, EntityHandle h2, Vec2 pi
             // Reversed: from the far end back to vertex 1, then the corner.
             for (int k = n - 1; k >= 1; --k) {
                 pts.push_back(sd.v[static_cast<std::size_t>(k)]);
-                bs.push_back(k >= 1 ? -sd.b[static_cast<std::size_t>(k - 1)] : 0.0);
+                // The last segment runs from vertex 1 to the corner and is straight.
+                bs.push_back(k > 1 ? -sd.b[static_cast<std::size_t>(k - 1)] : 0.0);
             }
             pts.push_back(P);
-            bs.back() = 0.0; // vertex 1 -> corner: the picked segment, straight
             bs.push_back(0.0);
         } else {
             if (sd.seg != n - 2) {
@@ -14646,9 +14719,8 @@ void GeometryEngine::apply_fillet_join(EntityHandle h1, EntityHandle h2, Vec2 pi
             }
             for (int k = 0; k <= n - 2; ++k) {
                 pts.push_back(sd.v[static_cast<std::size_t>(k)]);
-                bs.push_back(sd.b[static_cast<std::size_t>(k)]);
+                bs.push_back(k == n - 2 ? 0.0 : sd.b[static_cast<std::size_t>(k)]);
             }
-            bs.back() = 0.0;
             pts.push_back(P);
             bs.push_back(0.0);
         }
@@ -18255,6 +18327,9 @@ bool GeometryEngine::join_same_kind(const std::vector<EntityHandle>& ents, doubl
             }
             pieces.push_back(spline::Piece{std::vector<Vec2>(cv.begin(), cv.end()), k});
         }
+        if (pieces.empty()) {
+            return false;
+        }
         spline::Piece chain = std::move(pieces.front());
         pieces.erase(pieces.begin());
         const auto reversed = [](spline::Piece q) {
@@ -19104,6 +19179,16 @@ std::size_t GeometryEngine::edit_texts(bool selection_only, std::uint64_t group,
 }
 
 void GeometryEngine::apply(const Command& command) {
+    if (block_test_editor_ &&
+        (std::holds_alternative<SaveDocumentCommand>(command) ||
+         std::holds_alternative<OpenDocumentCommand>(command) ||
+         std::holds_alternative<NewDocumentCommand>(command) ||
+         std::holds_alternative<CreateDocumentCommand>(command) ||
+         std::holds_alternative<SwitchDocumentCommand>(command) ||
+         std::holds_alternative<CloseDocumentCommand>(command))) {
+        report("Close the block test (BCLOSETEST) before saving or changing drawings.");
+        return;
+    }
     // LAYERP: the layer settings as a command that may change them finds them.
     std::optional<LayerpState> layerp_before;
     if (layerp_mode_ && (std::holds_alternative<SetLayerCommand>(command) ||
@@ -22601,7 +22686,8 @@ void GeometryEngine::rebuild_and_publish() {
     buf.mline = MLineSettings{store_.mline_styles(), store_.current_mline_style(), store_.cmljust(), store_.cmlscale()};
     buf.current_mleader_style = store_.current_mleader_style();
     buf.insbase = store_.insbase();       // BASE
-    buf.block_editor = refedit_.active && refedit_.bedit; // BEDIT: the Block Editor tab
+    buf.block_test = block_test_editor_ != nullptr;
+    buf.block_editor = buf.block_test || (refedit_.active && refedit_.bedit);
     buf.data_links = store_.data_links(); // DATALINK
     buf.layer_used = layer_used_;
     buf.current_dimstyle = store_.current_dimstyle();
@@ -23251,7 +23337,7 @@ void GeometryEngine::rebuild_and_publish() {
 
     buf.status = status_;
     buf.status_version = status_version_;
-    buf.dirty = dirty_;
+    buf.dirty = block_test_editor_ ? block_test_editor_->dirty : dirty_;
     buf.document_version = document_version_;
     buf.lineweight_display = lineweight_display_;
 
@@ -23265,7 +23351,7 @@ void GeometryEngine::rebuild_and_publish() {
         di.name = doc_metas_[i].name;
         di.path = doc_metas_[i].path;
         if (i == active_idx_) {
-            di.dirty = dirty_;
+            di.dirty = buf.dirty;
         } else {
             const auto it = parked_.find(doc_metas_[i].id);
             di.dirty = it != parked_.end() && it->second.dirty;

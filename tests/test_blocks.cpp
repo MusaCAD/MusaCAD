@@ -107,6 +107,47 @@ TEST_CASE("resolve_insert applies the instance transform to the definition") {
     }
 }
 
+TEST_CASE("block base points apply before scale and rotation", "[block-base]") {
+    GeometryStore store;
+    BlockDef block;
+    block.name = "OFFSET";
+    block.base = {5, 7};
+    block.content.lines.push_back(LineData{{5, 7}, {8, 9}});
+    const auto index = store.add_block(block);
+    const auto ref = store.add_insert(index, {100, 200}, 2.0, -3.0, kHalfPi);
+    std::vector<InsertSeg> segs;
+    resolve_insert(store, *store.insert(ref), 0.01, segs);
+    REQUIRE(has_seg(segs, {100, 200}, {106, 206}));
+    Vec2 lo{}, hi{};
+    REQUIRE(entity_aabb(store, ref, lo, hi));
+    REQUIRE(lo.x == Approx(100));
+    REQUIRE(lo.y == Approx(200));
+    REQUIRE(hi.x == Approx(106));
+    REQUIRE(hi.y == Approx(206));
+
+    segs.clear();
+    resolve_block_shape(store, index, 2.0, 0.01, segs);
+    REQUIRE(has_seg(segs, {0, 0}, {6, 4}));
+}
+
+TEST_CASE("nested blocks use each definition's base point", "[block-base]") {
+    GeometryStore store;
+    BlockDef child;
+    child.name = "CHILD";
+    child.base = {5, 7};
+    child.content.lines.push_back(LineData{{5, 7}, {8, 7}});
+    const auto inner = store.add_block(child);
+    BlockDef parent;
+    parent.name = "PARENT";
+    parent.base = {10, 20};
+    parent.content.inserts.push_back(InsertData{inner, {10, 20}, 2.0, 1.0, kHalfPi});
+    const auto outer = store.add_block(parent);
+    const auto ref = store.add_insert(outer, {100, 200}, 1.0, 3.0, 0.0);
+    std::vector<InsertSeg> segs;
+    resolve_insert(store, *store.insert(ref), 0.01, segs);
+    REQUIRE(has_seg(segs, {100, 200}, {100, 218}));
+}
+
 TEST_CASE("nested blocks compose transforms (parent x child)") {
     GeometryStore store;
     const std::uint16_t inner = store.add_block(square_block("INNER"));

@@ -18,6 +18,7 @@ DRY_RUN=0
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
+VERSION="$(python3 scripts/release_version.py "$VERSION")"
 TAG="v${VERSION}"
 APPIMAGE="MusaCAD-${VERSION}-x86_64.AppImage"
 FLATPAK="packaging/flatpak/MusaCAD-${VERSION}.flatpak"

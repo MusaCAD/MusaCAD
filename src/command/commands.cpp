@@ -9637,9 +9637,11 @@ void BlockEditUiCommand::start(CommandContext& ctx) {
     case Mode::Close:
         ctx.set_prompt("Save changes to block? [Yes/No] <Yes>: ");
         return;
-    case Mode::Save: {
+    case Mode::Save:
+    case Mode::Test:
+    case Mode::CloseTest: {
         core::BlockEditCommand c;
-        c.op = Op::Save;
+        c.op = mode_ == Mode::Test ? Op::Test : mode_ == Mode::CloseTest ? Op::CloseTest : Op::Save;
         c.group = ctx.group_id();
         ctx.submit(std::move(c));
         done_ = true;

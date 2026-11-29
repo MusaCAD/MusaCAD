@@ -201,6 +201,7 @@ private:
         std::optional<std::uint16_t> dim_layer;
         std::vector<LayerpState> layerp;
     };
+    std::unique_ptr<DocState> block_test_editor_; ///< editor parked while BTESTBLOCK runs
     struct DocMeta {
         std::uint64_t id = 0;
         std::string name;      ///< tab display name ("DrawingN" or a filename)

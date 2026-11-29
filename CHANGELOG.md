@@ -9,6 +9,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 ## Unreleased
 
 ### Added
+- Test Block (`BTESTBLOCK`) opens a temporary reference from the current Block Editor
+  contents. Close Test Block (`BCLOSETEST`) discards test edits and restores the editor,
+  including unsaved geometry, selection and undo history. Both are available on the ribbon (#75).
 - A floating multiline text editor opens after MTEXT's corners and when editing existing
   multiline text. Font, height, bold, italic, underline, overline, strikethrough, color and
   symbols apply to selected characters. Ctrl+Enter saves; Esc cancels. Unsupported
@@ -29,6 +32,17 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   compiler timestamp, which reproducible Flatpak builds replace with a fixed date.
 
 ### Fixed
+- Blocks with a nonzero base point now appear at the correct insertion point, including
+  nested, rotated and scaled references. Picking, bounds and plots use the same transform.
+- Switching between drawings or a block test refreshes the viewport even when both
+  scenes have the same local revision number.
+- Saving a block through BEDIT or REFEDIT keeps its insertion units. Closing drawings or
+  quitting now waits for the Block Editor to close, so its save cannot be skipped.
+- Release packaging reads the version from CMake and rejects a mismatched manual version
+  or release tag. Linux and Windows workflows and the local AppImage/Flatpak scripts no
+  longer default to 0.1.0.
+- AppImage packaging finds the Wayland plugins supplied by the installed Qt version.
+  Linux package builds use Ubuntu 24.04 and check drawing loads, PDF plots and block controls.
 - Save dialogs start with the drawing's name and the right extension (`.musa`, `.dxf`,
   `.dwg`, `.pdf`). In the Flatpak the dialog saves exactly the name typed, so a drawing could
   end up without `.musa` and then not open from the file manager (#109). Open Drawing also

@@ -1836,7 +1836,7 @@ struct RefCloseCommand {
 /// shown the block's content (else it is dropped), and the drawing comes back. Save: the
 /// same, and the Block Editor stays open.
 struct BlockEditCommand {
-    enum class Op : std::uint8_t { Open, Close, Save };
+    enum class Op : std::uint8_t { Open, Close, Save, Test, CloseTest };
     Op op = Op::Open;
     std::string name;
     bool save = true;
