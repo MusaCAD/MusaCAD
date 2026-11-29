@@ -12,8 +12,7 @@ Free and open-source **2D CAD for drawing by hand or from code**. Use familiar
 AutoCAD-style commands, a ribbon, object snaps and Dynamic Input, or generate drawings
 with your own scripts and plot them to PDF without opening a window.
 
-Available for Linux and Windows, with an [experimental macOS build](https://github.com/MusaCAD/MusaCAD/releases/tag/macos-experimental-0.9.0-1)
-for Apple silicon. Built in C++23 with a GPU-accelerated viewport and its own geometry kernel.
+Available for Linux, Windows and macOS on Apple silicon. Built in C++23 with a GPU-accelerated viewport and its own geometry kernel.
 
 [![I did my own AutoCAD](https://idmo.app/badge/musa-cad)](https://idmo.app/p/musa-cad)
 
@@ -131,10 +130,10 @@ flatpak run org.musacad.MusaCAD
 **Linux AppImage and Windows installer** — download from the
 [latest stable release](https://github.com/MusaCAD/MusaCAD/releases/latest).
 
-**macOS (Apple silicon, macOS 12 or later)** — use the separate
-[experimental build](https://github.com/MusaCAD/MusaCAD/releases/tag/macos-experimental-0.9.0-1).
+**macOS (Apple silicon, macOS 12 or later)** — download the DMG from the
+[latest release](https://github.com/MusaCAD/MusaCAD/releases/latest).
 See the [Mac installation guide](https://wiki.musacad.org/get-started/install-macos/)
-for setup and current testing status.
+for setup instructions.
 
 Musa CAD can check for updates once a day. Options (`OP`) turns the check off.
 See [Updating Musa CAD](https://wiki.musacad.org/get-started/updating/) for each

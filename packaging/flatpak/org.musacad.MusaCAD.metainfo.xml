@@ -67,33 +67,42 @@
   <screenshots>
     <screenshot type="default">
       <caption>The ribbon, drawing tabs and Properties palette with a wall of a house plan selected</caption>
-      <image type="source" width="1000" height="700">https://raw.githubusercontent.com/MusaCAD/MusaCAD/06a56cea60cdfdaf49eaa7c65a1c4e2dd16569a6/assets/screenshots/overview.png</image>
+      <image type="source" width="1000" height="700">https://raw.githubusercontent.com/MusaCAD/MusaCAD/a2fa05354c04ac26461d80f28cfac62dd92463ab/assets/screenshots/overview.png</image>
     </screenshot>
     <screenshot>
       <caption>Commands typed at the cursor, with their matches offered as you type</caption>
-      <image type="source" width="1000" height="700">https://raw.githubusercontent.com/MusaCAD/MusaCAD/06a56cea60cdfdaf49eaa7c65a1c4e2dd16569a6/assets/screenshots/command-entry.png</image>
+      <image type="source" width="1000" height="700">https://raw.githubusercontent.com/MusaCAD/MusaCAD/a2fa05354c04ac26461d80f28cfac62dd92463ab/assets/screenshots/command-entry.png</image>
     </screenshot>
     <screenshot>
       <caption>Drawing a wide polyline with its length and angle at the cursor and polar tracking</caption>
-      <image type="source" width="1000" height="700">https://raw.githubusercontent.com/MusaCAD/MusaCAD/06a56cea60cdfdaf49eaa7c65a1c4e2dd16569a6/assets/screenshots/dynamic-input.png</image>
+      <image type="source" width="1000" height="700">https://raw.githubusercontent.com/MusaCAD/MusaCAD/a2fa05354c04ac26461d80f28cfac62dd92463ab/assets/screenshots/dynamic-input.png</image>
     </screenshot>
     <screenshot>
       <caption>A house plan with its south elevation and room schedule</caption>
-      <image type="source" width="1000" height="700">https://raw.githubusercontent.com/MusaCAD/MusaCAD/06a56cea60cdfdaf49eaa7c65a1c4e2dd16569a6/assets/screenshots/architectural-plan.png</image>
+      <image type="source" width="1000" height="700">https://raw.githubusercontent.com/MusaCAD/MusaCAD/a2fa05354c04ac26461d80f28cfac62dd92463ab/assets/screenshots/architectural-plan.png</image>
     </screenshot>
     <screenshot>
       <caption>A dimensioned flange with a section view and geometric tolerances</caption>
-      <image type="source" width="1000" height="700">https://raw.githubusercontent.com/MusaCAD/MusaCAD/06a56cea60cdfdaf49eaa7c65a1c4e2dd16569a6/assets/screenshots/mechanical-detail.png</image>
+      <image type="source" width="1000" height="700">https://raw.githubusercontent.com/MusaCAD/MusaCAD/a2fa05354c04ac26461d80f28cfac62dd92463ab/assets/screenshots/mechanical-detail.png</image>
     </screenshot>
     <screenshot>
       <caption>The Hatch Editor on a wall and footing construction detail</caption>
-      <image type="source" width="1000" height="700">https://raw.githubusercontent.com/MusaCAD/MusaCAD/06a56cea60cdfdaf49eaa7c65a1c4e2dd16569a6/assets/screenshots/hatch-section.png</image>
+      <image type="source" width="1000" height="700">https://raw.githubusercontent.com/MusaCAD/MusaCAD/a2fa05354c04ac26461d80f28cfac62dd92463ab/assets/screenshots/hatch-section.png</image>
     </screenshot>
   </screenshots>
 
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.10.0" date="2026-11-29">
+      <description>
+        <p>Test blocks before saving their definitions, with editor selection and undo history
+        preserved. This release adds a floating multiline text editor, Zoom Object, clearer
+        update notifications and Apple-silicon macOS packages. It fixes block base-point
+        placement, idle viewport activity, save dialogs and dimension text persistence.
+        New drawings use native format 50; earlier drawings still open.</p>
+      </description>
+    </release>
     <release version="0.9.0" date="2026-11-13">
       <description>
         <p>Clearer Dynamic Input with compact readable text, named dimensions, active-field
