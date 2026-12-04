@@ -23,7 +23,9 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
                 "ENABLE_SANITIZERS": "ON",
-                "MUSACAD_BUILD_TESTS": "ON"
+                "MUSACAD_BUILD_TESTS": "ON",
+                "MUSACAD_COMPRESS_DEBUG": "ON",
+                "MUSACAD_THIN_ARCHIVES": "ON"
             }
         },
         {
@@ -45,7 +47,9 @@
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
                 "ENABLE_TSAN": "ON",
-                "MUSACAD_BUILD_TESTS": "ON"
+                "MUSACAD_BUILD_TESTS": "ON",
+                "MUSACAD_COMPRESS_DEBUG": "ON",
+                "MUSACAD_THIN_ARCHIVES": "ON"
             }
         }
     ],

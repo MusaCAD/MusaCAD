@@ -50,6 +50,24 @@ if(ENABLE_SANITIZERS AND ENABLE_TSAN)
     message(FATAL_ERROR "ENABLE_SANITIZERS (ASan+UBSan) and ENABLE_TSAN cannot be combined")
 endif()
 
+# Disk use of the debug builds. The engine's symbol names are very long (templates over the
+# Command variant), and a debug build stores them in its debug info too: an unoptimised,
+# sanitized build of everything took over 100 GB. These two options keep it smaller without
+# changing what is built; the dev and tsan presets turn them on.
+option(MUSACAD_COMPRESS_DEBUG "Compress debug info in objects and linked programs (-gz)" OFF)
+option(MUSACAD_THIN_ARCHIVES "Make static libraries thin archives that point at the object files instead of copying them" OFF)
+if(MUSACAD_COMPRESS_DEBUG AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND NOT APPLE)
+    # zlib: read by gdb, addr2line, the sanitizers' symbolizer and every linker (gold included).
+    add_compile_options(-gz=zlib)
+    add_link_options(-gz=zlib)
+endif()
+if(MUSACAD_THIN_ARCHIVES AND NOT MSVC AND NOT APPLE)
+    foreach(lang C CXX)
+        set(CMAKE_${lang}_ARCHIVE_CREATE "<CMAKE_AR> qcT <TARGET> <LINK_FLAGS> <OBJECTS>")
+        set(CMAKE_${lang}_ARCHIVE_APPEND "<CMAKE_AR> qT <TARGET> <LINK_FLAGS> <OBJECTS>")
+    endforeach()
+endif()
+
 # ---------------------------------------------------------------------------
 # Shared CMake modules.
 # ---------------------------------------------------------------------------
@@ -120,6 +138,8 @@ message(STATUS "  Build type        : ${CMAKE_BUILD_TYPE}")
 message(STATUS "  C++ standard      : ${CMAKE_CXX_STANDARD}")
 message(STATUS "  Sanitizers (A+UB) : ${ENABLE_SANITIZERS}")
 message(STATUS "  ThreadSanitizer   : ${ENABLE_TSAN}")
+message(STATUS "  Compressed debug  : ${MUSACAD_COMPRESS_DEBUG}")
+message(STATUS "  Thin archives     : ${MUSACAD_THIN_ARCHIVES}")
 message(STATUS "  Build tests       : ${MUSACAD_BUILD_TESTS}")
 message(STATUS "  Build dev tools   : ${MUSACAD_BUILD_DEV_TOOLS}")
 message(STATUS "  Qt6 version       : ${Qt6_VERSION}")
