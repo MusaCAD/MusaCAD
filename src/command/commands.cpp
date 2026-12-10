@@ -12814,7 +12814,6 @@ void ArrayCommand::answer(CommandContext& ctx, const std::string& text) {
             ctx.echo(error.empty() ? "Requires a number." : error);
             return;
         }
-        queue_.front() = *expression_for_;
         q = *expression_for_;
         v = r->x;
         have = true;
@@ -12833,7 +12832,9 @@ void ArrayCommand::answer(CommandContext& ctx, const std::string& text) {
     if (!have && !t.empty() && (counts || lengths)) {
         if (!parse_number(t, v)) {
             if (q == Q::ColSpace && queue_.size() > 1 && queue_[1] == Q::RowSpace && (u == "U" || u == "UNIT CELL")) {
-                queue_ = {Q::CellCorner1, Q::CellCorner2};
+                queue_.clear();
+                queue_.push_back(Q::CellCorner1);
+                queue_.push_back(Q::CellCorner2);
                 ask_next(ctx);
                 return;
             }
@@ -12857,11 +12858,16 @@ void ArrayCommand::answer(CommandContext& ctx, const std::string& text) {
         }
         have = true;
     }
-    if (counts && have && (v < 1.0 || std::abs(v - std::round(v)) > 1e-9)) {
+    if (have && !std::isfinite(v)) {
+        ctx.echo("Requires a finite number.");
+        return;
+    }
+    if (counts && have && (v < 1.0 || v > std::numeric_limits<int>::max() ||
+                          std::abs(v - std::round(v)) > 1e-9)) {
         ctx.echo("Requires a positive integer.");
         return;
     }
-    const int iv = have ? static_cast<int>(std::lround(v)) : 0;
+    const int iv = counts && have ? static_cast<int>(std::round(v)) : 0;
     switch (q) {
     case Q::Assoc:
         if (array_kw(u, "Y", "YES")) {
@@ -13208,6 +13214,16 @@ void ArrayClassicCommand::input(CommandContext& ctx, const std::string& text) {
     const std::string t = trimmed(text);
     const std::string u = upper(t);
     double v = 0.0;
+    const auto read_count = [&](int fallback, int minimum, int& result) {
+        double value = fallback;
+        if ((!t.empty() && !parse_number(t, value)) || !std::isfinite(value) || value < minimum ||
+            value > std::numeric_limits<int>::max() || value != std::floor(value)) {
+            ctx.echo("Requires a positive integer within the supported range.");
+            return false;
+        }
+        result = static_cast<int>(value);
+        return true;
+    };
     switch (state_) {
     case State::Select:
         if (select_.active() && select_.input(ctx, text) == SelectObjectsPhase::Result::Continue) {
@@ -13231,12 +13247,12 @@ void ArrayClassicCommand::input(CommandContext& ctx, const std::string& text) {
         }
         return;
     case State::Rows:
-        rows_ = std::max(1, parse_int(t, 1));
+        if (!read_count(1, 1, rows_)) return;
         state_ = State::Cols;
         ctx.set_prompt("Enter the number of columns (|||) <1>: ");
         return;
     case State::Cols:
-        cols_ = std::max(1, parse_int(t, 1));
+        if (!read_count(1, 1, cols_)) return;
         if (rows_ == 1 && cols_ == 1) {
             ctx.echo("One-element array, nothing to do.");
             done_ = true;
@@ -13302,11 +13318,8 @@ void ArrayClassicCommand::input(CommandContext& ctx, const std::string& text) {
         }
         return;
     case State::Items:
-        items_ = t.empty() ? 0 : parse_int(t, 0);
-        if (!t.empty() && items_ < 2) {
-            ctx.echo("Requires an integer greater than 1.");
-            return;
-        }
+        if (t.empty()) items_ = 0;
+        else if (!read_count(0, 2, items_)) return;
         state_ = State::Fill;
         ctx.set_prompt("Specify the angle to fill (+=ccw, -=cw) <360>: ");
         return;
@@ -13321,13 +13334,18 @@ void ArrayClassicCommand::input(CommandContext& ctx, const std::string& text) {
         ctx.set_prompt("Rotate arrayed objects? [Yes/No] <Y>: ");
         return;
     case State::Between:
-        if (!parse_number(t, v) || std::abs(v) < 1e-12) {
+        if (!parse_number(t, v) || !std::isfinite(v) || std::abs(v) < 1e-12) {
             ctx.echo("Requires a nonzero angle.");
             return;
         }
         if (items_ == 0) {
-            items_ = std::max(2, static_cast<int>(std::floor(std::abs(fill_ / v) + 1e-9)) +
-                                     (std::abs(std::abs(fill_) - 360.0) < 1e-9 ? 0 : 1));
+            const double count = std::floor(std::abs(fill_ / v) + 1e-9) +
+                                 (std::abs(std::abs(fill_) - 360.0) < 1e-9 ? 0 : 1);
+            if (!std::isfinite(count) || count > std::numeric_limits<int>::max()) {
+                ctx.echo("Too many array items. Increase the angle between items.");
+                return;
+            }
+            items_ = std::max(2, static_cast<int>(count));
             fill_ = std::abs(std::abs(fill_) - 360.0) < 1e-9 ? std::copysign(360.0, v) : v * (items_ - 1);
         } else {
             fill_ = v * (items_ - 1);
