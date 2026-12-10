@@ -278,6 +278,8 @@ public:
     virtual ~ViewControl() = default;
     virtual void zoom_extents() = 0;
     virtual void zoom_scale(double factor) = 0;
+    /// Enable left-button dragging for the interactive PAN command.
+    virtual void set_pan_mode(bool on) { (void)on; }
     /// Finite drawing / selection extents in world coordinates.
     virtual bool content_bounds(core::Vec2& min, core::Vec2& max) const {
         (void)min;

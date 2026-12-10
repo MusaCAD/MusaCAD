@@ -176,8 +176,12 @@ bool CommandLineWidget::eventFilter(QObject* watched, QEvent* event) {
     if (watched == input_ && event->type() == QEvent::KeyPress) {
         auto* key = static_cast<QKeyEvent*>(event);
 
+        const bool space_accepts = key->key() == Qt::Key_Space &&
+                                   key->modifiers() == Qt::NoModifier && processor_ != nullptr &&
+                                   !processor_->wants_free_text();
+        const int action_key = space_accepts ? Qt::Key_Return : key->key();
         if (suggestions_visible()) {
-            switch (key->key()) {
+            switch (action_key) {
             case Qt::Key_Down:
             case Qt::Key_Tab:
                 move_selection(+1);
@@ -206,7 +210,11 @@ bool CommandLineWidget::eventFilter(QObject* watched, QEvent* event) {
             return QWidget::eventFilter(watched, event);
         }
 
-        switch (key->key()) {
+        switch (action_key) {
+        case Qt::Key_Return:
+        case Qt::Key_Enter:
+            on_return();
+            return true;
         case Qt::Key_Up:
             if (processor_ != nullptr) {
                 input_->setText(QString::fromStdString(processor_->history_recall(+1))); // older

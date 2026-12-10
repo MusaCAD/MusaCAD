@@ -122,6 +122,7 @@ public:
     /// + vertices + text) via the command line; both render.
     bool selftest_mtext();
     bool selftest_drafting();
+    bool selftest_input();
     bool selftest_block_editor();
     /// Real-window self-test: PR palette multiplicity (none/one/many-same/mixed),
     /// universal + text property edits via the panel, observed store change + undo.

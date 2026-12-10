@@ -2081,7 +2081,9 @@ void ZoomCommand::input(CommandContext& ctx, const std::string& text) {
 void PanCommand::start(CommandContext& ctx) {
     ctx.clear_last_point();
     if (!typed_) {
-        ctx.echo("Press Esc or Enter to exit. Drag with the middle button, or hold the wheel, to pan.");
+        ZoomCommand::remember_view(ctx);
+        if (ctx.view() != nullptr) ctx.view()->set_pan_mode(true);
+        ctx.echo("Drag with the left mouse button to pan. Press Esc or Enter to exit.");
         ctx.set_prompt("Pan: ");
         return;
     }
@@ -2089,7 +2091,20 @@ void PanCommand::start(CommandContext& ctx) {
 }
 
 void PanCommand::input(CommandContext& ctx, const std::string& text) {
-    if (!typed_ || trimmed(text).empty()) {
+    if (!typed_) {
+        if (ctx.view() != nullptr) ctx.view()->set_pan_mode(false);
+        done_ = true;
+        return;
+    }
+    if (trimmed(text).empty()) {
+        if (base_ && ctx.view() != nullptr) {
+            core::Vec2 center;
+            double scale = 0.0;
+            if (ctx.view()->current_view(center, scale)) {
+                ZoomCommand::remember_view(ctx);
+                ctx.view()->set_view(center - *base_, scale);
+            }
+        }
         done_ = true;
         return;
     }
@@ -2115,6 +2130,7 @@ void PanCommand::input(CommandContext& ctx, const std::string& text) {
 }
 
 void PanCommand::cancel(CommandContext& ctx) {
+    if (!typed_ && ctx.view() != nullptr) ctx.view()->set_pan_mode(false);
     ctx.clear_preview();
     done_ = true;
 }

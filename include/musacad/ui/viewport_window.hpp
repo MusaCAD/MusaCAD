@@ -64,6 +64,7 @@ public:
 
     // ViewControl (callable from the GUI thread).
     void zoom_extents() override;
+    void set_pan_mode(bool on) override;
     bool current_view(core::Vec2& center, double& scale) override;
     void set_view(core::Vec2 center, double scale) override;
     bool viewport_size(int& w, int& h) const override;
@@ -701,6 +702,7 @@ public:
     /// navigate the autocomplete, Enter runs, Esc closes, Backspace edits). Returns true
     /// if consumed. Called from the app-wide event filter when idle + canvas mode.
     bool cmd_entry_handle_key(int key, const QString& text);
+    bool cycle_lasso_mode();
 
     /// True while a command is active but NOT in a dimensional rubber-band -- the
     /// on-canvas sub-prompt cell (FILLET radius, CHAMFER distances, option keywords) is
@@ -1155,6 +1157,8 @@ private:
     ViewportModes* modes_ = nullptr;
 
     bool panning_ = false;
+    std::atomic<bool> pan_mode_{false};
+    Qt::MouseButton pan_button_ = Qt::NoButton;
     double last_x_ = 0.0;
     double last_y_ = 0.0;
     bool camera_initialized_ = false;
