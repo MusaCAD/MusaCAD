@@ -11,6 +11,8 @@ struct ZoomView : command::ViewControl {
     double scale = 2;
     bool bounds = true;
     int sets = 0;
+    bool pan = false;
+    void set_pan_mode(bool on) override { pan = on; }
     void zoom_extents() override { ++sets; }
     void zoom_scale(double f) override { scale *= f; }
     bool current_view(core::Vec2& c, double& s) override { c = center; s = scale; return true; }
@@ -91,5 +93,44 @@ TEST_CASE("Zoom All includes limits, outside geometry, and empty drawings", "[zo
     h.zoom("A");
     REQUIRE(h.view.center == core::Vec2{200, 150});
     REQUIRE(h.view.scale == Approx(800.0 / 440));
+    REQUIRE(h.mutations == 0);
+}
+
+TEST_CASE("PAN enables dragging until Enter, Escape, or another command", "[pan]") {
+    Harness h;
+    h.proc.submit_line("PAN");
+    REQUIRE(h.view.pan);
+    h.view.center = {30, 40};
+    h.proc.submit_line("");
+    REQUIRE_FALSE(h.view.pan);
+    REQUIRE_FALSE(h.proc.has_active_command());
+    h.zoom("P");
+    REQUIRE(h.view.center == core::Vec2{100, 200});
+    h.proc.submit_line("PAN");
+    h.proc.cancel();
+    REQUIRE_FALSE(h.view.pan);
+    h.proc.submit_line("PAN");
+    h.proc.start_command("LINE");
+    REQUIRE_FALSE(h.view.pan);
+    REQUIRE(h.mutations == 0);
+}
+TEST_CASE("-PAN accepts a displacement with Enter and two explicit points", "[pan]") {
+    Harness h;
+    h.proc.submit_line("-PAN");
+    h.proc.submit_line("2,3");
+    h.proc.submit_line("");
+    REQUIRE(h.view.center == core::Vec2{98, 197});
+    REQUIRE(h.view.scale == 2);
+    REQUIRE_FALSE(h.view.pan);
+    REQUIRE_FALSE(h.proc.has_active_command());
+    h.zoom("P");
+    REQUIRE(h.view.center == core::Vec2{100, 200});
+    h.proc.submit_line("-PAN");
+    h.proc.submit_line("10,20");
+    h.proc.submit_line("12,23");
+    REQUIRE(h.view.center == core::Vec2{98, 197});
+    h.proc.submit_line("-PAN");
+    h.proc.submit_line("");
+    REQUIRE(h.view.center == core::Vec2{98, 197});
     REQUIRE(h.mutations == 0);
 }

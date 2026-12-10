@@ -55,6 +55,15 @@
 namespace musacad::core {
 
 namespace {
+constexpr std::size_t kArrayObjectLimit = 100000;
+constexpr const char* kArrayLimitMessage = "Array exceeds the limit of 100,000 objects. Reduce the item count or increase the spacing.";
+
+bool array_fits(std::size_t sources, int rows, int columns) {
+    return sources > 0 && rows > 0 && columns > 0 && sources <= kArrayObjectLimit &&
+           static_cast<std::size_t>(rows) <= kArrayObjectLimit / sources &&
+           static_cast<std::size_t>(columns) <= kArrayObjectLimit / sources / static_cast<std::size_t>(rows);
+}
+
 /// Filename portion of a path (after the last '/' or '\\'), for a document tab name.
 /// The directory a drawing lives in ("" for an unsaved one): relative image paths
 /// resolve against it.
@@ -6486,34 +6495,42 @@ void GeometryEngine::apply_array_preview(const ArrayPreviewCommand& c) {
     if (c.type == 0) {
         return;
     }
-    // The array as it would be made, by the code that makes it, its copies kept aside;
-    // what it would say goes unsaid.
+    // Use the same limits and placement for previews and committed arrays.
     const std::string status = status_;
     const auto status_version = status_version_;
     array_sink_ = &array_preview_;
+    bool valid = false;
     if (c.type == 1) {
         const Vec2 sp = c.rect.auto_spacing ? array_default_spacing() : Vec2{c.rect.dx, c.rect.dy};
-        apply_array_rect(c.rect.rows, c.rect.cols, sp.x, sp.y, c.rect.angle, 0);
+        valid = apply_array_rect(c.rect.rows, c.rect.cols, sp.x, sp.y, c.rect.angle, 0);
     } else if (c.type == 2) {
         ArrayPolarCommand polar = c.polar;
         polar.group = 0;
-        apply_array_polar(polar);
+        valid = apply_array_polar(polar);
     } else {
-        apply_array_path(c.path);
+        valid = apply_array_path(c.path);
     }
     array_sink_ = nullptr;
-    status_ = status;
-    status_version_ = status_version;
+    if (valid || status_ == status) {
+        status_ = status;
+        status_version_ = status_version;
+    }
 }
 
-void GeometryEngine::apply_array_rect(int rows, int cols, double dx, double dy, double angle,
+bool GeometryEngine::apply_array_rect(int rows, int cols, double dx, double dy, double angle,
                                       std::uint64_t group) {
-    rows = std::max(rows, 1);
-    cols = std::max(cols, 1);
     const std::vector<EntityHandle> sel = selection_;
     if (sel.empty()) {
         report("Nothing selected to array.");
-        return;
+        return false;
+    }
+    if (!array_fits(sel.size(), rows, cols)) {
+        report(kArrayLimitMessage);
+        return false;
+    }
+    if (!std::isfinite(dx) || !std::isfinite(dy) || !std::isfinite(angle)) {
+        report("Array spacing and angles must be finite numbers.");
+        return false;
     }
     // AutoCAD's axis angle rotates the ROW/COLUMN DIRECTIONS, not the items: a rotated
     // rectangular array is a skewed lattice of upright copies.
@@ -6540,31 +6557,46 @@ void GeometryEngine::apply_array_rect(int rows, int cols, double dx, double dy, 
         }
     }
     if (array_sink_ != nullptr) {
-        return; // the preview's copies
+        return true; // the preview's copies
+    }
+    if (made == 0) {
+        report("Array: a 1x1 array adds nothing.");
+        return false;
     }
     redo_.clear();
     geom_dirty_ = true;
     dirty_ = true;
-    report(made == 0 ? "Array: a 1x1 array adds nothing."
-                     : "Array created: " + std::to_string(made) + " copies.");
+    report("Array created: " + std::to_string(made) + " copies.");
+    return true;
 }
 
-void GeometryEngine::apply_array_path(const ArrayPathCommand& c) {
+bool GeometryEngine::apply_array_path(const ArrayPathCommand& c) {
     const std::vector<EntityHandle> sel = selection_;
     if (sel.empty()) {
         report("Nothing selected to array.");
-        return;
+        return false;
     }
+    if (!array_fits(sel.size(), c.rows, 1)) {
+        report(kArrayLimitMessage);
+        return false;
+    }
+    if (!std::isfinite(c.spacing) || c.spacing < 0 || !std::isfinite(c.row_spacing) ||
+        (c.tangent && !std::isfinite(*c.tangent)) ||
+        (c.has_base && (!std::isfinite(c.base.x) || !std::isfinite(c.base.y)))) {
+        report("Array spacing and angles must be finite numbers; path spacing cannot be negative.");
+        return false;
+    }
+    const std::size_t max_stations = kArrayObjectLimit / sel.size() / static_cast<std::size_t>(c.rows);
     const EntityHandle path = pick_nearest(c.pick, c.pick_radius);
     if (path.is_null()) {
         report("Path array: no curve under the pick.");
-        return;
+        return false;
     }
     // The path must not also be part of what is being arrayed, or each copy would drag
     // a copy of the path along with it.
     if (std::find(sel.begin(), sel.end(), path) != sel.end()) {
         report("Path array: the path curve is part of the selection. Deselect it first.");
-        return;
+        return false;
     }
 
     // One tessellation is THE path: stations and tangents both come from it, so the
@@ -6574,9 +6606,9 @@ void GeometryEngine::apply_array_path(const ArrayPathCommand& c) {
     kernel_.tessellate(store_, path, std::max(tess_tolerance_ * 0.25, 1e-6), flat);
     PathSampler sampler;
     sampler.build(std::move(flat));
-    if (!sampler.valid()) {
+    if (!sampler.valid() || !std::isfinite(sampler.total)) {
         report("Path array: that entity has no length to array along.");
-        return;
+        return false;
     }
     const double total = sampler.total;
     const bool closed = sampler.closed;
@@ -6585,17 +6617,29 @@ void GeometryEngine::apply_array_path(const ArrayPathCommand& c) {
     // Measure steps every `spacing`, with `count` capping how many (0 = as many as fit).
     std::vector<double> stations;
     const double spacing = c.auto_spacing ? array_default_spacing().x : c.spacing;
-    if (spacing > 1e-12) {
+    if (!std::isfinite(spacing)) {
+        report("Array spacing must be a finite number.");
+        return false;
+    }
+    if (spacing > 0) {
         const int cap = c.count > 0 ? c.count : std::numeric_limits<int>::max();
         for (int i = 0; i < cap; ++i) {
             const double s = static_cast<double>(i) * spacing;
             if (s > total + 1e-9) {
                 break;
             }
+            if (stations.size() == max_stations) {
+                report(kArrayLimitMessage);
+                return false;
+            }
             stations.push_back(std::min(s, total));
         }
     } else {
         const int n = std::max(c.count, 1);
+        if (static_cast<std::size_t>(n) > max_stations) {
+            report(kArrayLimitMessage);
+            return false;
+        }
         if (n == 1) {
             stations.push_back(0.0);
         } else {
@@ -6609,7 +6653,7 @@ void GeometryEngine::apply_array_path(const ArrayPathCommand& c) {
     }
     if (stations.size() < 2) {
         report("Path array: need at least two items.");
-        return;
+        return false;
     }
 
     // The selection rides the path by ONE shared base point, so a multi-entity
@@ -6633,7 +6677,7 @@ void GeometryEngine::apply_array_path(const ArrayPathCommand& c) {
     }
     if (source.empty()) {
         report("Nothing selected to array.");
-        return;
+        return false;
     }
 
     // Tangent direction: the selection's chosen direction set along the path at the first
@@ -6683,12 +6727,13 @@ void GeometryEngine::apply_array_path(const ArrayPathCommand& c) {
         selection_ = moved;
     }
     if (array_sink_ != nullptr) {
-        return; // the preview's copies
+        return true; // the preview's copies
     }
     redo_.clear();
     geom_dirty_ = true;
     dirty_ = true;
     report("Path array created: " + std::to_string(made) + " copies along the path.");
+    return true;
 }
 
 void GeometryEngine::apply_divide_measure(const DividePathCommand& c) {
@@ -6806,7 +6851,7 @@ Vec2 GeometryEngine::array_default_spacing() const {
     return w > 1e-12 ? Vec2{w * 1.5, h * 1.5} : Vec2{1.0, 1.0};
 }
 
-void GeometryEngine::apply_array_polar(const ArrayPolarCommand& c) {
+bool GeometryEngine::apply_array_polar(const ArrayPolarCommand& c) {
     const Vec2 center = c.center;
     const int count = c.count;
     const double total_angle = c.total_angle;
@@ -6817,11 +6862,21 @@ void GeometryEngine::apply_array_polar(const ArrayPolarCommand& c) {
     const std::vector<EntityHandle> sel = selection_;
     if (sel.empty()) {
         report("Nothing selected to array.");
-        return;
+        return false;
     }
     if (count < 2) {
         report("Polar array: need at least two items.");
-        return;
+        return false;
+    }
+    if (!array_fits(sel.size(), rows, count)) {
+        report(kArrayLimitMessage);
+        return false;
+    }
+    if (!std::isfinite(total_angle) || !std::isfinite(row_spacing) ||
+        !std::isfinite(center.x) || !std::isfinite(center.y) ||
+        (c.has_base && (!std::isfinite(c.base.x) || !std::isfinite(c.base.y)))) {
+        report("Array coordinates, spacing and angles must be finite numbers.");
+        return false;
     }
     // One base point for the whole selection -- the one given, else the centre of its
     // extents -- so items that are not rotated, and the rows, keep the selection's
@@ -6892,12 +6947,13 @@ void GeometryEngine::apply_array_polar(const ArrayPolarCommand& c) {
         }
     }
     if (array_sink_ != nullptr) {
-        return; // the preview's copies
+        return true; // the preview's copies
     }
     redo_.clear();
     geom_dirty_ = true;
     dirty_ = true;
     report("Polar array created: " + std::to_string(made) + " copies.");
+    return true;
 }
 
 // The nearest boundary hit strictly forward of the moving end `mov` along fix->mov.
@@ -19245,13 +19301,14 @@ void GeometryEngine::explode_new_dimensions() {
 }
 
 void GeometryEngine::apply_one(const Command& command) {
+    bool array_changed = false;
     poly_inherit_.reset();
     // The selection as an edit finds it (cursor updates are too frequent to copy for).
     if (!std::holds_alternative<SetCursorCommand>(command)) {
         selection_before_apply_ = selection_;
     }
     std::visit(
-        [this, &command](const auto& c) {
+        [this, &command, &array_changed](const auto& c) {
             using T = std::decay_t<decltype(c)>;
             if constexpr (std::is_same_v<T, AddPointCommand> ||
                           std::is_same_v<T, AddXlineCommand> ||
@@ -19708,11 +19765,11 @@ void GeometryEngine::apply_one(const Command& command) {
             if constexpr (std::is_same_v<T, ArrayRectCommand>) {
                 array_preview_.clear();
                 const Vec2 sp = c.auto_spacing ? array_default_spacing() : Vec2{c.dx, c.dy};
-                apply_array_rect(c.rows, c.cols, sp.x, sp.y, c.angle, c.group);
+                array_changed = apply_array_rect(c.rows, c.cols, sp.x, sp.y, c.angle, c.group);
             }
             if constexpr (std::is_same_v<T, ArrayPathCommand>) {
                 array_preview_.clear();
-                apply_array_path(c);
+                array_changed = apply_array_path(c);
             }
             if constexpr (std::is_same_v<T, ArrayPreviewCommand>) {
                 apply_array_preview(c);
@@ -19758,7 +19815,7 @@ void GeometryEngine::apply_one(const Command& command) {
             }
             if constexpr (std::is_same_v<T, ArrayPolarCommand>) {
                 array_preview_.clear();
-                apply_array_polar(c);
+                array_changed = apply_array_polar(c);
             }
             if constexpr (std::is_same_v<T, ExtendPickCommand>) {
                 apply_extend(c.pick, c.radius, c.group);
@@ -22131,7 +22188,7 @@ void GeometryEngine::apply_one(const Command& command) {
     // Any geometry-mutating command marks the drawing dirty. Persistence and pure
     // view/selection commands manage the flag themselves (or leave it alone).
     std::visit(
-        [this](const auto& c) {
+        [this, array_changed](const auto& c) {
             using T = std::decay_t<decltype(c)>;
             constexpr bool view_or_io =
                 std::is_same_v<T, SetCursorCommand> || std::is_same_v<T, SelectPickCommand> ||
@@ -22174,6 +22231,10 @@ void GeometryEngine::apply_one(const Command& command) {
                 std::is_same_v<T, SetUnitsDefaultsCommand> || // a setting, not an edit
                 std::is_same_v<T, GripDragCommand>; // Commit sets dirty_ itself
             bool edit = !view_or_io;
+            if constexpr (std::is_same_v<T, ArrayRectCommand> || std::is_same_v<T, ArrayPolarCommand> ||
+                          std::is_same_v<T, ArrayPathCommand>) {
+                edit = array_changed;
+            }
             if constexpr (std::is_same_v<T, PasteDocumentCommand>) {
                 edit = !c.load_only; // read in as the clip only: nothing pasted yet
             }

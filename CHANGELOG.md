@@ -6,6 +6,22 @@
 All notable changes to Musa CAD are recorded here. This project aims to follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- Space now accepts commands, confirms values and finishes prompts like Enter, with
+  DYN on or off. At an empty command prompt, Space and Enter repeat the last command.
+  Spaces in text and names, lasso mode switching and dialog controls keep their usual behavior (#117).
+- Backspace in dynamic input removes complete Unicode characters without corrupting text (#118).
+- PAN supports left-button dragging, hand cursors and a shortcut menu for exiting or
+  changing the view. Zoom Previous restores the view from before PAN. In -PAN, Enter
+  after the first point uses that point as the displacement (#72).
+- Rectangular, polar and path arrays reject results above 100,000 objects, including
+  all source objects and rows. Previews use the same limit. Rejected arrays preserve
+  geometry, selection, undo/redo history and the drawing's saved state (#119).
+- Array prompts reject out-of-range counts and allow invalid expressions to be corrected.
+  Very small polar angles and path spacing no longer cause integer overflow or unbounded expansion (#119).
+
 ## 0.10.0 - 2026-11-29
 
 ### Added

@@ -608,9 +608,9 @@ private:
     void join_close(EntityHandle h, std::uint64_t group);
     void apply_rotate(Vec2 base, double angle, std::uint64_t group, bool copy = false);
     void apply_scale(Vec2 base, double factor, std::uint64_t group, bool copy = false);
-    void apply_array_rect(int rows, int cols, double dx, double dy, double angle,
+    bool apply_array_rect(int rows, int cols, double dx, double dy, double angle,
                           std::uint64_t group);
-    void apply_array_path(const ArrayPathCommand& c);
+    bool apply_array_path(const ArrayPathCommand& c);
     void apply_divide_measure(const DividePathCommand& c);
     void apply_break(const BreakCommand& c);
     void apply_align(const AlignSelectionCommand& c);
@@ -692,7 +692,7 @@ private:
     /// One and a half times the selection's width and height (either from the other when it
     /// has none): an array's default spacing.
     [[nodiscard]] Vec2 array_default_spacing() const;
-    void apply_array_polar(const ArrayPolarCommand& c);
+    bool apply_array_polar(const ArrayPolarCommand& c);
     void apply_extend(Vec2 pick, double radius, std::uint64_t group);
     void apply_fillet(Vec2 pick1, Vec2 pick2, double radius, double pick_radius,
                       std::uint64_t group, bool trim = true);

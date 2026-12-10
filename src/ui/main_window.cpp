@@ -1532,11 +1532,11 @@ void MainWindow::dump_ui() {
 }
 
 bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
-    // A modal editor owns every key, including when a toolbar button has focus.
+    // Dialogs and popup menus own their keys, including when a button has focus.
     // Routing Escape to the drawing here could destroy the command whose editor
     // is still running inside its input handler.
     if ((event->type() == QEvent::KeyPress || event->type() == QEvent::KeyRelease) &&
-        QApplication::activeModalWidget() != nullptr) {
+        (QApplication::activeModalWidget() != nullptr || QApplication::activePopupWidget() != nullptr)) {
         return QMainWindow::eventFilter(watched, event);
     }
     // The layer combo's list: a click on a state icon switches the layer on or off, freezes
@@ -1602,6 +1602,10 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
     }
     if (event->type() == QEvent::KeyPress) {
         auto* ke = static_cast<QKeyEvent*>(event);
+        if (ke->key() == Qt::Key_Space && ke->modifiers() == Qt::NoModifier &&
+            viewport_ != nullptr && viewport_->cycle_lasso_mode()) {
+            return true;
+        }
         // On-canvas command ENTRY (idle, canvas mode): route command keystrokes to the
         // canvas entry box + autocomplete BEFORE the bottom command line. Gated on F12
         // (canvas mode) + idle; yields to the Properties palette. Non-command keys
@@ -1618,7 +1622,9 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
             const bool in_vp = fw == nullptr ||
                                (viewport_container_ != nullptr &&
                                 (fw == viewport_container_ || viewport_container_->isAncestorOf(fw)));
-            if ((in_cmd || in_vp) && viewport_->cmd_entry_handle_key(ke->key(), ke->text())) {
+            const bool command_key = !(ke->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier)) &&
+                                     (ke->key() != Qt::Key_Space || ke->modifiers() == Qt::NoModifier);
+            if ((in_cmd || in_vp) && command_key && viewport_->cmd_entry_handle_key(ke->key(), ke->text())) {
                 return true;
             }
         }
@@ -1636,7 +1642,7 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
             const int k = ke->key();
             // Space is Enter, except in a line of text being typed.
             if (k == Qt::Key_Escape || k == Qt::Key_Return || k == Qt::Key_Enter ||
-                (k == Qt::Key_Space && !processor_->wants_free_text())) {
+                (k == Qt::Key_Space && ke->modifiers() == Qt::NoModifier && !processor_->wants_free_text())) {
                 QWidget* fw = QApplication::focusWidget();
                 const bool in_props = properties_dock_ != nullptr && fw != nullptr &&
                                       properties_dock_->isAncestorOf(fw);
@@ -1738,6 +1744,8 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
 bool MainWindow::selftest_delete() {
     using core::AddLineCommand;
     using core::Vec2;
+    const bool saved_dyn = dyn_action_->isChecked();
+    dyn_action_->setChecked(false); // This test types into the visible command line.
     const auto pump = [](auto pred) {
         for (int i = 0; i < 600; ++i) {
             QCoreApplication::processEvents();
@@ -1766,6 +1774,7 @@ bool MainWindow::selftest_delete() {
 
     if (!select_two()) {
         std::printf("[selftest] FAIL: selection did not reach 2\n");
+        dyn_action_->setChecked(saved_dyn);
         return false;
     }
 
@@ -1783,18 +1792,20 @@ bool MainWindow::selftest_delete() {
     // Delete must edit text, NOT erase the selection.
     if (!select_two()) {
         std::printf("[selftest] FAIL: re-selection did not reach 2\n");
+        dyn_action_->setChecked(saved_dyn);
         return false;
     }
     command_widget_->debug_set_input(QStringLiteral("LIN"));
-    QCoreApplication::processEvents();
+    const bool typing = pump([this] { return command_widget_->is_typing(); });
     send_delete();
     std::this_thread::sleep_for(std::chrono::milliseconds(40));
     QCoreApplication::processEvents();
-    const bool guard_held = viewport_->selection_count() == 2;
+    const bool guard_held = typing && viewport_->selection_count() == 2;
     std::printf("[selftest] guard (Delete while typing leaves selection): %s\n",
                 guard_held ? "PASS" : "FAIL");
     command_widget_->debug_set_input(QString());
 
+    dyn_action_->setChecked(saved_dyn);
     return erased && guard_held;
 }
 
@@ -2367,7 +2378,8 @@ void MainWindow::sync_properties_panel() {
 }
 
 void MainWindow::update_dyn_surfaces() {
-    if (dyn_ == nullptr || dyn_action_ == nullptr) {
+    if (dyn_ == nullptr || dyn_action_ == nullptr || QApplication::activeModalWidget() != nullptr ||
+        QApplication::activePopupWidget() != nullptr) {
         return;
     }
     if (!dyn_action_->isChecked()) {
@@ -2481,14 +2493,18 @@ void MainWindow::reposition_dyn(double local_px, double local_py) {
 }
 
 void MainWindow::refocus_dyn() {
-    if (dyn_ == nullptr || dyn_action_ == nullptr || !dyn_action_->isChecked()) {
+    if (dyn_ == nullptr || dyn_action_ == nullptr) {
         return;
     }
     // Re-acquire focus on the next tick (after the viewport finishes the mouse
     // event), but ONLY if focus isn't already in another text input (command line /
     // PR) -- so DYN never steals keys the user directed elsewhere.
     QTimer::singleShot(0, this, [this] {
-        if (dyn_ == nullptr || !dyn_action_->isChecked()) {
+        if (dyn_ == nullptr || QApplication::activeModalWidget() != nullptr || QApplication::activePopupWidget() != nullptr) {
+            return;
+        }
+        if (!dyn_action_->isChecked()) {
+            command_widget_->focus_input();
             return;
         }
         // Canvas-only mode: the on-canvas surfaces are the input; the legacy cursor box
@@ -6983,6 +6999,157 @@ bool MainWindow::selftest_grips() {
     all = all && offset_ok;
 
     engine_->submit(core::NewDocumentCommand{});
+    return all;
+}
+
+bool MainWindow::selftest_input() {
+    bool all = true;
+    const bool saved_dyn = dyn_action_->isChecked();
+    const auto check = [&](bool ok, const char* label) {
+        std::printf("[selftest] input %s: %s\n", label, ok ? "PASS" : "FAIL");
+        all = all && ok;
+    };
+    const auto pump = [](auto pred) {
+        for (int i = 0; i < 1000; ++i) {
+            QCoreApplication::processEvents();
+            if (pred()) return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
+    auto* input = command_widget_->findChild<QLineEdit*>(QStringLiteral("CommandInput"));
+    if (!input) return false;
+    const auto key = [&](int code, const QString& text = {}, Qt::KeyboardModifiers mods = Qt::NoModifier) {
+        const bool dyn = dyn_action_->isChecked();
+        if (dyn) viewport_container_->setFocus(); else command_widget_->focus_input();
+        QKeyEvent event(QEvent::KeyPress, code, mods, text);
+        QApplication::sendEvent(dyn ? static_cast<QObject*>(viewport_) : static_cast<QObject*>(input), &event);
+    };
+    const auto type = [&](const QString& text) {
+        for (const QChar ch : text) key(ch.toUpper().unicode(), QString(ch));
+    };
+    const auto entry = [&] {
+        return dyn_action_->isChecked() ? QString::fromStdString(viewport_->sub_prompt_value()) : input->text();
+    };
+    for (const bool dyn : {false, true}) {
+        std::printf("[selftest] input DYN %s\n", dyn ? "ON" : "OFF");
+        processor_->cancel();
+        command_widget_->debug_set_input({});
+        dyn_action_->setChecked(dyn);
+        engine_->submit(core::NewDocumentCommand{});
+        pump([this] { return viewport_->line_vertex_count() == 0; });
+        type(QStringLiteral("L"));
+        key(Qt::Key_Space, QStringLiteral(" "));
+        check(processor_->has_active_command() && (processor_->last_command() == "L" || processor_->last_command() == "LINE"), "Space starts typed command");
+        processor_->submit_line("0,0");
+        processor_->submit_line("50,0");
+        check(pump([this] { return viewport_->line_vertex_count() == 2; }), "LINE creates a segment");
+        key(Qt::Key_Space, QStringLiteral(" "));
+        check(!processor_->has_active_command() && viewport_->line_vertex_count() == 2, "Space ends LINE and keeps geometry");
+        key(Qt::Key_Space, QStringLiteral(" "));
+        check(processor_->has_active_command() && (processor_->last_command() == "L" || processor_->last_command() == "LINE"), "idle Space repeats last command");
+        key(Qt::Key_Escape);
+        key(Qt::Key_Return);
+        check(processor_->has_active_command(), "idle Enter repeats last command");
+        key(Qt::Key_Escape);
+        type(QStringLiteral("LIN"));
+        key(Qt::Key_Space, QStringLiteral(" "));
+        check(processor_->has_active_command() && (processor_->last_command() == "L" || processor_->last_command() == "LINE"), "Space accepts autocomplete");
+        key(Qt::Key_Escape);
+        processor_->start_command("CIRCLE");
+        processor_->submit_line("100,100");
+        type(QStringLiteral("10"));
+        key(Qt::Key_Space, QStringLiteral(" "));
+        check(!processor_->has_active_command(), "Space commits a numeric value");
+        processor_->start_command("SELECT");
+        key(Qt::Key_Space, QStringLiteral(" "));
+        check(!processor_->has_active_command(), "Space finishes object selection");
+        processor_->start_command("-MTEXT");
+        processor_->submit_line("0,0");
+        processor_->submit_line("50,20");
+        check(processor_->wants_free_text(), "MTEXT enters text mode");
+        type(QStringLiteral("Room"));
+        key(Qt::Key_Space, QStringLiteral(" "));
+        type(QStringLiteral("A"));
+        check(entry() == QStringLiteral("Room A") && processor_->has_active_command(), "Space remains a character in text");
+        type(QString::fromUtf8(" é"));
+        key(Qt::Key_Backspace);
+        check(entry() == QStringLiteral("Room A "), "Backspace removes a whole UTF-8 character");
+        type(QString::fromUtf8("e\u0301"));
+        key(Qt::Key_Backspace);
+        check(entry() == (dyn ? QStringLiteral("Room A ") : QStringLiteral("Room A e")),
+              "Backspace keeps combining text valid");
+        key(Qt::Key_Escape);
+        command_widget_->debug_set_input({});
+        processor_->start_command("PAN");
+        core::Vec2 before, after;
+        double scale = 0;
+        viewport_->current_view(before, scale);
+        const QPointF start(viewport_->width() / 2.0, viewport_->height() / 2.0);
+        const auto mouse = [&](QEvent::Type kind, QPointF pos, Qt::MouseButton button, Qt::MouseButtons buttons) {
+            QMouseEvent event(kind, pos, QPointF(viewport_->mapToGlobal(pos.toPoint())), button, buttons, Qt::NoModifier);
+            QApplication::sendEvent(viewport_, &event);
+        };
+        mouse(QEvent::MouseButtonPress, start, Qt::LeftButton, Qt::LeftButton);
+        mouse(QEvent::MouseMove, start + QPointF(40, 20), Qt::NoButton, Qt::LeftButton);
+        mouse(QEvent::MouseButtonRelease, start + QPointF(40, 20), Qt::LeftButton, Qt::NoButton);
+        QCoreApplication::processEvents();
+        viewport_->current_view(after, scale);
+        check(core::length(after - before) > 0 && processor_->has_active_command(), "PAN drags with left button and stays active");
+        if (!dyn) check(input->hasFocus(), "drawing click returns focus to command line");
+        key(Qt::Key_Space, QStringLiteral(" "));
+        check(!processor_->has_active_command() && viewport_->cursor().shape() != Qt::OpenHandCursor,
+              "Space exits PAN and restores cursor");
+        processor_->submit_line("ZOOM"); processor_->submit_line("P");
+        check(pump([&] {
+            viewport_->current_view(after, scale);
+            return core::length(after - before) < 1e-8;
+        }), "Zoom Previous restores pre-PAN view");
+        processor_->start_command("PAN");
+        bool chose_exit = false;
+        QTimer::singleShot(60, this, [&] {
+            auto* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+            if (!menu || menu->objectName() != QLatin1String("PanMenu")) return;
+            menu->setActiveAction(menu->actions().front());
+            connect(menu->actions().front(), &QAction::triggered, menu, [&] { chose_exit = true; });
+            if (qEnvironmentVariableIsSet("MUSACAD_INPUT_SHOT")) {
+                grab().save(qEnvironmentVariable("MUSACAD_INPUT_SHOT"));
+            }
+            QKeyEvent enter(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+            QApplication::sendEvent(menu, &enter);
+            menu->close();
+        });
+        mouse(QEvent::MouseButtonPress, start, Qt::RightButton, Qt::RightButton);
+        check(chose_exit && !processor_->has_active_command(), "PAN menu accepts Enter without command interception");
+        processor_->start_command("SELECT");
+        const QPointF empty(25, 25);
+        mouse(QEvent::MouseButtonPress, empty, Qt::LeftButton, Qt::LeftButton);
+        mouse(QEvent::MouseMove, empty + QPointF(30, 20), Qt::NoButton, Qt::LeftButton);
+        check(viewport_->cycle_lasso_mode(), "drag starts lasso selection");
+        key(Qt::Key_Space, QStringLiteral(" "));
+        check(processor_->has_active_command() && viewport_->cycle_lasso_mode(), "Space cycles lasso without ending selection");
+        mouse(QEvent::MouseButtonRelease, empty + QPointF(30, 20), Qt::LeftButton, Qt::NoButton);
+        processor_->cancel();
+        processor_->start_command("LINE");
+        {
+            QDialog dialog(this);
+            QPushButton button(QStringLiteral("Close"), &dialog);
+            connect(&button, &QPushButton::clicked, &dialog, &QDialog::accept);
+            QTimer::singleShot(40, &dialog, [&] {
+                button.setFocus();
+                QKeyEvent press(QEvent::KeyPress, Qt::Key_Space, Qt::NoModifier, QStringLiteral(" "));
+                QKeyEvent release(QEvent::KeyRelease, Qt::Key_Space, Qt::NoModifier, QStringLiteral(" "));
+                QApplication::sendEvent(&button, &press);
+                QApplication::sendEvent(&button, &release);
+                if (dialog.isVisible()) dialog.reject();
+            });
+            check(dialog.exec() == QDialog::Accepted && processor_->has_active_command(), "dialog buttons keep Space while a command is active");
+        }
+        processor_->cancel();
+    }
+    dyn_action_->setChecked(saved_dyn);
+    engine_->submit(core::NewDocumentCommand{});
+    pump([this] { return viewport_->line_vertex_count() == 0; });
     return all;
 }
 

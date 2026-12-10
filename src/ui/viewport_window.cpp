@@ -7,6 +7,8 @@
 
 #include "musacad/core/grips.hpp"
 
+#include <QTextBoundaryFinder>
+
 #include <array>
 #include <vector>
 #include <cctype>
@@ -1445,6 +1447,15 @@ bool ViewportWindow::selection_bounds(core::Vec2& mn, core::Vec2& mx) {
     return has_sel_bounds_;
 }
 
+void ViewportWindow::set_pan_mode(bool on) {
+    pan_mode_ = on;
+    panning_ = false;
+    pan_button_ = Qt::NoButton;
+    if (on) setCursor(Qt::OpenHandCursor);
+    else unsetCursor();
+    rebuild_overlay();
+}
+
 void ViewportWindow::set_match_cursor(bool on) {
     if (on) {
         // A simple drawn paintbrush (Qt has no built-in one): a wooden handle, a metal
@@ -1961,7 +1972,8 @@ bool ViewportWindow::render_frame(RenderSession& state) {
         renderer.set_grid_settings(grid_settings_);
     }
     const bool presenting = presentation_.load(std::memory_order_relaxed);
-    renderer.set_cursor(cursor_inside_.load(std::memory_order_relaxed) &&
+    renderer.set_cursor(!pan_mode_.load(std::memory_order_relaxed) &&
+                        cursor_inside_.load(std::memory_order_relaxed) &&
                             (!presenting || presentation_cursor_.load(std::memory_order_relaxed)),
                         static_cast<float>(cursor_px_x_.load(std::memory_order_relaxed)),
                         static_cast<float>(cursor_px_y_.load(std::memory_order_relaxed)));
@@ -2235,6 +2247,25 @@ void ViewportWindow::mousePressEvent(QMouseEvent* event) {
         show_osnap_menu(event->globalPosition().toPoint());
         return;
     }
+    if (event->button() == Qt::RightButton && pan_mode_ && processor_ != nullptr) {
+        QMenu menu;
+        menu.setObjectName(QStringLiteral("PanMenu"));
+        menu.addAction(QStringLiteral("Exit"));
+        menu.addSeparator();
+        QAction* extents = menu.addAction(QStringLiteral("Zoom Extents"));
+        QAction* window = menu.addAction(QStringLiteral("Zoom Window"));
+        QAction* previous = menu.addAction(QStringLiteral("Zoom Previous"));
+        QAction* chosen = menu.exec(event->globalPosition().toPoint());
+        if (chosen != nullptr) {
+            processor_->cancel();
+            if (chosen == extents || chosen == window || chosen == previous) {
+                processor_->start_macro("ZOOM", {chosen == extents ? "E" : chosen == window ? "W" : "P"});
+            }
+        }
+        rebuild_overlay();
+        Q_EMIT pickerInteracted();
+        return;
+    }
     if (event->button() == Qt::RightButton) {
         // AutoCAD: right-click is Enter while a command is running -- it ends "Select
         // objects:" and accepts a prompt's default. Idle right-click on a polyline grip
@@ -2273,8 +2304,11 @@ void ViewportWindow::mousePressEvent(QMouseEvent* event) {
         }
         return;
     }
-    if (event->button() == Qt::MiddleButton) {
+    if (event->button() == Qt::MiddleButton ||
+        (event->button() == Qt::LeftButton && pan_mode_)) {
         panning_ = true;
+        pan_button_ = event->button();
+        if (pan_mode_) setCursor(Qt::ClosedHandCursor);
         last_x_ = event->position().x();
         last_y_ = event->position().y();
         return;
@@ -2665,8 +2699,11 @@ void ViewportWindow::mouseMoveEvent(QMouseEvent* event) {
 }
 
 void ViewportWindow::mouseReleaseEvent(QMouseEvent* event) {
-    if (event->button() == Qt::MiddleButton) {
+    if (event->button() == pan_button_) {
         panning_ = false;
+        pan_button_ = Qt::NoButton;
+        if (pan_mode_) setCursor(Qt::OpenHandCursor);
+        Q_EMIT pickerInteracted();
         return;
     }
     if (event->button() == Qt::LeftButton && freehand_pending_ && processor_ != nullptr) {
@@ -4248,10 +4285,13 @@ bool ViewportWindow::cmd_entry_handle_key(int key, const QString& text) {
             return true;
         }
         return false;
+    case Qt::Key_Space:
     case Qt::Key_Return:
     case Qt::Key_Enter: {
         if (!cmd_active_) {
-            return false;
+            sync_selection_to_processor();
+            processor_->submit_line("");
+            return true;
         }
         std::string run = cmd_entry_;
         if (!processor_->registry().contains(cmd_entry_) && n > 0) {
@@ -4446,7 +4486,14 @@ bool ViewportWindow::sub_prompt_handle_key(int key, const QString& text) {
         if (sub_entry_.empty()) {
             return false;
         }
-        sub_entry_.pop_back();
+        {
+            QString entry = QString::fromUtf8(sub_entry_.data(), static_cast<qsizetype>(sub_entry_.size()));
+            QTextBoundaryFinder boundary(QTextBoundaryFinder::Grapheme, entry);
+            boundary.toEnd();
+            const auto start = boundary.toPreviousBoundary();
+            entry.truncate(std::max(qsizetype{0}, start));
+            sub_entry_ = entry.toUtf8().toStdString();
+        }
         rebuild_overlay();
         return true;
     default:
@@ -4621,6 +4668,13 @@ void ViewportWindow::keyReleaseEvent(QKeyEvent* event) {
     QWindow::keyReleaseEvent(event);
 }
 
+bool ViewportWindow::cycle_lasso_mode() {
+    if (!lasso_active_) return false;
+    lasso_mode_ = lasso_mode_ % 3 + 1;
+    rebuild_overlay();
+    return true;
+}
+
 void ViewportWindow::keyPressEvent(QKeyEvent* event) {
     if (event->key() == Qt::Key_Control) {
         rebuild_overlay(); // "hold Ctrl to switch direction": the ARC band flips at once
@@ -4653,9 +4707,7 @@ void ViewportWindow::keyPressEvent(QKeyEvent* event) {
         handle_escape();
         return;
     }
-    if (event->key() == Qt::Key_Space && lasso_active_) {
-        lasso_mode_ = lasso_mode_ % 3 + 1; // window -> crossing -> fence -> window
-        rebuild_overlay();
+    if (event->key() == Qt::Key_Space && event->modifiers() == Qt::NoModifier && cycle_lasso_mode()) {
         return;
     }
     const bool ctrl = (event->modifiers() & Qt::ControlModifier) != 0;

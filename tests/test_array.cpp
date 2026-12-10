@@ -14,6 +14,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <filesystem>
+#include <limits>
 #include <string>
 #include <thread>
 #include <variant>
@@ -667,4 +669,180 @@ TEST_CASE("ARRAYPATH asks for the rows and the tangent vector (#51)") {
             REQUIRE_FALSE(p->tangent.has_value());
         }
     }
+}
+
+TEST_CASE("ARRAY: oversized operations and previews preserve geometry and redo", "[array][limits]") {
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {1, 0}, 1});
+    engine.submit(AddLineCommand{{0, 2}, {1, 2}, 2});
+    engine.submit(AddLineCommand{{0, 4}, {1, 4}, 3});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 6; }));
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 4; }));
+    engine.submit(SelectAllCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.selection.size() == 2; }));
+    const auto selection = engine.snapshot().selection;
+    const auto path = (std::filesystem::temp_directory_path() /
+        ("musacad-array-limit-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".musa")).string();
+    engine.submit(SaveDocumentCommand{path});
+    REQUIRE(wait_until(engine, [](const auto& s) { return !s.dirty; }));
+    const auto reject = [&](Command command) {
+        const auto version = engine.snapshot().status_version;
+        engine.submit(std::move(command));
+        REQUIRE(wait_until(engine, [&](const auto& s) { return s.status_version > version; }));
+        REQUIRE(engine.snapshot().status.find("100,000") != std::string::npos);
+        REQUIRE(engine.snapshot().line_vertices.size() == 4);
+        REQUIRE(engine.snapshot().selection == selection);
+        REQUIRE_FALSE(engine.snapshot().dirty);
+    };
+    SECTION("rectangular source count and dimensions") {
+        reject(ArrayRectCommand{.rows = 2, .cols = 25001, .dx = 2, .dy = 2, .group = 4});
+    }
+    SECTION("polar count multiplication cannot overflow") {
+        ArrayPolarCommand command;
+        command.count = std::numeric_limits<int>::max();
+        command.rows = std::numeric_limits<int>::max();
+        command.group = 4;
+        reject(command);
+    }
+    SECTION("preview uses the same limit") {
+        ArrayPreviewCommand command;
+        command.type = 1;
+        command.rect.rows = 2;
+        command.rect.cols = 25001;
+        reject(command);
+    }
+    engine.submit(RedoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 6; }));
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 4; }));
+    engine.stop();
+    std::filesystem::remove(path);
+}
+
+TEST_CASE("ARRAY: path limits apply before moving the source", "[array][limits]") {
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {100, 0}, 1});
+    engine.submit(AddLineCommand{{0, 50}, {1, 50}, 2});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 4; }));
+    engine.submit(SelectPickCommand{{0.5, 50}, 0.5, false});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.selection.size() == 1; }));
+    const auto selection = engine.snapshot().selection;
+    ArrayPathCommand command;
+    command.pick = {50, 0};
+    command.pick_radius = 1;
+    command.has_base = true;
+    command.base = {0, 50};
+    command.group = 3;
+    SECTION("fill entire path with tiny spacing") { command.spacing = 1e-14; command.count = 0; }
+    SECTION("divide exceeds the object limit") { command.count = 100001; }
+    SECTION("rows count toward the limit") { command.count = 50001; command.rows = 2; }
+    SECTION("too many rows") { command.count = 2; command.rows = std::numeric_limits<int>::max(); }
+    SECTION("preview is bounded too") { command.count = 100001; }
+    const auto version = engine.snapshot().status_version;
+    ArrayPreviewCommand preview;
+    preview.type = 3;
+    preview.path = command;
+    engine.submit(preview);
+    REQUIRE(wait_until(engine, [&](const auto& s) { return s.status_version > version; }));
+    REQUIRE(engine.snapshot().status.find("100,000") != std::string::npos);
+    engine.submit(command);
+    REQUIRE(wait_until(engine, [&](const auto& s) { return s.status_version > version + 1; }));
+    REQUIRE(engine.snapshot().line_vertices.size() == 4);
+    REQUIRE(engine.snapshot().selection == selection);
+    REQUIRE(has_vertex_near(engine.snapshot(), {0, 50}, 1e-9));
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 2; }));
+    engine.stop();
+}
+
+TEST_CASE("ARRAY: invalid counts can be corrected without leaving the prompt", "[array][limits]") {
+    for (const char* invalid : {"2147483648", "1e100", "nan", "inf", "2.5", "-3"}) {
+        INFO(invalid);
+        ProcHarness h;
+        h.proc.set_selection_count(1);
+        for (const char* text : {"ARRAYRECT", "COUNT"}) h.proc.submit_line(text);
+        const auto prompt = h.out.prompt;
+        h.proc.submit_line(invalid);
+        REQUIRE(h.out.prompt == prompt);
+        h.proc.submit_line("2");
+        h.proc.submit_line("3");
+        h.proc.submit_line("");
+        const auto it = std::find_if(h.cmds.begin(), h.cmds.end(), [](const auto& c) {
+            return std::holds_alternative<ArrayRectCommand>(c);
+        });
+        REQUIRE(it != h.cmds.end());
+        REQUIRE(std::get<ArrayRectCommand>(*it).cols == 2);
+        REQUIRE(std::get<ArrayRectCommand>(*it).rows == 3);
+    }
+    ProcHarness h;
+    h.proc.set_selection_count(1);
+    for (const char* text : {"ARRAYRECT", "COUNT", "EXPRESSION"}) h.proc.submit_line(text);
+    const auto prompt = h.out.prompt;
+    h.proc.submit_line("2147483648");
+    REQUIRE(h.out.prompt == prompt);
+    h.proc.submit_line("1+2");
+    h.proc.submit_line("2");
+    h.proc.submit_line("");
+    const auto it = std::find_if(h.cmds.begin(), h.cmds.end(), [](const auto& c) {
+        return std::holds_alternative<ArrayRectCommand>(c);
+    });
+    REQUIRE(it != h.cmds.end());
+    REQUIRE(std::get<ArrayRectCommand>(*it).cols == 3);
+}
+
+TEST_CASE("ARRAY: classic counts and tiny polar angles are validated", "[array][limits]") {
+    ProcHarness h;
+    h.proc.set_selection_count(1);
+    for (const char* text : {"-ARRAY", "R"}) h.proc.submit_line(text);
+    auto prompt = h.out.prompt;
+    for (const char* text : {"2147483648", "1e100", "2.5", "-3", "abc"}) {
+        h.proc.submit_line(text);
+        REQUIRE(h.out.prompt == prompt);
+        REQUIRE(h.cmds.empty());
+    }
+    for (const char* text : {"2", "3", "10", "20"}) h.proc.submit_line(text);
+    REQUIRE(std::get<ArrayRectCommand>(h.cmds.back()).rows == 2);
+    h.cmds.clear();
+    for (const char* text : {"-ARRAY", "P", "0,0", "", "360"}) h.proc.submit_line(text);
+    prompt = h.out.prompt;
+    h.proc.submit_line("0.000000001");
+    REQUIRE(h.out.prompt == prompt);
+    REQUIRE(h.cmds.empty());
+    h.proc.submit_line("90");
+    h.proc.submit_line("Y");
+    REQUIRE(std::get<ArrayPolarCommand>(h.cmds.back()).count == 4);
+}
+
+TEST_CASE("ARRAY: valid copies survive undo, redo, native reopen and plot", "[array][persistence]") {
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {1, 0}, 1});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 2; }));
+    engine.submit(SelectAllCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.selection.size() == 1; }));
+    engine.submit(ArrayRectCommand{.rows = 2, .cols = 3, .dx = 10, .dy = 10, .group = 2});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 12; }));
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 2; }));
+    engine.submit(RedoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 12; }));
+    const auto path = (std::filesystem::temp_directory_path() /
+        ("musacad-array-roundtrip-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".musa")).string();
+    engine.submit(SaveDocumentCommand{path});
+    REQUIRE(wait_until(engine, [](const auto& s) { return !s.dirty; }));
+    engine.submit(NewDocumentCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.empty(); }));
+    engine.submit(OpenDocumentCommand{path});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 12; }));
+    REQUIRE_FALSE(engine.snapshot().dirty);
+    const auto version = engine.plot_snapshot_version();
+    engine.submit(BuildPlotSnapshotCommand{});
+    REQUIRE(wait_until(engine, [&](const auto&) { return engine.plot_snapshot_version() > version; }));
+    REQUIRE(engine.plot_snapshot().line_vertices.size() == 12);
+    REQUIRE(has_vertex_near(engine.plot_snapshot(), {21, 10}, 1e-9));
+    engine.stop();
+    std::filesystem::remove(path);
 }
