@@ -117,6 +117,7 @@ public:
     [[nodiscard]] const QString& title() const noexcept { return title_; }
     /// What its title shows in: the label, or the slide-out's button once it has one.
     [[nodiscard]] QWidget* title_widget() const;
+    void cancel_title_drag();
 
     /// The panel's tool buttons in the order they were added: those on the panel itself, or
     /// (`slideout`) those on its slide-out. Read by `musacad --dump-wiki-data`, which records
@@ -124,8 +125,8 @@ public:
     [[nodiscard]] std::vector<QToolButton*> tool_buttons(bool slideout = false) const;
 
 signals:
-    /// The panel's title was dragged off the ribbon (#78): float it, under `global`.
-    void tear_off_requested(QPoint global);
+    /// Move a panel within the ribbon, or float it when released outside.
+    void title_dragged(QPoint global, bool finished);
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override; // click-outside dismiss, title drag
@@ -170,7 +171,8 @@ private:
     QToolButton* flyout_btn_ = nullptr;
     QFrame* popout_ = nullptr;
     bool filter_on_ = false; // is this panel currently a qApp event filter? (popout open)
-    QPoint drag_from_;        // a press on the title, where (a drag from it floats the panel)
+    QPoint drag_from_; // the title press that starts a reorder or floating drag
+    bool title_dragging_ = false;
     bool drag_armed_ = false;
 };
 
@@ -266,12 +268,18 @@ private:
     bool persist_ = false;
     void show_customize_menu(const QPoint& global);
     void save_shown() const;
+    void drag_panel(RibbonPanel* panel, QPoint global, bool finished);
+    void cancel_panel_drag();
+    void apply_panel_order(int page);
+    RibbonPanel* dragging_panel_ = nullptr;
+    QFrame* panel_drop_marker_ = nullptr;
     /// AutoCAD's minimize states, the minimize button stepping through them: the full
     /// ribbon, its tabs only, the panels as titles, the panels as buttons.
     enum class MinimizeMode : std::uint8_t { Full, Tabs, PanelTitles, PanelButtons };
     MinimizeMode mode_ = MinimizeMode::Full;
     void set_mode(MinimizeMode m);
     bool just_restored_ = false; ///< a click just brought the panels back (its double-click is not a toggle)
+    std::vector<std::vector<RibbonPanel*>> panel_order_; // includes floating and hidden panels
     std::vector<QHBoxLayout*> page_layouts_; // indexed by page index
     std::vector<QScrollArea*> page_scrolls_; // indexed by page index
 
@@ -291,7 +299,6 @@ private:
     struct Floating {
         RibbonPanel* panel = nullptr;
         int page = -1;
-        int index = 0; ///< where it was in its page
         QWidget* window = nullptr;
     };
     std::vector<Floating> floating_;

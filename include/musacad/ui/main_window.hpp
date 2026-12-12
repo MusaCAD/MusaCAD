@@ -124,6 +124,7 @@ public:
     bool selftest_drafting();
     bool selftest_input();
     bool selftest_qat();
+    bool selftest_ribbon_order();
     bool selftest_page_setups();
     bool selftest_block_editor();
     /// Real-window self-test: PR palette multiplicity (none/one/many-same/mixed),

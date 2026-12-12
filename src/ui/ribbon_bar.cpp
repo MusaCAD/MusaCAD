@@ -14,6 +14,7 @@
 #include <QHash>
 #include <QIcon>
 #include <QLabel>
+#include <QKeyEvent>
 #include <QMenu>
 #include <QMouseEvent>
 #include <QPainter>
@@ -612,25 +613,38 @@ QWidget* RibbonPanel::title_widget() const {
     return title_label_;
 }
 
+void RibbonPanel::cancel_title_drag() {
+    drag_armed_ = false;
+    title_dragging_ = false;
+    if (auto* title = title_widget()) title->unsetCursor();
+    if (title_button_ != nullptr) title_button_->setDown(false);
+}
+
 bool RibbonPanel::eventFilter(QObject* watched, QEvent* event) {
-    // The title dragged away: the ribbon floats the panel (#78).
     if (watched == title_label_ || watched == title_button_) {
         if (event->type() == QEvent::MouseButtonPress) {
             const auto* me = static_cast<QMouseEvent*>(event);
             drag_armed_ = me->button() == Qt::LeftButton;
             drag_from_ = me->globalPosition().toPoint();
+            if (drag_armed_ && watched == title_label_) {
+                event->accept();
+                return true;
+            }
         } else if (event->type() == QEvent::MouseButtonRelease) {
-            drag_armed_ = false;
+            cancel_title_drag();
         } else if (event->type() == QEvent::MouseMove && drag_armed_) {
             const auto* me = static_cast<QMouseEvent*>(event);
             const QPoint gp = me->globalPosition().toPoint();
             if ((me->buttons() & Qt::LeftButton) != 0 &&
-                (gp - drag_from_).manhattanLength() > QApplication::startDragDistance() * 4) {
-                drag_armed_ = false;
-                if (title_button_ != nullptr) {
-                    title_button_->setDown(false); // the release that ends the drag is no click
+                (title_dragging_ || (gp - drag_from_).manhattanLength() > QApplication::startDragDistance())) {
+                if (!title_dragging_) {
+                    if (popout_ != nullptr) popout_->hide();
+                    if (expander_popout_ != nullptr) expander_popout_->hide();
                 }
-                emit tear_off_requested(gp);
+                title_dragging_ = true;
+                title_widget()->setCursor(Qt::ClosedHandCursor);
+                if (title_button_ != nullptr) title_button_->setDown(false);
+                emit title_dragged(gp, false);
                 return true;
             }
         }
@@ -863,6 +877,7 @@ void RibbonBar::save_shown() const {
     }
     QStringList tabs;
     QStringList panels;
+    QVariantMap panel_order;
     for (int i = 0; i < tabs_->count(); ++i) {
         const int page = page_of_tab(i);
         if (page < 0 || is_contextual_page(page)) {
@@ -871,11 +886,12 @@ void RibbonBar::save_shown() const {
         if (!tabs_->isTabVisible(i)) {
             tabs << tabs_->tabText(i);
         }
-        for (RibbonPanel* p : panels_of(page)) {
-            if (p->isHidden()) {
-                panels << tabs_->tabText(i) + QLatin1Char('/') + p->title();
-            }
+        QStringList names;
+        for (RibbonPanel* p : panel_order_.at(static_cast<std::size_t>(page))) {
+            names << p->title();
+            if (p->isHidden()) panels << tabs_->tabText(i) + QLatin1Char('/') + p->title();
         }
+        panel_order.insert(tabs_->tabText(i), names);
     }
     QStringList order; // the fixed tabs as the user has arranged them
     for (int i = 0; i < tabs_->count(); ++i) {
@@ -888,6 +904,7 @@ void RibbonBar::save_shown() const {
     s.setValue(QStringLiteral("ribbon/hidden_tabs"), tabs);
     s.setValue(QStringLiteral("ribbon/hidden_panels"), panels);
     s.setValue(QStringLiteral("ribbon/tab_order"), order);
+    s.setValue(QStringLiteral("ribbon/panel_order"), panel_order);
 }
 
 void RibbonBar::restore_shown() {
@@ -897,6 +914,7 @@ void RibbonBar::restore_shown() {
     const QSettings s;
     const QStringList tabs = s.value(QStringLiteral("ribbon/hidden_tabs")).toStringList();
     const QStringList panels = s.value(QStringLiteral("ribbon/hidden_panels")).toStringList();
+    const QVariantMap panel_order = s.value(QStringLiteral("ribbon/panel_order")).toMap();
     // The order the tabs were dragged into: each named one moved to its place in turn (a tab
     // this version does not have is passed over; a new one stays where it is).
     const QStringList order = s.value(QStringLiteral("ribbon/tab_order")).toStringList();
@@ -920,6 +938,15 @@ void RibbonBar::restore_shown() {
             continue;
         }
         tabs_->setTabVisible(i, !tabs.contains(tabs_->tabText(i)));
+        auto& existing = panel_order_.at(static_cast<std::size_t>(page));
+        std::vector<RibbonPanel*> ordered;
+        for (const auto& name : panel_order.value(tabs_->tabText(i)).toStringList()) {
+            const auto found = std::find_if(existing.begin(), existing.end(), [&](auto* p) { return p->title() == name; });
+            if (found != existing.end() && std::find(ordered.begin(), ordered.end(), *found) == ordered.end()) ordered.push_back(*found);
+        }
+        for (auto* p : existing) if (std::find(ordered.begin(), ordered.end(), p) == ordered.end()) ordered.push_back(p);
+        existing = std::move(ordered);
+        apply_panel_order(page);
         for (RibbonPanel* p : panels_of(page)) {
             p->setVisible(!panels.contains(tabs_->tabText(i) + QLatin1Char('/') + p->title()));
         }
@@ -984,6 +1011,7 @@ int RibbonBar::create_page() {
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     const int page_index = pages_->addWidget(scroll);
+    panel_order_.emplace_back();
     page_layouts_.push_back(layout);
     page_scrolls_.push_back(scroll);
     return page_index;
@@ -1008,8 +1036,91 @@ RibbonPanel* RibbonBar::add_panel(int page_index, const QString& title, int prio
     panel->set_priority(priority);
     QHBoxLayout* layout = page_layouts_.at(static_cast<std::size_t>(page_index));
     layout->insertWidget(layout->count() - 1, panel); // before the trailing stretch
-    connect(panel, &RibbonPanel::tear_off_requested, this, [this, panel](QPoint g) { float_panel(panel, g); });
+    panel_order_.at(static_cast<std::size_t>(page_index)).push_back(panel);
+    connect(panel, &RibbonPanel::title_dragged, this,
+            [this, panel](QPoint global, bool finished) { drag_panel(panel, global, finished); });
     return panel;
+}
+
+void RibbonBar::apply_panel_order(int page) {
+    auto* layout = page_layouts_.at(static_cast<std::size_t>(page));
+    int position = 0;
+    for (auto* panel : panel_order_.at(static_cast<std::size_t>(page))) {
+        if (is_floating(panel)) continue;
+        layout->removeWidget(panel);
+        layout->insertWidget(position++, panel);
+    }
+}
+
+void RibbonBar::cancel_panel_drag() {
+    if (dragging_panel_ != nullptr) dragging_panel_->cancel_title_drag();
+    dragging_panel_ = nullptr;
+    if (panel_drop_marker_ != nullptr) panel_drop_marker_->hide();
+    qApp->removeEventFilter(this);
+}
+
+void RibbonBar::drag_panel(RibbonPanel* panel, QPoint global, bool finished) {
+    const int page = pages_->currentIndex();
+    if (page < 0 || is_contextual_page(page) || is_floating(panel)) {
+        panel->cancel_title_drag();
+        cancel_panel_drag();
+        return;
+    }
+    auto& order = panel_order_.at(static_cast<std::size_t>(page));
+    if (std::find(order.begin(), order.end(), panel) == order.end()) {
+        cancel_panel_drag();
+        return;
+    }
+    if (!finished && dragging_panel_ == nullptr) {
+        dragging_panel_ = panel;
+        qApp->installEventFilter(this);
+    }
+    auto* viewport = page_scrolls_.at(static_cast<std::size_t>(page))->viewport();
+    const bool inside = viewport->rect().contains(viewport->mapFromGlobal(global));
+    RibbonPanel* before = nullptr;
+    int marker_x = viewport->mapToGlobal(QPoint(0, 0)).x();
+    if (inside) {
+        for (auto* other : order) {
+            if (other == panel || other->isHidden() || is_floating(other)) continue;
+            const QPoint left = other->mapToGlobal(QPoint(0, 0));
+            if (global.x() < left.x() + other->width() / 2) {
+                before = other;
+                marker_x = left.x();
+                break;
+            }
+            marker_x = left.x() + other->width();
+        }
+    }
+    if (finished) {
+        cancel_panel_drag();
+        if (inside) {
+            std::erase(order, panel);
+            order.insert(std::find(order.begin(), order.end(), before), panel);
+            apply_panel_order(page);
+            schedule_relayout();
+            save_shown();
+        } else {
+            float_panel(panel, global);
+        }
+        return;
+    }
+    if (!inside) {
+        if (panel_drop_marker_ != nullptr) panel_drop_marker_->hide();
+        return;
+    }
+    if (panel_drop_marker_ == nullptr) {
+        panel_drop_marker_ = new QFrame(pages_);
+        panel_drop_marker_->setObjectName(QStringLiteral("RibbonPanelDropMarker"));
+        panel_drop_marker_->setAttribute(Qt::WA_TransparentForMouseEvents);
+        panel_drop_marker_->setAutoFillBackground(true);
+        QPalette colors = panel_drop_marker_->palette();
+        colors.setColor(QPalette::Window, palette().color(QPalette::Highlight));
+        panel_drop_marker_->setPalette(colors);
+    }
+    const QPoint top = pages_->mapFromGlobal(QPoint(marker_x, viewport->mapToGlobal(QPoint(0, 0)).y()));
+    panel_drop_marker_->setGeometry(std::clamp(top.x(), 0, std::max(0, pages_->width() - 3)), top.y(), 3, viewport->height());
+    panel_drop_marker_->show();
+    panel_drop_marker_->raise();
 }
 
 bool RibbonBar::is_floating(const RibbonPanel* panel) const {
@@ -1027,7 +1138,6 @@ void RibbonBar::float_panel(RibbonPanel* panel, QPoint global) {
         const int at = page_layouts_[static_cast<std::size_t>(pi)]->indexOf(panel);
         if (at >= 0) {
             f.page = pi;
-            f.index = at;
         }
     }
     if (f.page < 0 || is_contextual_page(f.page)) {
@@ -1069,7 +1179,8 @@ void RibbonBar::dock_panel(RibbonPanel* panel) {
     floating_.erase(it);
     QHBoxLayout* layout = page_layouts_.at(static_cast<std::size_t>(f.page));
     panel->setParent(this);
-    layout->insertWidget(std::clamp(f.index, 0, std::max(0, layout->count() - 1)), panel); // before the stretch
+    layout->insertWidget(layout->count() - 1, panel);
+    apply_panel_order(f.page);
     panel->show();
     f.window->removeEventFilter(this);
     f.window->hide();
@@ -1078,6 +1189,27 @@ void RibbonBar::dock_panel(RibbonPanel* panel) {
 }
 
 bool RibbonBar::eventFilter(QObject* watched, QEvent* event) {
+    if (dragging_panel_ != nullptr) {
+        if (event->type() == QEvent::KeyPress && static_cast<QKeyEvent*>(event)->key() == Qt::Key_Escape) {
+            cancel_panel_drag();
+            return true;
+        }
+        if (event->type() == QEvent::MouseMove) {
+            const auto* mouse = static_cast<QMouseEvent*>(event);
+            if ((mouse->buttons() & Qt::LeftButton) != 0) {
+                drag_panel(dragging_panel_, mouse->globalPosition().toPoint(), false);
+                return true;
+            }
+            cancel_panel_drag();
+        } else if (event->type() == QEvent::MouseButtonRelease &&
+                   static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton) {
+            drag_panel(dragging_panel_, static_cast<QMouseEvent*>(event)->globalPosition().toPoint(), true);
+            return true;
+        } else if ((event->type() == QEvent::WindowDeactivate && watched == window()) ||
+                   (event->type() == QEvent::Hide && (watched == this || watched == dragging_panel_))) {
+            cancel_panel_drag();
+        }
+    }
     if (event->type() == QEvent::Close) {
         for (const Floating& f : floating_) {
             if (f.window == watched) {
