@@ -381,6 +381,11 @@ void GeometryEngine::do_undo_group() {
     // old one is rewritten to it (see remap_history_handle). Handles are never nulled:
     // a dead handle stays as the identity token the next remap keys on.
     for (auto it = g.items.rbegin(); it != g.items.rend(); ++it) {
+        if (const auto* setup = std::get_if<AddPageSetupCommand>(&it->data)) {
+            if (it->is_create) store_.remove_page_setup(setup->setup.name);
+            else store_.add_page_setup(setup->setup);
+            continue;
+        }
         if (it->is_create) {
             remove_indexed(it->handle);
         } else {
@@ -399,6 +404,11 @@ void GeometryEngine::do_redo_group() {
     Group g = std::move(redo_.back());
     redo_.pop_back();
     for (Item& it : g.items) {
+        if (const auto* setup = std::get_if<AddPageSetupCommand>(&it.data)) {
+            if (it.is_create) store_.add_page_setup(setup->setup);
+            else store_.remove_page_setup(setup->setup.name);
+            continue;
+        }
         if (it.is_create) {
             const EntityHandle old = it.handle;
             it.handle = create_indexed(it.data);
@@ -458,7 +468,10 @@ void GeometryEngine::do_undo_op() {
     Group& g = undo_.back();
     Item it = std::move(g.items.back());
     g.items.pop_back();
-    if (it.is_create) {
+    if (const auto* setup = std::get_if<AddPageSetupCommand>(&it.data)) {
+        if (it.is_create) store_.remove_page_setup(setup->setup.name);
+        else store_.add_page_setup(setup->setup);
+    } else if (it.is_create) {
         remove_indexed(it.handle);
     } else {
         create_indexed(it.data);
@@ -19302,13 +19315,14 @@ void GeometryEngine::explode_new_dimensions() {
 
 void GeometryEngine::apply_one(const Command& command) {
     bool array_changed = false;
+    bool page_setup_changed = false;
     poly_inherit_.reset();
     // The selection as an edit finds it (cursor updates are too frequent to copy for).
     if (!std::holds_alternative<SetCursorCommand>(command)) {
         selection_before_apply_ = selection_;
     }
     std::visit(
-        [this, &command, &array_changed](const auto& c) {
+        [this, &command, &array_changed, &page_setup_changed](const auto& c) {
             using T = std::decay_t<decltype(c)>;
             if constexpr (std::is_same_v<T, AddPointCommand> ||
                           std::is_same_v<T, AddXlineCommand> ||
@@ -20239,15 +20253,39 @@ void GeometryEngine::apply_one(const Command& command) {
                 geom_dirty_ = true; // re-dash all non-continuous entities at rebuild
             }
             if constexpr (std::is_same_v<T, AddPageSetupCommand>) {
-                store_.add_page_setup(c.setup);
-                dirty_ = true;      // an unsaved document change
-                geom_dirty_ = true; // republish so the snapshot carries the new setup
-                report("Page setup \"" + c.setup.name + "\" saved.");
+                const auto& setup = c.setup;
+                const auto& setups = store_.page_setups();
+                const auto existing = std::find_if(setups.begin(), setups.end(), [&](const auto& p) { return p.name == setup.name; });
+                if (!valid_page_setup(setup)) {
+                    report("Page setup needs a name, valid paper size and finite plot settings.");
+                } else if (existing != setups.end() && *existing == setup) {
+                    report("Page setup \"" + setup.name + "\" is unchanged.");
+                } else {
+                    if (c.group == 0) undo_.push_back(Group{0, {}});
+                    if (existing != setups.end()) {
+                        push_erase_item(c.group, EntityHandle::null(), AddPageSetupCommand{*existing});
+                    }
+                    store_.add_page_setup(setup);
+                    push_create_item(c.group, EntityHandle::null(), AddPageSetupCommand{setup});
+                    redo_.clear();
+                    dirty_ = true;
+                    geom_dirty_ = true;
+                    page_setup_changed = true;
+                    report("Page setup \"" + setup.name + "\" saved.");
+                }
             }
             if constexpr (std::is_same_v<T, RemovePageSetupCommand>) {
-                if (store_.remove_page_setup(c.name)) {
+                const auto& setups = store_.page_setups();
+                const auto existing = std::find_if(setups.begin(), setups.end(), [&](const auto& p) { return p.name == c.name; });
+                if (existing != setups.end()) {
+                    const PageSetup previous = *existing;
+                    if (c.group == 0) undo_.push_back(Group{0, {}});
+                    push_erase_item(c.group, EntityHandle::null(), AddPageSetupCommand{previous});
+                    store_.remove_page_setup(c.name);
+                    redo_.clear();
                     dirty_ = true;
-                    geom_dirty_ = true; // republish without it
+                    geom_dirty_ = true;
+                    page_setup_changed = true;
                     report("Page setup \"" + c.name + "\" deleted.");
                 } else {
                     report("No page setup is called \"" + c.name + "\".");
@@ -22188,7 +22226,7 @@ void GeometryEngine::apply_one(const Command& command) {
     // Any geometry-mutating command marks the drawing dirty. Persistence and pure
     // view/selection commands manage the flag themselves (or leave it alone).
     std::visit(
-        [this, array_changed](const auto& c) {
+        [this, array_changed, page_setup_changed](const auto& c) {
             using T = std::decay_t<decltype(c)>;
             constexpr bool view_or_io =
                 std::is_same_v<T, SetCursorCommand> || std::is_same_v<T, SelectPickCommand> ||
@@ -22265,8 +22303,8 @@ void GeometryEngine::apply_one(const Command& command) {
             if constexpr (std::is_same_v<T, SetLayerFiltersCommand>) {
                 edit = false; // marks the drawing changed itself, with no geometry to rebuild
             }
-            if constexpr (std::is_same_v<T, RemovePageSetupCommand>) {
-                edit = false; // marks the drawing changed itself, when there was one to delete
+            if constexpr (std::is_same_v<T, AddPageSetupCommand> || std::is_same_v<T, RemovePageSetupCommand>) {
+                edit = page_setup_changed;
             }
             if constexpr (std::is_same_v<T, ExportDimStylesCommand>) {
                 edit = false; // writes a file, changes nothing

@@ -123,6 +123,7 @@ public:
     bool selftest_mtext();
     bool selftest_drafting();
     bool selftest_input();
+    bool selftest_page_setups();
     bool selftest_block_editor();
     /// Real-window self-test: PR palette multiplicity (none/one/many-same/mixed),
     /// universal + text property edits via the panel, observed store change + undo.
@@ -468,6 +469,7 @@ private:
     void export_pdf(); ///< EXPORTPDF: the sheet in front to a PDF file
     void publish();    ///< PUBLISH: the sheets chosen, one PDF page each
     void open_page_setup_manager(); ///< PAGESETUP
+    void import_page_setups(QWidget* parent, const QString& source = {});
     void show_navbar(bool on);      ///< NAVBAR
     // Workspaces (WORKSPACE, WSCURRENT, WSSAVE, the status bar's Workspace Switching): the
     // palettes, the ribbon and the Quick Access Toolbar as they were saved.

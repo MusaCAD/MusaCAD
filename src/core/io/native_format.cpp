@@ -2510,7 +2510,7 @@ IoResult parse_native(std::string_view text, Document& out) {
                             to_double(tok[14], d[5]) && to_uint(tok[15], u[3]) &&
                             to_double(tok[16], d[6]) && to_double(tok[17], d[7]) &&
                             to_uint(tok[18], u[4]) && to_uint(tok[19], u[5]);
-            if (!ok) {
+            if (!ok || u[1] > 2 || u[5] > 2) {
                 return fail("malformed PAGESETUP");
             }
             ps.landscape = u[0] != 0;
@@ -2525,6 +2525,9 @@ IoResult parse_native(std::string_view text, Document& out) {
             ps.off_y_mm = d[7];
             ps.plot_lineweights = u[4] != 0;
             ps.style = static_cast<std::uint8_t>(u[5]);
+            if (!valid_page_setup(ps)) {
+                return fail("invalid PAGESETUP settings");
+            }
             doc.page_setups.push_back(std::move(ps));
         } else if (key == "LAYER") {
             // LAYER r g b linetype lineweight on frozen locked name...

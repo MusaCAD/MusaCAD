@@ -8,7 +8,16 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 
 ## Unreleased
 
+### Added
+- Page Setup Manager imports named setups from another `.musa` drawing. Select several
+  setups at once and confirm before replacing matching names. Imported setups retain
+  their paper, scale, orientation, offsets and plot style (#74).
+
 ### Fixed
+- New, modified, deleted and imported page setups support Undo and Redo. Importing
+  several setups is one undo step, and new changes clear the redo history (#123).
+- Resetting a drawing clears its named page setups (#126). Invalid page setup records
+  are rejected when opening or importing a native drawing.
 - Recent Input in the drawing shortcut menu lists commands, including ribbon commands,
   without mixing in coordinates, values or text. Up/Down input recall keeps its full history (#121).
 - `MULTIPLE CIRCLE` and other `MULTIPLE <command>` entries start the requested command

@@ -989,6 +989,7 @@ void GeometryStore::clear() noexcept {
     current_text_style_ = 0;
     table_styles_.assign(1, TableStyle{"Standard"});
     current_table_style_ = 0;
+    page_setups_.clear();
     named_views_.clear();
     layer_states_.clear();
     vports_.clear();
