@@ -5276,6 +5276,7 @@ IoResult save_dxf(const Document& doc, const std::string& path) {
     }
     const std::string text = serialize_dxf(copy);
     f.write(text.data(), static_cast<std::streamsize>(text.size()));
+    f.close(); // Buffered writes can fail only when the file is flushed and closed.
     if (!f) {
         return IoResult::failure("Write failed: " + path);
     }
