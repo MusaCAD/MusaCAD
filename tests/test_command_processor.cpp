@@ -598,3 +598,76 @@ TEST_CASE("start_macro feeds a command its option tokens, waiting where told") {
     REQUIRE(!h.proc.macro_pending());
     REQUIRE(!h.proc.has_active_command());
 }
+
+TEST_CASE("Recent commands include ribbon commands without prompt values", "[history]") {
+    Harness h;
+    h.proc.submit_line("c");
+    h.proc.submit_line("10,20");
+    h.proc.submit_line("5");
+    h.proc.submit_line("unknown-command");
+    REQUIRE(h.proc.recent_commands() == std::vector<std::string>{"CIRCLE"});
+    REQUIRE(h.proc.history_recall(1) == "unknown-command");
+    REQUIRE(h.proc.history_recall(1) == "5");
+    REQUIRE(h.proc.history_recall(1) == "10,20");
+    h.proc.start_macro("L", {});
+    h.proc.cancel();
+    REQUIRE(h.proc.recent_commands() == std::vector<std::string>{"CIRCLE", "LINE"});
+    h.proc.start_macro("CIRCLE", {"2P"});
+    h.proc.cancel();
+    REQUIRE(h.proc.recent_commands() == std::vector<std::string>{"LINE", "CIRCLE"});
+    h.proc.submit_line("");
+    REQUIRE(h.proc.has_active_command());
+    REQUIRE(h.proc.recent_commands() == std::vector<std::string>{"LINE", "CIRCLE"});
+    REQUIRE(h.out.prompt.find("center") != std::string::npos);
+}
+
+TEST_CASE("MULTIPLE accepts an inline command and keeps each result in its own undo group", "[multiple]") {
+    Harness h;
+    h.proc.submit_line("  multiple\t circle  ");
+    REQUIRE(h.out.prompt.find("center") != std::string::npos);
+    h.proc.submit_line("0,0");
+    h.proc.submit_line("5");
+    REQUIRE(h.last<musacad::core::AddCircleCommand>() != nullptr);
+    const auto first = *h.last<musacad::core::AddCircleCommand>();
+    REQUIRE(first.radius == Approx(5));
+    REQUIRE(h.proc.has_active_command());
+    REQUIRE(h.out.prompt.find("center") != std::string::npos);
+    h.proc.submit_line("20,20");
+    h.proc.submit_line("10");
+    REQUIRE(h.last<musacad::core::AddCircleCommand>() != nullptr);
+    const auto second = *h.last<musacad::core::AddCircleCommand>();
+    REQUIRE(second.radius == Approx(10));
+    REQUIRE(second.center == Vec2{20,20});
+    REQUIRE(first.group != second.group);
+    h.proc.cancel();
+    REQUIRE_FALSE(h.proc.has_active_command());
+    REQUIRE(h.cmds.size() == 2);
+}
+
+TEST_CASE("MULTIPLE rejects nesting and unknown commands without losing its prompt", "[multiple]") {
+    Harness h;
+    h.proc.submit_line("MULTIPLE does-not-exist");
+    REQUIRE(h.proc.has_active_command());
+    REQUIRE(h.out.any_contains("Unknown command"));
+    h.proc.submit_line("MULTIPLE");
+    REQUIRE(h.out.any_contains("cannot repeat itself"));
+    h.proc.submit_line("POINT");
+    h.proc.submit_line("1,2");
+    REQUIRE(h.last<musacad::core::AddPointCommand>() != nullptr);
+    REQUIRE(h.proc.has_active_command());
+    h.proc.cancel();
+    REQUIRE_FALSE(h.proc.has_active_command());
+}
+
+TEST_CASE("Recent commands do not interpret drawing text as command history", "[history]") {
+    Harness h;
+    for (const char* line : {"-MTEXT", "0,0", "100,40", "PAN", ""}) h.proc.submit_line(line);
+    REQUIRE_FALSE(h.proc.has_active_command());
+    REQUIRE(h.proc.recent_commands().size() == 1);
+    REQUIRE(h.proc.recent_commands().front() != "PAN");
+    REQUIRE(h.proc.history_recall(1) == "PAN");
+    h.proc.registry().add_alias("MYLINE", "LINE");
+    h.proc.start_command("MYLINE");
+    h.proc.cancel();
+    REQUIRE(h.proc.recent_commands().back() == "LINE");
+}

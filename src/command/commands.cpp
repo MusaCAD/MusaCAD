@@ -23351,9 +23351,14 @@ void MultipleCommand::input(CommandContext& ctx, const std::string& text) {
             done_ = true;
             return;
         }
-        if (!ctx.make_command(t)) {
+        const auto command = ctx.make_command(t);
+        if (!command) {
             ctx.echo("Unknown command \"" + t + "\".");
             start(ctx);
+            return;
+        }
+        if (command->name() == "MULTIPLE") {
+            ctx.echo("MULTIPLE cannot repeat itself. Enter another command.");
             return;
         }
         alias_ = t;

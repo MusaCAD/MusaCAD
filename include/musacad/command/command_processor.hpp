@@ -408,6 +408,8 @@ public:
     /// older entries, `-1` to newer; returns "" past the newest.
     [[nodiscard]] const std::vector<std::string>& history() const noexcept { return history_; }
     [[nodiscard]] std::string history_recall(int dir);
+    /// Distinct command names, newest last, for the idle Recent Input menu.
+    [[nodiscard]] const std::vector<std::string>& recent_commands() const noexcept { return recent_commands_; }
     void history_reset_cursor() noexcept { history_cursor_ = static_cast<int>(history_.size()); }
 
     // --- CommandContext ---
@@ -538,6 +540,7 @@ private:
     std::uint64_t command_group_ = 0; ///< current_group_ when the running command started
     std::string last_command_alias_;
     std::string current_prompt_ = "Command: "; ///< mirrored to every input surface
+    std::vector<std::string> recent_commands_;
     std::vector<std::string> history_;          ///< submitted lines (newest last)
     int history_cursor_ = 0;                     ///< recall position into history_
 

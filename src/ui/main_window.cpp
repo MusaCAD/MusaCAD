@@ -7121,6 +7121,27 @@ bool MainWindow::selftest_input() {
         });
         mouse(QEvent::MouseButtonPress, start, Qt::RightButton, Qt::RightButton);
         check(chose_exit && !processor_->has_active_command(), "PAN menu accepts Enter without command interception");
+        bool commands_only = false;
+        QTimer::singleShot(60, this, [&] {
+            auto* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+            if (!menu || menu->objectName() != QLatin1String("ViewportContextMenu")) return;
+            auto* recent = menu->findChild<QMenu*>(QStringLiteral("RecentCommandsMenu"));
+            commands_only = recent && !recent->actions().isEmpty();
+            if (recent) {
+                for (QAction* action : recent->actions()) {
+                    commands_only = commands_only && processor_->registry().contains(action->text().toStdString());
+                }
+            }
+            menu->setActiveAction(menu->actions().front()); // Repeat PAN
+            QKeyEvent enter(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+            QApplication::sendEvent(menu, &enter);
+            menu->close();
+        });
+        mouse(QEvent::MouseButtonPress, start, Qt::RightButton, Qt::RightButton);
+        check(commands_only, "Recent Input lists commands without prompt values");
+        check(processor_->has_active_command() && processor_->last_command() == "PAN",
+              "drawing shortcut menu repeats the previous command");
+        processor_->cancel();
         processor_->start_command("SELECT");
         const QPointF empty(25, 25);
         mouse(QEvent::MouseButtonPress, empty, Qt::LeftButton, Qt::LeftButton);
