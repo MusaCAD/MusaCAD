@@ -10,6 +10,7 @@
 #include <QColor>
 #include <QFrame>
 #include <QWidget>
+#include <QVariantMap>
 
 class QAction;
 class QHBoxLayout;
@@ -203,6 +204,9 @@ public:
     /// with `persist` the choice is kept in the settings and put back by restore_shown().
     void set_persist(bool persist) { persist_ = persist; }
     void restore_shown();
+    /// Fixed tabs, panel order and visibility, floating panels, and display mode.
+    [[nodiscard]] QVariantMap layout_state() const;
+    void restore_layout(const QVariantMap& state);
     void set_minimized(bool on);
 
     /// Adds a fixed tab and returns its PAGE index (use it with add_panel).

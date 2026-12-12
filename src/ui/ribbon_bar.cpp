@@ -22,6 +22,8 @@
 #include <QPushButton>
 #include <QResizeEvent>
 #include <QScrollArea>
+#include <QScreen>
+#include <QScopedValueRollback>
 #include <QSettings>
 #include <QStringList>
 #include <QShowEvent>
@@ -871,10 +873,7 @@ void RibbonBar::show_customize_menu(const QPoint& global) {
     menu.exec(global);
 }
 
-void RibbonBar::save_shown() const {
-    if (!persist_) {
-        return;
-    }
+QVariantMap RibbonBar::layout_state() const {
     QStringList tabs;
     QStringList panels;
     QVariantMap panel_order;
@@ -900,57 +899,147 @@ void RibbonBar::save_shown() const {
             order << tabs_->tabText(i);
         }
     }
+    QVariantList floating;
+    for (const auto& f : floating_) {
+        const int tab = tab_for_page(f.page);
+        if (tab >= 0) {
+            floating << QVariantMap{{QStringLiteral("tab"), tabs_->tabText(tab)},
+                                    {QStringLiteral("panel"), f.panel->title()},
+                                    {QStringLiteral("position"), f.window->pos()}};
+        }
+    }
+    const int current = tab_for_page(last_fixed_page_);
+    return {{QStringLiteral("hidden_tabs"), tabs}, {QStringLiteral("hidden_panels"), panels},
+            {QStringLiteral("tab_order"), order}, {QStringLiteral("panel_order"), panel_order},
+            {QStringLiteral("floating"), floating}, {QStringLiteral("mode"), static_cast<int>(mode_)},
+            {QStringLiteral("current_tab"), current >= 0 ? tabs_->tabText(current) : QString()}};
+}
+
+void RibbonBar::save_shown() const {
+    if (!persist_) return;
+    const auto state = layout_state();
     QSettings s;
-    s.setValue(QStringLiteral("ribbon/hidden_tabs"), tabs);
-    s.setValue(QStringLiteral("ribbon/hidden_panels"), panels);
-    s.setValue(QStringLiteral("ribbon/tab_order"), order);
-    s.setValue(QStringLiteral("ribbon/panel_order"), panel_order);
+    for (const auto& key : {"hidden_tabs", "hidden_panels", "tab_order", "panel_order"}) {
+        s.setValue(QStringLiteral("ribbon/") + QLatin1String(key), state.value(QLatin1String(key)));
+    }
 }
 
 void RibbonBar::restore_shown() {
-    if (!persist_) {
-        return;
-    }
+    if (!persist_) return;
     const QSettings s;
-    const QStringList tabs = s.value(QStringLiteral("ribbon/hidden_tabs")).toStringList();
-    const QStringList panels = s.value(QStringLiteral("ribbon/hidden_panels")).toStringList();
-    const QVariantMap panel_order = s.value(QStringLiteral("ribbon/panel_order")).toMap();
-    // The order the tabs were dragged into: each named one moved to its place in turn (a tab
-    // this version does not have is passed over; a new one stays where it is).
-    const QStringList order = s.value(QStringLiteral("ribbon/tab_order")).toStringList();
+    QVariantMap state;
+    for (const auto& key : {"hidden_tabs", "hidden_panels", "tab_order", "panel_order"}) {
+        state.insert(QLatin1String(key), s.value(QStringLiteral("ribbon/") + QLatin1String(key)));
+    }
+    restore_layout(state);
+}
+
+void RibbonBar::restore_layout(const QVariantMap& state) {
+    cancel_panel_drag();
     {
+        const QScopedValueRollback<bool> persistence(persist_, false);
         const QSignalBlocker block(tabs_);
-        int place = 0;
-        for (const QString& name : order) {
-            for (int i = place; i < tabs_->count(); ++i) {
-                const int page = page_of_tab(i);
-                if (page >= 0 && !is_contextual_page(page) && tabs_->tabText(i) == name) {
-                    tabs_->moveTab(i, place);
-                    ++place;
-                    break;
+        const int previous_page = pages_->currentIndex();
+        if (state.contains(QStringLiteral("floating"))) {
+            while (!floating_.empty()) dock_panel(floating_.back().panel);
+        }
+        const QStringList tabs = state.value(QStringLiteral("hidden_tabs")).toStringList();
+        const QStringList panels = state.value(QStringLiteral("hidden_panels")).toStringList();
+        const QVariantMap panel_order = state.value(QStringLiteral("panel_order")).toMap();
+        // The order the tabs were dragged into: each named one moved to its place in turn (a tab
+        // this version does not have is passed over; a new one stays where it is).
+        const QStringList order = state.value(QStringLiteral("tab_order")).toStringList();
+        {
+            int place = 0;
+            for (const QString& name : order) {
+                for (int i = place; i < tabs_->count(); ++i) {
+                    const int page = page_of_tab(i);
+                    if (page >= 0 && !is_contextual_page(page) && tabs_->tabText(i) == name) {
+                        tabs_->moveTab(i, place);
+                        ++place;
+                        break;
+                    }
                 }
             }
         }
+        for (int i = 0; i < tabs_->count(); ++i) {
+            const int page = page_of_tab(i);
+            if (page < 0 || is_contextual_page(page)) {
+                continue;
+            }
+            tabs_->setTabVisible(i, !tabs.contains(tabs_->tabText(i)));
+            auto& existing = panel_order_.at(static_cast<std::size_t>(page));
+            std::vector<RibbonPanel*> ordered;
+            for (const auto& name : panel_order.value(tabs_->tabText(i)).toStringList()) {
+                const auto found = std::find_if(existing.begin(), existing.end(), [&](auto* p) { return p->title() == name; });
+                if (found != existing.end() && std::find(ordered.begin(), ordered.end(), *found) == ordered.end()) ordered.push_back(*found);
+            }
+            for (auto* p : existing) if (std::find(ordered.begin(), ordered.end(), p) == ordered.end()) ordered.push_back(p);
+            existing = std::move(ordered);
+            apply_panel_order(page);
+        }
+        int first_visible = -1;
+        int first_fixed = -1;
+        for (int i = 0; i < tabs_->count(); ++i) {
+            if (is_contextual_page(page_of_tab(i))) continue;
+            if (first_fixed < 0) first_fixed = i;
+            if (tabs_->isTabVisible(i) && first_visible < 0) first_visible = i;
+        }
+        if (first_visible < 0 && first_fixed >= 0) {
+            tabs_->setTabVisible(first_fixed, true);
+            first_visible = first_fixed;
+        }
+        int current = first_visible;
+        const QString selected = state.value(QStringLiteral("current_tab"),
+            tabs_->tabText(tab_for_page(last_fixed_page_))).toString();
+        for (int i = 0; i < tabs_->count(); ++i) {
+            if (!is_contextual_page(page_of_tab(i)) && tabs_->isTabVisible(i) && tabs_->tabText(i) == selected) current = i;
+        }
+        if (current >= 0) last_fixed_page_ = page_of_tab(current);
+        // Selection-driven tabs remain active until the drawing selection changes.
+        const int contextual = tab_for_page(previous_page);
+        if (is_contextual_page(previous_page) && contextual >= 0 && tabs_->isTabVisible(contextual)) current = contextual;
+        if (current >= 0) {
+            tabs_->setCurrentIndex(current);
+            pages_->setCurrentIndex(page_of_tab(current));
+        }
+        for (const auto& entry : state.value(QStringLiteral("floating")).toList()) {
+            const auto saved = entry.toMap();
+            for (int i = 0; i < tabs_->count(); ++i) {
+                const int page = page_of_tab(i);
+                if (page < 0 || is_contextual_page(page) || tabs_->tabText(i) != saved.value(QStringLiteral("tab")).toString()) continue;
+                for (auto* panel : panel_order_.at(static_cast<std::size_t>(page))) {
+                    if (panel->title() != saved.value(QStringLiteral("panel")).toString() || is_floating(panel)) continue;
+                    const auto position = saved.value(QStringLiteral("position"));
+                    QPoint at = position.canConvert<QPoint>() ? position.toPoint() : window()->mapToGlobal(QPoint(40, 100));
+                    float_panel(panel, at);
+                    auto* win = floating_.back().window;
+                    QScreen* screen = QGuiApplication::screenAt(at);
+                    if (screen == nullptr) screen = window()->screen();
+                    if (screen != nullptr) {
+                        const QRect bounds = screen->availableGeometry();
+                        at.setX(std::clamp(at.x(), bounds.left(), std::max(bounds.left(), bounds.right() - win->width() + 1)));
+                        at.setY(std::clamp(at.y(), bounds.top(), std::max(bounds.top(), bounds.bottom() - win->height() + 1)));
+                    }
+                    win->move(at);
+                }
+            }
+        }
+        for (int i = 0; i < tabs_->count(); ++i) {
+            const int page = page_of_tab(i);
+            if (page < 0 || is_contextual_page(page)) continue;
+            for (auto* panel : panel_order_.at(static_cast<std::size_t>(page))) {
+                const bool visible = !panels.contains(tabs_->tabText(i) + QLatin1Char('/') + panel->title());
+                panel->setVisible(visible);
+                if (is_floating(panel)) panel->window()->setVisible(visible);
+            }
+        }
+        if (state.contains(QStringLiteral("mode"))) {
+            const int mode = state.value(QStringLiteral("mode")).toInt();
+            if (mode >= 0 && mode <= static_cast<int>(MinimizeMode::PanelButtons)) set_mode(static_cast<MinimizeMode>(mode));
+        }
     }
-    for (int i = 0; i < tabs_->count(); ++i) {
-        const int page = page_of_tab(i);
-        if (page < 0 || is_contextual_page(page)) {
-            continue;
-        }
-        tabs_->setTabVisible(i, !tabs.contains(tabs_->tabText(i)));
-        auto& existing = panel_order_.at(static_cast<std::size_t>(page));
-        std::vector<RibbonPanel*> ordered;
-        for (const auto& name : panel_order.value(tabs_->tabText(i)).toStringList()) {
-            const auto found = std::find_if(existing.begin(), existing.end(), [&](auto* p) { return p->title() == name; });
-            if (found != existing.end() && std::find(ordered.begin(), ordered.end(), *found) == ordered.end()) ordered.push_back(*found);
-        }
-        for (auto* p : existing) if (std::find(ordered.begin(), ordered.end(), p) == ordered.end()) ordered.push_back(p);
-        existing = std::move(ordered);
-        apply_panel_order(page);
-        for (RibbonPanel* p : panels_of(page)) {
-            p->setVisible(!panels.contains(tabs_->tabText(i) + QLatin1Char('/') + p->title()));
-        }
-    }
+    save_shown();
     schedule_relayout();
 }
 
@@ -1145,7 +1234,9 @@ void RibbonBar::float_panel(RibbonPanel* panel, QPoint global) {
     }
     page_layouts_[static_cast<std::size_t>(f.page)]->removeWidget(panel);
     // A small window of its own, as AutoCAD floats a panel: the panel whole, and the way back.
-    auto* win = new QWidget(window(), Qt::Tool);
+    // Keep floating panels owned by the ribbon so they are destroyed before the
+    // main window deletes their slide-outs.
+    auto* win = new QWidget(this, Qt::Tool);
     win->setObjectName(QStringLiteral("FloatingRibbonPanel"));
     win->setWindowTitle(panel->title());
     auto* box = new QVBoxLayout(win);
