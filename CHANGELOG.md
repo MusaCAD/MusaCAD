@@ -9,6 +9,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 ## Unreleased
 
 ### Added
+- **More Commands...** in the Quick Access Toolbar lets you search and select additional
+  commands. The tools and their visibility are saved in settings and named workspaces (#129).
 - Commands and options accept AutoCAD's global `_` prefix. A leading `.` runs the
   built-in command even when a user alias replaces it. Combined forms such as
   `._LINE` work in command entry, macros, autocomplete and command repeat. Leading

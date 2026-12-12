@@ -123,6 +123,7 @@ public:
     bool selftest_mtext();
     bool selftest_drafting();
     bool selftest_input();
+    bool selftest_qat();
     bool selftest_page_setups();
     bool selftest_block_editor();
     /// Real-window self-test: PR palette multiplicity (none/one/many-same/mixed),
@@ -487,6 +488,14 @@ private:
     QListWidget* palette_blocks_ = nullptr;
     QMenu* qat_menu_ = nullptr;   ///< Customize Quick Access Toolbar
     QStringList qat_default_shown_;
+    QStringList qat_commands_;
+    std::vector<QToolButton*> qat_command_buttons_;
+    QAction* qat_more_commands_ = nullptr;
+    bool qat_persist_ = false;
+    void open_qat_customization();
+    void set_qat_commands(const QStringList& commands);
+    void restore_qat_commands();
+    void save_qat_settings() const;
     QVariantMap default_workspace_;
     QVariantMap saved_workspaces_; ///< name -> workspace
     QString current_workspace_;

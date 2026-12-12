@@ -268,6 +268,10 @@ void MainWindow::build_ribbon() {
             });
         }
         menu->addSeparator();
+        qat_more_commands_ = menu->addAction(QStringLiteral("More Commands..."));
+        qat_more_commands_->setObjectName(QStringLiteral("QatMoreCommands"));
+        connect(qat_more_commands_, &QAction::triggered, this, &MainWindow::open_qat_customization);
+        menu->addSeparator();
         QAction* below = menu->addAction(QStringLiteral("Show Below the Ribbon"));
         below->setCheckable(true);
         below->setData(QStringLiteral("below"));
@@ -281,6 +285,8 @@ void MainWindow::build_ribbon() {
         });
         ribbon_->set_qat_menu(menu);
         qat_menu_ = menu;
+        if (!harness) restore_qat_commands();
+        qat_persist_ = !harness;
     }
 
     // Multi-document and clipboard shortcuts (app-wide).

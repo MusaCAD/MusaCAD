@@ -18,6 +18,7 @@ add_library(musacad_ui STATIC
     plot_dialog.cpp
     ribbon_bar.cpp
     ribbon_layout.cpp
+    qat_customization.cpp
     command_icons.cpp
     theme.cpp
     wiki_data.cpp
