@@ -9,6 +9,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 ## Unreleased
 
 ### Added
+- Drag a ribbon panel by its title to reorder it. An insertion mark shows its new
+  position; Escape cancels. Dropping outside the ribbon floats the panel. Panel order
+  is saved for the next session (#73).
 - **More Commands...** in the Quick Access Toolbar lets you search and select additional
   commands. The tools and their visibility are saved in settings and named workspaces (#129).
 - Commands and options accept AutoCAD's global `_` prefix. A leading `.` runs the
@@ -20,6 +23,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   their paper, scale, orientation, offsets and plot style (#74).
 
 ### Fixed
+- Returning several floating ribbon panels keeps their order instead of reversing adjacent panels (#132).
 - Command macros use FROM and M2P reference points correctly. A macro paused for a
   point waits while a point modifier or one-time object snap is being entered (#128).
 - New, modified, deleted and imported page setups support Undo and Redo. Importing

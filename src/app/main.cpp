@@ -279,6 +279,10 @@ int main(int argc, char* argv[]) {
                 app.exit(window.selftest_input() ? 0 : 1);
                 return;
             }
+            if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("ribbonorder")) {
+                app.exit(window.selftest_ribbon_order() ? 0 : 1);
+                return;
+            }
             if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("qat")) {
                 app.exit(window.selftest_qat() ? 0 : 1);
                 return;
@@ -287,6 +291,7 @@ int main(int argc, char* argv[]) {
                 app.exit(window.selftest_page_setups() ? 0 : 1);
                 return;
             }
+            const bool ok_ribbon_order = window.selftest_ribbon_order();
             const bool ok_qat = window.selftest_qat();
             const bool ok_page_setups = window.selftest_page_setups();
             const bool ok_input = window.selftest_input();
@@ -314,7 +319,7 @@ int main(int argc, char* argv[]) {
             const bool ok = ok_delete && ok_modify && ok_dialog && ok_persist && ok_theme &&
                             ok_layers && ok_annotation && ok_grips && ok_mtext && ok_props &&
                             ok_linetype && ok_dimprops && ok_dyn && ok_pdlg && ok_dwg &&
-                            ok_cmds && ok_vports && ok_band && ok_updates && ok_drafting && ok_blocks && ok_input && ok_page_setups && ok_qat;
+                            ok_cmds && ok_vports && ok_band && ok_updates && ok_drafting && ok_blocks && ok_input && ok_page_setups && ok_qat && ok_ribbon_order;
             std::printf("[selftest] overall: %s\n", ok ? "PASS" : "FAIL");
             app.exit(ok ? 0 : 1);
         });
