@@ -1649,6 +1649,7 @@ struct BuildPlotSnapshotCommand {
 /// Marks the document dirty and republishes so the PLOT dialog sees it.
 struct AddPageSetupCommand {
     PageSetup setup;
+    std::uint64_t group = 0; ///< zero creates a separate undo step
 };
 /// DIMEX: the dimension styles matching `names` (* and ? wild cards; empty: all) written
 /// to the file at `path`, in Musa CAD's text format.
@@ -1699,6 +1700,7 @@ struct ToggleFramesCommand {};
 /// The Page Setup Manager's Delete: the named page setup goes.
 struct RemovePageSetupCommand {
     std::string name;
+    std::uint64_t group = 0;
 };
 
 /// A quick leader: arrowhead at `tip`, line to `knee`, text label at `knee`.

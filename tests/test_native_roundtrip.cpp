@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <filesystem>
+#include <sstream>
 #include <string>
 
 #include <catch2/catch_test_macros.hpp>
@@ -447,4 +448,42 @@ TEST_CASE("#100 older dimension labels keep literal escapes and upgrade safely")
     REQUIRE(parse_native(serialize_native(back), upgraded).ok);
     CHECK(upgraded.format_version == kFormatVersion);
     CHECK(upgraded.dims == back.dims);
+}
+
+TEST_CASE("Native: invalid page setup settings are rejected before import") {
+    Document doc;
+    PageSetup setup;
+    setup.name = "Review";
+    doc.page_setups.push_back(setup);
+    std::string text = serialize_native(doc);
+    const auto begin = text.find("PAGESETUP ");
+    const auto end = text.find('\n', begin);
+    REQUIRE(begin != std::string::npos);
+    std::istringstream row(text.substr(begin, end - begin));
+    std::vector<std::string> fields;
+    for (std::string field; row >> field;) fields.push_back(field);
+    REQUIRE(fields.size() == 20);
+    SECTION("Area overflow") { fields[7] = "256"; }
+    SECTION("Style overflow") { fields[19] = "256"; }
+    SECTION("Invalid paper") { fields[4] = "0"; }
+    SECTION("Invalid scale") { fields[14] = "0"; }
+    std::string replacement;
+    for (const auto& field : fields) {
+        if (!replacement.empty()) replacement += ' ';
+        replacement += field;
+    }
+    text.replace(begin, end - begin, replacement);
+    Document loaded;
+    REQUIRE_FALSE(parse_native(text, loaded).ok);
+}
+
+TEST_CASE("Store reset removes named page setups from the previous drawing") {
+    GeometryStore store;
+    PageSetup setup;
+    setup.name = "Review";
+    store.add_page_setup(setup);
+    REQUIRE(store.page_setups().size() == 1);
+    store.clear();
+    REQUIRE(store.page_setups().empty());
+    REQUIRE(document_from_store(store).page_setups.empty());
 }

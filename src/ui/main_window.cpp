@@ -63,6 +63,9 @@
 #include <QMessageBox>
 #include <QTableWidget>
 #include <QTreeWidget>
+#include <QTemporaryDir>
+#include <map>
+#include "musacad/core/io/native_format.hpp"
 #include <QTabWidget>
 #include <QDoubleSpinBox>
 #include <QFormLayout>
@@ -6223,8 +6226,10 @@ void MainWindow::open_page_setup_manager() {
     auto* add = new QPushButton(QStringLiteral("New..."), d.dlg);
     auto* modify = new QPushButton(QStringLiteral("Modify..."), d.dlg);
     auto* remove = new QPushButton(QStringLiteral("Delete"), d.dlg);
+    auto* import_button = new QPushButton(QStringLiteral("Import..."), d.dlg);
+    import_button->setObjectName(QStringLiteral("ImportPageSetups"));
     auto* close = new QPushButton(QStringLiteral("Close"), d.dlg);
-    for (QPushButton* b : {set_current, add, modify, remove}) {
+    for (QPushButton* b : {set_current, add, modify, remove, import_button}) {
         d.buttons->addWidget(b);
     }
     d.buttons->addStretch(1);
@@ -6274,10 +6279,110 @@ void MainWindow::open_page_setup_manager() {
             later();
         }
     });
+    connect(import_button, &QPushButton::clicked, d.dlg, [this, d, later] {
+        import_page_setups(d.dlg);
+        later();
+    });
     connect(close, &QPushButton::clicked, d.dlg, &QDialog::close);
     refill();
     d.dlg->resize(420, 320);
     d.dlg->show();
+}
+
+void MainWindow::import_page_setups(QWidget* parent, const QString& source) {
+    const QString path = source.isEmpty()
+        ? QFileDialog::getOpenFileName(parent, QStringLiteral("Import Page Setups"), {},
+                                      QStringLiteral("Musa CAD drawings (*.musa)")) : source;
+    if (path.isEmpty()) return;
+    core::io::Document document;
+    const auto result = core::io::load_native(path.toStdString(), document);
+    if (!result.ok) {
+        QMessageBox::warning(parent, QStringLiteral("Import Page Setups"), QString::fromStdString(result.message));
+        return;
+    }
+    std::map<std::string, core::PageSetup> named;
+    for (const auto& setup : document.page_setups) {
+        if (!core::valid_page_setup(setup)) {
+            QMessageBox::warning(parent, QStringLiteral("Import Page Setups"),
+                                 QStringLiteral("The source drawing contains invalid page setup settings."));
+            return;
+        }
+        named[setup.name] = setup;
+    }
+    if (named.empty()) {
+        QMessageBox::information(parent, QStringLiteral("Import Page Setups"),
+                                 QStringLiteral("The source drawing has no named page setups."));
+        return;
+    }
+    QDialog dialog(parent);
+    dialog.setObjectName(QStringLiteral("ImportPageSetupsDialog"));
+    dialog.setWindowTitle(QStringLiteral("Import Page Setups"));
+    auto* layout = new QVBoxLayout(&dialog);
+    auto* source_label = new QLabel(QStringLiteral("Source drawing: %1").arg(path), &dialog);
+    source_label->setTextFormat(Qt::PlainText);
+    source_label->setWordWrap(true);
+    layout->addWidget(source_label);
+    auto* list = new QTreeWidget(&dialog);
+    list->setObjectName(QStringLiteral("PageSetupsToImport"));
+    list->setHeaderLabels({QStringLiteral("Name"), QStringLiteral("Device"), QStringLiteral("Paper"), QStringLiteral("Orientation")});
+    list->setRootIsDecorated(false);
+    list->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    list->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    for (const auto& [name, setup] : named) {
+        new QTreeWidgetItem(list, {QString::fromStdString(name), QString::fromStdString(setup.target),
+                                  QString::fromStdString(setup.paper),
+                                  setup.landscape ? QStringLiteral("Landscape") : QStringLiteral("Portrait")});
+    }
+    layout->addWidget(list);
+    auto* details = new QLabel(&dialog);
+    details->setTextFormat(Qt::PlainText);
+    details->setWordWrap(true);
+    layout->addWidget(details);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("Import"));
+    auto* select_all = buttons->addButton(QStringLiteral("Select All"), QDialogButtonBox::ActionRole);
+    connect(select_all, &QPushButton::clicked, list, &QTreeWidget::selectAll);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    const auto update = [&] {
+        buttons->button(QDialogButtonBox::Ok)->setEnabled(!list->selectedItems().empty());
+        const auto* item = list->currentItem();
+        if (!item) { details->clear(); return; }
+        const auto& setup = named.at(item->text(0).toStdString());
+        const QString area = setup.area == 0 ? QStringLiteral("Display") : setup.area == 1 ? QStringLiteral("Extents") : QStringLiteral("Window");
+        const QString scale = setup.fit ? QStringLiteral("Fit to paper")
+            : QStringLiteral("%1:%2").arg(setup.scale_num).arg(setup.scale_den);
+        details->setText(QStringLiteral("%1 × %2 mm · %3 · %4\n%5 page setup(s) selected")
+                            .arg(setup.paper_w_mm).arg(setup.paper_h_mm).arg(area, scale).arg(list->selectedItems().size()));
+    };
+    connect(list, &QTreeWidget::itemSelectionChanged, &dialog, update);
+    connect(list, &QTreeWidget::currentItemChanged, &dialog, [&](QTreeWidgetItem*, QTreeWidgetItem*) { update(); });
+    list->setCurrentItem(list->topLevelItem(0));
+    update();
+    layout->addWidget(buttons);
+    dialog.resize(650, 400);
+    if (dialog.exec() != QDialog::Accepted) return;
+    std::vector<core::PageSetup> selected;
+    QStringList replacements;
+    const auto existing = page_setup_names();
+    for (const auto* item : list->selectedItems()) {
+        const auto name = item->text(0).toStdString();
+        selected.push_back(named.at(name));
+        if (std::find(existing.begin(), existing.end(), name) != existing.end()) replacements.push_back(item->text(0));
+    }
+    if (selected.empty()) return;
+    if (!replacements.empty()) {
+        QMessageBox confirm(QMessageBox::Question, QStringLiteral("Replace Page Setups"), {},
+                            QMessageBox::Yes | QMessageBox::Cancel, parent);
+        confirm.setObjectName(QStringLiteral("ReplacePageSetups"));
+        confirm.setTextFormat(Qt::PlainText);
+        confirm.setText(QStringLiteral("Replace these existing page setups?\n\n%1").arg(replacements.join(QLatin1Char('\n'))));
+        confirm.button(QMessageBox::Yes)->setText(QStringLiteral("Replace"));
+        confirm.setDefaultButton(QMessageBox::Cancel);
+        if (confirm.exec() != QMessageBox::Yes) return;
+    }
+    const auto group = processor_->begin_group();
+    for (const auto& setup : selected) engine_->submit(core::AddPageSetupCommand{setup, group});
 }
 
 int MainWindow::open_dim_inspect_dialog(core::DimInspectCommand& io) {
@@ -6999,6 +7104,113 @@ bool MainWindow::selftest_grips() {
     all = all && offset_ok;
 
     engine_->submit(core::NewDocumentCommand{});
+    return all;
+}
+
+bool MainWindow::selftest_page_setups() {
+    bool all = true;
+    const auto check = [&](bool ok, const char* label) {
+        std::printf("[selftest] pagesetup %s: %s\n", label, ok ? "PASS" : "FAIL");
+        all = all && ok;
+    };
+    const auto pump = [&](auto pred) {
+        for (int i = 0; i < 1500; ++i) {
+            QCoreApplication::processEvents();
+            engine_->consume_snapshot();
+            if (pred()) return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
+    processor_->cancel();
+    engine_->submit(core::NewDocumentCommand{});
+    if (!pump([&] { return engine_->snapshot().line_vertices.empty() && engine_->snapshot().page_setups.empty(); })) return false;
+    QTemporaryDir files;
+    if (!files.isValid()) return false;
+    core::PageSetup original;
+    original.name = "Review";
+    engine_->submit(core::AddLineCommand{{0,0}, {100,20}, processor_->begin_group()});
+    engine_->submit(core::AddPageSetupCommand{original, processor_->begin_group()});
+    check(pump([&] { return engine_->snapshot().page_setups.size() == 1; }), "initial setup is available");
+    core::io::Document source;
+    auto imported = original;
+    imported.paper = "ISO A3";
+    imported.paper_w_mm = 297;
+    imported.paper_h_mm = 420;
+    imported.landscape = false;
+    imported.style = 1;
+    imported.fit = false;
+    imported.scale_den = 20;
+    auto detail = original; detail.name = "Detail";
+    source.page_setups = {imported, detail};
+    const QString source_path = files.filePath(QStringLiteral("source.musa"));
+    check(core::io::save_native(source, source_path.toStdString()).ok, "source drawing saves");
+    const auto exercise = [&](bool accept, bool replace) {
+        bool saw_list = false;
+        bool saw_conflict = false;
+        QTimer choose;
+        QTimer confirm;
+        choose.setSingleShot(true);
+        confirm.setSingleShot(true);
+        connect(&confirm, &QTimer::timeout, &confirm, [&] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (!box || box->objectName() != QLatin1String("ReplacePageSetups")) return;
+            saw_conflict = true;
+            box->done(replace ? QMessageBox::Yes : QMessageBox::Cancel);
+        });
+        connect(&choose, &QTimer::timeout, &choose, [&] {
+            auto* dialog = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+            if (!dialog || dialog->objectName() != QLatin1String("ImportPageSetupsDialog")) {
+                if (dialog) dialog->reject();
+                return;
+            }
+            auto* list = dialog->findChild<QTreeWidget*>(QStringLiteral("PageSetupsToImport"));
+            saw_list = list && list->topLevelItemCount() == 2;
+            if (!accept || !list) { dialog->reject(); return; }
+            list->selectAll();
+            confirm.start(20);
+            dialog->accept();
+        });
+        choose.start(40);
+        import_page_setups(this, source_path);
+        check(saw_list, "import lists named setups from the source drawing");
+        if (accept) check(saw_conflict, "existing names require replacement confirmation");
+    };
+    exercise(false, false);
+    check(engine_->snapshot().page_setups == std::vector<core::PageSetup>{original}, "cancel keeps existing settings");
+    exercise(true, false);
+    check(engine_->snapshot().page_setups == std::vector<core::PageSetup>{original}, "declining replacement imports nothing");
+    exercise(true, true);
+    check(pump([&] { return engine_->snapshot().page_setups.size() == 2; }), "multiple setups import together");
+    PlotSpec spec;
+    check(recall_page_setup("Review", spec) && to_page_setup(spec, "Review") == imported,
+          "import preserves paper, orientation, scale and plot style");
+    check(engine_->snapshot().line_vertices.size() == 2, "import keeps drawing geometry");
+    processor_->undo();
+    check(pump([&] { return engine_->snapshot().page_setups == std::vector<core::PageSetup>{original}; }),
+          "one undo restores replaced settings and removes new setups");
+    processor_->redo();
+    check(pump([&] { return engine_->snapshot().page_setups.size() == 2; }), "redo restores the entire import");
+    const QString saved = files.filePath(QStringLiteral("imported.musa"));
+    engine_->submit(core::SaveDocumentCommand{saved.toStdString()});
+    check(pump([&] { return !engine_->snapshot().dirty; }), "imported setups save");
+    engine_->submit(core::NewDocumentCommand{});
+    check(pump([&] { return engine_->snapshot().page_setups.empty(); }), "drawing resets");
+    engine_->submit(core::OpenDocumentCommand{saved.toStdString(), false, false, {}});
+    check(pump([&] { return engine_->snapshot().page_setups.size() == 2; }), "imported setups reopen");
+    check(recall_page_setup("Review", spec) && to_page_setup(spec, "Review") == imported,
+          "reopened setup keeps all plot settings");
+    const auto version = engine_->plot_snapshot_version();
+    engine_->submit(core::BuildPlotSnapshotCommand{});
+    check(pump([&] { return engine_->plot_snapshot_version() > version; }), "plot snapshot builds");
+    const auto& plot = engine_->plot_snapshot();
+    std::string error;
+    const QString pdf = qEnvironmentVariableIsSet("MUSACAD_PAGE_SETUP_PDF")
+        ? qEnvironmentVariable("MUSACAD_PAGE_SETUP_PDF") : files.filePath(QStringLiteral("review.pdf"));
+    check(write_plot_pdf(pdf.toStdString(), plot, spec, plot.bounds_min, plot.bounds_max, error) &&
+          QFileInfo(pdf).size() > 1000, "imported page setup plots to PDF");
+    engine_->submit(core::NewDocumentCommand{});
+    pump([&] { return engine_->snapshot().page_setups.empty(); });
     return all;
 }
 
