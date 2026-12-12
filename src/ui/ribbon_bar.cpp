@@ -352,7 +352,25 @@ QWidget* RibbonPanel::expander() {
     auto* tl = static_cast<QHBoxLayout*>(title_row_->layout());
     delete tl->replaceWidget(title_label_, title_button_); // the old item is the caller's to free
     title_label_->hide();
+    if (floating_host_ != nullptr) set_floating_host(floating_host_);
     return expander_widget_;
+}
+
+void RibbonPanel::set_floating_host(QWidget* host) {
+    // A floating panel expands inside its own window. Docked panels overlay the
+    // drawing area, so their popouts belong to the main window again.
+    for (QFrame* popup : {popout_, expander_popout_}) {
+        if (popup == nullptr) continue;
+        popup->hide();
+        if (popup->parentWidget() != nullptr && popup->parentWidget()->layout() != nullptr) {
+            popup->parentWidget()->layout()->removeWidget(popup);
+        }
+        popup->setParent(host != nullptr ? host : window());
+    }
+    floating_host_ = host;
+    if (host != nullptr && expander_popout_ != nullptr) {
+        host->layout()->addWidget(expander_popout_);
+    }
 }
 
 void RibbonPanel::toggle_expander() {
@@ -366,20 +384,25 @@ void RibbonPanel::toggle_expander() {
     if (popout_ != nullptr && popout_->isVisible()) {
         popout_->hide();
     }
-    // Below the panel (or its fly-out button when collapsed), in the window's coordinates.
-    expander_popout_->adjustSize();
-    const QWidget* anchor = state_ == PanelState::Collapsed && flyout_btn_ != nullptr
-                                ? static_cast<QWidget*>(flyout_btn_)
-                                : static_cast<QWidget*>(this);
-    const QPoint below = anchor->mapTo(window(), QPoint(0, anchor->height() + 1));
-    int x = below.x();
-    if (expander_popout_->parentWidget() != nullptr) {
-        x = std::min(x, expander_popout_->parentWidget()->width() - expander_popout_->width() - 2);
-        x = std::max(x, 2);
+    if (floating_host_ != nullptr) {
+        expander_popout_->show();
+        floating_host_->adjustSize();
+    } else {
+        // Below the docked panel (or its fly-out button), in the main window.
+        expander_popout_->adjustSize();
+        const QWidget* anchor = state_ == PanelState::Collapsed && flyout_btn_ != nullptr
+                                    ? static_cast<QWidget*>(flyout_btn_)
+                                    : static_cast<QWidget*>(this);
+        const QPoint below = anchor->mapTo(window(), QPoint(0, anchor->height() + 1));
+        int x = below.x();
+        if (expander_popout_->parentWidget() != nullptr) {
+            x = std::min(x, expander_popout_->parentWidget()->width() - expander_popout_->width() - 2);
+            x = std::max(x, 2);
+        }
+        expander_popout_->move(x, below.y());
+        expander_popout_->show();
+        expander_popout_->raise();
     }
-    expander_popout_->move(x, below.y());
-    expander_popout_->show();
-    expander_popout_->raise();
     for (const Btn& b : buttons_) { // a tool used from the slide-out closes it
         if (b.btn->parentWidget() != nullptr && expander_widget_ != nullptr &&
             (b.btn->parentWidget() == expander_widget_ || expander_widget_->isAncestorOf(b.btn))) {
@@ -623,6 +646,9 @@ void RibbonPanel::cancel_title_drag() {
 }
 
 bool RibbonPanel::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == expander_popout_ && event->type() == QEvent::Hide && floating_host_ != nullptr) {
+        QTimer::singleShot(0, floating_host_, [host = floating_host_] { host->adjustSize(); });
+    }
     if (watched == title_label_ || watched == title_button_) {
         if (event->type() == QEvent::MouseButtonPress) {
             const auto* me = static_cast<QMouseEvent*>(event);
@@ -1245,6 +1271,7 @@ void RibbonBar::float_panel(RibbonPanel* panel, QPoint global) {
     panel->setParent(win);
     panel->set_state(PanelState::Full);
     box->addWidget(panel);
+    panel->set_floating_host(win);
     auto* back = new QToolButton(win);
     back->setObjectName(QStringLiteral("FloatingRibbonPanelReturn"));
     back->setText(QStringLiteral("Return Panels to Ribbon"));
@@ -1270,6 +1297,7 @@ void RibbonBar::dock_panel(RibbonPanel* panel) {
     floating_.erase(it);
     QHBoxLayout* layout = page_layouts_.at(static_cast<std::size_t>(f.page));
     panel->setParent(this);
+    panel->set_floating_host(nullptr);
     layout->insertWidget(layout->count() - 1, panel);
     apply_panel_order(f.page);
     panel->show();

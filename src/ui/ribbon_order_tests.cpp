@@ -11,6 +11,8 @@
 #include <QMouseEvent>
 #include <QSettings>
 #include <QThread>
+#include <QToolButton>
+#include <QPointer>
 #include <QVBoxLayout>
 #include <cstdio>
 
@@ -114,6 +116,53 @@ bool MainWindow::selftest_ribbon_order() {
     extra->add_button(QIcon(), QStringLiteral("Tool"));
     ribbon->restore_shown();
     check(order() == std::vector<RibbonPanel*>{last, first, middle, extra}, "new panels remain available after restore");
+    int tool_runs = 0;
+    auto* extra_tool = first->add_button_to(slideout, QIcon(), QStringLiteral("Extra tool"));
+    connect(extra_tool, &QToolButton::clicked, &fixture, [&] { ++tool_runs; });
+    ribbon->float_panel(first, outside);
+    pump();
+    auto* floating_window = first->window();
+    const int closed_height = floating_window->height();
+    auto* title = qobject_cast<QToolButton*>(first->title_widget());
+    title->click();
+    pump();
+    QPointer<QWidget> popup = slideout->parentWidget();
+    const int expanded_height = floating_window->height();
+    check(popup->isVisible() && popup->window() == floating_window &&
+          floating_window->rect().contains(popup->geometry()) && floating_window->height() > closed_height,
+          "a floating panel expands inside its own window");
+    if (qEnvironmentVariableIsSet("MUSACAD_FLOATING_TOOLS_SHOT")) {
+        floating_window->grab().save(qEnvironmentVariable("MUSACAD_FLOATING_TOOLS_SHOT"));
+    }
+    extra_tool->click();
+    pump();
+    // A compositor may enforce a minimum window height after the first resize.
+    check(tool_runs == 1 && popup->isHidden() && floating_window->height() < expanded_height,
+          "using an extra tool closes the slide-out and shrinks the floating window");
+    title->click();
+    pump();
+    const QPoint elsewhere = fixture.mapToGlobal(QPoint(fixture.width() - 5, fixture.height() - 5));
+    send(&fixture, QEvent::MouseButtonPress, elsewhere, Qt::LeftButton, Qt::LeftButton);
+    send(&fixture, QEvent::MouseButtonRelease, elsewhere, Qt::LeftButton, Qt::NoButton);
+    pump();
+    check(popup->isHidden() && floating_window->height() < expanded_height, "clicking elsewhere closes floating extra tools");
+    title->click();
+    pump();
+    auto* return_button = floating_window->findChild<QToolButton*>(QStringLiteral("FloatingRibbonPanelReturn"));
+    return_button->click();
+    pump();
+    check(popup && popup->isHidden() && popup->window() == &fixture && !ribbon->is_floating(first),
+          "returning a panel preserves its slide-out in the main window");
+    title->click();
+    pump();
+    check(popup && popup->isVisible() && popup->window() == &fixture, "docked extra tools still open after returning");
+    ribbon->float_panel(first, outside);
+    pump();
+    check(popup && popup->isHidden(), "floating a panel closes its docked slide-out");
+    title->click();
+    pump();
+    check(popup && popup->isVisible() && popup->window() == first->window(), "extra tools work after floating again");
+    // Leave the slide-out open to cover destruction of the panel and its hosted tools.
     fixture.hide();
     for (const auto& key : keys) {
         if (saved.contains(key)) settings.setValue(key, saved.value(key));
