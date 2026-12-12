@@ -47,6 +47,7 @@
 #include "musacad/core/polyline_width.hpp"
 #include "musacad/core/text/text_frame.hpp"
 #include "musacad/core/text/mtext.hpp"
+#include "musacad/core/text/text_edit.hpp"
 #include "musacad/core/text/text_run.hpp"
 #include "musacad/core/font_engine.hpp"
 #include "musacad/core/hatch_pattern.hpp"
@@ -55,6 +56,13 @@
 namespace musacad::core {
 
 namespace {
+text::EditSyntax text_edit_syntax(EntityKind kind) {
+    if (kind == EntityKind::MText || kind == EntityKind::MLeader) {
+        return text::EditSyntax::MText;
+    }
+    return kind == EntityKind::Dimension ? text::EditSyntax::Dimension : text::EditSyntax::Plain;
+}
+
 constexpr std::size_t kArrayObjectLimit = 100000;
 constexpr const char* kArrayLimitMessage = "Array exceeds the limit of 100,000 objects. Reduce the item count or increase the spacing.";
 
@@ -19171,7 +19179,7 @@ void GeometryEngine::apply_layer_state(const LayerStateCommand& c) {
 }
 
 std::size_t GeometryEngine::edit_texts(bool selection_only, std::uint64_t group, bool commit,
-                                       const std::function<int(std::string&)>& edit, std::size_t& changes) {
+                                       const std::function<int(std::string&, EntityKind)>& edit, std::size_t& changes) {
     std::vector<EntityHandle> cand;
     if (selection_only) {
         prune_selection();
@@ -19193,6 +19201,18 @@ std::size_t GeometryEngine::edit_texts(bool selection_only, std::uint64_t group,
             }
         }
     }
+    const auto edit_attributes = [&](std::vector<std::string>& values, std::uint16_t block) {
+        if (const BlockDef* def = store_.block(block)) {
+            for (std::size_t i = values.size(); i < def->content.attdefs.size(); ++i) {
+                values.push_back(def->content.attdefs[i].def);
+            }
+        }
+        int count = 0;
+        for (auto& value : values) {
+            count += edit(value, EntityKind::Text);
+        }
+        return count;
+    };
     changes = 0;
     std::vector<EntityHandle> touched;
     std::vector<EntityHandle> made;
@@ -19206,18 +19226,54 @@ std::size_t GeometryEngine::edit_texts(bool selection_only, std::uint64_t group,
             [&](auto& x) {
                 using T = std::decay_t<decltype(x)>;
                 if constexpr (std::is_same_v<T, AddTextCommand> || std::is_same_v<T, AddMTextCommand> ||
-                              std::is_same_v<T, AddMLeaderCommand> || std::is_same_v<T, AddLeaderCommand>) {
-                    n += edit(x.content);
+                              std::is_same_v<T, AddLeaderCommand>) {
+                    n += edit(x.content, h.kind);
+                } else if constexpr (std::is_same_v<T, AddMLeaderCommand>) {
+                    if (x.content_type == 1) {
+                        // Each collected block label has its own plain attribute values.
+                        // Missing values use the definition, just as INSERT does.
+                        std::string edited;
+                        std::size_t begin = 0;
+                        for (;;) {
+                            const auto end = x.content.find('\x1E', begin);
+                            const std::string item = x.content.substr(begin, end == std::string::npos ? end : end - begin);
+                            std::vector<std::string> values;
+                            if (!item.empty()) {
+                                std::size_t at = 0;
+                                for (;;) {
+                                    const auto sep = item.find('\x1F', at);
+                                    values.push_back(item.substr(at, sep == std::string::npos ? sep : sep - at));
+                                    if (sep == std::string::npos) {
+                                        break;
+                                    }
+                                    at = sep + 1;
+                                }
+                            }
+                            n += edit_attributes(values, x.block_index);
+                            for (std::size_t i = 0; i < values.size(); ++i) {
+                                if (i > 0) {
+                                    edited += '\x1F';
+                                }
+                                edited += values[i];
+                            }
+                            if (end == std::string::npos) {
+                                break;
+                            }
+                            edited += '\x1E';
+                            begin = end + 1;
+                        }
+                        x.content = std::move(edited);
+                    } else {
+                        n += edit(x.content, h.kind);
+                    }
                 } else if constexpr (std::is_same_v<T, AddTableCommand>) {
                     for (std::string& t : x.texts) {
-                        n += edit(t);
+                        n += edit(t, h.kind);
                     }
                 } else if constexpr (std::is_same_v<T, AddInsertCommand>) {
-                    for (std::string& a : x.attribs) {
-                        n += edit(a);
-                    }
+                    n += edit_attributes(x.attribs, x.block);
                 } else if constexpr (std::is_same_v<T, AddDimensionCommand>) {
-                    n += x.text_override.empty() ? 0 : edit(x.text_override);
+                    n += x.text_override.empty() ? 0 : edit(x.text_override, h.kind);
                 }
             },
             c);
@@ -20742,41 +20798,9 @@ void GeometryEngine::apply_one(const Command& command) {
                 if (c.find.empty()) {
                     report("Nothing to find.");
                 } else {
-                    const auto lower_ascii = [](std::string s) {
-                        for (char& ch : s) {
-                            ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
-                        }
-                        return s;
-                    };
-                    const auto word_char = [](char ch) {
-                        return std::isalnum(static_cast<unsigned char>(ch)) != 0 || ch == '_' ||
-                               (static_cast<unsigned char>(ch) & 0x80) != 0;
-                    };
-                    const std::string needle = c.match_case ? c.find : lower_ascii(c.find);
-                    const auto edit = [&](std::string& s) {
-                        const std::string hay = c.match_case ? s : lower_ascii(s);
-                        std::string out;
-                        int n = 0;
-                        std::size_t i = 0;
-                        std::size_t copied = 0;
-                        while ((i = hay.find(needle, i)) != std::string::npos) {
-                            const bool starts = i == 0 || !word_char(hay[i - 1]);
-                            const bool ends = i + needle.size() >= hay.size() || !word_char(hay[i + needle.size()]);
-                            if (c.whole_word && !(starts && ends)) {
-                                ++i;
-                                continue;
-                            }
-                            out += s.substr(copied, i - copied);
-                            out += c.replace;
-                            i += needle.size();
-                            copied = i;
-                            ++n;
-                        }
-                        if (n > 0 && c.do_replace) {
-                            out += s.substr(copied);
-                            s = std::move(out);
-                        }
-                        return n;
+                    const auto edit = [&](std::string& s, EntityKind kind) {
+                        return static_cast<int>(text::find_replace(s, text_edit_syntax(kind), c.find, c.replace,
+                                                                   c.match_case, c.whole_word, c.do_replace));
                     };
                     std::size_t matches = 0;
                     const std::size_t objects = edit_texts(c.selection_only, c.group, c.do_replace, edit, matches);
@@ -21584,46 +21608,16 @@ void GeometryEngine::apply_one(const Command& command) {
             }
             if constexpr (std::is_same_v<T, TextCaseCommand>) {
                 using M = TextCaseCommand::Mode;
-                const auto edit = [&c](std::string& s) {
-                    std::string out = s;
-                    bool sentence_start = true;
-                    bool word_start = true;
-                    for (std::size_t i = 0; i < out.size(); ++i) {
-                        const auto ch = static_cast<unsigned char>(out[i]);
-                        if (ch == '\\' && i + 1 < out.size()) {
-                            ++i; // a format code's letter stays as it is
-                            continue;
-                        }
-                        const bool alpha = std::isalpha(ch) != 0;
-                        switch (c.mode) {
-                        case M::Lower:
-                            out[i] = static_cast<char>(std::tolower(ch));
-                            break;
-                        case M::Upper:
-                            out[i] = static_cast<char>(std::toupper(ch));
-                            break;
-                        case M::Toggle:
-                            out[i] = static_cast<char>(std::isupper(ch) != 0 ? std::tolower(ch) : std::toupper(ch));
-                            break;
-                        case M::Title:
-                            out[i] = static_cast<char>(word_start ? std::toupper(ch) : std::tolower(ch));
-                            break;
-                        case M::Sentence:
-                            out[i] = static_cast<char>(sentence_start && alpha ? std::toupper(ch) : std::tolower(ch));
-                            break;
-                        }
-                        word_start = std::isspace(ch) != 0;
-                        if (alpha) {
-                            sentence_start = false;
-                        } else if (ch == '.' || ch == '!' || ch == '?' || ch == '\n') {
-                            sentence_start = true;
-                        }
-                    }
-                    if (out == s) {
-                        return 0;
-                    }
-                    s = std::move(out);
-                    return 1;
+                text::CaseChange mode = text::CaseChange::Upper;
+                switch (c.mode) {
+                case M::Sentence: mode = text::CaseChange::Sentence; break;
+                case M::Lower: mode = text::CaseChange::Lower; break;
+                case M::Upper: mode = text::CaseChange::Upper; break;
+                case M::Title: mode = text::CaseChange::Title; break;
+                case M::Toggle: mode = text::CaseChange::Toggle; break;
+                }
+                const auto edit = [mode](std::string& s, EntityKind kind) {
+                    return text::change_case(s, text_edit_syntax(kind), mode) ? 1 : 0;
                 };
                 std::size_t changed = 0;
                 const std::size_t objects = edit_texts(true, c.group, true, edit, changed);

@@ -398,7 +398,7 @@ private:
     /// `edit` changes is re-created with the new text in group `group`; `edit` returns
     /// how many changes (matches) it made in one string. Returns the objects touched.
     std::size_t edit_texts(bool selection_only, std::uint64_t group, bool commit,
-                           const std::function<int(std::string&)>& edit, std::size_t& changes);
+                           const std::function<int(std::string&, EntityKind)>& edit, std::size_t& changes);
     // PEDIT's vertex editor: the polyline, the current vertex (the X), the Break /
     // Straighten mark.
     void apply_pedit_vertex(const PeditCommand& c);
