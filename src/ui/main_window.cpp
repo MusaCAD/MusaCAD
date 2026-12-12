@@ -6009,6 +6009,7 @@ QVariantMap MainWindow::capture_workspace() const {
             }
         }
     }
+    w.insert(QStringLiteral("qat_commands"), qat_commands_);
     w.insert(QStringLiteral("qat_shown"), shown);
     w.insert(QStringLiteral("qat_below"), below);
     return w;
@@ -6028,6 +6029,9 @@ void MainWindow::apply_workspace(const QVariantMap& w) {
     }
     ribbon_->set_minimized(w.value(QStringLiteral("ribbon_minimized")).toBool());
     if (qat_menu_ != nullptr) {
+        if (w.contains(QStringLiteral("qat_commands"))) {
+            set_qat_commands(w.value(QStringLiteral("qat_commands")).toStringList());
+        }
         const QStringList shown = w.value(QStringLiteral("qat_shown")).toStringList();
         for (QAction* a : qat_menu_->actions()) {
             if (!a->isCheckable()) {
@@ -6132,6 +6136,7 @@ void MainWindow::open_save_workspace() {
 void MainWindow::init_workspaces() {
     workspace_harness_ = developer_hook_active();
     default_workspace_ = capture_workspace();
+    default_workspace_.insert(QStringLiteral("qat_commands"), QStringList{});
     default_workspace_.insert(QStringLiteral("qat_shown"), qat_default_shown_);
     default_workspace_.insert(QStringLiteral("qat_below"), false);
     default_workspace_.insert(QStringLiteral("ribbon_minimized"), false);
@@ -7219,6 +7224,27 @@ bool MainWindow::selftest_page_setups() {
 }
 
 bool MainWindow::selftest_input() {
+    class MenuDriver : public QObject {
+    public:
+        MenuDriver(QString name, std::function<void(QMenu*)> choose)
+            : name_(std::move(name)), choose_(std::move(choose)) { qApp->installEventFilter(this); }
+        ~MenuDriver() override { qApp->removeEventFilter(this); }
+    protected:
+        bool eventFilter(QObject* object, QEvent* event) override {
+            auto* menu = qobject_cast<QMenu*>(object);
+            if (!scheduled_ && menu && event->type() == QEvent::Show && menu->objectName() == name_) {
+                scheduled_ = true;
+                // The menu must finish opening before it receives a key. Binding the
+                // callback to it also cancels the callback if the menu closes early.
+                QTimer::singleShot(0, menu, [menu, choose = choose_] { choose(menu); });
+            }
+            return false;
+        }
+    private:
+        QString name_;
+        std::function<void(QMenu*)> choose_;
+        bool scheduled_ = false;
+    };
     bool all = true;
     const bool saved_dyn = dyn_action_->isChecked();
     const auto check = [&](bool ok, const char* label) {
@@ -7343,11 +7369,7 @@ bool MainWindow::selftest_input() {
         }), "Zoom Previous restores pre-PAN view");
         processor_->start_command("PAN");
         bool chose_exit = false;
-        QTimer pan_menu_timer;
-        pan_menu_timer.setSingleShot(true);
-        connect(&pan_menu_timer, &QTimer::timeout, &pan_menu_timer, [&] {
-            auto* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
-            if (!menu || menu->objectName() != QLatin1String("PanMenu")) return;
+        MenuDriver pan_menu_driver(QStringLiteral("PanMenu"), [&](QMenu* menu) {
             menu->setActiveAction(menu->actions().front());
             connect(menu->actions().front(), &QAction::triggered, menu, [&] { chose_exit = true; });
             if (qEnvironmentVariableIsSet("MUSACAD_INPUT_SHOT")) {
@@ -7357,19 +7379,13 @@ bool MainWindow::selftest_input() {
             QApplication::sendEvent(menu, &enter);
             menu->close();
         });
-        pan_menu_timer.start(60);
         mouse(QEvent::MouseButtonPress, start, Qt::RightButton, Qt::RightButton);
-        pan_menu_timer.stop();
         mouse(QEvent::MouseButtonRelease, start, Qt::RightButton, Qt::NoButton);
         check(chose_exit && !processor_->has_active_command(), "PAN menu accepts Enter without command interception");
         key(Qt::Key_Escape); // the ordinary shortcut menu needs an idle, unselected canvas
         pump([this] { return viewport_->selection_count() == 0; });
         bool commands_only = false;
-        QTimer recent_menu_timer;
-        recent_menu_timer.setSingleShot(true);
-        connect(&recent_menu_timer, &QTimer::timeout, &recent_menu_timer, [&] {
-            auto* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
-            if (!menu || menu->objectName() != QLatin1String("ViewportContextMenu")) return;
+        MenuDriver recent_menu_driver(QStringLiteral("ViewportContextMenu"), [&](QMenu* menu) {
             auto* recent = menu->findChild<QMenu*>(QStringLiteral("RecentCommandsMenu"));
             commands_only = recent && !recent->actions().isEmpty();
             if (recent) {
@@ -7382,9 +7398,7 @@ bool MainWindow::selftest_input() {
             QApplication::sendEvent(menu, &enter);
             menu->close();
         });
-        recent_menu_timer.start(60);
         mouse(QEvent::MouseButtonPress, start, Qt::RightButton, Qt::RightButton);
-        recent_menu_timer.stop();
         mouse(QEvent::MouseButtonRelease, start, Qt::RightButton, Qt::NoButton);
         check(commands_only, "Recent Input lists commands without prompt values");
         check(processor_->has_active_command() && processor_->last_command() == "PAN",
@@ -7967,8 +7981,9 @@ bool MainWindow::selftest_dyn() {
     };
     // A real key event to whoever holds focus -- traverses the app event filter, the
     // routing path the canvas surfaces actually use in production.
-    const auto send_key = [](int key, const QString& t = QString()) {
-        QObject* target = QApplication::focusWidget();
+    const auto send_key = [this](int key, const QString& t = QString()) {
+        QObject* target = QGuiApplication::focusWindow() == viewport_ ? viewport_ : nullptr;
+        if (target == nullptr) target = QApplication::focusWidget();
         if (target == nullptr) target = QGuiApplication::focusWindow();
         QKeyEvent ev(QEvent::KeyPress, key, Qt::NoModifier, t);
         QApplication::sendEvent(target != nullptr ? target : QApplication::instance(), &ev);
@@ -7976,6 +7991,7 @@ bool MainWindow::selftest_dyn() {
     // Give the viewport keyboard focus (canvas mode: it captures the keystrokes).
     const auto focus_vp = [this, &pump] {
         activateWindow();
+        pump([this] { return isActiveWindow(); });
         if (viewport_container_ != nullptr) {
             viewport_container_->setFocus(Qt::OtherFocusReason);
         }

@@ -23,6 +23,7 @@ class QScrollArea;
 class QStackedWidget;
 class QTabBar;
 class QToolButton;
+class QToolBar;
 class QVBoxLayout;
 class QWidgetAction;
 
@@ -184,6 +185,8 @@ public:
 
     QPushButton* app_button() const noexcept { return app_button_; }
     QToolButton* add_qat_action(QAction* action);
+    QToolButton* add_qat_command(QAction* action);
+    void clear_qat_commands();
     /// The Quick Access Toolbar's own drop-down, at its end (Customize Quick Access Toolbar).
     void set_qat_menu(QMenu* menu);
     /// Show the Quick Access Toolbar below the ribbon (true) or above it, as it starts.
@@ -253,6 +256,8 @@ private:
     QPushButton* app_button_ = nullptr;
     QHBoxLayout* qat_layout_ = nullptr;
     QWidget* qat_strip_ = nullptr;
+    QToolButton* qat_menu_button_ = nullptr;
+    QToolBar* qat_commands_bar_ = nullptr;
     QVBoxLayout* root_ = nullptr;
     QTabBar* tabs_ = nullptr;
     QStackedWidget* pages_ = nullptr;

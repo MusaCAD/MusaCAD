@@ -32,6 +32,7 @@
 #include <QTabBar>
 #include <QTimer>
 #include <QToolButton>
+#include <QToolBar>
 #include <QVBoxLayout>
 
 namespace musacad::ui {
@@ -776,12 +777,37 @@ QToolButton* RibbonBar::add_qat_action(QAction* action) {
     auto* btn = new QToolButton(this);
     btn->setDefaultAction(action);
     btn->setAutoRaise(true);
-    qat_layout_->insertWidget(qat_layout_->count() - 1, btn); // before the trailing stretch
+    const int index = qat_menu_button_ != nullptr ? qat_layout_->indexOf(qat_menu_button_)
+                                                   : qat_layout_->count() - 1;
+    qat_layout_->insertWidget(index, btn);
     return btn;
+}
+
+QToolButton* RibbonBar::add_qat_command(QAction* action) {
+    if (qat_commands_bar_ == nullptr) {
+        qat_commands_bar_ = new QToolBar(qat_strip_);
+        qat_commands_bar_->setObjectName(QStringLiteral("QatCommands"));
+        qat_commands_bar_->setMovable(false);
+        qat_commands_bar_->setFloatable(false);
+        qat_commands_bar_->setIconSize(QSize(16, 16));
+        qat_commands_bar_->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+        const int index = qat_menu_button_ != nullptr ? qat_layout_->indexOf(qat_menu_button_)
+                                                       : qat_layout_->count() - 1;
+        qat_layout_->insertWidget(index, qat_commands_bar_);
+    }
+    action->setParent(qat_commands_bar_);
+    qat_commands_bar_->addAction(action);
+    return qobject_cast<QToolButton*>(qat_commands_bar_->widgetForAction(action));
+}
+
+void RibbonBar::clear_qat_commands() {
+    delete qat_commands_bar_;
+    qat_commands_bar_ = nullptr;
 }
 
 void RibbonBar::set_qat_menu(QMenu* menu) {
     auto* btn = new QToolButton(this);
+    qat_menu_button_ = btn;
     btn->setObjectName(QStringLiteral("QatCustomize"));
     btn->setAutoRaise(true);
     btn->setText(QStringLiteral("\u25BE"));
