@@ -204,6 +204,7 @@ set(_musacad_test_files
     test_bulge.cpp
     test_mtext.cpp
     test_text_codes.cpp
+    test_text_edit.cpp
     test_hatch.cpp
     test_gdt.cpp
     test_table.cpp

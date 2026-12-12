@@ -118,6 +118,14 @@ std::vector<Item> parse_codes(std::string_view raw, double base_height) {
         std::size_t j = i + 1;
         while (j < raw.size() && raw[j] != ';') {
             if (raw[j] == '\\' && j + 1 < raw.size()) {
+                if (j + 6 < raw.size() && (raw[j + 1] == 'U' || raw[j + 1] == 'u') && raw[j + 2] == '+' &&
+                    std::all_of(raw.begin() + static_cast<std::ptrdiff_t>(j + 3),
+                                raw.begin() + static_cast<std::ptrdiff_t>(j + 7),
+                                [](unsigned char ch) { return std::isxdigit(ch) != 0; })) {
+                    a.append(raw.substr(j, 7)); // expanded when the stack's glyphs are drawn
+                    j += 7;
+                    continue;
+                }
                 ++j; // an escaped character (\; \/ \#) is itself
             }
             a += raw[j++];

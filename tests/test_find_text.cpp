@@ -198,3 +198,253 @@ TEST_CASE("ADDSELECTED draws the kind of object picked, on its layer and in its 
     REQUIRE(std::get_if<PropsFromPickCommand>(&cmds.back())->restore);
     REQUIRE_FALSE(proc.has_active_command());
 }
+
+TEST_CASE("TCASE preserves MTEXT font settings and field expressions") {
+    GeometryEngine engine;
+    engine.start();
+    AddMTextCommand m;
+    m.content = R"({\fDejaVu Sans|b1|i0;FIRST LINE}\PSECOND LINE %<\AcVar Date \f "MMMM dd, yyyy">%)";
+    m.group = 1;
+    engine.submit(m);
+    engine.submit(SelectAllCommand{});
+    engine.submit(TextCaseCommand{TextCaseCommand::Mode::Lower, 2});
+    const io::Document doc = dump(engine, "musacad_case_codes.musa");
+    REQUIRE(doc.mtexts.size() == 1);
+    CHECK(doc.mtexts[0].content ==
+          R"({\fDejaVu Sans|b1|i0;first line}\Psecond line %<\AcVar Date \f "MMMM dd, yyyy">%)");
+    engine.stop();
+}
+
+TEST_CASE("FIND ignores font names and finds words across MTEXT formatting") {
+    GeometryEngine engine;
+    engine.start();
+    AddMTextCommand m;
+    m.content = R"({\fArial;st{\C1;eel} beam})";
+    m.group = 1;
+    engine.submit(m);
+    engine.submit(FindTextCommand{"Arial", "Changed", true, false, false, false, 2});
+    auto doc = dump(engine, "musacad_find_font.musa");
+    REQUIRE(doc.mtexts.size() == 1);
+    CHECK(doc.mtexts[0].content == m.content);
+    engine.submit(FindTextCommand{"steel", "timber", true, false, true, false, 3});
+    doc = dump(engine, "musacad_find_formatted.musa");
+    CHECK(doc.mtexts[0].content == R"({\fArial;timber{\C1;} beam})");
+    engine.stop();
+}
+
+TEST_CASE("Formatted text edits keep fields across object types, undo, redo and native reopen") {
+    const std::string field = R"(%<\AcVar Title \f "%tc1">%)";
+    const std::string plain = "FIRST " + field;
+    const std::string formatted = R"({\C1;FIRST} )" + field;
+    GeometryEngine engine;
+    engine.start();
+    AddAttDefCommand att;
+    att.text = text_at({0, 0}, "NOTE", 1);
+    att.def = plain;
+    att.group = 1;
+    engine.submit(att);
+    engine.submit(SelectAllCommand{});
+    engine.submit(DefineBlockCommand{"NOTE", {}, 2});
+    engine.submit(text_at({0, 10}, plain.c_str(), 3));
+    AddMTextCommand mt;
+    mt.block.pos = {0, 20};
+    mt.content = formatted;
+    mt.group = 3;
+    engine.submit(mt);
+    AddMLeaderCommand ml;
+    ml.vertices = {{0, 30}, {10, 35}};
+    ml.block.pos = {10, 35};
+    ml.content = formatted;
+    ml.group = 3;
+    engine.submit(ml);
+    AddBlockMLeaderCommand block_label;
+    block_label.vertices = {{50, 30}, {60, 35}};
+    block_label.block = "_TagCircle";
+    block_label.values = {R"(C:\FONT; FIRST )" + field};
+    block_label.group = 3;
+    engine.submit(block_label);
+    AddLeaderCommand leader;
+    leader.tip = {0, 40};
+    leader.knee = {10, 45};
+    leader.content = plain;
+    leader.group = 3;
+    engine.submit(leader);
+    AddTableCommand table;
+    table.rows = 1;
+    table.cols = 1;
+    table.cells.resize(1);
+    table.texts = {plain};
+    table.col_widths = {50};
+    table.row_heights = {10};
+    table.pos = {0, 60};
+    table.group = 3;
+    engine.submit(table);
+    AddDimensionCommand dim{static_cast<std::uint8_t>(DimType::Linear), {0, 70}, {10, 70}, {5, 75}, 0, 3};
+    dim.text_override = "<> " + plain;
+    engine.submit(dim);
+    engine.submit(SelectAllCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.selection.size() == 8; }));
+    engine.submit(TextCaseCommand{TextCaseCommand::Mode::Lower, 4});
+    const bool changed = wait_until(engine, [](const auto& s) { return s.status == "8 text objects changed."; });
+    CAPTURE(engine.snapshot().status);
+    CHECK(changed);
+    auto doc = dump(engine, "musacad_case_objects.musa");
+    REQUIRE(doc.texts.at(0).content == "first " + field);
+    REQUIRE(doc.mtexts.at(0).content == R"({\C1;first} )" + field);
+    REQUIRE(doc.mleaders.at(0).content == R"({\C1;first} )" + field);
+    REQUIRE(doc.mleaders.at(1).content == R"(c:\font; first )" + field);
+    REQUIRE(doc.leaders.at(0).content == "first " + field);
+    REQUIRE(doc.tables.at(0).cells.at(0).text == "first " + field);
+    REQUIRE(doc.inserts.at(0).attribs.at(0).value == "first " + field);
+    REQUIRE(doc.dims.at(0).text_override == "<> first " + field);
+    engine.submit(FindTextCommand{"first", "second", true, true, true, false, 5});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Replaced 8 matches in 8 objects."; }));
+    doc = dump(engine, "musacad_find_objects.musa");
+    const auto replaced_vertices = engine.snapshot().line_vertices;
+    REQUIRE_FALSE(replaced_vertices.empty());
+    REQUIRE(doc.texts.at(0).content == "second " + field);
+    REQUIRE(doc.mtexts.at(0).content == R"({\C1;second} )" + field);
+    REQUIRE(doc.mleaders.at(0).content == R"({\C1;second} )" + field);
+    REQUIRE(doc.mleaders.at(1).content == R"(c:\font; second )" + field);
+    REQUIRE(doc.leaders.at(0).content == "second " + field);
+    REQUIRE(doc.tables.at(0).cells.at(0).text == "second " + field);
+    REQUIRE(doc.inserts.at(0).attribs.at(0).value == "second " + field);
+    REQUIRE(doc.dims.at(0).text_override == "<> second " + field);
+    engine.submit(UndoLastGroupCommand{});
+    auto undo = dump(engine, "musacad_find_objects_undo.musa");
+    REQUIRE(undo.texts.at(0).content == "first " + field);
+    REQUIRE(undo.mtexts.at(0).content == R"({\C1;first} )" + field);
+    REQUIRE(undo.inserts.at(0).attribs.at(0).value == "first " + field);
+    REQUIRE(engine.snapshot().line_vertices != replaced_vertices);
+    engine.submit(RedoLastGroupCommand{});
+    auto redo = dump(engine, "musacad_find_objects_redo.musa");
+    REQUIRE(redo.texts == doc.texts);
+    REQUIRE(redo.mtexts == doc.mtexts);
+    REQUIRE(redo.mleaders == doc.mleaders);
+    REQUIRE(redo.leaders == doc.leaders);
+    REQUIRE(redo.tables == doc.tables);
+    REQUIRE(redo.inserts == doc.inserts);
+    REQUIRE(redo.dims == doc.dims);
+    REQUIRE(engine.snapshot().line_vertices == replaced_vertices);
+    const auto path = (std::filesystem::temp_directory_path() / "musacad_edited_text_reopen.musa").string();
+    REQUIRE(io::save_native(doc, path).ok);
+    const auto before = engine.snapshot().document_version;
+    engine.submit(OpenDocumentCommand{path});
+    REQUIRE(wait_until(engine, [before](const auto& s) { return s.document_version > before; }));
+    auto reopened = dump(engine, "musacad_reopened_text.musa");
+    REQUIRE(reopened.texts == doc.texts);
+    REQUIRE(reopened.mtexts == doc.mtexts);
+    REQUIRE(reopened.mleaders == doc.mleaders);
+    REQUIRE(reopened.tables == doc.tables);
+    REQUIRE(reopened.inserts == doc.inserts);
+    REQUIRE(reopened.dims == doc.dims);
+    REQUIRE(engine.snapshot().line_vertices == replaced_vertices);
+    std::filesystem::remove(path);
+    engine.stop();
+}
+
+TEST_CASE("FIND and TCASE edit inherited attributes on only the selected reference") {
+    GeometryEngine engine;
+    engine.start();
+    AddAttDefCommand att;
+    att.text = text_at({0, 0}, "NOTE", 1);
+    att.def = "FIRST";
+    att.group = 1;
+    engine.submit(att);
+    engine.submit(SelectAllCommand{});
+    engine.submit(DefineBlockCommand{"NOTE", {}, 2});
+    AddInsertCommand second;
+    second.block = 0;
+    second.pos = {100, 0};
+    second.group = 3;
+    engine.submit(second);
+    engine.submit(FindTextCommand{"FIRST", {}, false, true, true, false, 4});
+    REQUIRE(wait_until(engine, [](const auto& s) {
+        return s.status == "Found 2 matches in 2 objects; they are selected." && s.selection.size() == 2;
+    }));
+    auto doc = dump(engine, "musacad_find_inherited.musa");
+    REQUIRE(doc.inserts.size() == 2);
+    REQUIRE(doc.inserts[0].attribs.empty());
+    REQUIRE(doc.inserts[1].attribs.empty());
+    engine.submit(SelectHandleCommand{engine.snapshot().selection.front()});
+    engine.submit(FindTextCommand{"FIRST", "NEXT", true, true, true, true, 5});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Replaced 1 match in 1 object."; }));
+    doc = dump(engine, "musacad_replace_inherited.musa");
+    const auto explicit_values = [](const io::Document& d, const std::string& value) {
+        std::size_t found = 0;
+        for (const auto& in : d.inserts) {
+            if (in.attribs.size() == 1 && in.attribs[0].value == value) {
+                ++found;
+            }
+        }
+        return found;
+    };
+    REQUIRE(explicit_values(doc, "NEXT") == 1);
+    REQUIRE(doc.inserts[0].attribs.empty() != doc.inserts[1].attribs.empty());
+    REQUIRE(doc.block_defs.at(0).attdefs.at(0).def == "FIRST");
+    engine.submit(UndoLastGroupCommand{});
+    doc = dump(engine, "musacad_replace_inherited_undo.musa");
+    REQUIRE(doc.inserts[0].attribs.empty());
+    REQUIRE(doc.inserts[1].attribs.empty());
+    engine.submit(FindTextCommand{"FIRST", {}, false, true, true, false, 6});
+    REQUIRE(wait_until(engine, [](const auto& s) {
+        return s.status == "Found 2 matches in 2 objects; they are selected." && s.selection.size() == 2;
+    }));
+    engine.submit(SelectHandleCommand{engine.snapshot().selection.front()});
+    engine.submit(TextCaseCommand{TextCaseCommand::Mode::Lower, 7});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "1 text object changed."; }));
+    doc = dump(engine, "musacad_case_inherited.musa");
+    REQUIRE(explicit_values(doc, "first") == 1);
+    REQUIRE(doc.block_defs.at(0).attdefs.at(0).def == "FIRST");
+    engine.submit(UndoLastGroupCommand{});
+    doc = dump(engine, "musacad_case_inherited_undo.musa");
+    REQUIRE(doc.inserts[0].attribs.empty());
+    REQUIRE(doc.inserts[1].attribs.empty());
+    engine.submit(RedoLastGroupCommand{});
+    doc = dump(engine, "musacad_case_inherited_redo.musa");
+    REQUIRE(explicit_values(doc, "first") == 1);
+    engine.stop();
+}
+
+TEST_CASE("Text edits preserve inherited and collected block multileader labels") {
+    GeometryEngine engine;
+    engine.start();
+    AddBlockMLeaderCommand first;
+    first.vertices = {{0, 0}, {10, 10}};
+    first.block = "_TagCircle";
+    first.group = 1;
+    engine.submit(first);
+    AddMLeaderCommand collected;
+    collected.vertices = {{30, 0}, {40, 10}};
+    collected.block.pos = {40, 10};
+    collected.content_type = 1;
+    collected.block_index = 0;
+    collected.content = "\x1E"; // Two collected labels, both using the block default.
+    collected.group = 2;
+    engine.submit(collected);
+    engine.submit(FindTextCommand{"TAGNUMBER", {}, false, true, true, false, 3});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Found 3 matches in 2 objects; they are selected."; }));
+    auto doc = dump(engine, "musacad_find_default_labels.musa");
+    REQUIRE(doc.mleaders.size() == 2);
+    REQUIRE(doc.mleaders[0].content.empty());
+    REQUIRE(doc.mleaders[1].content == "\x1E");
+    const auto before = engine.snapshot().line_vertices;
+    engine.submit(FindTextCommand{"TAGNUMBER", "NOTE", true, true, true, false, 4});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Replaced 3 matches in 2 objects."; }));
+    doc = dump(engine, "musacad_replace_default_labels.musa");
+    REQUIRE(doc.mleaders[0].content == "NOTE");
+    REQUIRE(doc.mleaders[1].content == "NOTE\x1ENOTE");
+    REQUIRE(doc.block_defs.at(0).attdefs.at(0).def == "TAGNUMBER");
+    engine.submit(UndoLastGroupCommand{});
+    doc = dump(engine, "musacad_replace_default_labels_undo.musa");
+    REQUIRE(doc.mleaders[0].content.empty());
+    REQUIRE(doc.mleaders[1].content == "\x1E");
+    REQUIRE(engine.snapshot().line_vertices == before);
+    engine.submit(SelectAllCommand{});
+    engine.submit(TextCaseCommand{TextCaseCommand::Mode::Lower, 5});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "2 text objects changed."; }));
+    doc = dump(engine, "musacad_case_default_labels.musa");
+    REQUIRE(doc.mleaders[0].content == "tagnumber");
+    REQUIRE(doc.mleaders[1].content == "tagnumber\x1Etagnumber");
+    engine.stop();
+}
