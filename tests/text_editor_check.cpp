@@ -3,6 +3,10 @@
 #include <cstdio>
 #include <QApplication>
 #include <QAction>
+#include <QCheckBox>
+#include <QTextDocument>
+#include <QTemporaryDir>
+#include <QToolBar>
 #include <QFontDatabase>
 #include <QKeyEvent>
 #include <QTextCursor>
@@ -10,6 +14,8 @@
 #include "musacad/ui/mtext_editor.hpp"
 #include "musacad/ui/qt_font_engine.hpp"
 #include "musacad/core/text/mtext.hpp"
+#include "musacad/core/io/native_format.hpp"
+#include "musacad/core/io/dxf.hpp"
 
 int main(int argc, char** argv) {
     QApplication app(argc, argv);
@@ -47,7 +53,9 @@ int main(int argc, char** argv) {
     check(edited.text() == raw, "undo restores original source");
     for (const auto& value : {QStringLiteral("{\\S1/2;}"), QStringLiteral("\\W0.8;Narrow"),
                               QStringLiteral("%<\\AcVar Date>%"), QStringLiteral("\\pxt2;Paragraph"),
-                              QStringLiteral("\\fArial|c0;Text"), QStringLiteral("\\U+2300 50")}) {
+                              QStringLiteral("\\fArial|c0;Text"), QStringLiteral("%%uUnder%%u"),
+                              QStringLiteral("\\U+000A"), QStringLiteral("\\U+D800"), QStringLiteral("\\U+WXYZ"),
+                              QStringLiteral("{\\H1x;\\\\U+0041}")}) {
         MTextEditor source(value, 2.5, {}, nullptr);
         check(source.source_mode() && source.text() == value, "unsupported codes are lossless source");
         source.editor()->moveCursor(QTextCursor::End);
@@ -58,9 +66,97 @@ int main(int argc, char** argv) {
     plain.editor()->moveCursor(QTextCursor::End);
     plain.editor()->insertPlainText(QStringLiteral(" Ω"));
     const auto plain_encoded = plain.text();
-    check(QString::fromStdString(musacad::core::text::mtext_plain(plain_encoded.toStdString())) == QStringLiteral("Path {A} C:\\temp Ω"),
+    check(QString::fromStdString(musacad::core::text::layout_mtext({}, plain_encoded.toStdString()).lines.front().text) == QStringLiteral("Path {A} C:\\temp Ω"),
           "literal braces, backslashes and Unicode survive visual editing");
     check(!plain_encoded.contains(QStringLiteral("\\f")), "plain edits retain the object's base font");
+    const QString symbols_raw = QStringLiteral("{\\L%%d %%p %%c %%065 %%% \\u+03A9 \\U+2300\\l}");
+    const QString symbols_visible = QStringLiteral("° ± ⌀ A % Ω ⌀");
+    MTextEditor symbols_editor(symbols_raw, 2.5, {}, nullptr);
+    check(!symbols_editor.source_mode() && symbols_editor.editor()->toPlainText() == symbols_visible,
+          "control codes and Unicode symbols open visually");
+    check(symbols_editor.text() == symbols_raw, "unchanged symbol codes keep their original spelling");
+    symbols_editor.editor()->moveCursor(QTextCursor::End);
+    symbols_editor.editor()->insertPlainText(QStringLiteral("!"));
+    const auto symbols_encoded = symbols_editor.text();
+    MTextEditor symbols_reopened(symbols_encoded, 2.5, {}, nullptr);
+    check(!symbols_reopened.source_mode() && symbols_reopened.editor()->toPlainText() == symbols_visible + QLatin1Char('!'),
+          "edited symbols reopen with their visible text");
+    check(musacad::core::text::layout_mtext({}, symbols_encoded.toStdString()).lines.front().text ==
+              (symbols_visible + QLatin1Char('!')).toStdString(), "edited symbols match drawing layout");
+    cursor = symbols_reopened.editor()->textCursor(); cursor.setPosition(1);
+    check(cursor.charFormat().fontUnderline(), "symbol formatting survives editing");
+    const QString literal = QStringLiteral("%<Date>% %%d ^I \\U+0041 {A} C:\\path Ω");
+    MTextEditor literal_editor({}, 2.5, {}, nullptr);
+    literal_editor.editor()->insertPlainText(literal);
+    const auto literal_encoded = literal_editor.text();
+    check(musacad::core::text::layout_mtext({}, literal_encoded.toStdString()).lines.front().text == literal.toStdString(),
+          "visual input stays literal in drawing layout");
+    MTextEditor literal_reopened(literal_encoded, 2.5, {}, nullptr);
+    check(!literal_reopened.source_mode() && literal_reopened.editor()->toPlainText() == literal,
+          "literal field, symbol and formatting text reopens visually");
+
+    auto* source_box = symbols_editor.findChild<QCheckBox*>(QStringLiteral("MTextSource"));
+    check(source_box && source_box->isEnabled(), "Source control is available");
+    if (!source_box) return 1;
+    cursor = symbols_editor.editor()->textCursor();
+    cursor.setPosition(2); cursor.setPosition(5, QTextCursor::KeepAnchor);
+    symbols_editor.editor()->setTextCursor(cursor);
+    source_box->setChecked(true);
+    check(symbols_editor.source_mode() && symbols_editor.text() == symbols_encoded &&
+              symbols_editor.editor()->lineWrapMode() == QTextEdit::NoWrap, "Source shows formatting without wrapping");
+    check(!symbols_editor.findChild<QToolBar*>(QStringLiteral("MTextFormat"))->isEnabled(),
+          "visual formatting controls are disabled in Source");
+    source_box->setChecked(false);
+    check(!symbols_editor.source_mode() && symbols_editor.editor()->textCursor().position() == 5 &&
+              symbols_editor.editor()->textCursor().anchor() == 2, "unchanged mode switch restores the visual selection");
+    symbols_editor.editor()->undo();
+    check(symbols_editor.text() == symbols_raw, "visual undo survives a Source round trip");
+    symbols_editor.editor()->redo();
+    check(symbols_editor.text() == symbols_encoded, "visual redo survives a Source round trip");
+
+    source_box->setChecked(true);
+    cursor = symbols_editor.editor()->textCursor();
+    cursor.select(QTextCursor::Document); cursor.insertText(QStringLiteral("{\\C1;%%d} \\U+03A9"));
+    symbols_editor.editor()->setTextCursor(cursor);
+    const QString changed_source = symbols_editor.text();
+    source_box->setChecked(false);
+    check(!symbols_editor.source_mode() && symbols_editor.editor()->toPlainText() == QStringLiteral("° Ω") &&
+              symbols_editor.text() == changed_source, "Source edits decode on return to visual editing");
+    cursor = symbols_editor.editor()->textCursor(); cursor.setPosition(1);
+    check(cursor.charFormat().foreground().color() == QColor(Qt::red), "Source color codes appear visually");
+    source_box->setChecked(true);
+    check(symbols_editor.editor()->textCursor().position() == changed_source.size(), "Source cursor survives a visual round trip");
+    auto* source_undo = symbols_editor.findChild<QAction*>(QStringLiteral("MTextUndo"));
+    check(source_undo && source_undo->isEnabled(), "Undo remains available in Source");
+    if (!source_undo) return 1;
+    source_undo->trigger();
+    check(symbols_editor.text() == symbols_encoded, "Source undo survives a visual round trip");
+    symbols_editor.editor()->redo();
+    check(symbols_editor.text() == changed_source, "Source redo survives a visual round trip");
+    symbols_editor.editor()->moveCursor(QTextCursor::End);
+    cursor = symbols_editor.editor()->textCursor();
+    cursor.beginEditBlock();
+    cursor.insertText(QStringLiteral("\\S1/2;"));
+    cursor.endEditBlock();
+    symbols_editor.editor()->setTextCursor(cursor);
+    const QString stacked = symbols_editor.text();
+    source_box->setChecked(false);
+    check(symbols_editor.source_mode() && source_box->isChecked() && symbols_editor.text() == stacked,
+          "unsupported formatting keeps Source and all text");
+    symbols_editor.editor()->undo();
+    check(symbols_editor.text() == changed_source, "failed visual switch preserves Source undo");
+    source_box->setChecked(false);
+    check(!symbols_editor.source_mode() && symbols_editor.text() == changed_source,
+          "removing unsupported codes allows visual editing");
+    const QString unusual_source = QStringLiteral("\\S1/2;\r\nA\u00a0B");
+    MTextEditor source_whitespace(unusual_source, 2.5, {}, nullptr);
+    check(source_whitespace.source_mode() && source_whitespace.text() == unusual_source,
+          "unchanged Source preserves line endings and nonbreaking spaces");
+    source_whitespace.editor()->moveCursor(QTextCursor::End);
+    source_whitespace.editor()->insertPlainText(QStringLiteral("!"));
+    source_whitespace.editor()->undo();
+    check(source_whitespace.text() == unusual_source, "Source undo restores exact original whitespace");
+
     MTextEditor accepted({}, 2.5, {}, nullptr);
     QKeyEvent save(QEvent::KeyPress, Qt::Key_Return, Qt::ControlModifier);
     QApplication::sendEvent(&accepted, &save);
@@ -76,9 +172,42 @@ int main(int argc, char** argv) {
     fonts.glyph_fills(family, "Text", {}, 2.5, 0, regular);
     fonts.glyph_fills(family + "|b1", "Text", {}, 2.5, 0, bold);
     check(!bold.empty() && regular != bold, "bold uses different glyph geometry");
+    using namespace musacad::core;
+    io::Document drawing;
+    drawing.layers.emplace_back(); drawing.layers.back().name = "0";
+    for (const auto& content : {symbols_encoded, literal_encoded, changed_source}) {
+        io::DocMText note;
+        note.block.pos = {10, 100 - 20.0 * drawing.mtexts.size()};
+        note.block.height = 4;
+        note.content = content.toStdString();
+        drawing.mtexts.push_back(note);
+    }
+    QTemporaryDir temporary;
+    const auto path = temporary.filePath(QStringLiteral("symbols.musa")).toStdString();
+    io::Document native, dxf;
+    check(temporary.isValid() && io::save_native(drawing, path).ok && io::load_native(path, native).ok &&
+              native.mtexts == drawing.mtexts, "visual and Source edits survive native save and reopen");
+    check(io::parse_dxf(io::serialize_dxf(drawing), dxf).ok && dxf.mtexts == drawing.mtexts,
+          "visual and Source edits survive DXF round trip");
+    bool geometry_matches = native.mtexts.size() == drawing.mtexts.size() && dxf.mtexts.size() == drawing.mtexts.size();
+    for (std::size_t i = 0; geometry_matches && i < drawing.mtexts.size(); ++i) {
+        const auto& note = drawing.mtexts[i];
+        const auto before = text::layout_mtext(note.block, note.content, &fonts, family);
+        const auto after = text::layout_mtext(native.mtexts[i].block, native.mtexts[i].content, &fonts, family);
+        const auto imported = text::layout_mtext(dxf.mtexts[i].block, dxf.mtexts[i].content, &fonts, family);
+        geometry_matches = !before.fills.empty() && before.fills == after.fills && before.fills == imported.fills &&
+                           before.segments == after.segments && before.segments == imported.segments;
+    }
+    check(geometry_matches, "native and DXF reopen keep the same rendered glyphs");
+    if (qEnvironmentVariableIsSet("MUSACAD_TEXT_EDITOR_DRAWING")) {
+        check(io::save_native(drawing, qEnvironmentVariable("MUSACAD_TEXT_EDITOR_DRAWING").toStdString()).ok,
+              "save text editor drawing");
+    }
     if (qEnvironmentVariableIsSet("MUSACAD_TEXT_EDITOR_SHOT")) {
-        reopened.show(); app.processEvents();
-        reopened.grab().save(qEnvironmentVariable("MUSACAD_TEXT_EDITOR_SHOT"));
+        symbols_reopened.show(); app.processEvents();
+        symbols_reopened.grab().save(qEnvironmentVariable("MUSACAD_TEXT_EDITOR_SHOT"));
+        source_box->setChecked(true); symbols_editor.show(); app.processEvents();
+        symbols_editor.grab().save(qEnvironmentVariable("MUSACAD_TEXT_EDITOR_SHOT") + QStringLiteral(".source.png"));
     }
     return ok ? 0 : 1;
 }
