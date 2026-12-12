@@ -111,6 +111,7 @@ set(_musacad_test_files
     test_frame_stats.cpp
     test_coordinate.cpp
     test_command_processor.cpp
+    test_command_macros.cpp
     test_command_roundtrip.cpp
     test_dyn_fields.cpp
     test_command_suggest.cpp

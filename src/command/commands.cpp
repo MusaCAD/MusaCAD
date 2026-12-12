@@ -1635,7 +1635,8 @@ SelectObjectsPhase::Result SelectObjectsPhase::gesture(CommandContext& ctx) {
 
 SelectObjectsPhase::Result SelectObjectsPhase::input(CommandContext& ctx, const std::string& text) {
     const std::string t = trimmed(text);
-    const std::string u = upper(t);
+    std::string u = upper(t);
+    if (!u.empty() && u.front() == '_') u.erase(0, 1);
     switch (sub_) {
     case Sub::Corner1:
         if (const auto p = read_point(ctx, text)) {

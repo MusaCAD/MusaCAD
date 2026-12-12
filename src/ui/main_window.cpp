@@ -1760,6 +1760,9 @@ bool MainWindow::selftest_delete() {
         return false;
     };
 
+    activateWindow();
+    pump([this] { return isActiveWindow(); });
+
     // Sends a real Delete key event to whichever widget currently holds focus
     // (mirroring an actual keystroke), so it traverses the app event filter.
     const auto send_delete = [this] {
@@ -1799,6 +1802,7 @@ bool MainWindow::selftest_delete() {
         return false;
     }
     command_widget_->debug_set_input(QStringLiteral("LIN"));
+    command_widget_->focus_input();
     const bool typing = pump([this] { return command_widget_->is_typing(); });
     send_delete();
     std::this_thread::sleep_for(std::chrono::milliseconds(40));
@@ -7229,6 +7233,8 @@ bool MainWindow::selftest_input() {
         }
         return false;
     };
+    activateWindow();
+    pump([this] { return isActiveWindow(); });
     auto* input = command_widget_->findChild<QLineEdit*>(QStringLiteral("CommandInput"));
     if (!input) return false;
     const auto key = [&](int code, const QString& text = {}, Qt::KeyboardModifiers mods = Qt::NoModifier) {
@@ -7268,8 +7274,24 @@ bool MainWindow::selftest_input() {
         key(Qt::Key_Space, QStringLiteral(" "));
         check(processor_->has_active_command() && (processor_->last_command() == "L" || processor_->last_command() == "LINE"), "Space accepts autocomplete");
         key(Qt::Key_Escape);
+        processor_->registry().add_alias("LINE", "CIRCLE");
+        type(QStringLiteral("._LIN"));
+        key(Qt::Key_Space, QStringLiteral(" "));
+        check(processor_->has_active_command() && processor_->last_command() == "._LINE" &&
+                  processor_->current_prompt().find("first point") != std::string::npos,
+              "prefixed autocomplete starts the built-in command after an alias override");
+        key(Qt::Key_Escape);
+        key(Qt::Key_Space, QStringLiteral(" "));
+        check(processor_->has_active_command() && processor_->current_prompt().find("first point") != std::string::npos,
+              "Space repeats the built-in command after an alias override");
+        key(Qt::Key_Escape);
+        processor_->registry().add_alias("LINE", ".LINE");
         processor_->start_command("CIRCLE");
         processor_->submit_line("100,100");
+        type(QStringLiteral("_Diameter"));
+        key(Qt::Key_Space, QStringLiteral(" "));
+        check(processor_->has_active_command() && processor_->current_prompt().find("diameter") != std::string::npos,
+              "Space accepts a global option in a dimensional prompt");
         type(QStringLiteral("10"));
         key(Qt::Key_Space, QStringLiteral(" "));
         check(!processor_->has_active_command(), "Space commits a numeric value");
@@ -7308,18 +7330,22 @@ bool MainWindow::selftest_input() {
         QCoreApplication::processEvents();
         viewport_->current_view(after, scale);
         check(core::length(after - before) > 0 && processor_->has_active_command(), "PAN drags with left button and stays active");
-        if (!dyn) check(input->hasFocus(), "drawing click returns focus to command line");
+        if (!dyn) check(pump([&] { return input->hasFocus(); }), "drawing click returns focus to command line");
         key(Qt::Key_Space, QStringLiteral(" "));
         check(!processor_->has_active_command() && viewport_->cursor().shape() != Qt::OpenHandCursor,
               "Space exits PAN and restores cursor");
-        processor_->submit_line("ZOOM"); processor_->submit_line("P");
+        processor_->submit_line("ZOOM");
+        type(QStringLiteral("_Previous"));
+        key(Qt::Key_Space, QStringLiteral(" "));
         check(pump([&] {
             viewport_->current_view(after, scale);
             return core::length(after - before) < 1e-8;
         }), "Zoom Previous restores pre-PAN view");
         processor_->start_command("PAN");
         bool chose_exit = false;
-        QTimer::singleShot(60, this, [&] {
+        QTimer pan_menu_timer;
+        pan_menu_timer.setSingleShot(true);
+        connect(&pan_menu_timer, &QTimer::timeout, &pan_menu_timer, [&] {
             auto* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
             if (!menu || menu->objectName() != QLatin1String("PanMenu")) return;
             menu->setActiveAction(menu->actions().front());
@@ -7331,10 +7357,17 @@ bool MainWindow::selftest_input() {
             QApplication::sendEvent(menu, &enter);
             menu->close();
         });
+        pan_menu_timer.start(60);
         mouse(QEvent::MouseButtonPress, start, Qt::RightButton, Qt::RightButton);
+        pan_menu_timer.stop();
+        mouse(QEvent::MouseButtonRelease, start, Qt::RightButton, Qt::NoButton);
         check(chose_exit && !processor_->has_active_command(), "PAN menu accepts Enter without command interception");
+        key(Qt::Key_Escape); // the ordinary shortcut menu needs an idle, unselected canvas
+        pump([this] { return viewport_->selection_count() == 0; });
         bool commands_only = false;
-        QTimer::singleShot(60, this, [&] {
+        QTimer recent_menu_timer;
+        recent_menu_timer.setSingleShot(true);
+        connect(&recent_menu_timer, &QTimer::timeout, &recent_menu_timer, [&] {
             auto* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
             if (!menu || menu->objectName() != QLatin1String("ViewportContextMenu")) return;
             auto* recent = menu->findChild<QMenu*>(QStringLiteral("RecentCommandsMenu"));
@@ -7349,7 +7382,10 @@ bool MainWindow::selftest_input() {
             QApplication::sendEvent(menu, &enter);
             menu->close();
         });
+        recent_menu_timer.start(60);
         mouse(QEvent::MouseButtonPress, start, Qt::RightButton, Qt::RightButton);
+        recent_menu_timer.stop();
+        mouse(QEvent::MouseButtonRelease, start, Qt::RightButton, Qt::NoButton);
         check(commands_only, "Recent Input lists commands without prompt values");
         check(processor_->has_active_command() && processor_->last_command() == "PAN",
               "drawing shortcut menu repeats the previous command");
@@ -7932,18 +7968,21 @@ bool MainWindow::selftest_dyn() {
     // A real key event to whoever holds focus -- traverses the app event filter, the
     // routing path the canvas surfaces actually use in production.
     const auto send_key = [](int key, const QString& t = QString()) {
-        QWidget* target = QApplication::focusWidget();
+        QObject* target = QApplication::focusWidget();
+        if (target == nullptr) target = QGuiApplication::focusWindow();
         QKeyEvent ev(QEvent::KeyPress, key, Qt::NoModifier, t);
-        QApplication::sendEvent(target != nullptr ? static_cast<QObject*>(target)
-                                                  : static_cast<QObject*>(QApplication::instance()),
-                                &ev);
+        QApplication::sendEvent(target != nullptr ? target : QApplication::instance(), &ev);
     };
     // Give the viewport keyboard focus (canvas mode: it captures the keystrokes).
-    const auto focus_vp = [this] {
+    const auto focus_vp = [this, &pump] {
+        activateWindow();
         if (viewport_container_ != nullptr) {
             viewport_container_->setFocus(Qt::OtherFocusReason);
         }
-        QCoreApplication::processEvents();
+        pump([this] {
+            return QGuiApplication::focusWindow() == viewport_ ||
+                   (viewport_container_ != nullptr && viewport_container_->hasFocus());
+        });
     };
     bool all = true;
     const bool saved_pref =

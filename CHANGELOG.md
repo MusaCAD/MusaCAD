@@ -9,11 +9,17 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 ## Unreleased
 
 ### Added
+- Commands and options accept AutoCAD's global `_` prefix. A leading `.` runs the
+  built-in command even when a user alias replaces it. Combined forms such as
+  `._LINE` work in command entry, macros, autocomplete and command repeat. Leading
+  `.` and `_` are reserved for these prefixes in command aliases (#124).
 - Page Setup Manager imports named setups from another `.musa` drawing. Select several
   setups at once and confirm before replacing matching names. Imported setups retain
   their paper, scale, orientation, offsets and plot style (#74).
 
 ### Fixed
+- Command macros use FROM and M2P reference points correctly. A macro paused for a
+  point waits while a point modifier or one-time object snap is being entered (#128).
 - New, modified, deleted and imported page setups support Undo and Redo. Importing
   several setups is one undo step, and new changes clear the redo history (#123).
 - Resetting a drawing clears its named page setups (#126). Invalid page setup records

@@ -4051,6 +4051,14 @@ bool ViewportWindow::dyn_commit() {
     if (processor_ == nullptr) {
         return false;
     }
+    for (const std::string& value : dyn_buf_) {
+        if (value.starts_with('_')) {
+            const std::string keyword = value;
+            dyn_reset();
+            processor_->submit_line(keyword);
+            return true;
+        }
+    }
     // A coordinate typed in a field (`x,y`, `d<a`, `#`, `@`) is pointer input: relative to the
     // point the rubber band starts from unless DYNPICOORDS is 1, as in AutoCAD.
     for (const std::string& typed : dyn_buf_) {
@@ -4340,7 +4348,7 @@ bool ViewportWindow::cmd_entry_handle_key(int key, const QString& text) {
     }
     if (!text.isEmpty()) {
         const QChar c = text.at(0);
-        if (c.isLetterOrNumber() || c == QLatin1Char('-') || c == QLatin1Char('_')) {
+        if (c.isLetterOrNumber() || c == QLatin1Char('-') || c == QLatin1Char('_') || c == QLatin1Char('.')) {
             if (!cmd_active_) {
                 cmd_active_ = true;
                 cmd_anchor_px_ = {cursor_px_x_.load(std::memory_order_relaxed),
@@ -4512,7 +4520,7 @@ bool ViewportWindow::sub_prompt_handle_key(int key, const QString& text) {
         const QChar c = text.at(0);
         if (c.isLetterOrNumber() || c == QLatin1Char('.') || c == QLatin1Char('-') ||
             c == QLatin1Char(',') || c == QLatin1Char('@') || c == QLatin1Char('<') ||
-            c == QLatin1Char('/') || c == QLatin1Char('#')) {
+            c == QLatin1Char('/') || c == QLatin1Char('#') || c == QLatin1Char('_')) {
             sub_entry_ += c.toLatin1();
             rebuild_overlay();
             return true;
@@ -4622,7 +4630,10 @@ bool ViewportWindow::dyn_handle_key(int key, const QString& text) {
     if (!dyn_capturing()) {
         return false;
     }
+    const bool global_keyword = std::any_of(dyn_buf_.begin(), dyn_buf_.end(),
+                                            [](const auto& value) { return value.starts_with('_'); });
     if (key == Qt::Key_Tab || key == Qt::Key_Backtab) {
+        if (global_keyword) return true;
         const int n = dyn_field_count();
         if (n <= 1) {
             return false;
@@ -4647,6 +4658,12 @@ bool ViewportWindow::dyn_handle_key(int key, const QString& text) {
         return false; // Esc -> cancel handled by the caller
     }
     const QChar c = text.at(0);
+    if (c == QLatin1Char('_') || (global_keyword && c.unicode() < 128 && c.isLetterOrNumber())) {
+        if (!global_keyword) dyn_reset();
+        dyn_buf_[static_cast<std::size_t>(dyn_active_slot_)] += c.toLatin1();
+        rebuild_overlay();
+        return true;
+    }
     if (c.isDigit() || c == QLatin1Char('.') || c == QLatin1Char('-') || c == QLatin1Char(',') ||
         c == QLatin1Char('@') || c == QLatin1Char('<') || c == QLatin1Char('#')) {
         dyn_buf_[static_cast<std::size_t>(dyn_active_slot_)] += c.toLatin1();

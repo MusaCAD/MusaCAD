@@ -19,6 +19,26 @@ std::string upper(std::string_view s) {
                    [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
     return r;
 }
+struct CommandToken {
+    std::string key;
+    std::string prefix;
+    bool standard = false;
+};
+
+CommandToken command_token(std::string_view text) {
+    CommandToken token;
+    bool global = false;
+    std::size_t at = 0;
+    while (at < text.size()) {
+        if (text[at] == '.' && !token.standard) token.standard = true;
+        else if (text[at] == '_' && !global) global = true;
+        else break;
+        ++at;
+    }
+    token.key = upper(text.substr(at));
+    token.prefix = text.substr(0, at);
+    return token;
+}
 } // namespace
 
 void CommandRegistry::register_command(std::initializer_list<std::string_view> aliases,
@@ -37,18 +57,22 @@ void CommandRegistry::register_command(std::initializer_list<std::string_view> a
         const std::string key = upper(a);
         table_[key] = factory;
         info_[key] = meta;
+        standard_table_[key] = factory;
+        standard_info_[key] = meta;
         entries_.push_back(CommandSuggestion{key, name, std::string(description)});
     }
 }
 
 bool CommandRegistry::add_alias(std::string_view alias, std::string_view command) {
     const std::string key = upper(alias);
-    const auto it = table_.find(upper(command));
-    if (key.empty() || it == table_.end()) {
+    const auto token = command_token(command);
+    const auto& source = token.standard ? standard_table_ : table_;
+    const auto it = source.find(token.key);
+    if (key.empty() || key.front() == '.' || key.front() == '_' || it == source.end()) {
         return false;
     }
     Factory factory = it->second; // copied before table_ can rehash
-    const CommandInfo meta = info_.at(upper(command));
+    const CommandInfo meta = *(find(command));
     table_[key] = std::move(factory);
     info_[key] = meta;
     const auto e = std::find_if(entries_.begin(), entries_.end(), [&](const CommandSuggestion& s) { return s.alias == key; });
@@ -100,17 +124,21 @@ std::vector<std::pair<std::string, std::string>> parse_pgp(std::string_view text
 }
 
 const CommandInfo* CommandRegistry::find(std::string_view alias) const {
-    const auto it = info_.find(upper(alias));
-    return it == info_.end() ? nullptr : &it->second;
+    const auto token = command_token(alias);
+    const auto& info = token.standard ? standard_info_ : info_;
+    const auto it = info.find(token.key);
+    return it == info.end() ? nullptr : &it->second;
 }
 
 std::unique_ptr<ICommand> CommandRegistry::create(std::string_view alias) const {
-    const auto it = table_.find(upper(alias));
-    return it == table_.end() ? nullptr : it->second();
+    const auto token = command_token(alias);
+    const auto& table = token.standard ? standard_table_ : table_;
+    const auto it = table.find(token.key);
+    return it == table.end() ? nullptr : it->second();
 }
 
 bool CommandRegistry::contains(std::string_view alias) const {
-    return table_.find(upper(alias)) != table_.end();
+    return find(alias) != nullptr;
 }
 
 std::vector<CommandSuggestion> CommandRegistry::commands() const {
@@ -135,7 +163,8 @@ std::vector<std::string> CommandRegistry::aliases_of(std::string_view name) cons
 }
 
 std::vector<CommandSuggestion> CommandRegistry::suggest(std::string_view prefix) const {
-    const std::string p = upper(prefix);
+    const auto token = command_token(prefix);
+    const std::string& p = token.key;
     std::vector<CommandSuggestion> out;
     if (p.empty()) {
         return out;
@@ -143,9 +172,10 @@ std::vector<CommandSuggestion> CommandRegistry::suggest(std::string_view prefix)
     const auto starts_with = [](const std::string& s, const std::string& pre) {
         return s.size() >= pre.size() && s.compare(0, pre.size(), pre) == 0;
     };
-    for (const CommandSuggestion& e : entries_) {
-        if (starts_with(e.alias, p) || starts_with(upper(e.name), p)) {
-            out.push_back(e);
+    const auto& info = token.standard ? standard_info_ : info_;
+    for (const auto& [alias, metadata] : info) {
+        if (starts_with(alias, p) || starts_with(upper(metadata.name), p)) {
+            out.push_back({alias, metadata.name, metadata.description});
         }
     }
     // Order: alias-prefix matches first, then by alias length (short aliases
@@ -166,6 +196,7 @@ std::vector<CommandSuggestion> CommandRegistry::suggest(std::string_view prefix)
                               return a.alias == b.alias;
                           }),
               out.end());
+    for (auto& suggestion : out) suggestion.alias = token.prefix + suggestion.alias;
     return out;
 }
 
