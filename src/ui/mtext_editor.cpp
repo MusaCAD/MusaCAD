@@ -7,6 +7,9 @@
 #include <vector>
 #include <QAction>
 #include <QColorDialog>
+#include <QCheckBox>
+#include <QFontDatabase>
+#include <QTextDocument>
 #include <QDoubleSpinBox>
 #include <QFontComboBox>
 #include <QHBoxLayout>
@@ -24,21 +27,28 @@
 #include <QVBoxLayout>
 #include "musacad/core/io/dxf.hpp"
 #include "musacad/core/text/mtext.hpp"
+#include "musacad/core/text/text_codes.hpp"
 
 namespace musacad::ui {
 namespace {
 constexpr double preview_size = 14.0;
-QString escaped(QString s) {
-    s.replace(QStringLiteral("\\"), QStringLiteral("\\\\"));
-    s.replace(QStringLiteral("{"), QStringLiteral("\\{"));
-    s.replace(QStringLiteral("}"), QStringLiteral("\\}"));
-    s.replace(QChar(0xa0), QStringLiteral("\\~"));
-    return s;
+QString escaped(const QString& s) {
+    QString out;
+    for (const QChar c : s) {
+        if (c == QLatin1Char('\\')) out += QStringLiteral("\\U+005C");
+        else if (c == QLatin1Char('%')) out += QStringLiteral("\\U+0025");
+        else if (c == QLatin1Char('^')) out += QStringLiteral("\\U+005E");
+        else if (c == QLatin1Char('{')) out += QStringLiteral("\\{");
+        else if (c == QLatin1Char('}')) out += QStringLiteral("\\}");
+        else if (c == QChar(0xa0)) out += QStringLiteral("\\~");
+        else out += c;
+    }
+    return out;
 }
 }
 
 MTextEditor::MTextEditor(const QString& source, double height, const QString& font, QWidget* parent)
-    : QDialog(parent, Qt::Tool), original_(source), height_(height > 0 ? height : 2.5) {
+    : QDialog(parent, Qt::Tool), original_(source), synced_source_(source), source_original_(source), height_(height > 0 ? height : 2.5) {
     setObjectName(QStringLiteral("MTextEditor"));
     setWindowTitle(QStringLiteral("Text Editor"));
     resize(660, 300);
@@ -47,6 +57,7 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
     layout->setContentsMargins(10, 8, 10, 8);
     layout->setSpacing(6);
     auto* format = new QToolBar(this);
+    format_tools_ = format;
     format->setObjectName(QStringLiteral("MTextFormat"));
     auto* family = new QFontComboBox(format);
     family->setObjectName(QStringLiteral("MTextFont"));
@@ -62,7 +73,13 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
     height_box->setPrefix(QStringLiteral("Height "));
     height_box->setToolTip(QStringLiteral("Height of the selected characters in drawing units"));
     format->addWidget(height_box);
-    layout->addWidget(format);
+    auto* header = new QHBoxLayout;
+    header->addWidget(format, 1);
+    source_box_ = new QCheckBox(QStringLiteral("Source"), this);
+    source_box_->setObjectName(QStringLiteral("MTextSource"));
+    source_box_->setToolTip(QStringLiteral("Edit MTEXT formatting codes"));
+    header->addWidget(source_box_);
+    layout->addLayout(header);
     editor_ = new QTextEdit(this);
     editor_->setObjectName(QStringLiteral("MTextContent"));
     // Keep editing legible regardless of the ribbon's compact application font.
@@ -74,17 +91,27 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
     }
     base.setPointSizeF(preview_size);
     editor_->setFont(base);
-    editor_->document()->setDefaultFont(base);
+    // Keep both documents owned by the dialog so a mode switch retains undo and selection.
+    visual_document_ = new QTextDocument(this);
+    visual_document_->setDefaultFont(base);
+    source_document_ = new QTextDocument(this);
+    QFont source_font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    source_font.setPointSizeF(preview_size);
+    source_document_->setDefaultFont(source_font);
+    source_document_->setPlainText(source);
+    source_document_->clearUndoRedoStacks();
+    source_document_->setModified(false);
     family->setCurrentFont(base);
-    source_mode_ = !load_formatted(source, height_);
+    source_mode_ = !load_formatted(visual_document_, source, height_);
     if (source_mode_) {
-        editor_->setPlainText(source);
-        format->setEnabled(false);
-        auto* notice = new QLabel(QStringLiteral("Formatting source — this text contains codes that cannot yet be edited visually."), this);
-        notice->setWordWrap(true);
-        notice->setObjectName(QStringLiteral("MTextSourceNotice"));
-        layout->addWidget(notice);
+        delete visual_document_;
+        visual_document_ = nullptr;
     }
+    editor_->setDocument(source_mode_ ? source_document_ : visual_document_);
+    source_notice_ = new QLabel(QStringLiteral("This text contains formatting that cannot yet be edited visually."), this);
+    source_notice_->setWordWrap(true);
+    source_notice_->setObjectName(QStringLiteral("MTextSourceNotice"));
+    layout->addWidget(source_notice_);
     layout->addWidget(editor_, 1);
     const auto merge = [this](const QTextCharFormat& f) {
         editor_->mergeCurrentCharFormat(f);
@@ -101,8 +128,8 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
         merge(fmt);
     });
     auto* styles = new QToolBar(this);
+    style_tools_ = styles;
     styles->setObjectName(QStringLiteral("MTextStyles"));
-    styles->setEnabled(!source_mode_);
     layout->insertWidget(1, styles);
     const auto toggle = [this, styles, merge](const QString& label, const QString& tip,
                                            const QString& id, auto apply) {
@@ -154,8 +181,10 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
     styles->addWidget(symbols);
     styles->addSeparator();
     auto* undo = styles->addAction(QStringLiteral("Undo"));
+    undo->setObjectName(QStringLiteral("MTextUndo"));
     connect(undo, &QAction::triggered, editor_, &QTextEdit::undo);
     auto* redo = styles->addAction(QStringLiteral("Redo"));
+    redo->setObjectName(QStringLiteral("MTextRedo"));
     connect(redo, &QAction::triggered, editor_, &QTextEdit::redo);
     connect(editor_, &QTextEdit::currentCharFormatChanged, this,
             [family, height_box, bold, italic, underline, overline, strike, this](const QTextCharFormat& f) {
@@ -189,18 +218,83 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
     }
     editor_->document()->clearUndoRedoStacks();
     editor_->document()->setModified(false);
+    connect(source_box_, &QCheckBox::toggled, this, &MTextEditor::set_source_mode);
+    update_mode_controls();
     editor_->setFocus();
 }
 
-bool MTextEditor::load_formatted(const QString& source, double height) {
-    if (!core::text::has_mtext_codes(source.toStdString()) && !source.contains(QStringLiteral("%<")) &&
-        !source.contains(QStringLiteral("%%")) && !source.contains(QStringLiteral("\\U+"))) {
-        editor_->setPlainText(source);
-        return true;
+void MTextEditor::update_mode_controls() {
+    const QSignalBlocker blocker(source_box_);
+    source_box_->setChecked(source_mode_);
+    format_tools_->setEnabled(!source_mode_);
+    for (auto* action : style_tools_->actions()) {
+        action->setEnabled(!source_mode_ || action->objectName() == QStringLiteral("MTextUndo") ||
+                           action->objectName() == QStringLiteral("MTextRedo"));
     }
-    // Keep fields, stacks, paragraph settings and extended shape metrics intact in source mode.
-    if (source.contains(QStringLiteral("%<")) || source.contains(QStringLiteral("%%")) || source.contains(QLatin1Char('^'))) return false;
-    QTextCursor cursor(editor_->document());
+    source_notice_->setVisible(source_mode_);
+    editor_->setLineWrapMode(source_mode_ ? QTextEdit::NoWrap : QTextEdit::WidgetWidth);
+}
+
+void MTextEditor::set_source_mode(bool source) {
+    if (source == source_mode_) return;
+    const auto cursor = editor_->textCursor();
+    if (source) {
+        visual_position_ = cursor.position();
+        visual_anchor_ = cursor.anchor();
+        const QString raw = text();
+        if ((source_document_->isModified() ? source_document_->toPlainText() : source_original_) != raw) {
+            auto* document = new QTextDocument(this);
+            document->setDefaultFont(source_document_->defaultFont());
+            document->setPlainText(raw);
+            document->clearUndoRedoStacks();
+            document->setModified(false);
+            delete source_document_;
+            source_document_ = document;
+            source_original_ = raw;
+            source_position_ = source_anchor_ = 0;
+        }
+        synced_source_ = raw;
+        source_notice_->setText(QStringLiteral("Edit formatting codes here. Clear Source to return to visual editing."));
+    } else {
+        source_position_ = cursor.position();
+        source_anchor_ = cursor.anchor();
+        const QString raw = text();
+        if (!visual_document_ || raw != synced_source_) {
+            auto* document = new QTextDocument(this);
+            document->setDefaultFont(visual_document_ ? visual_document_->defaultFont() : editor_->font());
+            if (!load_formatted(document, raw, height_)) {
+                delete document;
+                source_notice_->setText(QStringLiteral("This text contains formatting that cannot yet be edited visually."));
+                update_mode_controls();
+                editor_->setFocus();
+                return;
+            }
+            document->clearUndoRedoStacks();
+            document->setModified(false);
+            delete visual_document_;
+            visual_document_ = document;
+            original_ = raw;
+            visual_position_ = visual_anchor_ = 0;
+        }
+        synced_source_ = raw;
+    }
+    source_mode_ = source;
+    auto* document = source ? source_document_ : visual_document_;
+    editor_->setDocument(document);
+    QTextCursor restored(document);
+    const int last = std::max(0, document->characterCount() - 1);
+    restored.setPosition(std::clamp(source ? source_anchor_ : visual_anchor_, 0, last));
+    restored.setPosition(std::clamp(source ? source_position_ : visual_position_, 0, last), QTextCursor::KeepAnchor);
+    editor_->setTextCursor(restored);
+    update_mode_controls();
+    editor_->setFocus();
+}
+
+bool MTextEditor::load_formatted(QTextDocument* document, const QString& source, double height) {
+    const bool formatted = core::text::has_mtext_codes(source.toStdString());
+    // Fields and formatting beyond the visual editor remain lossless in Source.
+    if (source.contains(QStringLiteral("%<")) || (formatted && source.contains(QLatin1Char('^')))) return false;
+    QTextCursor cursor(document);
     std::vector<QTextCharFormat> stack(1);
     stack.back().setFontPointSize(preview_size);
     QString run;
@@ -209,16 +303,43 @@ bool MTextEditor::load_formatted(const QString& source, double height) {
     };
     for (int i = 0; i < source.size(); ++i) {
         QChar c = source[i];
-        if (c == QLatin1Char('{')) { flush(); stack.push_back(stack.back()); continue; }
-        if (c == QLatin1Char('}')) {
+        if (formatted && c == QLatin1Char('{')) { flush(); stack.push_back(stack.back()); continue; }
+        if (formatted && c == QLatin1Char('}')) {
             flush();
             if (stack.size() == 1) return false;
             stack.pop_back(); continue;
         }
         if (c == QLatin1Char('\n')) { flush(); cursor.insertBlock(); continue; }
-        if (c != QLatin1Char('\\')) { run += c; continue; }
+        if (c == QLatin1Char('%') && source.mid(i, 2) == QStringLiteral("%%") && i + 2 < source.size()) {
+            int end = i + 3;
+            if (source[i + 2] >= QLatin1Char('0') && source[i + 2] <= QLatin1Char('9')) {
+                while (end < source.size() && end < i + 5 && source[end] >= QLatin1Char('0') && source[end] <= QLatin1Char('9')) ++end;
+            }
+            const auto token = source.mid(i, end - i).toStdString();
+            const auto visible = core::text::substitute_text(token);
+            if (visible == token || visible.empty() || std::any_of(visible.begin(), visible.end(), [](unsigned char ch) {
+                    return ch < 32 || ch == 127;
+                })) return false;
+            run += QString::fromStdString(visible);
+            i = end - 1;
+            continue;
+        }
+        if (c == QLatin1Char('\\') && source.mid(i + 1, 2).compare(QStringLiteral("U+"), Qt::CaseInsensitive) == 0) {
+            if (i + 6 >= source.size()) return false;
+            bool ok = false;
+            const uint cp = source.mid(i + 3, 4).toUInt(&ok, 16);
+            const auto token = source.mid(i, 7).toStdString();
+            const auto visible = core::text::substitute_text(token);
+            if (!ok || cp < 32 || cp == 127 || (cp >= 0xd800 && cp <= 0xdfff) || visible == token) return false;
+            run += QString::fromStdString(visible);
+            i += 6;
+            continue;
+        }
+        if (!formatted || c != QLatin1Char('\\')) { run += c; continue; }
         if (++i == source.size()) return false;
         c = source[i];
+        // The drawing expands Unicode after MTEXT escapes. Keep ambiguous escaped codes in Source.
+        if (c == QLatin1Char('\\') && source.mid(i + 1, 2).compare(QStringLiteral("U+"), Qt::CaseInsensitive) == 0) return false;
         if (c == QLatin1Char('\\') || c == QLatin1Char('{') || c == QLatin1Char('}')) { run += c; continue; }
         if (c == QLatin1Char('~')) { run += QChar(0xa0); continue; }
         flush();
@@ -267,8 +388,8 @@ bool MTextEditor::load_formatted(const QString& source, double height) {
 }
 
 QString MTextEditor::text() const {
+    if (source_mode_) return source_document_->isModified() ? editor_->toPlainText() : source_original_;
     if (!editor_->document()->isModified()) return original_;
-    if (source_mode_) return editor_->toPlainText();
     QString result;
     for (auto block = editor_->document()->begin(); block.isValid(); block = block.next()) {
         if (block != editor_->document()->begin()) result += QStringLiteral("\\P");
