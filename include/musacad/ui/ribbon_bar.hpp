@@ -133,6 +133,9 @@ protected:
     bool eventFilter(QObject* watched, QEvent* event) override; // click-outside dismiss, title drag
 
 private:
+    friend class RibbonBar;
+    void set_floating_host(QWidget* host);
+    QWidget* floating_host_ = nullptr;
     QToolButton* make_button(const QIcon& icon, const QString& label, bool enabled,
                              RibbonTier tier);
     QToolButton* make_button_in(QWidget* host, const QIcon& icon, const QString& label,
