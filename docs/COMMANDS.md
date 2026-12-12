@@ -729,6 +729,13 @@ the names in their tooltips, as in AutoCAD; panels collapse in three stages as t
 narrows (labels off the small tools, then a fly-out per panel), and the Musa palette
 (navy, orange, teal) marks the active tab, hover and pressed states.
 
+Use **WSSAVE** or **Workspace Switching > Save Current As** to keep a ribbon layout.
+A named workspace restores the tab and panel order, visibility, floating panels, and
+ribbon display mode, along with its palettes and Quick Access Toolbar. Save again
+after changing a layout to keep those changes. **Drafting & Annotation** restores
+the default ribbon. Workspaces saved by older versions keep the current ribbon
+arrangement until they are saved again.
+
 The ribbon is registry-driven (icons + tooltips from each command's registration) and
 **responsive**: as the window narrows, panels degrade FULL → COMPACT (secondary buttons
 become icon-only) → COLLAPSED (the panel folds to one fly-out button that pops out the full

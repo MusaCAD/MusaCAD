@@ -125,6 +125,7 @@ public:
     bool selftest_input();
     bool selftest_qat();
     bool selftest_ribbon_order();
+    bool selftest_workspace_ribbon();
     bool selftest_page_setups();
     bool selftest_block_editor();
     /// Real-window self-test: PR palette multiplicity (none/one/many-same/mixed),
@@ -480,7 +481,7 @@ private:
     QStringList workspace_names() const; ///< the built-in one first
     bool workspace_op(const std::string& op, const QString& name, const QString& to);
     void open_save_workspace(); ///< WSSAVE: Save Workspace
-    void init_workspaces();
+    void init_workspaces(const QVariantMap& default_ribbon);
     // TOOLPALETTES (Ctrl+3): commands, hatches and the drawing's blocks a click away.
     void build_tool_palettes();
     void show_tool_palettes(bool on);

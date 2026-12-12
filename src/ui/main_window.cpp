@@ -527,9 +527,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     install_extended_tooltips();
     build_status_bar();
     build_tool_palettes();
+    const auto default_ribbon = ribbon_->layout_state();
     ribbon_->set_persist(!developer_hook_active()); // the tabs and panels shown (ribbon right-click)
     ribbon_->restore_shown();
-    init_workspaces();
+    init_workspaces(default_ribbon);
     if (!developer_hook_active()) {
         apply_user_shortcuts(); // the keyboard shortcuts of the user's own (CUI)
     }
@@ -5995,6 +5996,7 @@ QVariantMap MainWindow::capture_workspace() const {
     QVariantMap w;
     w.insert(QStringLiteral("docks"), saveState());
     w.insert(QStringLiteral("ribbon_minimized"), ribbon_->minimized());
+    w.insert(QStringLiteral("ribbon_layout"), ribbon_->layout_state());
     QStringList shown;
     bool below = false;
     if (qat_menu_ != nullptr) {
@@ -6028,6 +6030,9 @@ void MainWindow::apply_workspace(const QVariantMap& w) {
         show_navbar(navbar_->isVisible()); // the ribbon's toggle in step
     }
     ribbon_->set_minimized(w.value(QStringLiteral("ribbon_minimized")).toBool());
+    if (w.contains(QStringLiteral("ribbon_layout"))) {
+        ribbon_->restore_layout(w.value(QStringLiteral("ribbon_layout")).toMap());
+    }
     if (qat_menu_ != nullptr) {
         if (w.contains(QStringLiteral("qat_commands"))) {
             set_qat_commands(w.value(QStringLiteral("qat_commands")).toStringList());
@@ -6133,9 +6138,10 @@ void MainWindow::open_save_workspace() {
 
 // The built-in workspace is the window as it starts; the saved ones are read from the
 // settings, and the one current when the program last closed is put back.
-void MainWindow::init_workspaces() {
+void MainWindow::init_workspaces(const QVariantMap& default_ribbon) {
     workspace_harness_ = developer_hook_active();
     default_workspace_ = capture_workspace();
+    default_workspace_.insert(QStringLiteral("ribbon_layout"), default_ribbon);
     default_workspace_.insert(QStringLiteral("qat_commands"), QStringList{});
     default_workspace_.insert(QStringLiteral("qat_shown"), qat_default_shown_);
     default_workspace_.insert(QStringLiteral("qat_below"), false);
