@@ -9,6 +9,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 ## Unreleased
 
 ### Fixed
+- Recent Input in the drawing shortcut menu lists commands, including ribbon commands,
+  without mixing in coordinates, values or text. Up/Down input recall keeps its full history (#121).
+- `MULTIPLE CIRCLE` and other `MULTIPLE <command>` entries start the requested command
+  directly. Nested MULTIPLE is rejected, and each completed repetition keeps its own undo step (#122).
 - Space now accepts commands, confirms values and finishes prompts like Enter, with
   DYN on or off. At an empty command prompt, Space and Enter repeat the last command.
   Spaces in text and names, lasso mode switching and dialog controls keep their usual behavior (#117).

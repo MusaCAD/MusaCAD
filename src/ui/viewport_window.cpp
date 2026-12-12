@@ -753,8 +753,9 @@ void ViewportWindow::show_context_menu(QPoint global, core::Vec2 /*world*/) {
         repeat = menu.addAction(QStringLiteral("Repeat %1").arg(QString::fromStdString(last).toUpper()));
     }
     QMenu* recent = menu.addMenu(QStringLiteral("Recent Input"));
+    recent->setObjectName(QStringLiteral("RecentCommandsMenu"));
     std::vector<std::pair<QAction*, std::string>> recents;
-    const auto& hist = processor_->history();
+    const auto& hist = processor_->recent_commands();
     for (auto it = hist.rbegin(); it != hist.rend() && recents.size() < 10; ++it) {
         recents.emplace_back(recent->addAction(QString::fromStdString(*it)), *it);
     }
@@ -821,7 +822,7 @@ void ViewportWindow::show_context_menu(QPoint global, core::Vec2 /*world*/) {
     } else {
         for (const auto& [a, text] : recents) {
             if (a == chosen) {
-                processor_->submit_line(text);
+                processor_->start_command(text);
                 break;
             }
         }

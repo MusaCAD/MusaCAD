@@ -143,6 +143,17 @@ void CommandProcessor::submit_line(const std::string& text) {
         return;
     }
     start_command(token);
+    if (active_ && active_->name() == "MULTIPLE") {
+        const std::string line = trimmed(text);
+        const auto separator = line.find_first_of(" \t");
+        if (separator != std::string::npos) {
+            const std::string command = trimmed(line.substr(separator + 1));
+            if (!command.empty()) {
+                active_->input(*this, command);
+                finalize_if_done();
+            }
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -665,6 +676,12 @@ void CommandProcessor::start_command(const std::string& alias) {
     current_group_ = ++group_counter_;
     command_group_ = current_group_;
     last_command_alias_ = alias;
+    const auto* info = registry_.find(alias);
+    const std::string name = info != nullptr && registry_.contains(info->name)
+                                 ? info->name : upper(trimmed(alias));
+    std::erase(recent_commands_, name);
+    recent_commands_.push_back(name);
+    if (recent_commands_.size() > 20) recent_commands_.erase(recent_commands_.begin());
     active_ = std::move(cmd);
     output_.append_line("Command: " + active_->name());
     active_->start(*this);
