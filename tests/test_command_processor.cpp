@@ -671,3 +671,113 @@ TEST_CASE("Recent commands do not interpret drawing text as command history", "[
     h.proc.cancel();
     REQUIRE(h.proc.recent_commands().back() == "LINE");
 }
+
+TEST_CASE("Global command prefixes work with aliases and standard definitions", "[prefix]") {
+    auto registry = CommandRegistry::make_default();
+    for (const char* alias : {"_line", ".LINE", "_.Line", "._LINE"}) {
+        REQUIRE(registry.contains(alias));
+        REQUIRE(registry.create(alias)->name() == "LINE");
+        REQUIRE(registry.find(alias)->name == "LINE");
+    }
+    REQUIRE(registry.add_alias("LINE", "CIRCLE"));
+    REQUIRE(registry.create("LINE")->name() == "CIRCLE");
+    REQUIRE(registry.create("_LINE")->name() == "CIRCLE");
+    REQUIRE(registry.create("._LINE")->name() == "LINE");
+    REQUIRE(registry.add_alias("MYLINE", "._LINE"));
+    REQUIRE(registry.create("_MYLINE")->name() == "LINE");
+    REQUIRE_FALSE(registry.contains(".MYLINE"));
+    for (const char* alias : {"_", ".", "._", "_missing_command", "__LINE", "..LINE"}) {
+        REQUIRE_FALSE(registry.contains(alias));
+        REQUIRE(registry.create(alias) == nullptr);
+    }
+    const auto suggestions = registry.suggest("._LI");
+    REQUIRE_FALSE(suggestions.empty());
+    bool line_found = false;
+    for (const auto& suggestion : suggestions) {
+        REQUIRE(suggestion.alias.starts_with("._"));
+        REQUIRE(registry.create(suggestion.alias)->name() == suggestion.name);
+        if (suggestion.alias == "._LINE") line_found = true;
+    }
+    REQUIRE(line_found);
+}
+
+TEST_CASE("Global options work in command input and macros", "[prefix]") {
+    Harness h;
+    for (const char* token : {"_LINE", "0,0", "10,0", "10,10", "_Close"}) h.proc.submit_line(token);
+    REQUIRE_FALSE(h.proc.has_active_command());
+    REQUIRE(h.cmds.size() == 3);
+    REQUIRE(h.last<musacad::core::AddLineCommand>()->b == Vec2{0, 0});
+    h.proc.start_macro("._CIRCLE", {"20,20", "_Diameter", "10"});
+    REQUIRE_FALSE(h.proc.has_active_command());
+    REQUIRE(h.last<musacad::core::AddCircleCommand>()->radius == Approx(5));
+    h.proc.start_macro("_ZOOM", {"_Extents"});
+    REQUIRE(h.view.extents == 1);
+    h.proc.start_command("_ERASE");
+    h.proc.submit_line("_ALL");
+    REQUIRE(h.last<musacad::core::SelectAllCommand>() != nullptr);
+    h.proc.cancel();
+}
+
+TEST_CASE("Repeating a standard command keeps its definition after alias changes", "[prefix][history]") {
+    Harness h;
+    REQUIRE(h.proc.registry().add_alias("LINE", "CIRCLE"));
+    h.proc.submit_line("._LINE");
+    h.proc.submit_line("0,0");
+    h.proc.submit_line("10,0");
+    h.proc.submit_line("");
+    REQUIRE_FALSE(h.proc.has_active_command());
+    REQUIRE(h.proc.recent_commands().back() == "._LINE");
+    h.proc.submit_line("");
+    h.proc.submit_line("20,0");
+    h.proc.submit_line("30,0");
+    REQUIRE(h.last<musacad::core::AddLineCommand>()->a == Vec2{20, 0});
+    h.proc.cancel();
+    h.proc.start_command(h.proc.recent_commands().back());
+    REQUIRE(h.out.prompt.find("first point") != std::string::npos);
+    h.proc.cancel();
+}
+
+TEST_CASE("Global option parsing preserves literal drawing text", "[prefix]") {
+    Harness h;
+    for (const char* token : {"_-MTEXT", "0,0", "100,40", "_Close", ".drawing.musa", ""}) h.proc.submit_line(token);
+    REQUIRE_FALSE(h.proc.has_active_command());
+    const auto* text = h.last<musacad::core::AddMTextCommand>();
+    REQUIRE(text != nullptr);
+    REQUIRE(text->content.find("_Close") != std::string::npos);
+    REQUIRE(text->content.find(".drawing.musa") != std::string::npos);
+}
+
+TEST_CASE("Global options leave filenames and layer names unchanged", "[prefix]") {
+    Harness h;
+    h.proc.start_macro("_DIMIM", {"_Keep.dim", "_Overwrite"});
+    const auto* imported = h.last<musacad::core::ImportDimStylesCommand>();
+    REQUIRE(imported != nullptr);
+    REQUIRE(imported->path == "_Keep.dim");
+    REQUIRE(imported->overwrite);
+    h.proc.start_macro("_-LAYER", {"_New", "_Walls", ""});
+    const auto* layer = h.last<musacad::core::LayerEditCommand>();
+    REQUIRE(layer != nullptr);
+    REQUIRE(layer->names == "_Walls");
+}
+
+TEST_CASE("Global point modifiers work at point prompts", "[prefix]") {
+    Harness h;
+    h.proc.submit_line("_LINE");
+    h.proc.submit_line("_FROM");
+    REQUIRE(h.out.prompt.find("Base point") != std::string::npos);
+    h.proc.submit_line("0,0");
+    h.proc.submit_line("@5,5");
+    h.proc.submit_line("10,5");
+    const auto* line = h.last<musacad::core::AddLineCommand>();
+    REQUIRE(line != nullptr);
+    REQUIRE(line->a == Vec2{5, 5});
+    REQUIRE(line->b == Vec2{10, 5});
+    h.proc.submit_line("_ENDP");
+    REQUIRE(h.proc.snap_override().has_value());
+    REQUIRE(*h.proc.snap_override() == musacad::core::snap_bit(musacad::core::SnapType::Endpoint));
+    REQUIRE(h.out.prompt.find("__") == std::string::npos);
+    h.proc.submit_line("");
+    h.proc.submit_line("__ENDP");
+    REQUIRE_FALSE(h.proc.snap_override().has_value());
+    h.proc.cancel();
+}

@@ -81,6 +81,8 @@ public:
 
 private:
     std::unordered_map<std::string, Factory> table_;
+    std::unordered_map<std::string, Factory> standard_table_;
+    std::unordered_map<std::string, CommandInfo> standard_info_;
     std::unordered_map<std::string, CommandInfo> info_; // key = upper alias -> metadata
     std::vector<CommandSuggestion> entries_;            // (alias, name, desc) for suggestions
 };

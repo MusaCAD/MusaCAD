@@ -53,6 +53,35 @@ std::string first_token(const std::string& s) {
     return sp == std::string::npos ? t : t.substr(0, sp);
 }
 
+// Remove the global-name marker only for an option in the current prompt.
+// Names, paths and drawing text keep their original characters.
+std::string global_option(const std::string& text, const std::string& prompt, bool free_text) {
+    if (free_text) return text;
+    const std::string value = trimmed(text);
+    if (value.size() < 2 || value.front() != '_') return text;
+    const std::string candidate = upper(value.substr(1));
+    std::size_t from = 0;
+    while ((from = prompt.find('[', from)) != std::string::npos) {
+        const auto end = prompt.find(']', ++from);
+        if (end == std::string::npos) break;
+        while (from < end) {
+            const auto slash = prompt.find('/', from);
+            const auto stop = slash == std::string::npos ? end : std::min(slash, end);
+            const std::string option_text = trimmed(prompt.substr(from, stop - from));
+            const std::string option = first_token(option_text);
+            std::string shortcut;
+            for (const char c : option_text) {
+                const auto ch = static_cast<unsigned char>(c);
+                if (std::isupper(ch) || std::isdigit(ch)) shortcut += static_cast<char>(ch);
+            }
+            if (candidate == upper(option) || (!shortcut.empty() && candidate == shortcut)) {
+                return value.substr(1);
+            }
+            from = stop + 1;
+        }
+    }
+    return text;
+}
 } // namespace
 
 double CommandProcessor::text_size() const {
@@ -89,7 +118,15 @@ void CommandProcessor::run_macro() {
             macro_waiting_ = true;
             return;
         }
-        active_->input(*this, token);
+        if (snap_override_) {
+            end_snap_override(true);
+            if (trimmed(token).empty()) continue;
+        }
+        if (filter_.kind != PointFilter::Kind::None) {
+            feed_filter(token);
+        } else {
+            active_->input(*this, global_option(token, current_prompt_, active_->free_text()));
+        }
         finalize_if_done();
     }
     if (!active_) {
@@ -123,9 +160,9 @@ void CommandProcessor::submit_line(const std::string& text) {
             feed_filter(text);
             return;
         }
-        active_->input(*this, text);
+        active_->input(*this, global_option(text, current_prompt_, active_->free_text()));
         finalize_if_done();
-        if (macro_waiting_ && active_) {
+        if (macro_waiting_ && active_ && filter_.kind == PointFilter::Kind::None && !snap_override_) {
             macro_waiting_ = false; // the user's input released the macro: feed on
             run_macro();
         } else if (!active_) {
@@ -171,7 +208,9 @@ bool CommandProcessor::try_snap_override(const std::string& text) {
     snap_override_name_ = label;
     snap_override_prompt_ = at;
     // AutoCAD writes the mode after the prompt: "Specify next point: _endp of".
-    set_prompt(at + "_" + lower(trimmed(text)) + (mask == 0 ? " " : " " + joiner + " "));
+    std::string keyword = lower(trimmed(text));
+    if (!keyword.empty() && keyword.front() == '_') keyword.erase(0, 1);
+    set_prompt(at + "_" + keyword + (mask == 0 ? " " : " " + joiner + " "));
     if (view_ != nullptr) {
         view_->snap_override_changed();
     }
@@ -195,7 +234,8 @@ bool CommandProcessor::point_modifier(const std::string& text) {
     if (!active_) {
         return false;
     }
-    const std::string u = upper(trimmed(text));
+    std::string u = upper(trimmed(text));
+    if (!u.empty() && u.front() == '_') u.erase(0, 1);
     if (u.size() < 2) {
         return false;
     }
@@ -217,7 +257,7 @@ bool CommandProcessor::point_modifier(const std::string& text) {
             return true;
         }
     }
-    return try_snap_override(u);
+    return try_snap_override(text);
 }
 
 void CommandProcessor::begin_filter(PointFilter::Kind kind) {
@@ -677,7 +717,9 @@ void CommandProcessor::start_command(const std::string& alias) {
     command_group_ = current_group_;
     last_command_alias_ = alias;
     const auto* info = registry_.find(alias);
-    const std::string name = info != nullptr && registry_.contains(info->name)
+    const auto* canonical = info != nullptr ? registry_.find(info->name) : nullptr;
+    const bool standard = alias.find('.') < alias.find_first_not_of("._");
+    const std::string name = !standard && canonical != nullptr && canonical->name == info->name
                                  ? info->name : upper(trimmed(alias));
     std::erase(recent_commands_, name);
     recent_commands_.push_back(name);

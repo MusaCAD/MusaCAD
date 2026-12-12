@@ -91,7 +91,8 @@ bool parse_snap_list(std::string_view text, std::uint32_t& mask, std::string* la
         if (end == at) {
             break;
         }
-        const std::string word = u.substr(at, end - at);
+        std::string word = u.substr(at, end - at);
+        if (!word.empty() && word.front() == '_') word.erase(0, 1);
         at = end;
         any = true;
         if (word == "NON" || word == "NONE" || word == "OFF") {
