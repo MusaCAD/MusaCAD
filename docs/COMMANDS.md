@@ -736,6 +736,13 @@ after changing a layout to keep those changes. **Drafting & Annotation** restore
 the default ribbon. Workspaces saved by older versions keep the current ribbon
 arrangement until they are saved again.
 
+Open **Tool Palettes** with **Ctrl+3** or **TOOLPALETTES**. Right-click a tab or
+a blank area and choose **New Palette** to create a command palette. On a custom
+palette, **Add Commands** opens a searchable list. Click a tool or select it and
+press Enter to start its command. Drag tools or tabs to reorder them. The shortcut
+menu also has **Remove Tool**, **Rename Palette**, and **Delete Palette**. Custom
+command palettes and their order are kept in the user profile.
+
 The ribbon is registry-driven (icons + tooltips from each command's registration) and
 **responsive**: as the window narrows, panels degrade FULL → COMPACT (secondary buttons
 become icon-only) → COLLAPSED (the panel folds to one fly-out button that pops out the full

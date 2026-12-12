@@ -1543,6 +1543,12 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
         (QApplication::activeModalWidget() != nullptr || QApplication::activePopupWidget() != nullptr)) {
         return QMainWindow::eventFilter(watched, event);
     }
+    // Tool palettes keep their navigation and activation keys while a drawing
+    // command is running. Enter on a command tool starts that tool.
+    if ((event->type() == QEvent::KeyPress || event->type() == QEvent::KeyRelease) && tool_palettes_dock_ != nullptr) {
+        auto* focus = QApplication::focusWidget();
+        if (focus != nullptr && tool_palettes_dock_->isAncestorOf(focus)) return QMainWindow::eventFilter(watched, event);
+    }
     // The layer combo's list: a click on a state icon switches the layer on or off, freezes
     // or thaws it, locks or unlocks it, in place, the list staying open.
     // The mouse first: view() makes the list when there is none yet, and the events of its
@@ -5963,6 +5969,7 @@ void MainWindow::build_tool_palettes() {
             refill_palette_blocks();
         }
     });
+    init_custom_tool_palettes(tabs, !developer_hook_active());
     tool_palettes_dock_->setWidget(tabs);
     addDockWidget(Qt::LeftDockWidgetArea, tool_palettes_dock_);
     tool_palettes_dock_->hide();

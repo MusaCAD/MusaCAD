@@ -35,6 +35,7 @@ class QEvent;
 class QObject;
 class QCloseEvent;
 class QTabBar;
+class QTabWidget;
 class QToolBar;
 class QMenu;
 class QListWidget;
@@ -124,6 +125,7 @@ public:
     bool selftest_drafting();
     bool selftest_input();
     bool selftest_qat();
+    bool selftest_tool_palettes();
     bool selftest_ribbon_order();
     bool selftest_workspace_ribbon();
     bool selftest_page_setups();
@@ -484,6 +486,7 @@ private:
     void init_workspaces(const QVariantMap& default_ribbon);
     // TOOLPALETTES (Ctrl+3): commands, hatches and the drawing's blocks a click away.
     void build_tool_palettes();
+    void init_custom_tool_palettes(QTabWidget* tabs, bool persist);
     void show_tool_palettes(bool on);
     void refill_palette_blocks();
     QDockWidget* tool_palettes_dock_ = nullptr;

@@ -19,6 +19,7 @@ add_library(musacad_ui STATIC
     ribbon_bar.cpp
     ribbon_layout.cpp
     qat_customization.cpp
+    tool_palette_customization.cpp
     ribbon_order_tests.cpp
     workspace_ribbon_tests.cpp
     command_icons.cpp
