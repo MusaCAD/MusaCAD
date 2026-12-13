@@ -285,7 +285,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     viewport_->set_processor(processor_.get());
     viewport_->set_font_engine(ui_font_engine_.get()); // TTF for the on-canvas command UI
     viewport_->set_text_edit_callback([this](const ViewportWindow::TextEditRequest& req) {
-        open_text_editor(req.at.x, req.at.y, req.pick_radius, req.content, req.multiline, req.height, req.font);
+        open_text_editor(req.at.x, req.at.y, req.pick_radius, req.content, req.multiline, req.height, req.font, req.table_cell);
     });
     viewport_->set_mtext_editor_callback([this](core::Vec2 at, std::string& content, double height, const std::string& font) {
         return edit_mtext(at, content, height, font);
@@ -10444,6 +10444,64 @@ bool MainWindow::selftest_commands() {
                 table_ok ? "PASS" : "FAIL");
     all = all && table_ok;
 
+    const auto table_check = [&](bool ok, const char* name) {
+        std::printf("[selftest] table editor %s: %s\n", name, ok ? "PASS" : "FAIL");
+        all = all && ok;
+    };
+    if (table_ok) {
+        const auto has_cell = [this](const std::string& value) {
+            const auto values = viewport_->text_contents();
+            return std::find(values.begin(), values.end(), value) != values.end();
+        };
+        const std::string original_cell = "Original\r\nLine";
+        engine_->submit(core::EditTextContentCommand{{20.0, 96.0}, 1.0, original_cell,
+                                                     processor_->begin_group()});
+        table_check(pump([&] { return has_cell(original_cell); }), "keeps raw cell line endings");
+        const auto edit_cell = [&](const std::optional<QString>& replacement, bool accept) {
+            bool seen = false;
+            QTimer driver;
+            driver.setSingleShot(true);
+            connect(&driver, &QTimer::timeout, this, [&] {
+                auto* dlg = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+                if (!dlg) return;
+                auto* editor = dlg->findChild<QPlainTextEdit*>(QStringLiteral("TableCellText"));
+                seen = editor && dlg->objectName() == QStringLiteral("TableCellEditor");
+                if (editor && replacement) {
+                    editor->selectAll();
+                    const QStringList lines = replacement->split(QLatin1Char('\n'));
+                    for (qsizetype line = 0; line < lines.size(); ++line) {
+                        if (line != 0) {
+                            QKeyEvent enter(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+                            QApplication::sendEvent(editor, &enter);
+                        }
+                        editor->insertPlainText(lines[line]);
+                    }
+                }
+                if (accept && seen && replacement && replacement->contains(QLatin1Char('\n'))) {
+                    const QString shot = qEnvironmentVariable("MUSACAD_TABLE_CELL_SHOT");
+                    if (!shot.isEmpty()) dlg->grab().save(shot);
+                }
+                if (accept && seen) dlg->accept();
+                else dlg->reject();
+            });
+            driver.start(0);
+            const bool opened = viewport_->edit_text_at({20.0, 96.0});
+            return opened && seen;
+        };
+        const auto cell_version = viewport_->status_version();
+        table_check(edit_cell({}, true) && viewport_->status_version() == cell_version && has_cell(original_cell),
+                    "unchanged acceptance preserves CRLF source");
+        table_check(edit_cell(QStringLiteral("Cancelled"), false) && has_cell(original_cell) &&
+                        viewport_->status_version() == cell_version, "cancel leaves the cell unchanged");
+        const std::string revised_cell = "ITEM\nBolt %%c8";
+        table_check(edit_cell(QString::fromStdString(revised_cell), true) &&
+                        pump([&] { return has_cell(revised_cell); }), "accepts multiple lines and symbol codes");
+        type("U");
+        table_check(pump([&] { return has_cell(original_cell); }), "one undo restores the raw cell");
+        type("REDO");
+        table_check(pump([&] { return has_cell(revised_cell); }), "redo restores the multiline edit");
+    }
+
     // (2b) A row-boundary grip resizes that row. Selecting the table publishes the grip
     // set; the row grips are the ones at or past kTableRowGripBase.
     engine_->submit(core::SelectPickCommand{{20.0, 96.0}, 1.0, false});
@@ -10910,9 +10968,28 @@ int MainWindow::edit_mtext(core::Vec2 at, std::string& content, double height, c
 }
 
 void MainWindow::open_text_editor(double wx, double wy, double pick_radius,
-                                  const std::string& content, bool multiline, double height, const std::string& font) {
+                                  const std::string& content, bool multiline, double height, const std::string& font, bool table_cell) {
     std::string updated = content;
-    if (multiline) {
+    if (table_cell) {
+        QDialog dlg(this);
+        dlg.setObjectName(QStringLiteral("TableCellEditor"));
+        dlg.setWindowTitle(QStringLiteral("Edit Table Cell"));
+        auto* layout = new QVBoxLayout(&dlg);
+        auto* editor = new QPlainTextEdit(QString::fromStdString(content), &dlg);
+        editor->setObjectName(QStringLiteral("TableCellText"));
+        editor->setAccessibleName(QStringLiteral("Cell text"));
+        editor->setLineWrapMode(QPlainTextEdit::NoWrap);
+        editor->document()->setModified(false);
+        layout->addWidget(editor);
+        auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+        layout->addWidget(buttons);
+        connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+        connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+        dlg.resize(420, 260);
+        editor->setFocus();
+        if (dlg.exec() != QDialog::Accepted) return;
+        if (editor->document()->isModified()) updated = editor->toPlainText().toStdString();
+    } else if (multiline) {
         if (edit_mtext({wx, wy}, updated, height, font) != 1) return;
     } else {
         QDialog dlg(this);

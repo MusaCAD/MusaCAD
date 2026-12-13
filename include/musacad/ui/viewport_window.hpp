@@ -568,6 +568,7 @@ public:
         bool multiline = false;
         double height = 2.5;
         std::string font;
+        bool table_cell = false;
     };
     void set_text_edit_callback(std::function<void(const TextEditRequest&)> cb) {
         text_edit_callback_ = std::move(cb);
@@ -956,7 +957,7 @@ private:
     std::function<int(bool&, std::uint8_t&)> lineweight_dialog_callback_;
     std::function<void()> linetype_manager_callback_;
     /// The text or table cell nearest `world` within `pad` (what a double-click edits).
-    bool text_target_at(core::Vec2 world, double pad, std::string& content, bool& multiline, double& height, std::string& font);
+    bool text_target_at(core::Vec2 world, double pad, std::string& content, bool& multiline, double& height, std::string& font, bool& table_cell);
     void retry_edit_text(core::Vec2 at, int tries); ///< edit_text_soon's later tries
     std::function<void()> view_manager_callback_;
     std::function<void()> layer_states_callback_;

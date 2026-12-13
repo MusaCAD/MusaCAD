@@ -679,13 +679,13 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
             out.text_edit_targets.push_back(TextEditTarget{h, g.text_pos[i], lo, hi,
                                                           g.text_height[i], g.rotation,
                                                           /*multiline=*/false, std::move(raw), {}});
-            if (g.cell_text[i].empty()) {
-                continue;
-            }
+        }
+        for (const TableTextLine& line : g.text_lines) {
+            if (line.text.empty()) continue;
             tseg.clear();
-            text::append_text_segments(g.cell_text[i], g.text_pos[i], g.text_height[i],
+            text::append_text_segments(line.text, line.pos, line.height,
                                        g.rotation, text::Justify::Left, tseg);
-            add_lines(g.text_color, g.lineweight, tseg, /*is_text=*/true, g.text_height[i]);
+            add_lines(g.text_color, g.lineweight, tseg, /*is_text=*/true, line.height);
         }
     });
 

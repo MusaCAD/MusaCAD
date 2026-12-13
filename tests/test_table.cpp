@@ -22,6 +22,7 @@
 #include "musacad/core/native_kernel_2d.hpp"
 #include "musacad/core/table.hpp"
 #include "musacad/core/text/stroke_font.hpp"
+#include "musacad/core/text/text_codes.hpp"
 
 using namespace musacad::core;
 using Catch::Approx;
@@ -603,4 +604,63 @@ TEST_CASE("#22: a cell edit survives a save/load round trip") {
     }));
     engine.stop();
     std::filesystem::remove(p);
+}
+
+TEST_CASE("Table line breaks keep blank lines and align each line within its cell") {
+    TableData table;
+    table.rows = 1;
+    table.cols = 3;
+    const TableStyle style;
+    const std::vector<TableCellView> cells{{"AA\nB", 1, 1, 0}, {"AA\r\nB", 1, 1, 1}, {"AA\rB", 1, 1, 2}};
+    const auto g = compute_table_geometry(table, cells, std::vector<double>{20, 20, 20},
+                                          std::vector<double>{20}, style, Rgb{});
+    REQUIRE(g.text_lines.size() == 6);
+    const double h = style.data_height;
+    const double wide = text::text_width("AA", h);
+    const double narrow = text::text_width("B", h);
+    for (std::size_t cell = 0; cell < 3; ++cell) {
+        const auto& first = g.text_lines[2 * cell];
+        const auto& second = g.text_lines[2 * cell + 1];
+        CHECK(first.text == "AA");
+        CHECK(second.text == "B");
+        CHECK(first.pos.y - second.pos.y == Approx(1.2 * h));
+        CHECK((first.pos.y + h + second.pos.y) * 0.5 == Approx(-10));
+        CHECK(g.text_pos[cell] == first.pos);
+    }
+    CHECK(g.text_lines[0].pos.x == Approx(style.margin * h));
+    CHECK(g.text_lines[1].pos.x == Approx(style.margin * h));
+    CHECK(g.text_lines[2].pos.x == Approx(20 + (20 - wide) / 2));
+    CHECK(g.text_lines[3].pos.x == Approx(20 + (20 - narrow) / 2));
+    CHECK(g.text_lines[4].pos.x + wide == Approx(60 - style.margin * h));
+    CHECK(g.text_lines[5].pos.x + narrow == Approx(60 - style.margin * h));
+}
+
+TEST_CASE("Rotated merged table cells keep blank lines and literal symbol text") {
+    TableData table;
+    table.rows = 1;
+    table.cols = 2;
+    table.pos = {10, 20};
+    const TableStyle style;
+    const std::vector<TableCellView> cells{{"A\r\n\r\nB\r", 2, 1, 1}, {"Hidden", 0, 1, 1}};
+    const auto make = [&](double rotation) {
+        table.rotation = rotation;
+        return compute_table_geometry(table, cells, std::vector<double>{20, 30},
+                                      std::vector<double>{20}, style, Rgb{});
+    };
+    const auto flat = make(0);
+    const auto turned = make(kPi / 2);
+    REQUIRE(flat.cell_quads.size() == 1);
+    REQUIRE(flat.text_lines.size() == 4);
+    CHECK(flat.text_lines[0].text == "A");
+    CHECK(flat.text_lines[1].text.empty());
+    CHECK(flat.text_lines[2].text == "B");
+    CHECK(flat.text_lines[3].text.empty());
+    for (std::size_t i = 0; i < flat.text_lines.size(); ++i) {
+        const Vec2 p = flat.text_lines[i].pos - table.pos;
+        CHECK(turned.text_lines[i].pos.x == Approx(table.pos.x - p.y));
+        CHECK(turned.text_lines[i].pos.y == Approx(table.pos.y + p.x));
+    }
+    TableTextLine literal{"%%d \\U+0041 %<field>% Ω 常 ° ± ⌀", {}, 2.5};
+    CHECK(text::substitute_text(literal.text_source()) == literal.text);
+    CHECK(literal.text_source().find("\\U+2300") != std::string::npos);
 }

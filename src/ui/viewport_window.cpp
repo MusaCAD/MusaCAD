@@ -518,7 +518,7 @@ bool ViewportWindow::publish() {
     return true;
 }
 
-bool ViewportWindow::text_target_at(core::Vec2 world, double pad, std::string& content, bool& multiline, double& height, std::string& font) {
+bool ViewportWindow::text_target_at(core::Vec2 world, double pad, std::string& content, bool& multiline, double& height, std::string& font, bool& table_cell) {
     std::scoped_lock lock(grips_mutex_);
     bool found = false;
     double best = 0.0;
@@ -534,6 +534,7 @@ bool ViewportWindow::text_target_at(core::Vec2 world, double pad, std::string& c
             best = d2;
             content = t.content;
             multiline = t.multiline;
+            table_cell = t.handle.kind == core::EntityKind::Table;
             height = t.height;
             font = t.font;
         }
@@ -553,12 +554,13 @@ bool ViewportWindow::edit_text_at(core::Vec2 at) {
     const double pad = pick_aperture(devicePixelRatio(), scale);
     std::string content;
     bool multiline = false;
+    bool table_cell = false;
     double height = 2.5;
     std::string font;
-    if (!text_target_at(at, pad, content, multiline, height, font)) {
+    if (!text_target_at(at, pad, content, multiline, height, font, table_cell)) {
         return false;
     }
-    text_edit_callback_(TextEditRequest{at, pad, content, multiline, height, font});
+    text_edit_callback_(TextEditRequest{at, pad, content, multiline, height, font, table_cell});
     return true;
 }
 
@@ -2496,11 +2498,12 @@ void ViewportWindow::mouseDoubleClickEvent(QMouseEvent* event) {
     const double pad = pick_aperture(dpr, scale); // pick aperture in world units (DPR-aware)
     std::string content;
     bool multiline = false;
+    bool table_cell = false;
     double height = 2.5;
     std::string font;
     // Open the editor OUTSIDE the lock (it runs a modal dialog).
-    if (text_target_at(world, pad, content, multiline, height, font)) {
-        text_edit_callback_(TextEditRequest{world, pad, content, multiline, height, font});
+    if (text_target_at(world, pad, content, multiline, height, font, table_cell)) {
+        text_edit_callback_(TextEditRequest{world, pad, content, multiline, height, font, table_cell});
         return;
     }
     // A block reference with attributes: the attribute editor (AutoCAD's double-click).
