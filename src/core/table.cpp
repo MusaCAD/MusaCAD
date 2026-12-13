@@ -43,6 +43,50 @@ double row_text_height(const TableData& t, const TableStyle& s, std::uint16_t ro
 
 } // namespace
 
+std::string TableTextLine::text_source() const {
+    std::string out;
+    constexpr char hex[] = "0123456789ABCDEF";
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        const auto ch = static_cast<unsigned char>(text[i]);
+        unsigned cp = ch;
+        std::size_t length = 1;
+        if (ch >= 0xC2 && ch <= 0xDF) length = 2;
+        else if (ch >= 0xE0 && ch <= 0xEF) length = 3;
+        bool valid = i + length <= text.size();
+        if (length > 1 && valid) {
+            cp = ch & (length == 2 ? 0x1Fu : 0x0Fu);
+            for (std::size_t k = 1; k < length; ++k) {
+                const auto next = static_cast<unsigned char>(text[i + k]);
+                valid = valid && (next & 0xC0u) == 0x80u;
+                cp = (cp << 6u) | (next & 0x3Fu);
+            }
+            valid = valid && cp >= (length == 2 ? 0x80u : 0x800u) && !(cp >= 0xD800u && cp <= 0xDFFFu);
+        }
+        if (ch == '%' || ch == '\\' || (length > 1 && valid)) {
+            // BMP symbols use the Unicode escape understood by legacy DXF readers.
+            out += "\\U+";
+            for (int shift = 12; shift >= 0; shift -= 4) out += hex[(cp >> shift) & 0xFu];
+            i += length - 1;
+        } else {
+            out += static_cast<char>(ch);
+        }
+    }
+    return out;
+}
+
+EntityProps table_component_props(EntityProps props, const TableStyle& style, bool is_text) {
+    const ElementColor& color = is_text ? style.text_color : style.line_color;
+    if (!color.by_layer) {
+        props.set_color_by_layer(false);
+        props.color = color.color;
+    }
+    props.set_lineweight_by_layer(false);
+    props.lineweight = style.lineweight;
+    props.set_linetype_by_layer(false);
+    props.linetype = Linetype::Continuous;
+    return props;
+}
+
 TableGeometry compute_table_geometry(const TableData& t, const std::vector<TableCellView>& cells,
                                      std::span<const double> col_widths,
                                      std::span<const double> row_heights, const TableStyle& style,
@@ -120,23 +164,31 @@ TableGeometry compute_table_geometry(const TableData& t, const std::vector<Table
             // Expand control codes ONCE, here, so the measured width and the drawn glyphs
             // are the same string and the entity keeps its raw cells.
             std::string vis = text::substitute_text(cv.text);
-            const double tw = text::text_width(vis, h);
-            const double avail = x[c1] - x[c];
-            double tx = x[c] + pad;
-            switch (static_cast<CellAlign>(cv.align)) {
-            case CellAlign::Center:
-                tx = x[c] + (avail - tw) * 0.5;
-                break;
-            case CellAlign::Right:
-                tx = x[c1] - pad - tw;
-                break;
-            case CellAlign::Left:
-                break;
+            std::vector<std::string_view> lines;
+            std::size_t start = 0;
+            for (std::size_t k = 0; k < vis.size(); ++k) {
+                if (vis[k] != '\r' && vis[k] != '\n') continue;
+                lines.emplace_back(vis.data() + start, k - start);
+                if (vis[k] == '\r' && k + 1 < vis.size() && vis[k + 1] == '\n') ++k;
+                start = k + 1;
             }
-            // Vertically centred in the row: the baseline sits half a cap height below
-            // the cell's middle.
-            const double ty = y[r] + ((y[r1] - y[r]) + h) * 0.5;
-            g.text_pos.push_back(fr.to_world(tx, ty));
+            lines.emplace_back(vis.data() + start, vis.size() - start);
+            const double advance = 1.2 * h;
+            const double text_height = h + static_cast<double>(lines.size() - 1) * advance;
+            const double first_baseline = y[r] + ((y[r1] - y[r]) - text_height) * 0.5 + h;
+            for (std::size_t k = 0; k < lines.size(); ++k) {
+                const double tw = text::text_width(lines[k], h);
+                const double avail = x[c1] - x[c];
+                double tx = x[c] + pad;
+                switch (static_cast<CellAlign>(cv.align)) {
+                case CellAlign::Center: tx = x[c] + (avail - tw) * 0.5; break;
+                case CellAlign::Right: tx = x[c1] - pad - tw; break;
+                case CellAlign::Left: break;
+                }
+                const Vec2 pos = fr.to_world(tx, first_baseline + static_cast<double>(k) * advance);
+                if (k == 0) g.text_pos.push_back(pos);
+                g.text_lines.push_back({std::string(lines[k]), pos, h});
+            }
             g.text_height.push_back(h);
             g.cell_text.push_back(std::move(vis));
         }

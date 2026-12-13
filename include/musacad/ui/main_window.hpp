@@ -314,7 +314,7 @@ private:
     // entity's content; on confirm submits an EditTextContentCommand at (wx,wy).
     int edit_mtext(core::Vec2 at, std::string& content, double height, const std::string& font);
     void open_text_editor(double wx, double wy, double pick_radius, const std::string& content,
-                          bool multiline, double height = 2.5, const std::string& font = {});
+                          bool multiline, double height = 2.5, const std::string& font = {}, bool table_cell = false);
 
     // VPORTS: apply one of the standard tiled-viewport configurations to the whole model
     // window (the View tab's Viewport Configuration list); the current view is kept in

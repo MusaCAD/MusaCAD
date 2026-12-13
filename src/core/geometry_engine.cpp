@@ -8617,13 +8617,16 @@ void GeometryEngine::apply_explode(std::uint64_t group, bool burst, const Nested
         case EntityKind::Table: {
             const TableData* td = store_.table(h);
             const TableStyle* st = store_.table_style(td->style);
+            const TableStyle style = st != nullptr ? *st : TableStyle{};
             const TableGeometry g = compute_table_geometry(
                 *td, store_.table_cell_views(*td), store_.table_col_widths(*td),
-                store_.table_row_heights(*td), st != nullptr ? *st : TableStyle{}, Rgb{});
-            lines_from_pairs(g.lines, td->props);
-            for (std::size_t i = 0; i < g.cell_text.size(); ++i) {
-                text(g.cell_text[i], g.text_pos[i], g.text_height[i], g.rotation, 0, std::string{},
-                     td->props);
+                store_.table_row_heights(*td), style, Rgb{});
+            lines_from_pairs(g.lines, table_component_props(td->props, style, false));
+            const EntityProps text_props = table_component_props(td->props, style, true);
+            for (const TableTextLine& label : g.text_lines) {
+                if (!label.text.empty()) {
+                    text(label.text_source(), label.pos, label.height, g.rotation, 0, std::string{}, text_props);
+                }
             }
             break;
         }
@@ -19951,7 +19954,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 const io::IoResult r =
                     c.dxf ? io::save_dxf(doc, c.path) : io::save_native(doc, c.path);
                 if (r.ok) {
-                    dirty_ = false;
+                    if (!c.dxf) dirty_ = false;
                     ++document_version_;
                     // A native save (re)binds the active document's path + tab name; a DXF
                     // export does not change the document's identity.

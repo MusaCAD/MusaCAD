@@ -13,6 +13,7 @@
 #include "musacad/core/geometry_store.hpp"
 #include "musacad/core/hatch.hpp"
 #include "musacad/core/mleader_blocks.hpp"
+#include "musacad/core/table.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -1325,6 +1326,50 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
             code(s, 7, t.font); // style name = font (re-imported via the code-7 fallback)
         }
         emit_text_end(s, vertical);
+    }
+    // R2000 DXF has no editable TABLE entity. Keep its visible contents as lines and text.
+    for (const DocTable& table : doc.tables) {
+        TableData data;
+        data.rows = table.rows;
+        data.cols = table.cols;
+        data.has_title = table.has_title;
+        data.has_header = table.has_header;
+        data.pos = table.pos;
+        data.rotation = table.rotation;
+        std::vector<TableCellView> cells;
+        cells.reserve(table.cells.size());
+        for (const DocTableCell& cell : table.cells) {
+            cells.push_back({cell.text, cell.span_cols, cell.span_rows, cell.align});
+        }
+        const TableStyle style = table.style < doc.table_styles.size() ? doc.table_styles[table.style] : TableStyle{};
+        const TableGeometry geometry = compute_table_geometry(data, cells, table.col_widths, table.row_heights, style, Rgb{});
+        const EntityProps borders = table_component_props(table.props, style, false);
+        for (std::size_t k = 0; k + 1 < geometry.lines.size(); k += 2) {
+            code(s, 0, "LINE");
+            emit_props(s, doc, borders);
+            code(s, 100, "AcDbLine");
+            code_d(s, 10, geometry.lines[k].x);
+            code_d(s, 20, geometry.lines[k].y);
+            code_d(s, 30, 0.0);
+            code_d(s, 11, geometry.lines[k + 1].x);
+            code_d(s, 21, geometry.lines[k + 1].y);
+            code_d(s, 31, 0.0);
+        }
+        const EntityProps labels = table_component_props(table.props, style, true);
+        for (const TableTextLine& line : geometry.text_lines) {
+            if (line.text.empty()) continue;
+            DocText label;
+            label.pos = line.pos;
+            label.height = line.height;
+            label.rotation = geometry.rotation;
+            label.content = line.text_source();
+            code(s, 0, "TEXT");
+            emit_props(s, doc, labels);
+            code(s, 100, "AcDbText");
+            const int vertical = emit_text_place(s, doc, label, label.content);
+            code(s, 1, label.content);
+            emit_text_end(s, vertical);
+        }
     }
     for (const DocAttDef& a : doc.attdefs) {
         code(s, 0, "ATTDEF");
@@ -5281,6 +5326,11 @@ IoResult save_dxf(const Document& doc, const std::string& path) {
         return IoResult::failure("Write failed: " + path);
     }
     std::string msg = "Exported " + std::to_string(doc.entity_count()) + " entities to DXF";
+    if (!doc.tables.empty()) {
+        msg += "; " + std::to_string(doc.tables.size()) +
+               (doc.tables.size() == 1 ? " table converted" : " tables converted") +
+               " to lines and text (table editing and data links are not retained)";
+    }
     if (!unwritten.empty()) {
         msg += "; " + std::to_string(unwritten.size()) +
                (unwritten.size() == 1 ? " embedded image" : " embedded images") +

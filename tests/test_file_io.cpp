@@ -68,3 +68,48 @@ TEST_CASE("A failed drawing save keeps its changes and file identity") {
     engine.stop();
 }
 #endif
+
+TEST_CASE("DXF export preserves unsaved changes in the native drawing") {
+    const auto root = std::filesystem::temp_directory_path() /
+        ("musacad_export_state_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    std::filesystem::create_directory(root);
+    struct Cleanup { std::filesystem::path path; ~Cleanup() { std::error_code e; std::filesystem::remove_all(path, e); } } cleanup{root};
+    const auto native = (root / "drawing.musa").string();
+    const auto dxf = (root / "drawing.dxf").string();
+    const auto pump = [](GeometryEngine& engine, auto condition) {
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+        while (std::chrono::steady_clock::now() < deadline) {
+            engine.consume_snapshot();
+            if (condition(engine.snapshot())) return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        return false;
+    };
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {10, 20}, 1});
+    engine.submit(SaveDocumentCommand{native, false});
+    REQUIRE(pump(engine, [](const auto& s) { return s.document_version == 1; }));
+    REQUIRE_FALSE(engine.snapshot().dirty);
+    REQUIRE(engine.snapshot().documents.front().path == native);
+    engine.submit(AddLineCommand{{0, 10}, {10, 30}, 2});
+    REQUIRE(pump(engine, [](const auto& s) { return s.dirty; }));
+    engine.submit(SaveDocumentCommand{dxf, true});
+    REQUIRE(pump(engine, [](const auto& s) { return s.document_version == 2; }));
+    CHECK(engine.snapshot().dirty);
+    CHECK(engine.snapshot().documents.front().dirty);
+    CHECK(engine.snapshot().documents.front().path == native);
+    io::Document saved;
+    REQUIRE(io::load_native(native, saved).ok);
+    CHECK(saved.lines.size() == 1);
+    io::Document exported;
+    REQUIRE(io::load_dxf(dxf, exported).ok);
+    CHECK(exported.lines.size() == 2);
+    engine.submit(SaveDocumentCommand{native, false});
+    REQUIRE(pump(engine, [](const auto& s) { return s.document_version == 3; }));
+    CHECK_FALSE(engine.snapshot().dirty);
+    engine.submit(SaveDocumentCommand{dxf, true});
+    REQUIRE(pump(engine, [](const auto& s) { return s.document_version == 4; }));
+    CHECK_FALSE(engine.snapshot().dirty);
+    engine.stop();
+}

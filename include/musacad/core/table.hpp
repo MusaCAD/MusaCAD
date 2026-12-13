@@ -23,6 +23,18 @@
 
 namespace musacad::core {
 
+/// A visible line of cell text, positioned in world coordinates.
+struct TableTextLine {
+    std::string text;
+    Vec2 pos;
+    double height = 0.0;
+    /// Plain TEXT content with literal control-code characters escaped.
+    [[nodiscard]] std::string text_source() const;
+};
+
+/// Properties for a table's border or text after conversion to ordinary entities.
+[[nodiscard]] EntityProps table_component_props(EntityProps props, const TableStyle& style, bool text);
+
 /// The resolved, drawable geometry of a table.
 struct TableGeometry {
     std::vector<Vec2> lines; ///< outer border + grid lines (endpoint pairs)
@@ -35,6 +47,7 @@ struct TableGeometry {
     std::vector<std::string> cell_text;
     std::vector<Vec2> text_pos;
     std::vector<double> text_height;
+    std::vector<TableTextLine> text_lines; ///< positioned lines, including blank lines
     /// Parallel to `cell_quads`: the flat cell index, so pick can map a hit back to the
     /// cell the user clicked (needed for cell editing).
     std::vector<std::uint32_t> cell_index;

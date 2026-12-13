@@ -2227,22 +2227,29 @@ heights. Never baked, so a style edit re-lays out every table on the next snapsh
 feeds the snapshot, entity bounds, the kernel's pick (`table_cell_at`, which returns the
 **cell index** so cell editing has what it needs) and grips.
 
-**Grips:** the insertion point moves the table; a grip on each interior column boundary
-resizes that column, measured in the table's own frame so a rotated table resizes along
-its own axis. Row heights follow the style's text heights, so there is nothing useful to
-drag for them.
+**Grips:** the insertion point moves the table. Interior column and row grips resize
+the adjacent column or row, measured in the table's own frame so a rotated table
+resizes along its own axes.
 
 ### Persistence
 
-Native **v20**. `TABLESTYLE` records first (so a `TABLE` can reference one), then a
+Tables were introduced in native **v20**. `TABLESTYLE` records come first, then a
 `TABLE` record with the grid shape, a line of column widths, a line of row heights, and
-per cell a `span_cols span_rows align` line followed by the **raw** text on its own line
-— it may contain spaces, the same reason `TEXT` puts its content on a line. v1–v19 files
-load with no tables.
+per cell a `span_cols span_rows align` line followed by the cell text. Native **v51**
+escapes line breaks and backslashes in this text so multiline cells round-trip without
+changing their contents. Earlier files remain readable; v1–v19 files have no tables.
 
-**DXF: `ACAD_TABLE` is not written — a stated gap.** It is a proxy-heavy entity whose
-practical value to most consumers is low; exporting the table as its constituent lines and
-text is the more useful first step and is recorded in [the earlier deferred-work notes](https://github.com/MusaCAD/MusaCAD/blob/bf479901fecccf3ed92ca2158648fd320156c0b9/docs/TODO.md) rather than faked.
+**DXF tables use ordinary geometry.** The R2000 exporter writes table borders as LINE
+entities and each visible line of cell text as TEXT. The shared table layout keeps
+merged cells, rotation and text placement consistent with the viewport, plots and
+EXPLODE. Converted objects retain the table's layer and paper-space placement, with
+its style colors and lineweight. The export result reports this conversion; editable
+tables and data links remain available in the native drawing.
+
+Cell text is laid out one line at a time. CR, LF and CRLF separate lines, including
+blank lines. Each line follows the cell's horizontal alignment, and the text block
+is centered vertically within the stored row height. The plain cell editor preserves
+the original raw text when accepted without changes.
 
 ## Dimension text: override and position (issues #20, #21)
 
