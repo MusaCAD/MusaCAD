@@ -75,7 +75,7 @@ namespace musacad::core::io {
 /// VPFRZNEW lines after the layer table (layers frozen in viewports created later).
 /// v50: DIM prefix/suffix, text override and inspection label/rate escape backslashes
 /// and newlines. Versions through v49 retain their literal string interpretation.
-inline constexpr std::uint32_t kFormatVersion = 50;
+inline constexpr std::uint32_t kFormatVersion = 51;
 
 // Self-contained, pool-free records for serialization: own vertices, no
 // generational handles, plus the entity's EntityProps (layer + overrides).

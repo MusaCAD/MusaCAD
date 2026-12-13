@@ -184,6 +184,7 @@ set(_musacad_test_files
     test_text_justify.cpp
     test_tracking.cpp
     test_modify_polyline.cpp
+    test_csv.cpp
     test_file_io.cpp
     test_native_roundtrip.cpp
     test_persistence_engine.cpp

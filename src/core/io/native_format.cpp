@@ -154,10 +154,12 @@ bool to_uint(std::string_view t, std::uint64_t& out) {
 }
 
 // Content is stored on one physical line; preserve both line breaks and literal escapes.
-std::string escape(std::string_view in) {
+std::string escape(std::string_view in, bool carriage_returns = false) {
     std::string out;
     for (const char c : in) {
-        if (c == '\n') {
+        if (c == '\r' && carriage_returns) {
+            out += "\\r";
+        } else if (c == '\n') {
             out += "\\n";
         } else if (c == '\\') {
             out += "\\\\";
@@ -169,12 +171,17 @@ std::string escape(std::string_view in) {
 }
 
 // Reverse of the single-line content escaping (\n -> newline, \\ -> backslash).
-std::string unescape(std::string_view in) {
+std::string unescape(std::string_view in, bool carriage_returns = false) {
     std::string o;
     o.reserve(in.size());
     for (std::size_t i = 0; i < in.size(); ++i) {
         if (in[i] == '\\' && i + 1 < in.size()) {
             const char c = in[i + 1];
+            if (c == 'r' && carriage_returns) {
+                o += '\r';
+                ++i;
+                continue;
+            }
             if (c == 'n') {
                 o += '\n';
                 ++i;
@@ -1796,7 +1803,7 @@ std::string serialize_native(const Document& doc) {
             s += ' ';
             append_uint(s, c.align);
             s += '\n';
-            s += c.text;
+            s += escape(c.text, true); // v51: table cells can contain line breaks and literal escapes.
             s += '\n';
         }
     }
@@ -3078,6 +3085,7 @@ IoResult parse_native(std::string_view text, Document& out) {
                 if (!read_line(c.text)) {
                     return fail("TABLE missing cell text line");
                 }
+                if (version >= 51) c.text = unescape(c.text, true);
                 t.cells.push_back(std::move(c));
             }
             doc.tables.push_back(std::move(t));
