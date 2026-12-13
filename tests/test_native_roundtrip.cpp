@@ -487,3 +487,36 @@ TEST_CASE("Store reset removes named page setups from the previous drawing") {
     REQUIRE(store.page_setups().empty());
     REQUIRE(document_from_store(store).page_setups.empty());
 }
+
+TEST_CASE("Native table cells preserve multiline content and literal escapes") {
+    Document drawing;
+    DocTable table;
+    table.rows = 1;
+    table.cols = 3;
+    table.col_widths = {20, 20, 20};
+    table.row_heights = {9};
+    table.cells = {{"first\r\nsecond\\n"}, {"tail\r"}, {R"(C:\new\room)"}};
+    drawing.tables.push_back(table);
+    Document reopened;
+    REQUIRE(parse_native(serialize_native(drawing), reopened).ok);
+    REQUIRE(reopened.tables == drawing.tables);
+}
+
+TEST_CASE("Earlier native table cells keep literal backslashes") {
+    const std::string legacy =
+        "MUSACAD 50\n"
+        "TABLE 1 2 0 0 0 0 0 0 0 7 255 255 255 0 25\n"
+        "20 20\n9\n"
+        "1 1 1\nC:\\new\\room\n"
+        "1 1 1\n\\n\nEND\n";
+    Document drawing;
+    const auto parsed = parse_native(legacy, drawing);
+    INFO(parsed.message);
+    REQUIRE(parsed.ok);
+    REQUIRE(drawing.tables.size() == 1);
+    REQUIRE(drawing.tables[0].cells[0].text == R"(C:\new\room)");
+    REQUIRE(drawing.tables[0].cells[1].text == R"(\n)");
+    Document reopened;
+    REQUIRE(parse_native(serialize_native(drawing), reopened).ok);
+    REQUIRE(reopened.tables == drawing.tables);
+}

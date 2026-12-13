@@ -37,6 +37,7 @@
 #include "musacad/core/hatch.hpp"
 #include "musacad/core/mleader_blocks.hpp"
 #include "musacad/core/io/document.hpp"
+#include "musacad/core/io/csv.hpp"
 #include "musacad/core/properties_registry.hpp"
 #include "musacad/core/io/dxf.hpp"
 #include "musacad/core/io/xlsx.hpp"
@@ -11178,68 +11179,6 @@ std::uint16_t GeometryEngine::load_xref_definition(const std::string& full_path,
 }
 
 namespace {
-/// A CSV file's rows (RFC 4180: quoted fields may hold commas, quotes doubled, line
-/// breaks); false when it cannot be read.
-bool read_csv(const std::string& path, std::vector<std::vector<std::string>>& rows) {
-    std::ifstream f(path, std::ios::binary | std::ios::ate);
-    if (!f) {
-        return false;
-    }
-    const std::streamoff size = f.tellg();
-    if (size < 0) {
-        return false;
-    }
-    std::string text(static_cast<std::size_t>(size), '\0');
-    f.seekg(0);
-    f.read(text.data(), static_cast<std::streamsize>(size));
-    rows.clear();
-    std::vector<std::string> row;
-    std::string field;
-    bool quoted = false;
-    bool any = false; // the row has something (a lone line break ends no row)
-    for (std::size_t i = 0; i < text.size(); ++i) {
-        const char ch = text[i];
-        if (quoted) {
-            if (ch == '"' && i + 1 < text.size() && text[i + 1] == '"') {
-                field += '"';
-                ++i;
-            } else if (ch == '"') {
-                quoted = false;
-            } else {
-                field += ch;
-            }
-            continue;
-        }
-        if (ch == '"') {
-            quoted = true;
-            any = true;
-        } else if (ch == ',') {
-            row.push_back(std::move(field));
-            field.clear();
-            any = true;
-        } else if (ch == '\n' || ch == '\r') {
-            if (ch == '\r' && i + 1 < text.size() && text[i + 1] == '\n') {
-                ++i;
-            }
-            if (any || !field.empty()) {
-                row.push_back(std::move(field));
-                rows.push_back(std::move(row));
-            }
-            row.clear();
-            field.clear();
-            any = false;
-        } else {
-            field += ch;
-            any = true;
-        }
-    }
-    if (any || !field.empty()) {
-        row.push_back(std::move(field));
-        rows.push_back(std::move(row));
-    }
-    return true;
-}
-
 /// A data link's cells: an Excel workbook's sheet (its first, or the one named), else a CSV
 /// file's -- all of them, or the link's range.
 bool read_grid(const DataLink& link, std::vector<std::vector<std::string>>& rows) {
@@ -11250,30 +11189,9 @@ bool read_grid(const DataLink& link, std::vector<std::vector<std::string>>& rows
         std::string error;
         ok = io::read_xlsx(link.path, rows, error, link.sheet);
     } else {
-        ok = read_csv(link.path, rows);
+        ok = io::load_csv(link.path, rows).ok;
     }
     return ok && (link.range.empty() || io::crop_to_range(rows, link.range));
-}
-
-bool write_csv(const std::string& path, const std::vector<std::vector<std::string>>& rows) {
-    std::ofstream f(path, std::ios::binary);
-    const auto field = [](const std::string& v) {
-        if (v.find_first_of(",\"\r\n") == std::string::npos) {
-            return v;
-        }
-        std::string q = "\"";
-        for (const char ch : v) {
-            q += ch == '"' ? std::string("\"\"") : std::string(1, ch);
-        }
-        return q + "\"";
-    };
-    for (const auto& line : rows) {
-        for (std::size_t i = 0; i < line.size(); ++i) {
-            f << (i == 0 ? "" : ",") << field(line[i]);
-        }
-        f << "\r\n";
-    }
-    return f.good();
 }
 
 /// A table holding `grid` (rows of cells), sized for the style's data text.
@@ -11908,7 +11826,7 @@ void GeometryEngine::apply_table_export(const TableExportCommand& c) {
             grid[r].push_back(k < t->texts.size() ? t->texts[k] : std::string());
         }
     }
-    report(write_csv(c.path, grid) ? "Table exported to " + c.path + "."
+    report(io::save_csv(c.path, grid).ok ? "Table exported to " + c.path + "."
                                    : "Could not write " + c.path + ".");
 }
 
@@ -11971,7 +11889,7 @@ void GeometryEngine::apply_data_link_update(const DataLinkUpdateCommand& c) {
                 ++failed; // a workbook is never overwritten with plain text, nor a file with part of it
                 continue;
             }
-            if (write_csv(link.path, grid)) {
+            if (io::save_csv(link.path, grid).ok) {
                 ++done;
             } else {
                 ++failed;
@@ -21746,24 +21664,8 @@ void GeometryEngine::apply_one(const Command& command) {
                     }
                     std::string said = std::to_string(rows.size()) + (rows.size() == 1 ? " row" : " rows") + " extracted";
                     if (!c.path.empty()) {
-                        std::ofstream f(c.path, std::ios::binary);
-                        const auto field = [](const std::string& v) {
-                            if (v.find_first_of(",\"\n") == std::string::npos) {
-                                return v;
-                            }
-                            std::string q = "\"";
-                            for (const char ch : v) {
-                                q += ch == '"' ? std::string("\"\"") : std::string(1, ch);
-                            }
-                            return q + "\"";
-                        };
-                        for (const auto& line : grid) {
-                            for (std::size_t i = 0; i < line.size(); ++i) {
-                                f << (i == 0 ? "" : ",") << field(line[i]);
-                            }
-                            f << "\r\n";
-                        }
-                        said += f.good() ? " to " + c.path : " -- " + c.path + " could not be written";
+                        const auto result = io::save_csv(c.path, grid);
+                        said += result.ok ? " to " + c.path : " -- " + c.path + " could not be written";
                     }
                     if (c.table_at) {
                         const std::size_t ncols = head.size();
