@@ -79,6 +79,7 @@ struct TableCellView {
 /// A base rather than one contiguous run so the two families can never be confused
 /// as the column count changes, and so a grip index captured before an edit cannot
 /// silently come to mean a different axis after it. Mirrors DimData::kTextGripIndex.
-inline constexpr std::uint32_t kTableRowGripBase = 1000;
+// Column counts are uint16_t, so row grips start beyond every valid column index.
+inline constexpr std::uint32_t kTableRowGripBase = 1u << 16;
 
 } // namespace musacad::core

@@ -664,3 +664,64 @@ TEST_CASE("Rotated merged table cells keep blank lines and literal symbol text")
     CHECK(text::substitute_text(literal.text_source()) == literal.text);
     CHECK(literal.text_source().find("\\U+2300") != std::string::npos);
 }
+
+TEST_CASE("Wide tables give every row and column divider a distinct grip") {
+    for (const std::uint16_t columns : {std::uint16_t{1001}, std::uint16_t{65535}}) {
+        CAPTURE(columns);
+        GeometryStore store;
+        const auto table = store.add_table(2, columns, std::vector<TableCell>(2u * columns),
+                                           std::vector<double>(columns, 1), {5, 5}, {0, 0}, 0, 0);
+        std::vector<Grip> grips;
+        grips_of(store, table, grips);
+        REQUIRE(grips.size() == static_cast<std::size_t>(columns) + 1);
+        std::vector<std::uint32_t> indexes;
+        for (const auto& grip : grips) indexes.push_back(grip.index);
+        std::sort(indexes.begin(), indexes.end());
+        CHECK(std::adjacent_find(indexes.begin(), indexes.end()) == indexes.end());
+    }
+}
+
+TEST_CASE("Wide table column drags cannot change a row height") {
+    for (const double angle : {0.0, kPi / 4}) {
+        CAPTURE(angle);
+        GeometryStore store;
+        const auto table = store.add_table(2, 1001, std::vector<TableCell>(2002),
+                                           std::vector<double>(1001, 1), {5, 5}, {10, 20}, angle, 0);
+        const auto world = [angle](double x, double y) {
+            return Vec2{10 + x * std::cos(angle) + y * std::sin(angle),
+                        20 + x * std::sin(angle) - y * std::cos(angle)};
+        };
+        GeometryStore column_edit;
+        const auto changed_column = add_command_to_store(column_edit,
+            edit_for_grip_drag(store, table, 1000, world(1002, 2)), EntityProps{});
+        const auto widths = column_edit.table_col_widths(*column_edit.table(changed_column));
+        const auto heights = column_edit.table_row_heights(*column_edit.table(changed_column));
+        REQUIRE(widths.size() == 1001);
+        CHECK(widths[999] == Approx(3));
+        CHECK(widths[998] == Approx(1));
+        CHECK(widths[1000] == Approx(1));
+        CHECK(heights[0] == Approx(5));
+        CHECK(heights[1] == Approx(5));
+        GeometryStore row_edit;
+        const auto changed_row = add_command_to_store(row_edit,
+            edit_for_grip_drag(store, table, kTableRowGripBase, world(1002, 7)), EntityProps{});
+        CHECK(row_edit.table_row_heights(*row_edit.table(changed_row))[0] == Approx(7));
+        CHECK(row_edit.table_row_heights(*row_edit.table(changed_row))[1] == Approx(5));
+        CHECK(row_edit.table_col_widths(*row_edit.table(changed_row))[999] == Approx(1));
+    }
+}
+
+TEST_CASE("Table row grips remain distinct at the row limit") {
+    GeometryStore store;
+    constexpr std::uint16_t rows = 65535;
+    const auto table = store.add_table(rows, 2, std::vector<TableCell>(2u * rows),
+                                       {10, 10}, std::vector<double>(rows, 5), {0, 0}, 0, 0);
+    std::vector<Grip> grips;
+    grips_of(store, table, grips);
+    REQUIRE(grips.size() == static_cast<std::size_t>(rows) + 1);
+    CHECK(grips.back().index == kTableRowGripBase + rows - 2);
+    std::vector<std::uint32_t> indexes;
+    for (const auto& grip : grips) indexes.push_back(grip.index);
+    std::sort(indexes.begin(), indexes.end());
+    CHECK(std::adjacent_find(indexes.begin(), indexes.end()) == indexes.end());
+}
