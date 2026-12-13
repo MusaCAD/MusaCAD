@@ -21,6 +21,7 @@
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/native_kernel_2d.hpp"
 #include "musacad/core/table.hpp"
+#include "musacad/core/scene_snapshot.hpp"
 #include "musacad/core/text/stroke_font.hpp"
 #include "musacad/core/text/text_codes.hpp"
 
@@ -724,4 +725,96 @@ TEST_CASE("Table row grips remain distinct at the row limit") {
     for (const auto& grip : grips) indexes.push_back(grip.index);
     std::sort(indexes.begin(), indexes.end());
     CHECK(std::adjacent_find(indexes.begin(), indexes.end()) == indexes.end());
+}
+
+TEST_CASE("Table cell picking follows rotated and merged cell boundaries") {
+    for (const double angle : {0.0, kPi / 4, kPi / 2, -kPi / 3}) {
+        CAPTURE(angle);
+        io::Document doc;
+        io::DocTable table;
+        table.rows = 2;
+        table.cols = 3;
+        table.pos = {10, 20};
+        table.rotation = angle;
+        table.col_widths = {70, 30, 10};
+        table.row_heights = {20, 5};
+        table.cells = {{"Merged wide", 2}, {"Hidden", 0}, {"Narrow"},
+                       {"Below wide"}, {"Below middle"}, {"Below narrow"}};
+        doc.tables.push_back(table);
+        io::Document reopened;
+        REQUIRE(io::parse_native(io::serialize_native(doc), reopened).ok);
+        GeometryStore store;
+        io::populate_store(store, reopened);
+        NativeKernel2D kernel;
+        RenderSnapshot snapshot;
+        build_render_snapshot(store, kernel, snapshot);
+        REQUIRE(snapshot.text_edit_targets.size() == 5);
+        const auto& target = snapshot.text_edit_targets.front();
+        const auto geometry = geom(store, target.handle);
+        const auto world = [angle](double x, double y) {
+            return Vec2{10 + x * std::cos(angle) + y * std::sin(angle),
+                        20 + x * std::sin(angle) - y * std::cos(angle)};
+        };
+        for (const Vec2 local : {Vec2{99, 10}, Vec2{100, 10}, Vec2{105, 10},
+                                 Vec2{69, 23}, Vec2{71, 23}, Vec2{100, 20}, Vec2{105, 23}}) {
+            CAPTURE(local.x, local.y);
+            const Vec2 at = world(local.x, local.y);
+            const int cell = table_cell_at(geometry, at);
+            REQUIRE(cell >= 0);
+            const auto* picked = text_edit_target_at(snapshot.text_edit_targets, at, 5);
+            REQUIRE(picked != nullptr);
+            CHECK(picked->content == table.cells[static_cast<std::size_t>(cell)].text);
+        }
+        for (const Vec2 local : {Vec2{-1, 10}, Vec2{55, -1}, Vec2{111, 10}, Vec2{50, 26}}) {
+            CHECK(text_edit_target_at(snapshot.text_edit_targets, world(local.x, local.y), 5) == nullptr);
+        }
+        Vec2 lo, hi;
+        REQUIRE(entity_aabb(store, target.handle, lo, hi));
+        for (const auto& cell : snapshot.text_edit_targets) {
+            CHECK(cell.owner_center.x == Approx((lo.x + hi.x) / 2));
+            CHECK(cell.owner_center.y == Approx((lo.y + hi.y) / 2));
+        }
+    }
+}
+
+TEST_CASE("Ordinary text keeps its pick aperture and nearest-target selection") {
+    TextEditTarget first;
+    first.handle.kind = EntityKind::Text;
+    first.min = {0, 0};
+    first.max = {10, 10};
+    first.content = "First";
+    TextEditTarget second = first;
+    second.min = {12, 0};
+    second.max = {20, 10};
+    second.content = "Second";
+    const std::vector<TextEditTarget> targets{first, second};
+    CHECK(text_edit_target_at(targets, {10.5, 5}, 0) == nullptr);
+    REQUIRE(text_edit_target_at(targets, {10.5, 5}, 1) != nullptr);
+    CHECK(text_edit_target_at(targets, {10.5, 5}, 1)->content == "First");
+    REQUIRE(text_edit_target_at(targets, {11.5, 5}, 2) != nullptr);
+    CHECK(text_edit_target_at(targets, {11.5, 5}, 2)->content == "Second");
+}
+
+TEST_CASE("Table cell picking uses entity distance when ordinary text overlaps") {
+    TextEditTarget wide;
+    wide.handle.kind = EntityKind::Table;
+    wide.min = {0, -20};
+    wide.max = {100, 0};
+    wide.cell_quad = {Vec2{0, -20}, Vec2{100, -20}, Vec2{100, 0}, Vec2{0, 0}};
+    wide.owner_center = {55, -10};
+    wide.content = "Wide cell";
+    TextEditTarget narrow = wide;
+    narrow.min = {100, -20};
+    narrow.max = {110, 0};
+    narrow.cell_quad = {Vec2{100, -20}, Vec2{110, -20}, Vec2{110, 0}, Vec2{100, 0}};
+    narrow.content = "Narrow cell";
+    TextEditTarget label;
+    label.handle.kind = EntityKind::Text;
+    label.min = {60, -20};
+    label.max = {100, 0};
+    label.content = "Label";
+    const std::vector<TextEditTarget> targets{label, wide, narrow};
+    const auto* picked = text_edit_target_at(targets, {99, -10}, 5);
+    REQUIRE(picked != nullptr);
+    CHECK(picked->content == "Label");
 }

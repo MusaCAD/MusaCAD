@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <algorithm>
 #include <memory>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -161,7 +162,8 @@ struct GripInfo {
 /// An editable text entity (TEXT / MTEXT / QLEADER label) surfaced so the UI can
 /// hit-test a double-click and pre-fill the editor from the live content -- without
 /// touching the store. `anchor` is the insertion point (editor placement); `min/max`
-/// is the world AABB for hit-testing; `multiline` allows newlines (MTEXT/QLEADER).
+/// is the world AABB for broad hit-testing. Table cells also carry their exact quad.
+/// `multiline` selects the MTEXT/QLEADER editor; tables use the cell editor.
 struct TextEditTarget {
     EntityHandle handle;
     Vec2 anchor;
@@ -172,7 +174,16 @@ struct TextEditTarget {
     bool multiline = false;
     std::string content;
     std::string font;
+    /// Tables use their actual cell boundary, not its overlapping world AABB.
+    std::array<Vec2, 4> cell_quad{};
+    /// All cells share the table's center for choosing among overlapping entities.
+    Vec2 owner_center{};
 };
+
+/// Find the text to edit at a drawing point. Table cells require an exact hit;
+/// ordinary text keeps the pick aperture. Shared cell edges use snapshot order.
+[[nodiscard]] const TextEditTarget* text_edit_target_at(
+    std::span<const TextEditTarget> targets, Vec2 point, double pad);
 
 /// A block reference that carries attributes, surfaced so the UI can open the attribute
 /// editor (EATTEDIT, or a double-click) with the live values and count references per

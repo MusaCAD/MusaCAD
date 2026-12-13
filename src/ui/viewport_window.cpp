@@ -520,26 +520,14 @@ bool ViewportWindow::publish() {
 
 bool ViewportWindow::text_target_at(core::Vec2 world, double pad, std::string& content, bool& multiline, double& height, std::string& font, bool& table_cell) {
     std::scoped_lock lock(grips_mutex_);
-    bool found = false;
-    double best = 0.0;
-    for (const core::TextEditTarget& t : text_targets_) {
-        if (world.x < t.min.x - pad || world.x > t.max.x + pad || world.y < t.min.y - pad ||
-            world.y > t.max.y + pad) {
-            continue;
-        }
-        const core::Vec2 c{(t.min.x + t.max.x) * 0.5, (t.min.y + t.max.y) * 0.5};
-        const double d2 = core::length_squared(world - c);
-        if (!found || d2 < best) {
-            found = true;
-            best = d2;
-            content = t.content;
-            multiline = t.multiline;
-            table_cell = t.handle.kind == core::EntityKind::Table;
-            height = t.height;
-            font = t.font;
-        }
-    }
-    return found;
+    const core::TextEditTarget* target = core::text_edit_target_at(text_targets_, world, pad);
+    if (target == nullptr) return false;
+    content = target->content;
+    multiline = target->multiline;
+    table_cell = target->handle.kind == core::EntityKind::Table;
+    height = target->height;
+    font = target->font;
+    return true;
 }
 
 bool ViewportWindow::edit_text_at(core::Vec2 at) {
