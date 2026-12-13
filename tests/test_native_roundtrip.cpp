@@ -520,3 +520,36 @@ TEST_CASE("Earlier native table cells keep literal backslashes") {
     REQUIRE(parse_native(serialize_native(drawing), reopened).ok);
     REQUIRE(reopened.tables == drawing.tables);
 }
+
+TEST_CASE("Native import rejects table dimensions that would wrap or create an empty table") {
+    for (const std::string version : {"50", "51"}) {
+        for (const std::string body : {
+                 "TABLE 65536 1 0 0 0 0 0 0 0 7 255 255 255 0 25\n10\n\nEND\n",
+                 "TABLE 1 65536 0 0 0 0 0 0 0 7 255 255 255 0 25\n\n10\nEND\n",
+                 "TABLE 0 1 0 0 0 0 0 0 0 7 255 255 255 0 25\n10\n\nEND\n",
+                 "TABLE 1 0 0 0 0 0 0 0 0 7 255 255 255 0 25\n\n10\nEND\n"}) {
+            CAPTURE(version, body);
+            Document drawing;
+            drawing.lines.push_back({{1, 2}, {3, 4}});
+            const auto before = drawing;
+            const auto result = parse_native("MUSACAD " + version + "\n" + body, drawing);
+            CHECK_FALSE(result.ok);
+            CHECK(result.message.find("TABLE dimensions") != std::string::npos);
+            CHECK(drawing == before);
+        }
+    }
+}
+
+TEST_CASE("A truncated native table cannot reserve cells beyond its file contents") {
+    std::string sizes;
+    for (std::size_t i = 0; i < 65535; ++i) sizes += i == 0 ? "1" : " 1";
+    const std::string source = "MUSACAD 51\nTABLE 65535 65535 0 0 0 0 0 0 0 7 255 255 255 0 25\n" +
+                               sizes + "\n" + sizes + "\nEND\n";
+    Document drawing;
+    drawing.lines.push_back({{1, 2}, {3, 4}});
+    const auto before = drawing;
+    const auto result = parse_native(source, drawing);
+    CHECK_FALSE(result.ok);
+    CHECK(result.message.find("TABLE cell count exceeds file contents") != std::string::npos);
+    CHECK(drawing == before);
+}
