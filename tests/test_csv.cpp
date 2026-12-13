@@ -29,8 +29,8 @@ struct Files {
     }
 };
 template<class Predicate>
-bool wait_for(GeometryEngine& engine, Predicate condition) {
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+bool wait_for(GeometryEngine& engine, Predicate condition, std::chrono::seconds timeout = std::chrono::seconds(5)) {
+    const auto deadline = std::chrono::steady_clock::now() + timeout;
     while (std::chrono::steady_clock::now() < deadline) {
         engine.consume_snapshot();
         if (condition(engine.snapshot())) return true;
@@ -175,11 +175,14 @@ TEST_CASE("DATAEXTRACTION quotes attribute line breaks without adding CSV rows")
     insert.attribs = {"front\rback,\"Ω\"\r"};
     insert.group = 4;
     engine.submit(insert);
+    saved(engine, files);
+    CHECK_FALSE(engine.snapshot().dirty);
     engine.submit(DataExtractCommand{true, files.path("parts.csv"), Vec2{0, -50}, 5});
     REQUIRE(wait_for(engine, [](const auto& snapshot) { return snapshot.status.starts_with("1 row extracted"); }));
     io::CsvRows rows;
     REQUIRE(io::load_csv(files.path("parts.csv"), rows).ok);
     CHECK(rows == io::CsvRows{{"Count", "Name", "NOTE"}, {"1", "PART", insert.attribs[0]}});
+    CHECK(engine.snapshot().dirty);
     const auto drawing = saved(engine, files);
     REQUIRE(drawing.tables.size() == 1);
     CHECK(drawing.tables[0].cells[5].text == insert.attribs[0]);
@@ -189,4 +192,146 @@ TEST_CASE("DATAEXTRACTION quotes attribute line breaks without adding CSV rows")
     REQUIRE(io::load_csv(files.path("table.csv"), table).ok);
     CHECK(table == rows);
     engine.stop();
+}
+
+TEST_CASE("Oversized data links keep existing tables and can use a smaller range") {
+    Files files;
+    files.write("parts.csv", "Name,Count\nBolt,2\n");
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(SetDataLinkCommand{"Parts", files.path("parts.csv"), false});
+    engine.submit(InsertLinkedTableCommand{"Parts", {0, 0}, 1});
+    const auto original = saved(engine, files);
+    REQUIRE(original.tables.size() == 1);
+    files.write("parts.csv", "Name,Count\nBolt,3\n");
+    DataLinkUpdateCommand update;
+    update.group = 2;
+    engine.submit(update);
+    REQUIRE(wait_for(engine, [](const auto& snapshot) { return snapshot.status == "1 table updated."; }));
+    CHECK(engine.snapshot().dirty);
+    const auto changed = saved(engine, files);
+
+    std::string tall;
+    for (std::size_t i = 0; i < 65536; ++i) tall += "Part," + std::to_string(i) + "\n";
+    for (const auto& oversized : {tall, std::string(65535, ',') + "\n"}) {
+        files.write("parts.csv", oversized);
+        update.group = 3;
+        engine.submit(update);
+        REQUIRE(wait_for(engine, [](const auto& snapshot) {
+            return snapshot.status == "0 tables updated; 1 table exceeds 65,535 rows or columns. Choose a smaller linked range.";
+        }));
+        CHECK_FALSE(engine.snapshot().dirty);
+        CHECK(saved(engine, files).tables == changed.tables);
+        engine.submit(InsertLinkedTableCommand{"Parts", {100, 0}, 4});
+        REQUIRE(wait_for(engine, [](const auto& snapshot) {
+            return snapshot.status == "Data link \"Parts\": the table exceeds 65,535 rows or columns. Choose a smaller linked range.";
+        }));
+        CHECK_FALSE(engine.snapshot().dirty);
+        CHECK(saved(engine, files).tables == changed.tables);
+    }
+    engine.submit(UndoLastGroupCommand{});
+    CHECK(saved(engine, files).tables == original.tables);
+    engine.submit(RedoLastGroupCommand{});
+    CHECK(saved(engine, files).tables == changed.tables);
+
+    files.write("parts.csv", tall);
+    engine.submit(SetDataLinkCommand{"Parts", files.path("parts.csv"), false, {}, "A65534:B65536"});
+    update.group = 5;
+    engine.submit(update);
+    REQUIRE(wait_for(engine, [](const auto& snapshot) { return snapshot.status == "1 table updated."; }));
+    const auto cropped = saved(engine, files);
+    REQUIRE(cropped.tables.size() == 1);
+    CHECK(cropped.tables[0].rows == 3);
+    CHECK(cropped.tables[0].cols == 2);
+    CHECK(cropped.tables[0].cells.back().text == "65535");
+    engine.submit(OpenDocumentCommand{files.path("drawing.musa"), false});
+    REQUIRE(wait_for(engine, [](const auto& snapshot) { return snapshot.status.starts_with("Opened"); }));
+    CHECK(saved(engine, files).tables == cropped.tables);
+    engine.stop();
+}
+
+TEST_CASE("A data link can retain the final row at the table size limit") {
+    Files files;
+    files.write("limit.csv", std::string(65534, '\n') + "Last\n");
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(SetDataLinkCommand{"Limit", files.path("limit.csv"), false});
+    engine.submit(InsertLinkedTableCommand{"Limit", {0, 0}, 1});
+    REQUIRE(wait_for(engine, [](const auto& snapshot) {
+        return snapshot.status == "Table from data link \"Limit\": 65535 rows, 1 columns.";
+    }, std::chrono::seconds(30)));
+    const auto drawing = saved(engine, files);
+    REQUIRE(drawing.tables.size() == 1);
+    CHECK(drawing.tables[0].rows == 65535);
+    CHECK(drawing.tables[0].cells.size() == 65535);
+    CHECK(drawing.tables[0].cells.back().text == "Last");
+    engine.stop();
+}
+
+TEST_CASE("Oversized extraction results keep all CSV data without creating a wrapped table") {
+    for (const bool wide : {false, true}) {
+        CAPTURE(wide);
+        Files files;
+        io::Document source;
+        io::DocBlockDef block;
+        block.name = "PART";
+        const std::size_t attributes = wide ? 65534 : 1;
+        block.attdefs.reserve(attributes);
+        for (std::size_t i = 0; i < attributes; ++i) {
+            io::DocAttDef attribute;
+            attribute.text.content = "TAG" + std::to_string(i);
+            attribute.flags = 1; // Invisible attributes are still part of data extraction.
+            block.attdefs.push_back(std::move(attribute));
+        }
+        source.block_defs.push_back(std::move(block));
+        const std::size_t references = wide ? 1 : 65536;
+        source.inserts.reserve(references);
+        for (std::size_t i = 0; i < references; ++i) {
+            io::DocInsert insert;
+            insert.block_name = "PART";
+            insert.pos = {static_cast<double>(i) * 10, 0};
+            if (!wide) insert.attribs.push_back({"TAG0", std::to_string(i % 65535)});
+            source.inserts.push_back(std::move(insert));
+        }
+        REQUIRE(io::save_native(source, files.path("source.musa")).ok);
+        GeometryEngine engine;
+        engine.start();
+        engine.submit(OpenDocumentCommand{files.path("source.musa"), false});
+        REQUIRE(wait_for(engine, [](const auto& snapshot) { return snapshot.status.starts_with("Opened"); }, std::chrono::seconds(30)));
+        CHECK_FALSE(engine.snapshot().dirty);
+        engine.submit(DataExtractCommand{true, files.path("all.csv"), Vec2{0, 0}, 1});
+        REQUIRE(wait_for(engine, [](const auto& snapshot) {
+            return snapshot.status.find("no table created because the result exceeds 65,535 rows or columns") != std::string::npos;
+        }, std::chrono::seconds(30)));
+        CHECK_FALSE(engine.snapshot().dirty);
+        io::CsvRows rows;
+        REQUIRE(io::load_csv(files.path("all.csv"), rows).ok);
+        REQUIRE(rows.size() == (wide ? 2 : 65536));
+        CHECK(rows[0].size() == (wide ? 65536 : 3));
+        CHECK(rows.back().size() == rows[0].size());
+        if (wide) {
+            CHECK(rows.front().back() == "TAG65533");
+            CHECK(rows[1][0] == "1");
+        } else {
+            CHECK(rows[1] == std::vector<std::string>{"2", "PART", "0"});
+            CHECK(rows.back() == std::vector<std::string>{"1", "PART", "65534"});
+        }
+        engine.submit(SelectAllCommand{});
+        REQUIRE(wait_for(engine, [references](const auto& snapshot) { return snapshot.selection.size() == references; }, std::chrono::seconds(30)));
+        engine.submit(DataExtractCommand{true, files.path("file.csv"), {}, 2});
+        REQUIRE(wait_for(engine, [](const auto& snapshot) {
+            return snapshot.status.ends_with("file.csv.");
+        }, std::chrono::seconds(30)));
+        io::CsvRows file_only;
+        REQUIRE(io::load_csv(files.path("file.csv"), file_only).ok);
+        CHECK(file_only == rows);
+        CHECK_FALSE(engine.snapshot().dirty);
+        engine.submit(DataExtractCommand{true, {}, Vec2{0, 0}, 3});
+        REQUIRE(wait_for(engine, [](const auto& snapshot) {
+            return snapshot.status.ends_with("Choose File output or extract fewer objects.");
+        }, std::chrono::seconds(30)));
+        CHECK_FALSE(engine.snapshot().dirty);
+        CHECK(engine.snapshot().selection.size() == references);
+        engine.stop();
+    }
 }

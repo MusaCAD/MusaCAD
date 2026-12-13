@@ -3035,6 +3035,9 @@ IoResult parse_native(std::string_view text, Document& out) {
                 !parse_props(tok, 9, props) || (tok.size() == 17 && !to_uint(tok[16], link))) {
                 return fail("TABLE record malformed");
             }
+            if (rows == 0 || cols == 0 || rows > 0xFFFF || cols > 0xFFFF) {
+                return fail("TABLE dimensions must be between 1 and 65535.");
+            }
             DocTable t;
             t.rows = static_cast<std::uint16_t>(rows);
             t.cols = static_cast<std::uint16_t>(cols);
@@ -3066,6 +3069,9 @@ IoResult parse_native(std::string_view text, Document& out) {
                 return fail("TABLE size line malformed");
             }
             const std::size_t n_cells = static_cast<std::size_t>(t.rows) * t.cols;
+            // Each cell needs at least five metadata characters and two line breaks.
+            // A short malformed file must not reserve storage for billions of cells.
+            if (n_cells > text.size() / 7) return fail("TABLE cell count exceeds file contents.");
             t.cells.reserve(n_cells);
             for (std::size_t k = 0; k < n_cells; ++k) {
                 std::string meta;

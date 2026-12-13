@@ -25,6 +25,7 @@
 #include <sstream>
 #include <iterator>
 #include <limits>
+#include <map>
 #include <span>
 #include <optional>
 #include <unordered_set>
@@ -11194,8 +11195,17 @@ bool read_grid(const DataLink& link, std::vector<std::vector<std::string>>& rows
     return ok && (link.range.empty() || io::crop_to_range(rows, link.range));
 }
 
+bool table_grid_fits(const std::vector<std::vector<std::string>>& grid) {
+    constexpr std::size_t limit = std::numeric_limits<std::uint16_t>::max();
+    return grid.size() <= limit && std::all_of(grid.begin(), grid.end(), [](const auto& row) {
+        return row.size() <= limit;
+    });
+}
+
 /// A table holding `grid` (rows of cells), sized for the style's data text.
-AddTableCommand table_from_grid(const std::vector<std::vector<std::string>>& grid, const TableStyle* st) {
+/// Reject unrepresentable dimensions before allocating cells or narrowing their counts.
+std::optional<AddTableCommand> table_from_grid(const std::vector<std::vector<std::string>>& grid, const TableStyle* st) {
+    if (!table_grid_fits(grid)) return std::nullopt;
     std::size_t ncols = 1;
     for (const auto& line : grid) {
         ncols = std::max(ncols, line.size());
@@ -11203,8 +11213,8 @@ AddTableCommand table_from_grid(const std::vector<std::vector<std::string>>& gri
     const double h = st != nullptr ? st->data_height : 2.5;
     const double margin = st != nullptr ? st->margin : 0.4;
     AddTableCommand t;
-    t.rows = static_cast<std::uint16_t>(std::min<std::size_t>(std::max<std::size_t>(grid.size(), 1), 0xFFFF));
-    t.cols = static_cast<std::uint16_t>(std::min<std::size_t>(ncols, 0xFFFF));
+    t.rows = static_cast<std::uint16_t>(std::max<std::size_t>(grid.size(), 1));
+    t.cols = static_cast<std::uint16_t>(ncols);
     for (std::size_t col = 0; col < t.cols; ++col) {
         std::size_t longest = 4;
         for (const auto& line : grid) {
@@ -11549,20 +11559,25 @@ void GeometryEngine::apply_set_data_link(const SetDataLinkCommand& c) {
     dirty_ = true;
 }
 
-void GeometryEngine::apply_insert_linked_table(const InsertLinkedTableCommand& c) {
+bool GeometryEngine::apply_insert_linked_table(const InsertLinkedTableCommand& c) {
     const std::uint16_t li = store_.data_link_index(c.link);
     if (li == 0xFFFF) {
         report("Data link \"" + c.link + "\" not found.");
-        return;
+        return false;
     }
     const DataLink link = store_.data_links()[li];
     std::vector<std::vector<std::string>> grid;
     if (!read_grid(link, grid)) {
         report("Data link \"" + link.name + "\": cannot read " + link.path + ".");
-        return;
+        return false;
     }
     const std::uint16_t style = c.style < store_.table_styles().size() ? c.style : store_.current_table_style();
-    AddTableCommand t = table_from_grid(grid, store_.table_style(style));
+    auto table = table_from_grid(grid, store_.table_style(style));
+    if (!table) {
+        report("Data link \"" + link.name + "\": the table exceeds 65,535 rows or columns. Choose a smaller linked range.");
+        return false;
+    }
+    AddTableCommand t = std::move(*table);
     t.pos = c.pos;
     t.style = style;
     t.group = c.group;
@@ -11576,6 +11591,7 @@ void GeometryEngine::apply_insert_linked_table(const InsertLinkedTableCommand& c
     dirty_ = true;
     report("Table from data link \"" + link.name + "\": " + std::to_string(t.rows) + " rows, " +
            std::to_string(t.cols) + " columns.");
+    return true;
 }
 
 void GeometryEngine::apply_add_block_mleader(const AddBlockMLeaderCommand& c) {
@@ -11830,7 +11846,7 @@ void GeometryEngine::apply_table_export(const TableExportCommand& c) {
                                    : "Could not write " + c.path + ".");
 }
 
-void GeometryEngine::apply_data_link_update(const DataLinkUpdateCommand& c) {
+bool GeometryEngine::apply_data_link_update(const DataLinkUpdateCommand& c) {
     const std::vector<DataLink>& links = store_.data_links();
     const auto linked = [&](EntityHandle h) -> const DataLink* {
         const TableData* td = h.kind == EntityKind::Table ? store_.table(h) : nullptr;
@@ -11848,7 +11864,7 @@ void GeometryEngine::apply_data_link_update(const DataLinkUpdateCommand& c) {
         const std::uint16_t want = c.link.empty() ? 0xFFFF : store_.data_link_index(c.link);
         if (!c.link.empty() && want == 0xFFFF) {
             report("Data link \"" + c.link + "\" not found.");
-            return;
+            return false;
         }
         for (const EntityHandle h : all_live()) {
             if (const DataLink* l = linked(h); l != nullptr && (want == 0xFFFF || store_.table(h)->link == want)) {
@@ -11858,10 +11874,11 @@ void GeometryEngine::apply_data_link_update(const DataLinkUpdateCommand& c) {
     }
     if (targets.empty()) {
         report("No tables with a data link.");
-        return;
+        return false;
     }
     int done = 0;
     int failed = 0;
+    int oversized = 0;
     std::vector<EntityHandle> renewed;
     for (const EntityHandle h : targets) {
         const DataLink* linked_to = linked(h);
@@ -11901,7 +11918,12 @@ void GeometryEngine::apply_data_link_update(const DataLinkUpdateCommand& c) {
             ++failed;
             continue;
         }
-        AddTableCommand now = table_from_grid(grid, store_.table_style(was->style));
+        auto table = table_from_grid(grid, store_.table_style(was->style));
+        if (!table) {
+            ++oversized;
+            continue;
+        }
+        AddTableCommand now = std::move(*table);
         if (now.rows == was->rows && now.cols == was->cols) {
             now = *was; // the same grid: only the contents change; sizes and merges stay
             for (std::size_t k = 0; k < now.texts.size(); ++k) {
@@ -11937,7 +11959,12 @@ void GeometryEngine::apply_data_link_update(const DataLinkUpdateCommand& c) {
         said += "; " + std::to_string(failed) + (failed == 1 ? " file" : " files") + " could not be " +
                 (c.write ? "written" : "read");
     }
+    if (oversized > 0) {
+        said += "; " + std::to_string(oversized) + (oversized == 1 ? " table exceeds" : " tables exceed") +
+                " 65,535 rows or columns. Choose a smaller linked range";
+    }
     report(said + ".");
+    return !renewed.empty();
 }
 
 void GeometryEngine::apply_load_block_file(const LoadBlockFileCommand& c) {
@@ -19290,13 +19317,14 @@ void GeometryEngine::explode_new_dimensions() {
 void GeometryEngine::apply_one(const Command& command) {
     bool array_changed = false;
     bool page_setup_changed = false;
+    bool table_changed = false;
     poly_inherit_.reset();
     // The selection as an edit finds it (cursor updates are too frequent to copy for).
     if (!std::holds_alternative<SetCursorCommand>(command)) {
         selection_before_apply_ = selection_;
     }
     std::visit(
-        [this, &command, &array_changed, &page_setup_changed](const auto& c) {
+        [this, &command, &array_changed, &page_setup_changed, &table_changed](const auto& c) {
             using T = std::decay_t<decltype(c)>;
             if constexpr (std::is_same_v<T, AddPointCommand> ||
                           std::is_same_v<T, AddXlineCommand> ||
@@ -21614,7 +21642,10 @@ void GeometryEngine::apply_one(const Command& command) {
             if constexpr (std::is_same_v<T, DataExtractCommand>) {
                 // The rows: (name, the values in tag order) -> count, in first-seen order.
                 std::vector<std::string> tags;
-                std::vector<std::pair<std::pair<std::string, std::vector<std::pair<std::string, std::string>>>, int>> rows;
+                std::unordered_set<std::string> seen_tags;
+                using RowKey = std::pair<std::string, std::vector<std::pair<std::string, std::string>>>;
+                std::vector<std::pair<RowKey, int>> rows;
+                std::map<RowKey, std::size_t> row_index;
                 std::vector<EntityHandle> refs;
                 if (c.all) {
                     refs = all_live();
@@ -21633,16 +21664,16 @@ void GeometryEngine::apply_one(const Command& command) {
                     for (std::size_t i = 0; i < bd->content.attdefs.size(); ++i) {
                         const std::string& tag = bd->content.attdefs[i].tag;
                         attrs.emplace_back(tag, i < values.size() ? values[i] : bd->content.attdefs[i].def);
-                        if (std::find(tags.begin(), tags.end(), tag) == tags.end()) {
+                        if (seen_tags.insert(tag).second) {
                             tags.push_back(tag);
                         }
                     }
-                    const auto key = std::make_pair(bd->name, attrs);
-                    auto it = std::find_if(rows.begin(), rows.end(), [&](const auto& r) { return r.first == key; });
-                    if (it == rows.end()) {
-                        rows.emplace_back(key, 1);
+                    auto key = std::make_pair(bd->name, std::move(attrs));
+                    const auto [it, inserted] = row_index.try_emplace(key, rows.size());
+                    if (inserted) {
+                        rows.emplace_back(std::move(key), 1);
                     } else {
-                        ++it->second;
+                        ++rows[it->second].second;
                     }
                 }
                 if (rows.empty()) {
@@ -21655,10 +21686,11 @@ void GeometryEngine::apply_one(const Command& command) {
                     grid.push_back(head);
                     for (const auto& [key, count] : rows) {
                         std::vector<std::string> line{std::to_string(count), key.first};
+                        std::map<std::string, std::string> values;
+                        for (const auto& [tag, value] : key.second) values.try_emplace(tag, value);
                         for (const std::string& tag : tags) {
-                            const auto a = std::find_if(key.second.begin(), key.second.end(),
-                                                        [&](const auto& kv) { return kv.first == tag; });
-                            line.push_back(a != key.second.end() ? a->second : std::string());
+                            const auto value = values.find(tag);
+                            line.push_back(value != values.end() ? value->second : std::string());
                         }
                         grid.push_back(std::move(line));
                     }
@@ -21666,6 +21698,12 @@ void GeometryEngine::apply_one(const Command& command) {
                     if (!c.path.empty()) {
                         const auto result = io::save_csv(c.path, grid);
                         said += result.ok ? " to " + c.path : " -- " + c.path + " could not be written";
+                    }
+                    if (c.table_at && !table_grid_fits(grid)) {
+                        said += "; no table created because the result exceeds 65,535 rows or columns";
+                        if (c.path.empty()) said += ". Choose File output or extract fewer objects";
+                        report(said + ".");
+                        return;
                     }
                     if (c.table_at) {
                         const std::size_t ncols = head.size();
@@ -21695,6 +21733,7 @@ void GeometryEngine::apply_one(const Command& command) {
                         redo_.clear();
                         geom_dirty_ = true;
                         dirty_ = true;
+                        table_changed = true;
                         said += c.path.empty() ? " into a table" : ", and into a table";
                     }
                     report(said + ".");
@@ -21913,10 +21952,10 @@ void GeometryEngine::apply_one(const Command& command) {
                 insunits_def_target_ = c.target;
             }
             if constexpr (std::is_same_v<T, InsertLinkedTableCommand>) {
-                apply_insert_linked_table(c);
+                table_changed = apply_insert_linked_table(c);
             }
             if constexpr (std::is_same_v<T, DataLinkUpdateCommand>) {
-                apply_data_link_update(c);
+                table_changed = apply_data_link_update(c);
             }
             if constexpr (std::is_same_v<T, TableExportCommand>) {
                 apply_table_export(c);
@@ -22122,7 +22161,7 @@ void GeometryEngine::apply_one(const Command& command) {
     // Any geometry-mutating command marks the drawing dirty. Persistence and pure
     // view/selection commands manage the flag themselves (or leave it alone).
     std::visit(
-        [this, array_changed, page_setup_changed](const auto& c) {
+        [this, array_changed, page_setup_changed, table_changed](const auto& c) {
             using T = std::decay_t<decltype(c)>;
             constexpr bool view_or_io =
                 std::is_same_v<T, SetCursorCommand> || std::is_same_v<T, SelectPickCommand> ||
@@ -22178,8 +22217,9 @@ void GeometryEngine::apply_one(const Command& command) {
             if constexpr (std::is_same_v<T, NestedCopyCommand>) {
                 edit = !c.list; // XLIST only says what is there
             }
-            if constexpr (std::is_same_v<T, DataLinkUpdateCommand>) {
-                edit = !c.write; // Write data link writes the files, not the drawing
+            if constexpr (std::is_same_v<T, DataLinkUpdateCommand> ||
+                          std::is_same_v<T, InsertLinkedTableCommand> || std::is_same_v<T, DataExtractCommand>) {
+                edit = table_changed; // File output and rejected tables leave the drawing unchanged.
             }
             if constexpr (std::is_same_v<T, LayerEditCommand>) {
                 edit = layer_edit_changed_; // ? lists; a name not found changes nothing

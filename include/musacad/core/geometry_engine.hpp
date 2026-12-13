@@ -666,8 +666,8 @@ private:
     void apply_vpsync(const VpSyncCommand& c);
     void apply_extrim(const ExtrimCommand& c);
     void apply_attin(const AttInCommand& c);
-    void apply_insert_linked_table(const InsertLinkedTableCommand& c);
-    void apply_data_link_update(const DataLinkUpdateCommand& c);
+    bool apply_insert_linked_table(const InsertLinkedTableCommand& c);
+    bool apply_data_link_update(const DataLinkUpdateCommand& c);
     void apply_table_export(const TableExportCommand& c);
     void apply_mleader_edit(const MLeaderEditCommand& c);
     void apply_add_block_mleader(const AddBlockMLeaderCommand& c);
