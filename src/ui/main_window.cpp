@@ -10529,6 +10529,65 @@ bool MainWindow::selftest_commands() {
                 row_ok ? "PASS" : "FAIL");
     all = all && row_ok;
 
+    // A rotated cell's AABB overlaps its neighbor. The editor must use the actual cell.
+    for (const double angle : {0.0, core::kPi / 4}) {
+        clear();
+        core::AddTableCommand picked_table;
+        picked_table.rows = 1;
+        picked_table.cols = 2;
+        picked_table.cells.resize(2);
+        picked_table.texts = {"Wide cell", "Narrow cell"};
+        picked_table.col_widths = {100, 10};
+        picked_table.row_heights = {20};
+        picked_table.rotation = angle;
+        picked_table.group = processor_->begin_group();
+        engine_->submit(picked_table);
+        const auto cells_are = [&](const std::string& wide) {
+            return viewport_->text_contents() == std::vector<std::string>{wide, "Narrow cell"};
+        };
+        const bool ready = pump([&] { return cells_are("Wide cell"); });
+        table_check(ready, "unequal cell widths reach the viewport");
+        if (!ready) continue;
+        const auto point = [angle](double x, double y) {
+            return core::Vec2{x * std::cos(angle) + y * std::sin(angle),
+                              x * std::sin(angle) - y * std::cos(angle)};
+        };
+        const auto open_cell = [&](core::Vec2 at, const QString& expected, bool accept) {
+            bool correct = false;
+            QTimer driver;
+            driver.setSingleShot(true);
+            connect(&driver, &QTimer::timeout, this, [&] {
+                auto* dlg = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+                if (!dlg) return;
+                auto* editor = dlg->findChild<QPlainTextEdit*>(QStringLiteral("TableCellText"));
+                correct = editor && editor->toPlainText() == expected;
+                if (editor) {
+                    editor->selectAll();
+                    editor->insertPlainText(QStringLiteral("Edited wide"));
+                }
+                if (accept && correct) dlg->accept();
+                else dlg->reject();
+            });
+            driver.start(0);
+            const bool opened = viewport_->edit_text_at(at);
+            return std::pair{opened, correct};
+        };
+        const auto cancelled = open_cell(point(99, 10), QStringLiteral("Wide cell"), false);
+        table_check(cancelled.first && cancelled.second && cells_are("Wide cell"),
+                    "cancel near a divider preserves both cells");
+        const auto accepted = open_cell(point(99, 10), QStringLiteral("Wide cell"), true);
+        table_check(accepted.first && accepted.second && pump([&] { return cells_are("Edited wide"); }),
+                    "near a divider edits only the clicked cell");
+        type("U");
+        table_check(pump([&] { return cells_are("Wide cell"); }), "undo restores the clicked cell");
+        type("REDO");
+        table_check(pump([&] { return cells_are("Edited wide"); }), "redo preserves the neighboring cell");
+        const auto edge = open_cell(point(100, 10), QStringLiteral("Edited wide"), false);
+        table_check(edge.first && edge.second, "shared edge opens the same cell as the edit command");
+        const auto outside = open_cell(point(-1, 10), {}, false);
+        table_check(!outside.first, "outside the cell boundary does not open an editor");
+    }
+
     // (3) POLYGON: a hexagon inscribed in r=10 spans 20 across its vertices.
     clear();
     type("POL");

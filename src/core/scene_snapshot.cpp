@@ -33,6 +33,41 @@
 
 namespace musacad::core {
 
+const TextEditTarget* text_edit_target_at(std::span<const TextEditTarget> targets,
+                                          Vec2 point, double pad) {
+    const TextEditTarget* best = nullptr;
+    double best_distance = 0.0;
+    for (const TextEditTarget& target : targets) {
+        if (point.x < target.min.x - pad || point.x > target.max.x + pad ||
+            point.y < target.min.y - pad || point.y > target.max.y + pad) continue;
+        Vec2 center = (target.min + target.max) * 0.5;
+        if (target.handle.kind == EntityKind::Table) {
+            const auto& q = target.cell_quad;
+            const Vec2 u = q[1] - q[0];
+            const Vec2 v = q[3] - q[0];
+            const double area = u.x * v.y - u.y * v.x;
+            if (!std::isfinite(area) || area == 0.0) continue;
+            bool positive = false;
+            bool negative = false;
+            for (std::size_t k = 0; k < q.size(); ++k) {
+                const Vec2 edge = q[(k + 1) % q.size()] - q[k];
+                const Vec2 delta = point - q[k];
+                const double cross = edge.x * delta.y - edge.y * delta.x;
+                positive = positive || cross > 1e-12;
+                negative = negative || cross < -1e-12;
+            }
+            if (positive && negative) continue;
+            center = target.owner_center;
+        }
+        const double distance = length_squared(point - center);
+        if (best == nullptr || distance < best_distance) {
+            best = &target;
+            best_distance = distance;
+        }
+    }
+    return best;
+}
+
 namespace {
 
 template <class Arena, class Fn>
@@ -678,7 +713,8 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
             }
             out.text_edit_targets.push_back(TextEditTarget{h, g.text_pos[i], lo, hi,
                                                           g.text_height[i], g.rotation,
-                                                          /*multiline=*/false, std::move(raw), {}});
+                                                          /*multiline=*/false, std::move(raw), {}, q,
+                                                          (g.lines[0] + g.lines[3]) * 0.5});
         }
         for (const TableTextLine& line : g.text_lines) {
             if (line.text.empty()) continue;
