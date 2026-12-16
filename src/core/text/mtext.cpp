@@ -470,10 +470,12 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
     constexpr double kSingleSpacing = 5.0 / 3.0;
     const double spacing = block.line_spacing > 0.0 ? block.line_spacing : 1.0;
     double maxw = 0.0;
+    // The text's height: the cap top of the first line to the baseline of the last (see the
+    // plain path below), for the middle and bottom attachments.
     double total_h = 0.0;
-    for (const Line& l : lines) {
-        maxw = std::max(maxw, l.w);
-        total_h += l.h * kSingleSpacing * spacing;
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        maxw = std::max(maxw, lines[i].w);
+        total_h += i + 1 < lines.size() ? lines[i].h * kSingleSpacing * spacing : lines[i].h;
     }
     out.line_count = static_cast<int>(lines.size());
     const double box_w = block.width > 0.0 ? block.width : maxw;
@@ -652,7 +654,10 @@ MTextLayout layout_mtext(const MTextBlock& block, std::string_view raw_content,
     }
     // The block's wrap width governs the box when set, else the longest line.
     const double box_w = block.width > 0.0 ? block.width : maxw;
-    const double total_h = static_cast<double>(std::max(n, 1)) * line_height;
+    // The text's height: from the cap top of the first line to the baseline of the last, as
+    // AutoCAD measures it. Middle attachments put its middle on the point, bottom ones its
+    // last baseline; the gap below the last line (line spacing) is not part of it.
+    const double total_h = static_cast<double>(std::max(n, 1) - 1) * line_height + height;
 
     // attach: col = L/C/R (0/1/2), row = T/M/B (0/1/2). The attachment point `pos`
     // maps to (ax, ay) in the local box (left=0,right=box_w; top=0,bottom=-total_h).

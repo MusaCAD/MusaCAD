@@ -3,7 +3,10 @@
 //  - width grip re-wraps; QLEADER label moves with the leader (association);
 //  - native + DXF round-trip; PR-readiness = discrete editable fields.
 
+#include <algorithm>
 #include <chrono>
+#include <tuple>
+#include <utility>
 #include <thread>
 
 #include <catch2/catch_approx.hpp>
@@ -242,4 +245,45 @@ TEST_CASE("EditTextContentCommand edits MTEXT (re-wraps) and a QLEADER label") {
         return false;
     }));
     engine.stop();
+}
+
+namespace {
+// The vertical extent of a layout's glyph strokes.
+std::pair<double, double> stroke_y_range(const musacad::core::text::MTextLayout& l) {
+    double lo = 1e300;
+    double hi = -1e300;
+    for (const musacad::core::Vec2& p : l.segments) {
+        lo = std::min(lo, p.y);
+        hi = std::max(hi, p.y);
+    }
+    return {lo, hi};
+}
+} // namespace
+
+TEST_CASE("MTEXT Middle Center puts the text's middle on its point; bottom puts the last baseline there") {
+    using musacad::core::MTextBlock;
+    using musacad::core::text::layout_mtext;
+    MTextBlock b;
+    b.pos = {100.0, 50.0};
+    b.height = 10.0;
+    b.width = 200.0;
+    b.attach = 4; // MC
+    // One line of capitals: centred on the point, as TEXT's Middle Center does.
+    auto [lo, hi] = stroke_y_range(layout_mtext(b, "HELLO"));
+    REQUIRE((lo + hi) * 0.5 == Catch::Approx(50.0).margin(1e-6));
+    REQUIRE(hi - lo == Catch::Approx(10.0).margin(1e-6));
+    // Two lines: the block from the first cap top to the last baseline, centred.
+    std::tie(lo, hi) = stroke_y_range(layout_mtext(b, "HELLO\nWORLD"));
+    REQUIRE((lo + hi) * 0.5 == Catch::Approx(50.0).margin(1e-6));
+    // The same with format codes (the other layout path).
+    std::tie(lo, hi) = stroke_y_range(layout_mtext(b, "{\\H1x;HELLO}\\PWORLD"));
+    REQUIRE((lo + hi) * 0.5 == Catch::Approx(50.0).margin(1e-6));
+    // Bottom Left: the last line's baseline on the point.
+    b.attach = 6;
+    std::tie(lo, hi) = stroke_y_range(layout_mtext(b, "HELLO\nWORLD"));
+    REQUIRE(lo == Catch::Approx(50.0).margin(1e-6));
+    // Top Left (unchanged): the first cap top on the point.
+    b.attach = 0;
+    std::tie(lo, hi) = stroke_y_range(layout_mtext(b, "HELLO\nWORLD"));
+    REQUIRE(hi == Catch::Approx(50.0).margin(1e-6));
 }

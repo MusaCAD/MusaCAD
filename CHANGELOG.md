@@ -49,6 +49,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Control codes in a dimension style's text prefix and suffix (DIMPOST, DIMAPOST)
   now show as symbols, so `%%p0.1` reads `±0.1` as it does in a dimension's own
   suffix (#164).
+- MTEXT with a middle or bottom justification now sits on its point. Middle
+  Center puts the text in the middle of its box, and bottom ones put the last
+  line on the point, as in AutoCAD. Middle and bottom justified MTEXT and
+  MLeader text in older drawings moves down slightly to its correct place.
 
 ## 0.10.0 - 2026-11-29
 
