@@ -733,7 +733,10 @@ void grips_of(const GeometryStore& store, EntityHandle h, std::vector<Grip>& out
         const TableData* td = store.table(h);
         push(out, td->pos, GripKind::Move, 0);
         const std::span<const double> cw = store.table_col_widths(*td);
-        const std::span<const double> rh = store.table_row_heights(*td);
+        // Rows as drawn: grown to fit their text (#162).
+        const TableStyle* st = store.table_style(td->style);
+        const std::vector<double> rh = table_fitted_row_heights(
+            *td, store.table_cell_views(*td), store.table_row_heights(*td), st != nullptr ? *st : TableStyle{});
         const double cs = std::cos(td->rotation);
         const double sn = std::sin(td->rotation);
         double x = 0.0;
@@ -801,6 +804,14 @@ void grips_of(const GeometryStore& store, EntityHandle h, std::vector<Grip>& out
 Command edit_for_grip_drag(const GeometryStore& store, EntityHandle h, std::uint32_t grip_index,
                            Vec2 newpos, int text_move, int variant) {
     Command c = capture_entity(store, h);
+    if (auto* tb = std::get_if<AddTableCommand>(&c); tb != nullptr && h.kind == EntityKind::Table) {
+        // A row grip sits where the row is drawn, which may be taller than stored when its
+        // text grew it (#162): measure the drag from the drawn rows.
+        const TableData* td = store.table(h);
+        const TableStyle* st = store.table_style(td->style);
+        tb->row_heights = table_fitted_row_heights(*td, store.table_cell_views(*td), tb->row_heights,
+                                                   st != nullptr ? *st : TableStyle{});
+    }
     if (auto* pl = std::get_if<AddPolylineCommand>(&c); pl != nullptr && pl->fit != 0 && !pl->frame.empty()) {
         // A frame vertex moves and the curve is fitted again, in as many pieces as before.
         if (grip_index < pl->frame.size()) {

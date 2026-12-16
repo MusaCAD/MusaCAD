@@ -41,7 +41,69 @@ double row_text_height(const TableData& t, const TableStyle& s, std::uint16_t ro
     return s.data_height;
 }
 
+/// The cell's visible text split at its line breaks (CR, LF or CRLF); always one line at least.
+std::vector<std::string_view> split_cell_lines(std::string_view vis) {
+    std::vector<std::string_view> lines;
+    std::size_t start = 0;
+    for (std::size_t k = 0; k < vis.size(); ++k) {
+        if (vis[k] != '\r' && vis[k] != '\n') continue;
+        lines.push_back(vis.substr(start, k - start));
+        if (vis[k] == '\r' && k + 1 < vis.size() && vis[k + 1] == '\n') ++k;
+        start = k + 1;
+    }
+    lines.push_back(vis.substr(start));
+    return lines;
+}
+
+/// Line pitch of cell text, as a multiple of its height.
+constexpr double kCellLinePitch = 1.2;
+
+/// The height `lines` lines of cell text take, from the first cap top to the last baseline.
+double cell_text_height(std::size_t lines, double h) {
+    return h + static_cast<double>(std::max<std::size_t>(lines, 1) - 1) * kCellLinePitch * h;
+}
+
 } // namespace
+
+std::vector<double> table_fitted_row_heights(const TableData& t, const std::vector<TableCellView>& cells,
+                                             std::span<const double> row_heights, const TableStyle& style) {
+    std::vector<double> out;
+    out.reserve(row_heights.size());
+    for (const double v : row_heights) {
+        out.push_back(std::max(v, 0.0));
+    }
+    const std::size_t rows = t.rows;
+    const std::size_t cols = t.cols;
+    if (rows == 0 || cols == 0 || out.size() < rows || cells.size() < rows * cols) {
+        return out;
+    }
+    // Single-row cells first, so a merged cell only adds what the rows it spans still lack.
+    for (const bool merged : {false, true}) {
+        for (std::size_t r = 0; r < rows; ++r) {
+            for (std::size_t c = 0; c < cols; ++c) {
+                const TableCellView& cv = cells[r * cols + c];
+                if (cv.span_cols == 0) {
+                    continue;
+                }
+                const std::size_t r1 = std::min(rows, r + std::max<std::size_t>(cv.span_rows, 1));
+                if ((r1 - r > 1) != merged) {
+                    continue;
+                }
+                const double h = row_text_height(t, style, static_cast<std::uint16_t>(r));
+                const std::string vis = text::substitute_text(cv.text);
+                const double need = cell_text_height(split_cell_lines(vis).size(), h) + 2.0 * style.margin * h;
+                double have = 0.0;
+                for (std::size_t k = r; k < r1; ++k) {
+                    have += out[k];
+                }
+                if (need > have + 1e-9) {
+                    out[r1 - 1] += need - have;
+                }
+            }
+        }
+    }
+    return out;
+}
 
 std::string TableTextLine::text_source() const {
     std::string out;
@@ -109,9 +171,11 @@ TableGeometry compute_table_geometry(const TableData& t, const std::vector<Table
     for (std::size_t c = 0; c < cols; ++c) {
         x[c + 1] = x[c] + std::max(col_widths[c], 0.0);
     }
+    // Rows grow to fit their text (#162); the stored heights are a minimum.
+    const std::vector<double> fitted = table_fitted_row_heights(t, cells, row_heights, style);
     std::vector<double> y(rows + 1, 0.0);
     for (std::size_t r = 0; r < rows; ++r) {
-        y[r + 1] = y[r] + std::max(row_heights[r], 0.0);
+        y[r + 1] = y[r] + fitted[r];
     }
     g.width = x[cols];
     g.height = y[rows];
@@ -164,17 +228,9 @@ TableGeometry compute_table_geometry(const TableData& t, const std::vector<Table
             // Expand control codes ONCE, here, so the measured width and the drawn glyphs
             // are the same string and the entity keeps its raw cells.
             std::string vis = text::substitute_text(cv.text);
-            std::vector<std::string_view> lines;
-            std::size_t start = 0;
-            for (std::size_t k = 0; k < vis.size(); ++k) {
-                if (vis[k] != '\r' && vis[k] != '\n') continue;
-                lines.emplace_back(vis.data() + start, k - start);
-                if (vis[k] == '\r' && k + 1 < vis.size() && vis[k + 1] == '\n') ++k;
-                start = k + 1;
-            }
-            lines.emplace_back(vis.data() + start, vis.size() - start);
-            const double advance = 1.2 * h;
-            const double text_height = h + static_cast<double>(lines.size() - 1) * advance;
+            const std::vector<std::string_view> lines = split_cell_lines(vis);
+            const double advance = kCellLinePitch * h;
+            const double text_height = cell_text_height(lines.size(), h);
             const double first_baseline = y[r] + ((y[r1] - y[r]) - text_height) * 0.5 + h;
             for (std::size_t k = 0; k < lines.size(); ++k) {
                 const double tw = text::text_width(lines[k], h);

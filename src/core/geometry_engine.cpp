@@ -11205,6 +11205,24 @@ bool table_grid_fits(const std::vector<std::vector<std::string>>& grid) {
     });
 }
 
+/// Grow the table's stored row heights so every cell's text fits, as it is drawn (#162).
+void fit_table_rows(AddTableCommand& t, const TableStyle* st) {
+    if (t.cells.size() != t.texts.size()) {
+        return;
+    }
+    TableData data;
+    data.rows = t.rows;
+    data.cols = t.cols;
+    data.has_title = t.has_title;
+    data.has_header = t.has_header;
+    std::vector<TableCellView> views;
+    views.reserve(t.cells.size());
+    for (std::size_t i = 0; i < t.cells.size(); ++i) {
+        views.push_back({t.texts[i], t.cells[i].span_cols, t.cells[i].span_rows, t.cells[i].align});
+    }
+    t.row_heights = table_fitted_row_heights(data, views, t.row_heights, st != nullptr ? *st : TableStyle{});
+}
+
 /// A table holding `grid` (rows of cells), sized for the style's data text.
 /// Reject unrepresentable dimensions before allocating cells or narrowing their counts.
 std::optional<AddTableCommand> table_from_grid(const std::vector<std::vector<std::string>>& grid, const TableStyle* st) {
@@ -11232,6 +11250,7 @@ std::optional<AddTableCommand> table_from_grid(const std::vector<std::vector<std
             t.texts.push_back(r < grid.size() && col < grid[r].size() ? grid[r][col] : std::string());
         }
     }
+    fit_table_rows(t, st); // a cell from the file can hold several lines
     return t;
 }
 } // namespace
@@ -11934,6 +11953,7 @@ bool GeometryEngine::apply_data_link_update(const DataLinkUpdateCommand& c) {
                 const std::size_t col = k % now.cols;
                 now.texts[k] = r < grid.size() && col < grid[r].size() ? grid[r][col] : std::string();
             }
+            fit_table_rows(now, store_.table_style(now.style));
         } else {
             now.pos = was->pos;
             now.rotation = was->rotation;
@@ -13484,11 +13504,13 @@ void GeometryEngine::apply_text_edit(Vec2 at, double pick_radius, const std::str
                           std::is_same_v<T, AddMLeaderCommand>) {
                 x.content = content;
             } else if constexpr (std::is_same_v<T, AddTableCommand>) {
-                // Only the picked cell changes; every other cell, both size vectors and
-                // the style come through capture_entity untouched.
+                // Only the picked cell changes (and a row it outgrows); every other cell,
+                // the column widths and the style come through capture_entity untouched.
                 const auto i = static_cast<std::size_t>(cell_index);
                 if (i < x.texts.size()) {
                     x.texts[i] = content;
+                    // More lines grow the row, in the same undo step; a taller row stays (#162).
+                    fit_table_rows(x, store_.table_style(x.style));
                 }
             }
         },
