@@ -22,6 +22,11 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   setups at once and confirm before replacing matching names. Imported setups retain
   their paper, scale, orientation, offsets and plot style (#74).
 
+### Changed
+- New sessions start with the Endpoint, Midpoint, Center, Intersection, Perpendicular
+  and Extension object snaps on (OSMODE 4263), so the common snaps work without
+  opening Drafting Settings. Set OSMODE to 4133 for AutoCAD's smaller default set.
+
 ### Fixed
 - Returning several floating ribbon panels keeps their order instead of reversing adjacent panels (#132).
 - Command macros use FROM and M2P reference points correctly. A macro paused for a
