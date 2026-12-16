@@ -626,6 +626,10 @@ std::string measured_text_for(DimType type, const DimStyle& style, double value)
     std::string pre;
     std::string suf;
     split_post(style.post, "<>", pre, suf);
+    // DIMPOST is text like a dimension's own prefix and suffix: "%%p0.1" reads "±0.1" (#164).
+    // The style keeps the raw text.
+    pre = text::substitute_text(pre);
+    suf = text::substitute_text(suf);
     std::string out = (pre.empty() ? deco : pre) + format_dim_value(length, style) + suf;
     if (style.alt) {
         const double a = rounded_to(length * style.alt_factor, style.alt_round);
@@ -640,6 +644,8 @@ std::string measured_text_for(DimType type, const DimStyle& style, double value)
         std::string apre;
         std::string asuf;
         split_post(apost, "[]", apre, asuf);
+        apre = text::substitute_text(apre);
+        asuf = text::substitute_text(asuf);
         out += (below ? std::string(1, kAltBelow) : std::string(" ")) + "[" + apre +
                length_text(a, style.alt_unit, style.alt_precision, style) + asuf + "]";
     }

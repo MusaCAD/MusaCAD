@@ -315,3 +315,31 @@ TEST_CASE("Engine: Rename and Delete keep Standard, the current style and styles
     REQUIRE(wait_until(engine, [](const auto& s) { return s.status.find("was not deleted") != std::string::npos; }));
     engine.stop();
 }
+
+TEST_CASE("#164 the style's DIMPOST and DIMAPOST expand control codes, as a dimension's own suffix does") {
+    DimData d;
+    d.type = DimType::Aligned;
+    d.a = {0, 0};
+    d.b = {49, 0};
+    d.line_pt = {20, 5};
+    DimStyle s;
+    s.precision = 0;
+    s.post = "<> %%p0.1";
+    REQUIRE(compose_dim_label(d, s, {}).line1 == "49 ±0.1");
+    // The same text as the dimension's own suffix, for comparison.
+    DimStyle plain;
+    plain.precision = 0;
+    DimTextParts parts;
+    parts.suffix = " %%p0.1";
+    REQUIRE(compose_dim_label(d, plain, parts).line1 == "49 ±0.1");
+    // Before the value too, and the style keeps the raw text.
+    s.post = "%%c<>";
+    REQUIRE(compose_dim_label(d, s, {}).line1 == "⌀49");
+    REQUIRE(s.post == "%%c<>");
+    // DIMAPOST: the alternate value's prefix and suffix.
+    s.post.clear();
+    s.alt = true;
+    s.alt_post = "[] %%p0.004";
+    REQUIRE(compose_dim_label(d, s, {}).line1.find("±0.004") != std::string::npos);
+    REQUIRE(compose_dim_label(d, s, {}).line1.find("%%p") == std::string::npos);
+}
