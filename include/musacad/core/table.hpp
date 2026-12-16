@@ -71,6 +71,16 @@ struct TableGeometry {
                                                    std::span<const double> row_heights,
                                                    const TableStyle& style, Rgb base_color);
 
+/// The row heights a table is drawn with: each stored height, grown (never shrunk) so every
+/// cell's text and its margins fit, as AutoCAD grows a row when a cell gets more lines
+/// (#162). A cell merged over several rows grows only the last row of its span, and only
+/// by what the rows together still lack. compute_table_geometry lays the grid out from
+/// these, so the viewport, plots, EXPLODE, DXF and grips all agree.
+[[nodiscard]] std::vector<double> table_fitted_row_heights(const TableData& t,
+                                                           const std::vector<TableCellView>& cells,
+                                                           std::span<const double> row_heights,
+                                                           const TableStyle& style);
+
 /// The flat cell index under `p`, or -1. Used by pick and by cell editing.
 [[nodiscard]] int table_cell_at(const TableGeometry& g, Vec2 p);
 

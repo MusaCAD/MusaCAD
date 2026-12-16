@@ -61,6 +61,11 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - A lineweight heavier than 0.25 mm set on text, or on its layer, now shows in the
   drawing when lineweights are displayed, as it already did in plots. Lighter
   text keeps its normal screen weight.
+- Table rows grow to fit multiline cell text instead of letting it run over the rows
+  around it. A taller row set with a grip keeps its height, and a merged cell grows
+  only the last row it covers. Edits, data link updates and table style changes
+  all fit the rows, and the result is the same on screen, in plots, EXPLODE and
+  DXF (#162).
 
 ## 0.10.0 - 2026-11-29
 

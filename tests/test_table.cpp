@@ -818,3 +818,83 @@ TEST_CASE("Table cell picking uses entity distance when ordinary text overlaps")
     REQUIRE(picked != nullptr);
     CHECK(picked->content == "Label");
 }
+
+TEST_CASE("#162 a row grows to fit multiline cell text and keeps a taller height") {
+    TableData table;
+    table.rows = 2;
+    table.cols = 1;
+    const TableStyle style; // data text 2.5, margin 0.4 x 2.5 = 1 above and below
+    const std::vector<TableCellView> cells{{"A\nB\nC", 1, 1, 1}, {"D", 1, 1, 1}};
+    // Three lines: 2.5 + 2 x 1.2 x 2.5 = 8.5 of text, plus the margins = 10.5.
+    const std::vector<double> fitted = table_fitted_row_heights(table, cells, std::vector<double>{8, 8}, style);
+    REQUIRE(fitted.size() == 2);
+    CHECK(fitted[0] == Approx(10.5));
+    CHECK(fitted[1] == Approx(8.0));
+    const auto g = compute_table_geometry(table, cells, std::vector<double>{30}, std::vector<double>{8, 8},
+                                          style, Rgb{});
+    CHECK(g.height == Approx(18.5));
+    // The text stays inside its row, the margins kept.
+    CHECK(g.text_lines[0].pos.y + style.data_height == Approx(-1.0));
+    CHECK(g.text_lines[2].pos.y == Approx(-9.5));
+    // A row the user made taller than its text stays as it is.
+    const std::vector<double> tall = table_fitted_row_heights(table, cells, std::vector<double>{20, 8}, style);
+    CHECK(tall[0] == Approx(20.0));
+    CHECK(tall[1] == Approx(8.0));
+}
+
+TEST_CASE("#162 a cell merged over rows grows only the last row of its span") {
+    TableData table;
+    table.rows = 3;
+    table.cols = 2;
+    const TableStyle style;
+    // Column 0: a five-line cell over rows 0 and 1. Column 1: one line in each row.
+    const std::vector<TableCellView> cells{{"1\n2\n3\n4\n5", 1, 2, 1}, {"x", 1, 1, 1},
+                                           {"", 0, 1, 1},              {"y", 1, 1, 1},
+                                           {"z", 1, 1, 1},             {"w", 1, 1, 1}};
+    // 2.5 + 4 x 3 + 2 = 16.5 needed over rows that hold 10 together.
+    const std::vector<double> fitted =
+        table_fitted_row_heights(table, cells, std::vector<double>{5, 5, 5}, style);
+    CHECK(fitted[0] == Approx(5.0));
+    CHECK(fitted[1] == Approx(11.5));
+    CHECK(fitted[2] == Approx(5.0)); // an unrelated row is left alone
+}
+
+TEST_CASE("#162 editing a cell to more lines grows its row in the same undo step") {
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(two_by_two()); // rows of 8 at y = 100
+    REQUIRE(wait_for(engine, [](const auto& s) { return s.text_edit_targets.size() == 4; }));
+    REQUIRE(engine.snapshot().bounds_min.y == Approx(84.0));
+    engine.submit(EditTextContentCommand{{20.0, 96.0}, 1.0, "A\nB\nC", 9});
+    REQUIRE(wait_for(engine, [](const auto& s) {
+        return s.status.find("Table cell edited.") != std::string::npos;
+    }));
+    engine.consume_snapshot();
+    CHECK(engine.snapshot().bounds_min.y == Approx(100.0 - 10.5 - 8.0));
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_for(engine, [](const auto& s) {
+        std::vector<std::string> t = cell_texts(s);
+        return t.size() == 4 && t[0].empty();
+    }));
+    CHECK(engine.snapshot().bounds_min.y == Approx(84.0));
+    engine.stop();
+}
+
+TEST_CASE("#162 the stored height grows with the cell, and row grips sit on the drawn rows") {
+    GeometryStore s;
+    const EntityHandle h = make_table(s, 2, 1, {"A\nB\nC", "D"}, 30.0, 8.0);
+    std::vector<Grip> grips;
+    grips_of(s, h, grips);
+    const auto row_grip = std::find_if(grips.begin(), grips.end(), [](const Grip& g) {
+        return g.index >= kTableRowGripBase;
+    });
+    REQUIRE(row_grip != grips.end());
+    CHECK(row_grip->pos.y == Approx(100.0 - 10.5));
+    // Dragging the boundary down from where it is drawn makes the row taller from there.
+    GeometryStore sized;
+    const EntityHandle z = add_command_to_store(
+        sized, edit_for_grip_drag(s, h, kTableRowGripBase, {0.0, 85.0}), EntityProps{});
+    const std::span<const double> rh = sized.table_row_heights(*sized.table(z));
+    CHECK(rh[0] == Approx(15.0));
+    CHECK(rh[1] == Approx(8.0));
+}
