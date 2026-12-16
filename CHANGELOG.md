@@ -53,6 +53,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   Center puts the text in the middle of its box, and bottom ones put the last
   line on the point, as in AutoCAD. Middle and bottom justified MTEXT and
   MLeader text in older drawings moves down slightly to its correct place.
+- A lineweight heavier than 0.25 mm set on text, or on its layer, now shows in the
+  drawing when lineweights are displayed, as it already did in plots. Lighter
+  text keeps its normal screen weight.
 
 ## 0.10.0 - 2026-11-29
 
