@@ -2446,7 +2446,7 @@ private:
     [[nodiscard]] std::string current(CommandContext& ctx) const;
 };
 
-/// OSMODE: `Enter new value for OSMODE <4133>:` -- the running snaps as AutoCAD's bit sum.
+/// OSMODE: `Enter new value for OSMODE <4263>:` -- the running snaps as AutoCAD's bit sum.
 class OsmodeCommand final : public ICommand {
 public:
     std::string name() const override { return "OSMODE"; }

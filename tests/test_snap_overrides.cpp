@@ -274,11 +274,11 @@ TEST_CASE("#66 the snap keywords: AutoCAD's spellings, lists, NON, OSMODE") {
     REQUIRE(!parse_snap_list("10,20", m));
     REQUIRE(!parse_snap_list("C", m));
 
-    REQUIRE(osmode_of(kDefaultRunningSnaps) == 4133);
-    REQUIRE(mask_of_osmode(4133) == kDefaultRunningSnaps);
+    REQUIRE(osmode_of(kDefaultRunningSnaps) == 4263);
+    REQUIRE(mask_of_osmode(4263) == kDefaultRunningSnaps);
     REQUIRE(mask_of_osmode(3) == (snap_bit(SnapType::Endpoint) | snap_bit(SnapType::Midpoint)));
     REQUIRE((kDefaultRunningSnaps & snap_bit(SnapType::Parallel)) == 0);
-    REQUIRE(snap_codes(kDefaultRunningSnaps) == "End,Cen,Int,Ext");
+    REQUIRE(snap_codes(kDefaultRunningSnaps) == "End,Mid,Cen,Int,Per,Ext");
     REQUIRE(snap_codes(0) == "None");
     REQUIRE(snap_list(snap_bit(SnapType::GeometricCenter)) == "Geometric Center");
 }
@@ -446,7 +446,7 @@ TEST_CASE("#66 TT: the cursor locks onto the paths through a temporary tracking 
 TEST_CASE("#66 -OSNAP offers the modes in force as its default; OSMODE is their bit sum") {
     H h;
     h.proc.submit_line("-OSNAP");
-    REQUIRE(h.out.prompt == "Enter list of object snap modes <End,Cen,Int,Ext>: ");
+    REQUIRE(h.out.prompt == "Enter list of object snap modes <End,Mid,Cen,Int,Per,Ext>: ");
     h.proc.submit_line("");
     REQUIRE(h.view.mask == kDefaultRunningSnaps);
     REQUIRE(!h.proc.has_active_command());
@@ -462,7 +462,7 @@ TEST_CASE("#66 -OSNAP offers the modes in force as its default; OSMODE is their 
 
     h.view.mask = kDefaultRunningSnaps;
     h.proc.submit_line("OSMODE");
-    REQUIRE(h.out.prompt == "Enter new value for OSMODE <4133>: ");
+    REQUIRE(h.out.prompt == "Enter new value for OSMODE <4263>: ");
     h.proc.submit_line("1.5");
     REQUIRE(h.proc.has_active_command());
     h.proc.submit_line("3");

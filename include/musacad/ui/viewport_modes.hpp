@@ -20,7 +20,7 @@ struct ViewportModes {
     std::atomic<bool> snap{false};  // F9 - grid snap
     std::atomic<bool> polar{false}; // F10 - polar tracking
     std::atomic<bool> otrack{false}; // F11 - object snap tracking
-    // The running snaps, AutoCAD's default set (OSMODE 4133) to begin with.
+    // The running snaps, OSMODE 4263 to begin with (see kDefaultRunningSnaps).
     std::atomic<std::uint32_t> snap_mask{core::kDefaultRunningSnaps};
 };
 

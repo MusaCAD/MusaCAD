@@ -55,11 +55,13 @@ inline constexpr std::uint32_t kAllSnaps =
 // Apparent intersection and Parallel are opt-in (as in AutoCAD's defaults): the first
 // snaps to points that lie on no object, the second needs a previous point.
 
-/// The running snaps a fresh session starts with: AutoCAD's default OSMODE (4133) --
-/// Endpoint, Center, Intersection and Extension.
+/// The running snaps a fresh session starts with: OSMODE 4263 -- Endpoint, Midpoint, Center,
+/// Intersection, Perpendicular and Extension. AutoCAD starts with 4133 (no Midpoint or
+/// Perpendicular), and those two are the first most people turn on. Nearest, Quadrant,
+/// Tangent and Node stay off: they catch points everywhere on a busy drawing.
 inline constexpr std::uint32_t kDefaultRunningSnaps =
-    snap_bit(SnapType::Endpoint) | snap_bit(SnapType::Center) |
-    snap_bit(SnapType::Intersection) | snap_bit(SnapType::Extension);
+    snap_bit(SnapType::Endpoint) | snap_bit(SnapType::Midpoint) | snap_bit(SnapType::Center) |
+    snap_bit(SnapType::Intersection) | snap_bit(SnapType::Perpendicular) | snap_bit(SnapType::Extension);
 
 struct SnapResult {
     bool found = false;
