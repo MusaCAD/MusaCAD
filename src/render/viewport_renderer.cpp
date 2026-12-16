@@ -144,6 +144,10 @@ constexpr std::uint8_t kTextScreenWeightHmm = 50;
 // frac). Floored at a 1px hairline so text never disappears.
 constexpr float kTextStrokeFrac = 0.12f;
 
+// LWDEFAULT: 0.25 mm. Text at this weight or lighter keeps the screen weight above; a heavier
+// lineweight shows (AutoCAD draws a stroke font's text at its lineweight).
+constexpr std::uint8_t kDefaultLineweightHmm = 25;
+
 /// Converts world-space segment endpoint pairs (2 Vec2 per segment) into a flat
 /// vec4-per-instance float buffer. Returns the instance count.
 std::size_t pack_segments(const std::vector<core::Vec2>& endpoints, std::vector<float>& out) {
@@ -694,8 +698,8 @@ void ViewportRenderer::render_view(const core::RenderSnapshot& snapshot, const C
                                         std::uint32_t count, bool is_text, float text_height,
                                         float alpha = 1.0f) {
                 // Single-stroke TEXT gets a dedicated, heavier screen weight so it reads crisp
-                // and present (not the 1px hairline that looked dull) -- independent of the
-                // LWDISPLAY toggle, since text carries no real lineweight to display/suppress.
+                // and present (not the 1px hairline that looked dull). A heavier lineweight set
+                // on the text still shows when lineweights are displayed (below).
                 // The ~0.5mm weight is a CAP: small text is capped further to a fraction of its
                 // on-screen glyph height so tiny title-block fields aren't blocky, while title-size
                 // text keeps full presence (floored at a 1px hairline). PLOT is a separate path
@@ -706,6 +710,11 @@ void ViewportRenderer::render_view(const core::RenderSnapshot& snapshot, const C
                     const float cap = lineweight_px(kTextScreenWeightHmm, eff_px_per_mm);
                     const float glyph_px = text_height * world_to_px;
                     w = std::clamp(glyph_px * kTextStrokeFrac, 1.0f, cap);
+                    // A lineweight heavier than the default, set on the text or its layer, shows
+                    // as it does on lines (and as it plots), once lineweights are displayed.
+                    if (snapshot.lineweight_display && lw > kDefaultLineweightHmm) {
+                        w = std::max(w, lineweight_px(lw, eff_px_per_mm));
+                    }
                 } else {
                     w = snapshot.lineweight_display ? lineweight_px(lw, eff_px_per_mm)
                                                     : device_pixel_ratio_;

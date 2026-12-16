@@ -429,9 +429,9 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
     text::TextRunGeometry trun;
     // `lineweight` is the entity's RESOLVED weight (ByLayer already applied). Stroke
     // glyphs carry it into the line batches exactly like any other stroked geometry, so
-    // PLOT prints text at the weight the author set. The viewport is unaffected: it
-    // ignores `lineweight` for `is_text` batches and applies its own screen weight
-    // (Ph31), so the on-screen polish and the paper result stay independent.
+    // PLOT prints text at the weight the author set. The viewport draws `is_text` batches
+    // at its own screen weight (Ph31), or at the lineweight when that is heavier than the
+    // default and lineweights are displayed.
     const auto emit_text_run = [&](std::string_view raw, Vec2 origin, double height,
                                    double rotation, text::Justify justify, std::uint16_t font_id,
                                    Rgb color, std::uint8_t lineweight,
