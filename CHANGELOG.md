@@ -46,6 +46,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   geometry, selection, undo/redo history and the drawing's saved state (#119).
 - Array prompts reject out-of-range counts and allow invalid expressions to be corrected.
   Very small polar angles and path spacing no longer cause integer overflow or unbounded expansion (#119).
+- Control codes in a dimension style's text prefix and suffix (DIMPOST, DIMAPOST)
+  now show as symbols, so `%%p0.1` reads `±0.1` as it does in a dimension's own
+  suffix (#164).
 
 ## 0.10.0 - 2026-11-29
 
