@@ -893,6 +893,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
             out.text_edit_targets.push_back(TextEditTarget{h, m->text.pos, lay.min, lay.max,
                                                            m->text.height, m->text.rotation, true,
                                                            std::string(store.string_of(m->text)), std::string(store.font_name(m->text.font))});
+            out.text_edit_targets.back().attach = m->text.attach;
         }
     });
 

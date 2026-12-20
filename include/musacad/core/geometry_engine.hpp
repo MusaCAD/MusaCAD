@@ -503,6 +503,10 @@ private:
     void inherit_polyline(const Command& original);
     void apply_fillmode(bool on);
     void apply_justify_text(const JustifyTextCommand& c);
+    /// A new attachment for a captured MTEXT, its box left where it is.
+    void reattach_mtext(AddMTextCommand& m, std::uint8_t attach) const;
+    /// match_properties, an MTEXT that takes the source's attachment staying in its box.
+    int match_in_place(Command& target, const MatchPropFilter& filter) const;
     void apply_scale_text(const ScaleTextCommand& c);
     void apply_text_to_mtext(const TextToMTextCommand& c);
     /// An edit may touch it: valid, on a layer that is on, thawed and unlocked.
@@ -837,7 +841,7 @@ private:
     // Edit a text entity's content in place (TEXT/MTEXT/QLEADER label), preserving
     // all other fields, as one undo group. Used by double-click + TEXTEDIT.
     void apply_text_edit(Vec2 at, double pick_radius, const std::string& content,
-                         std::uint64_t group);
+                         std::uint64_t group, std::optional<std::uint8_t> attach = {});
     // PR palette: set one property on every selected entity as one undo group.
     void apply_set_property(PropertyId id, const PropertyValue& value, std::uint64_t group);
     // MATCHPROP: capture the entity nearest `point` as the source; apply the captured

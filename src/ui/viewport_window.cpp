@@ -518,15 +518,12 @@ bool ViewportWindow::publish() {
     return true;
 }
 
-bool ViewportWindow::text_target_at(core::Vec2 world, double pad, std::string& content, bool& multiline, double& height, std::string& font, bool& table_cell) {
+bool ViewportWindow::text_target_at(core::Vec2 world, double pad, TextEditRequest& out) {
     std::scoped_lock lock(grips_mutex_);
     const core::TextEditTarget* target = core::text_edit_target_at(text_targets_, world, pad);
     if (target == nullptr) return false;
-    content = target->content;
-    multiline = target->multiline;
-    table_cell = target->handle.kind == core::EntityKind::Table;
-    height = target->height;
-    font = target->font;
+    out = TextEditRequest{world, pad, target->content, target->multiline, target->height, target->font,
+                          target->handle.kind == core::EntityKind::Table, target->attach};
     return true;
 }
 
@@ -540,15 +537,11 @@ bool ViewportWindow::edit_text_at(core::Vec2 at) {
         scale = camera_.scale();
     }
     const double pad = pick_aperture(devicePixelRatio(), scale);
-    std::string content;
-    bool multiline = false;
-    bool table_cell = false;
-    double height = 2.5;
-    std::string font;
-    if (!text_target_at(at, pad, content, multiline, height, font, table_cell)) {
+    TextEditRequest request;
+    if (!text_target_at(at, pad, request)) {
         return false;
     }
-    text_edit_callback_(TextEditRequest{at, pad, content, multiline, height, font, table_cell});
+    text_edit_callback_(request);
     return true;
 }
 
@@ -2484,14 +2477,10 @@ void ViewportWindow::mouseDoubleClickEvent(QMouseEvent* event) {
         scale = camera_.scale();
     }
     const double pad = pick_aperture(dpr, scale); // pick aperture in world units (DPR-aware)
-    std::string content;
-    bool multiline = false;
-    bool table_cell = false;
-    double height = 2.5;
-    std::string font;
+    TextEditRequest request;
     // Open the editor OUTSIDE the lock (it runs a modal dialog).
-    if (text_target_at(world, pad, content, multiline, height, font, table_cell)) {
-        text_edit_callback_(TextEditRequest{world, pad, content, multiline, height, font, table_cell});
+    if (text_target_at(world, pad, request)) {
+        text_edit_callback_(request);
         return;
     }
     // A block reference with attributes: the attribute editor (AutoCAD's double-click).

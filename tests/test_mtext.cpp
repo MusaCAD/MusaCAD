@@ -287,3 +287,44 @@ TEST_CASE("MTEXT Middle Center puts the text's middle on its point; bottom puts 
     std::tie(lo, hi) = stroke_y_range(layout_mtext(b, "HELLO\nWORLD"));
     REQUIRE(hi == Catch::Approx(50.0).margin(1e-6));
 }
+
+TEST_CASE("MTEXT takes a new justification inside its box, which stays where it is") {
+    using musacad::core::text::layout_mtext;
+    musacad::core::MTextBlock b;
+    b.pos = {10.0, 90.0};
+    b.height = 5.0;
+    b.width = 120.0;
+    b.attach = 0; // TL
+    for (const double rotation : {0.0, 0.7}) {
+        for (const char* content : {"HELLO\nBIG WORLD", "{\\H2x;HELLO}\\PWORLD"}) {
+            b.rotation = rotation;
+            const auto before = layout_mtext(b, content);
+            REQUIRE(before.box_w == Catch::Approx(120.0));
+            for (const std::uint8_t attach : {1, 2, 3, 4, 5, 6, 7, 8, 0}) {
+                musacad::core::MTextBlock moved = b;
+                musacad::core::text::reattach_in_box(moved, attach, before);
+                REQUIRE(moved.attach == attach);
+                const auto after = layout_mtext(moved, content);
+                CHECK(after.min.x == Catch::Approx(before.min.x).margin(1e-9));
+                CHECK(after.min.y == Catch::Approx(before.min.y).margin(1e-9));
+                CHECK(after.max.x == Catch::Approx(before.max.x).margin(1e-9));
+                CHECK(after.max.y == Catch::Approx(before.max.y).margin(1e-9));
+            }
+        }
+    }
+    // Middle Center: the point is the middle of the box, and each line is centred in it.
+    b.rotation = 0.0;
+    const auto before = layout_mtext(b, "HELLO\nBIG WORLD");
+    musacad::core::text::reattach_in_box(b, 4, before);
+    CHECK(b.pos.x == Catch::Approx(70.0));
+    CHECK(b.pos.y == Catch::Approx(90.0 - before.box_h * 0.5));
+    const auto centred = layout_mtext(b, "HELLO\nBIG WORLD");
+    double lo = 1e300;
+    double hi = -1e300;
+    for (const auto& p : layout_mtext(b, "HHH").segments) {
+        lo = std::min(lo, p.x);
+        hi = std::max(hi, p.x);
+    }
+    CHECK((lo + hi) * 0.5 == Catch::Approx(70.0).margin(b.height * 0.2)); // the last letter's side gap
+    CHECK(centred.lines[0].origin.x > centred.lines[1].origin.x);
+}

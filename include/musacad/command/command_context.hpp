@@ -417,9 +417,10 @@ public:
         (void)io;
         return -1;
     }
-    /// MTEXT's floating editor: 1 accepted, 0 cancelled, -1 command-line host.
-    virtual int mtext_editor(core::Vec2 at, std::string& content, double height, const std::string& font) {
-        (void)at; (void)content; (void)height; (void)font;
+    /// MTEXT's floating editor: 1 accepted, 0 cancelled, -1 command-line host. `attach` is the
+    /// justification (0..8) it opens with, and the one chosen there.
+    virtual int mtext_editor(core::Vec2 at, std::string& content, double height, const std::string& font, int& attach) {
+        (void)at; (void)content; (void)height; (void)font; (void)attach;
         return -1;
     }
     /// TABLEEDIT: the text editor on the table cell (or text) at `at`, as a double-click

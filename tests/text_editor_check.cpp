@@ -4,6 +4,7 @@
 #include <QApplication>
 #include <QAction>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QTextDocument>
 #include <QTemporaryDir>
 #include <QToolBar>
@@ -51,6 +52,13 @@ int main(int argc, char** argv) {
           "height and color survive outside selection");
     edited.editor()->undo();
     check(edited.text() == raw, "undo restores original source");
+    check(edited.attachment() == -1 && !edited.findChild<QComboBox*>(QStringLiteral("MTextJustify")),
+          "text without a justification of its own offers none");
+    MTextEditor justified(raw, 2.5, {}, nullptr, 0);
+    auto* justify = justified.findChild<QComboBox*>(QStringLiteral("MTextJustify"));
+    check(justify && justify->count() == 9 && justified.attachment() == 0, "Justify opens on the text's justification");
+    if (justify) justify->setCurrentIndex(justify->findText(QStringLiteral("Middle Center")));
+    check(justified.attachment() == 4 && justified.text() == raw, "Middle Center leaves the content alone");
     for (const auto& value : {QStringLiteral("{\\S1/2;}"), QStringLiteral("\\W0.8;Narrow"),
                               QStringLiteral("%<\\AcVar Date>%"), QStringLiteral("\\pxt2;Paragraph"),
                               QStringLiteral("\\fArial|c0;Text"), QStringLiteral("%%uUnder%%u"),
@@ -204,6 +212,8 @@ int main(int argc, char** argv) {
               "save text editor drawing");
     }
     if (qEnvironmentVariableIsSet("MUSACAD_TEXT_EDITOR_SHOT")) {
+        justified.show(); app.processEvents();
+        justified.grab().save(qEnvironmentVariable("MUSACAD_TEXT_EDITOR_SHOT") + QStringLiteral(".justify.png"));
         symbols_reopened.show(); app.processEvents();
         symbols_reopened.grab().save(qEnvironmentVariable("MUSACAD_TEXT_EDITOR_SHOT"));
         source_box->setChecked(true); symbols_editor.show(); app.processEvents();

@@ -628,3 +628,45 @@ TEST_CASE("#42 JUSTIFYTEXT, SCALETEXT and TXT2MTXT: what they ask and what they 
     REQUIRE(n.out.prompt == "Select objects: ");
     n.proc.cancel();
 }
+
+TEST_CASE("Justifying MTEXT keeps its box: Properties, JUSTIFYTEXT, MATCHPROP and the editor") {
+    GeometryEngine e;
+    e.start();
+    MTextBlock b;
+    b.pos = {10, 90};
+    b.width = 120;
+    b.height = 5;
+    e.submit(AddMTextCommand{b, "AB", 1});
+    e.submit(SelectAllCommand{});
+    REQUIRE(wait_until(e, [](const auto& s) { return s.selection.size() == 1 && s.text_edit_targets.size() == 1; }));
+    const TextEditTarget was = e.snapshot().text_edit_targets[0];
+    REQUIRE(was.attach == 0);
+    // Its box is where it was, and it hangs from `anchor`.
+    const auto in_box = [&](int attach, Vec2 anchor) {
+        return wait_until(e, [&](const auto& s) {
+            if (s.text_edit_targets.size() != 1) {
+                return false;
+            }
+            const TextEditTarget& t = s.text_edit_targets[0];
+            return t.attach == attach && near(t.anchor, anchor) && near(t.min, was.min) && near(t.max, was.max);
+        });
+    };
+    PropertyValue middle;
+    middle.choice = 4;
+    e.submit(SetPropertyCommand{PropertyId::MtAttach, middle, 2});
+    REQUIRE(in_box(4, {70, 87.5}));
+    e.submit(UndoLastGroupCommand{});
+    REQUIRE(in_box(0, {10, 90}));
+
+    e.submit(SelectAllCommand{});
+    e.submit(JustifyTextCommand{8, 3}); // top right
+    REQUIRE(in_box(2, {130, 90}));
+    e.submit(JustifyTextCommand{0, 4}); // left: the baseline, at the bottom of the box
+    REQUIRE(in_box(6, {10, 85}));
+
+    EditTextContentCommand edit{{70, 87.5}, 1.0, "AB", 5};
+    edit.attach = 4;
+    e.submit(edit);
+    REQUIRE(in_box(4, {70, 87.5}));
+    e.stop();
+}

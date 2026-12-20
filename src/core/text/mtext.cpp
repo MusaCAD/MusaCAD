@@ -479,6 +479,8 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
     }
     out.line_count = static_cast<int>(lines.size());
     const double box_w = block.width > 0.0 ? block.width : maxw;
+    out.box_w = box_w;
+    out.box_h = total_h;
     const int col = block.attach % 3;
     const int row = block.attach / 3;
     const double ax = (col == 1) ? box_w * 0.5 : (col == 2 ? box_w : 0.0);
@@ -613,6 +615,16 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
 
 } // namespace
 
+void reattach_in_box(MTextBlock& block, std::uint8_t attach, const MTextLayout& layout) {
+    // From the attachment in force to the new one, in the box's own frame (y down the lines).
+    const double dx = (attach % 3 - block.attach % 3) * 0.5 * layout.box_w;
+    const double dy = -(attach / 3 - block.attach / 3) * 0.5 * layout.box_h;
+    const double cs = std::cos(block.rotation);
+    const double sn = std::sin(block.rotation);
+    block.pos = {block.pos.x + dx * cs - dy * sn, block.pos.y + dx * sn + dy * cs};
+    block.attach = attach;
+}
+
 MTextLayout layout_mtext(const MTextBlock& block, std::string_view raw_content,
                          const IFontEngine* fonts, std::string_view font_name) {
     // Content with format codes (from AutoCAD, or typed so) is laid out run by run; the
@@ -658,6 +670,8 @@ MTextLayout layout_mtext(const MTextBlock& block, std::string_view raw_content,
     // AutoCAD measures it. Middle attachments put its middle on the point, bottom ones its
     // last baseline; the gap below the last line (line spacing) is not part of it.
     const double total_h = static_cast<double>(std::max(n, 1) - 1) * line_height + height;
+    out.box_w = box_w;
+    out.box_h = total_h;
 
     // attach: col = L/C/R (0/1/2), row = T/M/B (0/1/2). The attachment point `pos`
     // maps to (ax, ay) in the local box (left=0,right=box_w; top=0,bottom=-total_h).

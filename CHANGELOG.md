@@ -21,6 +21,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Page Setup Manager imports named setups from another `.musa` drawing. Select several
   setups at once and confirm before replacing matching names. Imported setups retain
   their paper, scale, orientation, offsets and plot style (#74).
+- The multiline Text Editor has a **Justify** list, Top Left to Bottom Right, for new and
+  existing text.
 
 ### Changed
 - New sessions start with the Endpoint, Midpoint, Center, Intersection, Perpendicular
@@ -58,6 +60,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   Center puts the text in the middle of its box, and bottom ones put the last
   line on the point, as in AutoCAD. Middle and bottom justified MTEXT and
   MLeader text in older drawings moves down slightly to its correct place.
+- Changing the justification of existing MTEXT keeps its box in place and lines the text up
+  inside it, so Middle Center goes to the middle of the box. Before, the text jumped around
+  its old corner. This covers Properties, MATCHPROP and the Text Editor, and JUSTIFYTEXT
+  now works on MTEXT too.
 - A lineweight heavier than 0.25 mm set on text, or on its layer, now shows in the
   drawing when lineweights are displayed, as it already did in plots. Lighter
   text keeps its normal screen weight.

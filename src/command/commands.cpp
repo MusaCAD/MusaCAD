@@ -17199,16 +17199,24 @@ void MTextCommand::place(CommandContext& ctx, core::Vec2 other) {
     const double x1 = std::max(c1_.x, other.x);
     const double y0 = std::min(c1_.y, other.y);
     const double y1 = std::max(c1_.y, other.y);
-    const int col = attach_ % 3;
-    const int row = attach_ / 3;
-    pos_ = {col == 0 ? x0 : col == 1 ? (x0 + x1) * 0.5 : x1, row == 0 ? y1 : row == 1 ? (y0 + y1) * 0.5 : y0};
+    const auto hang = [&] {
+        const int col = attach_ % 3;
+        const int row = attach_ / 3;
+        pos_ = {col == 0 ? x0 : col == 1 ? (x0 + x1) * 0.5 : x1, row == 0 ? y1 : row == 1 ? (y0 + y1) * 0.5 : y0};
+    };
+    hang();
     width_ = x1 - x0;
     state_ = State::Content;
     ctx.clear_preview();
     ctx.set_prompt(typed_ ? "MText: " : "Enter text: ");
     if (!typed_ && ctx.view()) {
         std::string content;
-        const int result = ctx.view()->mtext_editor(pos_, content, height_, font_);
+        int attach = attach_;
+        const int result = ctx.view()->mtext_editor(pos_, content, height_, font_, attach);
+        if (result == 1 && attach >= 0 && attach < 9 && attach != attach_) {
+            attach_ = static_cast<std::uint8_t>(attach); // chosen in the editor: hung from the box drawn
+            hang();
+        }
         if (result == 0 || (result == 1 && content.empty())) {
             done_ = true;
         } else if (result == 1) {

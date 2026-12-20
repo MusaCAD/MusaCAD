@@ -285,10 +285,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     viewport_->set_processor(processor_.get());
     viewport_->set_font_engine(ui_font_engine_.get()); // TTF for the on-canvas command UI
     viewport_->set_text_edit_callback([this](const ViewportWindow::TextEditRequest& req) {
-        open_text_editor(req.at.x, req.at.y, req.pick_radius, req.content, req.multiline, req.height, req.font, req.table_cell);
+        open_text_editor(req.at.x, req.at.y, req.pick_radius, req.content, req.multiline, req.height, req.font, req.table_cell,
+                         req.attach);
     });
-    viewport_->set_mtext_editor_callback([this](core::Vec2 at, std::string& content, double height, const std::string& font) {
-        return edit_mtext(at, content, height, font);
+    viewport_->set_mtext_editor_callback([this](core::Vec2 at, std::string& content, double height, const std::string& font,
+                                                 int& attach) {
+        return edit_mtext(at, content, height, font, attach);
     });
     viewport_->set_attribute_edit_callback(
         [this](const ViewportWindow::AttribEditRequest& req) {
@@ -11014,8 +11016,9 @@ bool MainWindow::selftest_dwg() {
     return all;
 }
 
-int MainWindow::edit_mtext(core::Vec2 at, std::string& content, double height, const std::string& font) {
-    MTextEditor editor(QString::fromStdString(content), height, QString::fromStdString(font), this);
+int MainWindow::edit_mtext(core::Vec2 at, std::string& content, double height, const std::string& font,
+                           int& attach) {
+    MTextEditor editor(QString::fromStdString(content), height, QString::fromStdString(font), this, attach);
     QPoint pos = viewport_->world_to_global(at);
     const QRect available = screen()->availableGeometry();
     pos.setX(std::clamp(pos.x(), available.left(), std::max(available.left(), available.right() - editor.width())));
@@ -11023,12 +11026,15 @@ int MainWindow::edit_mtext(core::Vec2 at, std::string& content, double height, c
     editor.move(pos);
     if (editor.exec() != QDialog::Accepted) return 0;
     content = editor.text().toStdString();
+    attach = editor.attachment();
     return 1;
 }
 
 void MainWindow::open_text_editor(double wx, double wy, double pick_radius,
-                                  const std::string& content, bool multiline, double height, const std::string& font, bool table_cell) {
+                                  const std::string& content, bool multiline, double height, const std::string& font, bool table_cell,
+                                  int attach) {
     std::string updated = content;
+    int justified = attach;
     if (table_cell) {
         QDialog dlg(this);
         dlg.setObjectName(QStringLiteral("TableCellEditor"));
@@ -11049,7 +11055,7 @@ void MainWindow::open_text_editor(double wx, double wy, double pick_radius,
         if (dlg.exec() != QDialog::Accepted) return;
         if (editor->document()->isModified()) updated = editor->toPlainText().toStdString();
     } else if (multiline) {
-        if (edit_mtext({wx, wy}, updated, height, font) != 1) return;
+        if (edit_mtext({wx, wy}, updated, height, font, justified) != 1) return;
     } else {
         QDialog dlg(this);
         dlg.setWindowTitle(QStringLiteral("Edit Text"));
@@ -11065,9 +11071,10 @@ void MainWindow::open_text_editor(double wx, double wy, double pick_radius,
         if (dlg.exec() != QDialog::Accepted) return;
         updated = single->text().toStdString();
     }
-    if (updated == content) return;
-    engine_->submit(core::EditTextContentCommand{
-        {wx, wy}, pick_radius, updated, processor_->begin_group()});
+    if (updated == content && justified == attach) return;
+    core::EditTextContentCommand edit{{wx, wy}, pick_radius, updated, processor_->begin_group()};
+    if (justified != attach && justified >= 0) edit.attach = static_cast<std::uint8_t>(justified);
+    engine_->submit(std::move(edit));
 }
 
 namespace {

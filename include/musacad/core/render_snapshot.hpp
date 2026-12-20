@@ -178,6 +178,7 @@ struct TextEditTarget {
     std::array<Vec2, 4> cell_quad{};
     /// All cells share the table's center for choosing among overlapping entities.
     Vec2 owner_center{};
+    int attach = -1; ///< an MTEXT's attachment (0..8), so its editor can change it; -1 for other text
 };
 
 /// Find the text to edit at a drawing point. Table cells require an exact hit;

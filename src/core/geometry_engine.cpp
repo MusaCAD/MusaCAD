@@ -7961,6 +7961,22 @@ void GeometryEngine::apply_revcloud_object(const RevcloudObjectCommand& c) {
     report("Converted to a revision cloud of " + std::to_string(cloud.points.size()) + " arcs.");
 }
 
+void GeometryEngine::reattach_mtext(AddMTextCommand& m, std::uint8_t attach) const {
+    text::reattach_in_box(m.block, attach, text::layout_mtext(m.block, m.content, font_engine_, m.font));
+}
+
+int GeometryEngine::match_in_place(Command& target, const MatchPropFilter& filter) const {
+    const auto* before = std::get_if<AddMTextCommand>(&target);
+    const std::uint8_t was = before != nullptr ? before->block.attach : std::uint8_t{0};
+    const int applied = match_properties(*match_source_, target, filter);
+    if (auto* m = std::get_if<AddMTextCommand>(&target); m != nullptr && m->block.attach != was) {
+        const std::uint8_t now = m->block.attach;
+        m->block.attach = was;
+        reattach_mtext(*m, now);
+    }
+    return applied;
+}
+
 // JUSTIFYTEXT: the justification changes, the text stays where it is -- its insertion
 // point goes to the place the new justification names on it.
 void GeometryEngine::apply_justify_text(const JustifyTextCommand& c) {
@@ -7972,8 +7988,30 @@ void GeometryEngine::apply_justify_text(const JustifyTextCommand& c) {
     std::vector<EntityHandle> out;
     int changed = 0;
     for (const EntityHandle h : selection_) {
-        if ((h.kind != EntityKind::Text && h.kind != EntityKind::AttDef) || !editable_entity(h)) {
+        if ((h.kind != EntityKind::Text && h.kind != EntityKind::AttDef && h.kind != EntityKind::MText) ||
+            !editable_entity(h)) {
             out.push_back(h);
+            continue;
+        }
+        if (h.kind == EntityKind::MText) {
+            // Aligned and Fit do not apply to a paragraph. Left, Center and Right name the
+            // baseline, which is the last line's: the bottom of the box.
+            constexpr int kAttach[text::kTextJustifyCount] = {6, 7, 8, -1, 4, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8};
+            const int attach = kAttach[c.justify];
+            const Command original = capture_entity(h);
+            Command edited = original;
+            auto* m = std::get_if<AddMTextCommand>(&edited);
+            if (attach < 0 || m == nullptr) {
+                out.push_back(h);
+                continue;
+            }
+            reattach_mtext(*m, static_cast<std::uint8_t>(attach));
+            remove_indexed(h);
+            push_erase_item(c.group, h, original);
+            const EntityHandle nh = create_indexed(edited);
+            push_create_item(c.group, nh, edited);
+            out.push_back(nh);
+            ++changed;
             continue;
         }
         const text::TextFrame f = text::frame_of(store_, *store_.text_like(h));
@@ -13432,7 +13470,7 @@ void GeometryEngine::apply_grip_commit(std::uint64_t group, bool copy) {
 }
 
 void GeometryEngine::apply_text_edit(Vec2 at, double pick_radius, const std::string& content,
-                                     std::uint64_t group) {
+                                     std::uint64_t group, std::optional<std::uint8_t> attach) {
     // Find the nearest editable text-bearing entity whose AABB (grown by the pick
     // aperture) contains `at`. Reuses the entity AABB; respects selectable() so
     // locked/off/frozen text can't be edited.
@@ -13496,6 +13534,9 @@ void GeometryEngine::apply_text_edit(Vec2 at, double pick_radius, const std::str
     // Capture the entity, change ONLY its content, recommit as one undo group --
     // layer/properties/position are preserved (not a delete+recreate).
     Command edited = capture_entity(target);
+    if (auto* mt = std::get_if<AddMTextCommand>(&edited); mt != nullptr && attach && *attach < 9) {
+        reattach_mtext(*mt, *attach); // in the box as it stands; new lines then grow from there
+    }
     std::visit(
         [&](auto& x) {
             using T = std::decay_t<decltype(x)>;
@@ -15794,7 +15835,12 @@ void GeometryEngine::apply_set_property(PropertyId id, const PropertyValue& valu
             continue;
         }
         Command modified = original;
-        write_property(modified, id, value);
+        if (auto* mt = std::get_if<AddMTextCommand>(&modified);
+            mt != nullptr && id == PropertyId::MtAttach && value.choice >= 0 && value.choice < 9) {
+            reattach_mtext(*mt, static_cast<std::uint8_t>(value.choice)); // justified inside its box
+        } else {
+            write_property(modified, id, value);
+        }
         if (auto* hc = std::get_if<AddHatchCommand>(&modified);
             hc != nullptr && (id == PropertyId::HatchPattern || id == PropertyId::HatchScale || id == PropertyId::HatchAngle)) {
             hc->iso = store_.units().measurement == 1; // the pattern read again, as MEASUREMENT has it now
@@ -15868,7 +15914,7 @@ void GeometryEngine::apply_match_apply(Vec2 point, double radius, const MatchPro
     // pattern as apply_set_property). ByLayer/ByBlock travels as state, not resolved literal.
     const Command original = capture_entity(h);
     Command modified = original;
-    const int applied = match_properties(*match_source_, modified, filter);
+    const int applied = match_in_place(modified, filter);
     if (applied == 0) {
         return; // every category filtered off -> nothing to do, no undo entry
     }
@@ -19653,7 +19699,7 @@ void GeometryEngine::apply_one(const Command& command) {
                         }
                         const Command original = capture_entity(h);
                         Command modified = original;
-                        if (match_properties(*match_source_, modified, c.filter) == 0) {
+                        if (match_in_place(modified, c.filter) == 0) {
                             continue;
                         }
                         remove_indexed(h);
@@ -19943,7 +19989,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 }
             }
             if constexpr (std::is_same_v<T, EditTextContentCommand>) {
-                apply_text_edit(c.at, c.pick_radius, c.content, c.group);
+                apply_text_edit(c.at, c.pick_radius, c.content, c.group, c.attach);
             }
             if constexpr (std::is_same_v<T, SetPropertyCommand>) {
                 apply_set_property(c.id, c.value, c.group);
