@@ -15,6 +15,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   tab, and your own file changes only when you save it (#168).
 
 ### Fixed
+- Quitting no longer goes ahead when a drawing you chose to save could not be saved, and
+  no longer waits ten seconds after you discard a drawing's changes.
 - A save or DXF export that fails, for example on a full disk, keeps the previous file.
   The new contents replace it only once they are completely written (#167).
 

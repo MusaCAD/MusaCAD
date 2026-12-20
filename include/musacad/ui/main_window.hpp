@@ -566,6 +566,7 @@ private:
     QTimer* title_timer_ = nullptr;
     std::unique_ptr<core::io::RecoveryFolder> recovery_folder_; // this session's automatic saves
     int minutes_since_autosave_ = 0;
+    std::vector<std::uint64_t> saving_on_quit_; // the drawings the user chose to save on quitting
     bool quit_confirmed_ = false; // closed by the user, with every change saved or discarded
     bool perf_overlay_ = false;                 // Options > Show performance overlay
     UpdateChecker* updater_ = nullptr;          // created on the first check
