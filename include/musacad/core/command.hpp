@@ -1393,6 +1393,16 @@ struct OpenDocumentCommand {
     /// (legacy / tests). `name` is the tab display name (empty -> derived from the path).
     bool new_tab = false;
     std::string name;
+    /// The file is an automatic save of the drawing `original` ("" = it was never saved): the
+    /// tab opens unsaved and with no path of its own, so saving asks where to. Needs new_tab.
+    bool recovered = false;
+    std::string original;
+};
+/// SAVETIME: writes a copy of every drawing with unsaved changes to `folder`, with a note of
+/// what it is a copy of (io::AutosavedDrawing). The drawings stay unsaved. Saving or closing a
+/// drawing removes its copy.
+struct AutosaveCommand {
+    std::string folder;
 };
 /// Resets the ACTIVE document to an empty drawing in place (internal/test reset). For a
 /// new TAB use CreateDocumentCommand.
@@ -2653,7 +2663,7 @@ using Command =
                  CopySelectionCommand, MirrorSelectionCommand, OffsetPickCommand, TrimPickCommand,
                  RotateSelectionCommand, ScaleSelectionCommand, ArrayRectCommand, ArrayPolarCommand,
                  ExtendPickCommand, FilletPickCommand, ChamferPickCommand, SaveDocumentCommand,
-                 OpenDocumentCommand, NewDocumentCommand, AddLayerCommand, SetLayerCommand,
+                 OpenDocumentCommand, AutosaveCommand, NewDocumentCommand, AddLayerCommand, SetLayerCommand,
                  RemoveLayerCommand, SetCurrentLayerCommand, SetEntityLayerCommand,
                  SetEntityColorCommand, AddTextCommand, AddDimensionCommand, AddDimStyleCommand,
                  SetDimStyleCommand, SetCurrentDimStyleCommand, SetDimVarCommand, RenameDimStyleCommand,

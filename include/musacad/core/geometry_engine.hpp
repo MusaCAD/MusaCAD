@@ -207,6 +207,9 @@ private:
         std::string name;      ///< tab display name ("DrawingN" or a filename)
         std::string path;      ///< native file path ("" = untitled)
         bool is_dxf_path = false;
+        std::string folder;         ///< a recovered drawing: where its relative references start
+        std::size_t autosaved = 0;  ///< hash of the copy AutosaveCommand wrote (0: none)
+        bool autosave_current = false; ///< parked and unchanged since that copy
     };
     // Park the active document's live heavy state into `d` (move); restore it from `d`.
     void park_active(DocState& d);
@@ -217,6 +220,11 @@ private:
     void switch_document(std::uint64_t id);
     void close_document(std::uint64_t id);
     void open_into_new_tab(const Command& command); // OpenDocument with new_tab
+    void autosave(const std::string& folder);
+    void autosave_one(DocMeta& meta, const GeometryStore& store, bool dirty);
+    void forget_autosave(DocMeta& meta); // removes the copy, once saved or closed
+    [[nodiscard]] std::string active_folder() const; // "" for a drawing never saved
+    std::string autosave_folder_;
     [[nodiscard]] std::size_t doc_index(std::uint64_t id) const; // SIZE_MAX if absent
 
     std::vector<DocMeta> doc_metas_;                       // all open docs, in tab order

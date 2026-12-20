@@ -392,6 +392,7 @@ int ViewportWindow::selection_setting(const std::string& name) const {
     if (name == "TRANSPARENCYDISPLAY") return transparencydisplay_.load();
     if (name == "UCSICON") return ucsicon_.load();
     if (name == "LWDISPLAY") return lwdisplay_.load();
+    if (name == "SAVETIME") return savetime_;
     return 0;
 }
 
@@ -400,6 +401,8 @@ bool ViewportWindow::set_selection_setting(const std::string& name, int value) {
     const auto in = [value](int lo, int hi) { return value >= lo && value <= hi; };
     if (name == "PICKBOX" && in(0, 50)) {
         pickbox_ = value;
+    } else if (name == "SAVETIME" && in(0, 600)) {
+        savetime_ = value;
     } else if (name == "PICKFIRST" && in(0, 1)) {
         pickfirst_ = value;
     } else if (name == "PICKADD" && in(0, 2)) {

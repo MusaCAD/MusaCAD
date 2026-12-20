@@ -227,9 +227,11 @@ int main(int argc, char* argv[]) {
     } else {
         window.showMaximized();
         window.start_update_checks();
-        if (!crash_reports.isEmpty()) {
-            QTimer::singleShot(600, &window, [&window, crash_reports] { window.offer_crash_reports(crash_reports); });
-        }
+        window.start_autosave();
+        QTimer::singleShot(600, &window, [&window, crash_reports] {
+            window.offer_recovered_drawings();
+            window.offer_crash_reports(crash_reports);
+        });
     }
 
     // `musacad drawing.musa` -- the file argument rides the EXISTING OpenDocumentCommand

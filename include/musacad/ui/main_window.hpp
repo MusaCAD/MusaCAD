@@ -18,6 +18,7 @@
 #include <QStringList>
 
 #include "musacad/core/geometry_engine.hpp"
+#include "musacad/core/io/recovery.hpp"
 #include "musacad/command/tracking.hpp"
 #include "musacad/core/properties_palette.hpp"
 #include "musacad/ui/qt_image_decoder.hpp"
@@ -247,6 +248,11 @@ public:
     [[nodiscard]] static std::string crash_report_about();
     /// The reports a crash left (paths): offered to save and send, on start.
     void offer_crash_reports(const QStringList& paths);
+    /// Start the automatic saves (SAVETIME). main() calls this for an interactive session
+    /// only, like the update check.
+    void start_autosave();
+    /// The drawings a session that ended without a normal exit left: offered to open again.
+    void offer_recovered_drawings();
     /// The program's own command line (after the program name), kept by main() so that a
     /// restart on the software renderer opens what this run was asked to (#98).
     void set_launch_arguments(const QStringList& args) { launch_arguments_ = args; }
@@ -558,6 +564,9 @@ private:
     QDockWidget* properties_dock_ = nullptr;
     QLabel* coord_label_ = nullptr;
     QTimer* title_timer_ = nullptr;
+    std::unique_ptr<core::io::RecoveryFolder> recovery_folder_; // this session's automatic saves
+    int minutes_since_autosave_ = 0;
+    bool quit_confirmed_ = false; // closed by the user, with every change saved or discarded
     bool perf_overlay_ = false;                 // Options > Show performance overlay
     UpdateChecker* updater_ = nullptr;          // created on the first check
     bool update_check_manual_ = false;          // the check in flight was asked for

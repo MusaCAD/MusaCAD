@@ -680,7 +680,8 @@ namespace {
 /// in the drawing).
 constexpr const char* kSavedSelectionVars[] = {"PICKBOX",   "PICKFIRST", "PICKADD",   "PICKAUTO",  "PICKDRAG",
                                                "HIGHLIGHT", "SELECTIONPREVIEW", "SELECTIONCYCLING", "GRIPS",
-                                               "GRIPSIZE",  "GRIPCOLOR", "GRIPHOT",   "GRIPHOVER", "GRIPOBJLIMIT"};
+                                               "GRIPSIZE",  "GRIPCOLOR", "GRIPHOT",   "GRIPHOVER", "GRIPOBJLIMIT",
+                                               "SAVETIME"};
 } // namespace
 
 MainWindow::~MainWindow() {
@@ -698,6 +699,9 @@ MainWindow::~MainWindow() {
     viewport_ = nullptr;        // it went with the central widget
     if (engine_) {
         engine_->stop();
+    }
+    if (recovery_folder_ && quit_confirmed_) {
+        recovery_folder_->remove();
     }
     if (!developer_hook_active()) {
         QSettings settings;
@@ -12447,6 +12451,7 @@ void MainWindow::closeEvent(QCloseEvent* event) {
     // Quit guard: prompt to save every dirty document, then flush the saves before the
     // window (and engine) tear down so nothing is silently lost.
     if (save_all_before_quit()) {
+        quit_confirmed_ = true;
         event->accept();
         // Closing the window ends the program (#111), even if another window of it is still
         // open somewhere.
@@ -13099,6 +13104,120 @@ void MainWindow::offer_crash_reports(const QStringList& paths) {
     show_report_dialog(this, QStringLiteral("Musa CAD closed unexpectedly"), lead, path, text);
 }
 
+// --- Automatic save and recovery ---------------------------------------------
+
+namespace {
+std::string recovery_root() {
+    return (QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/recovery"))
+        .toStdString();
+}
+} // namespace
+
+void MainWindow::start_autosave() {
+    recovery_folder_ = core::io::RecoveryFolder::create(recovery_root());
+    if (!recovery_folder_) {
+        command_widget_->append_line("Automatic save is off: cannot write to " + recovery_root());
+        return;
+    }
+    auto* timer = new QTimer(this);
+    connect(timer, &QTimer::timeout, this, [this] {
+        const int every = viewport_ != nullptr ? viewport_->selection_setting("SAVETIME") : 0;
+        if (every == 0 || ++minutes_since_autosave_ < every) {
+            return;
+        }
+        minutes_since_autosave_ = 0;
+        engine_->submit(core::AutosaveCommand{recovery_folder_->path()});
+    });
+    timer->start(60'000);
+}
+
+void MainWindow::offer_recovered_drawings() {
+    const auto folders = core::io::RecoveryFolder::abandoned(recovery_root());
+    std::vector<core::io::AutosavedDrawing> found;
+    for (const auto& folder : folders) {
+        for (core::io::AutosavedDrawing& d : folder->drawings()) {
+            found.push_back(std::move(d));
+        }
+    }
+    if (found.empty()) {
+        return;
+    }
+    QDialog dlg(this);
+    dlg.setObjectName(QStringLiteral("DrawingRecovery"));
+    dlg.setWindowTitle(QStringLiteral("Drawing Recovery"));
+    dlg.resize(640, 320);
+    auto* lay = new QVBoxLayout(&dlg);
+    lay->setContentsMargins(20, 18, 20, 14);
+    auto* lead = new QLabel(QStringLiteral("Musa CAD did not close normally. These drawings had unsaved changes. "
+                                           "Each one opens in a new tab, and your own file stays as it is."),
+                            &dlg);
+    lead->setWordWrap(true);
+    lay->addWidget(lead);
+    auto* list = new QTreeWidget(&dlg);
+    list->setRootIsDecorated(false);
+    list->setSelectionMode(QAbstractItemView::NoSelection);
+    list->setHeaderLabels({QStringLiteral("Drawing"), QStringLiteral("Saved automatically"), QStringLiteral("File")});
+    for (const core::io::AutosavedDrawing& d : found) {
+        new QTreeWidgetItem(list, {QString::fromStdString(d.name),
+                                   QLocale().toString(QDateTime::fromSecsSinceEpoch(d.saved), QLocale::ShortFormat),
+                                   d.path.empty() ? QStringLiteral("Not saved yet") : QString::fromStdString(d.path)});
+    }
+    list->resizeColumnToContents(0);
+    list->resizeColumnToContents(1);
+    lay->addWidget(list, 1);
+    auto* bb = new QDialogButtonBox(&dlg);
+    auto* recover = bb->addButton(QStringLiteral("Recover"), QDialogButtonBox::AcceptRole);
+    auto* discard = bb->addButton(QStringLiteral("Discard"), QDialogButtonBox::DestructiveRole);
+    bb->addButton(QStringLiteral("Ask Again Later"), QDialogButtonBox::RejectRole);
+    recover->setDefault(true);
+    bool discarded = false;
+    connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    connect(discard, &QPushButton::clicked, &dlg, [&] {
+        discarded = true;
+        dlg.reject();
+    });
+    lay->addWidget(bb);
+    const bool accepted = dlg.exec() == QDialog::Accepted;
+    if (discarded) {
+        for (const auto& folder : folders) {
+            folder->remove();
+        }
+        return;
+    }
+    if (!accepted) {
+        return; // the folders are unlocked and stay for the next start
+    }
+    const std::size_t open_before = viewport_->documents().size();
+    for (const core::io::AutosavedDrawing& d : found) {
+        core::OpenDocumentCommand oc;
+        oc.path = d.file;
+        oc.new_tab = true;
+        oc.name = (QFileInfo(QString::fromStdString(d.name)).completeBaseName() + QStringLiteral(" (recovered)"))
+                      .toStdString();
+        oc.recovered = true;
+        oc.original = d.path;
+        engine_->submit(std::move(oc));
+    }
+    if (!recovery_folder_) {
+        return; // nowhere to copy them to: the old copies stay
+    }
+    // The old copies go only once this session has its own of every drawing.
+    engine_->submit(core::AutosaveCommand{recovery_folder_->path()});
+    const auto copied = [this, open_before, &found] {
+        return viewport_->documents().size() >= open_before + found.size() &&
+               recovery_folder_->drawings().size() >= found.size();
+    };
+    pump_with_progress(QStringLiteral("Recovering drawings…"), copied, 60'000);
+    if (copied()) {
+        for (const auto& folder : folders) {
+            folder->remove();
+        }
+    } else {
+        command_widget_->append_line("Not every drawing could be recovered. The copies are kept for the next start.");
+    }
+}
+
 void MainWindow::save_bug_report() {
     const std::string text = core::crash::live_report(crash_report_about());
     const QString dir = crash_report_dir();
@@ -13446,6 +13565,23 @@ void MainWindow::open_options_dialog() {
     connect(check_now, &QPushButton::clicked, this, [this] { check_for_updates(); });
     lay->addWidget(updates);
 
+    auto* saving = new QGroupBox(QStringLiteral("Automatic Save"), &dlg);
+    auto* sl = new QVBoxLayout(saving);
+    auto* save_row = new QHBoxLayout;
+    auto* save_minutes = new QSpinBox(saving);
+    save_minutes->setObjectName(QStringLiteral("AutosaveMinutes"));
+    save_minutes->setRange(0, 600);
+    save_minutes->setSpecialValueText(QStringLiteral("Off"));
+    save_minutes->setValue(viewport_->selection_setting("SAVETIME"));
+    save_row->addWidget(new QLabel(QStringLiteral("Minutes between saves:"), saving));
+    save_row->addWidget(save_minutes);
+    save_row->addStretch(1);
+    sl->addLayout(save_row);
+    sl->addWidget(hint(QStringLiteral("Keeps a copy of each drawing with unsaved changes. After a crash or a power "
+                                      "cut, Musa CAD offers the copies at the next start. Your own files change "
+                                      "only when you save them.")));
+    lay->addWidget(saving);
+
     auto* display = new QGroupBox(QStringLiteral("Display"), &dlg);
     auto* dl = new QVBoxLayout(display);
     auto* perf = new QCheckBox(QStringLiteral("Show performance overlay"), display);
@@ -13471,6 +13607,7 @@ void MainWindow::open_options_dialog() {
     st.setValue(QStringLiteral("updates/auto_check"), auto_check->isChecked());
     st.setValue(QStringLiteral("display/performance_overlay"), perf->isChecked());
     set_performance_overlay(perf->isChecked());
+    viewport_->set_selection_setting("SAVETIME", save_minutes->value());
 }
 
 // --- Plot / print ----------------------------------------------------------

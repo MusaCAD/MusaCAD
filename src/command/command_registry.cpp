@@ -740,6 +740,8 @@ CommandRegistry CommandRegistry::make_default() {
         "Layer transparency on screen: 1 shown, 0 every object opaque (TPY on the status bar).");
     reg({"GRIPS"}, [] { return std::make_unique<SelectionSettingCommand>("GRIPS"); }, "",
         "Grips on the selected objects: 1 shown, 0 none.");
+    reg({"SAVETIME"}, [] { return std::make_unique<SelectionSettingCommand>("SAVETIME"); }, "",
+        "The minutes between automatic saves of the drawings with unsaved changes (0 to 600; 0: off).");
     reg({"GRIPSIZE"}, [] { return std::make_unique<SelectionSettingCommand>("GRIPSIZE"); }, "",
         "The size of a grip, in pixels from its centre to its edge (1 to 255).");
     reg({"GRIPCOLOR"}, [] { return std::make_unique<SelectionSettingCommand>("GRIPCOLOR"); }, "",
