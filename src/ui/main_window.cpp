@@ -12400,6 +12400,7 @@ bool MainWindow::prompt_save_document(std::uint64_t id, const QString& name, con
         return false;
     }
     if (choice == QMessageBox::Save) {
+        saving_on_quit_.push_back(id);
         QString p = path;
         if (p.isEmpty()) {
             p = QFileDialog::getSaveFileName(this, QStringLiteral("Save Drawing As"),
@@ -12472,6 +12473,7 @@ bool MainWindow::save_all_before_quit() {
                                      : QStringLiteral("Close the Block Editor before quitting. Choose whether to save its changes there."));
         return false;
     }
+    saving_on_quit_.clear();
     const std::vector<core::DocumentInfo> docs = viewport_->documents();
     for (const core::DocumentInfo& d : docs) {
         if (d.dirty &&
@@ -12480,22 +12482,25 @@ bool MainWindow::save_all_before_quit() {
             return false;
         }
     }
-    // Let the geometry thread drain the queued saves (per-doc dirty clears) before close.
-    bool any_dirty = false;
-    for (const core::DocumentInfo& d : docs) {
-        any_dirty = any_dirty || d.dirty;
-    }
-    if (any_dirty) {
-        pump_with_progress(QStringLiteral("Saving…"),
-                           [this] {
-                               for (const core::DocumentInfo& d : viewport_->documents()) {
-                                   if (d.dirty) {
-                                       return false;
-                                   }
-                               }
-                               return true;
-                           },
-                           10'000);
+    // Let the geometry thread finish the saves asked for (each clears its drawing's flag). One
+    // that fails keeps the program open: quitting would lose the changes, and with them the
+    // automatic save.
+    const auto unsaved = [this] {
+        QStringList names;
+        for (const core::DocumentInfo& d : viewport_->documents()) {
+            if (d.dirty && std::ranges::find(saving_on_quit_, d.id) != saving_on_quit_.end()) {
+                names << QString::fromStdString(d.name);
+            }
+        }
+        return names;
+    };
+    pump_with_progress(QStringLiteral("Saving…"), [&unsaved] { return unsaved().isEmpty(); }, 10'000);
+    if (const QStringList names = unsaved(); !names.isEmpty()) {
+        QMessageBox::warning(this, QStringLiteral("Not saved"),
+                             QStringLiteral("%1 could not be saved, so Musa CAD stays open. The command line says "
+                                            "why. Save it somewhere else, or close it without saving.")
+                                 .arg(names.join(QStringLiteral(", "))));
+        return false;
     }
     return true;
 }
