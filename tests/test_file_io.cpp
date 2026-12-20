@@ -166,6 +166,37 @@ TEST_CASE("Saving replaces a drawing and leaves no temporary file (#167)") {
     CHECK(folder.files() == 1);
 }
 
+TEST_CASE("A drawing carries its file's stamp, so a change by another program shows (#169)") {
+    const Folder folder;
+    const auto path = (folder.path / "plan.musa").string();
+    CHECK(io::file_stamp(path) == 0);
+    const auto pump = [](GeometryEngine& engine, auto condition) {
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+        while (std::chrono::steady_clock::now() < deadline) {
+            engine.consume_snapshot();
+            if (condition(engine.snapshot())) return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        return false;
+    };
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {10, 20}, 1});
+    for (std::uint64_t save = 1; save <= 3; ++save) {
+        engine.submit(SaveDocumentCommand{path, false});
+        REQUIRE(pump(engine, [&](const auto& s) { return s.saves_handled == save; }));
+        CHECK(engine.snapshot().documents.front().disk_stamp == io::file_stamp(path)); // its own saves are no change
+    }
+    engine.submit(OpenDocumentCommand{.path = path, .dxf = false, .new_tab = true, .name = {}, .recovered = false, .original = {}});
+    REQUIRE(pump(engine, [](const auto& s) { return s.documents.size() == 2; }));
+    CHECK(engine.snapshot().documents.back().disk_stamp == io::file_stamp(path));
+    std::ofstream(path, std::ios::app) << "\n";
+    CHECK(engine.snapshot().documents.back().disk_stamp != io::file_stamp(path));
+    engine.submit(SaveDocumentCommand{(folder.path / "missing" / "plan.musa").string(), false});
+    REQUIRE(pump(engine, [](const auto& s) { return s.saves_handled == 4; })); // a failed one counts too
+    engine.stop();
+}
+
 #ifndef _WIN32
 TEST_CASE("A save that runs out of space keeps the previous drawing (#167)") {
     const Folder folder;

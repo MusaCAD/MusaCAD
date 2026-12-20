@@ -1826,6 +1826,7 @@ bool ViewportWindow::render_frame(RenderSession& state) {
         // Multi-document tab list, for the GUI thread to render the tab strip + title.
         std::scoped_lock lock(docs_mutex_);
         docs_cache_ = snap.documents;
+        saves_handled_cache_ = snap.saves_handled;
         active_doc_id_cache_ = snap.active_document_id;
     }
     {

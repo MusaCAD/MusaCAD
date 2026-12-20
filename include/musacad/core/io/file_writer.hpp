@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Pranay Kiran
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -20,5 +21,9 @@ namespace musacad::core::io {
 /// The result's message is empty on success, else "Cannot write file: <path>" or
 /// "Write failed: <path>".
 IoResult write_file(const std::string& path, std::string_view bytes);
+
+/// A number that changes when the file does (its size and time of change); 0 when there is no
+/// such file.
+std::uint64_t file_stamp(const std::string& path);
 
 } // namespace musacad::core::io

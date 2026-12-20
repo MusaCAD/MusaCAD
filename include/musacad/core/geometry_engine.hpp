@@ -207,6 +207,7 @@ private:
         std::string name;      ///< tab display name ("DrawingN" or a filename)
         std::string path;      ///< native file path ("" = untitled)
         bool is_dxf_path = false;
+        std::uint64_t disk_stamp = 0; ///< io::file_stamp of `path` as last opened or saved
         std::string folder;         ///< a recovered drawing: where its relative references start
         std::size_t autosaved = 0;  ///< hash of the copy AutosaveCommand wrote (0: none)
         bool autosave_current = false; ///< parked and unchanged since that copy
@@ -225,6 +226,7 @@ private:
     void forget_autosave(DocMeta& meta); // removes the copy, once saved or closed
     [[nodiscard]] std::string active_folder() const; // "" for a drawing never saved
     std::string autosave_folder_;
+    std::uint64_t saves_handled_ = 0;
     [[nodiscard]] std::size_t doc_index(std::uint64_t id) const; // SIZE_MAX if absent
 
     std::vector<DocMeta> doc_metas_;                       // all open docs, in tab order

@@ -20006,6 +20006,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 apply_match_apply(c.point, c.radius, c.filter, c.group);
             }
             if constexpr (std::is_same_v<T, SaveDocumentCommand>) {
+                ++saves_handled_;
                 if (refedit_.bedit) {
                     report("Close the Block Editor (BCLOSE) before saving: the drawing's other objects are hidden while it is open.");
                     return;
@@ -20032,6 +20033,7 @@ void GeometryEngine::apply_one(const Command& command) {
                         doc_metas_[active_idx_].path = c.path;
                         doc_metas_[active_idx_].name = doc_basename(c.path);
                         doc_metas_[active_idx_].is_dxf_path = false;
+                        doc_metas_[active_idx_].disk_stamp = io::file_stamp(c.path);
                         doc_metas_[active_idx_].folder.clear();
                         forget_autosave(doc_metas_[active_idx_]);
                     }
@@ -22637,6 +22639,7 @@ void GeometryEngine::open_into_new_tab(const Command& command) {
         return;
     }
     io::Document doc;
+    const std::uint64_t stamp = io::file_stamp(open->path); // before reading: a change meanwhile shows
     const io::IoResult r =
         open->dxf ? io::load_dxf(open->path, doc) : io::load_native(open->path, doc);
     if (!r.ok) {
@@ -22670,6 +22673,7 @@ void GeometryEngine::open_into_new_tab(const Command& command) {
     m.id = next_doc_id_++;
     m.name = open->name.empty() ? doc_basename(open->path) : open->name;
     m.path = open->dxf || open->recovered ? std::string{} : open->path; // DXF import has no native path
+    m.disk_stamp = m.path.empty() ? 0 : stamp;
     m.folder = doc_dir_of(open->original);
     m.is_dxf_path = open->dxf;
     doc_metas_.push_back(std::move(m));
@@ -22744,6 +22748,7 @@ void GeometryEngine::close_document(std::uint64_t id) {
         ++document_version_;
         doc_metas_[0].name = "Drawing" + std::to_string(++doc_name_counter_);
         doc_metas_[0].path.clear();
+        doc_metas_[0].disk_stamp = 0;
         doc_metas_[0].folder.clear();
         doc_metas_[0].is_dxf_path = false;
         active_idx_ = 0;
@@ -23523,6 +23528,7 @@ void GeometryEngine::rebuild_and_publish() {
         di.id = doc_metas_[i].id;
         di.name = doc_metas_[i].name;
         di.path = doc_metas_[i].path;
+        di.disk_stamp = doc_metas_[i].disk_stamp;
         if (i == active_idx_) {
             di.dirty = buf.dirty;
         } else {
@@ -23531,6 +23537,7 @@ void GeometryEngine::rebuild_and_publish() {
         }
         buf.documents.push_back(std::move(di));
     }
+    buf.saves_handled = saves_handled_;
     buf.active_document_id =
         active_idx_ < doc_metas_.size() ? doc_metas_[active_idx_].id : 0;
 
