@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Pranay Kiran
 
 #include "musacad/core/io/dxf.hpp"
+#include "musacad/core/io/file_writer.hpp"
 #include "musacad/core/text/mtext.hpp"
 #include "musacad/core/text/text_frame.hpp"
 
@@ -5284,10 +5285,6 @@ IoResult parse_dxf(const std::string& text, Document& out) {
 }
 
 IoResult save_dxf(const Document& doc, const std::string& path) {
-    std::ofstream f(path, std::ios::binary | std::ios::trunc);
-    if (!f) {
-        return IoResult::failure("Cannot write file: " + path);
-    }
     // DXF has no embedded rasters: an embedded image is written next to the file as
     // <stem>-imageN.<png|jpg> and referenced by that name. One that cannot be written (a
     // read-only folder) is still referenced by that name, and the result says it is missing.
@@ -5304,26 +5301,14 @@ IoResult save_dxf(const Document& doc, const std::string& path) {
         const std::string name = out_path.stem().string() + "-image" + std::to_string(i + 1) +
                                  (jpeg ? ".jpg" : ".png");
         const fs::path side_path = out_path.parent_path() / name;
-        std::ofstream side(side_path, std::ios::binary | std::ios::trunc);
-        const bool opened = side.is_open();
-        side.write(reinterpret_cast<const char*>(d.bytes.data()),
-                   static_cast<std::streamsize>(d.bytes.size()));
-        side.close();
-        if (!side) {
-            if (opened) {
-                std::error_code ec;
-                fs::remove(side_path, ec); // no truncated image left behind
-            }
+        if (!write_file(side_path.string(), {reinterpret_cast<const char*>(d.bytes.data()), d.bytes.size()}).ok) {
             unwritten.push_back(name);
         }
         d.source = name;
         d.bytes.clear();
     }
-    const std::string text = serialize_dxf(copy);
-    f.write(text.data(), static_cast<std::streamsize>(text.size()));
-    f.close(); // Buffered writes can fail only when the file is flushed and closed.
-    if (!f) {
-        return IoResult::failure("Write failed: " + path);
+    if (const IoResult written = write_file(path, serialize_dxf(copy)); !written.ok) {
+        return written;
     }
     std::string msg = "Exported " + std::to_string(doc.entity_count()) + " entities to DXF";
     if (!doc.tables.empty()) {

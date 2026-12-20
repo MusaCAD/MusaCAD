@@ -6,6 +6,12 @@
 All notable changes to Musa CAD are recorded here. This project aims to follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- A save or DXF export that fails, for example on a full disk, keeps the previous file.
+  The new contents replace it only once they are completely written (#167).
+
 ## 0.11.0 - 2026-12-20
 
 ### Added
