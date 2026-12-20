@@ -11,6 +11,7 @@ add_library(musacad_core STATIC
     geometry_engine.cpp
     io/document.cpp
     io/csv.cpp
+    io/file_writer.cpp
     io/native_format.cpp
     io/dxf.cpp
     io/xlsx.cpp

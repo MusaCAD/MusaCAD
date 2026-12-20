@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Pranay Kiran
 
 #include "musacad/core/io/native_format.hpp"
+#include "musacad/core/io/file_writer.hpp"
 
 #include "musacad/core/text/parse_double.hpp"
 
@@ -4054,15 +4055,8 @@ IoResult parse_native(std::string_view text, Document& out) {
 }
 
 IoResult save_native(const Document& doc, const std::string& path) {
-    std::ofstream f(path, std::ios::binary | std::ios::trunc);
-    if (!f) {
-        return IoResult::failure("Cannot write file: " + path);
-    }
-    const std::string text = serialize_native(doc);
-    f.write(text.data(), static_cast<std::streamsize>(text.size()));
-    f.close(); // Buffered writes can fail only when the file is flushed and closed.
-    if (!f) {
-        return IoResult::failure("Write failed: " + path);
+    if (const IoResult written = write_file(path, serialize_native(doc)); !written.ok) {
+        return written;
     }
     return IoResult::success("Saved " + std::to_string(doc.entity_count()) + " entities.");
 }

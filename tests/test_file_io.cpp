@@ -1,11 +1,20 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Pranay Kiran
 #include <chrono>
+#include <csignal>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <thread>
+
+#ifndef _WIN32
+#include <sys/resource.h>
+#include <unistd.h>
+#endif
 
 #include <catch2/catch_test_macros.hpp>
 #include "musacad/core/geometry_engine.hpp"
+#include "musacad/core/io/file_writer.hpp"
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/io/dxf.hpp"
 
@@ -113,3 +122,114 @@ TEST_CASE("DXF export preserves unsaved changes in the native drawing") {
     CHECK_FALSE(engine.snapshot().dirty);
     engine.stop();
 }
+
+namespace {
+std::string contents(const std::filesystem::path& path) {
+    std::ifstream f(path, std::ios::binary);
+    return {std::istreambuf_iterator<char>(f), {}};
+}
+
+struct Folder {
+    std::filesystem::path path = std::filesystem::temp_directory_path() /
+        ("musacad_writer_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    Folder() { std::filesystem::create_directory(path); }
+    ~Folder() {
+        std::error_code e;
+        std::filesystem::permissions(path, std::filesystem::perms::owner_all, e);
+        std::filesystem::remove_all(path, e);
+    }
+    [[nodiscard]] std::size_t files() const {
+        return static_cast<std::size_t>(std::distance(std::filesystem::directory_iterator(path), {}));
+    }
+};
+} // namespace
+
+TEST_CASE("Saving replaces a drawing and leaves no temporary file (#167)") {
+    const Folder folder;
+    const auto path = folder.path / "plan.musa";
+    REQUIRE(io::write_file(path.string(), "first, and longer").ok);
+    CHECK(contents(path) == "first, and longer");
+    REQUIRE(io::write_file(path.string(), "second").ok);
+    CHECK(contents(path) == "second");
+    CHECK(folder.files() == 1);
+    CHECK_FALSE(io::write_file((folder.path / "missing" / "plan.musa").string(), "x").ok);
+
+    // A relative path, and one that names no file: nothing is left in the current folder.
+    const auto before = std::filesystem::current_path();
+    std::filesystem::current_path(folder.path);
+    const io::IoResult relative = io::write_file("plan.musa", "third");
+    const io::IoResult nameless = io::write_file("", "x");
+    std::filesystem::current_path(before);
+    CHECK(relative.ok);
+    CHECK(contents(path) == "third");
+    CHECK(nameless.message == "Cannot write file: ");
+    CHECK(folder.files() == 1);
+}
+
+#ifndef _WIN32
+TEST_CASE("A save that runs out of space keeps the previous drawing (#167)") {
+    const Folder folder;
+    io::Document small;
+    small.lines.push_back({{0, 0}, {10, 20}});
+    io::Document large;
+    for (int i = 0; i < 5000; ++i) large.lines.push_back({{0, 0}, {double(i), 20}});
+    for (const bool dxf : {false, true}) {
+        CAPTURE(dxf);
+        const auto path = folder.path / (dxf ? "plan.dxf" : "plan.musa");
+        const auto save = [&](const io::Document& doc) {
+            return dxf ? io::save_dxf(doc, path.string()) : io::save_native(doc, path.string());
+        };
+        REQUIRE(save(small).ok);
+        const std::string before = contents(path);
+        const std::size_t files = folder.files();
+        // The largest file this process may write stands in for a full disk.
+        rlimit old{};
+        REQUIRE(getrlimit(RLIMIT_FSIZE, &old) == 0);
+        const auto old_handler = std::signal(SIGXFSZ, SIG_IGN);
+        rlimit tight = old;
+        tight.rlim_cur = before.size() + 1024;
+        REQUIRE(setrlimit(RLIMIT_FSIZE, &tight) == 0);
+        const io::IoResult result = save(large);
+        setrlimit(RLIMIT_FSIZE, &old);
+        std::signal(SIGXFSZ, old_handler);
+        CHECK_FALSE(result.ok);
+        CHECK(result.message == "Write failed: " + path.string());
+        CHECK(contents(path) == before);
+        CHECK(folder.files() == files);
+    }
+}
+
+TEST_CASE("Saving keeps a drawing's permissions and links (#167)") {
+    namespace fs = std::filesystem;
+    const Folder folder;
+    const auto path = folder.path / "plan.musa";
+    REQUIRE(io::write_file(path.string(), "one").ok);
+    const fs::perms mode = fs::perms::owner_read | fs::perms::owner_write | fs::perms::group_read;
+    fs::permissions(path, mode);
+    const auto link = folder.path / "link.musa";
+    fs::create_symlink("plan.musa", link);
+    REQUIRE(io::write_file(link.string(), "two").ok);
+    CHECK(fs::is_symlink(link));
+    CHECK(contents(path) == "two");
+    CHECK(fs::status(path).permissions() == mode);
+    const auto hard = folder.path / "hard.musa";
+    fs::create_hard_link(path, hard);
+    REQUIRE(io::write_file(path.string(), "three").ok);
+    CHECK(contents(hard) == "three");
+}
+
+TEST_CASE("A read-only drawing is not replaced; a read-only folder still takes changes (#167)") {
+    namespace fs = std::filesystem;
+    if (geteuid() == 0) SKIP("Permissions do not bind root.");
+    const Folder folder;
+    const auto path = folder.path / "plan.musa";
+    REQUIRE(io::write_file(path.string(), "one").ok);
+    fs::permissions(path, fs::perms::owner_read);
+    CHECK(io::write_file(path.string(), "two").message == "Cannot write file: " + path.string());
+    CHECK(contents(path) == "one");
+    fs::permissions(path, fs::perms::owner_read | fs::perms::owner_write);
+    fs::permissions(folder.path, fs::perms::owner_read | fs::perms::owner_exec);
+    CHECK(io::write_file(path.string(), "three").ok);
+    CHECK(contents(path) == "three");
+}
+#endif
