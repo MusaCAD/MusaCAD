@@ -11,6 +11,7 @@
 #include <QFontDatabase>
 #include <QTextDocument>
 #include <QDoubleSpinBox>
+#include <QComboBox>
 #include <QFontComboBox>
 #include <QHBoxLayout>
 #include <QKeyEvent>
@@ -47,7 +48,7 @@ QString escaped(const QString& s) {
 }
 }
 
-MTextEditor::MTextEditor(const QString& source, double height, const QString& font, QWidget* parent)
+MTextEditor::MTextEditor(const QString& source, double height, const QString& font, QWidget* parent, int attach)
     : QDialog(parent, Qt::Tool), original_(source), synced_source_(source), source_original_(source), height_(height > 0 ? height : 2.5) {
     setObjectName(QStringLiteral("MTextEditor"));
     setWindowTitle(QStringLiteral("Text Editor"));
@@ -75,6 +76,18 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
     format->addWidget(height_box);
     auto* header = new QHBoxLayout;
     header->addWidget(format, 1);
+    if (attach >= 0 && attach < 9) {
+        justify_ = new QComboBox(this);
+        justify_->setObjectName(QStringLiteral("MTextJustify"));
+        justify_->setAccessibleName(QStringLiteral("Justification"));
+        justify_->setToolTip(QStringLiteral("Justification: where the text sits in its box"));
+        justify_->addItems({QStringLiteral("Top Left"), QStringLiteral("Top Center"), QStringLiteral("Top Right"),
+                            QStringLiteral("Middle Left"), QStringLiteral("Middle Center"), QStringLiteral("Middle Right"),
+                            QStringLiteral("Bottom Left"), QStringLiteral("Bottom Center"), QStringLiteral("Bottom Right")});
+        justify_->setCurrentIndex(attach);
+        header->addWidget(justify_);
+        connect(justify_, &QComboBox::activated, this, [this] { editor_->setFocus(); });
+    }
     source_box_ = new QCheckBox(QStringLiteral("Source"), this);
     source_box_->setObjectName(QStringLiteral("MTextSource"));
     source_box_->setToolTip(QStringLiteral("Edit MTEXT formatting codes"));
@@ -385,6 +398,10 @@ bool MTextEditor::load_formatted(QTextDocument* document, const QString& source,
     }
     flush();
     return stack.size() == 1;
+}
+
+int MTextEditor::attachment() const {
+    return justify_ != nullptr ? justify_->currentIndex() : -1;
 }
 
 QString MTextEditor::text() const {

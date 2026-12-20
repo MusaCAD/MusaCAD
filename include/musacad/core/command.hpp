@@ -1482,7 +1482,8 @@ struct AddTextCommand {
 };
 
 /// JUSTIFYTEXT: every selected text takes `justify` and stays where it is (its
-/// insertion point moves to the new justification's place on the text).
+/// insertion point moves to the new justification's place on the text). An MTEXT keeps
+/// its box, the lines justified inside it.
 struct JustifyTextCommand {
     std::uint8_t justify = 0;
     std::uint64_t group = 0;
@@ -2285,6 +2286,7 @@ struct EditTextContentCommand {
     double pick_radius = 0.0;
     std::string content;
     std::uint64_t group = 0;
+    std::optional<std::uint8_t> attach = {}; ///< MTEXT: its new attachment (0..8), the box staying put
 };
 
 /// Toggle lineweight display (AutoCAD LWDISPLAY). Off => thin default everywhere.

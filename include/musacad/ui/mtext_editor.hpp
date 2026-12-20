@@ -7,6 +7,7 @@
 class QTextEdit;
 class QKeyEvent;
 class QCheckBox;
+class QComboBox;
 class QLabel;
 class QTextDocument;
 class QToolBar;
@@ -17,7 +18,10 @@ namespace musacad::ui {
 /// opening and accepting without edits always returns the original source.
 class MTextEditor final : public QDialog {
 public:
-    MTextEditor(const QString& source, double height, const QString& font, QWidget* parent);
+    /// `attach` is the text's justification, 0..8 (TL, TC, TR, ML ... BR); -1 for text that
+    /// has none to change here (a multileader's), and the list is not shown.
+    MTextEditor(const QString& source, double height, const QString& font, QWidget* parent, int attach = -1);
+    int attachment() const;
     QString text() const;
     bool source_mode() const { return source_mode_; }
     QTextEdit* editor() const { return editor_; }
@@ -32,6 +36,7 @@ private:
     QString source_original_;
     QTextDocument* visual_document_ = nullptr;
     QTextDocument* source_document_ = nullptr;
+    QComboBox* justify_ = nullptr;
     QCheckBox* source_box_ = nullptr;
     QLabel* source_notice_ = nullptr;
     QToolBar* format_tools_ = nullptr;

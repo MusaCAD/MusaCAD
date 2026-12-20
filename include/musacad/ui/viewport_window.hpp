@@ -555,10 +555,11 @@ public:
     /// was hit (world), the pick aperture, the current content, and whether the
     /// editor should be multi-line. The host opens a (dark-themed) editor and, on
     /// confirm, submits an EditTextContentCommand at `at`.
-    int mtext_editor(core::Vec2 at, std::string& content, double height, const std::string& font) override {
-        return mtext_editor_callback_ ? mtext_editor_callback_(at, content, height, font) : -1;
+    int mtext_editor(core::Vec2 at, std::string& content, double height, const std::string& font,
+                     int& attach) override {
+        return mtext_editor_callback_ ? mtext_editor_callback_(at, content, height, font, attach) : -1;
     }
-    void set_mtext_editor_callback(std::function<int(core::Vec2, std::string&, double, const std::string&)> cb) {
+    void set_mtext_editor_callback(std::function<int(core::Vec2, std::string&, double, const std::string&, int&)> cb) {
         mtext_editor_callback_ = std::move(cb);
     }
     struct TextEditRequest {
@@ -569,6 +570,7 @@ public:
         double height = 2.5;
         std::string font;
         bool table_cell = false;
+        int attach = -1; ///< an MTEXT's attachment, else -1
     };
     void set_text_edit_callback(std::function<void(const TextEditRequest&)> cb) {
         text_edit_callback_ = std::move(cb);
@@ -957,7 +959,7 @@ private:
     std::function<int(bool&, std::uint8_t&)> lineweight_dialog_callback_;
     std::function<void()> linetype_manager_callback_;
     /// The text or table cell nearest `world` within `pad` (what a double-click edits).
-    bool text_target_at(core::Vec2 world, double pad, std::string& content, bool& multiline, double& height, std::string& font, bool& table_cell);
+    bool text_target_at(core::Vec2 world, double pad, TextEditRequest& out);
     void retry_edit_text(core::Vec2 at, int tries); ///< edit_text_soon's later tries
     std::function<void()> view_manager_callback_;
     std::function<void()> layer_states_callback_;
@@ -1005,7 +1007,7 @@ private:
     std::vector<core::GripInfo> grips_cache_;
     std::vector<core::TextEditTarget> text_targets_; // for double-click-to-edit (same mutex)
     std::vector<core::AttribEditTarget> attrib_targets_; // EATTEDIT / double-click (same mutex)
-    std::function<int(core::Vec2, std::string&, double, const std::string&)> mtext_editor_callback_;
+    std::function<int(core::Vec2, std::string&, double, const std::string&, int&)> mtext_editor_callback_;
     std::function<void(const TextEditRequest&)> text_edit_callback_;
     std::function<void(const AttribEditRequest&)> attribute_edit_callback_;
     std::function<void()> battman_callback_;

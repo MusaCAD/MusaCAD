@@ -43,6 +43,8 @@ struct MTextLayout {
     std::vector<Vec2> fills;    ///< 3 Vec2 per glyph triangle (outline font)
     Vec2 min{};                 ///< block AABB (world)
     Vec2 max{};
+    double box_w = 0.0;         ///< the text box in its own frame: the wrap width, else the longest line
+    double box_h = 0.0;         ///< cap top of the first line to the baseline of the last
     int line_count = 0;
     std::vector<MTextLine> lines; ///< per line, in reading order
     std::vector<MTextColorSpan> colors; ///< in order; what no span covers takes the text's colour
@@ -67,6 +69,11 @@ struct MTextLayout {
 [[nodiscard]] MTextLayout layout_mtext(const MTextBlock& block, std::string_view content,
                                        const IFontEngine* fonts = nullptr,
                                        std::string_view font_name = {});
+
+/// Gives `block` the attachment `attach` with its box left where it is: the insertion point
+/// goes to the new attachment's place on the box and the lines line up inside it, as
+/// AutoCAD justifies existing MTEXT. `layout` is the block's layout before the change.
+void reattach_in_box(MTextBlock& block, std::uint8_t attach, const MTextLayout& layout);
 
 /// World advance width of single-line `text` at cap `height` in the named font: the
 /// outline face's advance when `fonts` resolves `font_name`, else the stroke-font width.
