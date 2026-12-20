@@ -410,7 +410,7 @@ TEST_CASE("#56 DXF 50: the angle out and back; a dimension without one keeps the
     REQUIRE(back.dims[1].aux == Approx(to_radians(30.0)));
     REQUIRE(back.dims[2].aux == Approx(kHalfPi)); // written as the 90 it was drawn at
 
-    // A DIMENSION from elsewhere with no 50 reads as it always did.
+    // A rotated DIMENSION from elsewhere with no 50 is horizontal, DXF's default angle.
     const std::filesystem::path q = std::filesystem::temp_directory_path() / "musacad_dim_linear_no50.dxf";
     {
         std::FILE* f = std::fopen(q.string().c_str(), "wb");
@@ -423,7 +423,7 @@ TEST_CASE("#56 DXF 50: the angle out and back; a dimension without one keeps the
     io::Document old;
     REQUIRE(io::load_dxf(q.string(), old).ok);
     REQUIRE(old.dims.size() == 1);
-    REQUIRE(old.dims[0].aux == 0.0);
+    REQUIRE(old.dims[0].aux == Approx(kPi));
     std::filesystem::remove(p);
     std::filesystem::remove(q);
 }

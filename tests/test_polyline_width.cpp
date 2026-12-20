@@ -335,15 +335,14 @@ TEST_CASE("#37 OFFSET copies the width, JOIN keeps each source's, EXPLODE says w
     e.submit(AddLineCommand{{10, 0}, {20, 0}, 3});
     e.submit(JoinPickCommand{{{5, 0}, {15, 0}}, 0.3, 4});
     REQUIRE(picked_width_is(e, {5, 0}, 2.0));
-    std::uint64_t seen = e.snapshot().status_version;
     ListQueryCommand lq;
     lq.selection = true;
     e.submit(lq);
-    REQUIRE(wait_until(e, [&](const auto& s) { return s.status_version != seen; }));
-    REQUIRE(e.snapshot().status.find("3 vertices") != std::string::npos);
+    // JOIN's own message can still be on its way: wait for the list itself.
+    REQUIRE(wait_until(e, [](const auto& s) { return s.status.find("3 vertices") != std::string::npos; }));
     REQUIRE(e.snapshot().status.find("widths 2.0000-2.0000 0.0000-0.0000") != std::string::npos);
 
-    seen = e.snapshot().status_version;
+    const std::uint64_t seen = e.snapshot().status_version;
     e.submit(ExplodeSelectionCommand{5});
     REQUIRE(wait_until(e, [&](const auto& s) { return s.status_version != seen; }));
     REQUIRE(e.snapshot().status.find("lost width information") != std::string::npos);
