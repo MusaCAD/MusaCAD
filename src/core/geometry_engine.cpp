@@ -42,6 +42,8 @@
 #include "musacad/core/properties_registry.hpp"
 #include "musacad/core/io/dxf.hpp"
 #include "musacad/core/io/xlsx.hpp"
+#include "musacad/core/io/file_writer.hpp"
+#include "musacad/core/io/recovery.hpp"
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/osnap.hpp"
 #include "musacad/core/scene_snapshot.hpp"
@@ -9812,7 +9814,7 @@ void GeometryEngine::apply_attach_image(const AttachImageCommand& c) {
     std::string rel;
     if (!embed) {
         const std::string dir =
-            active_idx_ < doc_metas_.size() ? doc_dir_of(doc_metas_[active_idx_].path) : std::string();
+            active_folder();
         if (dir.empty()) {
             embed = true;
             report("The drawing is unsaved: the image is embedded so it stays with the drawing.");
@@ -12073,7 +12075,7 @@ void GeometryEngine::apply_xref_attach(const XrefAttachCommand& c) {
     // Stored relative to the drawing's folder when the file lies inside it.
     std::string stored = fs::weakly_canonical(fs::path(c.path), ec).string();
     const std::string dir =
-        active_idx_ < doc_metas_.size() ? doc_dir_of(doc_metas_[active_idx_].path) : std::string();
+        active_folder();
     if (!dir.empty()) {
         const fs::path rel = fs::path(stored).lexically_relative(fs::weakly_canonical(fs::path(dir), ec));
         const std::string rs = rel.generic_string();
@@ -12107,7 +12109,7 @@ void GeometryEngine::apply_xref_attach(const XrefAttachCommand& c) {
 void GeometryEngine::apply_xref_reload(const XrefReloadCommand& c) {
     namespace fs = std::filesystem;
     const std::string dir =
-        active_idx_ < doc_metas_.size() ? doc_dir_of(doc_metas_[active_idx_].path) : std::string();
+        active_folder();
     std::size_t done = 0;
     std::string failed;
     for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
@@ -20030,9 +20032,14 @@ void GeometryEngine::apply_one(const Command& command) {
                         doc_metas_[active_idx_].path = c.path;
                         doc_metas_[active_idx_].name = doc_basename(c.path);
                         doc_metas_[active_idx_].is_dxf_path = false;
+                        doc_metas_[active_idx_].folder.clear();
+                        forget_autosave(doc_metas_[active_idx_]);
                     }
                 }
                 report(r.message);
+            }
+            if constexpr (std::is_same_v<T, AutosaveCommand>) {
+                autosave(c.folder);
             }
             if constexpr (std::is_same_v<T, OpenDocumentCommand>) {
                 if (c.new_tab) {
@@ -22238,7 +22245,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 std::is_same_v<T, SetCursorCommand> || std::is_same_v<T, SelectPickCommand> ||
                 std::is_same_v<T, SelectWindowCommand> || std::is_same_v<T, SelectAllCommand> ||
                 std::is_same_v<T, ClearSelectionCommand> ||
-                std::is_same_v<T, SaveDocumentCommand> ||
+                std::is_same_v<T, SaveDocumentCommand> || std::is_same_v<T, AutosaveCommand> ||
                 std::is_same_v<T, OpenDocumentCommand> || std::is_same_v<T, NewDocumentCommand> ||
                 std::is_same_v<T, CreateDocumentCommand> ||
                 std::is_same_v<T, SwitchDocumentCommand> ||
@@ -22485,6 +22492,9 @@ void GeometryEngine::forget_document_state() {
 }
 
 void GeometryEngine::park_active(DocState& d) {
+    if (active_idx_ < doc_metas_.size()) {
+        doc_metas_[active_idx_].autosave_current = false; // it may have changed while active
+    }
     d.layiso_off = std::move(layiso_off_); // the drawing's own, back when it is active again
     d.dim_layer = dim_layer_;
     d.layerp = std::move(layerp_);
@@ -22654,16 +22664,72 @@ void GeometryEngine::open_into_new_tab(const Command& command) {
         }
     }
     geom_dirty_ = true;
-    dirty_ = false;
+    dirty_ = open->recovered; // it holds changes its own file does not
     ++document_version_;
     DocMeta m;
     m.id = next_doc_id_++;
     m.name = open->name.empty() ? doc_basename(open->path) : open->name;
-    m.path = open->dxf ? std::string{} : open->path; // DXF import has no native path
+    m.path = open->dxf || open->recovered ? std::string{} : open->path; // DXF import has no native path
+    m.folder = doc_dir_of(open->original);
     m.is_dxf_path = open->dxf;
     doc_metas_.push_back(std::move(m));
     active_idx_ = doc_metas_.size() - 1;
     report(r.message);
+}
+
+std::string GeometryEngine::active_folder() const {
+    if (active_idx_ >= doc_metas_.size()) {
+        return {};
+    }
+    const DocMeta& m = doc_metas_[active_idx_];
+    return m.path.empty() ? m.folder : doc_dir_of(m.path);
+}
+
+void GeometryEngine::autosave(const std::string& folder) {
+    autosave_folder_ = folder;
+    for (std::size_t i = 0; i < doc_metas_.size(); ++i) {
+        DocMeta& meta = doc_metas_[i];
+        if (i == active_idx_) {
+            // The Block Editor hides the rest of the drawing: the copy from before it stays.
+            if (!refedit_.bedit && !block_test_editor_) {
+                autosave_one(meta, store_, dirty_);
+            }
+        } else if (const auto it = parked_.find(meta.id);
+                   it != parked_.end() && !meta.autosave_current && !it->second.refedit.bedit) {
+            autosave_one(meta, it->second.store, it->second.dirty);
+            meta.autosave_current = true; // nothing changes a drawing while it is parked
+        }
+    }
+}
+
+void GeometryEngine::autosave_one(DocMeta& meta, const GeometryStore& store, bool dirty) {
+    if (!dirty) {
+        forget_autosave(meta);
+        return;
+    }
+    const std::string text = io::serialize_native(io::document_from_store(store));
+    const std::size_t hash = std::max<std::size_t>(std::hash<std::string>{}(text), 1);
+    if (hash == meta.autosaved) {
+        return;
+    }
+    io::AutosavedDrawing copy;
+    copy.file = (std::filesystem::path(autosave_folder_) / (std::to_string(meta.id) + ".musa")).string();
+    copy.name = meta.name;
+    copy.path = meta.path;
+    copy.saved = now_epoch();
+    const io::IoResult r = io::write_file(copy.file, text);
+    if (!r.ok || !io::write_autosave_note(copy)) {
+        report("Automatic save failed. " + (r.ok ? "Cannot write file: " + copy.file : r.message));
+        return;
+    }
+    meta.autosaved = hash;
+}
+
+void GeometryEngine::forget_autosave(DocMeta& meta) {
+    if (meta.autosaved != 0) {
+        io::remove_autosave((std::filesystem::path(autosave_folder_) / (std::to_string(meta.id) + ".musa")).string());
+        meta.autosaved = 0;
+    }
 }
 
 void GeometryEngine::close_document(std::uint64_t id) {
@@ -22671,12 +22737,14 @@ void GeometryEngine::close_document(std::uint64_t id) {
     if (idx >= doc_metas_.size()) {
         return;
     }
+    forget_autosave(doc_metas_[idx]);
     if (doc_metas_.size() == 1) {
         // Never zero tabs: reset the sole document to a fresh empty drawing.
         reset_active_state();
         ++document_version_;
         doc_metas_[0].name = "Drawing" + std::to_string(++doc_name_counter_);
         doc_metas_[0].path.clear();
+        doc_metas_[0].folder.clear();
         doc_metas_[0].is_dxf_path = false;
         active_idx_ = 0;
         report("New drawing.");
@@ -22993,8 +23061,7 @@ void GeometryEngine::rebuild_and_publish() {
         }
         buf.image_defs.push_back(std::move(v));
     }
-    buf.image_dir = active_idx_ < doc_metas_.size() ? doc_dir_of(doc_metas_[active_idx_].path)
-                                                    : std::string();
+    buf.image_dir = active_folder();
     buf.image_frame = store_.image_frame();
     buf.mspace = MspaceInfo{};
     if (const ViewportData* mv = store_.viewport(store_.mspace_viewport())) {

@@ -38,6 +38,7 @@ and behavior:
 | QUICKCALC (QC) | The calculator palette: a number pad, scientific functions, unit conversion, history, paste to the command line. |
 | DWGPROPS | The drawing's properties: General, Summary (title, subject, author, keywords, comments, hyperlink base), Statistics and Custom fields, saved with the drawing. |
 | ISOLATEOBJECTS / HIDEOBJECTS / UNISOLATEOBJECTS | Hide everything but the selection, hide the selection, show everything again. Hidden objects are neither drawn nor pickable; the flag is saved with the drawing. |
+| SAVETIME | Minutes between automatic saves of the drawings with unsaved changes (10 by default, 0 turns them off; also in **Options**). After a crash, **Drawing Recovery** offers the copies at the next start. Each opens in a new tab, and the drawing's own file stays as it is. |
 | PICKBOX, PICKFIRST, PICKADD, PICKAUTO, PICKDRAG, HIGHLIGHT, SELECTIONPREVIEW, SELECTIONCYCLING | The selection system variables, `Enter new value for X <current>:`. |
 | COLOR (COL) / -COLOR / CECOLOR | The colour new objects take. COLOR opens the Select Color window: the Index Color palette (1 to 255, ByLayer) and True Color. -COLOR and CECOLOR ask `Enter default object color [Truecolor/COlorbook] <BYLAYER>:` -- BYLAYER, a number or a name (red ... white), or Truecolor (`Red, Green, Blue:`). |
 | LWEIGHT (LW) / -LWEIGHT / CELWEIGHT | The lineweight new objects take. LWEIGHT opens Lineweight Settings: ByLayer, Default and AutoCAD's 24 lineweights listed in mm or inches, Display Lineweight; -LWEIGHT asks `Enter default lineweight for new objects or [?]:` (a typed value goes to the nearest of them); CELWEIGHT takes -1 ByLayer, -3 Default or hundredths of a millimetre. |
@@ -210,7 +211,7 @@ and behavior:
 | DWGIN | Import geometry from a DWG file. |
 | DWGOUT | Export the drawing to a DWG file. |
 | PLOT | Plot or print the drawing to paper or PDF. |
-| OPTIONS (OP) | Change application settings: update checks and the performance overlay. |
+| OPTIONS (OP) | Change application settings: update checks, automatic save and the performance overlay. |
 | LTSCALE (LTS) | Set the global linetype scale factor. |
 
 ## Draw
@@ -614,7 +615,7 @@ phase covered **import, display, and selection**; authoring followed under issue
 | **LAYERSTATE** (`LAS`, -LAYERSTATE) -- `Enter an option [?/Save/Restore/Delete/Name]:`: named layer states with every layer's settings and the current layer, kept with the drawing (native v40) | LAYERSTATE / LAS | Implemented (#69; the Layer States Manager window, Import / Export and DXF not yet) |
 | **LAYWALK** -- the LayerWalk window: only the layers selected in its list are shown (Ctrl and Shift for several); Restore on exit puts every layer back as it was | LAYWALK | Implemented (#55; filters and Purge in the window not yet) |
 | **Crash reports** — if Musa CAD stops unexpectedly it writes a report (version, system, graphics driver, the drawing's file name, the last 96 command-line lines, the call stack); the next start shows it with **Save Report As…**, **Copy** and **Open Folder** to attach to an issue. **Save Bug Report…** in the application menu writes the same report on demand | application menu ▸ Save Bug Report… | Implemented |
-| **OPTIONS** — Updates: check automatically (once a day; on by default for packaged installs, off for source builds) and Check Now; Display: the performance overlay (frame rate / frame time in the drawing area, frame rate and build date in the title; off by default). Persisted per user | OP / application menu ▸ Options | Implemented |
+| **OPTIONS** — Updates: check automatically (once a day; on by default for packaged installs, off for source builds) and Check Now; Automatic Save: the minutes between saves (`SAVETIME`; 10, or Off); Display: the performance overlay (frame rate / frame time in the drawing area, frame rate and build date in the title; off by default). Persisted per user | OP / application menu ▸ Options | Implemented |
 | **Update check** — asks Flathub (the Flatpak) or the GitHub release (AppImage, Windows installer, macOS) for the latest version; a newer one shows as a status-bar note that opens the update step for this install (the `flatpak update` command, or the file to download); Skip This Version; `MUSACAD_NO_UPDATE_CHECK=1` turns it off for packagers and CI | application menu ▸ Check for Updates | Implemented |
 | **Command line** — `musacad <drawing>` opens a file (via the existing OpenDocumentCommand); `musacad --check <drawing>` validates it and exits non-zero on a parse error; `--help` / `--version`. Parsed before any Qt object exists, so it needs no display | shell | Implemented (issue #11) |
 | **Headless plot** — `musacad --plot <drawing> <out.pdf> [--paper A4] [--portrait\|--landscape] [--scale 1:5\|--fit] [--window x0,y0,x1,y1\|--extents] [--monochrome]`. Same loaders, snapshot builder, paper table, tessellation rule and PDF writer as the GUI's PLOT; offscreen Qt platform forced, so it runs from cron/CI/ssh. Exit codes 0/1/2/3 | shell | Implemented (issue #11) |

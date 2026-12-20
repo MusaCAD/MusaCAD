@@ -8,6 +8,12 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 
 ## Unreleased
 
+### Added
+- Automatic save. Every `SAVETIME` minutes (10 by default, 0 turns it off; also in
+  Options) Musa CAD keeps a copy of each drawing with unsaved changes. After a crash or a
+  power cut, Drawing Recovery offers the copies at the next start. Each one opens in a new
+  tab, and your own file changes only when you save it (#168).
+
 ### Fixed
 - A save or DXF export that fails, for example on a full disk, keeps the previous file.
   The new contents replace it only once they are completely written (#167).
