@@ -6,7 +6,7 @@
 All notable changes to Musa CAD are recorded here. This project aims to follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.11.0 - 2026-12-20
 
 ### Added
 - Drag a ribbon panel by its title to reorder it. An insertion mark shows its new

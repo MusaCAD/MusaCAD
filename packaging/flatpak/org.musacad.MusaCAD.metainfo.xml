@@ -94,6 +94,15 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.11.0" date="2026-12-20">
+      <description>
+        <p>Justify multiline text inside its box, see text lineweights on screen and let table
+        rows grow with their text. The common object snaps are on from the start. Make your
+        own tool palettes and keep ribbon layouts in workspaces. Tables are included in DXF
+        export, CSV data links are more reliable, and failed saves are reported. New drawings
+        use native format 51; earlier drawings still open.</p>
+      </description>
+    </release>
     <release version="0.10.0" date="2026-11-29">
       <description>
         <p>Test blocks before saving their definitions, with editor selection and undo history
