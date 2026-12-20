@@ -165,7 +165,7 @@ TEST_CASE("#46 SELECTSIMILAR by kind and layer; QSELECT by type, property and op
     e.submit(AddCircleCommand{{200, 50}, 10.0, 4, on_walls});
     e.submit(AddCircleCommand{{300, 50}, 30.0, 5});
     REQUIRE(wait_until(e, [](const auto& s) { return s.layers.size() == 2 && s.line_vertices.size() > 6; }));
-    std::uint64_t seen = 0;
+    std::uint64_t seen = e.snapshot().status_version; // past the new layer's own message
     e.submit(SelectPickCommand{{50, 0}, 2.0, false, true});
     REQUIRE(settle(e, seen));
     e.submit(SelectSimilarCommand{130}); // layer + name: the other WALLS line, not the layer-0 one
