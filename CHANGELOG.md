@@ -21,6 +21,14 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Page Setup Manager imports named setups from another `.musa` drawing. Select several
   setups at once and confirm before replacing matching names. Imported setups retain
   their paper, scale, orientation, offsets and plot style (#74).
+- Custom tool palettes hold the commands you use most. Right-click a palette tab to create
+  one, search for commands to add, and drag tools and tabs into order (#139).
+- Named workspaces restore the ribbon too: tab and panel order, hidden and floating panels
+  and the display mode. Drafting & Annotation restores the default ribbon (#134).
+- MTEXT with degree, diameter or other symbols opens in the visual editor. **Source** shows
+  its formatting codes, and you can switch back when the codes are supported (#146).
+- Tables are exported to DXF with their borders and labels, as lines and text. The
+  editable table and its data link stay in the `.musa` drawing (#154).
 - The multiline Text Editor has a **Justify** list, Top Left to Bottom Right, for new and
   existing text.
 
@@ -28,8 +36,26 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - New sessions start with the Endpoint, Midpoint, Center, Intersection, Perpendicular
   and Extension object snaps on (OSMODE 4263), so the common snaps work without
   opening Drafting Settings. Set OSMODE to 4133 for AutoCAD's smaller default set.
+- New drawings use native format 51, which keeps line breaks in table cells. Earlier
+  drawings still open; drawings saved in format 51 need this version or later (#152).
 
 ### Fixed
+- Saving or exporting to DXF reports an error when the disk fills up or the file cannot be
+  finished, and the drawing stays marked as changed (#148).
+- Exporting to DXF no longer marks unsaved changes in the native drawing as saved (#155).
+- FIND and TCASE change only visible text and keep formatting and fields. They also find
+  words split by formatting and inherited block attribute values (#141, #142, #143).
+- Unicode escapes in stacked MTEXT are drawn (#144).
+- CSV data links keep empty rows, quoted line breaks and spaces. A malformed file leaves
+  the linked table unchanged (#149).
+- Tables above 65,535 rows or columns are rejected with a message instead of being cut
+  short. DATAEXTRACTION can still write the full result to CSV (#151).
+- Line breaks in table cells appear on separate lines in the viewport, plots, EXPLODE
+  and DXF (#156).
+- Dragging a column in a table with more than 1,000 columns no longer changes a row (#158).
+- Double-clicking near a table divider opens the cell that was clicked (#160).
+- Extra tools of a floating ribbon panel open in its own window (#137), and closing Musa CAD
+  with a floating panel no longer risks a crash (#135).
 - Returning several floating ribbon panels keeps their order instead of reversing adjacent panels (#132).
 - Command macros use FROM and M2P reference points correctly. A macro paused for a
   point waits while a point modifier or one-time object snap is being entered (#128).
