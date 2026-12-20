@@ -86,7 +86,7 @@ void save_dxf_from(GeometryEngine& engine, const std::filesystem::path& p) {
     engine.consume_snapshot();
     const std::uint64_t before = engine.snapshot().document_version;
     engine.submit(SaveDocumentCommand{p.string(), true});
-    REQUIRE(wait_until(engine, [&](const auto& s) { return s.document_version > before && !s.dirty; }));
+    REQUIRE(wait_until(engine, [&](const auto& s) { return s.document_version > before; })); // an export leaves the drawing unsaved (#155)
     REQUIRE(std::filesystem::exists(p));
 }
 
