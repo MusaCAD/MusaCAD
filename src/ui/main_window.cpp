@@ -65,6 +65,7 @@
 #include <QTreeWidget>
 #include <QTemporaryDir>
 #include <map>
+#include "musacad/core/io/file_writer.hpp"
 #include "musacad/core/io/native_format.hpp"
 #include <QTabWidget>
 #include <QDoubleSpinBox>
@@ -7220,7 +7221,7 @@ bool MainWindow::selftest_page_setups() {
     processor_->redo();
     check(pump([&] { return engine_->snapshot().page_setups.size() == 2; }), "redo restores the entire import");
     const QString saved = files.filePath(QStringLiteral("imported.musa"));
-    engine_->submit(core::SaveDocumentCommand{saved.toStdString()});
+    submit_save(saved, false);
     check(pump([&] { return !engine_->snapshot().dirty; }), "imported setups save");
     engine_->submit(core::NewDocumentCommand{});
     check(pump([&] { return engine_->snapshot().page_setups.empty(); }), "drawing resets");
@@ -11851,7 +11852,52 @@ void MainWindow::save_to(const QString& path, bool dxf) {
     sync.active = viewport_->active_tile();
     engine_->submit(sync);
     // The engine binds the active document's path/tab-name on a successful native save.
+    submit_save(path, dxf);
+}
+
+void MainWindow::submit_save(const QString& path, bool dxf) {
+    ++saves_submitted_;
     engine_->submit(core::SaveDocumentCommand{path.toStdString(), dxf});
+}
+
+QString MainWindow::confirm_unchanged_on_disk(std::uint64_t id, const QString& path) {
+    // A save still under way changes the file too: let it finish, so that it is not taken for
+    // somebody else's.
+    if (!pump_with_progress(QStringLiteral("Saving…"),
+                            [this] { return viewport_->saves_handled() >= saves_submitted_; }, 60'000)) {
+        return path; // the engine is busy: the save waits its turn behind the other one
+    }
+    for (const core::DocumentInfo& d : viewport_->documents()) {
+        if (d.id != id || d.disk_stamp == 0 || QString::fromStdString(d.path) != path) {
+            continue;
+        }
+        const std::uint64_t now = core::io::file_stamp(d.path);
+        if (now == 0 || now == d.disk_stamp) {
+            break;
+        }
+        QMessageBox box(QMessageBox::Warning, QStringLiteral("File changed on disk"),
+                        QStringLiteral("%1 was changed by another program after you opened or last saved it. "
+                                       "Saving now replaces those changes.")
+                            .arg(QFileInfo(path).fileName()),
+                        QMessageBox::NoButton, this);
+        QPushButton* other = box.addButton(QStringLiteral("Save As…"), QMessageBox::AcceptRole);
+        QPushButton* overwrite = box.addButton(QStringLiteral("Overwrite"), QMessageBox::DestructiveRole);
+        box.addButton(QMessageBox::Cancel);
+        box.setDefaultButton(other);
+        box.exec();
+        if (box.clickedButton() == overwrite) {
+            return path;
+        }
+        if (box.clickedButton() != other) {
+            return {};
+        }
+        return save_path_with_extension(
+            QFileDialog::getSaveFileName(this, QStringLiteral("Save Drawing As"),
+                                         suggested_save_name(QStringLiteral(".musa")),
+                                         QStringLiteral("Musa CAD (*.musa)")),
+            QStringLiteral(".musa"));
+    }
+    return path;
 }
 
 void MainWindow::apply_vport_configuration(const char* kind) {
@@ -12184,7 +12230,7 @@ void MainWindow::file_save() {
         file_save_as();
         return;
     }
-    save_to(path, false);
+    save_to(confirm_unchanged_on_disk(viewport_->active_document_id(), path), false);
 }
 
 void MainWindow::file_save_as() {
@@ -12410,8 +12456,10 @@ bool MainWindow::prompt_save_document(std::uint64_t id, const QString& name, con
                 return false; // cancelled the path dialog -> abort
             }
             p = save_path_with_extension(p, QStringLiteral(".musa"));
+        } else if (p = confirm_unchanged_on_disk(id, p); p.isEmpty()) {
+            return false; // cancelled: the drawing stays open and unsaved
         }
-        engine_->submit(core::SaveDocumentCommand{p.toStdString(), false});
+        submit_save(p, false);
     }
     return true;
 }

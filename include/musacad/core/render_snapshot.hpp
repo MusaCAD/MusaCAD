@@ -206,6 +206,7 @@ struct DocumentInfo {
     std::string name;  ///< tab display name (filename or "DrawingN")
     std::string path;  ///< native file path ("" = untitled); drives Ctrl+S vs Save As
     bool dirty = false;
+    std::uint64_t disk_stamp = 0; ///< io::file_stamp of `path` as last opened or saved (0: none)
 };
 
 /// A construction line (XLINE/RAY) as the renderer needs it: it is infinite, so it is
@@ -449,6 +450,7 @@ struct RenderSnapshot {
     // document's flag (mirrors the active entry here). Not part of the checksum.
     std::vector<DocumentInfo> documents;
     std::uint64_t active_document_id = 0;
+    std::uint64_t saves_handled = 0; ///< how many SaveDocumentCommands have run
 
     void clear() noexcept {
         version = 0;

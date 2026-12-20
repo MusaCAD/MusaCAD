@@ -139,4 +139,19 @@ IoResult write_file(const std::string& path, std::string_view bytes) {
     return direct;
 }
 
+std::uint64_t file_stamp(const std::string& path) {
+    std::error_code ec;
+    const fs::file_time_type changed = fs::last_write_time(path, ec);
+    if (ec) {
+        return 0;
+    }
+    const std::uintmax_t size = fs::file_size(path, ec);
+    if (ec) {
+        return 0;
+    }
+    const auto ticks = static_cast<std::uint64_t>(changed.time_since_epoch().count());
+    const std::uint64_t stamp = (ticks * 0x9E3779B97F4A7C15ULL) ^ static_cast<std::uint64_t>(size);
+    return stamp == 0 ? 1 : stamp;
+}
+
 } // namespace musacad::core::io

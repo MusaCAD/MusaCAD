@@ -496,6 +496,11 @@ public:
         std::scoped_lock lock(docs_mutex_);
         return docs_cache_;
     }
+    /// How many saves the engine had run when documents() was as it is.
+    [[nodiscard]] std::uint64_t saves_handled() const {
+        std::scoped_lock lock(docs_mutex_);
+        return saves_handled_cache_;
+    }
     [[nodiscard]] std::uint64_t active_document_id() const {
         std::scoped_lock lock(docs_mutex_);
         return active_doc_id_cache_;
@@ -989,6 +994,7 @@ private:
     // Multi-document tab list, cached from the snapshot for the GUI thread.
     mutable std::mutex docs_mutex_;
     std::vector<core::DocumentInfo> docs_cache_;
+    std::uint64_t saves_handled_cache_ = 0;
     std::uint64_t active_doc_id_cache_ = 0;
 
     // Resolved object-dimension def points + the Standard style, cached from the
