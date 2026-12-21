@@ -6,25 +6,13 @@
 All notable changes to Musa CAD are recorded here. This project aims to follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.11.0 - 2026-12-21
 
 ### Added
 - Automatic save. Every `SAVETIME` minutes (10 by default, 0 turns it off; also in
   Options) Musa CAD keeps a copy of each drawing with unsaved changes. After a crash or a
   power cut, Drawing Recovery offers the copies at the next start. Each one opens in a new
   tab, and your own file changes only when you save it (#168).
-
-### Fixed
-- Saving a drawing that another program or person changed since you opened it asks first:
-  save under another name, overwrite it or cancel (#169).
-- Quitting no longer goes ahead when a drawing you chose to save could not be saved, and
-  no longer waits ten seconds after you discard a drawing's changes.
-- A save or DXF export that fails, for example on a full disk, keeps the previous file.
-  The new contents replace it only once they are completely written (#167).
-
-## 0.11.0 - 2026-12-20
-
-### Added
 - Drag a ribbon panel by its title to reorder it. An insertion mark shows its new
   position; Escape cancels. Dropping outside the ribbon floats the panel. Panel order
   is saved for the next session (#73).
@@ -56,6 +44,12 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   drawings still open; drawings saved in format 51 need this version or later (#152).
 
 ### Fixed
+- Saving a drawing that another program or person changed since you opened it asks first:
+  save under another name, overwrite it or cancel (#169).
+- Quitting no longer goes ahead when a drawing you chose to save could not be saved, and
+  no longer waits ten seconds after you discard a drawing's changes.
+- A save or DXF export that fails, for example on a full disk, keeps the previous file.
+  The new contents replace it only once they are completely written (#167).
 - Saving or exporting to DXF reports an error when the disk fills up or the file cannot be
   finished, and the drawing stays marked as changed (#148).
 - Exporting to DXF no longer marks unsaved changes in the native drawing as saved (#155).
