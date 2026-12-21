@@ -1396,7 +1396,7 @@ struct OpenDocumentCommand {
     /// The file is an automatic save of the drawing `original` ("" = it was never saved): the
     /// tab opens unsaved and with no path of its own, so saving asks where to. Needs new_tab.
     bool recovered = false;
-    std::string original;
+    std::string original{};
 };
 /// SAVETIME: writes a copy of every drawing with unsaved changes to `folder`, with a note of
 /// what it is a copy of (io::AutosavedDrawing). The drawings stay unsaved. Saving or closing a
