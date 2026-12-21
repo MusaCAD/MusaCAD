@@ -23,8 +23,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/MusaCAD/MusaCAD.git
-        tag: v0.10.0
-        commit: 8f3f2e2c7066c6b9df9bc9ebf2b059c4b2e4a369
+        tag: v0.11.0
+        commit: d4ac5562b61051740d38c53e99411810f5e58861
         x-checker-data:
           type: git
           tag-pattern: "^v([\\d.]+)$"
