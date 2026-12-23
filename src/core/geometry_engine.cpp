@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Pranay Kiran
 
+#include "musacad/core/object_fields.hpp"
 #include "musacad/core/geometry_engine.hpp"
 #include "musacad/core/image.hpp"
 
@@ -12453,20 +12454,48 @@ void GeometryEngine::apply_write_block(const WriteBlockCommand& c) {
 // %<Date>%, %<Time>%, %<Filename>% and %<Login>%. Refreshed on every rebuild, so a
 // field is as current as the last edit or REGEN (AutoCAD's FIELDEVAL on regen).
 text::FieldContext GeometryEngine::field_context_now() const {
-    text::FieldContext fc = text::make_field_context(active_idx_ < doc_metas_.size() ? doc_metas_[active_idx_].path
-                                                                                     : std::string());
-    // The drawing's own: its properties (DWGPROPS) and when it was created and saved.
-    const DrawingProps& dp = store_.drawing_props();
-    fc.title = dp.title;
-    fc.subject = dp.subject;
-    fc.author = dp.author;
-    fc.keywords = dp.keywords;
-    fc.comments = dp.comments;
-    fc.hyperlink_base = dp.hyperlink_base;
-    fc.custom = dp.custom;
-    fc.created = store_.times().created;
-    fc.saved = store_.times().updated;
-    return fc;
+    return text::field_context_of(store_, kernel_, active_idx_ < doc_metas_.size() ? doc_metas_[active_idx_].path
+                                                                                   : std::string());
+}
+
+void GeometryEngine::apply_field_object(const FieldObjectCommand& c) {
+    const EntityHandle h = pick_nearest(c.pick, c.radius);
+    const EntityProps* p = store_.props(h);
+    if (h.is_null() || p == nullptr) {
+        report("FIELD: no object found at that point.");
+        return;
+    }
+    auto object = std::make_shared<FieldObject>();
+    object->id = p->field_id;
+    if (object->id == 0) {
+        const std::uint16_t id = text::free_object_number(store_, all_live(), given_numbers_);
+        if (id == 0) {
+            report("FIELD: the drawing has no number left to name another object by.");
+            return;
+        }
+        object->id = id;
+        EntityProps changed = *p;
+        changed.field_id = id;
+        store_.set_props(h, changed);
+        // Undo and redo make the object again from what was recorded of it.
+        const auto mark = [&](std::vector<Group>& groups) {
+            for (Group& g : groups) {
+                for (Item& it : g.items) {
+                    if (it.handle == h) {
+                        modify_cmd_props(it.data, [&](EntityProps& r) { r.field_id = id; });
+                    }
+                }
+            }
+        };
+        mark(undo_);
+        mark(redo_);
+        geom_dirty_ = true;
+    }
+    object->serial = ++field_object_serial_;
+    object->kind = kind_name(h.kind);
+    object->properties = text::object_properties(store_, kernel_, h);
+    field_object_ = std::move(object);
+    dirty_ = true;
 }
 
 void GeometryEngine::apply_audit(bool fix) {
@@ -15929,6 +15958,22 @@ void set_cmd_order(Command& c, std::uint32_t order) {
 // A copy is a new object: drawn over the rest, not in its source's place in the draw order.
 void as_new_object(Command& c) {
     set_cmd_order(c, 0);
+    // Fields go on naming the object it was copied from.
+    std::visit(
+        [](auto& x) {
+            if constexpr (requires { x.props->field_id; }) {
+                if (x.props) {
+                    x.props->field_id = 0;
+                }
+            } else if constexpr (requires { x.props.field_id; }) {
+                x.props.field_id = 0;
+            } else if constexpr (requires { x.text.props->field_id; }) {
+                if (x.text.props) {
+                    x.text.props->field_id = 0;
+                }
+            }
+        },
+        c);
 }
 
 void modify_cmd_props(Command& c, const std::function<void(EntityProps&)>& fn) {
@@ -21053,6 +21098,9 @@ void GeometryEngine::apply_one(const Command& command) {
             if constexpr (std::is_same_v<T, SpellTextsCommand>) {
                 apply_spell_texts(c);
             }
+            if constexpr (std::is_same_v<T, FieldObjectCommand>) {
+                apply_field_object(c);
+            }
             if constexpr (std::is_same_v<T, FindTextCommand>) {
                 if (c.find.empty()) {
                     report("Nothing to find.");
@@ -23759,6 +23807,7 @@ void GeometryEngine::rebuild_and_publish() {
     buf.file_errors = file_errors_;
     buf.spell_texts = spell_texts_;
     buf.spell_id = spell_id_;
+    buf.field_object = field_object_;
     buf.active_document_id =
         active_idx_ < doc_metas_.size() ? doc_metas_[active_idx_].id : 0;
 

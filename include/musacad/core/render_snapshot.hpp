@@ -22,6 +22,7 @@
 #include "musacad/core/units.hpp"
 #include "musacad/core/mline.hpp"
 #include "musacad/core/page_setup.hpp"
+#include "musacad/core/object_fields.hpp"
 #include "musacad/core/properties.hpp"
 #include "musacad/core/properties_palette.hpp"
 #include "musacad/core/snap.hpp"
@@ -179,6 +180,14 @@ struct TextEditTarget {
     /// All cells share the table's center for choosing among overlapping entities.
     Vec2 owner_center{};
     int attach = -1; ///< an MTEXT's attachment (0..8), so its editor can change it; -1 for other text
+};
+
+/// The object picked for a field (FieldObjectCommand).
+struct FieldObject {
+    std::uint64_t serial = 0; ///< one more for each pick
+    std::uint32_t id = 0;     ///< EntityProps::field_id
+    std::string kind;
+    std::vector<text::ObjectProperty> properties;
 };
 
 /// A text SPELL checks. An object keeps its `order` when it is edited, unlike its handle.
@@ -467,6 +476,7 @@ struct RenderSnapshot {
     std::uint64_t sync_id = 0;       ///< the last SyncCommand done
     std::shared_ptr<const std::vector<SpellText>> spell_texts; ///< the last SpellTextsCommand's answer
     std::uint64_t spell_id = 0;
+    std::shared_ptr<const FieldObject> field_object; ///< the last FieldObjectCommand's answer
     std::uint64_t file_errors = 0;   ///< how many opens and saves have failed
 
     void clear() noexcept {

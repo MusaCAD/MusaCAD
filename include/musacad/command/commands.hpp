@@ -632,7 +632,7 @@ public:
     bool done() const override { return done_; }
 
 private:
-    enum class State { Name, Point, Height, Rotation } state_ = State::Name;
+    enum class State { Name, Object, Point, Height, Rotation } state_ = State::Name;
     std::string code_;
     core::Vec2 pos_{};
     double height_ = 2.5;

@@ -151,6 +151,7 @@ public:
     /// The last SyncCommand the published state includes, and the failed opens and saves.
     [[nodiscard]] std::uint64_t sync_id() const { return sync_id_.load(std::memory_order_acquire); }
     [[nodiscard]] std::uint64_t file_errors() const { return file_errors_.load(std::memory_order_acquire); }
+    [[nodiscard]] std::shared_ptr<const core::FieldObject> field_object();
     int field_dialog(std::string& code) override { return field_dialog_callback_ ? field_dialog_callback_(code) : -1; }
     void set_field_dialog_callback(std::function<int(std::string&)> cb) { field_dialog_callback_ = std::move(cb); }
     int tolerance_dialog(std::vector<std::string>& cells) override {
@@ -988,6 +989,7 @@ private:
     std::function<void()> quickcalc_callback_;
     std::function<void()> dwgprops_callback_;
     core::DrawingProps drawing_props_; ///< under layers_mutex_
+    std::shared_ptr<const core::FieldObject> field_object_; ///< under layers_mutex_
     core::DrawingTimes times_;         ///< under layers_mutex_
     std::atomic<int> selection_count_{0};
     std::atomic<std::uint32_t> selection_kinds_{0};

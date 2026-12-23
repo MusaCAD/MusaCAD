@@ -9,6 +9,7 @@
 
 #include "musacad/core/io/document.hpp"
 #include "musacad/core/io/dxf.hpp"
+#include "musacad/core/object_fields.hpp"
 #include "musacad/core/geometry_store.hpp"
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/native_kernel_2d.hpp"
@@ -489,8 +490,8 @@ int check_drawing(const CliOptions& o, std::string& out, std::string& err) {
     // letters are measured with the stroke font), FIELD values resolved for this file.
     core::GeometryStore store;
     core::io::populate_store(store, doc);
-    core::text::set_field_context(core::text::make_field_context(o.input));
     core::NativeKernel2D kernel;
+    core::text::set_field_context(core::text::field_context_of(store, kernel, o.input));
     core::TextCheckOptions options;
     options.lines = o.check_lines;
     if (o.plot.area == PlotRequest::Area::Window) {

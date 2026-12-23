@@ -10,6 +10,7 @@
 #include <chrono>
 #include <cstdint>
 #include <optional>
+#include <set>
 #include <stop_token>
 #include <string>
 #include <thread>
@@ -232,6 +233,10 @@ private:
     std::shared_ptr<const std::vector<SpellText>> spell_texts_;
     std::uint64_t spell_id_ = 0;
     void apply_spell_texts(const SpellTextsCommand& c);
+    std::shared_ptr<const FieldObject> field_object_;
+    std::uint64_t field_object_serial_ = 0;
+    std::set<std::uint16_t> given_numbers_; ///< EntityProps::field_id given this session
+    void apply_field_object(const FieldObjectCommand& c);
     EntityHandle text_edited_; ///< the object edit_texts is at
     [[nodiscard]] std::size_t doc_index(std::uint64_t id) const; // SIZE_MAX if absent
 

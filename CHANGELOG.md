@@ -28,6 +28,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   file. Both can be undone (#174).
 - `SPELL` checks the spelling of the drawing's text, attributes, tables and dimensions. It
   uses the Hunspell dictionaries on your computer and remembers the words you add (#62).
+- Fields of objects: a text can show the area, length, layer or another property of an
+  object and follow it as it changes. **Formula** fields work out sums, with other fields in
+  them (#62).
 - **Vertical** in the Text Style window and `-STYLE` writes the letters one under another,
   and is kept in DXF (#62).
 
@@ -36,6 +39,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   window include attached images. Only `musacad --plot` had them before.
 - Data links with a relative path are found from the drawing's folder, not from the folder
   the program was started in (#177).
+- Fields of the drawing's properties, such as Title and Author, are filled in by
+  `musacad --plot` and `musacad --check` too.
 
 ## 0.11.0 - 2026-12-21
 
