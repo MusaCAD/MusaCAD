@@ -168,6 +168,7 @@ Command capture_entity(const GeometryStore& store, EntityHandle h) {
         const InsertData* in = store.insert(h);
         AddInsertCommand c{in->block, in->pos, in->scale_x, in->scale_y, in->rotation, 0, in->props, {}};
         c.attribs = store.insert_attribs(*in);
+        c.clip = store.clip_of(*in);
         return c;
     }
     case EntityKind::Hatch: {
@@ -431,7 +432,7 @@ EntityHandle add_command_to_store(GeometryStore& store, const Command& cmd, Enti
                 }
             } else if constexpr (std::is_same_v<T, AddInsertCommand>) {
                 handle = store.add_insert(c.block, c.pos, c.scale_x, c.scale_y, c.rotation,
-                                          props_of(c.props), c.attribs);
+                                          props_of(c.props), c.attribs, c.clip);
             } else if constexpr (std::is_same_v<T, AddHatchCommand>) {
                 handle = store.add_hatch(c.loops, c.pattern_name, c.pattern_scale, c.pattern_angle,
                                          c.pattern_origin, props_of(c.props), c.color2);

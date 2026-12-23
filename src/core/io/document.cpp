@@ -15,8 +15,12 @@ std::string block_name_of(const GeometryStore& store, std::uint16_t idx) {
     const BlockDef* b = store.block(idx);
     return b != nullptr ? b->name : std::string();
 }
-DocInsert insert_to_doc(const GeometryStore& store, const InsertData& d, const std::vector<std::string>& values) {
+DocInsert insert_to_doc(const GeometryStore& store, const InsertData& d, const std::vector<std::string>& values,
+                        const std::shared_ptr<const InsertClip>& clip) {
     DocInsert di{block_name_of(store, d.block), d.pos, d.scale_x, d.scale_y, d.rotation, d.props, {}};
+    if (clip) {
+        di.clip = *clip;
+    }
     // Values pair with the definition's attdefs by position; stored by tag so a
     // re-ordered definition still finds them.
     if (const BlockDef* bd = store.block(d.block); bd != nullptr && !values.empty()) {
@@ -531,7 +535,7 @@ Document document_from_store(const GeometryStore& store) {
             bd.mtexts.push_back(DocMText{m.block, m.content, m.props});
         }
         for (const BlockInsert& ni : b->content.inserts) {
-            bd.inserts.push_back(insert_to_doc(store, ni, ni.attribs));
+            bd.inserts.push_back(insert_to_doc(store, ni, ni.attribs, ni.clip));
         }
         doc.block_defs.push_back(std::move(bd));
     }
@@ -546,7 +550,8 @@ Document document_from_store(const GeometryStore& store) {
     const auto& ins = store.inserts();
     for (std::uint32_t i = 0; i < ins.slot_count(); ++i) {
         if (ins.alive(i)) {
-            doc.inserts.push_back(insert_to_doc(store, ins.data()[i], store.insert_attribs(ins.data()[i])));
+            const InsertData& in = ins.data()[i];
+            doc.inserts.push_back(insert_to_doc(store, in, store.insert_attribs(in), store.clip_of(in)));
         }
     }
     return doc;
@@ -603,10 +608,13 @@ void populate_store(GeometryStore& store, const Document& doc) {
         }
         return values;
     };
+    const auto clip_of = [](const DocInsert& di) {
+        return di.clip ? std::make_shared<const InsertClip>(*di.clip) : std::shared_ptr<const InsertClip>{};
+    };
     const auto to_insert = [&](const DocInsert& di) {
         return BlockInsert{InsertData{resolve_block(di.block_name), di.pos,     di.scale_x,
                                       di.scale_y,                   di.rotation, di.props},
-                           values_of(di)};
+                           values_of(di), clip_of(di)};
     };
     if (!doc.block_defs.empty()) {
         std::vector<BlockDef> blocks;
@@ -671,7 +679,7 @@ void populate_store(GeometryStore& store, const Document& doc) {
     }
     for (const DocInsert& di : doc.inserts) {
         const std::uint16_t bi = resolve_block(di.block_name);
-        store.add_insert(bi, di.pos, di.scale_x, di.scale_y, di.rotation, di.props, values_of(di));
+        store.add_insert(bi, di.pos, di.scale_x, di.scale_y, di.rotation, di.props, values_of(di), clip_of(di));
     }
     for (const DocText& t : doc.texts) {
         const EntityHandle th = store.add_text(t.pos, t.height, t.rotation, t.justify, t.content, t.props,

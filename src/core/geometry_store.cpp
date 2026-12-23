@@ -734,9 +734,19 @@ std::string pack_attribs(const std::vector<std::string>& values) {
 
 EntityHandle GeometryStore::add_insert(std::uint16_t block, Vec2 pos, double scale_x,
                                        double scale_y, double rotation, EntityProps props,
-                                       const std::vector<std::string>& attribs) {
+                                       const std::vector<std::string>& attribs,
+                                       std::shared_ptr<const InsertClip> clip) {
     props = stamped(props); // a new object: drawn over the rest
     InsertData d{block, pos, scale_x, scale_y, rotation, props};
+    if (clip) {
+        // The one it had before an edit is likely the last, or near it.
+        const auto known = std::find(insert_clips_.rbegin(), insert_clips_.rend(), clip);
+        d.clip = static_cast<std::uint32_t>(insert_clips_.rend() - known);
+        if (known == insert_clips_.rend()) {
+            insert_clips_.push_back(std::move(clip));
+            d.clip = static_cast<std::uint32_t>(insert_clips_.size());
+        }
+    }
     if (!attribs.empty()) {
         const std::string packed = pack_attribs(attribs);
         d.attr_offset = static_cast<std::uint32_t>(string_pool_.size());
@@ -745,6 +755,10 @@ EntityHandle GeometryStore::add_insert(std::uint16_t block, Vec2 pos, double sca
     }
     const auto slot = inserts_.insert(d);
     return EntityHandle{slot.index, slot.generation, EntityKind::Insert};
+}
+
+std::shared_ptr<const InsertClip> GeometryStore::clip_of(const InsertData& in) const {
+    return in.clip != 0 && in.clip <= insert_clips_.size() ? insert_clips_[in.clip - 1] : nullptr;
 }
 
 std::vector<std::string> GeometryStore::insert_attribs(const InsertData& in) const {
@@ -975,6 +989,7 @@ void GeometryStore::clear() noexcept {
     spline_knot_pool_.clear();
     spline_fits_.clear();
     string_pool_.clear();
+    insert_clips_.clear();
     hatch_vtx_pool_.clear();
     hatch_loop_lens_.clear();
     celtscale_.clear();

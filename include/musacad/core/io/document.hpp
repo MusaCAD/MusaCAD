@@ -4,6 +4,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -11,6 +12,7 @@
 #include "musacad/core/drawing_props.hpp"
 #include "musacad/core/entity_handle.hpp"
 #include "musacad/core/hatch_pattern.hpp"
+#include "musacad/core/insert_clip.hpp"
 #include "musacad/core/linetype.hpp"
 #include "musacad/core/layout.hpp"
 #include "musacad/core/math/math.hpp"
@@ -341,6 +343,7 @@ struct DocInsert {
     double rotation = 0.0; ///< radians, CCW
     EntityProps props{};
     std::vector<DocAttrib> attribs; ///< attribute values (v28)
+    std::optional<InsertClip> clip = {}; ///< XCLIP: the part that shows (v52)
     friend bool operator==(const DocInsert&, const DocInsert&) = default;
 };
 

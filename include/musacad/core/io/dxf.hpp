@@ -42,6 +42,7 @@ struct R12Conversions {
     std::size_t tables = 0;
     std::size_t mlines = 0;
     std::size_t xlines = 0;
+    std::size_t clipped = 0;   ///< clipped block references, as the part that shows
     std::size_t images = 0;    ///< left out
     std::size_t wipeouts = 0;  ///< left out
     std::size_t viewports = 0; ///< left out

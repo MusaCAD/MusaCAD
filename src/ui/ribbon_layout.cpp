@@ -897,7 +897,11 @@ void MainWindow::build_ribbon() {
                 menu_of({macro(QStringLiteral("Attach Xref"), "XR", {"A"}), macro(QStringLiteral("Overlay Xref"), "XR", {"O"}), action("IAT", QStringLiteral("Attach Image"), "image")}));
     {
         QWidget* col = reference->add_column();
-        small(reference, col, QStringLiteral("Clip"), "ICL", "imageclip");
+        bind(reference->add_small_dropdown(col, asset("imageclip"), QStringLiteral("Clip"),
+                                           menu_of({action("XC", QStringLiteral("Clip Block or Xref"), "imageclip"),
+                                                    action("ICL", QStringLiteral("Clip Image"), "imageclip")}),
+                                           false),
+             "ICL");
         bind(reference->add_small_dropdown(col, asset("imageframe"), QStringLiteral("Frames"),
                                            menu_of({macro(QStringLiteral("Hide frames"), "IMAGEFRAME", {"0"}, "imageframe"),
                                                     macro(QStringLiteral("Show and plot frames"), "IMAGEFRAME", {"1"}, "imageframe"),

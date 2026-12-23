@@ -236,6 +236,7 @@ set(_musacad_test_files
     test_vports.cpp
     test_mspace.cpp
     test_xref.cpp
+    test_xclip.cpp
     test_compare.cpp
     test_image_polyclip.cpp
     test_dxf_image.cpp

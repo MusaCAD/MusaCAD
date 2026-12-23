@@ -34,6 +34,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `XREF`: **Overlay** attaches a drawing that is not passed on when this one is attached
   elsewhere, **Unload** keeps a reference without reading it, and the path can be full,
   relative or only the file name (#174).
+- `XCLIP` shows only part of a block or an external reference, inside a rectangle, a polygon
+  or a polyline. The boundary moves with the reference and is kept in DXF (#174).
 - Dynamic blocks. In the Block Editor, `BPARAMETER` adds a distance, point, angle, flip or
   visibility parameter, and `BACTION` says what it does: move, stretch, scale, array, rotate
   or flip. `BVSTATE`, `BVHIDE` and `BVSHOW` set up visibility states. Each reference then has

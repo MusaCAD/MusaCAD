@@ -26,8 +26,25 @@ constexpr std::size_t kMaxCurveSegments = 4096;
 
 Mat3 insert_matrix(const InsertData& ins, Vec2 base) {
     // Place the definition's base point at the reference's insertion point.
-    return Mat3::translation(ins.pos) * Mat3::rotation(ins.rotation) *
-           Mat3::scale({ins.scale_x, ins.scale_y}) * Mat3::translation({-base.x, -base.y});
+    return clip::placement(ins.pos, ins.scale_x, ins.scale_y, ins.rotation, base);
+}
+
+/// XCLIP: of what a reference drew (the segments and fills from these places on), only the
+/// part inside its boundary stays.
+void apply_clip(const InsertClip* clip, const Mat3& placed, std::vector<InsertSeg>& out, std::size_t segs,
+                std::vector<InsertFill>* fills, std::size_t first_fill) {
+    if (clip == nullptr || !clip->on || clip->boundary.size() < 3) {
+        return;
+    }
+    std::vector<Vec2> boundary;
+    boundary.reserve(clip->boundary.size());
+    for (const Vec2& p : clip->boundary) {
+        boundary.push_back(placed.transform_point(p));
+    }
+    clip::clip_segments(boundary, out, segs);
+    if (fills != nullptr) {
+        clip::clip_fills(boundary, *fills, first_fill);
+    }
 }
 
 std::size_t curve_segments(double radius, double sweep_abs, double tolerance) {
@@ -327,8 +344,11 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
             continue; // dangling nested reference -- skip, stay consistent
         }
         const ResolvedProps inh = member_props(store, nested.props, inherited);
-        emit_block(store, bd->content, xform * insert_matrix(nested, bd->base), inh, tol, depth + 1,
-                   &nested.attribs, out, fills);
+        const Mat3 placed = xform * insert_matrix(nested, bd->base);
+        const std::size_t segs = out.size();
+        const std::size_t first_fill = fills != nullptr ? fills->size() : 0;
+        emit_block(store, bd->content, placed, inh, tol, depth + 1, &nested.attribs, out, fills);
+        apply_clip(nested.clip.get(), placed, out, segs, fills, first_fill);
     }
 }
 
@@ -343,7 +363,11 @@ void resolve_insert(const GeometryStore& store, const InsertData& ins, double to
     const Layer* il = store.layer(ins.props.layer);
     const ResolvedProps inherited = resolve(ins.props, il != nullptr ? *il : Layer{});
     const std::vector<std::string> values = store.insert_attribs(ins);
-    emit_block(store, bd->content, insert_matrix(ins, bd->base), inherited, tolerance, 0, &values, out, fills);
+    const Mat3 placed = insert_matrix(ins, bd->base);
+    const std::size_t segs = out.size();
+    const std::size_t first_fill = fills != nullptr ? fills->size() : 0;
+    emit_block(store, bd->content, placed, inherited, tolerance, 0, &values, out, fills);
+    apply_clip(store.clip_of(ins).get(), placed, out, segs, fills, first_fill);
 }
 
 void resolve_block_shape(const GeometryStore& store, std::uint16_t block, double scale, double tolerance,

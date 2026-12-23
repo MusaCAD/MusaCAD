@@ -8,6 +8,7 @@
 #include <optional>
 #include <span>
 #include <cstdlib>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -18,6 +19,7 @@
 #include "musacad/core/entity_handle.hpp"
 #include "musacad/core/generational_arena.hpp"
 #include "musacad/core/hatch_pattern.hpp"
+#include "musacad/core/insert_clip.hpp"
 #include "musacad/core/math/math.hpp"
 #include "musacad/core/mtext_block.hpp"
 #include "musacad/core/table_types.hpp"
@@ -493,7 +495,12 @@ struct ImageData {
 
 /// A model-space block reference (its own arena). `block` indexes the block table.
 struct InsertData {
+    InsertData() = default;
+    InsertData(std::uint16_t block_index, Vec2 at, double sx = 1.0, double sy = 1.0, double turned = 0.0,
+               EntityProps own = {})
+        : block(block_index), pos(at), scale_x(sx), scale_y(sy), rotation(turned), props(own) {}
     std::uint16_t block = 0; ///< index into the block-definition table
+    std::uint32_t clip = 0;  ///< XCLIP: which of the store's clips, from 1 (GeometryStore::clip_of); 0 = none
     Vec2 pos;                ///< insertion point (world)
     double scale_x = 1.0;
     double scale_y = 1.0;
@@ -505,16 +512,19 @@ struct InsertData {
     std::uint32_t attr_len = 0;
 };
 
-/// A reference inside a block. It has its attribute values itself, as the pool the ones above
-/// are in belongs to one drawing, and blocks are copied from drawing to drawing.
+/// A reference inside a block. It has its attribute values and its clip itself, as the pools the
+/// ones above are in belong to one drawing, and blocks are copied from drawing to drawing.
 struct BlockInsert : InsertData {
     BlockInsert() = default;
-    BlockInsert(const InsertData& placed, std::vector<std::string> values = {})
-        : InsertData(placed), attribs(std::move(values)) {
+    BlockInsert(const InsertData& placed, std::vector<std::string> values = {},
+                std::shared_ptr<const InsertClip> shown = {})
+        : InsertData(placed), attribs(std::move(values)), clip(std::move(shown)) {
+        InsertData::clip = 0;
         attr_offset = 0;
         attr_len = 0;
     }
     std::vector<std::string> attribs; ///< one per definition attdef; empty = defaults
+    std::shared_ptr<const InsertClip> clip; ///< XCLIP: the part that shows; null = all
 };
 
 // Self-contained block-content primitives (pool-free, unlike the model-space
@@ -859,7 +869,10 @@ public:
     /// A model-space block reference into the block-definition table.
     EntityHandle add_insert(std::uint16_t block, Vec2 pos, double scale_x, double scale_y,
                             double rotation, EntityProps props = {},
-                            const std::vector<std::string>& attribs = {});
+                            const std::vector<std::string>& attribs = {},
+                            std::shared_ptr<const InsertClip> clip = {});
+    /// The clip of a reference (XCLIP); null when it has none.
+    [[nodiscard]] std::shared_ptr<const InsertClip> clip_of(const InsertData& in) const;
     /// An INSERT's attribute values (unpacked; empty when it carries none).
     [[nodiscard]] std::vector<std::string> insert_attribs(const InsertData& in) const;
     /// Replace an INSERT's attribute values (the old bytes stay orphaned in the pool,
@@ -1608,6 +1621,7 @@ private:
     std::vector<SplineFit> spline_fits_;    // splines' fit data (SplineData::fit_index)
     std::uint32_t next_order_ = kFirstOrder; // the draw order the last new object was given
     std::vector<char> string_pool_; // text content
+    std::vector<std::shared_ptr<const InsertClip>> insert_clips_; // InsertData::clip
     std::vector<Vec2> hatch_vtx_pool_;            // hatch boundary-loop vertices (all loops)
     std::vector<std::uint32_t> hatch_loop_lens_;  // per-loop vertex counts
 

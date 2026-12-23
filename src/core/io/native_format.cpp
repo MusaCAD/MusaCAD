@@ -1357,6 +1357,17 @@ std::string serialize_native(const Document& doc) {
             s += a.value;
             s += '\n';
         }
+        if (ins.clip) { // v52: XCLIP on|off n x y...
+            s += "INSERTCLIP ";
+            append_uint(s, ins.clip->on ? 1 : 0);
+            s += ' ';
+            append_uint(s, ins.clip->boundary.size());
+            for (const Vec2& p : ins.clip->boundary) {
+                s += ' ';
+                append_vec(s, p);
+            }
+            s += '\n';
+        }
     };
     const auto emit_block_content = [&](const DocBlockDef& b) {
         for (const DocLine& l : b.lines) {
@@ -4005,6 +4016,21 @@ IoResult parse_native(std::string_view text, Document& out) {
                                                sp == std::string::npos ? std::string() : al.substr(sp + 1)});
             }
             t_inserts->push_back(std::move(di));
+        } else if (key == "INSERTCLIP") { // the clip of the INSERT above
+            std::uint64_t on = 0;
+            std::uint64_t n = 0;
+            vals.clear();
+            if (t_inserts->empty() || tok.size() < 3 || !to_uint(tok[1], on) || on > 1 || !to_uint(tok[2], n) || n < 3 ||
+                n > tok.size() || tok.size() != 3 + 2 * n ||
+                !parse_doubles(tok, 3, static_cast<std::size_t>(2 * n), vals)) {
+                return fail("INSERTCLIP record malformed");
+            }
+            InsertClip clip;
+            clip.on = on != 0;
+            for (std::size_t i = 0; i + 1 < vals.size(); i += 2) {
+                clip.boundary.push_back({vals[i], vals[i + 1]});
+            }
+            t_inserts->back().clip = std::move(clip);
         } else if (key == "BLOCKDEF") {
             // BLOCKDEF basex basey; name on the next line; content until ENDBLOCKDEF (v9).
             vals.clear();

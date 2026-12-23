@@ -8236,6 +8236,150 @@ void ImageClipCommand::start(CommandContext& ctx) {
     ctx.set_prompt("Select image to clip: ");
 }
 
+void XclipUiCommand::start(CommandContext& ctx) {
+    if (ctx.has_selection()) {
+        selected(ctx);
+        return;
+    }
+    select_.begin(ctx, "Select objects: ");
+}
+
+void XclipUiCommand::selection_gesture(CommandContext& ctx) {
+    if (state_ == State::Select && select_.gesture(ctx) == SelectObjectsPhase::Result::Done) {
+        selected(ctx);
+    }
+}
+
+void XclipUiCommand::selected(CommandContext& ctx) {
+    if (!ctx.has_selection()) {
+        done_ = true;
+        return;
+    }
+    state_ = State::Option;
+    ctx.set_prompt("Enter clipping option [ON/OFF/Delete/generate Polyline/New boundary] <New>: ");
+}
+
+void XclipUiCommand::cancel(CommandContext& ctx) {
+    ctx.set_preview({});
+    ctx.echo("*Cancel*");
+    done_ = true;
+}
+
+void XclipUiCommand::send(CommandContext& ctx, core::XclipCommand c) {
+    ctx.set_preview({});
+    c.group = ctx.group_id();
+    ctx.submit(std::move(c));
+    done_ = true;
+}
+
+void XclipUiCommand::input(CommandContext& ctx, const std::string& text) {
+    using Op = core::XclipCommand::Op;
+    const std::string t = trimmed(text);
+    const std::string u = upper(t);
+    core::XclipCommand c;
+    switch (state_) {
+    case State::Select:
+        if (select_.input(ctx, text) == SelectObjectsPhase::Result::Done) {
+            selected(ctx);
+        }
+        return;
+    case State::Option:
+        if (t.empty() || u == "N" || u == "NEW" || u == "NEW BOUNDARY") {
+            state_ = State::Shape;
+            ctx.set_prompt("Specify clipping boundary [Select polyline/Polygonal/Rectangular] <Rectangular>: ");
+            return;
+        }
+        if (u == "ON") {
+            c.op = Op::On;
+        } else if (u == "OFF") {
+            c.op = Op::Off;
+        } else if (u == "D" || u == "DELETE") {
+            c.op = Op::Delete;
+        } else if (u == "P" || u == "POLYLINE" || u == "GENERATE POLYLINE") {
+            c.op = Op::Polyline;
+        } else {
+            ctx.echo("Enter ON, OFF, Delete, Polyline or New.");
+            return;
+        }
+        send(ctx, std::move(c));
+        return;
+    case State::Shape:
+        if (u == "S" || u == "SELECT" || u == "SELECT POLYLINE") {
+            state_ = State::Pick;
+            ctx.set_prompt("Select polyline: ");
+        } else if (u == "P" || u == "POLYGONAL") {
+            state_ = State::PolyFirst;
+            ctx.set_prompt("Specify first point: ");
+        } else if (t.empty() || u == "R" || u == "RECTANGULAR") {
+            state_ = State::First;
+            ctx.set_prompt("Specify first corner: ");
+        } else {
+            ctx.echo("Enter Select, Polygonal or Rectangular.");
+        }
+        return;
+    case State::Pick:
+        if (const auto p = read_point(ctx, text)) {
+            c.op = Op::FromPolyline;
+            c.pick = *p;
+            c.pick_radius = ctx.pick_radius();
+            send(ctx, std::move(c));
+        }
+        return;
+    case State::First:
+        if (const auto p = read_point(ctx, text)) {
+            first_ = *p;
+            ctx.set_last_point(*p);
+            state_ = State::Second;
+            ctx.set_preview({PreviewKind::Rectangle, {first_}});
+            ctx.set_prompt("Specify opposite corner: ");
+        }
+        return;
+    case State::Second:
+        if (const auto p = read_point(ctx, text)) {
+            c.boundary = {first_, {p->x, first_.y}, *p, {first_.x, p->y}};
+            send(ctx, std::move(c));
+        }
+        return;
+    case State::PolyFirst:
+        if (const auto p = read_point(ctx, text)) {
+            poly_ = {*p};
+            ctx.set_last_point(*p);
+            state_ = State::PolyNext;
+            ctx.set_preview({PreviewKind::Polyline, poly_});
+            ctx.set_prompt("Specify next point or [Undo]: ");
+        }
+        return;
+    case State::PolyNext:
+        if (t.empty() || u == "C" || u == "CLOSE") {
+            if (poly_.size() < 3) {
+                ctx.echo("A polygonal boundary needs at least three points.");
+                return;
+            }
+            c.boundary = poly_;
+            send(ctx, std::move(c));
+            return;
+        }
+        if (u == "U" || u == "UNDO") {
+            poly_.pop_back();
+            if (poly_.empty()) {
+                state_ = State::PolyFirst;
+                ctx.set_preview({});
+                ctx.set_prompt("Specify first point: ");
+                return;
+            }
+        } else if (const auto p = read_point(ctx, text)) {
+            poly_.push_back(*p);
+        } else {
+            return;
+        }
+        ctx.set_last_point(poly_.back());
+        ctx.set_preview({PreviewKind::Polyline, poly_});
+        ctx.set_prompt(poly_.size() >= 3 ? "Specify next point or [Undo/Close] <Close>: "
+                                         : "Specify next point or [Undo]: ");
+        return;
+    }
+}
+
 void ImageClipCommand::cancel(CommandContext& ctx) {
     ctx.echo("*Cancel*");
     done_ = true;
