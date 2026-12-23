@@ -17,6 +17,7 @@ add_library(musacad_ui STATIC
     plot.cpp
     image_export.cpp
     export_picture.cpp
+    transmit_dialog.cpp
     plot_dialog.cpp
     ribbon_bar.cpp
     ribbon_layout.cpp

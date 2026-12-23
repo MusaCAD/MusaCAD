@@ -338,6 +338,8 @@ CommandRegistry CommandRegistry::make_default() {
              "Save the drawing, a part of it or the layout in front as a JPEG image.");
     file_cmd({"SVGOUT"}, "SVGOUT", "assets/ribbon/export.svg",
              "Save the drawing, a part of it or the layout in front as an SVG file, in millimetres.");
+    file_cmd({"ETRANSMIT"}, "ETRANSMIT", "assets/ribbon/export.svg",
+             "Pack the drawing with every file it uses into a folder or a ZIP file.");
     reg({"PAGESETUP"}, [] { return std::make_unique<WindowCommand>("PAGESETUP", &ViewControl::page_setup_manager); },
         "assets/ribbon/settings.svg", "Name, change and delete page setups, and choose the one PLOT starts from.");
     reg({"PUBLISH"}, [] { return std::make_unique<WindowCommand>("PUBLISH", &ViewControl::publish); },

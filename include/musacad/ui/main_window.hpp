@@ -484,6 +484,7 @@ private:
     static void sheet_of(const core::LayoutInfo& layout, PlotSpec& spec);
     void export_pdf(); ///< EXPORTPDF: the sheet in front to a PDF file
     void export_picture(PictureFormat format); ///< PNGOUT, JPGOUT, SVGOUT: asks for the area, size and file
+    void open_transmit(); ///< ETRANSMIT: the drawing and every file it uses, in a folder or ZIP file
     void export_image() { export_picture(PictureFormat::Png); }
     void export_svg() { export_picture(PictureFormat::Svg); }
     /// Writes the page `spec` describes; false with a reason in `error`.

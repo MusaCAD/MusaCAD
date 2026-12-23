@@ -336,6 +336,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             slot = &MainWindow::export_image;
         } else if (action == "SVGOUT") {
             slot = &MainWindow::export_svg;
+        } else if (action == "ETRANSMIT") {
+            slot = &MainWindow::open_transmit;
         }
         if (slot != nullptr) {
             QTimer::singleShot(0, this, slot);
