@@ -321,15 +321,14 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
     if (depth + 1 >= kMaxBlockDepth) {
         return; // nesting guard: stop composing deeper
     }
-    for (const InsertData& nested : bc.inserts) {
+    for (const BlockInsert& nested : bc.inserts) {
         const BlockDef* bd = store.block(nested.block);
         if (bd == nullptr) {
             continue; // dangling nested reference -- skip, stay consistent
         }
         const ResolvedProps inh = member_props(store, nested.props, inherited);
-        const std::vector<std::string> nested_values = store.insert_attribs(nested);
         emit_block(store, bd->content, xform * insert_matrix(nested, bd->base), inh, tol, depth + 1,
-                   &nested_values, out, fills);
+                   &nested.attribs, out, fills);
     }
 }
 

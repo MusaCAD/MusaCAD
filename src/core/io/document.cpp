@@ -3,6 +3,7 @@
 
 #include "musacad/core/io/document.hpp"
 
+#include <algorithm>
 #include <unordered_map>
 
 #include "musacad/core/geometry_store.hpp"
@@ -14,11 +15,10 @@ std::string block_name_of(const GeometryStore& store, std::uint16_t idx) {
     const BlockDef* b = store.block(idx);
     return b != nullptr ? b->name : std::string();
 }
-DocInsert insert_to_doc(const GeometryStore& store, const InsertData& d) {
+DocInsert insert_to_doc(const GeometryStore& store, const InsertData& d, const std::vector<std::string>& values) {
     DocInsert di{block_name_of(store, d.block), d.pos, d.scale_x, d.scale_y, d.rotation, d.props, {}};
     // Values pair with the definition's attdefs by position; stored by tag so a
     // re-ordered definition still finds them.
-    const std::vector<std::string> values = store.insert_attribs(d);
     if (const BlockDef* bd = store.block(d.block); bd != nullptr && !values.empty()) {
         for (std::size_t i = 0; i < values.size() && i < bd->content.attdefs.size(); ++i) {
             di.attribs.push_back(DocAttrib{bd->content.attdefs[i].tag, values[i]});
@@ -530,8 +530,8 @@ Document document_from_store(const GeometryStore& store) {
         for (const BlockMText& m : b->content.mtexts) {
             bd.mtexts.push_back(DocMText{m.block, m.content, m.props});
         }
-        for (const InsertData& ni : b->content.inserts) {
-            bd.inserts.push_back(insert_to_doc(store, ni));
+        for (const BlockInsert& ni : b->content.inserts) {
+            bd.inserts.push_back(insert_to_doc(store, ni, ni.attribs));
         }
         doc.block_defs.push_back(std::move(bd));
     }
@@ -546,7 +546,7 @@ Document document_from_store(const GeometryStore& store) {
     const auto& ins = store.inserts();
     for (std::uint32_t i = 0; i < ins.slot_count(); ++i) {
         if (ins.alive(i)) {
-            doc.inserts.push_back(insert_to_doc(store, ins.data()[i]));
+            doc.inserts.push_back(insert_to_doc(store, ins.data()[i], store.insert_attribs(ins.data()[i])));
         }
     }
     return doc;
@@ -589,9 +589,24 @@ void populate_store(GeometryStore& store, const Document& doc) {
         const auto it = block_index.find(name);
         return it != block_index.end() ? it->second : 0;
     };
+    // Values by tag -> the definition's attdef order (unknown tags are dropped).
+    const auto values_of = [&](const DocInsert& di) {
+        std::vector<std::string> values;
+        const auto def = block_index.find(di.block_name);
+        if (def == block_index.end() || di.attribs.empty()) {
+            return values;
+        }
+        for (const DocAttDef& a : doc.block_defs[def->second].attdefs) {
+            const auto own = std::find_if(di.attribs.begin(), di.attribs.end(),
+                                          [&](const DocAttrib& at) { return at.tag == a.text.content; });
+            values.push_back(own != di.attribs.end() ? own->value : a.def);
+        }
+        return values;
+    };
     const auto to_insert = [&](const DocInsert& di) {
-        return InsertData{resolve_block(di.block_name), di.pos,     di.scale_x,
-                          di.scale_y,                   di.rotation, di.props};
+        return BlockInsert{InsertData{resolve_block(di.block_name), di.pos,     di.scale_x,
+                                      di.scale_y,                   di.rotation, di.props},
+                           values_of(di)};
     };
     if (!doc.block_defs.empty()) {
         std::vector<BlockDef> blocks;
@@ -656,22 +671,7 @@ void populate_store(GeometryStore& store, const Document& doc) {
     }
     for (const DocInsert& di : doc.inserts) {
         const std::uint16_t bi = resolve_block(di.block_name);
-        // Values by tag -> the definition's attdef order (unknown tags are dropped).
-        std::vector<std::string> values;
-        if (const BlockDef* bd = store.block(bi); bd != nullptr && !di.attribs.empty()) {
-            values.reserve(bd->content.attdefs.size());
-            for (const BlockAttDef& a : bd->content.attdefs) {
-                std::string v = a.def;
-                for (const DocAttrib& at : di.attribs) {
-                    if (at.tag == a.tag) {
-                        v = at.value;
-                        break;
-                    }
-                }
-                values.push_back(std::move(v));
-            }
-        }
-        store.add_insert(bi, di.pos, di.scale_x, di.scale_y, di.rotation, di.props, values);
+        store.add_insert(bi, di.pos, di.scale_x, di.scale_y, di.rotation, di.props, values_of(di));
     }
     for (const DocText& t : doc.texts) {
         const EntityHandle th = store.add_text(t.pos, t.height, t.rotation, t.justify, t.content, t.props,

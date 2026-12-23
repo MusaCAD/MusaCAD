@@ -505,6 +505,18 @@ struct InsertData {
     std::uint32_t attr_len = 0;
 };
 
+/// A reference inside a block. It has its attribute values itself, as the pool the ones above
+/// are in belongs to one drawing, and blocks are copied from drawing to drawing.
+struct BlockInsert : InsertData {
+    BlockInsert() = default;
+    BlockInsert(const InsertData& placed, std::vector<std::string> values = {})
+        : InsertData(placed), attribs(std::move(values)) {
+        attr_offset = 0;
+        attr_len = 0;
+    }
+    std::vector<std::string> attribs; ///< one per definition attdef; empty = defaults
+};
+
 // Self-contained block-content primitives (pool-free, unlike the model-space
 // records that index shared pools). LineData/CircleData/ArcData are already
 // self-contained, so they are reused directly.
@@ -566,7 +578,7 @@ struct BlockContent {
     std::vector<BlockText> texts;
     std::vector<BlockMText> mtexts;
     std::vector<BlockAttDef> attdefs; ///< attributes (ATTDEF), in prompt order
-    std::vector<InsertData> inserts; ///< nested block references
+    std::vector<BlockInsert> inserts; ///< nested block references
     std::vector<BlockHatch> hatches; ///< fills and patterns (v46)
     std::vector<MLineData> mlines;   ///< multilines (v49), in the drawing's multiline styles
 };
