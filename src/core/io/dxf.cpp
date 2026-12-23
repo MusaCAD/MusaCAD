@@ -521,7 +521,12 @@ bool has_wipeouts(const Document& doc) {
 // IMAGEDEF_REACTOR, WIPEOUT and WIPEOUTVARIABLES only when the CLASSES section declares them).
 void emit_classes(std::string& s, const Document& doc) {
     const bool wipeouts = has_wipeouts(doc);
-    if (doc.images.empty() && !wipeouts && doc.dim_refs.empty()) {
+    const auto clipped = [](const std::vector<DocInsert>& list) {
+        return std::any_of(list.begin(), list.end(), [](const DocInsert& in) { return in.clip.has_value(); });
+    };
+    const bool clips = clipped(doc.inserts) || std::any_of(doc.block_defs.begin(), doc.block_defs.end(),
+                                                           [&](const DocBlockDef& b) { return clipped(b.inserts); });
+    if (doc.images.empty() && !wipeouts && doc.dim_refs.empty() && !clips) {
         return;
     }
     code(s, 0, "SECTION");
@@ -534,6 +539,7 @@ void emit_classes(std::string& s, const Document& doc) {
         code(s, 3, n.starts_with("WIPEOUT")  ? "WipeOut|AutoCAD Express Tool|expresstools@autodesk.com"
                    : n == "DIMASSOC"         ? "AcDbDimAssoc|Product Desc:     AcDim ARX App For Dimension|"
                                                "Company:          Autodesk, Inc.|WEB Address:      www.autodesk.com"
+                   : n == "SPATIAL_FILTER"   ? "ObjectDBX Classes"
                                              : "ISM");
         code_i(s, 90, flags);
         code_i(s, 280, 0);
@@ -550,6 +556,9 @@ void emit_classes(std::string& s, const Document& doc) {
     }
     if (!doc.dim_refs.empty()) {
         cls("DIMASSOC", "AcDbDimAssoc", 0, 0);
+    }
+    if (clips) {
+        cls("SPATIAL_FILTER", "AcDbSpatialFilter", 0, 0);
     }
     code(s, 0, "ENDSEC");
 }
@@ -916,6 +925,17 @@ struct WriterRefs {
     std::unordered_map<std::uint32_t, std::size_t> assoc_of_dim;               ///< dimension -> dim_assocs
     std::unordered_map<std::uint64_t, std::uint64_t> handle_of;                ///< object key -> its handle
     std::unordered_map<std::uint32_t, std::uint64_t> hatch_handle;             ///< associative hatch -> its handle
+    /// XCLIP: a clipped INSERT, with the handles of its extension dictionary, of the dictionary
+    /// in that and of the SPATIAL_FILTER in that one.
+    struct Clip {
+        const DocInsert* in = nullptr;
+        Vec2 base{};
+        std::uint64_t insert = 0;
+        std::uint64_t dict = 0;
+        std::uint64_t filters = 0;
+        std::uint64_t filter = 0;
+    };
+    std::vector<Clip> clips;
     std::size_t entities_begin = 0;
     std::size_t blocks_begin = 0;
     std::size_t blocks_end = 0;
@@ -942,6 +962,7 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
         return (static_cast<std::uint64_t>(k) << 32) | static_cast<std::uint64_t>(i);
     };
     refs.dim_assocs.clear();
+    refs.clips.clear();
     refs.reactors_on.clear();
     refs.assoc_of_dim.clear();
     refs.handle_of.clear();
@@ -1885,7 +1906,19 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
     // Model-space block references.
     const auto emit_insert = [&](const DocInsert& in) {
         code(s, 0, "INSERT");
-        const std::uint64_t parent = emit_props(s, doc, in.props);
+        const std::uint64_t parent = emit_handle(s);
+        const auto placed_block = std::find_if(doc.block_defs.begin(), doc.block_defs.end(),
+                                               [&](const DocBlockDef& b) { return b.name == in.block_name; });
+        if (in.clip && placed_block != doc.block_defs.end() &&
+            clip::inverse_placement(in.pos, in.scale_x, in.scale_y, in.rotation, placed_block->base)) {
+            const std::uint64_t dict = g_handle;
+            g_handle += 3;
+            refs.clips.push_back({&in, placed_block->base, parent, dict, dict + 1, dict + 2});
+            code(s, 102, "{ACAD_XDICTIONARY");
+            code(s, 360, handle_hex(dict));
+            code(s, 102, "}");
+        }
+        emit_props_body(s, doc, in.props);
         code(s, 100, "AcDbBlockReference");
         // Attributes follow as ATTRIB entities (66 = 1) and end with SEQEND, each placed
         // where the definition's attdef lands under this insert's transform.
@@ -2378,6 +2411,55 @@ void emit_objects(std::string& s, const Document& doc, const WriterRefs& refs) {
             code_d(s, 20, 0.0);
             code_d(s, 30, 2.0e50);
             code_i(s, 75, 0);
+        }
+    }
+    // XCLIP: SPATIAL_FILTER, under ACAD_FILTER and SPATIAL in the reference's extension
+    // dictionary. The boundary is where it is in the drawing; the first matrix takes it back
+    // into the block, the second is the boundary's own frame (the drawing's).
+    for (const WriterRefs::Clip& c : refs.clips) {
+        const DocInsert& in = *c.in;
+        const Mat3 to = clip::placement(in.pos, in.scale_x, in.scale_y, in.rotation, c.base);
+        const Mat3 back = clip::inverse_placement(in.pos, in.scale_x, in.scale_y, in.rotation, c.base).value_or(Mat3::identity());
+        const auto dictionary = [&](std::uint64_t handle, std::uint64_t owner, const char* key, std::uint64_t entry) {
+            code(s, 0, "DICTIONARY");
+            code(s, 5, handle_hex(handle));
+            code(s, 330, handle_hex(owner));
+            code(s, 100, "AcDbDictionary");
+            code_i(s, 280, 1);
+            code_i(s, 281, 1);
+            code(s, 3, key);
+            code(s, 360, handle_hex(entry));
+        };
+        dictionary(c.dict, c.insert, "ACAD_FILTER", c.filters);
+        dictionary(c.filters, c.dict, "SPATIAL", c.filter);
+        code(s, 0, "SPATIAL_FILTER");
+        code(s, 5, handle_hex(c.filter));
+        code(s, 102, "{ACAD_REACTORS");
+        code(s, 330, handle_hex(c.filters));
+        code(s, 102, "}");
+        code(s, 330, handle_hex(c.filters));
+        code(s, 100, "AcDbFilter");
+        code(s, 100, "AcDbSpatialFilter");
+        code_i(s, 70, static_cast<long>(in.clip->boundary.size()));
+        for (const Vec2& p : in.clip->boundary) {
+            const Vec2 w = to.transform_point(p);
+            code_d(s, 10, w.x);
+            code_d(s, 20, w.y);
+        }
+        code_d(s, 210, 0.0);
+        code_d(s, 220, 0.0);
+        code_d(s, 230, 1.0);
+        code_d(s, 11, 0.0);
+        code_d(s, 21, 0.0);
+        code_d(s, 31, 0.0);
+        code_i(s, 71, in.clip->on ? 1 : 0);
+        code_i(s, 72, 0);
+        code_i(s, 73, 0);
+        for (const Mat3& m : {back, Mat3::identity()}) { // three rows of four, the shift last
+            for (const double v : {m.at(0, 0), m.at(0, 1), 0.0, m.at(0, 2), m.at(1, 0), m.at(1, 1), 0.0, m.at(1, 2),
+                                   0.0, 0.0, 1.0, 0.0}) {
+                code_d(s, 40, v);
+            }
         }
     }
     if (!images) {
@@ -3352,6 +3434,99 @@ IoResult parse_dxf(const std::string& text, Document& out) {
     // A SOLID or TRACE: a filled triangle or quad. Its corners run 1 2 4 3 around the
     // outline (the fourth repeats the third on a triangle). Coordinates are in the entity's
     // own frame, like an arc's.
+    // XCLIP: the SPATIAL_FILTER objects and the dictionaries that lead to them, by handle. They
+    // come after the references, so they are read first.
+    std::map<std::string, InsertClip> spatial_filters;
+    std::map<std::string, std::map<std::string, std::string>> dictionaries; // entry -> handle
+    {
+        bool objects = false;
+        for (std::size_t k = 0; k < pairs.size();) {
+            if (pairs[k].code != 0) {
+                ++k;
+                continue;
+            }
+            std::size_t end = k + 1;
+            while (end < pairs.size() && pairs[end].code != 0) {
+                ++end;
+            }
+            if (pairs[k].value == "SECTION" && k + 1 < end) {
+                objects = pairs[k + 1].value == "OBJECTS";
+            } else if (objects && pairs[k].value == "DICTIONARY") {
+                std::map<std::string, std::string> entries;
+                std::string handle;
+                for (std::size_t q = k + 1; q + 1 < end; ++q) {
+                    if (pairs[q].code == 5) {
+                        handle = upper_hex(pairs[q].value);
+                    } else if (pairs[q].code == 3 && (pairs[q + 1].code == 350 || pairs[q + 1].code == 360)) {
+                        entries[pairs[q].value] = upper_hex(pairs[q + 1].value);
+                    }
+                }
+                if (entries.contains("ACAD_FILTER") || entries.contains("SPATIAL")) {
+                    dictionaries[handle] = std::move(entries);
+                }
+            } else if (objects && pairs[k].value == "SPATIAL_FILTER") {
+                InsertClip c;
+                std::string handle;
+                std::vector<double> m;
+                for (std::size_t q = k + 1; q < end; ++q) {
+                    const Pair& p = pairs[q];
+                    if (p.code == 5) {
+                        handle = upper_hex(p.value);
+                    } else if (p.code == 10) {
+                        c.boundary.push_back({to_d(p.value), 0.0});
+                    } else if (p.code == 20 && !c.boundary.empty()) {
+                        c.boundary.back().y = to_d(p.value);
+                    } else if (p.code == 71) {
+                        c.on = to_l(p.value) != 0;
+                    } else if (p.code == 40) {
+                        m.push_back(to_d(p.value));
+                    }
+                }
+                if (c.boundary.size() == 2) { // opposite corners
+                    const Vec2 a = c.boundary[0];
+                    const Vec2 b = c.boundary[1];
+                    c.boundary = {a, {b.x, a.y}, b, {a.x, b.y}};
+                }
+                if (m.size() >= 24) {
+                    // The last 24: the block's inverse transform, then the one into the
+                    // boundary's frame, which is turned round here (flat: x and y).
+                    const double* back = m.data() + (m.size() - 24);
+                    const double* own = back + 12;
+                    const double det = own[0] * own[5] - own[1] * own[4];
+                    if (std::abs(det) > 1e-300) {
+                        for (Vec2& p : c.boundary) {
+                            const double x = p.x - own[3];
+                            const double y = p.y - own[7];
+                            const Vec2 w{(own[5] * x - own[1] * y) / det, (own[0] * y - own[4] * x) / det};
+                            p = {back[0] * w.x + back[1] * w.y + back[3], back[4] * w.x + back[5] * w.y + back[7]};
+                        }
+                        if (clip::valid_boundary(c.boundary)) {
+                            spatial_filters[handle] = std::move(c);
+                        }
+                    }
+                }
+            }
+            k = end;
+        }
+    }
+    /// The clip of an INSERT: its extension dictionary, ACAD_FILTER, SPATIAL.
+    const auto clip_of_insert = [&](const std::vector<Pair>& body) -> const InsertClip* {
+        const auto entry = [&](const std::string& dict, const char* key) {
+            const auto d = dictionaries.find(dict);
+            if (d == dictionaries.end()) {
+                return std::string();
+            }
+            const auto e = d->second.find(key);
+            return e != d->second.end() ? e->second : std::string();
+        };
+        for (std::size_t q = 0; q + 1 < body.size() && !spatial_filters.empty(); ++q) {
+            if (body[q].code == 102 && body[q].value == "{ACAD_XDICTIONARY") {
+                const auto f = spatial_filters.find(entry(entry(upper_hex(body[q + 1].value), "ACAD_FILTER"), "SPATIAL"));
+                return f != spatial_filters.end() ? &f->second : nullptr;
+            }
+        }
+        return nullptr;
+    };
     const auto solid_outline = [&](const std::vector<Pair>& body, bool mirrored) {
         const auto corner = [&](int cx, int cy) {
             return Vec2{mirrored ? -getd(body, cx) : getd(body, cx), getd(body, cy)};
@@ -3418,6 +3593,19 @@ IoResult parse_dxf(const std::string& text, Document& out) {
             const Vec2 across = Vec2{std::cos(ins.rotation), std::sin(ins.rotation)} * getd(body, 44);
             const Vec2 up = Vec2{-std::sin(ins.rotation), std::cos(ins.rotation)} * getd(body, 45);
             const Vec2 origin = ins.pos;
+            if (const InsertClip* c = clip_of_insert(body)) {
+                ins.clip = *c;
+            }
+            // One boundary for the whole grid: in each copy's block it is that much further back.
+            const auto shift_clip = [&](DocInsert& at) {
+                const auto back = clip::inverse_placement({}, at.scale_x, at.scale_y, at.rotation, {});
+                if (at.clip && back) {
+                    const Vec2 by = back->transform_point(at.pos - origin);
+                    for (Vec2& p : at.clip->boundary) {
+                        p -= by;
+                    }
+                }
+            };
             for (long r = 0; r < rows; ++r) {
                 for (long c = 0; c < cols; ++c) {
                     if (r == rows - 1 && c == cols - 1) {
@@ -3425,10 +3613,12 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                     }
                     DocInsert copy = ins;
                     copy.pos = origin + across * static_cast<double>(c) + up * static_cast<double>(r);
+                    shift_clip(copy);
                     sink.inserts->push_back(std::move(copy));
                 }
             }
             ins.pos = origin + across * static_cast<double>(cols - 1) + up * static_cast<double>(rows - 1);
+            shift_clip(ins);
             sink.inserts->push_back(std::move(ins));
             return;
         }

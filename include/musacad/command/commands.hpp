@@ -3018,6 +3018,30 @@ private:
     bool done_ = false;
 };
 
+/// XCLIP (XC): the part of block references and xrefs that shows -- a new boundary from two
+/// corners, points or a polyline; ON / OFF; Delete; or the boundary drawn as a polyline.
+class XclipUiCommand final : public ICommand {
+public:
+    std::string name() const override { return "XCLIP"; }
+    void start(CommandContext& ctx) override;
+    void input(CommandContext& ctx, const std::string& text) override;
+    void cancel(CommandContext& ctx) override;
+    bool done() const override { return done_; }
+    bool in_selection_phase() const override { return !done_ && select_.active(); }
+    bool selection_removing() const override { return select_.removing(); }
+    void selection_gesture(CommandContext& ctx) override;
+
+private:
+    enum class State : std::uint8_t { Select, Option, Shape, Pick, First, Second, PolyFirst, PolyNext };
+    void selected(CommandContext& ctx);
+    void send(CommandContext& ctx, core::XclipCommand c);
+    State state_ = State::Select;
+    SelectObjectsPhase select_;
+    core::Vec2 first_{};
+    std::vector<core::Vec2> poly_;
+    bool done_ = false;
+};
+
 /// IMAGEFRAME: 0 hidden, 1 shown and plotted, 2 shown on screen only.
 /// DIMEX (Express Tools): `Dimension styles to export <*>:`, then the file (a Save window,
 /// or `Export filename:` on the command line). DIMIM: the file (an Open window, or `Import

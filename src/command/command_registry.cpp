@@ -619,6 +619,8 @@ CommandRegistry CommandRegistry::make_default() {
         "Save the working set back into the block definition, or discard the changes.");
     reg({"IAT", "IMAGEATTACH", "-IMAGEATTACH"}, [] { return std::make_unique<ImageAttachCommand>(); }, "",
         "Attach a raster image (PNG, JPEG, BMP, ...): file, embed or reference, insertion point, scale, rotation.");
+    reg({"XC", "XCLIP"}, [] { return std::make_unique<XclipUiCommand>(); }, "assets/ribbon/imageclip.svg",
+        "Show only part of a block reference or xref: a boundary, ON, OFF, Delete.");
     reg({"ICL", "IMAGECLIP"}, [] { return std::make_unique<ImageClipCommand>(); }, "",
         "Clip an image to a rectangular or polygonal boundary, or delete, switch on or off its boundary.");
     reg({"ISOPLANE"}, [] { return std::make_unique<IsoPlaneCommand>(false); }, "",

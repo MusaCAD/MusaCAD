@@ -4,6 +4,7 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <variant>
@@ -25,6 +26,7 @@
 #include "musacad/core/properties.hpp"
 #include "musacad/core/properties_palette.hpp"
 #include "musacad/core/hatch_pattern.hpp"
+#include "musacad/core/insert_clip.hpp"
 #include "musacad/core/mline.hpp"
 #include "musacad/core/spline_fit.hpp"
 
@@ -1807,6 +1809,18 @@ struct AddInsertCommand {
     std::uint64_t group = 0;
     std::optional<EntityProps> props = {};
     std::vector<std::string> attribs; ///< attribute values in the block's attdef order
+    std::shared_ptr<const InsertClip> clip = {}; ///< XCLIP: the part that shows; null = all
+};
+
+/// XCLIP (#174) on the selected block references: a new boundary (`boundary`, or the vertices
+/// of the polyline at `pick`), clipping on or off, the boundary deleted, or drawn as a polyline.
+struct XclipCommand {
+    enum class Op : std::uint8_t { New, FromPolyline, On, Off, Delete, Polyline };
+    Op op = Op::New;
+    std::vector<Vec2> boundary; ///< where it is in the drawing
+    Vec2 pick{};
+    double pick_radius = 0.0;
+    std::uint64_t group = 0;
 };
 
 /// Create a HATCH from closed boundary loops (loop 0 = outer, the rest islands), a
@@ -2804,7 +2818,7 @@ using Command =
                  CreateViewportCommand, SetViewportViewCommand, EnterMspaceCommand, LeaveMspaceCommand,
                  XrefAttachCommand, XrefReloadCommand, XrefDetachCommand, XrefListCommand,
                  CompareCommand, XrefBindCommand, XrefPathCommand, XrefModeCommand, XrefChangeCommand,
-                 SetImagePolyClipCommand, SetViewportLayerFreezeCommand,
+                 SetImagePolyClipCommand, XclipCommand, SetViewportLayerFreezeCommand,
                  SetInsertAttribsCommand, SetBlockAttDefsCommand, VportsCommand,
                  DividePathCommand, BreakCommand,
                  AlignSelectionCommand, LengthenCommand, PurgeCommand, StretchPreviewCommand,

@@ -574,9 +574,21 @@ private:
         for (const DocAttDef& a : d.attdefs) {
             text_entity("ATTDEF", a.text, a.def, a.text.content, &a);
         }
+        std::vector<DocInsert> clipped; // R12 has no clipping: the part that shows, as drawn
         for (const DocInsert& in : d.inserts) {
-            insert(in);
+            if (in.clip && in.clip->on) {
+                clipped.push_back(in);
+            } else {
+                insert(in);
+            }
         }
+        as_drawn(clipped, done_.clipped, [this](Document& x, DocInsert in) {
+            if (x.block_defs.empty()) {
+                x.block_defs = doc_.block_defs;
+                x.mline_styles = doc_.mline_styles;
+            }
+            x.inserts.push_back(std::move(in));
+        });
     }
 
     void block(const DocBlockDef& b) {
@@ -850,6 +862,7 @@ std::string R12Conversions::summary() const {
     add(turned, tables, "table", "tables");
     add(turned, mlines, "multiline", "multilines");
     add(turned, xlines, "construction line", "construction lines");
+    add(turned, clipped, "clipped block reference", "clipped block references");
     add(left, images, "image", "images");
     add(left, wipeouts, "wipeout", "wipeouts");
     add(left, viewports, "viewport", "viewports");

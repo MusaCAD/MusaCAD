@@ -8521,7 +8521,7 @@ void GeometryEngine::apply_explode(std::uint64_t group, bool burst, const Nested
                 parts.push_back(AddInsertCommand{sub.block, xf(sub.pos), sub.scale_x * in->scale_x,
                                                  sub.scale_y * in->scale_y,
                                                  sub.rotation + in->rotation, 0, sub.props,
-                                                 sub.attribs});
+                                                 sub.attribs, sub.clip});
             }
             for (const BlockHatch& bh : def.content.hatches) {
                 AddHatchCommand hc;
@@ -9181,7 +9181,7 @@ void collect_block_content_from(const GeometryStore& st, const std::vector<Entit
             break;
         }
         case EntityKind::Insert:
-            content.inserts.emplace_back(*st.insert(h), st.insert_attribs(*st.insert(h))); // nests
+            content.inserts.emplace_back(*st.insert(h), st.insert_attribs(*st.insert(h)), st.clip_of(*st.insert(h))); // nests
             break;
         case EntityKind::MLine:
             content.mlines.push_back(*st.mline(h));
@@ -12402,6 +12402,123 @@ void GeometryEngine::apply_xref_path(const XrefPathCommand& c) {
     report("XREF: no xref named \"" + c.name + "\".");
 }
 
+void GeometryEngine::apply_xclip(const XclipCommand& c) {
+    using Op = XclipCommand::Op;
+    std::vector<Vec2> boundary = c.boundary;
+    if (c.op == Op::FromPolyline) {
+        const PolylineData* pl = store_.polyline(pick_nearest(c.pick, c.pick_radius));
+        if (pl == nullptr) {
+            report("XCLIP: select a polyline.");
+            return;
+        }
+        const auto verts = store_.vertices_of(*pl);
+        boundary.assign(verts.begin(), verts.end()); // arcs count as straight, as in AutoCAD
+    }
+    const bool fresh = c.op == Op::New || c.op == Op::FromPolyline;
+    if (fresh) {
+        boundary.erase(std::unique(boundary.begin(), boundary.end()), boundary.end());
+        if (boundary.size() > 1 && boundary.front() == boundary.back()) {
+            boundary.pop_back();
+        }
+        if (!clip::valid_boundary(boundary)) {
+            report("XCLIP: the boundary must have an area and not cross itself.");
+            return;
+        }
+    }
+    const std::vector<EntityHandle> chosen(selection_.begin(), selection_.end());
+    std::vector<EntityHandle> after;
+    std::size_t references = 0;
+    std::size_t done = 0;
+    for (const EntityHandle h : chosen) {
+        const InsertData* in = store_.insert(h);
+        const BlockDef* def = in != nullptr ? store_.block(in->block) : nullptr;
+        if (def == nullptr || !selectable(h)) {
+            after.push_back(h);
+            continue;
+        }
+        ++references;
+        const std::shared_ptr<const InsertClip> had = store_.clip_of(*in);
+        std::shared_ptr<const InsertClip> next;
+        if (c.op == Op::Polyline) {
+            after.push_back(h);
+            if (had) {
+                const Mat3 m = clip::placement(in->pos, in->scale_x, in->scale_y, in->rotation, def->base);
+                AddPolylineCommand pl;
+                for (const Vec2& p : had->boundary) {
+                    pl.points.push_back(m.transform_point(p));
+                }
+                pl.closed = true;
+                const EntityHandle nh = create_indexed(Command{pl});
+                push_create_item(c.group, nh, capture_entity(nh));
+                ++done;
+            }
+            continue;
+        }
+        if (fresh) {
+            const std::optional<Mat3> back =
+                clip::inverse_placement(in->pos, in->scale_x, in->scale_y, in->rotation, def->base);
+            if (!back) {
+                after.push_back(h);
+                continue;
+            }
+            InsertClip made;
+            for (const Vec2& p : boundary) {
+                made.boundary.push_back(back->transform_point(p));
+            }
+            next = std::make_shared<const InsertClip>(std::move(made));
+        } else if (!had || (c.op != Op::Delete && had->on == (c.op == Op::On))) {
+            after.push_back(h); // no boundary, or it is so already
+            done += had ? 1U : 0U;
+            continue;
+        } else if (c.op != Op::Delete) {
+            InsertClip made = *had;
+            made.on = c.op == Op::On;
+            next = std::make_shared<const InsertClip>(std::move(made));
+        }
+        const Command original = capture_entity(h);
+        AddInsertCommand edited = std::get<AddInsertCommand>(original);
+        edited.clip = std::move(next);
+        remove_indexed(h);
+        push_erase_item(c.group, h, original);
+        const Command add = edited;
+        const EntityHandle nh = create_indexed(add);
+        push_create_item(c.group, nh, add);
+        after.push_back(nh);
+        ++done;
+    }
+    if (references == 0) {
+        report("XCLIP: select a block reference or an xref.");
+        return;
+    }
+    if (done == 0) {
+        report(fresh ? "XCLIP: nothing to clip." : "XCLIP: no clipping boundary on what is selected.");
+        return;
+    }
+    selection_.assign(after.begin(), after.end());
+    redo_.clear();
+    geom_dirty_ = true;
+    dirty_ = true;
+    const std::string n = std::to_string(done) + (done == 1 ? " reference" : " references");
+    switch (c.op) {
+    case Op::New:
+    case Op::FromPolyline:
+        report("Clipped " + n + ".");
+        break;
+    case Op::On:
+        report("Clipping on for " + n + ".");
+        break;
+    case Op::Off:
+        report("Clipping off for " + n + ".");
+        break;
+    case Op::Delete:
+        report("Clipping boundary deleted from " + n + ".");
+        break;
+    case Op::Polyline:
+        report("Boundary of " + n + " drawn as a polyline.");
+        break;
+    }
+}
+
 void GeometryEngine::apply_xref_mode(const XrefModeCommand& c) {
     namespace fs = std::filesystem;
     using Mode = XrefModeCommand::Mode;
@@ -12613,6 +12730,9 @@ void GeometryEngine::apply_write_block(const WriteBlockCommand& c) {
                                                     ni.props, {}});
                 for (std::size_t i = 0; nd != nullptr && i < ni.attribs.size() && i < nd->content.attdefs.size(); ++i) {
                     doc.inserts.back().attribs.push_back({nd->content.attdefs[i].tag, ni.attribs[i]});
+                }
+                if (ni.clip) {
+                    doc.inserts.back().clip = *ni.clip;
                 }
             }
         }
@@ -21048,6 +21168,9 @@ void GeometryEngine::apply_one(const Command& command) {
                     dirty_ = true;
                     report("Image clipped to the polygon.");
                 }
+            }
+            if constexpr (std::is_same_v<T, XclipCommand>) {
+                apply_xclip(c);
             }
             if constexpr (std::is_same_v<T, CreateViewportCommand>) {
                 apply_create_viewport(c);
