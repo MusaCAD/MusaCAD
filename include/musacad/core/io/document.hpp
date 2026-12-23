@@ -364,6 +364,7 @@ struct DocBlockDef {
     DynamicBlock dynamic{};         ///< v52: a dynamic block's parameters and actions
     std::string dynamic_of{};       ///< v52: the dynamic block this one shows with other values
     ParameterValues dynamic_values{};
+    std::uint8_t xref_flags = 0; ///< v52: BlockDef::kXrefOverlay | kXrefUnloaded
     friend bool operator==(const DocBlockDef&, const DocBlockDef&) = default;
 };
 

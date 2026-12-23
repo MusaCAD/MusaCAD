@@ -170,6 +170,7 @@ TEST_CASE("#25 XREF: native v32 and DXF keep the source path; a drawing re-reads
 
     // Opening a drawing with an xref re-reads it: the stale 1-unit line becomes 30.
     const std::string host = (temp_dir() / "paths" / "host.musa").string();
+    std::filesystem::remove(host);
     std::ofstream(host) << serialize_native(doc);
     GeometryEngine engine;
     engine.start();
@@ -269,4 +270,97 @@ TEST_CASE("#174 commands: XREF Bind and Path") {
     }
     REQUIRE(h.last<XrefPathCommand>() != nullptr);
     CHECK(h.last<XrefPathCommand>()->path == "/tmp/picked.musa");
+}
+
+TEST_CASE("#174 XREF Overlay: shown here, not passed on") {
+    const std::string part = write_source(10.0, "overlay");
+    const std::string host = (std::filesystem::path(part).parent_path() / "host.musa").string();
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(XrefAttachCommand{part, {0, 0}, 1.0, 0.0, 1, true});
+    engine.submit(AddLineCommand{{0, 40}, {7, 40}, 2});
+    REQUIRE(wait_until(engine, [](const auto& s) {
+        return segments_near(s, {0, 0}, {10, 0}) == 1 && segments_near(s, {0, 40}, {7, 40}) == 1;
+    }));
+    engine.submit(SaveDocumentCommand{host});
+    REQUIRE(wait_until(engine, [&](const auto&) {
+        Document saved;
+        return load_native(host, saved).ok && !saved.block_defs.empty();
+    }));
+    engine.stop();
+    Document doc;
+    REQUIRE(load_native(host, doc).ok);
+    const auto overlay = [](const Document& d) {
+        return std::count_if(d.block_defs.begin(), d.block_defs.end(),
+                             [](const DocBlockDef& b) { return b.xref_flags == BlockDef::kXrefOverlay; });
+    };
+    CHECK(overlay(doc) == 1);
+    Document dxf;
+    REQUIRE(parse_dxf(serialize_dxf(doc), dxf).ok);
+    CHECK(overlay(dxf) == 1);
+
+    // The host attached to a third drawing: its line comes along, the overlay does not --
+    // until it is an attachment.
+    GeometryEngine third;
+    third.start();
+    third.submit(XrefAttachCommand{host, {0, 0}, 1.0, 0.0, 1});
+    REQUIRE(wait_until(third, [](const auto& s) { return segments_near(s, {0, 40}, {7, 40}) == 1; }));
+    CHECK(segments_near(third.snapshot(), {0, 0}, {10, 0}) == 0);
+    for (DocBlockDef& b : doc.block_defs) {
+        b.xref_flags = 0;
+    }
+    REQUIRE(save_native(doc, host).ok);
+    third.submit(XrefReloadCommand{});
+    CHECK(wait_until(third, [](const auto& s) { return segments_near(s, {0, 0}, {10, 0}) == 1; }));
+    third.stop();
+}
+
+TEST_CASE("#174 XREF Unload keeps the reference, and undoes in one step") {
+    const std::string part = write_source(10.0, "unload");
+    GeometryEngine engine;
+    engine.start();
+    const auto shown = [&](std::size_t n) {
+        return wait_until(engine, [&](const auto& s) { return static_cast<std::size_t>(segments_near(s, {0, 0}, {10, 0})) == n; });
+    };
+    engine.submit(XrefAttachCommand{part, {0, 0}, 1.0, 0.0, 1});
+    REQUIRE(shown(1));
+    engine.submit(XrefModeCommand{"part", XrefModeCommand::Mode::Unload, 2});
+    REQUIRE(shown(0));
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(shown(1));
+    engine.submit(RedoLastGroupCommand{});
+    REQUIRE(shown(0));
+    // Reload without a name leaves it; with its name it is back, which undoes too.
+    engine.submit(XrefReloadCommand{"", 3});
+    engine.submit(SyncCommand{11});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.sync_id == 11; }));
+    CHECK(segments_near(engine.snapshot(), {0, 0}, {10, 0}) == 0);
+    engine.submit(XrefReloadCommand{"part", 4});
+    REQUIRE(shown(1));
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(shown(0));
+    engine.stop();
+}
+
+TEST_CASE("#174 commands: XREF Overlay, Unload, Type and pAthtype") {
+    ProcHarness h;
+    const auto run = [&](std::initializer_list<const char*> lines) {
+        for (const char* line : lines) {
+            h.proc.submit_line(line);
+        }
+    };
+    run({"XREF", "O", "a.musa", "0,0", "1", "0"});
+    REQUIRE(h.last<XrefAttachCommand>() != nullptr);
+    CHECK(h.last<XrefAttachCommand>()->overlay);
+    run({"XREF", "A", "a.musa", "0,0", "1", "0"});
+    CHECK_FALSE(h.last<XrefAttachCommand>()->overlay);
+    using Mode = XrefModeCommand::Mode;
+    run({"XREF", "U", "*"});
+    REQUIRE(h.last<XrefModeCommand>() != nullptr);
+    CHECK(h.last<XrefModeCommand>()->mode == Mode::Unload);
+    CHECK(h.last<XrefModeCommand>()->name == "*");
+    run({"XREF", "T", "part", "O"});
+    CHECK(h.last<XrefModeCommand>()->mode == Mode::Overlay);
+    run({"XREF", "AT", "part", "R"});
+    CHECK(h.last<XrefModeCommand>()->mode == Mode::RelativePath);
 }

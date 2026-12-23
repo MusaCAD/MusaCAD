@@ -26,6 +26,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   references or add a DXF copy (#177).
 - `XREF` **Bind** makes a reference part of the drawing, and **Path** points it at another
   file. Both can be undone (#174).
+- `XREF`: **Overlay** attaches a drawing that is not passed on when this one is attached
+  elsewhere, **Unload** keeps a reference without reading it, and the path can be full,
+  relative or only the file name (#174).
 - Dynamic blocks. In the Block Editor, `BPARAMETER` adds a distance, point, angle, flip or
   visibility parameter, and `BACTION` says what it does: move, stretch, scale, array, rotate
   or flip. `BVSTATE`, `BVHIDE` and `BVSHOW` set up visibility states. Each reference then has

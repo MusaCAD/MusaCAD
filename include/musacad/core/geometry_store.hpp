@@ -595,6 +595,9 @@ struct BlockDef {
     /// folder when inside it, else absolute); "" for an ordinary block. The content is
     /// the last read copy, re-read on open and on XREF Reload.
     std::string xref_path;
+    static constexpr std::uint8_t kXrefOverlay = 1;  ///< not passed on to a drawing this one is attached to
+    static constexpr std::uint8_t kXrefUnloaded = 2; ///< kept, but not read: it has no content
+    std::uint8_t xref_flags = 0;
     /// The block's units (an INSUNITS code; 0 unitless): an insert of it is scaled from
     /// them to the drawing's, as AutoCAD's Block unit scales it.
     std::uint8_t units = 0;

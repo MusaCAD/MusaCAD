@@ -10723,7 +10723,7 @@ void MviewCommand::input(CommandContext& ctx, const std::string& text) {
 void XrefCommand::start(CommandContext& ctx) {
     ctx.clear_last_point();
     state_ = State::Option;
-    ctx.set_prompt("Enter an option [?/Attach/Bind/Detach/Path/Reload] <Attach>: ");
+    ctx.set_prompt("Enter an option [?/Attach/Bind/Detach/Overlay/Path/pAthtype/Reload/Type/Unload] <Attach>: ");
 }
 
 void XrefCommand::cancel(CommandContext& ctx) {
@@ -10741,17 +10741,27 @@ void XrefCommand::input(CommandContext& ctx, const std::string& text) {
             done_ = true;
             return;
         }
-        if (u == "D" || u == "DETACH" || u == "R" || u == "RELOAD" || u == "B" || u == "BIND" || u == "P" || u == "PATH") {
-            op_ = u[0] == 'D' ? Op::Detach : u[0] == 'B' ? Op::Bind : u[0] == 'P' ? Op::Path : Op::Reload;
+        if (u == "D" || u == "DETACH" || u == "R" || u == "RELOAD" || u == "B" || u == "BIND" || u == "P" || u == "PATH" ||
+            u == "U" || u == "UNLOAD" || u == "T" || u == "TYPE" || u == "AT" || u == "PATHTYPE") {
+            op_ = u == "AT" || u == "PATHTYPE" ? Op::PathType
+                  : u[0] == 'D'                ? Op::Detach
+                  : u[0] == 'B'                ? Op::Bind
+                  : u[0] == 'P'                ? Op::Path
+                  : u[0] == 'U'                ? Op::Unload
+                  : u[0] == 'T'                ? Op::Type
+                                               : Op::Reload;
             state_ = State::Name;
             ctx.set_prompt(op_ == Op::Detach ? "Enter xref name to detach: "
                            : op_ == Op::Bind ? "Enter xref name to bind, or * for all: "
                            : op_ == Op::Path ? "Enter xref name to edit its path: "
+                           : op_ == Op::Unload ? "Enter xref name to unload, or * for all: "
+                           : op_ == Op::Type || op_ == Op::PathType ? "Enter xref name to change, or * for all: "
                                              : "Enter xref name to reload <all>: ");
             return;
         }
-        if (!(t.empty() || u == "A" || u == "ATTACH")) {
-            ctx.echo("Enter ?, Attach, Bind, Detach, Path or Reload.");
+        overlay_ = u == "O" || u == "OVERLAY";
+        if (!(t.empty() || overlay_ || u == "A" || u == "ATTACH")) {
+            ctx.echo("Enter ?, Attach, Bind, Detach, Overlay, Path, pAthtype, Reload, Type or Unload.");
             return;
         }
         state_ = State::File;
@@ -10808,13 +10818,13 @@ void XrefCommand::input(CommandContext& ctx, const std::string& text) {
             ctx.echo("Enter an angle in degrees.");
             return;
         }
-        ctx.submit(core::XrefAttachCommand{path_, pos_, scale_, core::to_radians(deg), ctx.group_id()});
+        ctx.submit(core::XrefAttachCommand{path_, pos_, scale_, core::to_radians(deg), ctx.group_id(), overlay_});
         done_ = true;
         return;
     }
     case State::Name:
         if (op_ == Op::Reload) {
-            ctx.submit(core::XrefReloadCommand{t});
+            ctx.submit(core::XrefReloadCommand{t, ctx.group_id()});
             done_ = true;
             return;
         }
@@ -10827,11 +10837,46 @@ void XrefCommand::input(CommandContext& ctx, const std::string& text) {
             done_ = true;
             return;
         }
+        if (op_ == Op::Unload) {
+            ctx.submit(core::XrefModeCommand{t, core::XrefModeCommand::Mode::Unload, ctx.group_id()});
+            done_ = true;
+            return;
+        }
         name_ = t;
+        if (op_ == Op::Type || op_ == Op::PathType) {
+            state_ = State::Mode;
+            ctx.set_prompt(op_ == Op::Type ? "Enter reference type [Attachment/Overlay]: "
+                                           : "Enter path type [Full/Relative/None]: ");
+            return;
+        }
         state_ = op_ == Op::Bind ? State::BindType : State::NewPath;
         ctx.set_prompt(op_ == Op::Bind ? "Enter bind type [Bind/Insert] <Bind>: "
                                        : "Enter new path (~ for the file dialog): ");
         return;
+    case State::Mode: {
+        using Mode = core::XrefModeCommand::Mode;
+        std::optional<Mode> mode;
+        if (op_ == Op::Type) {
+            if (u == "A" || u == "ATTACHMENT") {
+                mode = Mode::Attachment;
+            } else if (u == "O" || u == "OVERLAY") {
+                mode = Mode::Overlay;
+            }
+        } else if (u == "F" || u == "FULL") {
+            mode = Mode::FullPath;
+        } else if (u == "R" || u == "RELATIVE") {
+            mode = Mode::RelativePath;
+        } else if (u == "N" || u == "NONE") {
+            mode = Mode::NoPath;
+        }
+        if (!mode) {
+            ctx.echo(op_ == Op::Type ? "Enter Attachment or Overlay." : "Enter Full, Relative or None.");
+            return;
+        }
+        ctx.submit(core::XrefModeCommand{name_, *mode, ctx.group_id()});
+        done_ = true;
+        return;
+    }
     case State::BindType:
         if (!(u.empty() || u == "B" || u == "BIND" || u == "I" || u == "INSERT")) {
             ctx.echo("Enter Bind or Insert.");

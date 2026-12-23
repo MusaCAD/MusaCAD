@@ -3736,8 +3736,8 @@ private:
     bool done_ = false;
 };
 
-/// XREF (XR): ? / Attach (a drawing file, insertion point, scale, rotation) / Detach /
-/// Reload. An xref is a block that follows its file.
+/// XREF (XR): ? / Attach or Overlay (a drawing file, insertion point, scale, rotation) /
+/// Bind / Detach / Path / pAthtype / Reload / Type / Unload. An xref is a block that follows its file.
 class XrefCommand final : public ICommand {
 public:
     std::string name() const override { return "XREF"; }
@@ -3747,12 +3747,13 @@ public:
     bool done() const override { return done_; }
 
 private:
-    enum class State { Option, File, Point, Scale, Rotation, Name, BindType, NewPath } state_ = State::Option;
-    enum class Op { Reload, Detach, Bind, Path } op_ = Op::Reload; ///< what the name is asked for
+    enum class State { Option, File, Point, Scale, Rotation, Name, BindType, NewPath, Mode } state_ = State::Option;
+    enum class Op { Reload, Detach, Bind, Path, PathType, Type, Unload } op_ = Op::Reload; ///< what the name is asked for
     std::string name_;
     std::string path_;
     core::Vec2 pos_{};
     double scale_ = 1.0;
+    bool overlay_ = false;
     bool done_ = false;
 };
 

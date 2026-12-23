@@ -482,6 +482,7 @@ Document document_from_store(const GeometryStore& store) {
         bd.name = b->name;
         bd.base = b->base;
         bd.xref_path = b->xref_path;
+        bd.xref_flags = b->xref_flags;
         bd.units = b->units;
         bd.dynamic = b->dynamic;
         bd.dynamic_of = b->dynamic_of;
@@ -600,6 +601,7 @@ void populate_store(GeometryStore& store, const Document& doc) {
             cb.name = bd.name;
             cb.base = bd.base;
             cb.xref_path = bd.xref_path;
+            cb.xref_flags = bd.xref_flags;
             cb.units = bd.units;
             cb.dynamic = bd.dynamic;
             cb.dynamic_of = bd.dynamic_of;

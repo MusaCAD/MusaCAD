@@ -52,14 +52,15 @@ std::optional<ScriptReader::Entry> ScriptReader::next(bool free_text) {
 }
 
 bool is_rejection(std::string_view m) {
-    static constexpr std::array<std::string_view, 31> kStarts{
+    static constexpr std::array<std::string_view, 35> kStarts{
         "Invalid",      "*Invalid*",     "Unknown",           "Requires",          "Value must",
         "Value out",    "Cannot ",       "Can't ",            "Could not",         "could not",
         "Enter a ",     "Enter an ",     "Enter ON or OFF",   "Enter Yes or No",   "Enter Trim or No",
         "Need at least", "No layer ",    "No layout ",        "No block ",         "Nothing selected",
         "Expected ",    "Point or option", "Close the Block Editor", "Zero displacement",
         "Malformed ",   "No previous point", "**Outside limits",    "XREF: cannot read", "XREF: no ",
-        "Enter Bind or Insert", "Enter ?, "};
+        "Enter Bind or Insert", "Enter ?, ",  "Enter Attachment or",  "Enter Full, ",      "XREF: save ",
+        "XREF: not in "};
     static constexpr std::array<std::string_view, 5> kEnds{" is required.", " is needed.", " needs the drawing window.",
                                                            " not found.", " does not exist."};
     return std::any_of(kStarts.begin(), kStarts.end(), [m](std::string_view s) { return m.starts_with(s); }) ||
