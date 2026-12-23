@@ -3717,8 +3717,9 @@ public:
     bool done() const override { return done_; }
 
 private:
-    enum class State { Option, File, Point, Scale, Rotation, Name } state_ = State::Option;
-    bool detach_ = false;
+    enum class State { Option, File, Point, Scale, Rotation, Name, BindType, NewPath } state_ = State::Option;
+    enum class Op { Reload, Detach, Bind, Path } op_ = Op::Reload; ///< what the name is asked for
+    std::string name_;
     std::string path_;
     core::Vec2 pos_{};
     double scale_ = 1.0;

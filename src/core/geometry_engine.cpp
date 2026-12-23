@@ -393,6 +393,10 @@ void GeometryEngine::do_undo_group() {
     // old one is rewritten to it (see remap_history_handle). Handles are never nulled:
     // a dead handle stays as the identity token the next remap keys on.
     for (auto it = g.items.rbegin(); it != g.items.rend(); ++it) {
+        if (const auto* xrefs = std::get_if<XrefChangeCommand>(&it->data)) {
+            change_xrefs(*xrefs, true);
+            continue;
+        }
         if (const auto* setup = std::get_if<AddPageSetupCommand>(&it->data)) {
             if (it->is_create) store_.remove_page_setup(setup->setup.name);
             else store_.add_page_setup(setup->setup);
@@ -416,6 +420,10 @@ void GeometryEngine::do_redo_group() {
     Group g = std::move(redo_.back());
     redo_.pop_back();
     for (Item& it : g.items) {
+        if (const auto* xrefs = std::get_if<XrefChangeCommand>(&it.data)) {
+            change_xrefs(*xrefs, false);
+            continue;
+        }
         if (const auto* setup = std::get_if<AddPageSetupCommand>(&it.data)) {
             if (it.is_create) store_.add_page_setup(setup->setup);
             else store_.remove_page_setup(setup->setup.name);
@@ -480,7 +488,9 @@ void GeometryEngine::do_undo_op() {
     Group& g = undo_.back();
     Item it = std::move(g.items.back());
     g.items.pop_back();
-    if (const auto* setup = std::get_if<AddPageSetupCommand>(&it.data)) {
+    if (const auto* xrefs = std::get_if<XrefChangeCommand>(&it.data)) {
+        change_xrefs(*xrefs, true);
+    } else if (const auto* setup = std::get_if<AddPageSetupCommand>(&it.data)) {
         if (it.is_create) store_.remove_page_setup(setup->setup.name);
         else store_.add_page_setup(setup->setup);
     } else if (it.is_create) {
@@ -11654,7 +11664,8 @@ bool GeometryEngine::apply_insert_linked_table(const InsertLinkedTableCommand& c
         report("Data link \"" + c.link + "\" not found.");
         return false;
     }
-    const DataLink link = store_.data_links()[li];
+    DataLink link = store_.data_links()[li];
+    link.path = in_drawing_folder(link.path);
     std::vector<std::vector<std::string>> grid;
     if (!read_grid(link, grid)) {
         report("Data link \"" + link.name + "\": cannot read " + link.path + ".");
@@ -11974,7 +11985,8 @@ bool GeometryEngine::apply_data_link_update(const DataLinkUpdateCommand& c) {
         if (linked_to == nullptr) {
             continue;
         }
-        const DataLink link = *linked_to;
+        DataLink link = *linked_to;
+        link.path = in_drawing_folder(link.path);
         const Command original = capture_entity(h);
         const auto* was = std::get_if<AddTableCommand>(&original);
         if (was == nullptr) {
@@ -12141,7 +12153,7 @@ void GeometryEngine::apply_xref_reload(const XrefReloadCommand& c) {
     std::string failed;
     for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
         const BlockDef* b = store_.block(i);
-        if (b->xref_path.empty() || (!c.name.empty() && b->name != c.name)) {
+        if (b->xref_path.empty() || (!c.name.empty() && !same_table_name(b->name, c.name))) {
             continue;
         }
         const fs::path p(b->xref_path);
@@ -12163,6 +12175,133 @@ void GeometryEngine::apply_xref_reload(const XrefReloadCommand& c) {
         report(std::to_string(done) + " xref(s) reloaded" +
                (failed.empty() ? "." : "; could not read: " + failed + " (last read copy kept)."));
     }
+}
+
+std::string GeometryEngine::in_drawing_folder(const std::string& path) const {
+    const std::filesystem::path p(path);
+    const std::string dir = active_folder();
+    return path.empty() || p.is_absolute() || dir.empty() ? path : (std::filesystem::path(dir) / p).string();
+}
+
+std::string GeometryEngine::stored_path(const std::string& path) const {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const std::string full = fs::weakly_canonical(fs::path(path), ec).string();
+    if (const std::string dir = active_folder(); !dir.empty()) {
+        const std::string rel =
+            fs::path(full).lexically_relative(fs::weakly_canonical(fs::path(dir), ec)).generic_string();
+        if (!rel.empty() && rel != "." && rel.rfind("..", 0) != 0) {
+            return rel;
+        }
+    }
+    return full;
+}
+
+void GeometryEngine::change_xrefs(const XrefChangeCommand& c, bool back) {
+    for (std::size_t k = 0; k < c.changes.size(); ++k) {
+        const XrefChangeCommand::Change& ch = c.changes[back ? c.changes.size() - 1 - k : k];
+        const std::string& from = back ? ch.to : ch.from;
+        const std::string& to = back ? ch.from : ch.to;
+        const std::string& path = back ? ch.from_path : ch.to_path;
+        for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
+            if (!same_table_name(store_.block(i)->name, from)) {
+                continue;
+            }
+            BlockDef def = *store_.block(i);
+            def.name = to;
+            def.xref_path = path;
+            store_.redefine_block(i, def);
+            break;
+        }
+        if (!ch.from_path.empty() && !ch.to_path.empty()) { // Path: what the file it now names holds
+            std::string err;
+            if (load_xref_definition(in_drawing_folder(path), to, path, err) == 0xFFFF) {
+                report("XREF: " + to + ": " + err + " (last read copy kept).");
+            }
+        }
+    }
+    geom_dirty_ = true;
+    dirty_ = true;
+}
+
+void GeometryEngine::apply_xref_bind(const XrefBindCommand& c) {
+    std::vector<std::string> names;
+    std::vector<std::string> taken;
+    for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
+        const BlockDef* b = store_.block(i);
+        taken.push_back(b->name);
+        if (!b->xref_path.empty() && (c.name == "*" || same_table_name(b->name, c.name))) {
+            names.push_back(b->name);
+        }
+    }
+    if (names.empty()) {
+        report(c.name == "*" ? "No xrefs to bind." : "XREF: no xref named \"" + c.name + "\".");
+        return;
+    }
+    const auto free = [&](const std::string& n) {
+        return std::none_of(taken.begin(), taken.end(), [&](const std::string& t) { return same_table_name(t, n); });
+    };
+    XrefChangeCommand change;
+    for (const std::string& name : names) {
+        const std::string prefix = name + "|";
+        for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
+            const BlockDef* b = store_.block(i);
+            if (b->name == name) {
+                change.changes.push_back({name, name, b->xref_path, {}});
+            } else if (b->name.starts_with(prefix)) {
+                const std::string own = b->name.substr(prefix.size());
+                std::string to = own;
+                for (int n = 0; !(n == 0 && c.insert && free(to)); ++n) {
+                    to = name + "$" + std::to_string(n) + "$" + own;
+                    if (free(to)) {
+                        break;
+                    }
+                }
+                taken.push_back(to);
+                change.changes.push_back({b->name, to});
+            }
+        }
+    }
+    change_xrefs(change, false);
+    push_create_item(c.group, EntityHandle::null(), change);
+    redo_.clear();
+    std::string said;
+    for (const std::string& name : names) {
+        said += (said.empty() ? "" : ", ") + name;
+    }
+    report("Bound to the drawing: " + said + ".");
+}
+
+void GeometryEngine::apply_xref_path(const XrefPathCommand& c) {
+    std::error_code ec;
+    const std::string given = in_drawing_folder(c.path);
+    if (c.path.empty() || !std::filesystem::is_regular_file(std::filesystem::path(given), ec)) {
+        report("XREF: cannot read \"" + c.path + "\".");
+        return;
+    }
+    for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
+        const BlockDef* b = store_.block(i);
+        if (b->xref_path.empty() || !same_table_name(b->name, c.name)) {
+            continue;
+        }
+        const std::string to = stored_path(given);
+        const std::string name = b->name;
+        const std::string from = b->xref_path;
+        std::string err;
+        if (load_xref_definition(given, name, to, err) == 0xFFFF) {
+            report("XREF: " + err);
+            return;
+        }
+        XrefChangeCommand change;
+        change.changes.push_back({name, name, from, to});
+        push_create_item(c.group, EntityHandle::null(), change);
+        redo_.clear();
+        geom_dirty_ = true;
+        dirty_ = true;
+        report("Xref \"" + name + "\" is now read from \"" + to + "\".");
+        return;
+    }
+    report("XREF: no xref named \"" + c.name + "\".");
 }
 
 void GeometryEngine::reload_all_xrefs() {
@@ -20663,6 +20802,12 @@ void GeometryEngine::apply_one(const Command& command) {
             }
             if constexpr (std::is_same_v<T, XrefDetachCommand>) {
                 apply_xref_detach(c);
+            }
+            if constexpr (std::is_same_v<T, XrefBindCommand>) {
+                apply_xref_bind(c);
+            }
+            if constexpr (std::is_same_v<T, XrefPathCommand>) {
+                apply_xref_path(c);
             }
             if constexpr (std::is_same_v<T, XrefListCommand>) {
                 std::string msg;
