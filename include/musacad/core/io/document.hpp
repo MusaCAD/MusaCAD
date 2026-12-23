@@ -13,6 +13,7 @@
 #include "musacad/core/entity_handle.hpp"
 #include "musacad/core/hatch_pattern.hpp"
 #include "musacad/core/insert_clip.hpp"
+#include "musacad/core/viewport_shape.hpp"
 #include "musacad/core/linetype.hpp"
 #include "musacad/core/layout.hpp"
 #include "musacad/core/math/math.hpp"
@@ -456,6 +457,8 @@ struct DocViewport {
     bool on = true;
     EntityProps props{};
     std::vector<std::uint16_t> frozen_layers{}; ///< VPLAYER: layers frozen in this viewport
+    bool locked = false;                        ///< MVIEW Lock (v52)
+    ViewportShape shape{};                      ///< its boundary; empty: the rectangle (v52)
     friend bool operator==(const DocViewport&, const DocViewport&) = default;
 };
 

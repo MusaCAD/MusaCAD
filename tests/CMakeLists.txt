@@ -231,6 +231,7 @@ set(_musacad_test_files
     test_image_commands.cpp
     test_layouts.cpp
     test_viewports.cpp
+    test_viewport_shapes.cpp
     test_vplayer.cpp
     test_eattedit.cpp
     test_vports.cpp

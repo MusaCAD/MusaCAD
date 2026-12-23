@@ -6,7 +6,6 @@
 #include "musacad/core/hatch.hpp"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 
 namespace musacad::core::clip {
@@ -103,81 +102,155 @@ bool valid_boundary(const std::vector<Vec2>& b) {
     return true;
 }
 
+Region::Region(std::vector<Vec2> boundary) : loops_{std::move(boundary)} {
+    const Box box = box_of(loops_[0]);
+    lo_ = box.lo;
+    hi_ = box.hi;
+    tol_ = tolerance_of(box);
+    std::vector<Vec2> tris;
+    hatch::triangulate_filled(loops_, tris);
+    for (std::size_t i = 0; i + 2 < tris.size(); i += 3) {
+        const double turn = cross_of(tris[i + 1] - tris[i], tris[i + 2] - tris[i]);
+        if (turn == 0.0) {
+            continue;
+        }
+        tris_.push_back(tris[i]);
+        tris_.push_back(turn > 0.0 ? tris[i + 1] : tris[i + 2]);
+        tris_.push_back(turn > 0.0 ? tris[i + 2] : tris[i + 1]);
+    }
+}
+
+bool Region::holds(Vec2 p) const {
+    if (hatch::point_in_loops(loops_, p)) {
+        return true;
+    }
+    const std::vector<Vec2>& b = loops_[0];
+    for (std::size_t i = 0; i < b.size(); ++i) {
+        if (to_edge(p, b[i], b[(i + 1) % b.size()]) <= tol_) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void Region::segment(Vec2 a, Vec2 b, std::vector<Vec2>& out) const {
+    Box own;
+    own.add(a);
+    own.add(b);
+    if (!Box{lo_, hi_}.meets(own, tol_)) {
+        return;
+    }
+    const Vec2 d = b - a;
+    const double len = length(d);
+    if (len <= tol_) { // a dot
+        if (holds(a)) {
+            out.push_back(a);
+            out.push_back(b);
+        }
+        return;
+    }
+    const std::vector<Vec2>& loop = loops_[0];
+    std::vector<double> cuts{0.0, 1.0};
+    for (std::size_t i = 0; i < loop.size(); ++i) {
+        const Vec2 p = loop[i];
+        const Vec2 e = loop[(i + 1) % loop.size()] - p;
+        const double el = length(e);
+        const double den = cross_of(d, e);
+        if (el <= 0.0 || std::abs(den) <= 1e-12 * len * el) {
+            continue; // parallel: the edges next to this one cut it
+        }
+        const double t = cross_of(p - a, e) / den;
+        const double u = cross_of(p - a, d) / den;
+        if (t > 0.0 && t < 1.0 && u >= -tol_ / el && u <= 1.0 + tol_ / el) {
+            cuts.push_back(t);
+        }
+    }
+    std::sort(cuts.begin(), cuts.end());
+    // Pieces next to each other are kept as one.
+    double from = -1.0;
+    const auto flush = [&](double to) {
+        if (from >= 0.0) {
+            out.push_back(from <= 0.0 ? a : a + d * from);
+            out.push_back(to >= 1.0 ? b : a + d * to);
+            from = -1.0;
+        }
+    };
+    for (std::size_t i = 0; i + 1 < cuts.size(); ++i) {
+        if ((cuts[i + 1] - cuts[i]) * len <= tol_) {
+            continue; // nothing between two cuts at one place
+        }
+        if (!holds(a + d * (0.5 * (cuts[i] + cuts[i + 1])))) {
+            flush(cuts[i]);
+        } else if (from < 0.0) {
+            from = cuts[i];
+        }
+    }
+    flush(1.0);
+}
+
+void Region::triangle(Vec2 a, Vec2 b, Vec2 c, std::vector<Vec2>& out) const {
+    Box own;
+    own.add(a);
+    own.add(b);
+    own.add(c);
+    if (!Box{lo_, hi_}.meets(own, 0.0)) {
+        return;
+    }
+    std::vector<Vec2> poly;
+    std::vector<Vec2> next;
+    for (std::size_t i = 0; i + 2 < tris_.size(); i += 3) {
+        Box part;
+        for (std::size_t k = 0; k < 3; ++k) {
+            part.add(tris_[i + k]);
+        }
+        if (!part.meets(own, 0.0)) {
+            continue;
+        }
+        poly.assign({a, b, c});
+        for (std::size_t e = 0; e < 3 && poly.size() >= 3; ++e) { // Sutherland-Hodgman
+            const Vec2 at = tris_[i + e];
+            const Vec2 dir = tris_[i + (e + 1) % 3] - at;
+            next.clear();
+            for (std::size_t v = 0; v < poly.size(); ++v) {
+                const Vec2 p = poly[v];
+                const Vec2 q = poly[(v + 1) % poly.size()];
+                const double sp = cross_of(dir, p - at);
+                const double sq = cross_of(dir, q - at);
+                if (sp >= 0.0) {
+                    next.push_back(p);
+                }
+                if ((sp > 0.0 && sq < 0.0) || (sp < 0.0 && sq > 0.0)) {
+                    next.push_back(p + (q - p) * (sp / (sp - sq)));
+                }
+            }
+            poly.swap(next);
+        }
+        for (std::size_t v = 2; v < poly.size(); ++v) {
+            if (cross_of(poly[v - 1] - poly[0], poly[v] - poly[0]) != 0.0) {
+                out.push_back(poly[0]);
+                out.push_back(poly[v - 1]);
+                out.push_back(poly[v]);
+            }
+        }
+    }
+}
+
 void clip_segments(const std::vector<Vec2>& boundary, std::vector<InsertSeg>& segs, std::size_t first) {
     if (first >= segs.size()) {
         return;
     }
-    const std::vector<std::vector<Vec2>> loops{boundary};
-    const Box box = box_of(boundary);
-    const double tol = tolerance_of(box);
-    const std::size_t n = boundary.size();
-    const auto inside = [&](Vec2 p) {
-        if (hatch::point_in_loops(loops, p)) {
-            return true;
-        }
-        for (std::size_t i = 0; i < n; ++i) {
-            if (to_edge(p, boundary[i], boundary[(i + 1) % n]) <= tol) {
-                return true;
-            }
-        }
-        return false;
-    };
+    const Region region(boundary);
     std::vector<InsertSeg> kept;
-    std::vector<double> cuts;
+    std::vector<Vec2> pieces;
     for (std::size_t k = first; k < segs.size(); ++k) {
-        const InsertSeg& s = segs[k];
-        Box own;
-        own.add(s.a);
-        own.add(s.b);
-        if (!box.meets(own, tol)) {
-            continue;
+        pieces.clear();
+        region.segment(segs[k].a, segs[k].b, pieces);
+        for (std::size_t i = 0; i + 1 < pieces.size(); i += 2) {
+            InsertSeg piece = segs[k];
+            piece.a = pieces[i];
+            piece.b = pieces[i + 1];
+            kept.push_back(piece);
         }
-        const Vec2 d = s.b - s.a;
-        const double len = length(d);
-        if (len <= tol) { // a dot
-            if (inside(s.a)) {
-                kept.push_back(s);
-            }
-            continue;
-        }
-        cuts.assign({0.0, 1.0});
-        for (std::size_t i = 0; i < n; ++i) {
-            const Vec2 p = boundary[i];
-            const Vec2 e = boundary[(i + 1) % n] - p;
-            const double el = length(e);
-            const double den = cross_of(d, e);
-            if (el <= 0.0 || std::abs(den) <= 1e-12 * len * el) {
-                continue; // parallel: the edges next to this one cut it
-            }
-            const double t = cross_of(p - s.a, e) / den;
-            const double u = cross_of(p - s.a, d) / den;
-            if (t > 0.0 && t < 1.0 && u >= -tol / el && u <= 1.0 + tol / el) {
-                cuts.push_back(t);
-            }
-        }
-        std::sort(cuts.begin(), cuts.end());
-        // Pieces next to each other are kept as one.
-        double from = -1.0;
-        const auto flush = [&](double to) {
-            if (from >= 0.0) {
-                InsertSeg piece = s;
-                piece.a = from <= 0.0 ? s.a : s.a + d * from;
-                piece.b = to >= 1.0 ? s.b : s.a + d * to;
-                kept.push_back(piece);
-                from = -1.0;
-            }
-        };
-        for (std::size_t i = 0; i + 1 < cuts.size(); ++i) {
-            if ((cuts[i + 1] - cuts[i]) * len <= tol) {
-                continue; // nothing between two cuts at one place
-            }
-            if (!inside(s.a + d * (0.5 * (cuts[i] + cuts[i + 1])))) {
-                flush(cuts[i]);
-            } else if (from < 0.0) {
-                from = cuts[i];
-            }
-        }
-        flush(1.0);
     }
     segs.resize(first);
     segs.insert(segs.end(), kept.begin(), kept.end());
@@ -187,61 +260,14 @@ void clip_fills(const std::vector<Vec2>& boundary, std::vector<InsertFill>& fill
     if (first >= fills.size()) {
         return;
     }
-    std::vector<Vec2> tris;
-    hatch::triangulate_filled({boundary}, tris);
-    const Box box = box_of(boundary);
+    const Region region(boundary);
     std::vector<InsertFill> kept;
-    std::vector<Vec2> poly;
-    std::vector<Vec2> next;
+    std::vector<Vec2> tris;
     for (std::size_t k = first; k < fills.size(); ++k) {
-        const InsertFill& f = fills[k];
-        Box own;
-        own.add(f.a);
-        own.add(f.b);
-        own.add(f.c);
-        if (!box.meets(own, 0.0)) {
-            continue;
-        }
+        tris.clear();
+        region.triangle(fills[k].a, fills[k].b, fills[k].c, tris);
         for (std::size_t i = 0; i + 2 < tris.size(); i += 3) {
-            std::array<Vec2, 3> t{tris[i], tris[i + 1], tris[i + 2]};
-            const double turn = cross_of(t[1] - t[0], t[2] - t[0]);
-            if (turn == 0.0) {
-                continue;
-            }
-            if (turn < 0.0) {
-                std::swap(t[1], t[2]);
-            }
-            Box part;
-            for (const Vec2& p : t) {
-                part.add(p);
-            }
-            if (!part.meets(own, 0.0)) {
-                continue;
-            }
-            poly.assign({f.a, f.b, f.c});
-            for (std::size_t e = 0; e < 3 && poly.size() >= 3; ++e) { // Sutherland-Hodgman
-                const Vec2 a = t[e];
-                const Vec2 dir = t[(e + 1) % 3] - a;
-                next.clear();
-                for (std::size_t v = 0; v < poly.size(); ++v) {
-                    const Vec2 p = poly[v];
-                    const Vec2 q = poly[(v + 1) % poly.size()];
-                    const double sp = cross_of(dir, p - a);
-                    const double sq = cross_of(dir, q - a);
-                    if (sp >= 0.0) {
-                        next.push_back(p);
-                    }
-                    if ((sp > 0.0 && sq < 0.0) || (sp < 0.0 && sq > 0.0)) {
-                        next.push_back(p + (q - p) * (sp / (sp - sq)));
-                    }
-                }
-                poly.swap(next);
-            }
-            for (std::size_t v = 2; v < poly.size(); ++v) {
-                if (cross_of(poly[v - 1] - poly[0], poly[v] - poly[0]) != 0.0) {
-                    kept.push_back(InsertFill{poly[0], poly[v - 1], poly[v], f.color});
-                }
-            }
+            kept.push_back(InsertFill{tris[i], tris[i + 1], tris[i + 2], fills[k].color});
         }
     }
     fills.resize(first);

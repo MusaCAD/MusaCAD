@@ -20,6 +20,7 @@
 #include "musacad/core/generational_arena.hpp"
 #include "musacad/core/hatch_pattern.hpp"
 #include "musacad/core/insert_clip.hpp"
+#include "musacad/core/viewport_shape.hpp"
 #include "musacad/core/math/math.hpp"
 #include "musacad/core/mtext_block.hpp"
 #include "musacad/core/table_types.hpp"
@@ -457,6 +458,8 @@ struct ViewportData {
     /// Layers frozen in THIS viewport only (VPLAYER): the model seen through it hides
     /// them; other viewports and model space itself are unaffected.
     std::vector<std::uint16_t> frozen_layers{};
+    bool locked = false;     ///< its scale and view stay as they are (MVIEW Lock)
+    ViewportShape shape{};   ///< its boundary; empty: the rectangle
 };
 
 /// A placed raster image: a definition index plus a transform and an optional clip.
@@ -857,7 +860,8 @@ public:
     /// A paper-space viewport onto model space (see ViewportData).
     EntityHandle add_viewport(Vec2 center, double width, double height, Vec2 view_center,
                               double scale, bool on, EntityProps props = {},
-                              std::vector<std::uint16_t> frozen_layers = {});
+                              std::vector<std::uint16_t> frozen_layers = {}, bool locked = false,
+                              ViewportShape shape = {});
     /// A table. `cells` are the raw cell strings in ROW-MAJOR order (`rows * cols` of
     /// them); `col_widths` and `row_heights` size the grid.
     EntityHandle add_table(std::uint16_t rows, std::uint16_t cols,

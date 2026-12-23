@@ -57,8 +57,16 @@ std::vector<Rec> records_of(const std::string& text) {
     std::string section;
     std::string c;
     std::string v;
+    bool braces = false; // {ACAD_REACTORS ... } and {ACAD_XDICTIONARY ... } name other objects
     while (std::getline(in, c) && std::getline(in, v)) {
         const int code = std::stoi(c);
+        if (code == 102) {
+            braces = v.starts_with('{');
+            continue;
+        }
+        if (braces) {
+            continue;
+        }
         if (code == 0) {
             if (v == "SECTION" || v == "ENDSEC" || v == "EOF") {
                 section = v == "SECTION" ? "?" : "";
@@ -145,6 +153,9 @@ Document every_kind() {
     DocViewport vp;
     vp.props.set_space(1);
     d.viewports.push_back(vp);
+    vp.locked = true; // and a round one, with its boundary
+    vp.shape = {{{20, 0}, {-20, 0}}, {1.0, 1.0}};
+    d.viewports.push_back(vp);
     DocLine paper_line{{0, 0}, {100, 0}};
     paper_line.props.set_space(1);
     d.lines.push_back(paper_line);
@@ -164,6 +175,7 @@ Document every_kind() {
     outer.name = "ASSEMBLY";
     DocInsert nested;
     nested.block_name = "PART";
+    nested.clip = InsertClip{{{0, 0}, {1, 0}, {1, 1}}};
     outer.inserts.push_back(nested);
     d.block_defs.push_back(outer);
     DocInsert in;

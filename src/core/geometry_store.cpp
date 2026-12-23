@@ -445,7 +445,8 @@ EntityHandle GeometryStore::add_datum(std::string_view letter, Vec2 tip, Vec2 po
 
 EntityHandle GeometryStore::add_viewport(Vec2 center, double width, double height,
                                         Vec2 view_center, double scale, bool on,
-                                        EntityProps props, std::vector<std::uint16_t> frozen_layers) {
+                                        EntityProps props, std::vector<std::uint16_t> frozen_layers,
+                                        bool locked, ViewportShape shape) {
     props = stamped(props); // a new object: drawn over the rest
     ViewportData d;
     d.center = center;
@@ -456,6 +457,8 @@ EntityHandle GeometryStore::add_viewport(Vec2 center, double width, double heigh
     d.on = on;
     d.props = props;
     d.frozen_layers = std::move(frozen_layers);
+    d.locked = locked;
+    d.shape = std::move(shape);
     const auto slot = viewports_.insert(d);
     return EntityHandle{slot.index, slot.generation, EntityKind::Viewport};
 }

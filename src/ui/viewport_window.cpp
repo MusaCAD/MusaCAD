@@ -2498,7 +2498,7 @@ void ViewportWindow::mouseDoubleClickEvent(QMouseEvent* event) {
             in_layout = active_space_ != 0;
             in_mspace = mspace_.active;
             for (const core::ViewportRect& r : viewport_rects_) {
-                if (std::abs(w0.x - r.center.x) <= r.width * 0.5 && std::abs(w0.y - r.center.y) <= r.height * 0.5) {
+                if (core::viewport::holds(r.center, r.width, r.height, r.shape, w0)) {
                     hit = r.handle;
                 }
             }

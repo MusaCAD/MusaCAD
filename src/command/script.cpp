@@ -60,7 +60,8 @@ bool is_rejection(std::string_view m) {
         "Expected ",    "Point or option", "Close the Block Editor", "Zero displacement",
         "Malformed ",   "No previous point", "**Outside limits",    "XREF: cannot read", "XREF: no ",
         "Enter Bind or Insert", "Enter ?, ",  "Enter Attachment or",  "Enter Full, ",      "XREF: save ",
-        "XREF: not in ", "COMPARE: cannot ", "XCLIP: ",
+        "XREF: not in ", "COMPARE: cannot ", "XCLIP: ", "VPCLIP: ", "MVIEW: ",
+        "That viewport is", "The boundary must", "Select a closed ",
         "Enter ON, OFF", "Enter Select, ",   "A polygonal boundary"});
     static constexpr std::array<std::string_view, 5> kEnds{" is required.", " is needed.", " needs the drawing window.",
                                                            " not found.", " does not exist."};

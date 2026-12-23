@@ -672,6 +672,10 @@ private:
     void apply_image_clip(const SetImageClipCommand& c);
     void apply_layout(const LayoutCommand& c);
     void apply_create_viewport(const CreateViewportCommand& c);
+    void apply_viewport_boundary(const ViewportBoundaryCommand& c);
+    /// A viewport on the layout shown, with the whole model in it: a rectangle, or `points`.
+    void create_viewport(Vec2 lo, Vec2 hi, const std::vector<Vec2>& points, const std::vector<double>& bulges,
+                         std::uint64_t group);
     void apply_compare(const CompareCommand& c);
     void apply_xref_attach(const XrefAttachCommand& c);
     void apply_xref_reload(const XrefReloadCommand& c);

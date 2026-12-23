@@ -1333,6 +1333,20 @@ std::string serialize_native(const Document& doc) {
             }
             s += '\n';
         }
+        if (v.locked) { // v52
+            s += "VPLOCKED\n";
+        }
+        if (!v.shape.empty()) { // v52: VPSHAPE n, then x y bulge for each point, from the centre
+            s += "VPSHAPE ";
+            append_uint(s, v.shape.points.size());
+            for (std::size_t i = 0; i < v.shape.points.size(); ++i) {
+                s += ' ';
+                append_vec(s, v.shape.points[i]);
+                s += ' ';
+                append_double(s, i < v.shape.bulges.size() ? v.shape.bulges[i] : 0.0);
+            }
+            s += '\n';
+        }
     }
     // v9: model-space block references, then the block-definition table. A block's
     // content reuses the same per-entity record formats, bracketed BLOCKDEF..ENDBLOCKDEF.
@@ -3222,6 +3236,27 @@ IoResult parse_native(std::string_view text, Document& out) {
                 }
                 doc.viewports.back().frozen_layers.push_back(static_cast<std::uint16_t>(li));
             }
+        } else if (key == "VPLOCKED") {
+            if (doc.viewports.empty()) {
+                return fail("VPLOCKED record malformed");
+            }
+            doc.viewports.back().locked = true;
+        } else if (key == "VPSHAPE") {
+            std::uint64_t n = 0;
+            vals.clear();
+            if (doc.viewports.empty() || tok.size() < 2 || !to_uint(tok[1], n) || n < 2 || n > tok.size() ||
+                tok.size() != 2 + 3 * n || !parse_doubles(tok, 2, static_cast<std::size_t>(3 * n), vals)) {
+                return fail("VPSHAPE record malformed");
+            }
+            ViewportShape shape;
+            for (std::size_t i = 0; i + 2 < vals.size(); i += 3) {
+                shape.points.push_back({vals[i], vals[i + 1]});
+                shape.bulges.push_back(vals[i + 2]);
+            }
+            if (std::all_of(shape.bulges.begin(), shape.bulges.end(), [](double b) { return b == 0.0; })) {
+                shape.bulges.clear();
+            }
+            doc.viewports.back().shape = std::move(shape);
         } else if (key == "VPFRZNEW") {
             // VPFRZNEW idx (v34): the layer is frozen in every viewport created afterwards.
             std::uint64_t li = 0;
