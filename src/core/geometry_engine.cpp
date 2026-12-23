@@ -8517,11 +8517,11 @@ void GeometryEngine::apply_explode(std::uint64_t group, bool burst, const Nested
                 mc.font = std::string(store_.font_name(bm.block.font));
                 parts.push_back(std::move(mc));
             }
-            for (const InsertData& sub : def.content.inserts) {
+            for (const BlockInsert& sub : def.content.inserts) {
                 parts.push_back(AddInsertCommand{sub.block, xf(sub.pos), sub.scale_x * in->scale_x,
                                                  sub.scale_y * in->scale_y,
                                                  sub.rotation + in->rotation, 0, sub.props,
-                                                 store_.insert_attribs(sub)});
+                                                 sub.attribs});
             }
             for (const BlockHatch& bh : def.content.hatches) {
                 AddHatchCommand hc;
@@ -9181,7 +9181,7 @@ void collect_block_content_from(const GeometryStore& st, const std::vector<Entit
             break;
         }
         case EntityKind::Insert:
-            content.inserts.push_back(*st.insert(h)); // nests
+            content.inserts.emplace_back(*st.insert(h), st.insert_attribs(*st.insert(h))); // nests
             break;
         case EntityKind::MLine:
             content.mlines.push_back(*st.mline(h));
@@ -12606,11 +12606,14 @@ void GeometryEngine::apply_write_block(const WriteBlockCommand& c) {
             // Nested inserts need their definitions: carry the whole block table.
             const io::Document whole = io::document_from_store(store_);
             doc.block_defs = whole.block_defs;
-            for (const InsertData& ni : def->content.inserts) {
+            for (const BlockInsert& ni : def->content.inserts) {
                 const BlockDef* nd = store_.block(ni.block);
                 doc.inserts.push_back(io::DocInsert{nd != nullptr ? nd->name : std::string{},
                                                     ni.pos - o, ni.scale_x, ni.scale_y, ni.rotation,
                                                     ni.props, {}});
+                for (std::size_t i = 0; nd != nullptr && i < ni.attribs.size() && i < nd->content.attdefs.size(); ++i) {
+                    doc.inserts.back().attribs.push_back({nd->content.attdefs[i].tag, ni.attribs[i]});
+                }
             }
         }
         doc.layers = io::document_from_store(store_).layers;

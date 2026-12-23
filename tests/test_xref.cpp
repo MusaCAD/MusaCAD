@@ -18,6 +18,7 @@
 #include "musacad/command/command_processor.hpp"
 #include "musacad/core/command.hpp"
 #include "musacad/core/geometry_engine.hpp"
+#include "musacad/core/geometry_store.hpp"
 #include "musacad/core/io/document.hpp"
 #include "musacad/core/io/dxf.hpp"
 #include "musacad/core/io/native_format.hpp"
@@ -363,4 +364,54 @@ TEST_CASE("#174 commands: XREF Overlay, Unload, Type and pAthtype") {
     CHECK(h.last<XrefModeCommand>()->mode == Mode::Overlay);
     run({"XREF", "AT", "part", "R"});
     CHECK(h.last<XrefModeCommand>()->mode == Mode::RelativePath);
+}
+
+TEST_CASE("attribute values of references inside blocks go with the block, to other drawings too") {
+    // A title block with a value of its own, placed in the drawing and inside another block.
+    Document part;
+    DocBlockDef title;
+    title.name = "TITLE";
+    DocAttDef number;
+    number.text.content = "NUMBER";
+    number.text.height = 2.5;
+    number.def = "none";
+    title.attdefs.push_back(number);
+    part.block_defs.push_back(title);
+    DocInsert placed;
+    placed.block_name = "TITLE";
+    placed.attribs.push_back(DocAttrib{"NUMBER", "A-101"});
+    DocBlockDef sheet;
+    sheet.name = "SHEET";
+    sheet.inserts.push_back(placed);
+    part.block_defs.push_back(sheet);
+    part.inserts.push_back(placed);
+    const auto value_in = [](const Document& d, const std::string& block) {
+        for (const DocBlockDef& b : d.block_defs) {
+            if (b.name == block && b.inserts.size() == 1 && b.inserts[0].attribs.size() == 1) {
+                return b.inserts[0].attribs[0].value;
+            }
+        }
+        return std::string("?");
+    };
+    GeometryStore store;
+    populate_store(store, part);
+    CHECK(value_in(document_from_store(store), "SHEET") == "A-101");
+
+    const std::string dir = (std::filesystem::temp_directory_path() / "musacad_nested_attributes").string();
+    std::filesystem::create_directories(dir);
+    REQUIRE(save_native(part, dir + "/part.musa").ok);
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddTextCommand{{0, 50}, 2.5, 0.0, 0, "words of this drawing, in its own pool"});
+    engine.submit(XrefAttachCommand{dir + "/part.musa", {0, 0}, 1.0, 0.0, 1});
+    engine.submit(XrefBindCommand{"part", false, 2});
+    engine.submit(SaveDocumentCommand{dir + "/host.musa"});
+    engine.submit(SyncCommand{21});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.sync_id == 21; }));
+    engine.stop();
+    Document host;
+    REQUIRE(load_native(dir + "/host.musa", host).ok);
+    CHECK(value_in(host, "part") == "A-101");
+    CHECK(value_in(host, "part$0$SHEET") == "A-101");
+    std::filesystem::remove_all(dir);
 }

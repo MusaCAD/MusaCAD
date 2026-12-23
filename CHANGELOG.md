@@ -49,6 +49,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 ### Fixed
 - Plotting, printing, plot preview and pictures copied to the clipboard from the program's
   window include attached images. Only `musacad --plot` had them before.
+- Attribute values of blocks inside other blocks, and of blocks in an attached drawing, are
+  kept. They showed the defaults, or wrong text, after opening the drawing again.
 - Data links with a relative path are found from the drawing's folder, not from the folder
   the program was started in (#177).
 - Fields of the drawing's properties, such as Title and Author, are filled in by
