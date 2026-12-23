@@ -84,6 +84,10 @@ public:
     /// the settings a fresh window starts with (the running object snaps, the selection
     /// settings ...) so the documented defaults are the real ones.
     [[nodiscard]] command::ViewControl* view_control() const;
+    /// `musacad --script`: opens `drawing` ("" = a new one) in this window, which is never
+    /// shown, runs the script and reports each message on stdout. Returns an exit code of the
+    /// command line: 0, 2 (the drawing), 5 (the script), with the reason in `error`.
+    int run_script_headless(const QString& script, const QString& drawing, bool dxf, std::string& error);
     /// Developer capture of the GL viewport's next frame to a PNG (see ViewportWindow).
     void request_viewport_capture(const std::string& png_path);
 
@@ -484,6 +488,19 @@ private:
     static void sheet_of(const core::LayoutInfo& layout, PlotSpec& spec);
     void export_pdf(); ///< EXPORTPDF: the sheet in front to a PDF file
     void export_picture(PictureFormat format); ///< PNGOUT, JPGOUT, SVGOUT: asks for the area, size and file
+    // Scripts (SCRIPT, script_host.cpp). The runner types an entry, waits for the engine, and
+    // types the next.
+    void init_scripts();
+    void choose_script();
+    bool continue_script(bool from_start); ///< RESUME, RSCRIPT
+    void interrupt_script();               ///< Escape
+    void script_said(const std::string& message);
+    void pump_script();
+    void finish_script();
+    void sync_from_engine(); ///< the published state into the processor and the panels
+    class ScriptControl;
+    std::shared_ptr<ScriptControl> script_; ///< shared_ptr: the type is complete only in script_host.cpp
+    bool script_waits_ = false; ///< something was submitted that the next entry may depend on
     void open_transmit(); ///< ETRANSMIT: the drawing and every file it uses, in a folder or ZIP file
     void export_image() { export_picture(PictureFormat::Png); }
     void export_svg() { export_picture(PictureFormat::Svg); }

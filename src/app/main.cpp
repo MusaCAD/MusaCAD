@@ -133,7 +133,10 @@ int main(int argc, char* argv[]) {
         }
         return rc;
     }
+    case CliOptions::Mode::Script:
     case CliOptions::Mode::DumpWikiData: {
+        // --script runs in the same window for the same reasons: every run starts from the
+        // same settings, whoever runs it.
         // The window is built -- never shown -- to read the ribbon and the shortcuts off it:
         // on the offscreen platform (no display needed, as for --plot), with settings of its
         // own in a scratch directory, so nothing a user customised (a shortcut, an alias, the
@@ -161,7 +164,15 @@ int main(int argc, char* argv[]) {
         QCoreApplication::setOrganizationName(QStringLiteral("Musa-CAD"));
         QCoreApplication::setApplicationName(QStringLiteral("musa_cad"));
         std::string error;
-        const int rc = run_dump_wiki_data(opts, error);
+        int rc = kExitOk;
+        if (opts.mode == CliOptions::Mode::Script) {
+            musacad::ui::MainWindow window;
+            rc = window.run_script_headless(QString::fromStdString(opts.script), QString::fromStdString(opts.input),
+                                            opts.input_is_dxf, error);
+            std::fflush(stdout);
+        } else {
+            rc = run_dump_wiki_data(opts, error);
+        }
         if (rc != kExitOk) {
             std::fprintf(stderr, "musacad: %s\n", error.c_str());
         }

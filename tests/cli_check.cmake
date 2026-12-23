@@ -148,6 +148,77 @@ run(1 plot_jpg_clear --plot "${good}" "${WORK}/x.jpg" --background transparent)
 run(1 plot_pdf_dark --plot "${good}" "${WORK}/x.pdf" --background dark)
 run(3 plot_png_nowhere --plot "${good}" "${WORK}/no/such/folder/x.png")
 
+# --- 6c: --script: layers, drawing, saving and plotting, and a line that fails --------
+file(REMOVE "${WORK}/scripted.musa" "${WORK}/scripted.pdf" "${WORK}/scripted.svg" "${WORK}/scripted.dxf"
+     "${WORK}/scripted-r12.dxf")
+file(WRITE "${WORK}/draw.scr"
+"; layers, a rectangle and a circle
+-LAYER
+M
+WALLS
+
+LINE 0,0 100,0 100,50 0,50 C
+CIRCLE 50,25 10
+SAVEAS scripted.musa
+EXPORTPDF
+
+-PLOT
+Model
+
+scripted.svg
+EXPORT
+
+
+EXPORT
+scripted-r12
+R12
+")
+run(0 script_out --script "${WORK}/draw.scr")
+foreach(made scripted.musa scripted.pdf scripted.svg scripted.dxf scripted-r12.dxf)
+    if(NOT EXISTS "${WORK}/${made}")
+        list(APPEND failures "--script did not make ${made}: ${script_out}")
+    endif()
+endforeach()
+if(EXISTS "${WORK}/scripted.musa")
+    file(READ "${WORK}/scripted.musa" scripted)
+    foreach(record "WALLS" "\nLINE 0 50 0 0 1" "\nCIRCLE 50 25 10 1")
+        string(FIND "${scripted}" "${record}" at)
+        if(at EQUAL -1)
+            list(APPEND failures "the scripted drawing has no ${record}")
+        endif()
+    endforeach()
+endif()
+file(WRITE "${WORK}/more.scr" "CIRCLE 200,25 10\nCIRCLE 300,25 10\nERASE 310,25\n\nQSAVE\n")
+run(0 script_again --script "${WORK}/more.scr" "${WORK}/scripted.musa")
+file(READ "${WORK}/scripted.musa" scripted)
+if(NOT scripted MATCHES "CIRCLE 200 25 10")
+    list(APPEND failures "--script on a drawing did not save its change")
+endif()
+if(scripted MATCHES "CIRCLE 300 25 10")
+    list(APPEND failures "a pick in --script did not find the circle")
+endif()
+# Every command asks for its own objects; Previous is what the last one had.
+file(WRITE "${WORK}/each.scr" "CIRCLE 0,0 5\nCIRCLE 40,0 5\nMOVE L\n\n0,0 0,7\nMOVE 5,0\n\n0,0 0,3\nMOVE P\n\n0,0 0,1\nSELECT 45,7\n\nMOVE P\n\n0,0 0,2\nSAVEAS each.musa\n")
+file(REMOVE "${WORK}/each.musa")
+run(0 script_each --script "${WORK}/each.scr")
+file(READ "${WORK}/each.musa" each)
+if(NOT each MATCHES "CIRCLE 0 4 5" OR NOT each MATCHES "CIRCLE 40 9 5")
+    list(APPEND failures "the commands of a script did not each ask for their objects: ${script_each}")
+endif()
+file(WRITE "${WORK}/bad.scr" "LINE 0,0 1,1\n\nNOSUCH\nCIRCLE 0,0 1\n")
+run(5 script_bad --script "${WORK}/bad.scr")
+if(NOT script_bad MATCHES "bad.scr, line 3: Unknown command")
+    list(APPEND failures "a failing script did not name its line: ${script_bad}")
+endif()
+file(WRITE "${WORK}/half.scr" "LINE 0,0\n")
+run(5 script_half --script "${WORK}/half.scr")
+file(WRITE "${WORK}/window.scr" "LAYER\n")
+run(5 script_window --script "${WORK}/window.scr")
+file(WRITE "${WORK}/nosave.scr" "CIRCLE 0,0 1\nSAVEAS no/such/folder/x.musa\n")
+run(5 script_nosave --script "${WORK}/nosave.scr")
+run(5 script_missing --script "${WORK}/absent.scr")
+run(2 script_no_drawing --script "${WORK}/more.scr" "${WORK}/absent.musa")
+
 # --- 6d: --convert: DXF of either version, and back to .musa ---------------------------
 run(0 convert_r12 --convert "${good}" "${WORK}/r12.dxf" --dxf-version R12)
 file(READ "${WORK}/r12.dxf" r12)

@@ -1667,122 +1667,13 @@ std::unique_ptr<ViewportWindow::RenderSession> ViewportWindow::create_render_ses
     return state;
 }
 
-bool ViewportWindow::render_frame(RenderSession& state) {
-    auto& context = state.context;
-    auto& target = state.target;
-    auto& stats = state.stats;
-    auto& smoke = state.smoke;
-    auto& smoke_frames = state.smoke_frames;
-    auto& last = state.last;
-    auto& last_world_per_px = state.last_world_per_px;
-    auto& pacing_enabled = state.pacing_enabled;
-    auto& timing = state.timing;
-    auto& period_ms = state.period_ms;
-    auto& render_max_ms = state.render_max_ms;
-    auto& slept_ms = state.slept_ms;
-    auto& touch_ms = state.touch_ms;
-    auto& paced = state.paced;
-    auto& refresh_anchor = state.refresh_anchor;
-    auto& last_stamp = state.last_stamp;
-    auto& lat_sum = state.lat_sum;
-    auto& lat_max = state.lat_max;
-    auto& lat_n = state.lat_n;
-    auto& renderer = *state.renderer;
-    using clock = std::chrono::steady_clock;
-    const auto to_ms = [](auto d) { return std::chrono::duration<double, std::milli>(d).count(); };
-    // Other UI windows may have made a different context current between timer ticks.
-    // Cocoa's view association and drawable updates must happen on this thread.
-    if (render_on_gui_ && !context.makeCurrent(this)) {
-        return true; // a recreated native surface may not be ready until the next tick
+void ViewportWindow::take_snapshot_without_rendering() {
+    if (engine_.consume_snapshot()) {
+        publish_state(engine_.snapshot());
     }
-    QOpenGLFunctions* const gf = context.functions();
-    if (pacing_enabled && paced) {
-        // Safety margin before the refresh: the recent worst render time with
-        // headroom, never under 2 ms (sleep_until jitter) nor over half a period. A
-        // missed refresh costs a whole period of latency, so the margin errs wide.
-        const double budget = std::clamp(render_max_ms * 1.5 + 1.0, 2.0, period_ms * 0.5);
-        const auto wake = refresh_anchor +
-                          std::chrono::duration_cast<clock::duration>(
-                              std::chrono::duration<double, std::milli>(period_ms - budget));
-        const auto t0 = clock::now();
-        if (wake > t0) {
-            std::this_thread::sleep_until(wake);
-        }
-        slept_ms = to_ms(clock::now() - t0);
-    } else {
-        slept_ms = 0.0;
-    }
-    const auto t_sample = clock::now();
-    // A frame capture records the frame rendered AFTER the request (a long iteration
-    // under software GL can otherwise hand back a frame built before it).
-    const bool capturing = capture_requested_.exchange(false, std::memory_order_acq_rel);
-    const std::int64_t stamp = cursor_stamp_ns_.load(std::memory_order_relaxed);
-    const int w = fb_width_.load(std::memory_order_relaxed);
-    const int h = fb_height_.load(std::memory_order_relaxed);
-    target->resize(w, h);
+}
 
-    render::Camera2D cam;
-    {
-        std::scoped_lock lock(camera_mutex_);
-        double ax = 0.0;
-        double atop = 0.0;
-        double aw = w;
-        double ah = h;
-        active_tile_rect(w, h, ax, atop, aw, ah);
-        camera_.set_viewport(static_cast<int>(aw), static_cast<int>(ah));
-        if (!camera_initialized_ && has_initial_view_) {
-            camera_.frame_bounds(init_min_, init_max_, 0.1);
-            camera_initialized_ = true;
-        }
-        cam = camera_;
-    }
-
-    engine_.consume_snapshot();
-    const core::RenderSnapshot& snap = engine_.snapshot();
-    // Per-document camera: each tab remembers its own zoom/pan. When the active
-    // document changes (the snapshot now reports a new id), save the outgoing tab's
-    // view and restore the incoming tab's -- or frame a never-seen document's extents.
-    if (snap.active_document_id != 0 && snap.active_document_id != cam_doc_id_) {
-        std::scoped_lock lock(camera_mutex_);
-        if (cam_doc_id_ != 0) {
-            doc_cameras_[cam_doc_id_] = camera_; // remember the outgoing tab's view
-        }
-        const auto it = doc_cameras_.find(snap.active_document_id);
-        if (it != doc_cameras_.end()) {
-            camera_ = it->second; // restore the tab's exact view
-            camera_.set_viewport(w, h);
-        } else {
-            camera_ = render::Camera2D{}; // first time: default, then frame content below
-            camera_.set_viewport(w, h);
-            camera_.frame_bounds(init_min_, init_max_, 0.1);
-            zoom_extents_requested_.store(true, std::memory_order_relaxed);
-        }
-        cam = camera_;
-        cam_doc_id_ = snap.active_document_id;
-    }
-    apply_tiles_from_snapshot(snap, w, h); // VPORTS: follow the store's configuration
-    if (zoom_extents_requested_.exchange(false, std::memory_order_relaxed) && snap.has_bounds) {
-        std::scoped_lock lock(camera_mutex_);
-        camera_.frame_bounds(snap.bounds_min, snap.bounds_max, 0.1);
-        cam = camera_;
-    }
-    if (view_requested_.exchange(false, std::memory_order_relaxed)) {
-        std::scoped_lock lock(camera_mutex_);
-        camera_.set_center(pending_view_center_);
-        if (pending_view_scale_ > 0.0) {
-            camera_.set_scale(pending_view_scale_);
-        }
-        cam = camera_;
-    }
-    // Zoom-adaptive tessellation (Part A): tell the geometry thread the view
-    // scale ONLY when it actually changes (zoom/resize, never pan), so curves
-    // re-tessellate to the current zoom. The engine buckets it, so tiny changes
-    // are no-ops there too.
-    const double wpp = cam.scale() > 0.0 ? 1.0 / cam.scale() : 1.0;
-    if (std::abs(wpp - last_world_per_px) > last_world_per_px * 1e-3) {
-        last_world_per_px = wpp;
-        engine_.submit(core::SetViewScaleCommand{wpp});
-    }
+void ViewportWindow::publish_state(const core::RenderSnapshot& snap) {
     // Share the latest snap point back to the GUI thread for click-time picks.
     snap_has_.store(snap.has_snap, std::memory_order_relaxed);
     snap_type_.store(static_cast<int>(snap.snap_type), std::memory_order_relaxed);
@@ -1944,6 +1835,127 @@ bool ViewportWindow::render_frame(RenderSession& state) {
         }
         status_version_.store(snap.status_version, std::memory_order_relaxed);
     }
+    file_errors_.store(snap.file_errors, std::memory_order_release);
+    sync_id_.store(snap.sync_id, std::memory_order_release); // last: everything above is in place
+}
+
+bool ViewportWindow::render_frame(RenderSession& state) {
+    auto& context = state.context;
+    auto& target = state.target;
+    auto& stats = state.stats;
+    auto& smoke = state.smoke;
+    auto& smoke_frames = state.smoke_frames;
+    auto& last = state.last;
+    auto& last_world_per_px = state.last_world_per_px;
+    auto& pacing_enabled = state.pacing_enabled;
+    auto& timing = state.timing;
+    auto& period_ms = state.period_ms;
+    auto& render_max_ms = state.render_max_ms;
+    auto& slept_ms = state.slept_ms;
+    auto& touch_ms = state.touch_ms;
+    auto& paced = state.paced;
+    auto& refresh_anchor = state.refresh_anchor;
+    auto& last_stamp = state.last_stamp;
+    auto& lat_sum = state.lat_sum;
+    auto& lat_max = state.lat_max;
+    auto& lat_n = state.lat_n;
+    auto& renderer = *state.renderer;
+    using clock = std::chrono::steady_clock;
+    const auto to_ms = [](auto d) { return std::chrono::duration<double, std::milli>(d).count(); };
+    // Other UI windows may have made a different context current between timer ticks.
+    // Cocoa's view association and drawable updates must happen on this thread.
+    if (render_on_gui_ && !context.makeCurrent(this)) {
+        return true; // a recreated native surface may not be ready until the next tick
+    }
+    QOpenGLFunctions* const gf = context.functions();
+    if (pacing_enabled && paced) {
+        // Safety margin before the refresh: the recent worst render time with
+        // headroom, never under 2 ms (sleep_until jitter) nor over half a period. A
+        // missed refresh costs a whole period of latency, so the margin errs wide.
+        const double budget = std::clamp(render_max_ms * 1.5 + 1.0, 2.0, period_ms * 0.5);
+        const auto wake = refresh_anchor +
+                          std::chrono::duration_cast<clock::duration>(
+                              std::chrono::duration<double, std::milli>(period_ms - budget));
+        const auto t0 = clock::now();
+        if (wake > t0) {
+            std::this_thread::sleep_until(wake);
+        }
+        slept_ms = to_ms(clock::now() - t0);
+    } else {
+        slept_ms = 0.0;
+    }
+    const auto t_sample = clock::now();
+    // A frame capture records the frame rendered AFTER the request (a long iteration
+    // under software GL can otherwise hand back a frame built before it).
+    const bool capturing = capture_requested_.exchange(false, std::memory_order_acq_rel);
+    const std::int64_t stamp = cursor_stamp_ns_.load(std::memory_order_relaxed);
+    const int w = fb_width_.load(std::memory_order_relaxed);
+    const int h = fb_height_.load(std::memory_order_relaxed);
+    target->resize(w, h);
+
+    render::Camera2D cam;
+    {
+        std::scoped_lock lock(camera_mutex_);
+        double ax = 0.0;
+        double atop = 0.0;
+        double aw = w;
+        double ah = h;
+        active_tile_rect(w, h, ax, atop, aw, ah);
+        camera_.set_viewport(static_cast<int>(aw), static_cast<int>(ah));
+        if (!camera_initialized_ && has_initial_view_) {
+            camera_.frame_bounds(init_min_, init_max_, 0.1);
+            camera_initialized_ = true;
+        }
+        cam = camera_;
+    }
+
+    engine_.consume_snapshot();
+    const core::RenderSnapshot& snap = engine_.snapshot();
+    // Per-document camera: each tab remembers its own zoom/pan. When the active
+    // document changes (the snapshot now reports a new id), save the outgoing tab's
+    // view and restore the incoming tab's -- or frame a never-seen document's extents.
+    if (snap.active_document_id != 0 && snap.active_document_id != cam_doc_id_) {
+        std::scoped_lock lock(camera_mutex_);
+        if (cam_doc_id_ != 0) {
+            doc_cameras_[cam_doc_id_] = camera_; // remember the outgoing tab's view
+        }
+        const auto it = doc_cameras_.find(snap.active_document_id);
+        if (it != doc_cameras_.end()) {
+            camera_ = it->second; // restore the tab's exact view
+            camera_.set_viewport(w, h);
+        } else {
+            camera_ = render::Camera2D{}; // first time: default, then frame content below
+            camera_.set_viewport(w, h);
+            camera_.frame_bounds(init_min_, init_max_, 0.1);
+            zoom_extents_requested_.store(true, std::memory_order_relaxed);
+        }
+        cam = camera_;
+        cam_doc_id_ = snap.active_document_id;
+    }
+    apply_tiles_from_snapshot(snap, w, h); // VPORTS: follow the store's configuration
+    if (zoom_extents_requested_.exchange(false, std::memory_order_relaxed) && snap.has_bounds) {
+        std::scoped_lock lock(camera_mutex_);
+        camera_.frame_bounds(snap.bounds_min, snap.bounds_max, 0.1);
+        cam = camera_;
+    }
+    if (view_requested_.exchange(false, std::memory_order_relaxed)) {
+        std::scoped_lock lock(camera_mutex_);
+        camera_.set_center(pending_view_center_);
+        if (pending_view_scale_ > 0.0) {
+            camera_.set_scale(pending_view_scale_);
+        }
+        cam = camera_;
+    }
+    // Zoom-adaptive tessellation (Part A): tell the geometry thread the view
+    // scale ONLY when it actually changes (zoom/resize, never pan), so curves
+    // re-tessellate to the current zoom. The engine buckets it, so tiny changes
+    // are no-ops there too.
+    const double wpp = cam.scale() > 0.0 ? 1.0 / cam.scale() : 1.0;
+    if (std::abs(wpp - last_world_per_px) > last_world_per_px * 1e-3) {
+        last_world_per_px = wpp;
+        engine_.submit(core::SetViewScaleCommand{wpp});
+    }
+    publish_state(snap);
 
     {
         std::shared_ptr<const render::RenderOverlay> ov;

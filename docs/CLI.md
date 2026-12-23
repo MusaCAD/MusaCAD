@@ -3,8 +3,8 @@
 
 # Musa CAD — command line
 
-The `musacad` program opens drawings in the GUI, or checks and plots them without a
-window from a terminal or script. The wiki covers every option, exit codes, the
+The `musacad` program opens drawings in the GUI, or checks, plots, converts and scripts
+them without a window from a terminal or script. The wiki covers every option, exit codes, the
 JSON report from `--check`, batch plotting, CI and Windows scripts:
 
 * **The command line:** https://wiki.musacad.org/scripting/command-line/
@@ -16,16 +16,21 @@ each release. Offline, the short version:
 musacad [<drawing>]              open a drawing in the GUI
 musacad --check <drawing> [--window x0,y0,x1,y1] [--lines] [--json]
                                  read a drawing, check its text, report, exit
-musacad --plot <drawing> <out.pdf> [--paper A3] [--portrait] [--scale 1:5] ...
-                                 plot to PDF, no display needed
+musacad --plot <drawing> <output> [--paper A3] [--portrait] [--scale 1:5] ...
+                                 plot to a .pdf, .svg, .png or .jpg file, no display needed
+                                 (images: [--dpi 300] [--size 1920x1080] [--background dark])
+musacad --convert <drawing> <output> [--dxf-version R12]
+                                 save as .dxf or .musa
+musacad --script <file.scr> [<drawing>]
+                                 run a script of commands on a drawing, or on a new one
 musacad --dump-wiki-data <out.json>
                                  the commands, ribbon and shortcuts as JSON, for the wiki
 musacad --help                   every option
 ```
 
 `<drawing>` is a `.musa` or a `.dxf` file. The exit codes are `0` success, `1` a usage
-error, `2` the drawing could not be read, `3` the output could not be written and `4`
-`--check` found text problems. Options with one dash (`-platform offscreen`) go to Qt.
+error, `2` the drawing could not be read, `3` the output could not be written, `4`
+`--check` found text problems and `5` a line of the `--script` file failed. Options with one dash (`-platform offscreen`) go to Qt.
 
 On Windows, run `musacad.exe` from scripts, not `musacad_app.exe`, so the script waits for
 it and sees its exit code.

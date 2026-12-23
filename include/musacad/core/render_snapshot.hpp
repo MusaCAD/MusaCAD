@@ -451,6 +451,8 @@ struct RenderSnapshot {
     std::vector<DocumentInfo> documents;
     std::uint64_t active_document_id = 0;
     std::uint64_t saves_handled = 0; ///< how many SaveDocumentCommands have run
+    std::uint64_t sync_id = 0;       ///< the last SyncCommand done
+    std::uint64_t file_errors = 0;   ///< how many opens and saves have failed
 
     void clear() noexcept {
         version = 0;

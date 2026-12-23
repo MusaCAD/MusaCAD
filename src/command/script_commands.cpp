@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Pranay Kiran
+
+// The file commands as a script gives them, DELAY and -PLOT.
+
+#include <cctype>
+#include <string>
+#include <string_view>
+
+#include "musacad/command/command.hpp"
+#include "musacad/command/commands.hpp"
+
+namespace musacad::command {
+
+namespace {
+std::string trim(const std::string& s) {
+    const std::size_t a = s.find_first_not_of(" \t");
+    return a == std::string::npos ? std::string() : s.substr(a, s.find_last_not_of(" \t") - a + 1);
+}
+
+/// The prompt a file command asks its path with, or "" when it needs none.
+std::string_view path_prompt(std::string_view action) {
+    if (action == "OPEN") return "Enter name of drawing to open: ";
+    if (action == "SAVEAS") return "Save drawing as: ";
+    if (action == "IMPORT") return "Enter name of DXF file to open: ";
+    if (action == "EXPORT") return "Enter name of DXF file <same name as the drawing>: ";
+    if (action == "EXPORTPDF") return "Enter name of PDF file <same name as the drawing>: ";
+    if (action == "PNGOUT" || action == "JPGOUT") return "Enter name of image file <same name as the drawing>: ";
+    if (action == "SVGOUT") return "Enter name of SVG file <same name as the drawing>: ";
+    if (action == "ETRANSMIT") return "Enter name of ZIP file, or of a folder <same name as the drawing, .zip>: ";
+    if (action == "SCRIPT") return "Enter script file name: ";
+    return {};
+}
+
+ScriptHost* host_of(CommandContext& ctx) { return ctx.view() != nullptr ? ctx.view()->script_host() : nullptr; }
+
+void report(CommandContext& ctx, const std::string& error) {
+    if (!error.empty()) {
+        ctx.echo("Could not finish: " + error);
+    }
+}
+} // namespace
+
+void WindowActionCommand::start(CommandContext& ctx) {
+    ScriptHost* host = host_of(ctx);
+    if (host != nullptr && host->scripted()) {
+        if (const std::string_view ask = path_prompt(action_); !ask.empty()) {
+            ctx.set_prompt(std::string(ask));
+            return;
+        }
+        if ((action_ == "CLOSE" || action_ == "CLOSEALL" || action_ == "QUIT") && host->drawing_changed()) {
+            confirm_ = true;
+            ctx.set_prompt("Really want to discard all changes to drawing? [Yes/No] <N>: ");
+            return;
+        }
+        if (action_ == "NEW" || action_ == "QSAVE" || action_ == "CLOSE" || action_ == "CLOSEALL" || action_ == "QUIT") {
+            report(ctx, host->script_action(action_, {}));
+            done_ = true;
+            return;
+        }
+    }
+    const bool shown = ctx.view() != nullptr &&
+                       (action_ == "EXPORTPDF" ? ctx.view()->export_pdf() : ctx.view()->window_action(action_));
+    if (!shown) {
+        ctx.echo(name_ + " needs the drawing window.");
+    }
+    done_ = true;
+}
+
+void WindowActionCommand::input(CommandContext& ctx, const std::string& text) {
+    done_ = true;
+    ScriptHost* host = host_of(ctx);
+    if (host == nullptr) {
+        return;
+    }
+    const std::string t = trim(text);
+    if (action_ == "EXPORT") {
+        if (!file_) {
+            file_ = t;
+            ctx.set_prompt("Enter DXF version [R12/2000] <2000>: ");
+            done_ = false;
+            return;
+        }
+        const bool r12 = t == "R12" || t == "r12" || t == "12";
+        if (!r12 && !t.empty() && t != "2000" && t != "R2000" && t != "r2000") {
+            ctx.echo("Invalid option keyword.");
+            done_ = false;
+            return;
+        }
+        report(ctx, host->script_action(r12 ? "EXPORT R12" : action_, *file_));
+        return;
+    }
+    if (confirm_) {
+        if (!t.empty() && (t[0] == 'y' || t[0] == 'Y')) {
+            report(ctx, host->script_action(action_, {}));
+        }
+        return;
+    }
+    if (t.empty() && (action_ == "OPEN" || action_ == "SAVEAS" || action_ == "IMPORT" || action_ == "SCRIPT")) {
+        ctx.echo("A file name is required.");
+        return;
+    }
+    report(ctx, action_ == "SCRIPT" ? host->start_script(t) : host->script_action(action_, t));
+}
+
+void DelayCommand::input(CommandContext& ctx, const std::string& text) {
+    const std::string t = trim(text);
+    if (t.empty() || t.size() > 5 || t.find_first_not_of("0123456789") != std::string::npos || std::stoi(t) > 32767) {
+        ctx.echo("Requires an integer between 0 and 32767.");
+        return;
+    }
+    if (ScriptHost* host = host_of(ctx); host != nullptr) {
+        report(ctx, host->delay_script(std::stoi(t)));
+    }
+    done_ = true;
+}
+
+void DelayCommand::cancel(CommandContext& ctx) {
+    ctx.echo("*Cancel*");
+    done_ = true;
+}
+
+void PlotFileCommand::start(CommandContext& ctx) {
+    ctx.set_prompt("Enter a layout name, Model, or <the one in front>: ");
+}
+
+void PlotFileCommand::input(CommandContext& ctx, const std::string& text) {
+    const std::string t = trim(text);
+    if (step_ == 0) {
+        layout_ = t;
+        ctx.set_prompt("Enter a page setup name <none>: ");
+    } else if (step_ == 1) {
+        setup_ = t;
+        ctx.set_prompt("Enter file name (.pdf, .svg, .png or .jpg) <same name as the drawing, .pdf>: ");
+    } else {
+        if (ScriptHost* host = host_of(ctx); host != nullptr) {
+            report(ctx, host->plot_to_file(layout_, setup_, t));
+        } else {
+            ctx.echo("-PLOT needs the drawing window.");
+        }
+        done_ = true;
+    }
+    ++step_;
+}
+
+void PlotFileCommand::cancel(CommandContext& ctx) {
+    ctx.echo("*Cancel*");
+    done_ = true;
+}
+
+} // namespace musacad::command

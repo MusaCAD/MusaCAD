@@ -275,9 +275,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
                 std::holds_alternative<core::CutClipboardCommand>(c)) {
                 copy_sent_at_ = std::chrono::steady_clock::now(); // on the clipboard shortly
             }
+            // A script goes straight on after a line; anything else it waits for.
+            script_waits_ = script_waits_ || !std::holds_alternative<core::AddLineCommand>(c);
             engine_->submit(std::move(c));
         },
         viewport_, *fanout_);
+    init_scripts();
     processor_->set_grid_spacing(10.0);
     if (!developer_hook_active() && QFileInfo::exists(user_pgp_path())) {
         (void)load_user_aliases(); // the user's own command aliases
@@ -342,6 +345,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         if (slot != nullptr) {
             QTimer::singleShot(0, this, slot);
             return true;
+        }
+        if (action == "SCRIPT") {
+            QTimer::singleShot(0, this, [this] { choose_script(); });
+            return true;
+        }
+        if (action == "RESUME" || action == "RSCRIPT") {
+            return continue_script(action == "RSCRIPT");
         }
         if (action == "JPGOUT") {
             QTimer::singleShot(0, this, [this] { export_picture(PictureFormat::Jpeg); });
@@ -549,141 +559,144 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     }
 
     title_timer_ = new QTimer(this);
-    connect(title_timer_, &QTimer::timeout, this, [this] {
-        update_title();
-        // Drive selection-dependent UI from the published selection count.
-        const int sel = viewport_->selection_count();
-        processor_->set_selection_count(sel);
-        processor_->set_selection_kinds(viewport_->selection_kinds());
-        processor_->set_selection_size(viewport_->selection_size());
-        processor_->set_selected_dims(viewport_->selected_dims()); // DIMREASSOCIATE
-        processor_->set_named_views(viewport_->named_views());
-        processor_->set_custom_patterns(viewport_->custom_patterns());
-        {
-            // Where HATCH looks for .pat files: the drawing's folder, then the support folder of
-            // Musa CAD's settings (AutoCAD's support file search path).
-            std::vector<std::string> paths;
-            const QString doc = active_doc_path();
-            if (!doc.isEmpty()) {
-                paths.push_back(QFileInfo(doc).absolutePath().toStdString());
-            }
-            paths.push_back((QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) +
-                             QStringLiteral("/support"))
-                                .toStdString());
-            processor_->set_support_paths(std::move(paths));
-        }
-        processor_->set_units(viewport_->units());
-        {
-            const auto [mode, size] = viewport_->point_display();
-            processor_->set_point_display(mode, size);
-            const auto [lo, hi, on] = viewport_->limits();
-            processor_->set_limits(lo, hi, on);
-            processor_->set_insbase(viewport_->insbase());
-            std::vector<std::string> links;
-            for (const core::DataLink& dl : viewport_->data_links()) {
-                if (!dl.name.empty()) {
-                    links.push_back(dl.name);
-                }
-            }
-            processor_->set_data_link_names(std::move(links));
-        }
-        {
-            std::vector<core::TextStyle> tstyles = viewport_->text_styles();
-            const std::uint16_t cur = viewport_->current_text_style();
-            std::vector<std::string> names;
-            for (const core::TextStyle& ts : tstyles) {
-                names.push_back(ts.name);
-            }
-            if (properties_panel_ != nullptr) {
-                properties_panel_->set_style_names(std::move(names));
-            }
-            processor_->set_text_styles(std::move(tstyles), cur);
-        }
-        processor_->set_dim_styles(viewport_->dim_styles(), viewport_->current_dim_style());
-        processor_->set_table_styles(viewport_->table_styles(), viewport_->current_table_style());
-        processor_->set_mleader_styles(viewport_->mleader_styles(), viewport_->current_mleader_style());
-        processor_->set_mline_settings(viewport_->mline_settings());
-        processor_->set_current_props(viewport_->current_props());
-        processor_->set_block_names(viewport_->block_names());
-        processor_->set_block_previews(viewport_->block_previews());
-        {
-            std::vector<core::LinetypeDef> loaded = viewport_->linetypes();
-            if (properties_panel_ != nullptr) {
-                std::vector<std::string> names;
-                for (const core::LinetypeDef& d : loaded) {
-                    names.push_back(d.name);
-                }
-                properties_panel_->set_linetype_names(std::move(names));
-            }
-            processor_->set_linetypes(std::move(loaded));
-        }
-        processor_->set_block_attdefs(viewport_->block_attdefs());
-        processor_->set_purge_candidates(viewport_->purge_candidates());
-        processor_->set_ltscales(viewport_->ltscale(), viewport_->current_celtscale(), viewport_->psltscale(),
-                                 viewport_->msltscale());
-        processor_->set_pickstyle(viewport_->pickstyle());
-        processor_->set_fillmode(viewport_->fillmode());
-        processor_->set_drawing_props(viewport_->drawing_props());
-        {
-            std::vector<std::string> lnames;
-            for (const core::LayoutInfo& l : viewport_->layouts()) {
-                lnames.push_back(l.name);
-            }
-            processor_->set_layouts(std::move(lnames), viewport_->active_space());
-            processor_->set_mspace_active(viewport_->mspace_active());
-        }
-        processor_->set_hovered_kind(viewport_->hovered_kind()); // smart DIM preview
-        processor_->set_hovered_closed(viewport_->hovered_closed()); // PEDIT's Close or Open
-        processor_->set_hovered_block(viewport_->hovered_block());   // ATTSYNC's Select
-        for (QToolButton* b : selection_required_buttons_) {
-            b->setEnabled(sel > 0);
-        }
-        sync_layer_combo();
-        sync_style_combos();
-        if (selcycle_action_ != nullptr) {
-            const bool on = viewport_->selection_setting("SELECTIONCYCLING") != 0;
-            if (selcycle_action_->isChecked() != on) {
-                const QSignalBlocker block(selcycle_action_);
-                selcycle_action_->setChecked(on);
-            }
-        }
-        if (iso_action_ != nullptr) {
-            const bool on = processor_->grid_settings().isometric;
-            if (iso_action_->isChecked() != on) {
-                const QSignalBlocker block(iso_action_);
-                iso_action_->setChecked(on);
-            }
-        }
-        if (ucsicon_toggle_ != nullptr) {
-            const bool on = (viewport_->selection_setting("UCSICON") & 1) != 0;
-            if (ucsicon_toggle_->isChecked() != on) {
-                const QSignalBlocker block(ucsicon_toggle_);
-                ucsicon_toggle_->setChecked(on);
-            }
-        }
-        if (tpy_action_ != nullptr) {
-            const bool on = viewport_->selection_setting("TRANSPARENCYDISPLAY") != 0;
-            if (tpy_action_->isChecked() != on) {
-                const QSignalBlocker block(tpy_action_);
-                tpy_action_->setChecked(on);
-            }
-        }
-        sync_properties_panel();
-        sync_ribbon_context();  // show/hide contextual ribbon tabs per the selection
-        refresh_property_combos(); // the ribbon's colour / linetype / lineweight controls
-        sync_document_tabs(); // mirror the engine's open-document list into the tab strip
-        sync_layout_tabs();
-        // Echo each new engine command-result (honest feedback) once.
-        const std::uint64_t sv = viewport_->status_version();
-        if (sv != last_status_version_) {
-            last_status_version_ = sv;
-            const std::string msg = viewport_->last_status();
-            if (!msg.empty() && command_widget_ != nullptr) {
-                command_widget_->append_line(msg);
-            }
-        }
-    });
+    connect(title_timer_, &QTimer::timeout, this, &MainWindow::sync_from_engine);
     title_timer_->start(100);
+}
+
+void MainWindow::sync_from_engine() {
+    update_title();
+    // Drive selection-dependent UI from the published selection count.
+    const int sel = viewport_->selection_count();
+    processor_->set_selection_count(sel);
+    processor_->set_selection_kinds(viewport_->selection_kinds());
+    processor_->set_selection_size(viewport_->selection_size());
+    processor_->set_selected_dims(viewport_->selected_dims()); // DIMREASSOCIATE
+    processor_->set_named_views(viewport_->named_views());
+    processor_->set_custom_patterns(viewport_->custom_patterns());
+    {
+        // Where HATCH looks for .pat files: the drawing's folder, then the support folder of
+        // Musa CAD's settings (AutoCAD's support file search path).
+        std::vector<std::string> paths;
+        const QString doc = active_doc_path();
+        if (!doc.isEmpty()) {
+            paths.push_back(QFileInfo(doc).absolutePath().toStdString());
+        }
+        paths.push_back((QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) +
+                         QStringLiteral("/support"))
+                            .toStdString());
+        processor_->set_support_paths(std::move(paths));
+    }
+    processor_->set_units(viewport_->units());
+    {
+        const auto [mode, size] = viewport_->point_display();
+        processor_->set_point_display(mode, size);
+        const auto [lo, hi, on] = viewport_->limits();
+        processor_->set_limits(lo, hi, on);
+        processor_->set_insbase(viewport_->insbase());
+        std::vector<std::string> links;
+        for (const core::DataLink& dl : viewport_->data_links()) {
+            if (!dl.name.empty()) {
+                links.push_back(dl.name);
+            }
+        }
+        processor_->set_data_link_names(std::move(links));
+    }
+    {
+        std::vector<core::TextStyle> tstyles = viewport_->text_styles();
+        const std::uint16_t cur = viewport_->current_text_style();
+        std::vector<std::string> names;
+        for (const core::TextStyle& ts : tstyles) {
+            names.push_back(ts.name);
+        }
+        if (properties_panel_ != nullptr) {
+            properties_panel_->set_style_names(std::move(names));
+        }
+        processor_->set_text_styles(std::move(tstyles), cur);
+    }
+    processor_->set_dim_styles(viewport_->dim_styles(), viewport_->current_dim_style());
+    processor_->set_table_styles(viewport_->table_styles(), viewport_->current_table_style());
+    processor_->set_mleader_styles(viewport_->mleader_styles(), viewport_->current_mleader_style());
+    processor_->set_mline_settings(viewport_->mline_settings());
+    processor_->set_current_props(viewport_->current_props());
+    processor_->set_block_names(viewport_->block_names());
+    processor_->set_block_previews(viewport_->block_previews());
+    {
+        std::vector<core::LinetypeDef> loaded = viewport_->linetypes();
+        if (properties_panel_ != nullptr) {
+            std::vector<std::string> names;
+            for (const core::LinetypeDef& d : loaded) {
+                names.push_back(d.name);
+            }
+            properties_panel_->set_linetype_names(std::move(names));
+        }
+        processor_->set_linetypes(std::move(loaded));
+    }
+    processor_->set_block_attdefs(viewport_->block_attdefs());
+    processor_->set_purge_candidates(viewport_->purge_candidates());
+    processor_->set_ltscales(viewport_->ltscale(), viewport_->current_celtscale(), viewport_->psltscale(),
+                             viewport_->msltscale());
+    processor_->set_pickstyle(viewport_->pickstyle());
+    processor_->set_fillmode(viewport_->fillmode());
+    processor_->set_drawing_props(viewport_->drawing_props());
+    {
+        std::vector<std::string> lnames;
+        for (const core::LayoutInfo& l : viewport_->layouts()) {
+            lnames.push_back(l.name);
+        }
+        processor_->set_layouts(std::move(lnames), viewport_->active_space());
+        processor_->set_mspace_active(viewport_->mspace_active());
+    }
+    processor_->set_hovered_kind(viewport_->hovered_kind()); // smart DIM preview
+    processor_->set_hovered_closed(viewport_->hovered_closed()); // PEDIT's Close or Open
+    processor_->set_hovered_block(viewport_->hovered_block());   // ATTSYNC's Select
+    for (QToolButton* b : selection_required_buttons_) {
+        b->setEnabled(sel > 0);
+    }
+    sync_layer_combo();
+    sync_style_combos();
+    if (selcycle_action_ != nullptr) {
+        const bool on = viewport_->selection_setting("SELECTIONCYCLING") != 0;
+        if (selcycle_action_->isChecked() != on) {
+            const QSignalBlocker block(selcycle_action_);
+            selcycle_action_->setChecked(on);
+        }
+    }
+    if (iso_action_ != nullptr) {
+        const bool on = processor_->grid_settings().isometric;
+        if (iso_action_->isChecked() != on) {
+            const QSignalBlocker block(iso_action_);
+            iso_action_->setChecked(on);
+        }
+    }
+    if (ucsicon_toggle_ != nullptr) {
+        const bool on = (viewport_->selection_setting("UCSICON") & 1) != 0;
+        if (ucsicon_toggle_->isChecked() != on) {
+            const QSignalBlocker block(ucsicon_toggle_);
+            ucsicon_toggle_->setChecked(on);
+        }
+    }
+    if (tpy_action_ != nullptr) {
+        const bool on = viewport_->selection_setting("TRANSPARENCYDISPLAY") != 0;
+        if (tpy_action_->isChecked() != on) {
+            const QSignalBlocker block(tpy_action_);
+            tpy_action_->setChecked(on);
+        }
+    }
+    sync_properties_panel();
+    sync_ribbon_context();  // show/hide contextual ribbon tabs per the selection
+    refresh_property_combos(); // the ribbon's colour / linetype / lineweight controls
+    sync_document_tabs(); // mirror the engine's open-document list into the tab strip
+    sync_layout_tabs();
+    // Echo each new engine command-result (honest feedback) once.
+    const std::uint64_t sv = viewport_->status_version();
+    if (sv != last_status_version_) {
+        last_status_version_ = sv;
+        const std::string msg = viewport_->last_status();
+        if (!msg.empty() && command_widget_ != nullptr) {
+            command_widget_->append_line(msg);
+            script_said(msg);
+        }
+    }
 }
 
 namespace {
@@ -1654,6 +1667,9 @@ bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
             if ((in_cmd || in_vp) && command_key && viewport_->cmd_entry_handle_key(ke->key(), ke->text())) {
                 return true;
             }
+        }
+        if (ke->key() == Qt::Key_Escape) {
+            interrupt_script();
         }
         // COMMAND-CONTROL keys (Esc / Enter / Space) while a command is active in canvas
         // (F12-ON) mode. DYN never swallows these (the recurring keyboard-routing bug): in

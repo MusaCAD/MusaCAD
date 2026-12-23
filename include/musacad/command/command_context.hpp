@@ -241,6 +241,22 @@ public:
     virtual void set_prompt(const std::string& prompt) = 0;
 };
 
+/// What a running script needs of the program (SCRIPT, -PLOT): the file commands take their
+/// path from it and open no window. Each call returns "" when it worked, else the reason.
+class ScriptHost {
+public:
+    virtual ~ScriptHost() = default;
+    /// A script is typing now.
+    [[nodiscard]] virtual bool scripted() const = 0;
+    [[nodiscard]] virtual bool drawing_changed() const = 0; ///< it has unsaved changes
+    virtual std::string script_action(const std::string& action, const std::string& path) = 0;
+    virtual std::string start_script(const std::string& path) = 0;
+    virtual std::string delay_script(int milliseconds) = 0;
+    /// -PLOT: `layout` ("" the one in front), `setup` a page setup's name ("" none), `path`
+    /// ("" the drawing's name). The file's extension picks the format.
+    virtual std::string plot_to_file(const std::string& layout, const std::string& setup, const std::string& path) = 0;
+};
+
 /// The Insert Table window's settings (TABLE): the table style, the columns and their
 /// width, the data rows and their height in lines, and whether a title and a header row
 /// come above the data rows.
@@ -346,6 +362,7 @@ public:
     virtual bool page_setup_manager() { return false; }
     /// The file commands the window carries out: NEW, OPEN, QSAVE, SAVEAS, CLOSE, CLOSEALL,
     /// QUIT, IMPORT (DXFIN) and EXPORT (DXFOUT). False where there is no window.
+    [[nodiscard]] virtual ScriptHost* script_host() { return nullptr; }
     virtual bool window_action(const std::string& action) {
         (void)action;
         return false;
