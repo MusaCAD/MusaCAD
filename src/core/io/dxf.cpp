@@ -11,6 +11,7 @@
 #include "musacad/core/spline_eval.hpp"
 
 #include "musacad/core/dimension.hpp"
+#include "musacad/core/ellipse.hpp"
 #include "musacad/core/geometry_store.hpp"
 #include "musacad/core/hatch.hpp"
 #include "musacad/core/mleader_blocks.hpp"
@@ -2105,10 +2106,31 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
     // Paper-space viewports (AutoCAD's VIEWPORT entity): the frame in paper units and
     // the model view it shows (view centre, view height = frame height / scale).
     for (const DocViewport& v : doc.viewports) {
-        code(s, 0, "VIEWPORT");
         EntityProps in_paper = v.props; // a viewport is in paper space
         in_paper.set_space(std::max<std::uint8_t>(v.props.space(), 1));
-        emit_props(s, doc, in_paper);
+        const std::uint64_t handle = g_handle++;
+        std::uint64_t boundary = 0;
+        if (!v.shape.empty()) { // its boundary: a polyline that knows it is one
+            code(s, 0, "LWPOLYLINE");
+            boundary = emit_handle(s);
+            code(s, 102, "{ACAD_REACTORS");
+            code(s, 330, handle_hex(handle));
+            code(s, 102, "}");
+            emit_props_body(s, doc, in_paper);
+            code(s, 100, "AcDbPolyline");
+            code_i(s, 90, static_cast<long>(v.shape.points.size()));
+            code_i(s, 70, 1);
+            for (std::size_t i = 0; i < v.shape.points.size(); ++i) {
+                code_d(s, 10, v.center.x + v.shape.points[i].x);
+                code_d(s, 20, v.center.y + v.shape.points[i].y);
+                if (i < v.shape.bulges.size() && v.shape.bulges[i] != 0.0) {
+                    code_d(s, 42, v.shape.bulges[i]);
+                }
+            }
+        }
+        code(s, 0, "VIEWPORT");
+        code(s, 5, handle_hex(handle));
+        emit_props_body(s, doc, in_paper);
         code(s, 100, "AcDbViewport");
         code_d(s, 10, v.center.x);
         code_d(s, 20, v.center.y);
@@ -2124,6 +2146,13 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
             if (li < refs.layer_handles.size()) {
                 code(s, 331, handle_hex(refs.layer_handles[li])); // frozen in this viewport
             }
+        }
+        // 90: 16384 its scale is locked, 65536 its boundary is the object 340 names.
+        if (v.locked || boundary != 0) {
+            code_i(s, 90, (v.locked ? 16384 : 0) | (boundary != 0 ? 65536 : 0));
+        }
+        if (boundary != 0) {
+            code(s, 340, handle_hex(boundary));
         }
     }
     code(s, 0, "ENDSEC");
@@ -3509,6 +3538,19 @@ IoResult parse_dxf(const std::string& text, Document& out) {
             k = end;
         }
     }
+    // Viewports whose boundary is an object of the drawing (340): the viewport, and the handle.
+    std::vector<std::pair<std::size_t, std::string>> viewport_boundaries;
+    std::set<std::string> boundary_objects; // their handles, from a first look through the file
+    for (std::size_t k = 0; k < pairs.size(); ++k) {
+        if (pairs[k].code == 0 && pairs[k].value == "VIEWPORT") {
+            for (std::size_t q = k + 1; q < pairs.size() && pairs[q].code != 0; ++q) {
+                if (pairs[q].code == 340) {
+                    boundary_objects.insert(upper_hex(pairs[q].value));
+                }
+            }
+        }
+    }
+    std::map<std::string, ViewportShape> boundary_shapes; // where they are on the sheet
     /// The clip of an INSERT: its extension dictionary, ACAD_FILTER, SPATIAL.
     const auto clip_of_insert = [&](const std::vector<Pair>& body) -> const InsertClip* {
         const auto entry = [&](const std::string& dict, const char* key) {
@@ -3766,6 +3808,12 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                         v.frozen_layers.push_back(it->second);
                     }
                 }
+            }
+            if (const std::string* f = find(body, 90)) {
+                v.locked = (to_l(*f) & 16384) != 0;
+            }
+            if (const std::string* b = find(body, 340); b != nullptr && v.width > 0.0) {
+                viewport_boundaries.emplace_back(doc.viewports.size(), upper_hex(*b));
             }
             doc.viewports.push_back(std::move(v));
             return;
@@ -5188,6 +5236,44 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 body.push_back(pairs[i]);
                 ++i;
             }
+            if (const std::string* h = boundary_objects.empty() ? nullptr : find(body, 5);
+                h != nullptr && boundary_objects.contains(upper_hex(*h)) &&
+                (type == "LWPOLYLINE" || type == "CIRCLE" || type == "ELLIPSE" || type == "SPLINE")) {
+                // A viewport's boundary: the viewport has it as its own.
+                Document alone;
+                Sink one;
+                one.polylines = &alone.polylines;
+                one.circles = &alone.circles;
+                one.ellipses = &alone.ellipses;
+                one.splines = &alone.splines;
+                build_entity(one, type, body);
+                ViewportShape shape;
+                if (!alone.polylines.empty()) {
+                    shape = {alone.polylines[0].points, alone.polylines[0].bulges};
+                } else if (!alone.circles.empty()) {
+                    const DocCircle& c = alone.circles[0];
+                    shape = {{c.center + Vec2{c.radius, 0.0}, c.center - Vec2{c.radius, 0.0}}, {1.0, 1.0}};
+                } else if (!alone.ellipses.empty()) {
+                    const DocEllipse& e = alone.ellipses[0];
+                    EllipseData data;
+                    data.center = e.center;
+                    data.major = e.major;
+                    data.ratio = e.ratio;
+                    data.start = e.start;
+                    data.end = e.end;
+                    ellipse::tessellate(data, length(e.major) * 1e-4, shape.points);
+                } else if (!alone.splines.empty()) {
+                    const DocSpline& sp = alone.splines[0];
+                    spline::tessellate(sp.control_points, sp.degree, shape.points, sp.knots);
+                }
+                if (shape.points.size() > 2 && distance(shape.points.front(), shape.points.back()) < 1e-9) {
+                    shape.points.pop_back();
+                }
+                if (shape.points.size() >= 2) {
+                    boundary_shapes[upper_hex(*h)] = std::move(shape);
+                    continue;
+                }
+            }
             if (!legacy_polyline(model_sink, type, body)) {
                 build_entity(model_sink, type, body);
             }
@@ -5241,6 +5327,11 @@ IoResult parse_dxf(const std::string& text, Document& out) {
 
     if (!saw_section) {
         return IoResult::failure("Not a DXF file (no SECTION found).");
+    }
+    for (const auto& [index, handle] : viewport_boundaries) {
+        if (const auto it = boundary_shapes.find(handle); it != boundary_shapes.end()) {
+            (void)viewport::set_boundary(doc.viewports[index], it->second.points, it->second.bulges);
+        }
     }
 
     // A dimension inside a block whose drawn form the file does not carry: nothing to place.

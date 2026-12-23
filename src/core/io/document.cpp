@@ -544,7 +544,7 @@ Document document_from_store(const GeometryStore& store) {
         if (vports.alive(i)) {
             const ViewportData& v = vports.data()[i];
             doc.viewports.push_back(DocViewport{v.center, v.width, v.height, v.view_center, v.scale,
-                                                v.on, v.props, v.frozen_layers});
+                                                v.on, v.props, v.frozen_layers, v.locked, v.shape});
         }
     }
     const auto& ins = store.inserts();
@@ -675,7 +675,7 @@ void populate_store(GeometryStore& store, const Document& doc) {
     }
     for (const DocViewport& v : doc.viewports) {
         store.add_viewport(v.center, v.width, v.height, v.view_center, v.scale, v.on, v.props,
-                           v.frozen_layers);
+                           v.frozen_layers, v.locked, v.shape);
     }
     for (const DocInsert& di : doc.inserts) {
         const std::uint16_t bi = resolve_block(di.block_name);

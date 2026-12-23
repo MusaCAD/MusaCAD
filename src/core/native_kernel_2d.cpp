@@ -393,11 +393,8 @@ void NativeKernel2D::tessellate(const GeometryStore& store, EntityHandle entity,
     }
     case EntityKind::Viewport: {
         const ViewportData* v = store.viewport(entity);
-        const double hw = v->width * 0.5;
-        const double hh = v->height * 0.5;
-        out = {{v->center.x - hw, v->center.y - hh}, {v->center.x + hw, v->center.y - hh},
-               {v->center.x + hw, v->center.y + hh}, {v->center.x - hw, v->center.y + hh},
-               {v->center.x - hw, v->center.y - hh}};
+        out = viewport::outline(v->center, v->width, v->height, v->shape, tolerance);
+        out.push_back(out.front());
         break;
     }
     case EntityKind::Image: {
@@ -642,13 +639,13 @@ bool NativeKernel2D::closest_point(const GeometryStore& store, EntityHandle enti
     case EntityKind::Viewport: {
         // Picked by its frame (a click inside is meant for the model seen through it).
         const ViewportData* v = store.viewport(entity);
-        const double hw = v->width * 0.5;
-        const double hh = v->height * 0.5;
-        const Vec2 c0{v->center.x - hw, v->center.y - hh};
-        const Vec2 c1{v->center.x + hw, v->center.y - hh};
-        const Vec2 c2{v->center.x + hw, v->center.y + hh};
-        const Vec2 c3{v->center.x - hw, v->center.y + hh};
-        const std::vector<Vec2> edges{c0, c1, c1, c2, c2, c3, c3, c0};
+        const std::vector<Vec2> ring =
+            viewport::outline(v->center, v->width, v->height, v->shape, std::max(v->width, v->height) * 1e-5);
+        std::vector<Vec2> edges;
+        for (std::size_t i = 0; i < ring.size(); ++i) {
+            edges.push_back(ring[i]);
+            edges.push_back(ring[(i + 1) % ring.size()]);
+        }
         return nearest_on_segments(edges, query, out_point);
     }
     case EntityKind::Image: {

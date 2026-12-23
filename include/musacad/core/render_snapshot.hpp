@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "musacad/core/viewport_shape.hpp"
 #include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/block_attdef_info.hpp"
 #include "musacad/core/drawing_props.hpp"
@@ -70,6 +71,7 @@ struct ViewportRect {
     Vec2 center;
     double width = 0.0;
     double height = 0.0;
+    ViewportShape shape{}; ///< its boundary; empty: the rectangle
 };
 
 struct ColorBatch {

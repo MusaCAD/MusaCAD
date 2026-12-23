@@ -27,6 +27,7 @@
 #include "musacad/core/properties_palette.hpp"
 #include "musacad/core/hatch_pattern.hpp"
 #include "musacad/core/insert_clip.hpp"
+#include "musacad/core/viewport_shape.hpp"
 #include "musacad/core/mline.hpp"
 #include "musacad/core/spline_fit.hpp"
 
@@ -1983,6 +1984,20 @@ struct AddViewportCommand {
     std::uint64_t group = 0;
     std::optional<EntityProps> props = {};
     std::vector<std::uint16_t> frozen_layers{}; ///< VPLAYER: layers frozen in this viewport only
+    bool locked = false;
+    ViewportShape shape{}; ///< its boundary; empty: the rectangle
+};
+/// MVIEW Polygonal and Object, and VPCLIP (#175): a boundary for a new viewport, or for the
+/// one at `viewport` -- a closed polyline, or the closed object at `object`, which it takes
+/// the place of. `remove` puts the rectangle back.
+struct ViewportBoundaryCommand {
+    std::optional<Vec2> viewport;
+    std::vector<Vec2> points;
+    std::vector<double> bulges;
+    std::optional<Vec2> object;
+    bool remove = false;
+    double pick_radius = 0.0;
+    std::uint64_t group = 0;
 };
 /// MVIEW: a viewport from two sheet corners (or, with `fit_sheet`, filling the sheet
 /// inside a 10 mm margin) that shows the whole model, fitted.
@@ -2049,6 +2064,7 @@ struct SetViewportViewCommand {
     double scale = 0.0;
     std::optional<Vec2> view_center;
     std::uint64_t group = 0;
+    int lock = -1; ///< MVIEW Lock: 1 on, 0 off
 };
 /// VPLAYER: layer visibility per viewport. Freeze / Thaw the named layers (or the layers
 /// of the current selection) in the current viewport (MSPACE), in every viewport, or in
@@ -2815,7 +2831,7 @@ using Command =
                  SetAttDispCommand, SetInsertAttribCommand, RefEditCommand, RefSetCommand,
                  RefCloseCommand, PolylineVertexCommand, AttachImageCommand, SetImageClipCommand,
                  SetImageFrameCommand, SetActiveSpaceCommand, LayoutCommand, AddViewportCommand,
-                 CreateViewportCommand, SetViewportViewCommand, EnterMspaceCommand, LeaveMspaceCommand,
+                 CreateViewportCommand, ViewportBoundaryCommand, SetViewportViewCommand, EnterMspaceCommand, LeaveMspaceCommand,
                  XrefAttachCommand, XrefReloadCommand, XrefDetachCommand, XrefListCommand,
                  CompareCommand, XrefBindCommand, XrefPathCommand, XrefModeCommand, XrefChangeCommand,
                  SetImagePolyClipCommand, XclipCommand, SetViewportLayerFreezeCommand,

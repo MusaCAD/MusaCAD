@@ -28,6 +28,23 @@ namespace clip {
                                                     Vec2 base);
 /// Whether a boundary has an area and does not cross itself.
 [[nodiscard]] bool valid_boundary(const std::vector<Vec2>& boundary);
+/// The inside of a boundary, its edge included, for cutting many things to it.
+class Region {
+public:
+    explicit Region(std::vector<Vec2> boundary);
+    [[nodiscard]] bool holds(Vec2 p) const;
+    /// Adds the parts of a segment that are inside, two points each.
+    void segment(Vec2 a, Vec2 b, std::vector<Vec2>& out) const;
+    /// Adds the part of a triangle that is inside, as triangles.
+    void triangle(Vec2 a, Vec2 b, Vec2 c, std::vector<Vec2>& out) const;
+
+private:
+    std::vector<std::vector<Vec2>> loops_; ///< the boundary, the one loop
+    std::vector<Vec2> tris_;               ///< it as triangles, counter-clockwise
+    Vec2 lo_{};
+    Vec2 hi_{};
+    double tol_ = 0.0;
+};
 /// Leave of the segments from `first` on only what is inside `boundary` (its edge included).
 void clip_segments(const std::vector<Vec2>& boundary, std::vector<InsertSeg>& segs, std::size_t first);
 /// The same for filled triangles.

@@ -235,7 +235,7 @@ Command capture_entity(const GeometryStore& store, EntityHandle h) {
     case EntityKind::Viewport: {
         const ViewportData* v = store.viewport(h);
         return AddViewportCommand{v->center, v->width,  v->height, v->view_center, v->scale,
-                                  v->on,     0,         v->props,  v->frozen_layers};
+                                  v->on,     0,         v->props,  v->frozen_layers, v->locked, v->shape};
     }
     case EntityKind::Image: {
         const ImageData* im = store.image(h);
@@ -462,7 +462,7 @@ EntityHandle add_command_to_store(GeometryStore& store, const Command& cmd, Enti
                                          props_of(c.props), c.link);
             } else if constexpr (std::is_same_v<T, AddViewportCommand>) {
                 handle = store.add_viewport(c.center, c.width, c.height, c.view_center, c.scale, c.on,
-                                            props_of(c.props), c.frozen_layers);
+                                            props_of(c.props), c.frozen_layers, c.locked, c.shape);
             } else if constexpr (std::is_same_v<T, AddImageCommand>) {
                 handle = store.add_image(c.def, c.pos, c.width, c.height, c.rotation,
                                          props_of(c.props));
@@ -721,6 +721,12 @@ void grips_of(const GeometryStore& store, EntityHandle h, std::vector<Grip>& out
         const double hw = v->width * 0.5;
         const double hh = v->height * 0.5;
         push(out, v->center, GripKind::Move, 0);
+        if (!v->shape.empty()) { // a grip on each corner of its boundary
+            for (std::size_t i = 0; i < v->shape.points.size(); ++i) {
+                push(out, v->center + v->shape.points[i], GripKind::Vertex, static_cast<std::uint32_t>(i + 1));
+            }
+            break;
+        }
         push(out, {v->center.x - hw, v->center.y - hh}, GripKind::Vertex, 1);
         push(out, {v->center.x + hw, v->center.y - hh}, GripKind::Vertex, 2);
         push(out, {v->center.x + hw, v->center.y + hh}, GripKind::Vertex, 3);
@@ -1131,6 +1137,15 @@ Command edit_for_grip_drag(const GeometryStore& store, EntityHandle h, std::uint
             } else if constexpr (std::is_same_v<T, AddViewportCommand>) {
                 if (grip_index == 0) {
                     x.center = newpos;
+                } else if (!x.shape.empty()) {
+                    if (grip_index <= x.shape.points.size()) {
+                        std::vector<Vec2> points;
+                        for (const Vec2& p : x.shape.points) {
+                            points.push_back(x.center + p);
+                        }
+                        points[grip_index - 1] = newpos;
+                        (void)viewport::set_boundary(x, points, x.shape.bulges);
+                    }
                 } else if (grip_index <= 4) {
                     // The dragged corner moves; the opposite one stays.
                     const double hw = x.width * 0.5;

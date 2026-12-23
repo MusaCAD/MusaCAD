@@ -1335,13 +1335,19 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
                 const double x1 = v->center.x + v->width * 0.5;
                 const double y0 = v->center.y - v->height * 0.5;
                 const double y1 = v->center.y + v->height * 0.5;
-                add_line(rp.color, rp.lineweight, {x0, y0}, {x1, y0});
-                add_line(rp.color, rp.lineweight, {x1, y0}, {x1, y1});
-                add_line(rp.color, rp.lineweight, {x1, y1}, {x0, y1});
-                add_line(rp.color, rp.lineweight, {x0, y1}, {x0, y0});
+                const std::vector<Vec2> frame = viewport::outline(v->center, v->width, v->height, v->shape, tolerance);
+                for (std::size_t i = 0; i < frame.size(); ++i) {
+                    add_line(rp.color, rp.lineweight, frame[i], frame[(i + 1) % frame.size()]);
+                }
                 if (!v->on || !(v->scale > 0.0)) {
                     continue;
                 }
+                // A boundary that is not the rectangle cuts what the rectangle leaves.
+                std::optional<clip::Region> shape;
+                if (!v->shape.empty()) {
+                    shape.emplace(frame);
+                }
+                std::vector<Vec2> pieces;
                 const double sc = v->scale;
                 const auto to_paper = [&](Vec2 m) {
                     return Vec2{v->center.x + (m.x - v->view_center.x) * sc,
@@ -1358,7 +1364,15 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
                         Vec2 c = to_paper(mdl.line_vertices[2 * static_cast<std::size_t>(s) + 1]);
                         if (clip_segment(a, c, x0, y0, x1, y1)) {
                             t_depth = model_depth(mdl.line_depth, s);
-                            add_line(b.color, b.lineweight, a, c, b.is_text, static_cast<double>(b.text_height) * sc);
+                            pieces.assign({a, c});
+                            if (shape) {
+                                pieces.clear();
+                                shape->segment(a, c, pieces);
+                            }
+                            for (std::size_t i = 0; i + 1 < pieces.size(); i += 2) {
+                                add_line(b.color, b.lineweight, pieces[i], pieces[i + 1], b.is_text,
+                                         static_cast<double>(b.text_height) * sc);
+                            }
                         }
                     }
                 }
@@ -1366,7 +1380,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
                     t_alpha = b.alpha;
                     for (std::uint32_t i = b.first; i < b.first + b.count; ++i) {
                         const Vec2 p = to_paper(mdl.points[i]);
-                        if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1) {
+                        if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1 && (!shape || shape->holds(p))) {
                             t_depth = model_depth(mdl.point_depth, i);
                             add_point(b.color, p);
                         }
@@ -1378,6 +1392,10 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
                     poly = {to_paper(src[i]), to_paper(src[i + 1]), to_paper(src[i + 2])};
                     poly = clip_polygon(poly, x0, y0, x1, y1);
                     for (std::size_t j = 1; j + 1 < poly.size(); ++j) {
+                        if (shape) {
+                            shape->triangle(poly[0], poly[j], poly[j + 1], dst);
+                            continue;
+                        }
                         dst.push_back(poly[0]);
                         dst.push_back(poly[j]);
                         dst.push_back(poly[j + 1]);
@@ -1409,7 +1427,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
                     bool inside = true;
                     for (Vec2& q : inst.quad) {
                         q = to_paper(q);
-                        inside = inside && q.x >= x0 && q.x <= x1 && q.y >= y0 && q.y <= y1;
+                        inside = inside && q.x >= x0 && q.x <= x1 && q.y >= y0 && q.y <= y1 && (!shape || shape->holds(q));
                     }
                     if (inside) { // a raster is shown whole or not at all (no quad clipping yet)
                         out.images.push_back(inst);

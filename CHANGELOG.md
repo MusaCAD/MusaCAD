@@ -36,6 +36,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   relative or only the file name (#174).
 - `XCLIP` shows only part of a block or an external reference, inside a rectangle, a polygon
   or a polyline. The boundary moves with the reference and is kept in DXF (#174).
+- Layout viewports can have any shape. `MVIEW` **Polygonal** and **Object** make a round
+  detail view or an L-shaped one, `VPCLIP` changes the boundary of a viewport, and `MVIEW`
+  **Lock** keeps its scale (#175).
 - Dynamic blocks. In the Block Editor, `BPARAMETER` adds a distance, point, angle, flip or
   visibility parameter, and `BACTION` says what it does: move, stretch, scale, array, rotate
   or flip. `BVSTATE`, `BVHIDE` and `BVSHOW` set up visibility states. Each reference then has

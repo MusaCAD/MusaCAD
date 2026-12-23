@@ -683,8 +683,10 @@ CommandRegistry CommandRegistry::make_default() {
         "assets/ribbon/compare.svg", "Zoom to the change before of a comparison.");
     reg({"XR", "XREF", "-XREF"}, [] { return std::make_unique<XrefCommand>(); }, "assets/ribbon/xref.svg",
         "External references: attach or overlay a drawing as a block that follows its file; bind, detach, path, reload, unload, ?.");
+    reg({"VPCLIP"}, [] { return std::make_unique<VpclipUiCommand>(); }, "",
+        "Another boundary for a layout viewport: a closed object or a polygon; Delete for a rectangle.");
     reg({"MVIEW", "MV"}, [] { return std::make_unique<MviewCommand>(); }, "",
-        "A viewport on the layout showing model space: two corners or Fit; ON, OFF, Scale, Center.");
+        "A viewport on the layout showing model space: two corners, Fit, a polygon or an object; ON, OFF, Scale, Center, Lock.");
     reg({"MSPACE", "MS"}, [] { return std::make_unique<MspaceCommand>(); }, "",
         "Edit model space through a viewport; PSPACE returns to the sheet with the view you leave.");
     reg({"VPORTS", "-VPORTS", "VIEWPORTS"}, [] { return std::make_unique<VportsCommand>(); }, "",

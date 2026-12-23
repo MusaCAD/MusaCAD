@@ -330,6 +330,16 @@ SnapResult compute_snap(const GeometryStore& store, const IGeometryKernel& kerne
             const double hh = v->height * 0.5;
             const Vec2 c[4] = {{v->center.x - hw, v->center.y - hh}, {v->center.x + hw, v->center.y - hh},
                                {v->center.x + hw, v->center.y + hh}, {v->center.x - hw, v->center.y + hh}};
+            if (!v->shape.empty()) { // its corners, and the middles of its straight sides
+                const std::vector<Vec2>& p = v->shape.points;
+                for (std::size_t i = 0; i < p.size(); ++i) {
+                    consider(SnapType::Endpoint, v->center + p[i]);
+                    if (i >= v->shape.bulges.size() || v->shape.bulges[i] == 0.0) {
+                        consider(SnapType::Midpoint, v->center + (p[i] + p[(i + 1) % p.size()]) * 0.5);
+                    }
+                }
+                break;
+            }
             for (int i = 0; i < 4; ++i) {
                 consider(SnapType::Endpoint, c[i]);
                 const Vec2& n = c[(i + 1) % 4];

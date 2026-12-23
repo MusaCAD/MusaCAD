@@ -17,6 +17,8 @@
 #include "musacad/command/calc.hpp"
 #include "musacad/command/coordinate.hpp"
 #include "musacad/command/snap_keywords.hpp"
+#include "musacad/core/viewport_shape.hpp"
+#include "musacad/core/grips.hpp"
 #include "musacad/core/image.hpp"
 #include "musacad/core/hatch.hpp"
 #include "musacad/core/hatch_pattern.hpp"
@@ -10767,6 +10769,167 @@ void VplayerCommand::input(CommandContext& ctx, const std::string& text) {
     }
 }
 
+void ViewportOutlinePhase::begin(CommandContext& ctx) {
+    points_.clear();
+    bulges_.clear();
+    arc_ = false;
+    second_ = false;
+    through_.reset();
+    ctx.set_prompt("Specify start point: ");
+}
+
+void ViewportOutlinePhase::ask(CommandContext& ctx) {
+    ctx.set_last_point(points_.back());
+    ctx.set_preview({PreviewKind::Polyline, core::viewport::flatten(points_, bulges_, false,
+                                                                    core::viewport::extents(points_, bulges_).width * 1e-3)});
+    if (second_) {
+        ctx.set_prompt(through_ ? "Specify end point of arc: " : "Specify second point on arc: ");
+    } else if (arc_) {
+        ctx.set_prompt(points_.size() >= 2 ? "Specify endpoint of arc or [CLose/Line/Second pt/Undo]: "
+                                           : "Specify endpoint of arc or [Line/Second pt/Undo]: ");
+    } else {
+        ctx.set_prompt(points_.size() >= 3 ? "Specify next point or [Arc/Close/Undo] <Close>: "
+                                           : "Specify next point or [Arc/Undo]: ");
+    }
+}
+
+double ViewportOutlinePhase::tangent_bulge(core::Vec2 to) const {
+    // The way the last side ends; to the right when there is none yet.
+    double way = 0.0;
+    if (!bulges_.empty()) {
+        const core::Vec2 side = points_.back() - points_[points_.size() - 2];
+        way = std::atan2(side.y, side.x) + 2.0 * std::atan(bulges_.back());
+    }
+    const core::Vec2 chord = to - points_.back();
+    // The chord turns from the tangent by half the arc's sweep; the bulge is the tangent of a quarter.
+    const double half = std::remainder(std::atan2(chord.y, chord.x) - way, 2.0 * core::kPi);
+    return std::tan(std::clamp(half, -3.1, 3.1) * 0.5);
+}
+
+ViewportOutlinePhase::Result ViewportOutlinePhase::input(CommandContext& ctx, const std::string& text) {
+    const std::string t = trimmed(text);
+    const std::string u = upper(t);
+    if (points_.empty()) {
+        if (const auto p = read_point(ctx, text)) {
+            points_.push_back(*p);
+            ask(ctx);
+        }
+        return Result::Continue;
+    }
+    if ((t.empty() && !second_) || u == "CL" || u == "CLOSE" || (u == "C" && !arc_)) {
+        if (points_.size() < 3 && (points_.size() < 2 || (!arc_ && bulges_.back() == 0.0))) {
+            ctx.echo("A polygonal boundary needs at least three points.");
+            return Result::Continue;
+        }
+        bulges_.push_back(arc_ ? tangent_bulge(points_.front()) : 0.0);
+        if (std::all_of(bulges_.begin(), bulges_.end(), [](double b) { return b == 0.0; })) {
+            bulges_.clear();
+        }
+        ctx.set_preview({});
+        return Result::Done;
+    }
+    if (u == "U" || u == "UNDO") {
+        if (second_) {
+            second_ = false;
+            through_.reset();
+        } else {
+            points_.pop_back();
+            if (!bulges_.empty()) {
+                bulges_.pop_back();
+            }
+        }
+        if (points_.empty()) {
+            ctx.set_preview({});
+            ctx.set_prompt("Specify start point: ");
+        } else {
+            ask(ctx);
+        }
+        return Result::Continue;
+    }
+    if (!second_ && (u == "A" || u == "ARC" || u == "L" || u == "LINE")) {
+        arc_ = u[0] == 'A';
+        ask(ctx);
+        return Result::Continue;
+    }
+    if (arc_ && !second_ && (u == "S" || u == "SECOND" || u == "SECOND PT")) {
+        second_ = true;
+        ask(ctx);
+        return Result::Continue;
+    }
+    const auto p = read_point(ctx, text);
+    if (!p || *p == points_.back()) {
+        return Result::Continue;
+    }
+    if (second_ && !through_) {
+        through_ = *p;
+        ask(ctx);
+        return Result::Continue;
+    }
+    bulges_.push_back(second_ ? core::bulge_through(points_.back(), *through_, *p) : arc_ ? tangent_bulge(*p) : 0.0);
+    points_.push_back(*p);
+    second_ = false;
+    through_.reset();
+    ask(ctx);
+    return Result::Continue;
+}
+
+void VpclipUiCommand::start(CommandContext& ctx) {
+    ctx.clear_last_point();
+    if (ctx.active_space() == 0) {
+        ctx.echo("VPCLIP works on a layout: pick a layout tab (or LAYOUT Set) first.");
+        done_ = true;
+        return;
+    }
+    ctx.set_prompt("Select viewport to clip: ");
+}
+
+void VpclipUiCommand::cancel(CommandContext& ctx) {
+    ctx.set_preview({});
+    ctx.echo("*Cancel*");
+    done_ = true;
+}
+
+void VpclipUiCommand::input(CommandContext& ctx, const std::string& text) {
+    const std::string t = trimmed(text);
+    const std::string u = upper(t);
+    core::ViewportBoundaryCommand c;
+    c.viewport = pick_;
+    c.pick_radius = ctx.pick_radius();
+    c.group = ctx.group_id();
+    switch (state_) {
+    case State::Viewport:
+        if (const auto p = read_point(ctx, text)) {
+            pick_ = *p;
+            state_ = State::Object;
+            ctx.set_prompt("Select clipping object or [Polygonal/Delete] <Polygonal>: ");
+        }
+        return;
+    case State::Object:
+        if (t.empty() || u == "P" || u == "POLYGONAL") {
+            state_ = State::Outline;
+            outline_.begin(ctx);
+            return;
+        }
+        if (u == "D" || u == "DELETE") {
+            c.remove = true;
+        } else if (const auto p = read_point(ctx, text)) {
+            c.object = *p;
+        } else {
+            return;
+        }
+        break;
+    case State::Outline:
+        if (outline_.input(ctx, text) != ViewportOutlinePhase::Result::Done) {
+            return;
+        }
+        c.points = outline_.points();
+        c.bulges = outline_.bulges();
+        break;
+    }
+    ctx.submit(std::move(c));
+    done_ = true;
+}
+
 void MviewCommand::start(CommandContext& ctx) {
     ctx.clear_last_point();
     state_ = State::First;
@@ -10775,7 +10938,7 @@ void MviewCommand::start(CommandContext& ctx) {
         done_ = true;
         return;
     }
-    ctx.set_prompt("Specify corner of viewport or [ON/OFF/Fit/Scale/Center] <Fit>: ");
+    ctx.set_prompt("Specify corner of viewport or [ON/OFF/Fit/Scale/Center/Lock/Object/Polygonal] <Fit>: ");
 }
 
 void MviewCommand::cancel(CommandContext& ctx) {
@@ -10810,6 +10973,21 @@ void MviewCommand::input(CommandContext& ctx, const std::string& text) {
             ctx.set_prompt("Select viewport: ");
             return;
         }
+        if (u == "L" || u == "LOCK") {
+            state_ = State::LockMode;
+            ctx.set_prompt("Viewport view locking [ON/OFF] <ON>: ");
+            return;
+        }
+        if (u == "O" || u == "OBJECT") {
+            state_ = State::Object;
+            ctx.set_prompt("Select object to clip viewport: ");
+            return;
+        }
+        if (u == "P" || u == "POLYGONAL") {
+            state_ = State::Outline;
+            outline_.begin(ctx);
+            return;
+        }
         if (const auto p = read_point(ctx, text)) {
             first_ = *p;
             ctx.set_last_point(*p);
@@ -10831,6 +11009,46 @@ void MviewCommand::input(CommandContext& ctx, const std::string& text) {
             done_ = true;
         }
         return;
+    case State::LockMode:
+        if (!t.empty() && u != "ON" && u != "OFF") {
+            ctx.echo("Enter ON or OFF.");
+            return;
+        }
+        on_ = u == "OFF" ? 0 : 1;
+        state_ = State::PickLock;
+        ctx.set_prompt("Select viewport: ");
+        return;
+    case State::PickLock:
+        if (const auto p = read_point(ctx, text)) {
+            core::SetViewportViewCommand c;
+            c.pick = *p;
+            c.pick_radius = ctx.pick_radius();
+            c.group = ctx.group_id();
+            c.lock = on_;
+            ctx.submit(c);
+            done_ = true;
+        }
+        return;
+    case State::Object:
+    case State::Outline: {
+        core::ViewportBoundaryCommand c;
+        c.pick_radius = ctx.pick_radius();
+        c.group = ctx.group_id();
+        if (state_ == State::Outline) {
+            if (outline_.input(ctx, text) != ViewportOutlinePhase::Result::Done) {
+                return;
+            }
+            c.points = outline_.points();
+            c.bulges = outline_.bulges();
+        } else if (const auto p = read_point(ctx, text)) {
+            c.object = *p;
+        } else {
+            return;
+        }
+        ctx.submit(std::move(c));
+        done_ = true;
+        return;
+    }
     case State::PickScale:
         if (const auto p = read_point(ctx, text)) {
             pick_ = *p;

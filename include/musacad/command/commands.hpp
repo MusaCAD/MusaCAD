@@ -3644,6 +3644,26 @@ private:
     bool done_ = false;
 };
 
+/// Asks for the corners of a viewport's boundary, straight or with arcs, as PLINE does: an arc
+/// goes on in the direction of what is before it, or through a second point.
+class ViewportOutlinePhase {
+public:
+    enum class Result : std::uint8_t { Continue, Done };
+    void begin(CommandContext& ctx);
+    Result input(CommandContext& ctx, const std::string& text);
+    [[nodiscard]] const std::vector<core::Vec2>& points() const noexcept { return points_; }
+    [[nodiscard]] const std::vector<double>& bulges() const noexcept { return bulges_; }
+
+private:
+    void ask(CommandContext& ctx);
+    [[nodiscard]] double tangent_bulge(core::Vec2 to) const;
+    std::vector<core::Vec2> points_;
+    std::vector<double> bulges_; ///< one per side drawn so far
+    bool arc_ = false;
+    bool second_ = false; ///< the arc's second point is asked for
+    std::optional<core::Vec2> through_;
+};
+
 /// MVIEW: a viewport on the layout from two corners (or Fit: the sheet inside a margin),
 /// showing the whole model; ON / OFF / Scale / Center adjust a picked viewport.
 class MviewCommand final : public ICommand {
@@ -3655,10 +3675,30 @@ public:
     bool done() const override { return done_; }
 
 private:
-    enum class State { First, Second, PickOnOff, PickScale, Scale, PickCenter, Center } state_ = State::First;
+    enum class State { First, Second, PickOnOff, PickScale, Scale, PickCenter, Center, LockMode, PickLock, Object, Outline };
+    State state_ = State::First;
+    ViewportOutlinePhase outline_;
     core::Vec2 first_{};
     core::Vec2 pick_{};
     int on_ = 1;
+    bool done_ = false;
+};
+
+/// VPCLIP: another boundary for a layout viewport -- a closed object, a polygon -- or Delete,
+/// back to a rectangle.
+class VpclipUiCommand final : public ICommand {
+public:
+    std::string name() const override { return "VPCLIP"; }
+    void start(CommandContext& ctx) override;
+    void input(CommandContext& ctx, const std::string& text) override;
+    void cancel(CommandContext& ctx) override;
+    bool done() const override { return done_; }
+
+private:
+    enum class State : std::uint8_t { Viewport, Object, Outline };
+    State state_ = State::Viewport;
+    ViewportOutlinePhase outline_;
+    core::Vec2 pick_{};
     bool done_ = false;
 };
 

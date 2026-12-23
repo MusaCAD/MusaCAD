@@ -1623,7 +1623,9 @@ void mirror_cmd(Command& c, Vec2 A, Vec2 B, bool mirrtext = false) {
         [&](auto& x) {
             using T = std::decay_t<decltype(x)>;
             if constexpr (std::is_same_v<T, AddViewportCommand>) {
-                x.center = refl(x.center); // a viewport stays axis-aligned
+                const Vec2 from = x.center;
+                x.center = refl(x.center); // a rectangle stays axis-aligned
+                viewport::transform_boundary(x, [&](Vec2 p) { return refl(from + p) - refl(from); }, true);
             } else if constexpr (std::is_same_v<T, AddImageCommand>) {
                 x.pos = refl(x.pos);
                 x.rotation = refl_ang(x.rotation);
@@ -1784,7 +1786,8 @@ void rotate_cmd(Command& c, Vec2 base, double ang) {
         [&](auto& x) {
             using T = std::decay_t<decltype(x)>;
             if constexpr (std::is_same_v<T, AddViewportCommand>) {
-                x.center = rot(x.center); // a viewport stays axis-aligned
+                x.center = rot(x.center); // a rectangle stays axis-aligned
+                viewport::transform_boundary(x, [&](Vec2 p) { return Vec2{p.x * cs - p.y * sn, p.x * sn + p.y * cs}; });
             } else if constexpr (std::is_same_v<T, AddImageCommand>) {
                 x.pos = rot(x.pos);
                 x.rotation += ang;
@@ -1974,6 +1977,7 @@ void scale_cmd(Command& c, Vec2 base, double f) {
                 x.center = scl(x.center);
                 x.width *= f;
                 x.height *= f;
+                viewport::transform_boundary(x, [&](Vec2 p) { return p * f; });
             } else if constexpr (std::is_same_v<T, AddImageCommand>) {
                 x.pos = scl(x.pos);
                 x.width *= f;
@@ -5410,7 +5414,8 @@ std::string GeometryEngine::list_geometry(EntityHandle h) const {
         out += ",  " + fmt_len(v->width) + " x " + fmt_len(v->height) + " mm at (" +
                fmt_len(v->center.x) + ", " + fmt_len(v->center.y) + "),  view centre (" +
                fmt_len(v->view_center.x) + ", " + fmt_len(v->view_center.y) + "),  scale " +
-               fmt_len(v->scale) + " mm/unit" + (v->on ? "" : ",  off");
+               fmt_len(v->scale) + " mm/unit" + (v->on ? "" : ",  off") + (v->locked ? ",  locked" : "") +
+               (v->shape.empty() ? "" : ",  boundary of " + std::to_string(v->shape.points.size()) + " points");
         if (!v->frozen_layers.empty()) {
             out += ",  frozen here:";
             for (const std::uint16_t li : v->frozen_layers) {
@@ -10215,12 +10220,95 @@ void GeometryEngine::apply_create_viewport(const CreateViewportCommand& c) {
         lo = {10.0, 10.0};
         hi = {w - 10.0, h - 10.0};
     }
-    const double width = std::abs(hi.x - lo.x);
-    const double height = std::abs(hi.y - lo.y);
-    if (width < 1e-6 || height < 1e-6) {
+    if (std::abs(hi.x - lo.x) < 1e-6 || std::abs(hi.y - lo.y) < 1e-6) {
         report("MVIEW: the viewport needs a real width and height.");
         return;
     }
+    create_viewport(lo, hi, {}, {}, c.group);
+}
+
+void GeometryEngine::apply_viewport_boundary(const ViewportBoundaryCommand& c) {
+    if (store_.active_space() == 0) {
+        report("VPCLIP: viewports are on a layout (switch with a layout tab or LAYOUT).");
+        return;
+    }
+    const EntityHandle vh = c.viewport ? pick_nearest(*c.viewport, c.pick_radius) : EntityHandle::null();
+    if (c.viewport && store_.viewport(vh) == nullptr) {
+        report("VPCLIP: select a viewport.");
+        return;
+    }
+    if (c.remove && store_.viewport(vh) != nullptr && store_.viewport(vh)->shape.empty()) {
+        report("VPCLIP: that viewport is a rectangle already.");
+        return;
+    }
+    std::vector<Vec2> points = c.points;
+    std::vector<double> bulges = c.bulges;
+    EntityHandle object = EntityHandle::null();
+    if (c.object && !c.remove) {
+        object = pick_nearest(*c.object, c.pick_radius);
+        if (const PolylineData* pl = store_.polyline(object); pl != nullptr && pl->closed) {
+            const auto verts = store_.vertices_of(*pl);
+            const auto arcs = store_.bulges_of(*pl);
+            points.assign(verts.begin(), verts.end());
+            bulges.assign(arcs.begin(), arcs.end());
+        } else if (const CircleData* circle = store_.circle(object)) {
+            points = {circle->center + Vec2{circle->radius, 0.0}, circle->center - Vec2{circle->radius, 0.0}};
+            bulges = {1.0, 1.0};
+        } else if (object.kind == EntityKind::Ellipse || object.kind == EntityKind::Spline) {
+            Vec2 lo;
+            Vec2 hi;
+            if (entity_aabb(store_, object, lo, hi)) {
+                kernel_.tessellate(store_, object, distance(lo, hi) * 1e-4, points);
+            }
+            if (points.size() > 3 && distance(points.front(), points.back()) <= 1e-6 * distance(lo, hi)) {
+                points.pop_back();
+            } else {
+                points.clear(); // open
+            }
+        }
+        if (points.empty()) {
+            report("Select a closed polyline, circle, ellipse or closed spline.");
+            return;
+        }
+    }
+    if (!c.remove && !clip::valid_boundary(viewport::flatten(points, bulges, true, viewport::extents(points, bulges).width * 1e-3))) {
+        report("The boundary must have an area and not cross itself.");
+        return;
+    }
+    if (!object.is_null()) { // the viewport takes its place
+        const Command gone = capture_entity(object);
+        remove_indexed(object);
+        push_erase_item(c.group, object, gone);
+    }
+    if (vh.is_null()) {
+        const viewport::Extents e = viewport::extents(points, bulges);
+        const Vec2 half{e.width * 0.5, e.height * 0.5};
+        create_viewport(e.center - half, e.center + half, points, bulges, c.group);
+        return;
+    }
+    const Command original = capture_entity(vh);
+    AddViewportCommand edited = std::get<AddViewportCommand>(original);
+    if (c.remove) {
+        edited.shape = {};
+    } else {
+        (void)viewport::set_boundary(edited, points, bulges);
+    }
+    remove_indexed(vh);
+    push_erase_item(c.group, vh, original);
+    const Command add = edited;
+    const EntityHandle nh = create_indexed(add);
+    push_create_item(c.group, nh, add);
+    selection_ = {nh};
+    redo_.clear();
+    geom_dirty_ = true;
+    dirty_ = true;
+    report(c.remove ? "The viewport is a rectangle again." : "Viewport clipped to the boundary.");
+}
+
+void GeometryEngine::create_viewport(Vec2 lo, Vec2 hi, const std::vector<Vec2>& points, const std::vector<double>& bulges,
+                                     std::uint64_t group) {
+    const double width = std::abs(hi.x - lo.x);
+    const double height = std::abs(hi.y - lo.y);
     // Fit the whole model: its extents centred, the larger reduction winning.
     Vec2 mmin;
     Vec2 mmax;
@@ -10257,6 +10345,9 @@ void GeometryEngine::apply_create_viewport(const CreateViewportCommand& c) {
         vp.view_center = {0.0, 0.0};
         vp.scale = 1.0;
     }
+    if (!points.empty()) {
+        (void)viewport::set_boundary(vp, points, bulges);
+    }
     for (std::uint16_t li = 0; li < static_cast<std::uint16_t>(store_.layer_count()); ++li) {
         if (store_.layer(li)->vp_freeze_new) {
             vp.frozen_layers.push_back(li); // VPLAYER Vpvisdflt / Newfrz
@@ -10264,7 +10355,7 @@ void GeometryEngine::apply_create_viewport(const CreateViewportCommand& c) {
     }
     const Command add = vp;
     const EntityHandle nh = create_indexed(add);
-    push_create_item(c.group, nh, add);
+    push_create_item(group, nh, add);
     selection_ = {nh};
     redo_.clear();
     geom_dirty_ = true;
@@ -10422,7 +10513,7 @@ void GeometryEngine::apply_vpsync(const VpSyncCommand& c) {
     prune_selection();
     std::vector<EntityHandle> renewed;
     for (const EntityHandle h : std::vector<EntityHandle>(selection_)) {
-        if (h == mh || store_.viewport(h) == nullptr) {
+        if (h == mh || store_.viewport(h) == nullptr || store_.viewport(h)->locked) {
             continue;
         }
         const Command original = capture_entity(h);
@@ -10765,7 +10856,7 @@ void GeometryEngine::apply_align_space(const AlignSpaceCommand& c) {
     for (const EntityHandle h : all_live()) {
         const ViewportData* v = h.kind == EntityKind::Viewport ? store_.viewport(h) : nullptr;
         if (v != nullptr && v->props.space() == store_.active_space() && v->props.space() != 0 &&
-            std::abs(c.model1.x - v->center.x) <= v->width * 0.5 && std::abs(c.model1.y - v->center.y) <= v->height * 0.5) {
+            viewport::holds(v->center, v->width, v->height, v->shape, c.model1)) {
             vh = h;
             break;
         }
@@ -10775,6 +10866,10 @@ void GeometryEngine::apply_align_space(const AlignSpaceCommand& c) {
         return;
     }
     const ViewportData v = *store_.viewport(vh);
+    if (v.locked) {
+        report("That viewport is locked (MVIEW Lock).");
+        return;
+    }
     const auto to_model = [&](Vec2 p) { return v.view_center + (p - v.center) / v.scale; };
     const Vec2 m1 = to_model(c.model1);
     double scale = v.scale;
@@ -10815,6 +10910,10 @@ void GeometryEngine::apply_viewport_view(const SetViewportViewCommand& c) {
         report("Select a viewport.");
         return;
     }
+    if (store_.viewport(h)->locked && c.lock != 0 && (c.scale > 0.0 || c.view_center)) {
+        report("That viewport is locked (MVIEW Lock).");
+        return;
+    }
     const Command original = capture_entity(h);
     AddViewportCommand edited = std::get<AddViewportCommand>(original);
     if (c.on >= 0) {
@@ -10826,6 +10925,9 @@ void GeometryEngine::apply_viewport_view(const SetViewportViewCommand& c) {
     if (c.view_center) {
         edited.view_center = *c.view_center;
     }
+    if (c.lock >= 0) {
+        edited.locked = c.lock != 0;
+    }
     remove_indexed(h);
     push_erase_item(c.group, h, original);
     const Command add = edited;
@@ -10835,7 +10937,11 @@ void GeometryEngine::apply_viewport_view(const SetViewportViewCommand& c) {
     redo_.clear();
     geom_dirty_ = true;
     dirty_ = true;
-    report(c.on == 0 ? "Viewport off." : c.on == 1 ? "Viewport on." : "Viewport updated.");
+    report(c.lock == 1   ? "Viewport locked: its scale and view stay."
+           : c.lock == 0 ? "Viewport unlocked."
+           : c.on == 0   ? "Viewport off."
+           : c.on == 1   ? "Viewport on."
+                         : "Viewport updated.");
 }
 
 void GeometryEngine::apply_insert_attribs(const SetInsertAttribsCommand& c) {
@@ -10995,8 +11101,7 @@ EntityHandle GeometryEngine::viewport_at(Vec2 pick, double pick_radius) const {
         const ViewportData& v = vps.data()[i];
         const std::uint8_t space = store_.mspace_viewport().is_null() ? store_.active_space()
                                                                       : store_.mspace_layout();
-        if (v.props.space() == space && std::abs(pick.x - v.center.x) <= v.width * 0.5 &&
-            std::abs(pick.y - v.center.y) <= v.height * 0.5) {
+        if (v.props.space() == space && viewport::holds(v.center, v.width, v.height, v.shape, pick)) {
             target = EntityHandle{i, vps.generations()[i], EntityKind::Viewport};
         }
     }
@@ -21175,6 +21280,9 @@ void GeometryEngine::apply_one(const Command& command) {
             if constexpr (std::is_same_v<T, CreateViewportCommand>) {
                 apply_create_viewport(c);
             }
+            if constexpr (std::is_same_v<T, ViewportBoundaryCommand>) {
+                apply_viewport_boundary(c);
+            }
             if constexpr (std::is_same_v<T, SetViewportViewCommand>) {
                 apply_viewport_view(c);
             }
@@ -21235,8 +21343,7 @@ void GeometryEngine::apply_one(const Command& command) {
                         }
                         const ViewportData& v = vps.data()[i];
                         if (v.props.space() == store_.active_space() &&
-                            std::abs(c.pick.x - v.center.x) <= v.width * 0.5 &&
-                            std::abs(c.pick.y - v.center.y) <= v.height * 0.5) {
+                            viewport::holds(v.center, v.width, v.height, v.shape, c.pick)) {
                             target = EntityHandle{i, vps.generations()[i], EntityKind::Viewport};
                         }
                     }
@@ -21265,14 +21372,16 @@ void GeometryEngine::apply_one(const Command& command) {
                 } else {
                     const double ppm = store_.mspace_paper_px_per_mm();
                     const double scale_mm = (ppm > 0.0 && c.px_per_unit > 0.0) ? c.px_per_unit / ppm : 0.0;
-                    if (store_.set_viewport_view(store_.mspace_viewport(), c.view_center, scale_mm)) {
+                    const ViewportData* through = store_.viewport(store_.mspace_viewport());
+                    const bool locked = through != nullptr && through->locked;
+                    if (!locked && store_.set_viewport_view(store_.mspace_viewport(), c.view_center, scale_mm)) {
                         dirty_ = true;
                     }
                     store_.set_active_space(store_.mspace_layout());
                     store_.clear_mspace();
                     selection_.clear();
                     geom_dirty_ = true;
-                    report("Paper space.");
+                    report(locked ? "Paper space. The viewport is locked, so it keeps its scale and view." : "Paper space.");
                 }
             }
             if constexpr (std::is_same_v<T, SetActiveSpaceCommand>) {
@@ -21819,7 +21928,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 for (std::uint32_t i = 0; i < vps.slot_count(); ++i) {
                     const ViewportData& v = vps.data()[i];
                     if (vps.alive(i) && v.props.space() == store_.active_space() &&
-                        std::abs(c.pick.x - v.center.x) <= v.width * 0.5 && std::abs(c.pick.y - v.center.y) <= v.height * 0.5) {
+                        viewport::holds(v.center, v.width, v.height, v.shape, c.pick)) {
                         target = EntityHandle{i, vps.generations()[i], EntityKind::Viewport};
                     }
                 }
@@ -23667,7 +23776,7 @@ void GeometryEngine::rebuild_and_publish() {
             const ViewportData& v = vps.data()[i];
             if (v.props.space() == store_.active_space()) {
                 buf.viewport_rects.push_back(ViewportRect{
-                    EntityHandle{i, vps.generations()[i], EntityKind::Viewport}, v.center, v.width, v.height});
+                    EntityHandle{i, vps.generations()[i], EntityKind::Viewport}, v.center, v.width, v.height, v.shape});
             }
         }
     }
