@@ -1343,6 +1343,7 @@ void MainWindow::build_ribbon() {
         b->setObjectName(QStringLiteral("ribbon.export"));
         b->setToolTip(QStringLiteral("Export the drawing to a DXF, DWG or PDF file, an image or SVG."));
         QWidget* col = export_p->add_column();
+        small(export_p, col, QStringLiteral("eTransmit"), "ETRANSMIT", "export");
         QToolButton* setup = export_p->add_small(col, asset("settings"), QStringLiteral("DWG Setup"));
         setup->setObjectName(QStringLiteral("ribbon.dwg_setup"));
         setup->setToolTip(QStringLiteral("Configure or download the external DWG converter."));
