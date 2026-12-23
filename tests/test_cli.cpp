@@ -230,3 +230,19 @@ TEST_CASE("check_drawing accepts a real serialized drawing and rejects a broken 
     std::filesystem::remove(good, ec);
     std::filesystem::remove(bad, ec);
 }
+
+TEST_CASE("parse_cli: --plot's image options") {
+    using Background = musacad::app::PlotRequest::Background;
+    const CliOptions o = parse({"musacad", "--plot", "a.musa", "a.png", "--dpi", "150", "--size", "1920x1080",
+                                "--background", "transparent"});
+    REQUIRE(o.error.empty());
+    REQUIRE(o.plot.dpi == 150.0);
+    REQUIRE(o.plot.pixels[0] == 1920);
+    REQUIRE(o.plot.pixels[1] == 1080);
+    REQUIRE(o.plot.background == Background::Transparent);
+    REQUIRE_FALSE(parse({"musacad", "--plot", "a.musa", "a.png", "--dpi", "0"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--plot", "a.musa", "a.png", "--dpi", "90x"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--plot", "a.musa", "a.png", "--size", "1920"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--plot", "a.musa", "a.png", "--background", "red"}).error.empty());
+}
+

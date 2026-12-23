@@ -122,6 +122,32 @@ run(1 plot_bad_paper --plot "${good}" "${WORK}/x.pdf" --paper A9)          # usa
 run(2 plot_bad_input --plot "${WORK}/absent.musa" "${WORK}/x.pdf")         # load
 run(1 plot_no_output --plot "${good}")                                     # usage
 
+# --- 6b: SVG, PNG and JPEG through the same renderer --------------------------------
+run(0 plot_svg --plot "${good}" "${WORK}/cli.svg" --paper A4)
+file(READ "${WORK}/cli.svg" svg)
+if(NOT svg MATCHES "width=\"297mm\" height=\"210mm\" viewBox=\"0 0 297 210\"")
+    list(APPEND failures "the SVG is not a 297 x 210 mm page")
+endif()
+if(NOT svg MATCHES "stroke-width=\"0.25\"")
+    list(APPEND failures "the SVG lost the 0.25 mm lineweight")
+endif()
+run(0 plot_png --plot "${good}" "${WORK}/cli.png" --size 640x480 --background transparent)
+if(NOT plot_png MATCHES "640 x 480 pixels")
+    list(APPEND failures "--size did not set the image's size: ${plot_png}")
+endif()
+file(READ "${WORK}/cli.png" png_head LIMIT 24 HEX)
+if(NOT png_head STREQUAL "89504e470d0a1a0a0000000d4948445200000280000001e0")
+    list(APPEND failures "the PNG is not 640 x 480")
+endif()
+run(0 plot_jpg --plot "${good}" "${WORK}/cli.jpg" --dpi 72)
+file(READ "${WORK}/cli.jpg" jpg_head LIMIT 2 HEX)
+if(NOT jpg_head STREQUAL "ffd8")
+    list(APPEND failures "--plot out.jpg is not a JPEG")
+endif()
+run(1 plot_jpg_clear --plot "${good}" "${WORK}/x.jpg" --background transparent)
+run(1 plot_pdf_dark --plot "${good}" "${WORK}/x.pdf" --background dark)
+run(3 plot_png_nowhere --plot "${good}" "${WORK}/no/such/folder/x.png")
+
 # --- 7: --dump-wiki-data writes the documentation's JSON, with no display ------------
 set(wiki "${WORK}/wiki-data.json")
 file(REMOVE "${wiki}")

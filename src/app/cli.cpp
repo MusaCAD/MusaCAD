@@ -27,7 +27,7 @@ bool is_ours(std::string_view a) {
     return a == "--help" || a == "-h" || a == "--version" || a == "-v" || a == "--check" ||
            a == "--plot" || a == "--paper" || a == "--portrait" || a == "--landscape" ||
            a == "--scale" || a == "--fit" || a == "--window" || a == "--extents" ||
-           a == "--monochrome" || a == "--json" || a == "--lines" || a == "--dump-wiki-data";
+           a == "--monochrome" || a == "--dpi" || a == "--size" || a == "--background" || a == "--json" || a == "--lines" || a == "--dump-wiki-data";
 }
 
 /// Parses "1:5" (or "1/5", or a bare "0.2") into plotted-mm per drawing-unit.
@@ -43,6 +43,18 @@ bool parse_scale(std::string_view s, double& num, double& den) {
         return false;
     }
     return num > 0.0 && den > 0.0;
+}
+
+/// A whole argument as a number.
+bool parse_number(std::string_view s, double& out) {
+    try {
+        const std::string text(s);
+        std::size_t used = 0;
+        out = std::stod(text, &used);
+        return used == text.size();
+    } catch (...) {
+        return false;
+    }
 }
 
 /// Parses "x0,y0,x1,y1" into `out`, normalising the corners so min < max.
@@ -194,6 +206,52 @@ CliOptions parse_cli(int argc, const char* const* argv) {
             o.plot.fit = false; // an explicit ratio means "not fit-to-paper"
             continue;
         }
+        if (a == "--dpi") {
+            std::string_view v;
+            if (!need_value(i, a, v)) {
+                return o;
+            }
+            if (!parse_number(v, o.plot.dpi) || o.plot.dpi < 10.0 || o.plot.dpi > 4800.0) {
+                o.error = "--dpi wants a number from 10 to 4800 (got \"" + std::string(v) + "\")";
+                return o;
+            }
+            continue;
+        }
+        if (a == "--size") {
+            std::string_view v;
+            if (!need_value(i, a, v)) {
+                return o;
+            }
+            const std::size_t x = v.find_first_of("xX");
+            double w = 0.0;
+            double h = 0.0;
+            if (x == std::string_view::npos || !parse_number(v.substr(0, x), w) || !parse_number(v.substr(x + 1), h) ||
+                w < 1.0 || h < 1.0 || w > 32000.0 || h > 32000.0) {
+                o.error = "--size wants pixels like 1920x1080 (got \"" + std::string(v) + "\")";
+                return o;
+            }
+            o.plot.pixels[0] = static_cast<int>(w);
+            o.plot.pixels[1] = static_cast<int>(h);
+            continue;
+        }
+        if (a == "--background") {
+            std::string_view v;
+            if (!need_value(i, a, v)) {
+                return o;
+            }
+            using Background = PlotRequest::Background;
+            if (v == "white") {
+                o.plot.background = Background::White;
+            } else if (v == "dark") {
+                o.plot.background = Background::Dark;
+            } else if (v == "transparent") {
+                o.plot.background = Background::Transparent;
+            } else {
+                o.error = "--background is white, dark or transparent (got \"" + std::string(v) + "\")";
+                return o;
+            }
+            continue;
+        }
         if (a == "--window") {
             std::string_view v;
             if (!need_value(i, a, v)) {
@@ -258,7 +316,7 @@ CliOptions parse_cli(int argc, const char* const* argv) {
     }
     if (want_plot) {
         if (!have_input || o.plot.output.empty()) {
-            o.error = "--plot needs a drawing file and an output PDF";
+            o.error = "--plot needs a drawing file and an output file";
             return o;
         }
         o.mode = CliOptions::Mode::Plot;
@@ -274,8 +332,9 @@ std::string help_text() {
            "  musacad [<drawing>]              open a drawing in the GUI\n"
            "  musacad --check <drawing> [check options]\n"
            "                                   read a drawing, check its text, report, exit\n"
-           "  musacad --plot <drawing> <out.pdf> [plot options]\n"
-           "                                   plot to PDF headlessly (no display needed)\n"
+           "  musacad --plot <drawing> <output> [plot options]\n"
+           "                                   plot without a window (no display needed) to a\n"
+           "                                   .pdf, .svg, .png or .jpg file\n"
            "  musacad --dump-wiki-data <out.json>\n"
            "                                   write the commands, ribbon and keyboard\n"
            "                                   shortcuts as JSON, for the documentation\n"
@@ -293,6 +352,9 @@ std::string help_text() {
            "  --fit             scale the area to fill the sheet       (default)\n"
            "  --scale <n:m>     plot n mm per m drawing units, e.g. 1:5\n"
            "  --monochrome      plot everything black (the mono CTB style)\n"
+           "  --dpi <n>         PNG and JPEG: pixels per inch of the sheet  (default 300)\n"
+           "  --size <WxH>      PNG and JPEG: the size in pixels, instead of a sheet\n"
+           "  --background <b>  PNG, JPEG and SVG: white, dark or transparent (default white)\n"
            "\n"
            "Check options:\n"
            "  --window x0,y0,x1,y1   the frame text must stay inside (default: the\n"

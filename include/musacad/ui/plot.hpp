@@ -54,6 +54,9 @@ struct PlotSpec {
 
     bool plot_lineweights = true; // plot object lineweights (else hairline)
     Style style = Style::None;    // CTB plot style
+    /// What is behind the drawing: paper, the drawing window's dark, or nothing (PNG and SVG).
+    enum class Background : std::uint8_t { White, Dark, Transparent };
+    Background background = Background::White;
     int copies = 1;               // printer only
     std::string target = "PDF";   // "PDF" or a QPrinterInfo printer name
 };
@@ -61,10 +64,12 @@ struct PlotSpec {
 /// CTB as a plot-time resolution LAYER over the Ph12-resolved batch colour (one model,
 /// not a fork). Always maps near-white to black so white-on-dark-screen geometry is
 /// visible on white paper (the universal CAD rule). Then: None = as-is; Monochrome =
-/// black; Grayscale = the colour's luminance.
+/// black; Grayscale = the colour's luminance. On a dark background white stays white, and
+/// near-black (and Monochrome) is white instead.
 [[nodiscard]] /// `computed_color`: the batch colour was computed (a gradient band) and is kept as is,
 /// exempt from the near-white-plots-black screen convention.
-core::Rgb plot_color(core::Rgb resolved, PlotSpec::Style style, bool computed_color = false);
+core::Rgb plot_color(core::Rgb resolved, PlotSpec::Style style, bool computed_color = false,
+                     PlotSpec::Background background = PlotSpec::Background::White);
 
 /// THE shared plot renderer: paint `snap`'s geometry onto `device` for the world rectangle
 /// [amin, amax], applying the world->paper transform (scale fit/ratio, centring/offset,

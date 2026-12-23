@@ -332,6 +332,12 @@ CommandRegistry CommandRegistry::make_default() {
     file_cmd({"EXPORT", "EXP", "DXFOUT"}, "EXPORT", "assets/ribbon/export.svg", "Write the drawing to a DXF file.");
     reg({"EXPORTPDF"}, [] { return std::make_unique<WindowCommand>("EXPORTPDF", &ViewControl::export_pdf); },
         "assets/ribbon/export.svg", "Save the layout in front, or the model, as a PDF file.");
+    file_cmd({"PNGOUT", "IMAGEOUT"}, "PNGOUT", "assets/ribbon/export.svg",
+             "Save the drawing, a part of it or the layout in front as a PNG image.");
+    file_cmd({"JPGOUT"}, "JPGOUT", "assets/ribbon/export.svg",
+             "Save the drawing, a part of it or the layout in front as a JPEG image.");
+    file_cmd({"SVGOUT"}, "SVGOUT", "assets/ribbon/export.svg",
+             "Save the drawing, a part of it or the layout in front as an SVG file, in millimetres.");
     reg({"PAGESETUP"}, [] { return std::make_unique<WindowCommand>("PAGESETUP", &ViewControl::page_setup_manager); },
         "assets/ribbon/settings.svg", "Name, change and delete page setups, and choose the one PLOT starts from.");
     reg({"PUBLISH"}, [] { return std::make_unique<WindowCommand>("PUBLISH", &ViewControl::publish); },

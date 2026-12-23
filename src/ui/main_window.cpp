@@ -332,9 +332,17 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             slot = &MainWindow::file_import_dxf;
         } else if (action == "EXPORT") {
             slot = &MainWindow::file_export_dxf;
+        } else if (action == "PNGOUT") {
+            slot = &MainWindow::export_image;
+        } else if (action == "SVGOUT") {
+            slot = &MainWindow::export_svg;
         }
         if (slot != nullptr) {
             QTimer::singleShot(0, this, slot);
+            return true;
+        }
+        if (action == "JPGOUT") {
+            QTimer::singleShot(0, this, [this] { export_picture(PictureFormat::Jpeg); });
             return true;
         }
         if (action == "CLOSE") {
@@ -13690,6 +13698,18 @@ void MainWindow::open_plot_dialog() {
     open_plot_dialog_seeded(current_plot_seed());
 }
 
+void MainWindow::sheet_of(const core::LayoutInfo& layout, PlotSpec& spec) {
+    spec.landscape = layout.landscape;
+    spec.paper_w_mm = layout.sheet_w();
+    spec.paper_h_mm = layout.sheet_h();
+    spec.area = PlotSpec::Area::Window;
+    spec.win_min = {0.0, 0.0};
+    spec.win_max = {layout.sheet_w(), layout.sheet_h()};
+    spec.fit = false;
+    spec.scale_num = 1.0;
+    spec.scale_den = 1.0;
+}
+
 PlotSpec MainWindow::current_plot_seed() {
     // Default the paper orientation to the drawing's aspect (a landscape drawing -> a
     // landscape sheet), so a fit plot uses the page well. The dialog still lets the user
@@ -13715,15 +13735,7 @@ PlotSpec MainWindow::current_plot_seed() {
                 continue;
             }
             PlotSpec sheet = last_plot_spec_;
-            sheet.landscape = l.landscape;
-            sheet.paper_w_mm = l.sheet_w();
-            sheet.paper_h_mm = l.sheet_h();
-            sheet.area = PlotSpec::Area::Window;
-            sheet.win_min = {0.0, 0.0};
-            sheet.win_max = {l.sheet_w(), l.sheet_h()};
-            sheet.fit = false;
-            sheet.scale_num = 1.0;
-            sheet.scale_den = 1.0;
+            sheet_of(l, sheet);
             return sheet;
         }
     }

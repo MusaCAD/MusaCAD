@@ -22,6 +22,7 @@
 #include "musacad/command/tracking.hpp"
 #include "musacad/core/properties_palette.hpp"
 #include "musacad/ui/qt_image_decoder.hpp"
+#include "musacad/ui/image_export.hpp"
 #include "musacad/ui/plot.hpp"
 #include "musacad/ui/update_checker.hpp"
 #include "musacad/ui/viewport_modes.hpp"
@@ -479,7 +480,16 @@ private:
     /// What PLOT starts from on the sheet in front: a layout's paper 1:1, the whole sheet;
     /// in model space the last plot's settings, the paper turned to the drawing.
     [[nodiscard]] PlotSpec current_plot_seed();
+    /// Sets `spec` to plot a layout's whole sheet, 1:1.
+    static void sheet_of(const core::LayoutInfo& layout, PlotSpec& spec);
     void export_pdf(); ///< EXPORTPDF: the sheet in front to a PDF file
+    void export_picture(PictureFormat format); ///< PNGOUT, JPGOUT, SVGOUT: asks for the area, size and file
+    void export_image() { export_picture(PictureFormat::Png); }
+    void export_svg() { export_picture(PictureFormat::Svg); }
+    /// Writes the page `spec` describes; false with a reason in `error`.
+    bool write_picture(const QString& path, PictureFormat format, PlotSpec spec, double dpi, std::string& error);
+    /// The part of the drawing a picture shows. False when there is nothing.
+    [[nodiscard]] bool picture_area(const PlotSpec& spec, core::Vec2& amin, core::Vec2& amax);
     void publish();    ///< PUBLISH: the sheets chosen, one PDF page each
     void open_page_setup_manager(); ///< PAGESETUP
     void import_page_setups(QWidget* parent, const QString& source = {});

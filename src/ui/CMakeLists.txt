@@ -15,6 +15,8 @@ add_library(musacad_ui STATIC
     qt_font_engine.cpp
     qt_image_decoder.cpp
     plot.cpp
+    image_export.cpp
+    export_picture.cpp
     plot_dialog.cpp
     ribbon_bar.cpp
     ribbon_layout.cpp
