@@ -210,8 +210,22 @@ std::unique_ptr<ImageSource> make_store_image_source(const core::GeometryStore& 
     return std::make_unique<StoreImageSource>(store, decoder, drawing_dir);
 }
 
-core::Rgb plot_color(core::Rgb resolved, PlotSpec::Style style, bool computed_color) {
+core::Rgb plot_color(core::Rgb resolved, PlotSpec::Style style, bool computed_color,
+                     PlotSpec::Background background) {
     core::Rgb c = resolved;
+    if (background == PlotSpec::Background::Dark) {
+        if (style == PlotSpec::Style::Monochrome) {
+            return {255, 255, 255};
+        }
+        if (!computed_color && c.r <= 40 && c.g <= 40 && c.b <= 40) {
+            c = {255, 255, 255};
+        }
+        if (style == PlotSpec::Style::Grayscale) {
+            const auto g = static_cast<std::uint8_t>(std::clamp(luminance(c), 0.0, 255.0));
+            return {g, g, g};
+        }
+        return c;
+    }
     // White-on-dark-screen geometry must show on white paper: near-white -> black. A
     // computed colour (a gradient band) is what it says and stays.
     if (!computed_color && c.r >= 240 && c.g >= 240 && c.b >= 240) {
@@ -283,7 +297,12 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
     };
 
     p.setRenderHint(QPainter::Antialiasing, true);
-    p.fillRect(0, 0, static_cast<int>(dev_w), static_cast<int>(dev_h), Qt::white);
+    // The dark is the drawing window's own. Masks (WIPEOUT) take the background's colour; with
+    // none they are white, as on paper.
+    const QColor page = spec.background == PlotSpec::Background::Dark ? QColor(23, 26, 31) : QColor(Qt::white);
+    if (spec.background != PlotSpec::Background::Transparent) {
+        p.fillRect(0, 0, static_cast<int>(dev_w), static_cast<int>(dev_h), page);
+    }
 
     // Clip to the plotted area (AutoCAD Window/Display behaviour): geometry OUTSIDE the
     // area must not slash across the sheet. The area [amin,amax] maps to this device rect;
@@ -412,7 +431,7 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
     // Line segments: one pen per (colour, lineweight) batch. Pen width is the entity's
     // real lineweight in paper millimetres -- independent of the drawing scale.
     const auto pen_for = [&](const core::ColorBatch& b) {
-        const core::Rgb c = plot_color(b.color, spec.style);
+        const core::Rgb c = plot_color(b.color, spec.style, false, spec.background);
         double width_px = 0.0; // 0 = a cosmetic 1px hairline
         if (spec.plot_lineweights && snap.lineweight_display && b.lineweight > 0) {
             width_px = (static_cast<double>(b.lineweight) / 100.0) * dpx / kMmPerInch;
@@ -442,10 +461,10 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
             if (!same_run) {
                 run = &pr;
                 if (pr.kind == Kind::Wipeout) {
-                    path_color = QColor(Qt::white);
+                    path_color = page;
                 } else {
                     const core::ColorBatch& b = snap.fill_batches[pr.batch];
-                    const core::Rgb c = plot_color(b.color, spec.style, b.computed_color);
+                    const core::Rgb c = plot_color(b.color, spec.style, b.computed_color, spec.background);
                     path_color = QColor(c.r, c.g, c.b);
                 }
             }
@@ -464,7 +483,7 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
         }
         case Kind::Point: {
             // Standalone points: small filled dots.
-            const core::Rgb c = plot_color(snap.point_batches[pr.batch].color, spec.style);
+            const core::Rgb c = plot_color(snap.point_batches[pr.batch].color, spec.style, false, spec.background);
             p.setPen(Qt::NoPen);
             p.setBrush(QBrush(QColor(c.r, c.g, c.b)));
             pen_batch = -1;

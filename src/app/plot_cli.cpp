@@ -17,6 +17,7 @@
 #include "musacad/core/native_kernel_2d.hpp"
 #include "musacad/core/render_snapshot.hpp"
 #include "musacad/core/scene_snapshot.hpp"
+#include "musacad/ui/image_export.hpp"
 #include "musacad/ui/plot.hpp"
 #include "musacad/ui/qt_font_engine.hpp"
 #include "musacad/ui/qt_image_decoder.hpp"
@@ -24,6 +25,22 @@
 namespace musacad::app {
 
 int run_plot(const CliOptions& o, std::string& error) {
+    // .svg, .png and .jpg are pictures of the same page; any other name is a PDF.
+    ui::PictureFormat format{};
+    const bool picture = ui::picture_format_of(o.plot.output, format);
+    const bool sized = o.plot.pixels[0] > 0;
+    if (sized && (!picture || format == ui::PictureFormat::Svg)) {
+        error = "--size is for PNG and JPEG images";
+        return kExitUsage;
+    }
+    if (!picture && o.plot.background != PlotRequest::Background::White) {
+        error = "--background is for PNG, JPEG and SVG images";
+        return kExitUsage;
+    }
+    if (picture && format == ui::PictureFormat::Jpeg && o.plot.background == PlotRequest::Background::Transparent) {
+        error = "a JPEG has no transparent background; use PNG";
+        return kExitUsage;
+    }
     // 1. Load through the SAME core loaders the engine's OpenDocumentCommand uses.
     core::io::Document doc;
     const core::io::IoResult r = o.input_is_dxf ? core::io::load_dxf(o.input, doc)
@@ -51,6 +68,11 @@ int run_plot(const CliOptions& o, std::string& error) {
         error = "unknown paper size: " + o.plot.paper;
         return kExitUsage;
     }
+    if (sized) {
+        spec.paper_w_mm = o.plot.pixels[0] / o.plot.dpi * 25.4;
+        spec.paper_h_mm = o.plot.pixels[1] / o.plot.dpi * 25.4;
+    }
+    spec.background = static_cast<ui::PlotSpec::Background>(o.plot.background);
     spec.paper = o.plot.paper;
     spec.landscape = o.plot.landscape;
     spec.fit = o.plot.fit;
@@ -81,6 +103,12 @@ int run_plot(const CliOptions& o, std::string& error) {
         }
         amin = snap.bounds_min;
         amax = snap.bounds_max;
+        if (picture && spec.fit) {
+            // Room for the outermost lines' width: an image has no page margin.
+            const double room = 0.01 * std::max(amax.x - amin.x, amax.y - amin.y);
+            amin = amin - core::Vec2{room, room};
+            amax = amax + core::Vec2{room, room};
+        }
         spec.area = ui::PlotSpec::Area::Extents;
     }
 
@@ -94,7 +122,16 @@ int run_plot(const CliOptions& o, std::string& error) {
         std::filesystem::absolute(std::filesystem::path(o.input)).parent_path();
     const std::unique_ptr<ui::ImageSource> images =
         ui::make_store_image_source(store, &decoder, drawing_dir.string());
-    if (!ui::write_plot_pdf(o.plot.output, snap, spec, amin, amax, error, images.get())) {
+    if (picture) {
+        if (!ui::write_plot_picture(o.plot.output, format, snap, spec, amin, amax, o.plot.dpi, error, images.get())) {
+            return kExitOutput;
+        }
+        if (format != ui::PictureFormat::Svg) {
+            const ui::PixelSize px = ui::picture_pixels(spec.paper_w_mm, spec.paper_h_mm, o.plot.dpi);
+            std::printf("%s -> %s (%d x %d pixels)\n", o.input.c_str(), o.plot.output.c_str(), px.width, px.height);
+            return kExitOk;
+        }
+    } else if (!ui::write_plot_pdf(o.plot.output, snap, spec, amin, amax, error, images.get())) {
         return kExitOutput;
     }
     std::printf("%s -> %s (%s %s, %s, %zu line vertices)\n", o.input.c_str(),

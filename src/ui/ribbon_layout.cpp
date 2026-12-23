@@ -148,6 +148,8 @@ void MainWindow::build_ribbon() {
             file_action(exp, QStringLiteral("assets/ribbon/export.svg"), QStringLiteral("DXF…"), &MainWindow::file_export_dxf);
             file_action(exp, QStringLiteral("assets/ribbon/export.svg"), QStringLiteral("DWG…"), &MainWindow::file_export_dwg);
             file_action(exp, QStringLiteral("assets/ribbon/plot.svg"), QStringLiteral("PDF (Plot)…"), &MainWindow::open_plot_dialog);
+            file_action(exp, QStringLiteral("assets/ribbon/image.svg"), QStringLiteral("Image…"), &MainWindow::export_image);
+            file_action(exp, QStringLiteral("assets/ribbon/export.svg"), QStringLiteral("SVG…"), &MainWindow::export_svg);
             file_action(&menu, QStringLiteral("assets/ribbon/plot.svg"), QStringLiteral("Plot…"), &MainWindow::open_plot_dialog,
                         QKeySequence::Print);
             menu.addSeparator();
@@ -1331,9 +1333,15 @@ void MainWindow::build_ribbon() {
         QAction* pdf = m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/plot.svg")), QStringLiteral("PDF…"));
         tag(pdf, "EXPORTPDF");
         connect(pdf, &QAction::triggered, this, [this] { processor_->start_command("EXPORTPDF"); });
+        QAction* picture = m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/image.svg")), QStringLiteral("Image…"));
+        tag(picture, "PNGOUT");
+        connect(picture, &QAction::triggered, this, [this] { processor_->start_command("PNGOUT"); });
+        QAction* svg = m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/export.svg")), QStringLiteral("SVG…"));
+        tag(svg, "SVGOUT");
+        connect(svg, &QAction::triggered, this, [this] { processor_->start_command("SVGOUT"); });
         QToolButton* b = export_p->add_dropdown(asset("export"), QStringLiteral("Export"), m, /*split=*/false, RibbonTier::Primary);
         b->setObjectName(QStringLiteral("ribbon.export"));
-        b->setToolTip(QStringLiteral("Export the drawing to a DXF or DWG file, or plot it to PDF."));
+        b->setToolTip(QStringLiteral("Export the drawing to a DXF, DWG or PDF file, an image or SVG."));
         QWidget* col = export_p->add_column();
         QToolButton* setup = export_p->add_small(col, asset("settings"), QStringLiteral("DWG Setup"));
         setup->setObjectName(QStringLiteral("ribbon.dwg_setup"));

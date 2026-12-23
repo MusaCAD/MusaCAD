@@ -29,7 +29,10 @@ enum ExitCode : int {
 struct PlotRequest {
     enum class Area { Extents, Window };
 
-    std::string output;             ///< destination PDF
+    /// The background of an image: paper white, the drawing window's dark, or none.
+    enum class Background { White, Dark, Transparent };
+
+    std::string output;             ///< destination: .pdf, or .svg, .png, .jpg
     std::string paper = "A4";       ///< resolved against ui::standard_papers()
     bool landscape = true;          ///< --portrait flips it
     Area area = Area::Extents;
@@ -38,6 +41,9 @@ struct PlotRequest {
     double scale_num = 1.0;         ///< plotted mm ...
     double scale_den = 1.0;         ///< ... per this many drawing units
     bool monochrome = false;        ///< --monochrome: the built-in mono CTB style
+    double dpi = 300.0;             ///< --dpi: a bitmap's resolution
+    int pixels[2] = {0, 0};         ///< --size: a bitmap's size instead of the sheet's (0 = not given)
+    Background background = Background::White; ///< --background, for the image formats
 };
 
 /// The parsed command line. `mode` selects what `main` does; `error` being
@@ -67,6 +73,7 @@ struct CliOptions {
 ///   musacad --check <file>        parse the drawing and exit (validator)
 ///   musacad --plot <file> <out.pdf> [--paper A4] [--portrait|--landscape]
 ///           [--scale 1:5 | --fit] [--window x0,y0,x1,y1 | --extents] [--monochrome]
+///           (out.svg, out.png or out.jpg: [--dpi N] [--size WxH] [--background dark])
 ///   musacad --dump-wiki-data <out.json>   the documentation's data (commands, ribbon, keys)
 ///   musacad --help | -h
 ///   musacad --version | -v

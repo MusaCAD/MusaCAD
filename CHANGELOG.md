@@ -9,6 +9,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 ## Unreleased
 
 ### Added
+- Save the drawing as a picture: **Image...** (PNG or JPEG) and **SVG...** in the Export
+  panel, or `PNGOUT`, `JPGOUT` and `SVGOUT`. Choose the area, size, resolution and a white,
+  dark or transparent background. SVG files are in millimeters, so a laser cutter or
+  Inkscape opens them at the right size. `musacad --plot` writes these files too (#170).
 - `XREF` **Bind** makes a reference part of the drawing, and **Path** points it at another
   file. Both can be undone (#174).
 
