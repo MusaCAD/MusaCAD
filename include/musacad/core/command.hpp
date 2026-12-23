@@ -1384,6 +1384,7 @@ struct ChamferPolylineCommand {
 struct SaveDocumentCommand {
     std::string path;
     bool dxf = false;
+    bool r12 = false; ///< DXF of AutoCAD Release 12
 };
 struct OpenDocumentCommand {
     std::string path;

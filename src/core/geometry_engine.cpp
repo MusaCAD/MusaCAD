@@ -20190,7 +20190,9 @@ void GeometryEngine::apply_one(const Command& command) {
                     doc.hatch_refs = hatch_refs_for_dxf(); // and its hatches' boundary objects (#41)
                 }
                 const io::IoResult r =
-                    c.dxf ? io::save_dxf(doc, c.path) : io::save_native(doc, c.path);
+                    c.dxf ? io::save_dxf(doc, c.path, c.r12 ? io::DxfVersion::R12 : io::DxfVersion::R2000,
+                                         store_.font_engine())
+                          : io::save_native(doc, c.path);
                 if (r.ok) {
                     if (!c.dxf) dirty_ = false;
                     ++document_version_;

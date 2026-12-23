@@ -92,6 +92,12 @@ int main(int argc, char* argv[]) {
         }
         return rc;
     }
+    case CliOptions::Mode::Convert: {
+        std::string message;
+        const int rc = convert_drawing(opts, message);
+        std::fprintf(rc == kExitOk ? stdout : stderr, "%s%s\n", rc == kExitOk ? "" : "musacad: ", message.c_str());
+        return rc;
+    }
     case CliOptions::Mode::Plot: {
         // Headless plotting is the QPainter/QPdfWriter route -- no GL context, no widgets,
         // no renderer. A QGuiApplication is enough, and the offscreen platform plugin means

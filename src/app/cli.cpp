@@ -125,6 +125,8 @@ CliOptions parse_cli(int argc, const char* const* argv) {
     }
     bool want_check = false;
     bool want_plot = false;
+    bool want_convert = false;
+    bool have_version = false;
     bool have_input = false;
     // --plot takes TWO positionals (drawing, output); the second fills o.plot.output.
     const auto need_value = [&](int& i, std::string_view opt, std::string_view& value) {
@@ -152,6 +154,23 @@ CliOptions parse_cli(int argc, const char* const* argv) {
         }
         if (a == "--plot") {
             want_plot = true;
+            continue;
+        }
+        if (a == "--convert") {
+            want_convert = true;
+            continue;
+        }
+        if (a == "--dxf-version") {
+            std::string_view v;
+            if (!need_value(i, a, v)) {
+                return o;
+            }
+            if (v != "R12" && v != "r12" && v != "2000") {
+                o.error = "--dxf-version is R12 or 2000 (got \"" + std::string(v) + "\")";
+                return o;
+            }
+            o.r12 = v != "2000";
+            have_version = true;
             continue;
         }
         if (a == "--dump-wiki-data") {
@@ -287,12 +306,42 @@ CliOptions parse_cli(int argc, const char* const* argv) {
             o.plot.output = std::string(a); // --plot's second positional is the destination
             continue;
         }
+        if (want_convert && o.output.empty()) {
+            o.output = std::string(a);
+            continue;
+        }
         o.error = "unexpected extra argument: " + std::string(a);
         return o;
     }
 
     if (want_check && want_plot) {
         o.error = "--check and --plot are mutually exclusive";
+        return o;
+    }
+    if (have_version && !want_convert) {
+        o.error = "--dxf-version goes with --convert";
+        return o;
+    }
+    if (want_convert) {
+        if (want_check || want_plot || !o.dump_path.empty()) {
+            o.error = "--convert does not go with --check, --plot or --dump-wiki-data";
+            return o;
+        }
+        if (!have_input || o.output.empty()) {
+            o.error = "--convert needs a drawing file and an output file";
+            return o;
+        }
+        const bool musa = o.output.size() > 5 && o.output.ends_with(".musa");
+        if (!musa && !path_is_dxf(o.output)) {
+            o.error = "--convert writes a .dxf or a .musa file (got \"" + o.output + "\")";
+            return o;
+        }
+        if (musa && have_version) {
+            o.error = "--dxf-version goes with a .dxf output";
+            return o;
+        }
+        o.mode = CliOptions::Mode::Convert;
+        o.input_is_dxf = path_is_dxf(o.input);
         return o;
     }
     if (!o.dump_path.empty()) {
@@ -335,6 +384,8 @@ std::string help_text() {
            "  musacad --plot <drawing> <output> [plot options]\n"
            "                                   plot without a window (no display needed) to a\n"
            "                                   .pdf, .svg, .png or .jpg file\n"
+           "  musacad --convert <drawing> <output> [--dxf-version R12|2000]\n"
+           "                                   save a drawing as .dxf (2000 unless given) or .musa\n"
            "  musacad --dump-wiki-data <out.json>\n"
            "                                   write the commands, ribbon and keyboard\n"
            "                                   shortcuts as JSON, for the documentation\n"
@@ -375,6 +426,25 @@ std::string help_text() {
 
 std::string version_text() {
     return std::string(core::app_name()) + " " + std::string(core::version_string());
+}
+
+int convert_drawing(const CliOptions& o, std::string& message) {
+    core::io::Document doc;
+    if (const int rc = [&] {
+            const core::io::IoResult r =
+                o.input_is_dxf ? core::io::load_dxf(o.input, doc) : core::io::load_native(o.input, doc);
+            message = o.input + ": " + r.message;
+            return r.ok ? kExitOk : kExitLoad;
+        }();
+        rc != kExitOk) {
+        return rc;
+    }
+    const core::io::IoResult r =
+        path_is_dxf(o.output)
+            ? core::io::save_dxf(doc, o.output, o.r12 ? core::io::DxfVersion::R12 : core::io::DxfVersion::R2000)
+            : core::io::save_native(doc, o.output);
+    message = o.output + ": " + r.message;
+    return r.ok ? kExitOk : kExitOutput;
 }
 
 int check_drawing(const std::string& path, bool dxf, std::string& message) {
