@@ -689,6 +689,12 @@ void MainWindow::sync_from_engine() {
     refresh_property_combos(); // the ribbon's colour / linetype / lineweight controls
     sync_document_tabs(); // mirror the engine's open-document list into the tab strip
     sync_layout_tabs();
+    // FIELD's object is picked: its window again, now with the object's properties.
+    if (const auto object = viewport_->field_object();
+        object != nullptr && (field_object_ == nullptr || field_object_->serial != object->serial)) {
+        field_object_ = object;
+        QTimer::singleShot(0, this, [this] { processor_->start_command("FIELD"); });
+    }
     // Echo each new engine command-result (honest feedback) once.
     const std::uint64_t sv = viewport_->status_version();
     if (sv != last_status_version_) {
@@ -3750,7 +3756,7 @@ QIcon gdt_icon(const std::string& raw, const QColor& ink) {
 // FIELD: AutoCAD's Field window -- a category, the field names in it, their formats, the
 // value the field shows now and its expression; OK goes on to place the text.
 int MainWindow::open_field_dialog(std::string& code) {
-    enum class Kind { Date, Text, File };
+    enum class Kind { Date, Text, File, Object, Formula };
     struct Field {
         QString name;
         QString category;
@@ -3766,6 +3772,8 @@ int MainWindow::open_field_dialog(std::string& code) {
                               {QStringLiteral("Keywords"), QStringLiteral("Document"), Kind::Text},
                               {QStringLiteral("Subject"), QStringLiteral("Document"), Kind::Text},
                               {QStringLiteral("Title"), QStringLiteral("Document"), Kind::Text},
+                              {QStringLiteral("Object"), QStringLiteral("Objects"), Kind::Object},
+                              {QStringLiteral("Formula"), QStringLiteral("Objects"), Kind::Formula},
                               {QStringLiteral("Login"), QStringLiteral("Other"), Kind::Text}};
     const core::text::FieldContext fc = core::text::field_context();
     for (const auto& [name, value] : fc.custom) {
@@ -3778,6 +3786,19 @@ int MainWindow::open_field_dialog(std::string& code) {
         {"(none)", ""}, {"Uppercase", "%tc1"}, {"Lowercase", "%tc2"}, {"First capital", "%tc3"}, {"Title case", "%tc4"}};
     static const std::pair<const char*, const char*> kFileFormats[] = {
         {"Filename only", "%fn2"}, {"Path and filename", "%fn6"}, {"Filename, no extension", "%fn1"}};
+    static const std::pair<const char*, const char*> kNumberFormats[] = {
+        {"(the drawing's units)", ""}, {"Decimal, 0", "%lu2%pr0"},   {"Decimal, 0.0", "%lu2%pr1"},
+        {"Decimal, 0.00", "%lu2%pr2"}, {"Decimal, 0.000", "%lu2%pr3"}, {"Thousands, 1,000.00", "%lu2%pr2%th44"},
+        {"Architectural", "%lu4%pr4"}, {"Engineering", "%lu3%pr2"},  {"Fractional", "%lu5%pr4"}};
+    static const std::pair<const char*, const char*> kLengthFormats[] = {{"Meters, from millimeters", "%lu2%pr2%ct8[0.001]%ps[, m]"}};
+    static const std::pair<const char*, const char*> kAreaFormats[] = {
+        {"Square meters, from millimeters", "%lu2%pr2%ct8[0.000001]%ps[, m\u00B2]"},
+        {"Square feet, from inches", "%lu2%pr2%ct8[0.00694444444444]%ps[, sq ft]"}};
+    static const std::pair<const char*, const char*> kAngleFormats[] = {
+        {"(the drawing's units)", ""}, {"Decimal degrees, 0.0", "%au0%pr1"}, {"Decimal degrees, 0.00", "%au0%pr2"},
+        {"Deg/min/sec", "%au1%pr4"},   {"Radians", "%au3%pr4"}};
+    static const std::pair<const char*, const char*> kPointFormats[] = {
+        {"X,Y", ""}, {"X", "%pt1"}, {"Y", "%pt2"}, {"X,Y, 0.00", "%lu2%pr2"}, {"X, 0.00", "%lu2%pr2%pt1"}, {"Y, 0.00", "%lu2%pr2%pt2"}};
 
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("FieldDialog"));
@@ -3788,7 +3809,7 @@ int MainWindow::open_field_dialog(std::string& code) {
     auto* left = new QVBoxLayout;
     left->addWidget(new QLabel(QStringLiteral("Field category:"), &dlg));
     auto* category = new QComboBox(&dlg);
-    category->addItems({QStringLiteral("All"), QStringLiteral("Date & Time"), QStringLiteral("Document"), QStringLiteral("Other")});
+    category->addItems({QStringLiteral("All"), QStringLiteral("Date & Time"), QStringLiteral("Document"), QStringLiteral("Objects"), QStringLiteral("Other")});
     left->addWidget(category);
     left->addWidget(new QLabel(QStringLiteral("Field names:"), &dlg));
     auto* names = new QListWidget(&dlg);
@@ -3802,6 +3823,39 @@ int MainWindow::open_field_dialog(std::string& code) {
     preview->setFrameShape(QFrame::StyledPanel);
     preview->setMinimumWidth(240);
     right->addWidget(preview);
+    // Object: the object picked and which of its properties; Formula: the sum.
+    auto* object_row = new QWidget(&dlg);
+    auto* object_lay = new QHBoxLayout(object_row);
+    object_lay->setContentsMargins(0, 0, 0, 0);
+    auto* pick = new QPushButton(QStringLiteral("Select object"), object_row);
+    pick->setObjectName(QStringLiteral("FieldPick"));
+    pick->setAutoDefault(false);
+    object_lay->addWidget(pick);
+    auto* object_name = new QLabel(field_object_ != nullptr ? QString::fromStdString(field_object_->kind)
+                                                            : QStringLiteral("none"),
+                                   object_row);
+    object_lay->addWidget(object_name, 1);
+    right->addWidget(object_row);
+    auto* property = new QComboBox(&dlg);
+    property->setObjectName(QStringLiteral("FieldProperty"));
+    if (field_object_ != nullptr) {
+        for (const core::text::ObjectProperty& p : field_object_->properties) {
+            property->addItem(QString::fromStdString(p.name));
+        }
+    }
+    right->addWidget(property);
+    auto* formula_row = new QWidget(&dlg);
+    auto* formula_lay = new QHBoxLayout(formula_row);
+    formula_lay->setContentsMargins(0, 0, 0, 0);
+    auto* formula = new QLineEdit(formula_row);
+    formula->setObjectName(QStringLiteral("FieldFormula"));
+    formula->setPlaceholderText(QStringLiteral("(120 + 35) * 2"));
+    formula_lay->addWidget(formula, 1);
+    auto* put = new QPushButton(QStringLiteral("Insert property"), formula_row);
+    put->setAutoDefault(false);
+    put->setToolTip(QStringLiteral("Put the selected object's property in the formula"));
+    formula_lay->addWidget(put);
+    right->addWidget(formula_row);
     auto* date_label = new QLabel(QStringLiteral("Date format:"), &dlg);
     right->addWidget(date_label);
     auto* date_format = new QLineEdit(&dlg);
@@ -3834,10 +3888,26 @@ int MainWindow::open_field_dialog(std::string& code) {
         }
         return nullptr;
     };
+    const auto object_code = [&]() -> QString {
+        return field_object_ == nullptr || property->currentText().isEmpty()
+                   ? QString()
+                   : QStringLiteral("\\AcObjProp Object(%<\\_ObjId %1>%).%2").arg(field_object_->id).arg(property->currentText());
+    };
     const auto update_expr = [&] {
         const Field* f = current();
         QString e;
-        if (f != nullptr) {
+        if (f != nullptr && (f->kind == Kind::Object || f->kind == Kind::Formula)) {
+            const QString fmt = formats->currentItem() != nullptr ? formats->currentItem()->data(Qt::UserRole).toString()
+                                                                  : QString();
+            const QString inner = f->kind == Kind::Object ? object_code()
+                                  : formula->text().trimmed().isEmpty()
+                                      ? QString()
+                                      : QStringLiteral("\\AcExpr (") + formula->text().trimmed() + QLatin1Char(')');
+            if (!inner.isEmpty()) {
+                e = QStringLiteral("%<") + inner +
+                    (fmt.isEmpty() ? QString() : QStringLiteral(" \\f \"") + fmt + QLatin1Char('"')) + QStringLiteral(">%");
+            }
+        } else if (f != nullptr) {
             QString fmt;
             if (f->kind == Kind::Date) {
                 fmt = date_format->text().trimmed();
@@ -3858,6 +3928,12 @@ int MainWindow::open_field_dialog(std::string& code) {
         const bool is_date = f != nullptr && f->kind == Kind::Date;
         date_label->setVisible(is_date);
         date_format->setVisible(is_date);
+        const bool is_object = f != nullptr && f->kind == Kind::Object;
+        const bool is_formula = f != nullptr && f->kind == Kind::Formula;
+        object_row->setVisible(is_object || is_formula);
+        property->setVisible(is_object || (is_formula && field_object_ != nullptr));
+        formula_row->setVisible(is_formula);
+        put->setVisible(field_object_ != nullptr);
         if (f == nullptr) {
             return;
         }
@@ -3875,11 +3951,28 @@ int MainWindow::open_field_dialog(std::string& code) {
         }
         const auto add = [formats](const auto& list) {
             for (const auto& [label, fmt] : list) {
-                auto* it = new QListWidgetItem(QString::fromLatin1(label), formats);
-                it->setData(Qt::UserRole, QString::fromLatin1(fmt));
+                auto* it = new QListWidgetItem(QString::fromUtf8(label), formats);
+                it->setData(Qt::UserRole, QString::fromUtf8(fmt));
             }
         };
-        if (f->kind == Kind::File) {
+        using PropertyKind = core::text::ObjectProperty::Kind;
+        const int at = property->currentIndex();
+        const PropertyKind shown = f->kind == Kind::Object && field_object_ != nullptr && at >= 0
+                                       ? field_object_->properties[static_cast<std::size_t>(at)].kind
+                                       : PropertyKind::Text;
+        if (f->kind == Kind::Formula || shown == PropertyKind::Number) {
+            add(kNumberFormats);
+        } else if (shown == PropertyKind::Length) {
+            add(kNumberFormats);
+            add(kLengthFormats);
+        } else if (shown == PropertyKind::Area) {
+            add(kNumberFormats);
+            add(kAreaFormats);
+        } else if (shown == PropertyKind::Angle) {
+            add(kAngleFormats);
+        } else if (shown == PropertyKind::Point) {
+            add(kPointFormats);
+        } else if (f->kind == Kind::File) {
             add(kFileFormats);
         } else {
             add(kTextFormats);
@@ -3907,12 +4000,43 @@ int MainWindow::open_field_dialog(std::string& code) {
         update_expr();
     });
     connect(date_format, &QLineEdit::textChanged, &dlg, [&] { update_expr(); });
+    connect(formula, &QLineEdit::textChanged, &dlg, [&] { update_expr(); });
+    connect(property, &QComboBox::currentIndexChanged, &dlg, [&] {
+        fill_formats();
+        update_expr();
+    });
+    connect(put, &QPushButton::clicked, &dlg, [&] {
+        if (const QString o = object_code(); !o.isEmpty()) {
+            formula->insert(QStringLiteral("%<") + o + QStringLiteral(">%"));
+        }
+    });
+    constexpr int kPick = 2;
+    connect(pick, &QPushButton::clicked, &dlg, [&dlg] { dlg.done(kPick); });
     fill_names();
     const QList<QListWidgetItem*> date = names->findItems(QStringLiteral("Date"), Qt::MatchExactly);
-    if (!date.isEmpty()) {
+    // Back from picking: where the window was left.
+    static std::uint64_t shown_for = 0;
+    static bool left_at_formula = false;
+    static QString left_formula;
+    if (field_object_ != nullptr && field_object_->serial != shown_for) {
+        shown_for = field_object_->serial;
+        const QList<QListWidgetItem*> back =
+            names->findItems(left_at_formula ? QStringLiteral("Formula") : QStringLiteral("Object"), Qt::MatchExactly);
+        if (!back.isEmpty()) {
+            names->setCurrentItem(back.front());
+        }
+        formula->setText(left_formula);
+    } else if (!date.isEmpty()) {
         names->setCurrentItem(date.front());
     }
-    if (dlg.exec() != QDialog::Accepted) {
+    left_formula.clear();
+    const int result = dlg.exec();
+    if (result == kPick) {
+        left_at_formula = current() != nullptr && current()->kind == Kind::Formula;
+        left_formula = formula->text();
+        return kPick;
+    }
+    if (result != QDialog::Accepted) {
         return 0;
     }
     code = expr->text().toStdString();

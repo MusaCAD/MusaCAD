@@ -625,6 +625,11 @@ bool ViewportWindow::layer_walk_dialog() {
     return true;
 }
 
+std::shared_ptr<const core::FieldObject> ViewportWindow::field_object() {
+    const std::scoped_lock lock(layers_mutex_);
+    return field_object_;
+}
+
 bool ViewportWindow::find_dialog() {
     if (!find_dialog_callback_) {
         return false;
@@ -1796,6 +1801,7 @@ void ViewportWindow::publish_state(const core::RenderSnapshot& snap) {
         pickstyle_ = snap.pickstyle;
         object_isolation_ = snap.object_isolation;
         drawing_props_ = snap.drawing_props;
+        field_object_ = snap.field_object;
         times_ = snap.times;
         if (snap.pick_candidates_version != pick_candidates_seen_) {
             pick_candidates_seen_ = snap.pick_candidates_version;

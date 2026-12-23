@@ -6849,6 +6849,11 @@ void FieldCommand::start(CommandContext& ctx) {
             done_ = true;
             return;
         }
+        if (r == 2) { // the window comes back with the object picked
+            state_ = State::Object;
+            ctx.set_prompt("Select object: ");
+            return;
+        }
         if (r == 1) {
             code_ = code;
             state_ = State::Point;
@@ -6883,6 +6888,12 @@ void FieldCommand::input(CommandContext& ctx, const std::string& text) {
         }
         state_ = State::Point;
         ctx.set_prompt("Specify start point: ");
+        return;
+    case State::Object:
+        if (const auto p = read_point(ctx, text)) {
+            ctx.submit(core::FieldObjectCommand{*p, ctx.pick_radius()});
+            done_ = true;
+        }
         return;
     case State::Point:
         if (const auto p = read_point(ctx, text)) {

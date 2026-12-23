@@ -1905,13 +1905,17 @@ std::string serialize_native(const Document& doc) {
     // and the draw order, bottom first: DRAWORDER <count>, then <list> <index> per object.
     const auto xprops = [&](const std::string& scope, const auto& d) {
         for_each_entity_props(d, [&](const char* list, std::size_t i, const EntityProps& p) {
-            if (p.transparency != EntityProps::kTransparencyByLayer || p.by_block != 0) {
+            if (p.transparency != EntityProps::kTransparencyByLayer || p.by_block != 0 || p.field_id != 0) {
                 s += "XPROPS " + scope + ' ' + list + ' ';
                 append_uint(s, i);
                 s += ' ';
                 append_uint(s, p.transparency);
                 s += ' ';
                 append_uint(s, p.by_block);
+                if (p.field_id != 0) { // v52: the number fields name the object by
+                    s += ' ';
+                    append_uint(s, p.field_id);
+                }
                 s += '\n';
             }
         });
@@ -1956,6 +1960,7 @@ IoResult parse_native(std::string_view text, Document& out) {
         std::size_t index = 0;
         std::uint8_t transparency = EntityProps::kTransparencyByLayer;
         std::uint8_t by_block = 0;
+        std::uint16_t field_id = 0;
     };
     std::vector<XProps> xprops;                               // v45
     std::vector<std::pair<std::string, std::size_t>> drawn; // v45: bottom first
@@ -2888,12 +2893,13 @@ IoResult parse_native(std::string_view text, Document& out) {
             std::uint64_t idx = 0;
             std::uint64_t tr = 0;
             std::uint64_t bb = 0;
-            if (tok.size() != 6 || !to_uint(tok[3], idx) || !to_uint(tok[4], tr) || !to_uint(tok[5], bb) || tr > 255 ||
+            std::uint64_t id = 0;
+            if ((tok.size() != 6 && tok.size() != 7) || (tok.size() == 7 && (!to_uint(tok[6], id) || id > 0xFFFFu)) || !to_uint(tok[3], idx) || !to_uint(tok[4], tr) || !to_uint(tok[5], bb) || tr > 255 ||
                 bb > 7) {
                 return fail("malformed XPROPS");
             }
             xprops.push_back(XProps{std::string(tok[1]), std::string(tok[2]), static_cast<std::size_t>(idx),
-                                    static_cast<std::uint8_t>(tr), static_cast<std::uint8_t>(bb)});
+                                    static_cast<std::uint8_t>(tr), static_cast<std::uint8_t>(bb), static_cast<std::uint16_t>(id)});
         } else if (key == "DRAWORDER") {
             std::uint64_t n = 0;
             if (tok.size() < 2 || !to_uint(tok[1], n) || tok.size() != 2 + n * 2) {
@@ -4029,6 +4035,7 @@ IoResult parse_native(std::string_view text, Document& out) {
                 if (i == x.index && x.list == list) {
                     p.transparency = x.transparency;
                     p.by_block = x.by_block;
+                    p.field_id = x.field_id;
                 }
             });
         };

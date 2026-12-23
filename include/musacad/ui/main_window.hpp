@@ -501,6 +501,7 @@ private:
     class ScriptControl;
     std::shared_ptr<ScriptControl> script_; ///< shared_ptr: the type is complete only in script_host.cpp
     bool script_waits_ = false; ///< something was submitted that the next entry may depend on
+    std::shared_ptr<const core::FieldObject> field_object_; ///< the object picked for FIELD
     void open_spell_dialog(); ///< SPELL: Check Spelling
     void open_transmit(); ///< ETRANSMIT: the drawing and every file it uses, in a folder or ZIP file
     void export_image() { export_picture(PictureFormat::Png); }

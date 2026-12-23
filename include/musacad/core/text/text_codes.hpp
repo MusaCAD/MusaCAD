@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <map>
+#include <memory>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -10,7 +12,12 @@
 #include <utility>
 #include <vector>
 
+#include "musacad/core/units.hpp"
+
 namespace musacad::core::text {
+struct ObjectProperty;
+using ObjectProperties = std::map<std::uint32_t, std::vector<ObjectProperty>>;
+
 
 /// A byte range [begin, end) into a SubstitutedText::text string. Used to mark the
 /// runs that an overline / underline toggle covered.
@@ -61,6 +68,10 @@ struct SubstitutedText {
 /// (lowercase), %tc3 (First capital) and %tc4 (Title Case). Title, Subject, Author,
 /// Keywords, Comments, HyperlinkBase and CustomDP.<name> are the drawing's properties
 /// (DWGPROPS); one with no value shows "----", as AutoCAD shows it.
+///
+/// `%<\AcObjProp Object(%<\_ObjId 7>%).Area \f "%lu2%pr2">%` is a property of an object (see
+/// object_fields.hpp) and `%<\AcExpr (2*3.5) \f "%lu2">%` a formula, in which other fields may
+/// stand for numbers.
 struct FieldContext {
     std::string date;
     std::string time;
@@ -77,6 +88,8 @@ struct FieldContext {
     std::string comments{};
     std::string hyperlink_base{};
     std::vector<std::pair<std::string, std::string>> custom{}; ///< CustomDP: name / value
+    DrawingUnits units{};
+    std::shared_ptr<const ObjectProperties> objects{}; ///< what AcObjProp fields refer to; null: nothing
 };
 /// A time (seconds since the epoch, local time) in AutoCAD's date format tokens.
 [[nodiscard]] std::string format_date(std::int64_t when, std::string_view format);
@@ -86,6 +99,8 @@ void set_field_context(FieldContext ctx);
 /// minute, the file name (or "Drawing1" for an unsaved drawing) and the login name. The
 /// engine publishes it before every rebuild; the headless plot before its one build.
 [[nodiscard]] FieldContext make_field_context(std::string_view document_path);
+/// A text in the case `format` asks for: %tc1 UPPER, %tc2 lower, %tc3 First capital, %tc4 Title Case.
+[[nodiscard]] std::string text_case(std::string s, std::string_view format);
 [[nodiscard]] std::string expand_fields(std::string_view raw);
 
 /// Convenience wrapper returning only the visible string (for measurement / callers

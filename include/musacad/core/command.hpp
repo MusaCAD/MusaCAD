@@ -2574,6 +2574,12 @@ struct FindTextCommand {
     bool selection_only = false;
     std::uint64_t group = 0;
 };
+/// FIELD: the object at `pick`, given a number for fields to name it by, is published with
+/// its properties as RenderSnapshot::field_object.
+struct FieldObjectCommand {
+    Vec2 pick{};
+    double radius = 0.0;
+};
 /// SPELL: every piece of text FIND looks in, published as RenderSnapshot::spell_texts with
 /// spell_id = `id`. With `change`, first puts `replace` in place of the `nth` whole word
 /// `find` of the text (`order`, `part`), one undo step.
@@ -2724,7 +2730,7 @@ using Command =
                  AuditCommand, SetTextStyleCommand, SetCurrentTextStyleCommand, DefineBlockCommand,
                  InsertBlockCommand, WriteBlockCommand, RegenCommand, PeditCommand,
                  SetWipeoutFramesCommand, WipeoutFromPolylineCommand, AddAttDefCommand,
-                 LayerPreviousCommand, SetLayerpModeCommand, LayerStateCommand, FindTextCommand, SpellTextsCommand,
+                 LayerPreviousCommand, SetLayerpModeCommand, LayerStateCommand, FindTextCommand, SpellTextsCommand, FieldObjectCommand,
                  TextCaseCommand, PropsFromPickCommand, ScaleDrawingCommand, MLeaderAlignCommand,
                  FlattenCommand, ChangeCommand, HatchBoundaryCommand, DimJogCommand, DimInspectCommand, TextExplodeCommand, TableStyleCommand,
                  TextCountCommand, TextFitCommand, GlobalAttEditCommand, VpScaleQueryCommand, SplineEditCommand,

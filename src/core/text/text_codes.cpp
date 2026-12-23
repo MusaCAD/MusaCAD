@@ -2,7 +2,10 @@
 // Copyright (C) 2026 Pranay Kiran
 
 #include "musacad/core/text/text_codes.hpp"
+#include "musacad/core/object_fields.hpp"
 
+#include <charconv>
+#include <optional>
 #include <cctype>
 #include <cstdint>
 #include <cstdlib>
@@ -201,6 +204,7 @@ std::string_view trim_ascii(std::string_view s) {
 }
 
 /// %tc1 UPPERCASE, %tc2 lowercase, %tc3 First capital, %tc4 Title Case.
+} // namespace
 std::string text_case(std::string s, std::string_view format) {
     if (format.find("%tc1") != std::string_view::npos) {
         return upper_ascii(s);
@@ -220,6 +224,7 @@ std::string text_case(std::string s, std::string_view format) {
     }
     return s;
 }
+namespace {
 
 /// RTEXT's file (#77): its text, read again when the file changes -- kept by its path, its
 /// size and its time, so a redraw costs a look at the file, not a read. At most 64 KB.
@@ -397,6 +402,111 @@ private:
     const FieldContext& fc_;
 };
 
+/// Past the `>%` that ends the field starting at `begin`, fields inside it included; npos
+/// when it has no end.
+std::size_t past_field(std::string_view raw, std::size_t begin) {
+    int depth = 0;
+    for (std::size_t i = begin; i + 1 < raw.size();) {
+        if (raw[i] == '%' && raw[i + 1] == '<') {
+            ++depth;
+            i += 2;
+        } else if (raw[i] == '>' && raw[i + 1] == '%') {
+            i += 2;
+            if (--depth == 0) {
+                return i;
+            }
+        } else {
+            ++i;
+        }
+    }
+    return std::string_view::npos;
+}
+
+/// Takes `\f "format"` off the end of a field, not one of a field inside it.
+std::string_view take_format(std::string_view& inner) {
+    std::size_t at = std::string_view::npos;
+    for (std::size_t i = 0; i + 1 < inner.size();) {
+        if (inner.substr(i, 2) == "%<") {
+            const std::size_t end = past_field(inner, i);
+            if (end == std::string_view::npos) {
+                break;
+            }
+            i = end;
+        } else if (inner.substr(i, 2) == "\\f") {
+            at = i;
+            break;
+        } else {
+            ++i;
+        }
+    }
+    if (at == std::string_view::npos) {
+        return {};
+    }
+    std::string_view format = trim_ascii(inner.substr(at + 2));
+    if (format.size() >= 2 && format.front() == '"' && format.back() == '"') {
+        format = format.substr(1, format.size() - 2);
+    }
+    inner = trim_ascii(inner.substr(0, at));
+    return format;
+}
+
+/// `\AcObjProp Object(%<\_ObjId 7>%).Area`: the property, or null.
+const ObjectProperty* object_property(const FieldContext& fc, std::string_view inner) {
+    const std::size_t id_at = inner.find("\\_ObjId");
+    const std::size_t dot = inner.rfind(").");
+    if (fc.objects == nullptr || id_at == std::string_view::npos || dot == std::string_view::npos) {
+        return nullptr;
+    }
+    const std::string_view digits = trim_ascii(inner.substr(id_at + 7));
+    std::uint32_t id = 0;
+    (void)std::from_chars(digits.data(), digits.data() + digits.size(), id);
+    const auto object = fc.objects->find(id);
+    if (object == fc.objects->end()) {
+        return nullptr;
+    }
+    const std::string name = upper_ascii(trim_ascii(inner.substr(dot + 2)));
+    for (const ObjectProperty& p : object->second) {
+        if (upper_ascii(p.name) == name) {
+            return &p;
+        }
+    }
+    return nullptr;
+}
+
+std::string field_value(const FieldContext& fc, std::string_view inner);
+
+/// `\AcExpr (a+b)`: the fields in it as plain numbers, then the sum.
+std::optional<double> expression_value(const FieldContext& fc, std::string_view inner) {
+    std::string plain;
+    for (std::size_t i = 0; i < inner.size();) {
+        if (inner.substr(i, 2) != "%<") {
+            plain += inner[i++];
+            continue;
+        }
+        const std::size_t end = past_field(inner, i);
+        if (end == std::string_view::npos) {
+            return std::nullopt;
+        }
+        std::string_view field = trim_ascii(inner.substr(i + 2, end - i - 4));
+        std::string value;
+        if (upper_ascii(field.substr(0, 10)) == "\\ACOBJPROP") {
+            (void)take_format(field);
+            const ObjectProperty* p = object_property(fc, field);
+            if (p == nullptr || p->kind == ObjectProperty::Kind::Text || p->kind == ObjectProperty::Kind::Point) {
+                return std::nullopt;
+            }
+            char buf[40];
+            const double v = p->kind == ObjectProperty::Kind::Angle ? to_degrees(p->number) : p->number;
+            value.assign(buf, std::to_chars(buf, buf + sizeof buf, v).ptr);
+        } else {
+            value = field_value(fc, field);
+        }
+        plain += '(' + value + ')';
+        i = end;
+    }
+    return formula_value(plain);
+}
+
 /// One field's value: the inside of `%<...>%`, in the short form (`Date`) or AutoCAD's
 /// (`\AcVar Date \f "M/d/yyyy"`).
 std::string field_value(const FieldContext& fc, std::string_view inner) {
@@ -411,6 +521,16 @@ std::string field_value(const FieldContext& fc, std::string_view inner) {
             path = path.substr(1, path.size() - 2);
         }
         return file_text(std::string(path));
+    }
+    if (upper_ascii(inner.substr(0, 10)) == "\\ACOBJPROP") {
+        const std::string_view format = take_format(inner);
+        const ObjectProperty* p = object_property(fc, inner);
+        return p != nullptr ? format_property(*p, format, fc.units) : "####";
+    }
+    if (upper_ascii(inner.substr(0, 7)) == "\\ACEXPR") {
+        const std::string_view format = take_format(inner);
+        const std::optional<double> v = expression_value(fc, inner.substr(7));
+        return v ? format_property({{}, ObjectProperty::Kind::Number, *v, {}, {}}, format, fc.units) : "####";
     }
     if (inner.size() > 6 && upper_ascii(inner.substr(0, 6)) == "\\ACVAR") {
         inner = trim_ascii(inner.substr(6));
@@ -497,10 +617,10 @@ std::string expand_fields(std::string_view raw) {
     std::size_t i = 0;
     while (i < raw.size()) {
         if (raw[i] == '%' && i + 1 < raw.size() && raw[i + 1] == '<') {
-            const std::size_t close = raw.find(">%", i + 2);
-            if (close != std::string_view::npos) {
-                out += field_value(fc, raw.substr(i + 2, close - i - 2));
-                i = close + 2;
+            const std::size_t end = past_field(raw, i);
+            if (end != std::string_view::npos) {
+                out += field_value(fc, raw.substr(i + 2, end - i - 4));
+                i = end;
                 continue;
             }
         }

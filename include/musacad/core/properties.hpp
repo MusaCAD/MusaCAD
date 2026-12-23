@@ -419,6 +419,10 @@ struct EntityProps {
     static constexpr std::uint8_t kLinetypeByBlock = 1u << 1;
     static constexpr std::uint8_t kLineweightByBlock = 1u << 2;
     std::uint8_t by_block = 0;
+    /// Not 0: fields show this object's properties and name it by this number (`\\_ObjId`).
+    /// It stays with the object through edits; a copy starts without one. 16 bits, in what was
+    /// padding: every entity carries this struct, and it stays 16 bytes.
+    std::uint16_t field_id = 0;
     /// Draw order (DRAWORDER): an object of a larger order is drawn over one of a smaller.
     /// 0 until the store gives the object the next one as it is added: the first is
     /// kFirstOrder + kOrderStep, with room below for Back and between two for Above / Under.
