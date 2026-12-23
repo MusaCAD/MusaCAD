@@ -6013,6 +6013,32 @@ void GeometryEngine::apply_stretch(Vec2 delta, std::uint64_t group) {
            (edits.size() == 1 ? " object." : " objects."));
 }
 
+void GeometryEngine::publish_image_defs(RenderSnapshot& buf) {
+    // Image definitions for the renderer's texture cache: embedded payloads by shared
+    // pointer (re-made when the version changes), external ones by relative path.
+    buf.image_defs.clear();
+    const std::vector<ImageDef>& idefs = store_.image_defs();
+    if (image_bytes_cache_.size() < idefs.size()) {
+        image_bytes_cache_.resize(idefs.size());
+    }
+    for (std::size_t i = 0; i < idefs.size(); ++i) {
+        const ImageDef& d = idefs[i];
+        ImageDefView v;
+        v.source = d.source;
+        v.version = d.version;
+        if (!d.bytes.empty()) {
+            ImageBytesSlot& slot = image_bytes_cache_[i];
+            if (!slot.ptr || slot.version != d.version) {
+                slot.ptr = std::make_shared<const std::vector<std::uint8_t>>(d.bytes);
+                slot.version = d.version;
+            }
+            v.bytes = slot.ptr;
+        }
+        buf.image_defs.push_back(std::move(v));
+    }
+    buf.image_dir = active_folder();
+}
+
 double GeometryEngine::paste_factor() const {
     return units::insunits_factor(clipboard_.src_insunits, store_.units().insunits);
 }
@@ -6094,6 +6120,7 @@ void GeometryEngine::apply_copy_clipboard(std::optional<Vec2> base) {
         const double extent = any_bounds ? std::max(hi.x - lo.x, hi.y - lo.y) : 0.0;
         const double tol = extent > 0.0 ? std::min(tess_tolerance_, extent / 4000.0) : tess_tolerance_;
         build_render_snapshot(scratch, kernel_, out.drawing, tol, store_.ltscale());
+        publish_image_defs(out.drawing); // the copied objects name them by the same numbers
         out.lo = any_bounds ? lo : Vec2{};
         out.hi = any_bounds ? hi : Vec2{};
         out.base = clipboard_.base;
@@ -19974,6 +20001,7 @@ void GeometryEngine::apply_one(const Command& command) {
                     }
                     build_render_snapshot(plotted, kernel_, plot_snapshot_, tol, store_.ltscale());
                 }
+                publish_image_defs(plot_snapshot_);
                 plot_version_.fetch_add(1, std::memory_order_release);
             }
             if constexpr (std::is_same_v<T, GripDragCommand>) {
@@ -23044,29 +23072,7 @@ void GeometryEngine::rebuild_and_publish() {
         buf.mleaderstyle_previews = mleaderstyle_previews_;
         buf.tablestyle_previews = tablestyle_previews_;
     }
-    // Image definitions for the renderer's texture cache: embedded payloads by shared
-    // pointer (re-made when the version changes), external ones by relative path.
-    buf.image_defs.clear();
-    const std::vector<ImageDef>& idefs = store_.image_defs();
-    if (image_bytes_cache_.size() < idefs.size()) {
-        image_bytes_cache_.resize(idefs.size());
-    }
-    for (std::size_t i = 0; i < idefs.size(); ++i) {
-        const ImageDef& d = idefs[i];
-        ImageDefView v;
-        v.source = d.source;
-        v.version = d.version;
-        if (!d.bytes.empty()) {
-            ImageBytesSlot& slot = image_bytes_cache_[i];
-            if (!slot.ptr || slot.version != d.version) {
-                slot.ptr = std::make_shared<const std::vector<std::uint8_t>>(d.bytes);
-                slot.version = d.version;
-            }
-            v.bytes = slot.ptr;
-        }
-        buf.image_defs.push_back(std::move(v));
-    }
-    buf.image_dir = active_folder();
+    publish_image_defs(buf);
     buf.image_frame = store_.image_frame();
     buf.mspace = MspaceInfo{};
     if (const ViewportData* mv = store_.viewport(store_.mspace_viewport())) {

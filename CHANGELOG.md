@@ -6,6 +6,12 @@
 All notable changes to Musa CAD are recorded here. This project aims to follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+- Plotting, printing, plot preview and pictures copied to the clipboard from the program's
+  window include attached images. Only `musacad --plot` had them before.
+
 ## 0.11.0 - 2026-12-21
 
 ### Added

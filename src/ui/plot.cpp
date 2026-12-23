@@ -3,6 +3,8 @@
 
 #include "musacad/ui/plot.hpp"
 
+#include "musacad/ui/qt_image_decoder.hpp"
+
 #include <algorithm>
 #include <cstdint>
 #include <array>
@@ -168,6 +170,40 @@ private:
 };
 } // namespace
 
+namespace {
+/// The images a snapshot from the engine names: what the drawing window shows of them.
+class SnapshotImageSource final : public ImageSource {
+public:
+    explicit SnapshotImageSource(const core::RenderSnapshot& snap) : snap_(snap) {}
+
+    bool pixels(std::uint16_t def, std::uint32_t& width, std::uint32_t& height,
+                std::vector<std::uint8_t>& rgba) const override {
+        auto it = cache_.find(def);
+        if (it == cache_.end()) {
+            core::DecodedImage img;
+            if (def < snap_.image_defs.size()) {
+                const core::ImageDefView& d = snap_.image_defs[def];
+                if (d.bytes) {
+                    img = decoder_.decode_bytes(*d.bytes);
+                } else if (std::string full; core::resolve_image_path(snap_.image_dir, d.source, full)) {
+                    img = decoder_.decode_file(full);
+                }
+            }
+            it = cache_.emplace(def, std::move(img)).first;
+        }
+        width = it->second.width;
+        height = it->second.height;
+        rgba = it->second.rgba;
+        return it->second.valid();
+    }
+
+private:
+    const core::RenderSnapshot& snap_;
+    QtImageDecoder decoder_;
+    mutable std::map<std::uint16_t, core::DecodedImage> cache_;
+};
+} // namespace
+
 std::unique_ptr<ImageSource> make_store_image_source(const core::GeometryStore& store,
                                                      const core::IImageDecoder* decoder,
                                                      std::string_view drawing_dir) {
@@ -272,6 +308,10 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
     };
     const auto depth_at = [](const std::vector<float>& d, std::size_t i) { return i < d.size() ? d[i] : 0.5f; };
     std::vector<Prim> prims;
+    const SnapshotImageSource own(snap);
+    if (images == nullptr && !snap.image_defs.empty()) {
+        images = &own;
+    }
     if (images != nullptr) {
         for (std::uint32_t i = 0; i < snap.images.size(); ++i) {
             prims.push_back({snap.images[i].depth, Kind::Image, i, 0});
