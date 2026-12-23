@@ -988,6 +988,7 @@ void MainWindow::build_ribbon() {
         small(text, col, QStringLiteral("Find Text"), "FIND", "find");
         QWidget* col2 = text->add_column();
         small(text, col2, QStringLiteral("Edit Text"), "ED", "text");
+        small(text, col2, QStringLiteral("Check Spelling"), "SPELL", "spell");
     }
     text->set_dialog_launcher(QStringLiteral("Text Style"), [this] { open_text_style_dialog(); });
     RibbonPanel* dims = ribbon_->add_panel(annotate, QStringLiteral("Dimensions"), 55);

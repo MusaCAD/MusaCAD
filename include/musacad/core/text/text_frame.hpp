@@ -25,9 +25,16 @@ struct TextFrame {
     double width_factor = 1.0; ///< the style's, the text's own and Fit's, multiplied
     double oblique = 0.0;
     double advance = 0.0;     ///< the run's advance at `height`, before the width factor
-    [[nodiscard]] double width() const noexcept { return advance * width_factor; }
+    /// Vertical text: the run goes along `rotation` (270 degrees as a rule), its letters
+    /// centred on it and turned a quarter back, so they stand upright. `origin` is the start
+    /// of the run and `width_factor` the letters' own; `across` is the widest one's width.
+    bool vertical = false;
+    double across = 0.0;
+    /// The corners of the text's box, in the drawing.
+    void corners(Vec2 (&out)[4]) const noexcept;
+    [[nodiscard]] double width() const noexcept { return vertical ? advance : advance * width_factor; }
     [[nodiscard]] JustifyFrame justify_frame() const noexcept {
-        return {origin, height, rotation, width_factor};
+        return {origin, height, rotation, vertical ? 1.0 : width_factor};
     }
 };
 

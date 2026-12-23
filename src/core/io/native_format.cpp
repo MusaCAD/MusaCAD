@@ -1536,8 +1536,8 @@ std::string serialize_native(const Document& doc) {
         s += enc(ts.name);
         s += ' ';
         s += enc(ts.font);
-        s += ' '; // v40: the generation flags, 2 backwards, 4 upside down
-        append_uint(s, (ts.backwards ? 2u : 0u) | (ts.upside_down ? 4u : 0u));
+        s += ' '; // v40: the generation flags, 2 backwards, 4 upside down; 8 vertical
+        append_uint(s, (ts.backwards ? 2u : 0u) | (ts.upside_down ? 4u : 0u) | (ts.vertical ? 8u : 0u));
         s += '\n';
     }
     s += "CURTEXTSTYLE ";
@@ -2179,6 +2179,7 @@ IoResult parse_native(std::string_view text, Document& out) {
                 }
                 ts.backwards = (gen & 2u) != 0;
                 ts.upside_down = (gen & 4u) != 0;
+                ts.vertical = (gen & 8u) != 0;
             }
             doc.text_styles.push_back(std::move(ts));
         } else if (key == "IMAGEFRAME") {

@@ -296,13 +296,11 @@ void NativeKernel2D::tessellate(const GeometryStore& store, EntityHandle entity,
     case EntityKind::AttDef: {
         // Pick/window-select against the (rotated) bounding box outline.
         const text::TextFrame f = text::frame_of(store, *store.text_like(entity));
-        const double cs = std::cos(f.rotation);
-        const double sn = std::sin(f.rotation);
         Vec2 corners[4];
-        text::text_box_corners(f.advance, f.height, f.width_factor, f.oblique, corners);
+        f.corners(corners);
         const Vec2 local[5] = {corners[0], corners[1], corners[2], corners[3], corners[0]};
         for (const Vec2& c : local) {
-            out.push_back({f.origin.x + c.x * cs - c.y * sn, f.origin.y + c.x * sn + c.y * cs});
+            out.push_back(c);
         }
         break;
     }
@@ -504,7 +502,7 @@ bool NativeKernel2D::closest_point(const GeometryStore& store, EntityHandle enti
         const double lx = q.x * cs + q.y * sn;
         const double ly = -q.x * sn + q.y * cs;
         const double cx = std::clamp(lx, 0.0, w);
-        const double cy = std::clamp(ly, 0.0, f.height);
+        const double cy = f.vertical ? std::clamp(ly, -f.across * 0.5, f.across * 0.5) : std::clamp(ly, 0.0, f.height);
         out_point = {f.origin.x + cx * cs - cy * sn, f.origin.y + cx * sn + cy * cs};
         return true;
     }

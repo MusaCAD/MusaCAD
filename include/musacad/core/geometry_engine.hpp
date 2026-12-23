@@ -229,6 +229,10 @@ private:
     std::uint64_t saves_handled_ = 0;
     std::uint64_t sync_id_ = 0;
     std::uint64_t file_errors_ = 0;
+    std::shared_ptr<const std::vector<SpellText>> spell_texts_;
+    std::uint64_t spell_id_ = 0;
+    void apply_spell_texts(const SpellTextsCommand& c);
+    EntityHandle text_edited_; ///< the object edit_texts is at
     [[nodiscard]] std::size_t doc_index(std::uint64_t id) const; // SIZE_MAX if absent
 
     std::vector<DocMeta> doc_metas_;                       // all open docs, in tab order

@@ -23,6 +23,7 @@ add_library(musacad_core STATIC
     text/mtext.cpp
     text/text_codes.cpp
     text/text_edit.cpp
+    text/spell.cpp
     text/text_frame.cpp
     text/text_run.cpp
     text_check.cpp

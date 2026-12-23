@@ -4895,6 +4895,7 @@ private:
     double rotation_ = s_rotation_;
     std::string style_;         ///< the text style's name ("" = Standard)
     double style_factor_ = 1.0; ///< its width factor, for the line shown while typed
+    bool vertical_ = false;     ///< its letters go downwards: the angle offered is 270
     bool fixed_height_ = false; ///< the style fixes the height: no height prompt
     int lines_ = 0;
     bool done_ = false;

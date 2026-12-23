@@ -740,7 +740,7 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
         const TextStyle& ts = doc.text_styles[i];
         emit_record_head(s, "STYLE", "AcDbTextStyleTableRecord", style_handles[i]);
         code(s, 2, ts.name);
-        code_i(s, 70, 0);
+        code_i(s, 70, ts.vertical ? 4 : 0);
         code_d(s, 40, ts.height);
         code_d(s, 41, ts.width_factor);
         code_d(s, 50, to_degrees(ts.oblique));
@@ -2939,6 +2939,9 @@ IoResult parse_dxf(const std::string& text, Document& out) {
             if (const std::string* g = find(body, 71)) {
                 ts.backwards = (to_l(*g) & 2) != 0;
                 ts.upside_down = (to_l(*g) & 4) != 0;
+            }
+            if (const std::string* g = find(body, 70)) {
+                ts.vertical = (to_l(*g) & 4) != 0;
             }
             text_style_index[*name] = static_cast<std::uint16_t>(doc.text_styles.size());
             doc.text_styles.push_back(std::move(ts));

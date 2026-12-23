@@ -340,6 +340,8 @@ CommandRegistry CommandRegistry::make_default() {
              "Save the layout in front, or the model, as a PDF file.");
     file_cmd({"ETRANSMIT"}, "ETRANSMIT", "assets/ribbon/export.svg",
              "Pack the drawing with every file it uses into a folder or a ZIP file.");
+    file_cmd({"SPELL", "SP"}, "SPELL", "assets/ribbon/spell.svg",
+             "Check the spelling of the drawing's text.");
     file_cmd({"SCRIPT", "SCR"}, "SCRIPT", "assets/ribbon/script.svg", "Run a script: a .scr text file of commands, as they are typed.");
     file_cmd({"RESUME"}, "RESUME", "", "Go on with a script that Escape or an error stopped.");
     file_cmd({"RSCRIPT"}, "RSCRIPT", "", "Run the last script again from its start.");

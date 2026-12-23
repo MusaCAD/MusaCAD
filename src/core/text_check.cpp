@@ -3,6 +3,7 @@
 
 #include "musacad/core/text_check.hpp"
 
+#include <numbers>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -13,6 +14,7 @@
 #include "musacad/core/font_engine.hpp"
 #include "musacad/core/geometry_kernel.hpp"
 #include "musacad/core/geometry_store.hpp"
+#include "musacad/core/text/text_run.hpp"
 #include "musacad/core/text/mtext.hpp"
 #include "musacad/core/text/stroke_font.hpp"
 #include "musacad/core/text/text_codes.hpp"
@@ -110,6 +112,20 @@ struct Builder {
     std::vector<std::vector<char32_t>> missing; ///< per run
     std::size_t entity = 0;
     std::vector<Vec2> pts;
+
+    /// Vertical text: each letter is a run of its own, where it stands.
+    void letters(const char* type, const EntityProps& props, std::string_view text, std::uint16_t font_id,
+                 const text::TextFrame& f) {
+        const Vec2 along{std::cos(f.rotation), std::sin(f.rotation)};
+        const Vec2 right{-along.y, along.x};
+        double at = f.height;
+        for (const std::string_view c : text::text_letters(text)) {
+            const double w = text::text_width(c, f.height) * f.width_factor;
+            add(type, props, c, font_id, f.origin + along * at - right * (w * 0.5), f.height,
+                f.rotation + std::numbers::pi / 2.0, f.width_factor, f.oblique, true);
+            at += text::kVerticalPitch * f.height;
+        }
+    }
 
     /// Adds a run whose baseline starts at `origin`: `text` as drawn, `height` its cap
     /// height, at `rotation`, the style's width factor and obliquing applied. `stroke`
@@ -277,6 +293,11 @@ TextCheckReport check_text(const GeometryStore& store, const IGeometryKernel& ke
             return;
         }
         const text::TextFrame f = text::frame_of(store, *t);
+        if (f.vertical) {
+            b.letters("TEXT", t->props, text::substitute_text(store.string_of(*t)), t->font, f);
+            ++b.entity;
+            return;
+        }
         b.add("TEXT", t->props, text::substitute_text(store.string_of(*t)), t->font, f.origin, f.height, f.rotation,
               f.width_factor, f.oblique);
         ++b.entity;
@@ -287,6 +308,11 @@ TextCheckReport check_text(const GeometryStore& store, const IGeometryKernel& ke
             return;
         }
         const text::TextFrame f = text::frame_of(store, *t);
+        if (f.vertical) {
+            b.letters("ATTDEF", t->props, text::substitute_text(store.string_of(*t)), t->font, f);
+            ++b.entity;
+            return;
+        }
         b.add("ATTDEF", t->props, text::substitute_text(store.string_of(*t)), t->font, f.origin, f.height,
               f.rotation, f.width_factor, f.oblique);
         ++b.entity;

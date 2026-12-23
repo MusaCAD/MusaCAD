@@ -339,6 +339,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             slot = &MainWindow::export_image;
         } else if (action == "SVGOUT") {
             slot = &MainWindow::export_svg;
+        } else if (action == "SPELL") {
+            slot = &MainWindow::open_spell_dialog;
         } else if (action == "ETRANSMIT") {
             slot = &MainWindow::open_transmit;
         }
@@ -6615,6 +6617,15 @@ void MainWindow::open_text_style_dialog() {
     auto* backwards = new QCheckBox(QStringLiteral("Backwards"), dlg);
     form->addRow(QStringLiteral("Effects:"), upside);
     form->addRow(QString(), backwards);
+    auto* vertical = new QCheckBox(QStringLiteral("Vertical"), dlg);
+    vertical->setToolTip(QStringLiteral("The letters one below the other. Only with the stroke font."));
+    form->addRow(QString(), vertical);
+    const auto allow_vertical = [font, vertical] {
+        const QString f = font->currentText().trimmed();
+        vertical->setEnabled(f.isEmpty() || f == QStringLiteral("Standard (stroke)") ||
+                             f.endsWith(QStringLiteral(".shx"), Qt::CaseInsensitive));
+    };
+    connect(font, &QComboBox::currentTextChanged, dlg, allow_vertical);
     auto* current_label = new QLabel(dlg);
     auto* set_current = new QPushButton(QStringLiteral("Set Current"), dlg);
     auto* new_style = new QPushButton(QStringLiteral("New..."), dlg);
@@ -6656,6 +6667,8 @@ void MainWindow::open_text_style_dialog() {
         oblique->setValue(core::to_degrees(s.oblique));
         upside->setChecked(s.upside_down);
         backwards->setChecked(s.backwards);
+        vertical->setChecked(s.vertical);
+        allow_vertical();
     };
     const auto fill = [=, this](const std::string& select) {
         list->clear();
@@ -6687,6 +6700,7 @@ void MainWindow::open_text_style_dialog() {
         s.oblique = core::to_radians(oblique->value());
         s.upside_down = upside->isChecked();
         s.backwards = backwards->isChecked();
+        s.vertical = vertical->isEnabled() && vertical->isChecked();
         return s;
     };
     connect(apply, &QPushButton::clicked, dlg, [=, this] {

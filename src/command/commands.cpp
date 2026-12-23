@@ -11050,8 +11050,8 @@ void StyleCommand::input(CommandContext& ctx, const std::string& text) {
             ts_.backwards = u == "Y" || u == "YES";
         } else if (state_ == State::Upside) {
             ts_.upside_down = u == "Y" || u == "YES";
-        } else if (u == "Y" || u == "YES") {
-            ctx.echo("Vertical text is not available yet; the style stays horizontal.");
+        } else {
+            ts_.vertical = u == "Y" || u == "YES";
         }
         if (state_ == State::Backwards) {
             state_ = State::Upside;
@@ -11060,6 +11060,12 @@ void StyleCommand::input(CommandContext& ctx, const std::string& text) {
         }
         if (state_ == State::Upside) {
             state_ = State::Vertical;
+            if (!ts_.font.empty() && !upper(ts_.font).ends_with(".SHX")) {
+                ts_.vertical = false; // TrueType letters stay side by side, as in AutoCAD
+                ctx.submit(core::SetTextStyleCommand{ts_, true});
+                done_ = true;
+                return;
+            }
             ctx.set_prompt("Vertical? [Yes/No] <N>: ");
             return;
         }
@@ -13840,9 +13846,11 @@ void TextCommand::read_style(CommandContext& ctx) {
     style_.clear();
     style_factor_ = 1.0;
     fixed_height_ = false;
+    vertical_ = false;
     if (cur > 0 && cur < styles.size()) {
         style_ = styles[cur].name;
         style_factor_ = styles[cur].width_factor;
+        vertical_ = styles[cur].vertical;
         if (styles[cur].height > 0.0) {
             height_ = styles[cur].height; // a style with a height fixes it: no prompt
             fixed_height_ = true;
@@ -13876,6 +13884,9 @@ void TextCommand::prompt_height(CommandContext& ctx) {
 
 void TextCommand::prompt_rotation(CommandContext& ctx) {
     state_ = State::Rotation;
+    if (vertical_) {
+        rotation_ = core::to_radians(270.0); // straight down
+    }
     ctx.set_preview({PreviewKind::Segment, {pos_}});
     ctx.set_prompt("Specify rotation angle of text <" + core::units::format_angle(rotation_, ctx.units()) +
                    ">: ");
@@ -13895,7 +13906,7 @@ void TextCommand::show_line(CommandContext& ctx) {
 void TextCommand::begin_content(CommandContext& ctx) {
     state_ = State::Content;
     s_height_ = height_;
-    s_rotation_ = rotation_;
+    s_rotation_ = vertical_ ? s_rotation_ : rotation_;
     s_justify_ = justify_;
     show_line(ctx);
     ctx.set_prompt("Enter text: ");
@@ -13983,12 +13994,14 @@ void TextCommand::input(CommandContext& ctx, const std::string& text) {
             std::string name;
             double factor = 1.0;
             double fixed = 0.0;
+            bool upright = false;
             for (std::size_t i = 1; i < styles.size() && !found; ++i) {
                 if (upper(styles[i].name) == u) {
                     found = true;
                     name = styles[i].name;
                     factor = styles[i].width_factor;
                     fixed = styles[i].height;
+                    upright = styles[i].vertical;
                 }
             }
             if (!found) {
@@ -13997,6 +14010,7 @@ void TextCommand::input(CommandContext& ctx, const std::string& text) {
             }
             style_ = name;
             style_factor_ = factor;
+            vertical_ = upright;
             fixed_height_ = fixed > 0.0;
             if (fixed_height_) {
                 height_ = fixed;

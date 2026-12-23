@@ -2574,6 +2574,20 @@ struct FindTextCommand {
     bool selection_only = false;
     std::uint64_t group = 0;
 };
+/// SPELL: every piece of text FIND looks in, published as RenderSnapshot::spell_texts with
+/// spell_id = `id`. With `change`, first puts `replace` in place of the `nth` whole word
+/// `find` of the text (`order`, `part`), one undo step.
+struct SpellTextsCommand {
+    std::uint64_t id = 0;
+    bool selection_only = false;
+    bool change = false;
+    std::uint32_t order = 0; ///< SpellText's
+    std::uint32_t part = 0;
+    int nth = 1;
+    std::string find{};
+    std::string replace{};
+    std::uint64_t group = 0;
+};
 /// TCASE: the selected text objects' text in Sentence, lower, UPPER, Title or tOGGLE case.
 struct TextCaseCommand {
     enum class Mode : std::uint8_t { Sentence, Lower, Upper, Title, Toggle };
@@ -2710,7 +2724,7 @@ using Command =
                  AuditCommand, SetTextStyleCommand, SetCurrentTextStyleCommand, DefineBlockCommand,
                  InsertBlockCommand, WriteBlockCommand, RegenCommand, PeditCommand,
                  SetWipeoutFramesCommand, WipeoutFromPolylineCommand, AddAttDefCommand,
-                 LayerPreviousCommand, SetLayerpModeCommand, LayerStateCommand, FindTextCommand,
+                 LayerPreviousCommand, SetLayerpModeCommand, LayerStateCommand, FindTextCommand, SpellTextsCommand,
                  TextCaseCommand, PropsFromPickCommand, ScaleDrawingCommand, MLeaderAlignCommand,
                  FlattenCommand, ChangeCommand, HatchBoundaryCommand, DimJogCommand, DimInspectCommand, TextExplodeCommand, TableStyleCommand,
                  TextCountCommand, TextFitCommand, GlobalAttEditCommand, VpScaleQueryCommand, SplineEditCommand,

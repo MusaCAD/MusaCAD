@@ -291,8 +291,10 @@ bool change_case(std::string& raw, EditSyntax syntax, CaseChange mode) {
     return true;
 }
 
-std::size_t find_replace(std::string& raw, EditSyntax syntax, std::string_view find,
-                         std::string_view replacement, bool match_case, bool whole_word, bool replace) {
+namespace {
+/// `only`: the one match replaced (from 1), 0 for all of them.
+std::size_t replace_matches(std::string& raw, EditSyntax syntax, std::string_view find, std::string_view replacement,
+                            bool match_case, bool whole_word, bool replace, std::size_t only) {
     if (find.empty()) {
         return 0;
     }
@@ -329,7 +331,7 @@ std::size_t find_replace(std::string& raw, EditSyntax syntax, std::string_view f
             continue;
         }
         ++count;
-        if (replace) {
+        if (replace && (only == 0 || only == count)) {
             for (std::size_t k = unit_index; k < last; ++k) {
                 const auto& unit = p.units[k];
                 out.append(raw, copied, unit.begin - copied);
@@ -342,11 +344,22 @@ std::size_t find_replace(std::string& raw, EditSyntax syntax, std::string_view f
         at = end;
         unit_index = last;
     }
-    if (replace && count > 0) {
+    if (replace && count >= std::max<std::size_t>(only, 1)) {
         out.append(raw, copied);
         store_edit(raw, std::move(out), syntax);
     }
     return count;
+}
+} // namespace
+
+std::size_t find_replace(std::string& raw, EditSyntax syntax, std::string_view find,
+                         std::string_view replacement, bool match_case, bool whole_word, bool replace) {
+    return replace_matches(raw, syntax, find, replacement, match_case, whole_word, replace, 0);
+}
+
+bool replace_word(std::string& raw, EditSyntax syntax, std::string_view word, std::string_view replacement, int nth) {
+    const auto n = static_cast<std::size_t>(std::max(nth, 1));
+    return replace_matches(raw, syntax, word, replacement, true, true, true, n) >= n;
 }
 
 } // namespace musacad::core::text

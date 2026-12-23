@@ -799,7 +799,7 @@ private:
         for (const TextStyle& t : doc_.text_styles.empty() ? standard : doc_.text_styles) {
             code(s_, 0, "STYLE");
             code(s_, 2, styles_.of(t.name));
-            code_i(s_, 70, 0);
+            code_i(s_, 70, t.vertical ? 4 : 0);
             code_d(s_, 40, t.height);
             code_d(s_, 41, t.width_factor);
             code_d(s_, 50, to_degrees(t.oblique));
