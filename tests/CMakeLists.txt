@@ -186,6 +186,7 @@ set(_musacad_test_files
     test_modify_polyline.cpp
     test_csv.cpp
     test_file_io.cpp
+    test_drawing_lock.cpp
     test_autosave.cpp
     test_native_roundtrip.cpp
     test_persistence_engine.cpp

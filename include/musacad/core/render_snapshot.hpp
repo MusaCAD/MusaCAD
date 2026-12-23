@@ -245,6 +245,7 @@ struct DocumentInfo {
     std::string path;  ///< native file path ("" = untitled); drives Ctrl+S vs Save As
     bool dirty = false;
     std::uint64_t disk_stamp = 0; ///< io::file_stamp of `path` as last opened or saved (0: none)
+    bool read_only = false; ///< OpenDocumentCommand::read_only
 };
 
 /// A construction line (XLINE/RAY) as the renderer needs it: it is infinite, so it is

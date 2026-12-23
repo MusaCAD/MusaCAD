@@ -245,6 +245,7 @@ int main(int argc, char* argv[]) {
         window.showMaximized();
         window.start_update_checks();
         window.start_autosave();
+        window.start_drawing_locks();
         QTimer::singleShot(600, &window, [&window, crash_reports] {
             window.offer_recovered_drawings();
             window.offer_crash_reports(crash_reports);

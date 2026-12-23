@@ -12,6 +12,7 @@ add_library(musacad_core STATIC
     io/document.cpp
     io/csv.cpp
     io/file_writer.cpp
+    io/drawing_lock.cpp
     io/recovery.cpp
     io/native_format.cpp
     io/dxf.cpp
