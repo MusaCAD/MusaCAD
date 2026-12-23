@@ -366,6 +366,7 @@ void bind_references(Document& doc) {
         if (!b.xref_path.empty()) {
             bound.push_back(b.name + "|");
             b.xref_path.clear();
+            b.xref_flags = 0;
         }
     }
     for (DocBlockDef& b : doc.block_defs) {

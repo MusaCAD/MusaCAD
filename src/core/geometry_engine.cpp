@@ -11220,6 +11220,22 @@ std::uint16_t GeometryEngine::load_xref_definition(const std::string& full_path,
     if (src_insunits != nullptr) {
         *src_insunits = doc.display_units.insunits;
     }
+    if (!bind) {
+        // The drawing's own overlays are not passed on: they show only in the drawing itself.
+        for (io::DocBlockDef& overlay : doc.block_defs) {
+            if (overlay.xref_path.empty() || (overlay.xref_flags & BlockDef::kXrefOverlay) == 0) {
+                continue;
+            }
+            const auto refers = [&](const io::DocInsert& in) { return same_table_name(in.block_name, overlay.name); };
+            std::erase_if(doc.inserts, refers);
+            for (io::DocBlockDef& other : doc.block_defs) {
+                std::erase_if(other.inserts, refers);
+            }
+            io::DocBlockDef empty;
+            empty.name = overlay.name;
+            overlay = std::move(empty);
+        }
+    }
     GeometryStore tmp;
     tmp.set_font_engine(store_.font_engine());
     io::populate_store(tmp, doc);
@@ -11244,6 +11260,7 @@ std::uint16_t GeometryEngine::load_xref_definition(const std::string& full_path,
             }
         }
         nested.xref_path.clear();
+        nested.xref_flags = 0;
         const std::uint16_t existing = find_block(nested.name);
         if (existing != 0xFFFF && bind) {
             remap[i] = existing; // AutoCAD keeps the drawing's own definition
@@ -11283,6 +11300,9 @@ std::uint16_t GeometryEngine::load_xref_definition(const std::string& full_path,
     remap_inserts(def.content);
     const std::uint16_t existing = find_block(name);
     if (existing != 0xFFFF) {
+        if (!bind) { // read, so no longer unloaded
+            def.xref_flags = store_.block(existing)->xref_flags & BlockDef::kXrefOverlay;
+        }
         redefine_block_by_tags(existing, def);
         return existing;
     }
@@ -12135,11 +12155,16 @@ void GeometryEngine::apply_xref_attach(const XrefAttachCommand& c) {
         return;
     }
     const std::string name = fs::path(c.path).stem().string();
+    bool attached = false;
     for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
-        if (same_table_name(store_.block(i)->name, name) && store_.block(i)->xref_path.empty()) {
+        if (!same_table_name(store_.block(i)->name, name)) {
+            continue;
+        }
+        if (store_.block(i)->xref_path.empty()) {
             report("XREF: a block named \"" + name + "\" already exists in this drawing.");
             return;
         }
+        attached = true;
     }
     // Stored relative to the drawing's folder when the file lies inside it.
     std::string stored = fs::weakly_canonical(fs::path(c.path), ec).string();
@@ -12159,6 +12184,12 @@ void GeometryEngine::apply_xref_attach(const XrefAttachCommand& c) {
         report("XREF: " + err);
         return;
     }
+    if (c.overlay && !attached) {
+        BlockDef def = *store_.block(bi);
+        def.xref_flags = BlockDef::kXrefOverlay;
+        store_.redefine_block(bi, def);
+    }
+    const bool overlay = (store_.block(bi)->xref_flags & BlockDef::kXrefOverlay) != 0;
     // A drawing in other units comes in at this drawing's (INSUNITS): millimetres into
     // inches at 1/25.4.
     const double sc = (c.scale > 0.0 ? c.scale : 1.0) *
@@ -12172,7 +12203,9 @@ void GeometryEngine::apply_xref_attach(const XrefAttachCommand& c) {
     redo_.clear();
     geom_dirty_ = true;
     dirty_ = true;
-    report("Xref \"" + name + "\" attached from \"" + stored + "\".");
+    report("Xref \"" + name + "\" attached from \"" + stored + "\"" +
+           (overlay == c.overlay ? std::string(overlay ? " as an overlay." : ".")
+                                 : std::string(overlay ? "; it stays an overlay." : "; it stays an attachment.")));
 }
 
 void GeometryEngine::apply_xref_reload(const XrefReloadCommand& c) {
@@ -12180,10 +12213,16 @@ void GeometryEngine::apply_xref_reload(const XrefReloadCommand& c) {
     const std::string dir =
         active_folder();
     std::size_t done = 0;
+    std::size_t unloaded = 0;
     std::string failed;
     for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
         const BlockDef* b = store_.block(i);
         if (b->xref_path.empty() || (!c.name.empty() && !same_table_name(b->name, c.name))) {
+            continue;
+        }
+        const std::uint8_t flags = b->xref_flags;
+        if ((flags & BlockDef::kXrefUnloaded) != 0 && c.name.empty()) {
+            ++unloaded;
             continue;
         }
         const fs::path p(b->xref_path);
@@ -12196,10 +12235,18 @@ void GeometryEngine::apply_xref_reload(const XrefReloadCommand& c) {
             failed += (failed.empty() ? "" : ", ") + name + " (" + err + ")";
         } else {
             ++done;
+            if ((flags & BlockDef::kXrefUnloaded) != 0) {
+                XrefChangeCommand change;
+                change.changes.push_back({name, name, path, path, flags, store_.block(i)->xref_flags});
+                push_create_item(c.group, EntityHandle::null(), change);
+                redo_.clear();
+            }
         }
     }
     geom_dirty_ = true;
-    if (done == 0 && failed.empty()) {
+    if (done == 0 && failed.empty() && unloaded > 0) {
+        report("The xrefs are unloaded. XREF Reload with a name loads one again.");
+    } else if (done == 0 && failed.empty()) {
         report(c.name.empty() ? "No xrefs to reload." : "No xref named \"" + c.name + "\".");
     } else {
         report(std::to_string(done) + " xref(s) reloaded" +
@@ -12233,6 +12280,8 @@ void GeometryEngine::change_xrefs(const XrefChangeCommand& c, bool back) {
         const std::string& from = back ? ch.to : ch.from;
         const std::string& to = back ? ch.from : ch.to;
         const std::string& path = back ? ch.from_path : ch.to_path;
+        const std::uint8_t flags = back ? ch.from_flags : ch.to_flags;
+        const bool unload = (flags & BlockDef::kXrefUnloaded) != 0;
         for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
             if (!from.empty() && from != to && same_table_name(store_.block(i)->dynamic_of, from)) {
                 BlockDef shown = *store_.block(i); // it follows its dynamic block's name
@@ -12245,11 +12294,16 @@ void GeometryEngine::change_xrefs(const XrefChangeCommand& c, bool back) {
             BlockDef def = *store_.block(i);
             def.name = to;
             def.xref_path = path;
+            def.xref_flags = flags;
+            if (unload) {
+                def.content = {};
+            }
             store_.redefine_block(i, def);
             break;
         }
-        if (!ch.from_path.empty() && !ch.to_path.empty()) { // Path: what the file it now names holds
-            std::string err;
+        const bool loads = ((ch.from_flags ^ ch.to_flags) & BlockDef::kXrefUnloaded) != 0;
+        if (!ch.from_path.empty() && !ch.to_path.empty() && !unload && (loads || ch.from_path != ch.to_path)) {
+            std::string err; // what the file it now names holds
             if (load_xref_definition(in_drawing_folder(path), to, path, err) == 0xFFFF) {
                 report("XREF: " + to + ": " + err + " (last read copy kept).");
             }
@@ -12269,6 +12323,14 @@ void GeometryEngine::apply_xref_bind(const XrefBindCommand& c) {
             names.push_back(b->name);
         }
     }
+    for (const std::string& name : names) {
+        for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
+            if (store_.block(i)->name == name && (store_.block(i)->xref_flags & BlockDef::kXrefUnloaded) != 0) {
+                report("XREF: \"" + name + "\" is unloaded. Reload or detach it first.");
+                return;
+            }
+        }
+    }
     if (names.empty()) {
         report(c.name == "*" ? "No xrefs to bind." : "XREF: no xref named \"" + c.name + "\".");
         return;
@@ -12282,7 +12344,7 @@ void GeometryEngine::apply_xref_bind(const XrefBindCommand& c) {
         for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
             const BlockDef* b = store_.block(i);
             if (b->name == name) {
-                change.changes.push_back({name, name, b->xref_path, {}});
+                change.changes.push_back({name, name, b->xref_path, {}, b->xref_flags, 0});
             } else if (b->name.starts_with(prefix)) {
                 const std::string own = b->name.substr(prefix.size());
                 std::string to = own;
@@ -12322,13 +12384,14 @@ void GeometryEngine::apply_xref_path(const XrefPathCommand& c) {
         const std::string to = stored_path(given);
         const std::string name = b->name;
         const std::string from = b->xref_path;
+        const std::uint8_t flags = b->xref_flags;
         std::string err;
         if (load_xref_definition(given, name, to, err) == 0xFFFF) {
             report("XREF: " + err);
             return;
         }
         XrefChangeCommand change;
-        change.changes.push_back({name, name, from, to});
+        change.changes.push_back({name, name, from, to, flags, store_.block(i)->xref_flags});
         push_create_item(c.group, EntityHandle::null(), change);
         redo_.clear();
         geom_dirty_ = true;
@@ -12337,6 +12400,83 @@ void GeometryEngine::apply_xref_path(const XrefPathCommand& c) {
         return;
     }
     report("XREF: no xref named \"" + c.name + "\".");
+}
+
+void GeometryEngine::apply_xref_mode(const XrefModeCommand& c) {
+    namespace fs = std::filesystem;
+    using Mode = XrefModeCommand::Mode;
+    const std::string dir = active_folder();
+    if (dir.empty() && (c.mode == Mode::RelativePath || c.mode == Mode::NoPath)) {
+        report("XREF: save the drawing first, so that it has a folder.");
+        return;
+    }
+    XrefChangeCommand change;
+    std::size_t found = 0;
+    std::string said;
+    std::string elsewhere;
+    std::error_code ec;
+    for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
+        const BlockDef* b = store_.block(i);
+        if (b->xref_path.empty() || (c.name != "*" && !same_table_name(b->name, c.name))) {
+            continue;
+        }
+        ++found;
+        std::uint8_t flags = b->xref_flags;
+        std::string path = b->xref_path;
+        const fs::path full = fs::weakly_canonical(fs::path(in_drawing_folder(path)), ec);
+        switch (c.mode) {
+        case Mode::Unload:
+            flags |= BlockDef::kXrefUnloaded;
+            break;
+        case Mode::Overlay:
+            flags |= BlockDef::kXrefOverlay;
+            break;
+        case Mode::Attachment:
+            flags = static_cast<std::uint8_t>(flags & ~BlockDef::kXrefOverlay);
+            break;
+        case Mode::FullPath:
+            path = full.string();
+            break;
+        case Mode::RelativePath:
+            // Another drive has no way to it from here: the full path stays.
+            if (const fs::path rel = full.lexically_relative(fs::weakly_canonical(fs::path(dir), ec)); !rel.empty()) {
+                path = rel.generic_string();
+            }
+            break;
+        case Mode::NoPath:
+            if (!fs::is_regular_file(fs::path(dir) / full.filename(), ec)) {
+                elsewhere += (elsewhere.empty() ? "" : ", ") + b->name;
+                continue;
+            }
+            path = full.filename().string();
+            break;
+        }
+        if (flags != b->xref_flags || path != b->xref_path) {
+            change.changes.push_back({b->name, b->name, b->xref_path, path, b->xref_flags, flags});
+            said += (said.empty() ? "" : ", ") + b->name;
+        }
+    }
+    if (found == 0) {
+        report(c.name == "*" ? "No xrefs attached." : "XREF: no xref named \"" + c.name + "\".");
+        return;
+    }
+    if (!elsewhere.empty()) {
+        report("XREF: not in this drawing's folder, so the path stays: " + elsewhere + ".");
+    }
+    if (change.changes.empty()) {
+        if (elsewhere.empty()) {
+            report("XREF: nothing to change.");
+        }
+        return;
+    }
+    change_xrefs(change, false);
+    push_create_item(c.group, EntityHandle::null(), change);
+    redo_.clear();
+    report((c.mode == Mode::Unload       ? "Unloaded: "
+            : c.mode == Mode::Overlay    ? "Now an overlay: "
+            : c.mode == Mode::Attachment ? "Now an attachment: "
+                                         : "Path changed: ") +
+           said + ".");
 }
 
 void GeometryEngine::reload_all_xrefs() {
@@ -20932,12 +21072,17 @@ void GeometryEngine::apply_one(const Command& command) {
             if constexpr (std::is_same_v<T, XrefPathCommand>) {
                 apply_xref_path(c);
             }
+            if constexpr (std::is_same_v<T, XrefModeCommand>) {
+                apply_xref_mode(c);
+            }
             if constexpr (std::is_same_v<T, XrefListCommand>) {
                 std::string msg;
                 for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
                     const BlockDef* b = store_.block(i);
                     if (!b->xref_path.empty()) {
                         msg += (msg.empty() ? "" : ", ") + b->name + " <- " + b->xref_path;
+                        msg += (b->xref_flags & BlockDef::kXrefOverlay) != 0 ? " (overlay)" : "";
+                        msg += (b->xref_flags & BlockDef::kXrefUnloaded) != 0 ? " (unloaded)" : "";
                     }
                 }
                 report(msg.empty() ? "No xrefs attached." : "Xrefs: " + msg);

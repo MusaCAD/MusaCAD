@@ -673,7 +673,7 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"IMAGEFRAME"}, [] { return std::make_unique<ImageFrameCommand>(); }, "",
         "Image frames: hidden, shown and plotted, or shown on screen only.");
     reg({"XR", "XREF", "-XREF"}, [] { return std::make_unique<XrefCommand>(); }, "assets/ribbon/xref.svg",
-        "External references: attach a drawing as a block that follows its file; detach, reload, ?.");
+        "External references: attach or overlay a drawing as a block that follows its file; bind, detach, path, reload, unload, ?.");
     reg({"MVIEW", "MV"}, [] { return std::make_unique<MviewCommand>(); }, "",
         "A viewport on the layout showing model space: two corners or Fit; ON, OFF, Scale, Center.");
     reg({"MSPACE", "MS"}, [] { return std::make_unique<MspaceCommand>(); }, "",

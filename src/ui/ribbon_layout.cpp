@@ -894,7 +894,7 @@ void MainWindow::build_ribbon() {
     RibbonPanel* reference = ribbon_->add_panel(insert, QStringLiteral("Reference"), 50);
     reference->set_representative_icon(asset("xref"));
     large_split(reference, QStringLiteral("Attach"), "XR",
-                menu_of({macro(QStringLiteral("Attach Xref"), "XR", {"A"}), action("IAT", QStringLiteral("Attach Image"), "image")}));
+                menu_of({macro(QStringLiteral("Attach Xref"), "XR", {"A"}), macro(QStringLiteral("Overlay Xref"), "XR", {"O"}), action("IAT", QStringLiteral("Attach Image"), "image")}));
     {
         QWidget* col = reference->add_column();
         small(reference, col, QStringLiteral("Clip"), "ICL", "imageclip");
@@ -906,7 +906,8 @@ void MainWindow::build_ribbon() {
              "IMAGEFRAME");
         bind(reference->add_small_dropdown(col, asset("xref"), QStringLiteral("External References"),
                                            menu_of({macro(QStringLiteral("List"), "XR", {"?"}), macro(QStringLiteral("Reload"), "XR", {"R"}),
-                                                    macro(QStringLiteral("Detach"), "XR", {"D"})}),
+                                                    macro(QStringLiteral("Unload"), "XR", {"U"}), macro(QStringLiteral("Bind"), "XR", {"B"}),
+                                                    macro(QStringLiteral("Change Path"), "XR", {"P"}), macro(QStringLiteral("Detach"), "XR", {"D"})}),
                                            false),
              "XR");
     }

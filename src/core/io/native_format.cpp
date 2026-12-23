@@ -1491,6 +1491,11 @@ std::string serialize_native(const Document& doc) {
             s += "XREFPATH ";
             s += enc(b.xref_path); // spaces travel as 0x1F, like PAGESETUP strings
             s += '\n';
+            if (b.xref_flags != 0) { // v52
+                s += "XREFFLAGS ";
+                append_uint(s, b.xref_flags);
+                s += '\n';
+            }
         }
         // v52: a dynamic block. Names travel as XREFPATH's do; a list starts with its count.
         const auto number = [&](double v) {
@@ -4033,6 +4038,12 @@ IoResult parse_native(std::string_view text, Document& out) {
                 }
             }
             cur_block.xref_path = path;
+        } else if (key == "XREFFLAGS") {
+            std::uint64_t flags = 0;
+            if (!in_block || tok.size() != 2 || !to_uint(tok[1], flags) || flags > 3) {
+                return fail("malformed XREFFLAGS");
+            }
+            cur_block.xref_flags = static_cast<std::uint8_t>(flags);
         } else if (key == "DYNPARAMETER" || key == "DYNSTATE" || key == "DYNACTION" || key == "DYNVALUES") {
             if (!in_block) {
                 return fail(std::string(key) + " outside a block");

@@ -2073,10 +2073,22 @@ struct XrefAttachCommand {
     double scale = 1.0;
     double rotation = 0.0;
     std::uint64_t group = 0;
+    bool overlay = false; ///< XREF Overlay; a drawing attached before keeps the type it has
 };
-/// XREF Reload: re-read `name` ("" = every xref) from its file.
+/// XREF Reload: re-read `name` from its file, also when it is unloaded; "" = every xref that
+/// is not unloaded.
 struct XrefReloadCommand {
     std::string name;
+    std::uint64_t group = 0;
+};
+/// XREF Unload, Type and pAthtype: `name` ("*" = every xref) stops being read; becomes an
+/// attachment or an overlay; or has its path written in full, from the drawing's folder, or
+/// left out so that only the file name stays.
+struct XrefModeCommand {
+    enum class Mode : std::uint8_t { Unload, Attachment, Overlay, FullPath, RelativePath, NoPath };
+    std::string name;
+    Mode mode = Mode::Unload;
+    std::uint64_t group = 0;
 };
 /// XREF Detach: erase every reference to `name` and drop its definition (and the
 /// nested "name|..." definitions nothing else uses).
@@ -2098,13 +2110,16 @@ struct XrefPathCommand {
     std::string path;
     std::uint64_t group = 0;
 };
-/// What Bind and Path changed, for undo and redo: names and source files of blocks.
+/// What Bind, Path, Unload and the types changed, for undo and redo: names, source files and
+/// BlockDef::xref_flags of blocks.
 struct XrefChangeCommand {
     struct Change {
         std::string from;
         std::string to;
         std::string from_path{};
         std::string to_path{};
+        std::uint8_t from_flags = 0;
+        std::uint8_t to_flags = 0;
     };
     std::vector<Change> changes;
 };
@@ -2779,7 +2794,7 @@ using Command =
                  SetImageFrameCommand, SetActiveSpaceCommand, LayoutCommand, AddViewportCommand,
                  CreateViewportCommand, SetViewportViewCommand, EnterMspaceCommand, LeaveMspaceCommand,
                  XrefAttachCommand, XrefReloadCommand, XrefDetachCommand, XrefListCommand,
-                 XrefBindCommand, XrefPathCommand, XrefChangeCommand,
+                 XrefBindCommand, XrefPathCommand, XrefModeCommand, XrefChangeCommand,
                  SetImagePolyClipCommand, SetViewportLayerFreezeCommand,
                  SetInsertAttribsCommand, SetBlockAttDefsCommand, VportsCommand,
                  DividePathCommand, BreakCommand,

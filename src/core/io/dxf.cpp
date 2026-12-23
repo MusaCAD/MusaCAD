@@ -2146,8 +2146,10 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
             }
             const std::uint64_t record = bi < g_block_records.size() ? g_block_records[bi] : g_model_record;
             block_begin(record, b.name, false);
-            // 1 = anonymous (a name starting with *, as AutoCAD's *U and *D), 4 = an external reference.
-            code_i(s, 70, (b.name.starts_with('*') ? 1 : 0) | (b.xref_path.empty() ? 0 : 4));
+            // 1 = anonymous (a name starting with *, as AutoCAD's *U and *D), 4 = an external
+            // reference, 8 = one that is an overlay.
+            const bool overlay = (b.xref_flags & BlockDef::kXrefOverlay) != 0;
+            code_i(s, 70, (b.name.starts_with('*') ? 1 : 0) | (b.xref_path.empty() ? 0 : overlay ? 12 : 4));
             if (!b.xref_path.empty()) {
                 code(s, 1, b.xref_path);
             }
@@ -5016,9 +5018,10 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                     block.name = *nm;
                 }
                 block.base = {getd(body, 10), getd(body, 20)};
-                if (const std::string* f = find(body, 70); f != nullptr && (to_l(*f) & 4) != 0) {
-                    if (const std::string* p1 = find(body, 1)) {
+                if (const std::string* f = find(body, 70); f != nullptr && (to_l(*f) & 12) != 0) {
+                    if (const std::string* p1 = find(body, 1); p1 != nullptr && !p1->empty()) {
                         block.xref_path = *p1;
+                        block.xref_flags = (to_l(*f) & 8) != 0 ? BlockDef::kXrefOverlay : std::uint8_t{0};
                     }
                 }
                 // A dimension's drawn form: Musa CAD draws dimensions from their own points,

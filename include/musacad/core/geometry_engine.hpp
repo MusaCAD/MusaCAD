@@ -676,7 +676,8 @@ private:
     void apply_xref_detach(const XrefDetachCommand& c);
     void apply_xref_bind(const XrefBindCommand& c);
     void apply_xref_path(const XrefPathCommand& c);
-    void change_xrefs(const XrefChangeCommand& c, bool back); ///< does what Bind or Path did, or undoes it
+    void apply_xref_mode(const XrefModeCommand& c);
+    void change_xrefs(const XrefChangeCommand& c, bool back); ///< does what the command did, or undoes it
     [[nodiscard]] std::string in_drawing_folder(const std::string& path) const; ///< a relative path, from the drawing's folder
     [[nodiscard]] std::string stored_path(const std::string& path) const; ///< relative when it is in the drawing's folder
     /// Re-read every XREF definition from its file (after a document is loaded).
