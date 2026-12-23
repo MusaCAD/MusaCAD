@@ -26,6 +26,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   references or add a DXF copy (#177).
 - `XREF` **Bind** makes a reference part of the drawing, and **Path** points it at another
   file. Both can be undone (#174).
+- Opening a drawing that another Musa CAD has open says who has it, and offers to open it
+  read-only (#169).
 - `COMPARE` shows what changed between two drawings: what only one of them has in green or
   red, what both have in gray, and a cloud around each change. `COMPARENEXT` and
   `COMPAREPREV` go through the changes (#178).

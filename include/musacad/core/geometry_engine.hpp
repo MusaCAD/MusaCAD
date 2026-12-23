@@ -212,6 +212,7 @@ private:
         std::string path;      ///< native file path ("" = untitled)
         bool is_dxf_path = false;
         std::uint64_t disk_stamp = 0; ///< io::file_stamp of `path` as last opened or saved
+        bool read_only = false;       ///< saved only under another name
         std::string folder;         ///< a recovered drawing: where its relative references start
         std::size_t autosaved = 0;  ///< hash of the copy AutosaveCommand wrote (0: none)
         bool autosave_current = false; ///< parked and unchanged since that copy

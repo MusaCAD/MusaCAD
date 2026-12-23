@@ -20448,8 +20448,11 @@ void GeometryEngine::apply_one(const Command& command) {
                     doc.dim_refs = dim_refs_for_dxf();     // AutoCAD's DIMASSOC objects (#59)
                     doc.hatch_refs = hatch_refs_for_dxf(); // and its hatches' boundary objects (#41)
                 }
+                const bool refused = !c.dxf && active_idx_ < doc_metas_.size() && doc_metas_[active_idx_].read_only &&
+                                     doc_metas_[active_idx_].path == c.path;
                 const io::IoResult r =
-                    c.dxf ? io::save_dxf(doc, c.path, c.r12 ? io::DxfVersion::R12 : io::DxfVersion::R2000,
+                    refused ? io::IoResult::failure("The drawing is open read-only. Save it under another name.")
+                    : c.dxf ? io::save_dxf(doc, c.path, c.r12 ? io::DxfVersion::R12 : io::DxfVersion::R2000,
                                          store_.font_engine())
                           : io::save_native(doc, c.path);
                 if (r.ok) {
@@ -20461,6 +20464,7 @@ void GeometryEngine::apply_one(const Command& command) {
                         doc_metas_[active_idx_].path = c.path;
                         doc_metas_[active_idx_].name = doc_basename(c.path);
                         doc_metas_[active_idx_].is_dxf_path = false;
+                        doc_metas_[active_idx_].read_only = false;
                         doc_metas_[active_idx_].disk_stamp = io::file_stamp(c.path);
                         doc_metas_[active_idx_].folder.clear();
                         forget_autosave(doc_metas_[active_idx_]);
@@ -23140,6 +23144,7 @@ void GeometryEngine::open_into_new_tab(const Command& command) {
     m.disk_stamp = m.path.empty() ? 0 : stamp;
     m.folder = doc_dir_of(open->original);
     m.is_dxf_path = open->dxf;
+    m.read_only = open->read_only && !m.path.empty();
     doc_metas_.push_back(std::move(m));
     active_idx_ = doc_metas_.size() - 1;
     report(r.message);
@@ -23213,6 +23218,7 @@ void GeometryEngine::close_document(std::uint64_t id) {
         doc_metas_[0].name = "Drawing" + std::to_string(++doc_name_counter_);
         doc_metas_[0].path.clear();
         doc_metas_[0].disk_stamp = 0;
+        doc_metas_[0].read_only = false;
         doc_metas_[0].folder.clear();
         doc_metas_[0].is_dxf_path = false;
         active_idx_ = 0;
@@ -24000,6 +24006,7 @@ void GeometryEngine::rebuild_and_publish() {
         di.name = doc_metas_[i].name;
         di.path = doc_metas_[i].path;
         di.disk_stamp = doc_metas_[i].disk_stamp;
+        di.read_only = doc_metas_[i].read_only;
         if (i == active_idx_) {
             di.dirty = buf.dirty;
         } else {

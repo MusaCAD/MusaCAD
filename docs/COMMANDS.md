@@ -601,7 +601,7 @@ phase covered **import, display, and selection**; authoring followed under issue
 | LWDISPLAY (lineweight display on/off) | LWT ribbon toggle | Implemented |
 | Lineweight display: DPI-anchored `px = mm × DPI/25.4`, zoom-independent, Default = 1px hairline (AutoCAD-accurate) | — | Implemented |
 | NEW — opens a new untitled drawing in a **new tab** (existing tabs untouched) | Ctrl+N / "+" tab button | Implemented |
-| OPEN (native .musa) — **always opens into a new tab**; unsaved work in the current tab is never overwritten | Ctrl+O | Implemented |
+| OPEN (native .musa) — **always opens into a new tab**; unsaved work in the current tab is never overwritten. A drawing another Musa CAD has open says who has it, and opens read-only if you like: it is then saved under another name. This works through a small hidden file beside the drawing (`.name.musa.lock`), so not in the Flatpak or in a folder that cannot be written; one that a crash left behind counts for nothing after five minutes | Ctrl+O | Implemented |
 | SAVE / SAVE AS — operate on the **active** document (its own path) | Ctrl+S / Ctrl+Shift+S | Implemented |
 | **Multiple documents as tabs** — N drawings open at once; each tab shows its name + a `*` dirty marker. ONE engine swaps the active document on switch; ONE viewport renders the active document's snapshot | tab strip | Implemented (Phase A) |
 | **Switch tab** — click a tab, or cycle with Ctrl+Tab / Ctrl+Shift+Tab. Each tab restores its own camera (zoom/pan), selection, and undo/redo history | Ctrl+Tab / Ctrl+Shift+Tab | Implemented |

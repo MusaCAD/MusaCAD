@@ -12049,6 +12049,13 @@ QString MainWindow::confirm_unchanged_on_disk(std::uint64_t id, const QString& p
         if (d.id != id || d.disk_stamp == 0 || QString::fromStdString(d.path) != path) {
             continue;
         }
+        if (d.read_only) {
+            return save_path_with_extension(
+                QFileDialog::getSaveFileName(this, QStringLiteral("Save Drawing As (it is open read-only)"),
+                                             suggested_save_name(QStringLiteral(".musa")),
+                                             QStringLiteral("Musa CAD (*.musa)")),
+                QStringLiteral(".musa"));
+        }
         const std::uint64_t now = core::io::file_stamp(d.path);
         if (now == 0 || now == d.disk_stamp) {
             break;
@@ -12371,6 +12378,10 @@ void MainWindow::open_from(const QString& path_in, bool dxf) {
     if (path.isEmpty()) {
         return;
     }
+    bool read_only = false;
+    if (!dxf && !confirm_open_elsewhere(path, read_only)) {
+        return;
+    }
     // A remembered plot Window holds the PREVIOUS drawing's world coordinates, which are
     // meaningless for a new file (and would plot off-sheet garbage). Reset to Extents.
     last_plot_spec_.area = PlotSpec::Area::Window == last_plot_spec_.area ? PlotSpec::Area::Extents
@@ -12384,7 +12395,42 @@ void MainWindow::open_from(const QString& path_in, bool dxf) {
     oc.dxf = dxf;
     oc.new_tab = true;
     oc.name = QFileInfo(path).fileName().toStdString();
+    oc.read_only = read_only;
     engine_->submit(std::move(oc));
+}
+
+bool MainWindow::confirm_open_elsewhere(const QString& path, bool& read_only) {
+    if (!drawing_locks_) {
+        return true;
+    }
+    const auto holder = core::io::drawing_open_elsewhere(path.toStdString(), drawing_locks_->me());
+    if (!holder) {
+        return true;
+    }
+    const QString user = QString::fromStdString(holder->user);
+    const QString computer = QString::fromStdString(holder->computer);
+    QMessageBox box(QMessageBox::Warning, QStringLiteral("Drawing in use"),
+                    QStringLiteral("%1 is open in another Musa CAD: %2 on %3.")
+                        .arg(QFileInfo(path).fileName(), user.isEmpty() ? QStringLiteral("somebody") : user,
+                             computer.isEmpty() ? QStringLiteral("another computer") : computer),
+                    QMessageBox::NoButton, this);
+    box.setTextFormat(Qt::PlainText);
+    box.setInformativeText(QStringLiteral("You can open it read-only, and save your changes under another name."));
+    QPushButton* open = box.addButton(QStringLiteral("Open Read-Only"), QMessageBox::AcceptRole);
+    box.addButton(QMessageBox::Cancel);
+    box.setDefaultButton(open);
+    box.exec();
+    read_only = box.clickedButton() == open;
+    return read_only;
+}
+
+void MainWindow::start_drawing_locks() {
+    const QString user = qEnvironmentVariable("USER", qEnvironmentVariable("USERNAME"));
+    drawing_locks_ = std::make_unique<core::io::DrawingLocks>(
+        core::io::DrawingHolder{user.toStdString(), QSysInfo::machineHostName().toStdString()});
+    auto* timer = new QTimer(this);
+    connect(timer, &QTimer::timeout, this, [this] { drawing_locks_->refresh(); });
+    timer->start(60'000);
 }
 
 void MainWindow::create_new_tab() {
@@ -12508,8 +12554,18 @@ void MainWindow::sync_document_tabs() {
     }
     const std::uint64_t active = viewport_->active_document_id();
     const auto label = [](const core::DocumentInfo& d) {
-        return QString::fromStdString(d.name) + (d.dirty ? QStringLiteral(" *") : QString());
+        return QString::fromStdString(d.name) + (d.read_only ? QStringLiteral(" (read-only)") : QString()) +
+               (d.dirty ? QStringLiteral(" *") : QString());
     };
+    if (drawing_locks_) {
+        std::vector<std::string> open;
+        for (const core::DocumentInfo& d : docs) {
+            if (!d.path.empty() && !d.read_only) {
+                open.push_back(d.path);
+            }
+        }
+        drawing_locks_->keep(open);
+    }
     // Rebuild only when the set / labels actually changed (avoids flicker + spurious
     // currentChanged signals that would re-issue a switch). Programmatic edits are
     // signal-blocked so they never feed back into switch_to_document.

@@ -18,6 +18,7 @@
 #include <QStringList>
 
 #include "musacad/core/geometry_engine.hpp"
+#include "musacad/core/io/drawing_lock.hpp"
 #include "musacad/core/io/recovery.hpp"
 #include "musacad/command/tracking.hpp"
 #include "musacad/core/properties_palette.hpp"
@@ -256,6 +257,9 @@ public:
     /// Start the automatic saves (SAVETIME). main() calls this for an interactive session
     /// only, like the update check.
     void start_autosave();
+    /// From now on a drawing that is open here says so to others, and opening one that is
+    /// open elsewhere asks first.
+    void start_drawing_locks();
     /// The drawings a session that ended without a normal exit left: offered to open again.
     void offer_recovered_drawings();
     /// The program's own command line (after the program name), kept by main() so that a
@@ -577,6 +581,9 @@ private:
     /// Before saving document `id` over its own file: whether the file is still as it was
     /// opened or last saved. If another program changed it, asks to overwrite it, save under
     /// another name or cancel. Returns the path to save to ("" = cancelled).
+    /// Asks what to do with a drawing somebody else has open; false: do not open it.
+    bool confirm_open_elsewhere(const QString& path, bool& read_only);
+    std::unique_ptr<core::io::DrawingLocks> drawing_locks_;
     QString confirm_unchanged_on_disk(std::uint64_t id, const QString& path);
     std::uint64_t saves_submitted_ = 0;
     [[nodiscard]] bool confirm_discard_if_dirty(); // returns true to proceed
