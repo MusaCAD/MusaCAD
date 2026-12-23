@@ -243,6 +243,7 @@ private:
         std::uint32_t version = 0;
     };
     std::vector<ImageBytesSlot> image_bytes_cache_;
+    void publish_image_defs(RenderSnapshot& buf); ///< what its images show, and the drawing's folder
 
     void run(threading::stop_token token);
     void apply(const Command& command);

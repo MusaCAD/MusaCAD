@@ -144,6 +144,28 @@ TEST_CASE("#10 IMAGEATTACH: embed, place one unit wide at scale 1, publish the d
     engine.stop();
 }
 
+TEST_CASE("#170 the plot snapshot names the images it shows, so a plot from the window has them") {
+    GeometryEngine engine;
+    static const StubDecoder decoder;
+    engine.set_image_decoder(&decoder);
+    engine.start();
+    const std::string file = write_file(temp_dir() / "plotted.png", 64);
+    engine.submit(AttachImageCommand{file, true, {0, 0}, 1.0, 0.0, 1});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.images.size() == 1; }));
+    const auto before = engine.plot_snapshot_version();
+    engine.submit(BuildPlotSnapshotCommand{0.01});
+    for (int i = 0; i < 500 && engine.plot_snapshot_version() == before; ++i) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    REQUIRE(engine.plot_snapshot_version() != before);
+    const RenderSnapshot& plot = engine.plot_snapshot();
+    REQUIRE(plot.images.size() == 1);
+    REQUIRE(plot.images[0].def < plot.image_defs.size());
+    REQUIRE(plot.image_defs[plot.images[0].def].bytes);
+    CHECK(plot.image_defs[plot.images[0].def].bytes->size() == 64);
+    engine.stop();
+}
+
 TEST_CASE("#10 IMAGECLIP: a rectangular boundary in image fractions through the placement; Delete / OFF / ON") {
     const StubDecoder decoder;
     GeometryEngine engine;

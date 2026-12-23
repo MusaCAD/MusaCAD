@@ -103,6 +103,7 @@ private:
 /// deliberately carries only transforms (it is copied through the triple buffer on every
 /// publish), so whoever paints it provides the raster. Returning false simply omits that
 /// image -- a missing external file must not abort a plot of the rest of the drawing.
+/// Without a source, the images a snapshot from the engine names itself are painted.
 class ImageSource {
 public:
     virtual ~ImageSource() = default;
