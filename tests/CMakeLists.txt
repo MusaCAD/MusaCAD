@@ -190,6 +190,7 @@ set(_musacad_test_files
     test_native_roundtrip.cpp
     test_persistence_engine.cpp
     test_dxf.cpp
+    test_dxf_r12.cpp
     test_dxf_table.cpp
     test_layers.cpp
     test_layer_render.cpp

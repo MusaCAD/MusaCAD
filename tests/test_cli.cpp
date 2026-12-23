@@ -246,3 +246,19 @@ TEST_CASE("parse_cli: --plot's image options") {
     REQUIRE_FALSE(parse({"musacad", "--plot", "a.musa", "a.png", "--background", "red"}).error.empty());
 }
 
+TEST_CASE("parse_cli: --convert takes a drawing, an output and the DXF version") {
+    const CliOptions o = parse({"musacad", "--convert", "plan.musa", "plan.dxf", "--dxf-version", "R12"});
+    REQUIRE(o.error.empty());
+    REQUIRE(o.mode == CliOptions::Mode::Convert);
+    REQUIRE(o.input == "plan.musa");
+    REQUIRE(o.output == "plan.dxf");
+    REQUIRE(o.r12);
+    REQUIRE_FALSE(parse({"musacad", "--convert", "a.musa", "a.dxf"}).r12);
+    REQUIRE(parse({"musacad", "--convert", "a.dxf", "a.musa"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--convert", "a.musa"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--convert", "a.musa", "a.dwg"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--convert", "a.musa", "a.dxf", "--dxf-version", "R9"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--convert", "a.dxf", "a.musa", "--dxf-version", "R12"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--plot", "a.musa", "a.pdf", "--dxf-version", "R12"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--convert", "a.musa", "a.dxf", "--check"}).error.empty());
+}

@@ -49,7 +49,7 @@ struct PlotRequest {
 /// The parsed command line. `mode` selects what `main` does; `error` being
 /// non-empty means the line was malformed (print it to stderr, exit kExitUsage).
 struct CliOptions {
-    enum class Mode { Gui, Help, Version, Check, Plot, DumpWikiData };
+    enum class Mode { Gui, Help, Version, Check, Plot, Convert, DumpWikiData };
 
     Mode mode = Mode::Gui;
     std::string input;         ///< drawing to open (Gui), validate (Check) or plot (Plot)
@@ -57,6 +57,8 @@ struct CliOptions {
     PlotRequest plot;          ///< meaningful when mode == Plot (--window also for Check)
     bool check_json = false;   ///< --check --json: the report as JSON on stdout
     bool check_lines = false;  ///< --check --lines: lines through letters are problems too
+    std::string output;        ///< --convert: the .dxf or .musa file to write
+    bool r12 = false;          ///< --convert --dxf-version R12
     std::string dump_path;     ///< --dump-wiki-data: where the JSON goes ("-" = stdout)
     std::string error;         ///< non-empty => usage error
 
@@ -74,6 +76,7 @@ struct CliOptions {
 ///   musacad --plot <file> <out.pdf> [--paper A4] [--portrait|--landscape]
 ///           [--scale 1:5 | --fit] [--window x0,y0,x1,y1 | --extents] [--monochrome]
 ///           (out.svg, out.png or out.jpg: [--dpi N] [--size WxH] [--background dark])
+///   musacad --convert <file> <out.dxf> [--dxf-version R12]   save as DXF or .musa
 ///   musacad --dump-wiki-data <out.json>   the documentation's data (commands, ribbon, keys)
 ///   musacad --help | -h
 ///   musacad --version | -v
@@ -95,6 +98,10 @@ struct CliOptions {
 /// lines through letters. `out` is what goes to stdout (the report, as JSON with
 /// `--json`), `err` what goes to stderr. kExitOk, kExitLoad, or kExitProblems.
 [[nodiscard]] int check_drawing(const CliOptions& o, std::string& out, std::string& err);
+
+/// `--convert`: opens the drawing and saves it as `o.output`, DXF or .musa by its
+/// extension. `message` is what the export says. kExitOk, kExitLoad or kExitOutput. No Qt.
+[[nodiscard]] int convert_drawing(const CliOptions& o, std::string& message);
 
 /// True when `path` ends in ".dxf" (case-insensitive) -- the one place the CLI
 /// decides which loader a path implies.

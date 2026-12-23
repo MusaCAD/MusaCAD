@@ -13,6 +13,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   panel, or `PNGOUT`, `JPGOUT` and `SVGOUT`. Choose the area, size, resolution and a white,
   dark or transparent background. SVG files are in millimeters, so a laser cutter or
   Inkscape opens them at the right size. `musacad --plot` writes these files too (#170).
+- DXF export to R12, for CNC, laser and older programs that read nothing newer. Choose it in
+  the Export DXF window. What R12 has no object for is converted to lines, polylines, solids
+  and text, and the result says what was converted. `musacad --convert` saves a drawing as
+  DXF of either version from the command line (#171).
 - `XREF` **Bind** makes a reference part of the drawing, and **Path** points it at another
   file. Both can be undone (#174).
 

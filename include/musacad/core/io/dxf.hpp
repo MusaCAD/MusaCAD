@@ -3,11 +3,17 @@
 
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <string>
 #include <string_view>
 
 #include "musacad/core/io/document.hpp"
 #include "musacad/core/io/io_result.hpp"
+
+namespace musacad::core {
+class IFontEngine;
+}
 
 namespace musacad::core::io {
 
@@ -20,6 +26,33 @@ namespace musacad::core::io {
 
 /// Serializes a document to DXF text (HEADER + TABLES + ENTITIES).
 [[nodiscard]] std::string serialize_dxf(const Document& doc);
+
+/// The DXF formats written: AutoCAD Release 12 (AC1009), which CNC, laser and older CAD
+/// programs read, and AutoCAD 2000 (AC1015).
+enum class DxfVersion : std::uint8_t { R12, R2000 };
+
+/// What an R12 file holds as something else, or not at all.
+struct R12Conversions {
+    std::size_t curves = 0; ///< splines and ellipses, as polylines
+    std::size_t hatches = 0;
+    std::size_t mtexts = 0;
+    std::size_t dims = 0;
+    std::size_t leaders = 0;
+    std::size_t tolerances = 0;
+    std::size_t tables = 0;
+    std::size_t mlines = 0;
+    std::size_t xlines = 0;
+    std::size_t images = 0;    ///< left out
+    std::size_t wipeouts = 0;  ///< left out
+    std::size_t viewports = 0; ///< left out
+    bool renamed = false;      ///< a layer or block name R12 does not allow
+    /// "; converted to ...: 2 hatches; left out: 1 image", or "" when nothing was.
+    [[nodiscard]] std::string summary() const;
+};
+/// The drawing as R12 DXF. `fonts` lays out multiline text in its own font (null: the
+/// stroke font).
+[[nodiscard]] std::string serialize_dxf_r12(const Document& doc, R12Conversions& done,
+                                            const IFontEngine* fonts = nullptr);
 
 /// Parses DXF text. Supported entities load into `out`; unsupported ones are
 /// counted and named in the result message. Returns failure (out untouched) only
@@ -35,7 +68,8 @@ namespace musacad::core::io {
 /// Reads one: false, with `error` set, when it is not a layer state file.
 [[nodiscard]] bool parse_las(std::string_view text, LayerState& out, std::string& error);
 
-[[nodiscard]] IoResult save_dxf(const Document& doc, const std::string& path);
+[[nodiscard]] IoResult save_dxf(const Document& doc, const std::string& path,
+                                DxfVersion version = DxfVersion::R2000, const IFontEngine* fonts = nullptr);
 [[nodiscard]] IoResult load_dxf(const std::string& path, Document& out);
 
 } // namespace musacad::core::io

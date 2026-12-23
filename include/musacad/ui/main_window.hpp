@@ -551,8 +551,8 @@ private:
     /// (a big DXF parse/index) so the window isn't a frozen blank during a slow load.
     bool pump_with_progress(const QString& label, const std::function<bool()>& done,
                             int timeout_ms);
-    void save_to(const QString& path, bool dxf); // testable: send SaveDocumentCommand
-    void submit_save(const QString& path, bool dxf); // every save goes to the engine through here
+    void save_to(const QString& path, bool dxf, bool r12 = false); // testable: send SaveDocumentCommand
+    void submit_save(const QString& path, bool dxf, bool r12 = false); // every save goes to the engine through here
     /// Before saving document `id` over its own file: whether the file is still as it was
     /// opened or last saved. If another program changed it, asks to overwrite it, save under
     /// another name or cancel. Returns the path to save to ("" = cancelled).

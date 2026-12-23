@@ -15,6 +15,7 @@ add_library(musacad_core STATIC
     io/recovery.cpp
     io/native_format.cpp
     io/dxf.cpp
+    io/dxf_r12.cpp
     io/xlsx.cpp
     io/external_files.cpp
     text/stroke_font.cpp

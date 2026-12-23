@@ -5284,7 +5284,15 @@ IoResult parse_dxf(const std::string& text, Document& out) {
     return IoResult::success(msg);
 }
 
-IoResult save_dxf(const Document& doc, const std::string& path) {
+IoResult save_dxf(const Document& doc, const std::string& path, DxfVersion version, const IFontEngine* fonts) {
+    if (version == DxfVersion::R12) {
+        R12Conversions done;
+        if (const IoResult written = write_file(path, serialize_dxf_r12(doc, done, fonts)); !written.ok) {
+            return written;
+        }
+        return IoResult::success("Exported " + std::to_string(doc.entity_count()) + " entities to R12 DXF" +
+                                 done.summary() + ".");
+    }
     // DXF has no embedded rasters: an embedded image is written next to the file as
     // <stem>-imageN.<png|jpg> and referenced by that name. One that cannot be written (a
     // read-only folder) is still referenced by that name, and the result says it is missing.

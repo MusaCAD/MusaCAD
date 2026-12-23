@@ -148,6 +148,23 @@ run(1 plot_jpg_clear --plot "${good}" "${WORK}/x.jpg" --background transparent)
 run(1 plot_pdf_dark --plot "${good}" "${WORK}/x.pdf" --background dark)
 run(3 plot_png_nowhere --plot "${good}" "${WORK}/no/such/folder/x.png")
 
+# --- 6d: --convert: DXF of either version, and back to .musa ---------------------------
+run(0 convert_r12 --convert "${good}" "${WORK}/r12.dxf" --dxf-version R12)
+file(READ "${WORK}/r12.dxf" r12)
+if(NOT r12 MATCHES "AC1009" OR r12 MATCHES "AcDb")
+    list(APPEND failures "--dxf-version R12 did not write an R12 file")
+endif()
+run(0 convert_2000 --convert "${good}" "${WORK}/r2000.dxf")
+file(READ "${WORK}/r2000.dxf" r2000)
+if(NOT r2000 MATCHES "AC1015")
+    list(APPEND failures "--convert did not write an AutoCAD 2000 file")
+endif()
+run(0 convert_back --convert "${WORK}/r12.dxf" "${WORK}/back.musa")
+run(0 convert_check --check "${WORK}/back.musa")
+run(1 convert_dwg --convert "${good}" "${WORK}/x.dwg")
+run(2 convert_absent --convert "${WORK}/absent.musa" "${WORK}/x.dxf")
+run(3 convert_nowhere --convert "${good}" "${WORK}/no/such/folder/x.dxf")
+
 # --- 7: --dump-wiki-data writes the documentation's JSON, with no display ------------
 set(wiki "${WORK}/wiki-data.json")
 file(REMOVE "${wiki}")

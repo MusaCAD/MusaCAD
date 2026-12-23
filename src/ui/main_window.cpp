@@ -11849,7 +11849,7 @@ bool MainWindow::confirm_discard_if_dirty() {
     return true;
 }
 
-void MainWindow::save_to(const QString& path, bool dxf) {
+void MainWindow::save_to(const QString& path, bool dxf, bool r12) {
     if (path.isEmpty()) {
         return;
     }
@@ -11860,12 +11860,12 @@ void MainWindow::save_to(const QString& path, bool dxf) {
     sync.active = viewport_->active_tile();
     engine_->submit(sync);
     // The engine binds the active document's path/tab-name on a successful native save.
-    submit_save(path, dxf);
+    submit_save(path, dxf, r12);
 }
 
-void MainWindow::submit_save(const QString& path, bool dxf) {
+void MainWindow::submit_save(const QString& path, bool dxf, bool r12) {
     ++saves_submitted_;
-    engine_->submit(core::SaveDocumentCommand{path.toStdString(), dxf});
+    engine_->submit(core::SaveDocumentCommand{path.toStdString(), dxf, r12});
 }
 
 QString MainWindow::confirm_unchanged_on_disk(std::uint64_t id, const QString& path) {
@@ -12568,13 +12568,25 @@ void MainWindow::file_import_dxf() {
 }
 
 void MainWindow::file_export_dxf() {
+    const QString r2000 = QStringLiteral("AutoCAD 2000 DXF (*.dxf)");
+    const QString r12 = QStringLiteral("AutoCAD R12 DXF, for CNC, laser and older programs (*.dxf)");
+    QSettings settings;
+    QString chosen =
+        settings.value(QStringLiteral("export/dxf_version")).toString() == QStringLiteral("R12") ? r12 : r2000;
     const QString path = QFileDialog::getSaveFileName(this, QStringLiteral("Export DXF"),
                                                       suggested_save_name(QStringLiteral(".dxf")),
-                                                      QStringLiteral("DXF (*.dxf)"));
+                                                      r2000 + QStringLiteral(";;") + r12, &chosen);
     if (path.isEmpty()) {
         return;
     }
-    save_to(export_path_with_images(save_path_with_extension(path, QStringLiteral(".dxf"))), true);
+    settings.setValue(QStringLiteral("export/dxf_version"),
+                      chosen == r12 ? QStringLiteral("R12") : QStringLiteral("2000"));
+    const QString file = save_path_with_extension(path, QStringLiteral(".dxf"));
+    if (chosen == r12) {
+        save_to(file, true, true); // R12 has no images to write beside it
+        return;
+    }
+    save_to(export_path_with_images(file), true);
 }
 
 bool MainWindow::offer_dwg_setup(const QString& title) {
