@@ -330,16 +330,22 @@ CommandRegistry CommandRegistry::make_default() {
     file_cmd({"QUIT", "EXIT"}, "QUIT", "", "Quit Musa CAD, asking to save what is not saved.");
     file_cmd({"IMPORT", "IMP", "DXFIN"}, "IMPORT", "assets/ribbon/import.svg", "Bring a DXF file into the drawing.");
     file_cmd({"EXPORT", "EXP", "DXFOUT"}, "EXPORT", "assets/ribbon/export.svg", "Write the drawing to a DXF file.");
-    reg({"EXPORTPDF"}, [] { return std::make_unique<WindowCommand>("EXPORTPDF", &ViewControl::export_pdf); },
-        "assets/ribbon/export.svg", "Save the layout in front, or the model, as a PDF file.");
     file_cmd({"PNGOUT", "IMAGEOUT"}, "PNGOUT", "assets/ribbon/export.svg",
              "Save the drawing, a part of it or the layout in front as a PNG image.");
     file_cmd({"JPGOUT"}, "JPGOUT", "assets/ribbon/export.svg",
              "Save the drawing, a part of it or the layout in front as a JPEG image.");
     file_cmd({"SVGOUT"}, "SVGOUT", "assets/ribbon/export.svg",
              "Save the drawing, a part of it or the layout in front as an SVG file, in millimetres.");
+    file_cmd({"EXPORTPDF"}, "EXPORTPDF", "assets/ribbon/export.svg",
+             "Save the layout in front, or the model, as a PDF file.");
     file_cmd({"ETRANSMIT"}, "ETRANSMIT", "assets/ribbon/export.svg",
              "Pack the drawing with every file it uses into a folder or a ZIP file.");
+    file_cmd({"SCRIPT", "SCR"}, "SCRIPT", "assets/ribbon/script.svg", "Run a script: a .scr text file of commands, as they are typed.");
+    file_cmd({"RESUME"}, "RESUME", "", "Go on with a script that Escape or an error stopped.");
+    file_cmd({"RSCRIPT"}, "RSCRIPT", "", "Run the last script again from its start.");
+    reg({"DELAY"}, [] { return std::make_unique<DelayCommand>(); }, "", "Pause a script, for a number of milliseconds.");
+    reg({"-PLOT"}, [] { return std::make_unique<PlotFileCommand>(); }, "assets/ribbon/plot.svg",
+        "Plot to a file at the command line: the layout, a page setup and the file name.");
     reg({"PAGESETUP"}, [] { return std::make_unique<WindowCommand>("PAGESETUP", &ViewControl::page_setup_manager); },
         "assets/ribbon/settings.svg", "Name, change and delete page setups, and choose the one PLOT starts from.");
     reg({"PUBLISH"}, [] { return std::make_unique<WindowCommand>("PUBLISH", &ViewControl::publish); },

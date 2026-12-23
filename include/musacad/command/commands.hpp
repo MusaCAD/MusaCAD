@@ -1713,19 +1713,46 @@ class WindowActionCommand final : public ICommand {
 public:
     WindowActionCommand(std::string name, std::string action) : name_(std::move(name)), action_(std::move(action)) {}
     std::string name() const override { return name_; }
-    void start(CommandContext& ctx) override {
-        if (ctx.view() == nullptr || !ctx.view()->window_action(action_)) {
-            ctx.echo(name_ + " needs the drawing window.");
-        }
-        done_ = true;
-    }
-    void input(CommandContext& /*ctx*/, const std::string& /*text*/) override { done_ = true; }
+    /// In a script the file commands ask for their path instead of opening a window.
+    void start(CommandContext& ctx) override;
+    void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& /*ctx*/) override { done_ = true; }
     bool done() const override { return done_; }
 
 private:
     std::string name_;
     std::string action_;
+    bool confirm_ = false; ///< CLOSE, QUIT: asking whether to discard the changes
+    std::optional<std::string> file_{}; ///< EXPORT: the file given, while its version is asked
+    bool done_ = false;
+};
+
+/// DELAY: `Enter delay time (in milliseconds):`, a pause in a script.
+class DelayCommand final : public ICommand {
+public:
+    std::string name() const override { return "DELAY"; }
+    void start(CommandContext& ctx) override { ctx.set_prompt("Enter delay time (in milliseconds): "); }
+    void input(CommandContext& ctx, const std::string& text) override;
+    void cancel(CommandContext& ctx) override;
+    bool done() const override { return done_; }
+
+private:
+    bool done_ = false;
+};
+
+/// -PLOT: PLOT at the command line, to a file: the layout, a page setup, the file.
+class PlotFileCommand final : public ICommand {
+public:
+    std::string name() const override { return "-PLOT"; }
+    void start(CommandContext& ctx) override;
+    void input(CommandContext& ctx, const std::string& text) override;
+    void cancel(CommandContext& ctx) override;
+    bool done() const override { return done_; }
+
+private:
+    int step_ = 0;
+    std::string layout_;
+    std::string setup_;
     bool done_ = false;
 };
 

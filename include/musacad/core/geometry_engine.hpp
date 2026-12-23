@@ -227,6 +227,8 @@ private:
     [[nodiscard]] std::string active_folder() const; // "" for a drawing never saved
     std::string autosave_folder_;
     std::uint64_t saves_handled_ = 0;
+    std::uint64_t sync_id_ = 0;
+    std::uint64_t file_errors_ = 0;
     [[nodiscard]] std::size_t doc_index(std::uint64_t id) const; // SIZE_MAX if absent
 
     std::vector<DocMeta> doc_metas_;                       // all open docs, in tab order

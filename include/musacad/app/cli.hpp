@@ -21,6 +21,7 @@ enum ExitCode : int {
     kExitLoad = 2,   ///< the drawing could not be read or parsed
     kExitOutput = 3, ///< the output could not be written
     kExitProblems = 4, ///< --check: the drawing opened, and its text has problems
+    kExitScript = 5,   ///< --script: the script stopped at a line
 };
 
 /// A headless plot request (`--plot`). Mirrors the PLOT dialog's fields; the
@@ -49,7 +50,7 @@ struct PlotRequest {
 /// The parsed command line. `mode` selects what `main` does; `error` being
 /// non-empty means the line was malformed (print it to stderr, exit kExitUsage).
 struct CliOptions {
-    enum class Mode { Gui, Help, Version, Check, Plot, Convert, DumpWikiData };
+    enum class Mode { Gui, Help, Version, Check, Plot, Convert, Script, DumpWikiData };
 
     Mode mode = Mode::Gui;
     std::string input;         ///< drawing to open (Gui), validate (Check) or plot (Plot)
@@ -59,6 +60,7 @@ struct CliOptions {
     bool check_lines = false;  ///< --check --lines: lines through letters are problems too
     std::string output;        ///< --convert: the .dxf or .musa file to write
     bool r12 = false;          ///< --convert --dxf-version R12
+    std::string script; ///< --script: the .scr file to run
     std::string dump_path;     ///< --dump-wiki-data: where the JSON goes ("-" = stdout)
     std::string error;         ///< non-empty => usage error
 
@@ -77,6 +79,7 @@ struct CliOptions {
 ///           [--scale 1:5 | --fit] [--window x0,y0,x1,y1 | --extents] [--monochrome]
 ///           (out.svg, out.png or out.jpg: [--dpi N] [--size WxH] [--background dark])
 ///   musacad --convert <file> <out.dxf> [--dxf-version R12]   save as DXF or .musa
+///   musacad --script <file.scr> [<drawing>]   run a script without a window
 ///   musacad --dump-wiki-data <out.json>   the documentation's data (commands, ribbon, keys)
 ///   musacad --help | -h
 ///   musacad --version | -v

@@ -1306,6 +1306,9 @@ void MainWindow::build_ribbon() {
         QWidget* col = customize->add_column();
         small(customize, col, QStringLiteral("Edit Aliases"), "ALIASEDIT", "settings");
     }
+    RibbonPanel* applications = ribbon_->add_panel(manage, QStringLiteral("Applications"), 30);
+    applications->set_representative_icon(asset("script"));
+    large(applications, QStringLiteral("Run\nScript"), "SCRIPT", "script");
 
     // ================================================================== Output
     const int output = ribbon_->add_tab(QStringLiteral("Output"));

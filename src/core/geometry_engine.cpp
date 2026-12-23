@@ -19887,6 +19887,9 @@ void GeometryEngine::apply_one(const Command& command) {
                 }
             }
             if constexpr (std::is_same_v<T, ClearSelectionCommand>) {
+                if (c.as_previous && !selection_.empty()) {
+                    previous_selection_ = selection_;
+                }
                 selection_.clear();
                 forget_stretch_windows();
             }
@@ -20112,6 +20115,9 @@ void GeometryEngine::apply_one(const Command& command) {
                     geom_dirty_ = true; // force re-tessellation at the new resolution
                 }
             }
+            if constexpr (std::is_same_v<T, SyncCommand>) {
+                sync_id_ = c.id;
+            }
             if constexpr (std::is_same_v<T, BuildPlotSnapshotCommand>) {
                 // Read-only: build a fine-tolerance snapshot into the plot buffer (smooth
                 // arcs at any paper scale), then bump the version the UI waits on. The
@@ -20175,6 +20181,7 @@ void GeometryEngine::apply_one(const Command& command) {
             if constexpr (std::is_same_v<T, SaveDocumentCommand>) {
                 ++saves_handled_;
                 if (refedit_.bedit) {
+                    ++file_errors_;
                     report("Close the Block Editor (BCLOSE) before saving: the drawing's other objects are hidden while it is open.");
                     return;
                 }
@@ -20206,6 +20213,8 @@ void GeometryEngine::apply_one(const Command& command) {
                         doc_metas_[active_idx_].folder.clear();
                         forget_autosave(doc_metas_[active_idx_]);
                     }
+                } else {
+                    ++file_errors_;
                 }
                 report(r.message);
             }
@@ -22438,6 +22447,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 std::is_same_v<T, ResolveDimObjectCommand> ||
                 std::is_same_v<T, SetViewScaleCommand> ||
                 std::is_same_v<T, BuildPlotSnapshotCommand> || // read-only plot build
+                std::is_same_v<T, SyncCommand> ||
                 std::is_same_v<T, StretchPreviewCommand> || // rubber band only
                 std::is_same_v<T, TransformPreviewCommand> || // rubber band only
                 std::is_same_v<T, ArrayPreviewCommand> ||     // rubber band only
@@ -22550,6 +22560,7 @@ void GeometryEngine::load_document_replace(const Command& command) {
     const io::IoResult r =
         open->dxf ? io::load_dxf(open->path, doc) : io::load_native(open->path, doc);
     if (!r.ok) {
+        ++file_errors_;
         report(r.message); // store left untouched
         return;
     }
@@ -22818,6 +22829,7 @@ void GeometryEngine::open_into_new_tab(const Command& command) {
     const io::IoResult r =
         open->dxf ? io::load_dxf(open->path, doc) : io::load_native(open->path, doc);
     if (!r.ok) {
+        ++file_errors_;
         report(r.message); // load failed -> no tab created, nothing disturbed
         return;
     }
@@ -23691,6 +23703,8 @@ void GeometryEngine::rebuild_and_publish() {
         buf.documents.push_back(std::move(di));
     }
     buf.saves_handled = saves_handled_;
+    buf.sync_id = sync_id_;
+    buf.file_errors = file_errors_;
     buf.active_document_id =
         active_idx_ < doc_metas_.size() ? doc_metas_[active_idx_].id : 0;
 

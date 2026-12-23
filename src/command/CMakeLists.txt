@@ -7,6 +7,8 @@ add_library(musacad_command STATIC
     tracking.cpp
     command_registry.cpp
     command_processor.cpp
+    script.cpp
+    script_commands.cpp
     calc.cpp)
 
 add_library(musacad::command ALIAS musacad_command)

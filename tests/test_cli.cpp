@@ -246,6 +246,18 @@ TEST_CASE("parse_cli: --plot's image options") {
     REQUIRE_FALSE(parse({"musacad", "--plot", "a.musa", "a.png", "--background", "red"}).error.empty());
 }
 
+TEST_CASE("parse_cli: --script takes a script and an optional drawing") {
+    const CliOptions o = parse({"musacad", "--script", "setup.scr", "plan.dxf"});
+    REQUIRE(o.error.empty());
+    REQUIRE(o.mode == CliOptions::Mode::Script);
+    REQUIRE(o.script == "setup.scr");
+    REQUIRE(o.input == "plan.dxf");
+    REQUIRE(o.input_is_dxf);
+    REQUIRE(parse({"musacad", "--script", "setup.scr"}).mode == CliOptions::Mode::Script);
+    REQUIRE_FALSE(parse({"musacad", "--script"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--check", "a.musa", "--script", "s.scr"}).error.empty());
+}
+
 TEST_CASE("parse_cli: --convert takes a drawing, an output and the DXF version") {
     const CliOptions o = parse({"musacad", "--convert", "plan.musa", "plan.dxf", "--dxf-version", "R12"});
     REQUIRE(o.error.empty());

@@ -143,6 +143,14 @@ public:
     bool page_setup_manager() override;
     bool set_navbar(bool on) override;
     bool window_action(const std::string& action) override;
+    command::ScriptHost* script_host() override { return script_host_; }
+    void set_script_host(command::ScriptHost* host) { script_host_ = host; }
+    /// For a window that is never shown (musacad --script), so nothing renders: takes the
+    /// newest snapshot on this thread.
+    void take_snapshot_without_rendering();
+    /// The last SyncCommand the published state includes, and the failed opens and saves.
+    [[nodiscard]] std::uint64_t sync_id() const { return sync_id_.load(std::memory_order_acquire); }
+    [[nodiscard]] std::uint64_t file_errors() const { return file_errors_.load(std::memory_order_acquire); }
     int field_dialog(std::string& code) override { return field_dialog_callback_ ? field_dialog_callback_(code) : -1; }
     void set_field_dialog_callback(std::function<int(std::string&)> cb) { field_dialog_callback_ = std::move(cb); }
     int tolerance_dialog(std::vector<std::string>& cells) override {
@@ -773,6 +781,8 @@ private:
     struct RenderSession;
     std::unique_ptr<RenderSession> create_render_session();
     bool render_frame(RenderSession& state);
+    /// Copies what the window and the commands read out of a snapshot.
+    void publish_state(const core::RenderSnapshot& snap);
     void update_viewport_size() noexcept;
     void rebuild_overlay();
     /// Index of the cached grip within `radius_world` of `world`, or -1 (hit-test).
@@ -954,6 +964,9 @@ private:
     std::function<void()> page_setup_callback_;
     std::function<void(bool)> navbar_callback_;
     std::function<bool(const std::string&)> window_action_callback_;
+    command::ScriptHost* script_host_ = nullptr;
+    std::atomic<std::uint64_t> sync_id_{0};
+    std::atomic<std::uint64_t> file_errors_{0};
     std::function<std::pair<std::vector<std::string>, std::string>()> workspace_list_callback_;
     std::function<int(std::vector<std::string>&)> tolerance_dialog_callback_;
     std::function<int(const std::string&, const std::vector<std::string>&, std::string&)> choose_dialog_callback_;

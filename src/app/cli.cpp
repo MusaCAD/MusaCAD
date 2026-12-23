@@ -27,7 +27,7 @@ bool is_ours(std::string_view a) {
     return a == "--help" || a == "-h" || a == "--version" || a == "-v" || a == "--check" ||
            a == "--plot" || a == "--paper" || a == "--portrait" || a == "--landscape" ||
            a == "--scale" || a == "--fit" || a == "--window" || a == "--extents" ||
-           a == "--monochrome" || a == "--dpi" || a == "--size" || a == "--background" || a == "--json" || a == "--lines" || a == "--dump-wiki-data";
+           a == "--monochrome" || a == "--dpi" || a == "--size" || a == "--background" || a == "--json" || a == "--lines" || a == "--script" || a == "--dump-wiki-data";
 }
 
 /// Parses "1:5" (or "1/5", or a bare "0.2") into plotted-mm per drawing-unit.
@@ -171,6 +171,14 @@ CliOptions parse_cli(int argc, const char* const* argv) {
             }
             o.r12 = v != "2000";
             have_version = true;
+            continue;
+        }
+        if (a == "--script") {
+            std::string_view v;
+            if (!need_value(i, a, v)) {
+                return o;
+            }
+            o.script = std::string(v);
             continue;
         }
         if (a == "--dump-wiki-data") {
@@ -323,8 +331,8 @@ CliOptions parse_cli(int argc, const char* const* argv) {
         return o;
     }
     if (want_convert) {
-        if (want_check || want_plot || !o.dump_path.empty()) {
-            o.error = "--convert does not go with --check, --plot or --dump-wiki-data";
+        if (want_check || want_plot || !o.script.empty() || !o.dump_path.empty()) {
+            o.error = "--convert does not go with --check, --plot, --script or --dump-wiki-data";
             return o;
         }
         if (!have_input || o.output.empty()) {
@@ -341,6 +349,15 @@ CliOptions parse_cli(int argc, const char* const* argv) {
             return o;
         }
         o.mode = CliOptions::Mode::Convert;
+        o.input_is_dxf = path_is_dxf(o.input);
+        return o;
+    }
+    if (!o.script.empty()) {
+        if (want_check || want_plot || !o.dump_path.empty()) {
+            o.error = "--script does not go with --check, --plot or --dump-wiki-data";
+            return o;
+        }
+        o.mode = CliOptions::Mode::Script;
         o.input_is_dxf = path_is_dxf(o.input);
         return o;
     }
@@ -386,6 +403,9 @@ std::string help_text() {
            "                                   .pdf, .svg, .png or .jpg file\n"
            "  musacad --convert <drawing> <output> [--dxf-version R12|2000]\n"
            "                                   save a drawing as .dxf (2000 unless given) or .musa\n"
+           "  musacad --script <file.scr> [<drawing>]\n"
+           "                                   run a script of commands without a window, on the\n"
+           "                                   drawing or on a new one\n"
            "  musacad --dump-wiki-data <out.json>\n"
            "                                   write the commands, ribbon and keyboard\n"
            "                                   shortcuts as JSON, for the documentation\n"
@@ -420,6 +440,7 @@ std::string help_text() {
            "  3  the output could not be written\n"
            "  4  --check: text overlaps text, leaves the frame, crosses a line (--lines)\n"
            "     or uses a character the font has no glyph for\n"
+           "  5  --script: a line of the script failed\n"
            "\n"
            "Single-dash options are passed through to Qt (e.g. -platform offscreen).\n";
 }

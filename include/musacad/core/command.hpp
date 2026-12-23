@@ -687,7 +687,9 @@ struct SelectWindowCommand {
 struct SelectAllCommand {
     bool announce = false; ///< "N found" at a "Select objects:" prompt
 };
-struct ClearSelectionCommand {};
+struct ClearSelectionCommand {
+    bool as_previous = false; ///< the set is what "Select objects: Previous" finds next
+};
 
 /// The rest of AutoCAD's "Select objects:" answers (issue #46). Each accumulates into
 /// the selection (or takes out of it with `remove`) and, with `announce`, echoes
@@ -1647,6 +1649,12 @@ struct DimGripMenuCommand {
 /// arcs/circles stay smooth at any zoom; panning never re-tessellates.
 struct SetViewScaleCommand {
     double world_per_px = 1.0;
+};
+
+/// Changes nothing: once a snapshot carries `id` (RenderSnapshot::sync_id), everything
+/// submitted before it has been done. A script waits for it between commands.
+struct SyncCommand {
+    std::uint64_t id = 0;
 };
 
 /// Builds a FINE-tolerance snapshot into a dedicated plot buffer (smooth arcs at any
@@ -2724,7 +2732,7 @@ using Command =
                  ChamferPolylineCommand,
                  RevcloudObjectCommand, RevcloudReverseCommand, ExplodeSelectionCommand,
                  SetPropertyCommand, SetLtscaleCommand, AddInsertCommand,
-                 BuildPlotSnapshotCommand, AddPageSetupCommand, RemovePageSetupCommand, ToggleFramesCommand, UpdateFieldsCommand, RenameObjectCommand, DataExtractCommand, NestedCopyCommand,
+                 SyncCommand, BuildPlotSnapshotCommand, AddPageSetupCommand, RemovePageSetupCommand, ToggleFramesCommand, UpdateFieldsCommand, RenameObjectCommand, DataExtractCommand, NestedCopyCommand,
                  ExportDimStylesCommand, ImportDimStylesCommand, JoinPickCommand,
                  JoinSelectionCommand, CreateDocumentCommand, SwitchDocumentCommand,
                  CloseDocumentCommand, CopyClipboardCommand, CutClipboardCommand, PasteDocumentCommand,
