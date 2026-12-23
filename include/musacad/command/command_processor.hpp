@@ -348,7 +348,14 @@ public:
     [[nodiscard]] std::string status_modes() const override;
     void set_drawing_props(core::DrawingProps p) { drawing_props_ = std::move(p); }
     [[nodiscard]] core::DrawingProps drawing_props() const override { return drawing_props_; }
-    [[nodiscard]] std::vector<std::string> block_names() const override { return block_names_; }
+    /// The drawing's blocks, without the anonymous ones (*U1): nobody names those.
+    [[nodiscard]] std::vector<std::string> block_names() const override {
+        std::vector<std::string> named = block_names_;
+        std::erase_if(named, [](const std::string& n) { return n.starts_with('*'); });
+        return named;
+    }
+    void set_edited_block(core::EditedBlock b) { edited_block_ = std::move(b); }
+    [[nodiscard]] core::EditedBlock edited_block() const override { return edited_block_; }
     void set_layouts(std::vector<std::string> names, std::uint8_t active) {
         layout_names_ = std::move(names);
         active_space_ = active;
@@ -515,6 +522,7 @@ private:
     std::uint16_t current_mleader_style_ = 0;
     core::EntityProps current_props_{};
     std::vector<std::string> block_names_;
+    core::EditedBlock edited_block_;
     std::shared_ptr<const std::vector<std::vector<core::Vec2>>> block_previews_;
     std::vector<core::LinetypeDef> linetypes_;
     std::vector<std::vector<core::BlockAttDefInfo>> block_attdefs_;

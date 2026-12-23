@@ -1274,7 +1274,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         if (bd != nullptr && !bd->content.attdefs.empty() && editable(store, in->props)) {
             AttribEditTarget t;
             t.handle = h;
-            t.block = in->block;
+            t.block = store.dynamic_source(in->block); // its attributes are that block's
             t.min = in->pos;
             t.max = in->pos;
             for (const InsertSeg& s : isegs) {

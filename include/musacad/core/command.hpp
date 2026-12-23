@@ -9,6 +9,7 @@
 #include <variant>
 #include <vector>
 
+#include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/block_attdef_info.hpp"
 #include "musacad/core/drawing_props.hpp"
 #include "musacad/core/entity_handle.hpp"
@@ -1864,6 +1865,43 @@ struct BlockEditCommand {
     bool save = true;
     std::uint64_t group = 0;
 };
+/// The Block Editor's parameters, actions and visibility states (BPARAMETER, BACTION, BVSTATE,
+/// BVHIDE, BVSHOW). Actions, Hide and Show take the selected objects.
+struct BlockParameterCommand {
+    enum class Op : std::uint8_t {
+        AddParameter,
+        DeleteParameter, ///< `name`, and its actions
+        AddAction,       ///< `action`, for the parameter `name`
+        DeleteActions,   ///< those of the parameter `name`
+        NewState,        ///< `name`, starting as `start` says; it becomes the current one
+        SetState,
+        RenameState, ///< to `new_name`
+        DeleteState,
+        MoveState, ///< one place up or down the list
+        Hide,      ///< in the current state, or in every one
+        Show,
+        ShowHidden, ///< everything shown until the next change of state
+    };
+    enum class Start : std::uint8_t { AsCurrent, HideAll, ShowAll };
+    Op op = Op::AddParameter;
+    BlockParameter parameter{};
+    BlockAction action{};
+    std::string name{};
+    std::string new_name{};
+    Start start = Start::AsCurrent;
+    bool all_states = false;
+    bool up = false;
+};
+/// A dynamic block reference's parameter set to `value` (or, `toggle`, a flip turned over); of
+/// `handle`, or of the selected ones. `reset` (RESETBLOCK): every parameter to the block's own.
+struct DynamicValueCommand {
+    EntityHandle handle{};
+    std::uint32_t parameter = 0;
+    Vec2 value{};
+    bool toggle = false;
+    bool reset = false;
+    std::uint64_t group = 0;
+};
 /// A polyline grip's menu (AutoCAD's multi-functional grips): at grip `index` of the
 /// polyline `handle`, add a vertex, remove the vertex, or turn the segment into an arc
 /// or a line. `pos` is where the new vertex goes for AddVertex (the grip when unset).
@@ -2731,6 +2769,7 @@ using Command =
                  InsertBlockCommand, WriteBlockCommand, RegenCommand, PeditCommand,
                  SetWipeoutFramesCommand, WipeoutFromPolylineCommand, AddAttDefCommand,
                  LayerPreviousCommand, SetLayerpModeCommand, LayerStateCommand, FindTextCommand, SpellTextsCommand, FieldObjectCommand,
+                 BlockParameterCommand, DynamicValueCommand,
                  TextCaseCommand, PropsFromPickCommand, ScaleDrawingCommand, MLeaderAlignCommand,
                  FlattenCommand, ChangeCommand, HatchBoundaryCommand, DimJogCommand, DimInspectCommand, TextExplodeCommand, TableStyleCommand,
                  TextCountCommand, TextFitCommand, GlobalAttEditCommand, VpScaleQueryCommand, SplineEditCommand,

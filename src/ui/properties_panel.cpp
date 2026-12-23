@@ -179,6 +179,21 @@ void PropertiesPanel::rebuild() {
             editors_[static_cast<int>(id)] = e;
             break;
         }
+        case PropEditor::List: {
+            auto* e = new QComboBox();
+            for (const std::string& c : f.choices) {
+                e->addItem(QString::fromStdString(c));
+            }
+            e->setCurrentIndex(f.value.choice);
+            connect(e, &QComboBox::activated, this, [this, id](int index) {
+                PropertyValue pv;
+                pv.choice = index;
+                emit_edit(id, pv);
+            });
+            current_form->addRow(label, e);
+            editors_[static_cast<int>(id)] = e;
+            break;
+        }
         case PropEditor::Text: {
             auto* e = new QLineEdit();
             if (varies) {

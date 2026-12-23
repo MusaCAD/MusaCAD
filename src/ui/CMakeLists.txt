@@ -20,6 +20,7 @@ add_library(musacad_ui STATIC
     transmit_dialog.cpp
     script_host.cpp
     spell_dialog.cpp
+    block_states_dialog.cpp
     plot_dialog.cpp
     ribbon_bar.cpp
     ribbon_layout.cpp

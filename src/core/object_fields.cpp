@@ -286,8 +286,7 @@ std::vector<ObjectProperty> object_properties(const GeometryStore& store, const 
     }
     case EntityKind::Insert: {
         const InsertData* i = store.insert(h);
-        const BlockDef* b = store.block(i->block);
-        words("Name", b != nullptr ? b->name : std::string());
+        words("Name", store.block_name(i->block));
         point("InsertionPoint", i->pos);
         number("Rotation", Kind::Angle, i->rotation);
         number("XScaleFactor", Kind::Number, i->scale_x);

@@ -219,8 +219,17 @@ Like dimensions, an insert resolves to **disjoint segment pairs** (each primitiv
 run, no phantom connectors); `closest_point` and the window/hover consumers step those
 pairs. Clicking anywhere on the instance's geometry selects the **whole insert** (one
 handle), and move/erase/copy act on the instance's transform — the shared definition is
-untouched. In-app block authoring (BLOCK/REFEDIT/EXPLODE/ATTDEF) is staged for a later
-phase; this phase is import + display + selection.
+untouched.
+
+**Dynamic blocks** keep this one path. A definition carries its parameters and actions
+(`DynamicBlock`, `dynamic_block.hpp`), which name the block's objects by
+`EntityProps::field_id`. A reference with values of its own points at an anonymous
+definition (`*U...`) made by `evaluate_dynamic` from the dynamic one; `dynamic_of` and
+`dynamic_values` on it say which block and which values. So drawing, picking, bounds,
+EXPLODE and DXF need nothing new, a second reference with the same values shares the
+definition, and undo restores the reference's block index. When the dynamic block is
+changed, its anonymous ones are made again. Native **v52** stores all of this in
+`DYNPARAMETER`, `DYNSTATE`, `DYNACTION` and `DYNVALUES` records inside the `BLOCKDEF`.
 
 ### Text: two render paths behind one layout (Phase 29)
 

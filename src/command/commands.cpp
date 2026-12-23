@@ -23634,4 +23634,6 @@ void LimitsCommand::cancel(CommandContext& ctx) {
     done_ = true;
 }
 
+std::optional<core::Vec2> ask_point(CommandContext& ctx, const std::string& text) { return read_point(ctx, text); }
+
 } // namespace musacad::command

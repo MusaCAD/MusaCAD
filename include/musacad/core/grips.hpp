@@ -23,6 +23,9 @@ enum class GripKind : std::uint8_t {
     DimDef,   ///< drags a dimension definition point (re-measures)
     DimLine,  ///< drags the dimension line offset (value unchanged)
     Segment,  ///< a polyline segment's midpoint: drag moves a straight segment or reshapes an arc
+    Parameter,  ///< a dynamic block's parameter: a point, a distance or an angle to drag
+    Flip,       ///< a dynamic block's flip: a click turns it over
+    Visibility, ///< a dynamic block's visibility: a click lists the states
 };
 
 /// Polyline segment grips carry `kSegmentGripBase + segment` as their index, so they

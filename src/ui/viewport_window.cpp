@@ -312,6 +312,11 @@ std::vector<core::SelectedDim> ViewportWindow::selected_dims() {
     return selected_dims_;
 }
 
+core::EditedBlock ViewportWindow::edited_block() {
+    std::scoped_lock lock(layers_mutex_);
+    return edited_block_;
+}
+
 std::vector<std::string> ViewportWindow::block_names() {
     std::scoped_lock lock(layers_mutex_);
     return block_names_;
@@ -1749,6 +1754,7 @@ void ViewportWindow::publish_state(const core::RenderSnapshot& snap) {
         } else {
             grips_cache_ = snap.grips;
         }
+        visibility_menus_ = snap.visibility_menus;
         text_targets_ = snap.text_edit_targets; // double-click-to-edit hit-test
         attrib_targets_ = snap.attrib_edit_targets; // EATTEDIT / double-click
         selection_summary_ = snap.selection_summary; // PR palette
@@ -1787,6 +1793,7 @@ void ViewportWindow::publish_state(const core::RenderSnapshot& snap) {
         mline_settings_ = snap.mline;
         current_mleader_style_ = snap.current_mleader_style;
         block_names_ = snap.block_names;
+        edited_block_ = snap.edited_block;
         block_attdefs_ = snap.block_attdefs;
         block_previews_ = snap.block_previews;
         style_previews_ = StylePreviews{snap.dimstyle_previews, snap.mleaderstyle_previews, snap.tablestyle_previews};
@@ -2235,6 +2242,14 @@ void ViewportWindow::render_loop(core::threading::stop_token token) {
     // RenderSession destroys GPU resources while its context is current.
 }
 
+namespace {
+/// A dynamic block's flip and visibility grips answer a click; the others are dragged.
+bool is_click_grip(const core::GripInfo& g) {
+    return g.kind == static_cast<std::uint8_t>(core::GripKind::Flip) ||
+           g.kind == static_cast<std::uint8_t>(core::GripKind::Visibility);
+}
+} // namespace
+
 void ViewportWindow::mousePressEvent(QMouseEvent* event) {
     // VPORTS: a press in another tile makes it the current viewport (AutoCAD: the click
     // that activates a viewport is not a pick; a running command simply continues there).
@@ -2297,7 +2312,11 @@ void ViewportWindow::mousePressEvent(QMouseEvent* event) {
                     std::scoped_lock lock(grips_mutex_);
                     ginfo = grips_cache_[static_cast<std::size_t>(gi)];
                 }
-                show_grip_menu(ginfo, event->globalPosition().toPoint());
+                if (is_click_grip(ginfo)) {
+                    click_dynamic_grip(ginfo, event->globalPosition().toPoint());
+                } else {
+                    show_grip_menu(ginfo, event->globalPosition().toPoint());
+                }
             } else if (box_pending_ || lasso_active_) {
                 box_pending_ = false; // right-click abandons a box in progress
                 lasso_active_ = false;
@@ -2411,6 +2430,10 @@ void ViewportWindow::mousePressEvent(QMouseEvent* event) {
             {
                 std::scoped_lock lock(grips_mutex_);
                 ginfo = grips_cache_[static_cast<std::size_t>(gi)];
+            }
+            if (is_click_grip(ginfo)) {
+                click_dynamic_grip(ginfo, event->globalPosition().toPoint());
+                return;
             }
             core::GripDragCommand begin{core::GripDragCommand::Phase::Begin, ginfo.handle, ginfo.index, {}, 0};
             for (const core::GripInfo& g : hot_grips_) {
@@ -3019,6 +3042,44 @@ void ViewportWindow::show_curve_grip_menu(const core::GripInfo& grip, QPoint glo
     bool radius = false;
     const std::optional<core::Vec2> anchor = grip_anchor_of(grip, radius);
     processor_->start_grip_mode(begin, grip.pos, anchor, radius);
+    rebuild_overlay();
+}
+
+void ViewportWindow::click_dynamic_grip(const core::GripInfo& grip, QPoint global) {
+    if (processor_ == nullptr || grip.index == 0) {
+        return;
+    }
+    core::DynamicValueCommand c;
+    c.handle = grip.handle;
+    c.parameter = grip.index - 1;
+    if (grip.kind == static_cast<std::uint8_t>(core::GripKind::Flip)) {
+        c.toggle = true;
+    } else {
+        core::VisibilityMenu states;
+        {
+            std::scoped_lock lock(grips_mutex_);
+            for (const core::VisibilityMenu& m : visibility_menus_) {
+                if (m.handle == grip.handle && m.parameter == c.parameter) {
+                    states = m;
+                }
+            }
+        }
+        QMenu menu;
+        menu.setObjectName(QStringLiteral("VisibilityMenu"));
+        for (std::size_t i = 0; i < states.states.size(); ++i) {
+            QAction* a = menu.addAction(QString::fromStdString(states.states[i]).replace('&', QStringLiteral("&&")));
+            a->setCheckable(true);
+            a->setChecked(i == states.current);
+            a->setData(static_cast<int>(i));
+        }
+        const QAction* chosen = menu.exec(global);
+        if (chosen == nullptr || chosen->data().toInt() == static_cast<int>(states.current)) {
+            return;
+        }
+        c.value.x = chosen->data().toInt();
+    }
+    c.group = processor_->begin_group();
+    engine_.submit(c);
     rebuild_overlay();
 }
 

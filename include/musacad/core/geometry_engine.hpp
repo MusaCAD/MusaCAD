@@ -156,6 +156,9 @@ private:
         std::vector<EntityHandle> added;
         bool bedit = false;                ///< the Block Editor's session (BEDIT)
         std::vector<EntityHandle> hidden;  ///< what BEDIT hid, shown again at BCLOSE
+        DynamicBlock dynamic;              ///< the block's parameters, as they are edited
+        std::size_t state = 0;             ///< the current visibility state
+        std::vector<EntityHandle> state_hidden; ///< what it hides
     };
     /// LAYERP: the layer settings before a change to them, and the current layer's name.
     struct LayerpState {
@@ -689,8 +692,32 @@ private:
     void apply_load_block_file(const LoadBlockFileCommand& c);
     void apply_set_data_link(const SetDataLinkCommand& c);
     void apply_dim_break(const DimBreakCommand& c);
+    bool opening_block_ = false; ///< REFEDIT explodes the reference: its objects keep their numbers
     bool open_refedit(EntityHandle h, std::uint64_t group); ///< REFEDIT on `h` (and BEDIT's reference)
     void apply_block_edit(const BlockEditCommand& c);
+    // Dynamic blocks (block_editor.cpp).
+    void apply_block_parameter(const BlockParameterCommand& c);
+    void apply_dynamic_value(const DynamicValueCommand& c);
+    /// The object's EntityProps::field_id, given to it when it has none (0: none is left).
+    std::uint32_t object_id(EntityHandle h);
+    void give_object_id(EntityHandle h, std::uint16_t id);
+    /// The Block Editor's objects, those the visibility state hides among them.
+    [[nodiscard]] std::vector<EntityHandle> edited_objects() const;
+    void show_block_state(bool everything = false);
+    [[nodiscard]] DynamicBlock edited_dynamic() const; ///< without the objects erased meanwhile
+    [[nodiscard]] GeometryStore with_parameters_drawn() const;
+    struct DynamicReference {
+        std::uint16_t source = 0; ///< the dynamic block
+        ParameterValues values;
+    };
+    [[nodiscard]] std::optional<DynamicReference> dynamic_reference(EntityHandle h) const;
+    /// The dynamic reference whose parameter's grip is dragged, with the value it has there.
+    [[nodiscard]] std::optional<DynamicReference> dragged_dynamic() const;
+    /// The block that shows `source` with these values: itself, one there is, or a new one.
+    std::uint16_t dynamic_instance(std::uint16_t source, ParameterValues values);
+    void redraw_dynamic(std::uint16_t source, const DynamicBlock& before);
+    void append_dynamic_fields(SelectionSummary& summary) const;
+    bool set_dynamic_property(PropertyId id, const PropertyValue& value, std::uint64_t group);
     void apply_layer_merge(const LayerMergeCommand& c);
     void apply_hatch_extras(AddHatchCommand& cmd, const HatchExtras& x) const; ///< -HATCH's Origin, LAyer, COlor
     void apply_attout(const AttOutCommand& c);

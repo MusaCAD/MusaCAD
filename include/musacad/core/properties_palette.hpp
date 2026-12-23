@@ -118,7 +118,24 @@ enum class PropEditor : std::uint8_t {
     DimTolModeCombo,   ///< value.choice = TolMode (0=None..4=Reference); NOT a ByStyle combo
     DimTextFitCombo,   ///< value.choice: 0=ByStyle, 1=Auto, 2=Inside, 3=Outside
     TransparencyCombo, ///< value.flag = ByLayer; value.text "ByBlock"; else value.num = percent
+    List,              ///< value.choice = index into PropertyField::choices
 };
+
+/// A dynamic block's parameters have rows of their own: the parameter's place in the block,
+/// and for a point's which of its two numbers.
+inline constexpr std::uint16_t kFirstDynamicProperty = 0x8000;
+[[nodiscard]] constexpr PropertyId dynamic_property(std::size_t parameter, std::size_t part) noexcept {
+    return static_cast<PropertyId>(kFirstDynamicProperty + parameter * 2 + part);
+}
+[[nodiscard]] constexpr bool dynamic_property_of(PropertyId id, std::size_t& parameter, std::size_t& part) noexcept {
+    const auto n = static_cast<std::uint16_t>(id);
+    if (n < kFirstDynamicProperty) {
+        return false;
+    }
+    parameter = (n - kFirstDynamicProperty) / 2u;
+    part = (n - kFirstDynamicProperty) % 2u;
+    return true;
+}
 
 /// A typed value carried by a field / a SetPropertyCommand. Only the members
 /// relevant to the field's editor are meaningful; equality compares all so the
@@ -227,6 +244,7 @@ struct PropertyField {
     PropEditor editor = PropEditor::ReadOnly;
     bool varies = false; ///< values differ across the selection
     PropertyValue value{};
+    std::vector<std::string> choices{}; ///< PropEditor::List
 
     friend bool operator==(const PropertyField&, const PropertyField&) = default;
 };

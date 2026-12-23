@@ -3261,6 +3261,9 @@ private:
     bool done_ = false;
 };
 
+/// The point `text` gives at a prompt for one, said back; nothing (and why) when it is none.
+[[nodiscard]] std::optional<core::Vec2> ask_point(CommandContext& ctx, const std::string& text);
+
 /// BEDIT / -BEDIT: the Block Editor on a block -- `Enter block name or [?]:` (BEDIT picks it
 /// in the Edit Block Definition window where there is one). BCLOSE: `Save changes to block?
 /// [Yes/No] <Yes>:`, then the drawing back. BSAVE: the block saved, the editor kept open.

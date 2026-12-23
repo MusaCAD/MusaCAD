@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/block_attdef_info.hpp"
 #include "musacad/core/drawing_props.hpp"
 #include "musacad/core/entity_handle.hpp"
@@ -151,6 +152,21 @@ struct SelectedDim {
     std::vector<Vec2> points;
 };
 
+/// The Block Editor's block: whether one is open, its parameters, and its visibility state.
+struct EditedBlock {
+    bool open = false;
+    DynamicBlock dynamic;
+    std::size_t state = 0;
+};
+
+/// The menu of a dynamic block's visibility grip: its states, and the one shown.
+struct VisibilityMenu {
+    EntityHandle handle;
+    std::uint32_t parameter = 0;
+    std::vector<std::string> states;
+    std::size_t current = 0;
+};
+
 /// A grip handle published for the selected set: its world position plus the
 /// (handle, index) the UI sends back to begin a drag, and its role for colouring.
 struct GripInfo {
@@ -278,6 +294,7 @@ struct RenderSnapshot {
     Vec2 insbase{0.0, 0.0};             // INSBASE (BASE)
     bool block_editor = false;          // BEDIT is open
     bool block_test = false;            // temporary BTESTBLOCK session
+    EditedBlock edited_block;           // BPARAMETER, BACTION, BVSTATE
     std::vector<DataLink> data_links;   // DATALINK
     std::vector<std::uint8_t> layer_used; // per layer: 1 when an entity is on it
     std::uint64_t checksum = 0;
@@ -438,6 +455,7 @@ struct RenderSnapshot {
     std::string image_dir;   ///< the drawing's directory; "" for an unsaved drawing
     std::uint8_t image_frame = 1; ///< IMAGEFRAME: 0 hidden, 1 shown (and plotted), 2 shown
     std::vector<GripInfo> grips;
+    std::vector<VisibilityMenu> visibility_menus; ///< of the selected dynamic blocks
     int hot_grip = -1;
     bool hot_grip_hover = false; ///< the hot grip is under the cursor, not grabbed (GRIPHOVER's colour)
     std::vector<Vec2> grip_preview_segments;
@@ -526,6 +544,7 @@ struct RenderSnapshot {
         image_defs.clear();
         image_dir.clear();
         grips.clear();
+        visibility_menus.clear();
         hot_grip = -1;
         hot_grip_hover = false;
         grip_preview_segments.clear();

@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "musacad/core/drawing_props.hpp"
+#include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/entity_handle.hpp"
 #include "musacad/core/generational_arena.hpp"
 #include "musacad/core/hatch_pattern.hpp"
@@ -597,6 +598,12 @@ struct BlockDef {
     /// The block's units (an INSUNITS code; 0 unitless): an insert of it is scaled from
     /// them to the drawing's, as AutoCAD's Block unit scales it.
     std::uint8_t units = 0;
+    /// Its parameters, actions and visibility states, when it is a dynamic block.
+    DynamicBlock dynamic{};
+    /// An anonymous block that shows a dynamic block with values of a reference's own: the
+    /// dynamic block's name, and the values.
+    std::string dynamic_of{};
+    ParameterValues dynamic_values{};
 };
 
 /// Structure-of-Arrays geometry storage. Each primitive kind lives in its own
@@ -1018,6 +1025,16 @@ public:
     /// Goes up whenever a block definition is added, changed, renamed or removed.
     [[nodiscard]] std::uint64_t blocks_serial() const noexcept { return blocks_serial_; }
     [[nodiscard]] const BlockDef* block(std::uint16_t index) const noexcept;
+    /// The dynamic block that block `index` shows with other values, or `index` itself.
+    [[nodiscard]] std::uint16_t dynamic_source(std::uint16_t index) const noexcept;
+    /// The parameters' values in block `index`: its own, or the dynamic block's.
+    [[nodiscard]] ParameterValues dynamic_values_of(std::uint16_t index) const;
+    /// The name a reference to block `index` goes by: a dynamic block's, whatever its values.
+    [[nodiscard]] const std::string& block_name(std::uint16_t index) const noexcept;
+    /// A point of the drawing in the coordinates of the reference's block, and back; nothing
+    /// when the reference has a scale of zero.
+    [[nodiscard]] std::optional<Vec2> into_block(const InsertData& in, Vec2 p) const noexcept;
+    [[nodiscard]] Vec2 out_of_block(const InsertData& in, Vec2 p) const noexcept;
     /// Adds a block definition, or returns the existing index if the name is taken.
     std::uint16_t add_block(const BlockDef& def);
     /// Replaces an existing definition in place (every insert of it updates).
@@ -1305,6 +1322,11 @@ public:
         }
         if (hit == nullptr) {
             return false;
+        }
+        for (BlockDef& b : blocks_) {
+            if (same_table_name(b.dynamic_of, from)) {
+                b.dynamic_of = std::string(to);
+            }
         }
         hit->name = std::string(to);
         ++blocks_serial_;

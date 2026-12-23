@@ -12,6 +12,11 @@
     <file>blend.svg</file>
     <file>block.svg</file>
     <file>block-test.svg</file>
+    <file>block-parameter.svg</file>
+    <file>block-action.svg</file>
+    <file>block-states.svg</file>
+    <file>block-hide.svg</file>
+    <file>block-show.svg</file>
     <file>block-close.svg</file>
     <file>break.svg</file>
     <file>c-coincident.svg</file>

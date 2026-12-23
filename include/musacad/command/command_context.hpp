@@ -634,6 +634,8 @@ public:
     /// as last published; COLOR, LINETYPE and LWEIGHT change them.
     [[nodiscard]] virtual core::EntityProps current_props() const { return {}; }
     /// The drawing's block-definition names (INSERT ? and the prompt default).
+    /// The Block Editor's block (BPARAMETER, BACTION, BVSTATE).
+    [[nodiscard]] virtual core::EditedBlock edited_block() const { return {}; }
     [[nodiscard]] virtual std::vector<std::string> block_names() const { return {}; }       ///< may be null in tests
     /// A block's geometry as segment pairs about its base point, at the size INSERT puts it in
     /// at scale 1 (its units to the drawing's) -- INSERT's preview. Empty when not known.

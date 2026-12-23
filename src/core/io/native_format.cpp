@@ -1492,6 +1492,59 @@ std::string serialize_native(const Document& doc) {
             s += enc(b.xref_path); // spaces travel as 0x1F, like PAGESETUP strings
             s += '\n';
         }
+        // v52: a dynamic block. Names travel as XREFPATH's do; a list starts with its count.
+        const auto number = [&](double v) {
+            s += ' ';
+            append_double(s, v);
+        };
+        const auto count = [&](std::uint64_t v) {
+            s += ' ';
+            append_uint(s, v);
+        };
+        for (const BlockParameter& p : b.dynamic.parameters) {
+            s += "DYNPARAMETER";
+            count(static_cast<std::uint64_t>(p.kind));
+            s += ' ' + enc(p.name);
+            for (const double v : {p.a.x, p.a.y, p.b.x, p.b.y, p.step, p.min, p.max}) {
+                number(v);
+            }
+            count(p.list.size());
+            for (const double v : p.list) {
+                number(v);
+            }
+            s += '\n';
+            for (const BlockVisibilityState& state : p.states) {
+                s += "DYNSTATE " + enc(state.name);
+                count(state.hidden.size());
+                for (const std::uint32_t id : state.hidden) {
+                    count(id);
+                }
+                s += '\n';
+            }
+        }
+        for (const BlockAction& a : b.dynamic.actions) {
+            s += "DYNACTION";
+            count(static_cast<std::uint64_t>(a.kind));
+            count(a.parameter);
+            count(a.whole ? 1 : 0);
+            for (const double v : {a.lo.x, a.lo.y, a.hi.x, a.hi.y, a.spacing, a.multiplier, a.offset}) {
+                number(v);
+            }
+            count(a.members.size());
+            for (const std::uint32_t id : a.members) {
+                count(id);
+            }
+            s += '\n';
+        }
+        if (!b.dynamic_of.empty()) {
+            s += "DYNVALUES " + enc(b.dynamic_of);
+            count(b.dynamic_values.size());
+            for (const Vec2& v : b.dynamic_values) {
+                number(v.x);
+                number(v.y);
+            }
+            s += '\n';
+        }
         emit_block_content(b);
         s += "ENDBLOCKDEF\n";
     }
@@ -3980,6 +4033,88 @@ IoResult parse_native(std::string_view text, Document& out) {
                 }
             }
             cur_block.xref_path = path;
+        } else if (key == "DYNPARAMETER" || key == "DYNSTATE" || key == "DYNACTION" || key == "DYNVALUES") {
+            if (!in_block) {
+                return fail(std::string(key) + " outside a block");
+            }
+            std::size_t at = 1;
+            bool good = true;
+            const auto number = [&] {
+                double v = 0.0;
+                good = good && at < tok.size() && to_double(tok[at++], v);
+                return v;
+            };
+            const auto whole = [&]() -> std::uint64_t {
+                std::uint64_t v = 0;
+                good = good && at < tok.size() && to_uint(tok[at++], v);
+                return v;
+            };
+            const auto words = [&] {
+                std::string v;
+                good = good && at < tok.size();
+                if (good) {
+                    v = std::string(tok[at++]);
+                    std::replace(v.begin(), v.end(), '\x1f', ' ');
+                }
+                return v;
+            };
+            // A count the line cannot hold is refused before anything is made of it.
+            const auto many = [&](std::size_t each) -> std::size_t {
+                const std::uint64_t n = whole();
+                good = good && n <= (tok.size() - std::min(at, tok.size())) / each;
+                return good ? static_cast<std::size_t>(n) : 0;
+            };
+            const auto ids = [&](std::vector<std::uint32_t>& list) {
+                for (std::size_t n = many(1); n > 0; --n) {
+                    list.push_back(static_cast<std::uint32_t>(whole()));
+                }
+            };
+            DynamicBlock& dyn = cur_block.dynamic;
+            if (key == "DYNPARAMETER") {
+                BlockParameter p;
+                const std::uint64_t kind = whole();
+                good = good && kind <= static_cast<std::uint64_t>(BlockParameter::Kind::Visibility);
+                p.kind = static_cast<BlockParameter::Kind>(kind);
+                p.name = words();
+                for (double* v : {&p.a.x, &p.a.y, &p.b.x, &p.b.y, &p.step, &p.min, &p.max}) {
+                    *v = number();
+                }
+                for (std::size_t n = many(1); n > 0; --n) {
+                    p.list.push_back(number());
+                }
+                dyn.parameters.push_back(std::move(p));
+            } else if (key == "DYNSTATE") {
+                BlockVisibilityState state;
+                state.name = words();
+                ids(state.hidden);
+                good = good && !dyn.parameters.empty();
+                if (good) {
+                    dyn.parameters.back().states.push_back(std::move(state));
+                }
+            } else if (key == "DYNACTION") {
+                BlockAction a;
+                const std::uint64_t kind = whole();
+                const std::uint64_t parameter = whole();
+                good = good && kind <= static_cast<std::uint64_t>(BlockAction::Kind::Flip) &&
+                       parameter < dyn.parameters.size();
+                a.kind = static_cast<BlockAction::Kind>(kind);
+                a.parameter = static_cast<std::uint32_t>(parameter);
+                a.whole = whole() != 0;
+                for (double* v : {&a.lo.x, &a.lo.y, &a.hi.x, &a.hi.y, &a.spacing, &a.multiplier, &a.offset}) {
+                    *v = number();
+                }
+                ids(a.members);
+                dyn.actions.push_back(std::move(a));
+            } else {
+                cur_block.dynamic_of = words();
+                for (std::size_t n = many(2); n > 0; --n) {
+                    const double x = number();
+                    cur_block.dynamic_values.push_back({x, number()});
+                }
+            }
+            if (!good) {
+                return fail("malformed " + std::string(key));
+            }
         } else if (key == "ENDBLOCKDEF") {
             if (in_block) {
                 doc.block_defs.push_back(std::move(cur_block));
