@@ -8,9 +8,15 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 
 ## Unreleased
 
+### Added
+- `XREF` **Bind** makes a reference part of the drawing, and **Path** points it at another
+  file. Both can be undone (#174).
+
 ### Fixed
 - Plotting, printing, plot preview and pictures copied to the clipboard from the program's
   window include attached images. Only `musacad --plot` had them before.
+- Data links with a relative path are found from the drawing's folder, not from the folder
+  the program was started in (#177).
 
 ## 0.11.0 - 2026-12-21
 

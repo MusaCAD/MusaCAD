@@ -2037,6 +2037,30 @@ struct XrefDetachCommand {
     std::string name;
     std::uint64_t group = 0;
 };
+/// XREF Bind: `name` ("*" = every xref) becomes an ordinary block of the drawing. Its own
+/// blocks, "name|block", are renamed "name$0$block"; or "block" with `insert`, when the
+/// drawing has none of that name.
+struct XrefBindCommand {
+    std::string name;
+    bool insert = false;
+    std::uint64_t group = 0;
+};
+/// XREF Path: `name` is read from another file from now on.
+struct XrefPathCommand {
+    std::string name;
+    std::string path;
+    std::uint64_t group = 0;
+};
+/// What Bind and Path changed, for undo and redo: names and source files of blocks.
+struct XrefChangeCommand {
+    struct Change {
+        std::string from;
+        std::string to;
+        std::string from_path{};
+        std::string to_path{};
+    };
+    std::vector<Change> changes;
+};
 /// XREF ?: report the attached drawings and where they come from.
 struct XrefListCommand {};
 /// ATTDISP: 0 Normal (each attribute's own Invisible mode), 1 all ON, 2 all OFF.
@@ -2687,6 +2711,7 @@ using Command =
                  SetImageFrameCommand, SetActiveSpaceCommand, LayoutCommand, AddViewportCommand,
                  CreateViewportCommand, SetViewportViewCommand, EnterMspaceCommand, LeaveMspaceCommand,
                  XrefAttachCommand, XrefReloadCommand, XrefDetachCommand, XrefListCommand,
+                 XrefBindCommand, XrefPathCommand, XrefChangeCommand,
                  SetImagePolyClipCommand, SetViewportLayerFreezeCommand,
                  SetInsertAttribsCommand, SetBlockAttDefsCommand, VportsCommand,
                  DividePathCommand, BreakCommand,

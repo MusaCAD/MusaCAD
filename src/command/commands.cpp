@@ -10712,7 +10712,7 @@ void MviewCommand::input(CommandContext& ctx, const std::string& text) {
 void XrefCommand::start(CommandContext& ctx) {
     ctx.clear_last_point();
     state_ = State::Option;
-    ctx.set_prompt("Enter an option [?/Attach/Detach/Reload] <Attach>: ");
+    ctx.set_prompt("Enter an option [?/Attach/Bind/Detach/Path/Reload] <Attach>: ");
 }
 
 void XrefCommand::cancel(CommandContext& ctx) {
@@ -10730,14 +10730,17 @@ void XrefCommand::input(CommandContext& ctx, const std::string& text) {
             done_ = true;
             return;
         }
-        if (u == "D" || u == "DETACH" || u == "R" || u == "RELOAD") {
-            detach_ = u == "D" || u == "DETACH";
+        if (u == "D" || u == "DETACH" || u == "R" || u == "RELOAD" || u == "B" || u == "BIND" || u == "P" || u == "PATH") {
+            op_ = u[0] == 'D' ? Op::Detach : u[0] == 'B' ? Op::Bind : u[0] == 'P' ? Op::Path : Op::Reload;
             state_ = State::Name;
-            ctx.set_prompt(detach_ ? "Enter xref name to detach: " : "Enter xref name to reload <all>: ");
+            ctx.set_prompt(op_ == Op::Detach ? "Enter xref name to detach: "
+                           : op_ == Op::Bind ? "Enter xref name to bind, or * for all: "
+                           : op_ == Op::Path ? "Enter xref name to edit its path: "
+                                             : "Enter xref name to reload <all>: ");
             return;
         }
         if (!(t.empty() || u == "A" || u == "ATTACH")) {
-            ctx.echo("Enter ?, Attach, Detach or Reload.");
+            ctx.echo("Enter ?, Attach, Bind, Detach, Path or Reload.");
             return;
         }
         state_ = State::File;
@@ -10799,17 +10802,48 @@ void XrefCommand::input(CommandContext& ctx, const std::string& text) {
         return;
     }
     case State::Name:
-        if (detach_) {
-            if (t.empty()) {
-                ctx.echo("An xref name is required.");
-                return;
-            }
-            ctx.submit(core::XrefDetachCommand{t, ctx.group_id()});
-        } else {
+        if (op_ == Op::Reload) {
             ctx.submit(core::XrefReloadCommand{t});
+            done_ = true;
+            return;
         }
+        if (t.empty()) {
+            ctx.echo("An xref name is required.");
+            return;
+        }
+        if (op_ == Op::Detach) {
+            ctx.submit(core::XrefDetachCommand{t, ctx.group_id()});
+            done_ = true;
+            return;
+        }
+        name_ = t;
+        state_ = op_ == Op::Bind ? State::BindType : State::NewPath;
+        ctx.set_prompt(op_ == Op::Bind ? "Enter bind type [Bind/Insert] <Bind>: "
+                                       : "Enter new path (~ for the file dialog): ");
+        return;
+    case State::BindType:
+        if (!(u.empty() || u == "B" || u == "BIND" || u == "I" || u == "INSERT")) {
+            ctx.echo("Enter Bind or Insert.");
+            return;
+        }
+        ctx.submit(core::XrefBindCommand{name_, u == "I" || u == "INSERT", ctx.group_id()});
         done_ = true;
         return;
+    case State::NewPath: {
+        std::string file = t;
+        if (t == "~") {
+            file = ctx.view() != nullptr ? ctx.view()->open_file_dialog("Drawings (*.musa *.dxf);;All files (*)")
+                                         : std::string();
+        }
+        if (file.empty()) {
+            ctx.echo(t.empty() ? "A file name is required (~ opens the file dialog)." : "*Cancel*");
+            done_ = !t.empty();
+            return;
+        }
+        ctx.submit(core::XrefPathCommand{name_, file, ctx.group_id()});
+        done_ = true;
+        return;
+    }
     }
 }
 

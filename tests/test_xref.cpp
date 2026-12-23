@@ -4,6 +4,7 @@
 // XREF (#25): an attached drawing is a block that follows its file -- attach with its own
 // blocks carried along, reload after the file changes, detach, the file forms, the command.
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <filesystem>
@@ -209,4 +210,63 @@ TEST_CASE("#25 commands: XREF Attach (typed path and the dialog), Detach, Reload
     h.proc.submit_line("XREF");
     h.proc.submit_line("?");
     CHECK(h.last<XrefListCommand>() != nullptr);
+}
+
+TEST_CASE("#174 XREF Bind makes the reference part of the drawing, and undoes in one step") {
+    const std::string src = write_source(10.0, "bind");
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(XrefAttachCommand{src, {0, 0}, 1.0, 0.0, 1});
+    const auto has = [](const RenderSnapshot& s, const char* name) {
+        return std::find(s.block_names.begin(), s.block_names.end(), name) != s.block_names.end();
+    };
+    REQUIRE(wait_until(engine, [&](const auto& s) { return has(s, "part|SUB"); }));
+    engine.submit(XrefBindCommand{"PART", false, 2});
+    REQUIRE(wait_until(engine, [&](const auto& s) { return has(s, "part$0$SUB") && !has(s, "part|SUB"); }));
+    // Its file no longer matters: a reload finds no xref.
+    write_source(50.0, "bind");
+    engine.submit(XrefReloadCommand{});
+    engine.submit(SyncCommand{7});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.sync_id == 7; }));
+    CHECK(segments_near(engine.snapshot(), {0, 0}, {10, 0}) == 1);
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [&](const auto& s) { return has(s, "part|SUB") && !has(s, "part$0$SUB"); }));
+    engine.submit(XrefReloadCommand{"part"});
+    REQUIRE(wait_until(engine, [](const auto& s) { return segments_near(s, {0, 0}, {50, 0}) == 1; }));
+    // Insert: the nested block goes by its own name.
+    engine.submit(XrefBindCommand{"*", true, 3});
+    REQUIRE(wait_until(engine, [&](const auto& s) { return has(s, "SUB"); }));
+    engine.stop();
+}
+
+TEST_CASE("#174 XREF Path: read from another file, undone and redone") {
+    const std::string one = write_source(10.0, "path1");
+    const std::string two = write_source(33.0, "path2");
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(XrefAttachCommand{one, {0, 0}, 1.0, 0.0, 1});
+    REQUIRE(wait_until(engine, [](const auto& s) { return segments_near(s, {0, 0}, {10, 0}) == 1; }));
+    engine.submit(XrefPathCommand{"part", two, 2});
+    REQUIRE(wait_until(engine, [](const auto& s) { return segments_near(s, {0, 0}, {33, 0}) == 1; }));
+    engine.submit(XrefPathCommand{"part", two + ".absent", 3}); // refused: nothing changes
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return segments_near(s, {0, 0}, {10, 0}) == 1; }));
+    engine.submit(RedoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return segments_near(s, {0, 0}, {33, 0}) == 1; }));
+    engine.stop();
+}
+
+TEST_CASE("#174 commands: XREF Bind and Path") {
+    ProcHarness h;
+    for (const char* line : {"XREF", "B", "part", "I"}) {
+        h.proc.submit_line(line);
+    }
+    REQUIRE(h.last<XrefBindCommand>() != nullptr);
+    CHECK(h.last<XrefBindCommand>()->name == "part");
+    CHECK(h.last<XrefBindCommand>()->insert);
+    for (const char* line : {"XREF", "P", "part", "~"}) {
+        h.proc.submit_line(line);
+    }
+    REQUIRE(h.last<XrefPathCommand>() != nullptr);
+    CHECK(h.last<XrefPathCommand>()->path == "/tmp/picked.musa");
 }
