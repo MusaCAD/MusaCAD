@@ -26,6 +26,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   references or add a DXF copy (#177).
 - `XREF` **Bind** makes a reference part of the drawing, and **Path** points it at another
   file. Both can be undone (#174).
+- Dynamic blocks. In the Block Editor, `BPARAMETER` adds a distance, point, angle, flip or
+  visibility parameter, and `BACTION` says what it does: move, stretch, scale, array, rotate
+  or flip. `BVSTATE`, `BVHIDE` and `BVSHOW` set up visibility states. Each reference then has
+  grips and rows in Properties for its own values, and `RESETBLOCK` puts them back (#75).
 - `SPELL` checks the spelling of the drawing's text, attributes, tables and dimensions. It
   uses the Hunspell dictionaries on your computer and remembers the words you add (#62).
 - Fields of objects: a text can show the area, length, layer or another property of an

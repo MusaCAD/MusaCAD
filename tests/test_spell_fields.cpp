@@ -213,6 +213,8 @@ TEST_CASE("#62 FIELD: formulas and number formats") {
 TEST_CASE("#62 FIELD: an object's property follows the object, and is kept in the drawing") {
     GeometryEngine engine;
     engine.start();
+    engine.submit(AddLayerCommand{Layer{"Holes"}});
+    engine.submit(SetCurrentLayerCommand{1});
     engine.submit(AddCircleCommand{{0, 0}, 10.0, 1});
     engine.submit(FieldObjectCommand{{10, 0}, 0.5});
     REQUIRE(wait_until(engine, [](const auto& s) { return s.field_object != nullptr; }));
@@ -242,8 +244,10 @@ TEST_CASE("#62 FIELD: an object's property follows the object, and is kept in th
     engine.submit(UndoLastGroupCommand{});
     engine.submit(UndoLastGroupCommand{});
     CHECK(shows(area, "####"));
+    engine.submit(SetCurrentLayerCommand{0});
     engine.submit(RedoLastGroupCommand{});
     CHECK(shows(area, "314.16"));
+    CHECK(text::expand_fields("%<\\AcObjProp Object(%<\\_ObjId " + id + ">%).Layer>%") == "Holes");
     engine.stop();
 }
 

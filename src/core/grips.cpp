@@ -700,6 +700,18 @@ void grips_of(const GeometryStore& store, EntityHandle h, std::vector<Grip>& out
     case EntityKind::Insert: {
         const InsertData* in = store.insert(h);
         push(out, in->pos, GripKind::Move, 0); // insertion point moves the instance
+        // A dynamic block's parameters: grip i + 1 is parameter i's.
+        if (const BlockDef* def = store.block(store.dynamic_source(in->block)); def != nullptr && !def->dynamic.empty()) {
+            const auto placed = placed_parameters(def->dynamic, store.dynamic_values_of(in->block));
+            for (std::size_t i = 0; i < placed.size(); ++i) {
+                const BlockParameter::Kind kind = def->dynamic.parameters[i].kind;
+                push(out, store.out_of_block(*in, placed[i].grip),
+                     kind == BlockParameter::Kind::Flip         ? GripKind::Flip
+                     : kind == BlockParameter::Kind::Visibility ? GripKind::Visibility
+                                                                : GripKind::Parameter,
+                     static_cast<std::uint32_t>(i + 1));
+            }
+        }
         break;
     }
     case EntityKind::Viewport: {
@@ -1194,7 +1206,9 @@ Command edit_for_grip_drag(const GeometryStore& store, EntityHandle h, std::uint
                     x.block.pos = newpos; // text grip
                 }
             } else if constexpr (std::is_same_v<T, AddInsertCommand>) {
-                x.pos = newpos; // insertion-point grip moves the whole instance
+                if (grip_index == 0) { // a dynamic block's parameters are the engine's to set
+                    x.pos = newpos;    // insertion-point grip moves the whole instance
+                }
             } else if constexpr (std::is_same_v<T, AddHatchCommand>) {
                 // The grip index is the flat vertex index across all boundary loops.
                 std::uint32_t idx = 0;

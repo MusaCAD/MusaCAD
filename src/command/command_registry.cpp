@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cctype>
 
+#include "musacad/command/block_commands.hpp"
 #include "musacad/command/commands.hpp"
 #include "musacad/command/dyn_fields.hpp"
 #include "musacad/core/dimension.hpp"
@@ -455,6 +456,20 @@ CommandRegistry CommandRegistry::make_default() {
         "assets/ribbon/block-test.svg", "Try the current block in a temporary session without changing its definition.");
     reg({"BCLOSETEST"}, [] { return std::make_unique<BlockEditUiCommand>(BlockEditUiCommand::Mode::CloseTest); },
         "assets/ribbon/block-close.svg", "Discard test changes and return to the Block Editor.");
+    reg({"BPARAMETER"}, [] { return std::make_unique<BlockParameterUiCommand>(); }, "assets/ribbon/block-parameter.svg",
+        "Add a parameter to the block: what its references can set, such as a length, an angle, a flip or a visibility.");
+    reg({"BACTION", "BACTIONTOOL"}, [] { return std::make_unique<BlockActionUiCommand>(); }, "assets/ribbon/block-action.svg",
+        "Say what a parameter does to the block's objects: move, stretch, scale, array, rotate or flip them.");
+    reg({"BVSTATE"}, [] { return std::make_unique<BlockStateUiCommand>(false); }, "assets/ribbon/block-states.svg",
+        "The block's visibility states: make, rename, order and delete them.");
+    reg({"-BVSTATE"}, [] { return std::make_unique<BlockStateUiCommand>(true); }, "",
+        "The block's visibility states at the command line.");
+    reg({"BVHIDE"}, [] { return std::make_unique<BlockVisibilityUiCommand>(true); }, "assets/ribbon/block-hide.svg",
+        "Hide objects in the current visibility state of the block, or in every one.");
+    reg({"BVSHOW"}, [] { return std::make_unique<BlockVisibilityUiCommand>(false); }, "assets/ribbon/block-show.svg",
+        "Show objects hidden in the current visibility state of the block, or in every one.");
+    reg({"RESETBLOCK"}, [] { return std::make_unique<ResetBlockUiCommand>(); }, "",
+        "Put dynamic block references back to the block's own values.");
     reg({"EXTRIM"}, [] { return std::make_unique<ExtrimUiCommand>(); }, "",
         "Trim everything crossing a cutting edge on one side of it.");
     reg({"VPSYNC"}, [] { return std::make_unique<VpSyncUiCommand>(); }, "",

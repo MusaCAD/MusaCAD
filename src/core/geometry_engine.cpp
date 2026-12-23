@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Pranay Kiran
 
+#include "musacad/core/command_edits.hpp"
 #include "musacad/core/object_fields.hpp"
 #include "musacad/core/geometry_engine.hpp"
 #include "musacad/core/image.hpp"
@@ -794,7 +795,7 @@ void GeometryEngine::select_similar(std::uint32_t mode) {
             return false;
         }
         if ((mode & 128u) != 0 && a.kind == EntityKind::Insert &&
-            store_.insert(a)->block != store_.insert(b)->block) {
+            store_.dynamic_source(store_.insert(a)->block) != store_.dynamic_source(store_.insert(b)->block)) {
             return false;
         }
         return true;
@@ -892,8 +893,7 @@ void GeometryEngine::select_filter(const SelectFilterCommand& c) {
             return false;
         case 9:
             if (h.kind == EntityKind::Insert) {
-                const BlockDef* b = store_.block(store_.insert(h)->block);
-                text = b != nullptr ? b->name : "";
+                text = store_.block_name(store_.insert(h)->block);
                 return true;
             }
             return false;
@@ -2874,7 +2874,11 @@ void GeometryEngine::apply_dim_assoc(const DimAssocCommand& c) {
 void GeometryEngine::redefine_block_by_tags(std::uint16_t index, const BlockDef& def) {
     const BlockDef* old = store_.block(index);
     const std::vector<BlockAttDef> was = old != nullptr ? old->content.attdefs : std::vector<BlockAttDef>{};
+    const DynamicBlock dynamic_was = old != nullptr ? old->dynamic : DynamicBlock{};
     store_.redefine_block(index, def);
+    if (def.dynamic_of.empty() && (!dynamic_was.empty() || !def.dynamic.empty())) {
+        redraw_dynamic(index, dynamic_was);
+    }
     const std::vector<BlockAttDef>& now = def.content.attdefs;
     const auto lower = [](std::string t) {
         for (char& ch : t) {
@@ -3126,7 +3130,7 @@ void GeometryEngine::apply_attsync(const AttSyncCommand& c) {
     if (c.block.empty()) {
         const EntityHandle h = pick_nearest(c.pick, c.pick_radius);
         if (const InsertData* in = h.kind == EntityKind::Insert ? store_.insert(h) : nullptr) {
-            wanted.push_back(in->block);
+            wanted.push_back(store_.dynamic_source(in->block));
         } else {
             report("ATTSYNC: that is not a block reference.");
             return;
@@ -3153,7 +3157,7 @@ void GeometryEngine::apply_attsync(const AttSyncCommand& c) {
         const std::vector<BlockAttDef>& defs = def->content.attdefs;
         for (const EntityHandle h : all_live()) {
             const InsertData* in = h.kind == EntityKind::Insert ? store_.insert(h) : nullptr;
-            if (in == nullptr || in->block != bi) {
+            if (in == nullptr || store_.dynamic_source(in->block) != bi) {
                 continue;
             }
             const std::vector<std::string> before = store_.insert_attribs(*in);
@@ -3233,7 +3237,7 @@ void GeometryEngine::apply_replace_block(const ReplaceBlockCommand& c) {
     std::size_t n = 0;
     for (const EntityHandle h : all_live()) {
         const InsertData* in = h.kind == EntityKind::Insert ? store_.insert(h) : nullptr;
-        if (in == nullptr || in->block != from) {
+        if (in == nullptr || store_.dynamic_source(in->block) != from) {
             continue;
         }
         const Command original = capture_entity(h);
@@ -3252,7 +3256,7 @@ void GeometryEngine::apply_replace_block(const ReplaceBlockCommand& c) {
     bool nested = false;
     for (BlockDef& b : table) {
         for (InsertData& in : b.content.inserts) {
-            if (in.block == from) {
+            if (store_.dynamic_source(in.block) == from) {
                 in.block = static_cast<std::uint16_t>(to);
                 nested = true;
                 ++n;
@@ -8733,6 +8737,11 @@ void GeometryEngine::apply_explode(std::uint64_t group, bool burst, const Nested
         report("Nothing to explode: the selection holds only simple objects.");
         return;
     }
+    if (!opening_block_) {
+        for (Command& part : parts) { // new objects: what names the block's own does not name them
+            as_new_object(part);
+        }
+    }
     std::vector<EntityHandle> result;
     if (ncopy != nullptr) {
         // NCOPY: the part under the pick, found by placing each a moment and measuring.
@@ -8788,7 +8797,7 @@ void GeometryEngine::apply_explode(std::uint64_t group, bool burst, const Nested
                                                                 "," + std::to_string(pr.color.b);
             const std::string ltype =
                 pr.linetype_by_layer() ? std::string("BYLAYER") : store_.linetype_name(pr.linetype);
-            report("Object: " + kind + "  Block name: " + (bd != nullptr ? bd->name : std::string()) + "  Layer: " + layer +
+            report("Object: " + kind + "  Block name: " + (bd != nullptr ? store_.block_name(in->block) : std::string()) + "  Layer: " + layer +
                    "  Color: " + color + "  Linetype: " + ltype);
             return;
         }
@@ -9339,10 +9348,17 @@ bool GeometryEngine::open_refedit(EntityHandle h, std::uint64_t group) {
     session.insert.group = 0;
     // Its members become ordinary objects at the reference's place (EXPLODE's path, so
     // nested references stay references and attributes become their definitions).
+    if (!bd->dynamic_of.empty()) {
+        report("REFEDIT: this is the dynamic block \"" + bd->dynamic_of + "\" with values of its own. BEDIT edits the block.");
+        return false;
+    }
     selection_ = {h};
     const std::string name = bd->name;
+    session.dynamic = bd->dynamic;
     const std::size_t before = undo_.size();
+    opening_block_ = true;
     apply_explode(group);
+    opening_block_ = false;
     if (!store_.is_valid(h) && (undo_.size() > before || (!undo_.empty() && undo_.back().id == group))) {
         session.working_set = selection_;
         session.active = true;
@@ -9468,17 +9484,14 @@ void GeometryEngine::apply_block_edit(const BlockEditCommand& c) {
         }
         BlockDef definition = *original;
         definition.content = {};
-        std::vector<EntityHandle> shown;
+        show_block_state(true); // every object is the block's, whatever state is shown
+        definition.dynamic = edited_dynamic();
+        const std::vector<EntityHandle> shown = edited_objects();
         const auto live = all_live();
-        for (const EntityHandle h : live) {
-            const EntityProps* p = store_.props(h);
-            if (p != nullptr && !p->hidden() && p->space() == store_.active_space()) {
-                shown.push_back(h);
-            }
-        }
         std::vector<EntityHandle> taken;
         int skipped = 0;
         collect_block_content(shown, definition.content, taken, skipped);
+        show_block_state();
         if (skipped != 0) {
             report("The block contains objects it cannot store. Remove or convert them before testing.");
             return;
@@ -9495,6 +9508,13 @@ void GeometryEngine::apply_block_edit(const BlockEditCommand& c) {
         }
         const std::uint16_t block = refedit_.block;
         test_store.redefine_block(block, definition);
+        for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(test_store.block_count()); ++i) {
+            BlockDef other = *test_store.block(i);
+            if (same_table_name(other.dynamic_of, definition.name)) {
+                other.dynamic_of.clear(); // made of the block as it was before these changes
+                test_store.redefine_block(i, other);
+            }
+        }
         EntityProps props{};
         props.set_space(test_store.active_space());
         const EntityHandle instance = test_store.add_insert(block, definition.base, 1.0, 1.0, 0.0, props);
@@ -9553,6 +9573,7 @@ void GeometryEngine::apply_block_edit(const BlockEditCommand& c) {
             store_.set_props(h, np);
             refedit_.hidden.push_back(h);
         }
+        show_block_state();
         selection_.clear();
         geom_dirty_ = true;
         report("Block Editor: \"" + store_.block(bi)->name + "\" is open. BCLOSE saves or discards it; BSAVE saves it.");
@@ -9564,14 +9585,9 @@ void GeometryEngine::apply_block_edit(const BlockEditCommand& c) {
     }
     const std::string name = store_.block(refedit_.block) != nullptr ? store_.block(refedit_.block)->name : std::string();
     // What is shown is the block: the objects edited, moved or drawn while it was open.
-    std::vector<EntityHandle> shown;
-    for (const EntityHandle h : all_live()) {
-        const EntityProps* p = store_.props(h);
-        if (p != nullptr && !p->hidden() && p->space() == store_.active_space()) {
-            shown.push_back(h);
-        }
-    }
-    refedit_.working_set = shown;
+    const std::size_t state = refedit_.state;
+    show_block_state(true);
+    refedit_.working_set = edited_objects();
     refedit_.added.clear();
     for (const EntityHandle h : refedit_.hidden) {
         if (const EntityProps* p = store_.props(h); p != nullptr && p->hidden()) {
@@ -9596,6 +9612,8 @@ void GeometryEngine::apply_block_edit(const BlockEditCommand& c) {
         again.name = name;
         again.group = c.group;
         apply_block_edit(again); // BSAVE: the Block Editor stays open
+        refedit_.state = state;
+        show_block_state();
     }
 }
 
@@ -9645,6 +9663,10 @@ void GeometryEngine::apply_refclose(const RefCloseCommand& c) {
         report("No reference is being edited (REFEDIT first).");
         return;
     }
+    if (refedit_.bedit) {
+        show_block_state(true); // what the visibility state hides is the block's too
+    }
+    const DynamicBlock dynamic = refedit_.bedit ? edited_dynamic() : refedit_.dynamic;
     RefEditSession session = std::move(refedit_);
     refedit_ = RefEditSession{};
     const BlockDef* bd = store_.block(session.block);
@@ -9681,6 +9703,7 @@ void GeometryEngine::apply_refclose(const RefCloseCommand& c) {
         }
         BlockDef def = *bd;
         def.content = {};
+        def.dynamic = dynamic;
         std::vector<EntityHandle> taken;
         collect_block_content(temp, def.content, taken, skipped);
         for (std::size_t i = 0; i < temp.size(); ++i) {
@@ -10949,6 +10972,9 @@ void GeometryEngine::apply_block_attdefs(const SetBlockAttDefsCommand& c) {
     BlockDef def = *old;
     def.content.attdefs = std::move(defs);
     store_.redefine_block(bi, def);
+    if (!def.dynamic.empty()) {
+        redraw_dynamic(bi, def.dynamic); // the references with values of their own have them too
+    }
     selection_.clear();
     redo_.clear();
     geom_dirty_ = true;
@@ -11213,6 +11239,9 @@ std::uint16_t GeometryEngine::load_xref_definition(const std::string& full_path,
         BlockDef nested = *tmp.block(i);
         if (!bind) {
             nested.name = name + "|" + nested.name;
+            if (!nested.dynamic_of.empty()) {
+                nested.dynamic_of = name + "|" + nested.dynamic_of;
+            }
         }
         nested.xref_path.clear();
         const std::uint16_t existing = find_block(nested.name);
@@ -11539,7 +11568,7 @@ void GeometryEngine::apply_attout(const AttOutCommand& c) {
         const InsertData* in = store_.insert(h);
         const BlockDef* bd = store_.block(in->block);
         const std::vector<std::string> values = store_.insert_attribs(*in);
-        f << handle_text(h) << '\t' << clean(bd->name);
+        f << handle_text(h) << '\t' << clean(store_.block_name(in->block));
         for (const std::string& t : tags) {
             std::string v = "<>";
             for (std::size_t i = 0; i < bd->content.attdefs.size(); ++i) {
@@ -12205,6 +12234,11 @@ void GeometryEngine::change_xrefs(const XrefChangeCommand& c, bool back) {
         const std::string& to = back ? ch.from : ch.to;
         const std::string& path = back ? ch.from_path : ch.to_path;
         for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
+            if (!from.empty() && from != to && same_table_name(store_.block(i)->dynamic_of, from)) {
+                BlockDef shown = *store_.block(i); // it follows its dynamic block's name
+                shown.dynamic_of = to;
+                store_.redefine_block(i, shown);
+            }
             if (!same_table_name(store_.block(i)->name, from)) {
                 continue;
             }
@@ -12466,30 +12500,10 @@ void GeometryEngine::apply_field_object(const FieldObjectCommand& c) {
         return;
     }
     auto object = std::make_shared<FieldObject>();
-    object->id = p->field_id;
+    object->id = object_id(h);
     if (object->id == 0) {
-        const std::uint16_t id = text::free_object_number(store_, all_live(), given_numbers_);
-        if (id == 0) {
-            report("FIELD: the drawing has no number left to name another object by.");
-            return;
-        }
-        object->id = id;
-        EntityProps changed = *p;
-        changed.field_id = id;
-        store_.set_props(h, changed);
-        // Undo and redo make the object again from what was recorded of it.
-        const auto mark = [&](std::vector<Group>& groups) {
-            for (Group& g : groups) {
-                for (Item& it : g.items) {
-                    if (it.handle == h) {
-                        modify_cmd_props(it.data, [&](EntityProps& r) { r.field_id = id; });
-                    }
-                }
-            }
-        };
-        mark(undo_);
-        mark(redo_);
-        geom_dirty_ = true;
+        report("FIELD: the drawing has no number left to name another object by.");
+        return;
     }
     object->serial = ++field_object_serial_;
     object->kind = kind_name(h.kind);
@@ -13576,7 +13590,11 @@ void GeometryEngine::apply_grip_commit(std::uint64_t group, bool copy) {
     if (!grip_active_ || !store_.is_valid(grip_handle_)) {
         return;
     }
-    const std::vector<std::pair<EntityHandle, Command>> edits = grip_edits();
+    std::vector<std::pair<EntityHandle, Command>> edits = grip_edits();
+    if (const std::optional<DynamicReference> ref = dragged_dynamic(); ref && !edits.empty()) {
+        // A dynamic block's parameter: the reference shows the block with the value it has here.
+        std::get<AddInsertCommand>(edits.front().second).block = dynamic_instance(ref->source, ref->values);
+    }
     if (copy) {
         // STRETCH's Copy: the originals stay (and keep their grips); the stretched ones are new.
         for (const auto& [h, edited] : edits) {
@@ -16035,6 +16053,9 @@ void GeometryEngine::apply_set_property(PropertyId id, const PropertyValue& valu
     // The PR palette's single write path: change one property on every selected
     // entity it applies to, as one undo group (capture/erase/recreate -- the
     // apply_props_change pattern, so layer/other props/position are preserved).
+    if (set_dynamic_property(id, value, group)) {
+        return;
+    }
     const std::vector<EntityHandle> sel = selection_;
     std::vector<EntityHandle> out;
     bool any = false;
@@ -21098,6 +21119,12 @@ void GeometryEngine::apply_one(const Command& command) {
             if constexpr (std::is_same_v<T, SpellTextsCommand>) {
                 apply_spell_texts(c);
             }
+            if constexpr (std::is_same_v<T, BlockParameterCommand>) {
+                apply_block_parameter(c);
+            }
+            if constexpr (std::is_same_v<T, DynamicValueCommand>) {
+                apply_dynamic_value(c);
+            }
             if constexpr (std::is_same_v<T, FieldObjectCommand>) {
                 apply_field_object(c);
             }
@@ -21453,7 +21480,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 if (c.pick) {
                     picked = pick_nearest(*c.pick, c.radius);
                     if (const InsertData* in = picked.kind == EntityKind::Insert ? store_.insert(picked) : nullptr) {
-                        block = in->block;
+                        block = store_.dynamic_source(in->block);
                     }
                 } else {
                     for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
@@ -21475,7 +21502,7 @@ void GeometryEngine::apply_one(const Command& command) {
                     std::vector<EntityHandle> targets;
                     const auto& ins = store_.inserts();
                     for (std::uint32_t i = 0; i < ins.slot_count(); ++i) {
-                        if (ins.alive(i) && ins.data()[i].block == block) {
+                        if (ins.alive(i) && store_.dynamic_source(ins.data()[i].block) == block) {
                             const EntityHandle h{i, ins.generations()[i], EntityKind::Insert};
                             if (c.all || h == picked) {
                                 targets.push_back(h);
@@ -22017,7 +22044,8 @@ void GeometryEngine::apply_one(const Command& command) {
                 for (const EntityHandle h : refs) {
                     const InsertData* in = h.kind == EntityKind::Insert ? store_.insert(h) : nullptr;
                     const BlockDef* bd = in != nullptr ? store_.block(in->block) : nullptr;
-                    if (bd == nullptr || bd->name.starts_with("*")) {
+                    const std::string name = in != nullptr ? store_.block_name(in->block) : std::string();
+                    if (bd == nullptr || name.starts_with("*")) {
                         continue; // anonymous blocks (dimensions, hatches from DXF) are not parts
                     }
                     const std::vector<std::string> values = store_.insert_attribs(*in);
@@ -22029,7 +22057,7 @@ void GeometryEngine::apply_one(const Command& command) {
                             tags.push_back(tag);
                         }
                     }
-                    auto key = std::make_pair(bd->name, std::move(attrs));
+                    auto key = std::make_pair(name, std::move(attrs));
                     const auto [it, inserted] = row_index.try_emplace(key, rows.size());
                     if (inserted) {
                         rows.emplace_back(std::move(key), 1);
@@ -23067,7 +23095,11 @@ void GeometryEngine::rebuild_and_publish() {
         // Curves tessellate to the current zoom bucket's chord tolerance (Part A);
         // stored geometry stays parametric -- only this render payload is sampled.
         text::set_field_context(field_context_now());
-        build_render_snapshot(store_, kernel_, geom_cache_, tess_tolerance_, store_.ltscale());
+        if (refedit_.active && refedit_.bedit && !refedit_.dynamic.empty()) {
+            build_render_snapshot(with_parameters_drawn(), kernel_, geom_cache_, tess_tolerance_, store_.ltscale());
+        } else {
+            build_render_snapshot(store_, kernel_, geom_cache_, tess_tolerance_, store_.ltscale());
+        }
         // Which layers hold something (the Layer Properties Manager's All Used Layers).
         layer_used_.assign(store_.layer_count(), 0);
         for (const EntityHandle h : all_live()) {
@@ -23154,6 +23186,7 @@ void GeometryEngine::rebuild_and_publish() {
     buf.insbase = store_.insbase();       // BASE
     buf.block_test = block_test_editor_ != nullptr;
     buf.block_editor = buf.block_test || (refedit_.active && refedit_.bedit);
+    buf.edited_block = {refedit_.active && refedit_.bedit && !buf.block_test, refedit_.dynamic, refedit_.state};
     buf.data_links = store_.data_links(); // DATALINK
     buf.layer_used = layer_used_;
     buf.current_dimstyle = store_.current_dimstyle();
@@ -23384,6 +23417,7 @@ void GeometryEngine::rebuild_and_publish() {
             }
         }
         sel_cache_summary_ = summarize_selection(captured);
+        append_dynamic_fields(sel_cache_summary_);
         sel_cache_lines_.clear();
         sel_cache_fills_.clear();
         std::vector<Vec2> tess;
@@ -23495,6 +23529,7 @@ void GeometryEngine::rebuild_and_publish() {
     // Grips of the selected set (display + hit-test) + the hot grip (grabbed during
     // a drag, else the one nearest the cursor within the pick aperture).
     buf.grips.clear();
+    buf.visibility_menus.clear();
     buf.hot_grip = -1;
     buf.hot_grip_hover = false;
     {
@@ -23508,6 +23543,16 @@ void GeometryEngine::rebuild_and_publish() {
             for (const Grip& g : gs) {
                 buf.grips.push_back(
                     GripInfo{g.pos, h, g.index, static_cast<std::uint8_t>(g.kind)});
+                if (g.kind == GripKind::Visibility) {
+                    if (const std::optional<DynamicReference> ref = dynamic_reference(h)) {
+                        VisibilityMenu menu{h, g.index - 1, {}, static_cast<std::size_t>(ref->values[g.index - 1].x)};
+                        for (const BlockVisibilityState& st :
+                             store_.block(ref->source)->dynamic.parameters[g.index - 1].states) {
+                            menu.states.push_back(st.name);
+                        }
+                        buf.visibility_menus.push_back(std::move(menu));
+                    }
+                }
             }
         }
         if (grip_active_) {
@@ -23538,7 +23583,19 @@ void GeometryEngine::rebuild_and_publish() {
         grip_preview_store_.clear();
         grip_preview_store_.set_layer_table(store_.layers(), store_.current_layer());
         grip_preview_store_.set_dimstyle_table(store_.dimstyles());
-        for (const auto& [h, edited] : grip_edits()) {
+        std::vector<std::pair<EntityHandle, Command>> edits = grip_edits();
+        if (const std::optional<DynamicReference> ref = dragged_dynamic(); ref && !edits.empty()) {
+            // The block with the value the parameter has here, on the scratch store alone.
+            std::vector<BlockDef> blocks;
+            for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
+                blocks.push_back(*store_.block(i));
+            }
+            blocks.push_back(evaluate_dynamic(blocks[ref->source], ref->values));
+            std::get<AddInsertCommand>(edits.front().second).block = static_cast<std::uint16_t>(blocks.size() - 1);
+            grip_preview_store_.set_font_engine(store_.font_engine());
+            grip_preview_store_.set_block_table(std::move(blocks));
+        }
+        for (const auto& [h, edited] : edits) {
             const EntityProps* ep = store_.props(h);
             add_command_to_store(grip_preview_store_, edited,
                                  ep != nullptr ? *ep : EntityProps{store_.current_layer()});
@@ -23739,7 +23796,7 @@ void GeometryEngine::rebuild_and_publish() {
                 buf.hover_closed = pl->closed;
             }
             if (const InsertData* in = hv.kind == EntityKind::Insert ? store_.insert(hv) : nullptr) {
-                buf.hover_block = in->block;
+                buf.hover_block = store_.dynamic_source(in->block);
             }
             std::vector<Vec2> tess;
             kernel_.tessellate(store_, hv, kDefaultTessTolerance, tess);
@@ -23821,5 +23878,16 @@ void GeometryEngine::report(std::string message) {
     status_ = std::move(message);
     ++status_version_;
 }
+
+namespace edits {
+void translate(Command& c, Vec2 d) { translate_cmd(c, d); }
+void rotate(Command& c, Vec2 base, double angle) { rotate_cmd(c, base, angle); }
+void scale(Command& c, Vec2 base, double factor) { scale_cmd(c, base, factor); }
+void mirror(Command& c, Vec2 a, Vec2 b) { mirror_cmd(c, a, b); }
+bool stretch(Command& c, Vec2 d, Vec2 lo, Vec2 hi) {
+    const StretchWindow window{lo, hi};
+    return stretch_cmd(c, d, std::span<const StretchWindow>(&window, 1));
+}
+} // namespace edits
 
 } // namespace musacad::core

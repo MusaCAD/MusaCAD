@@ -9,6 +9,7 @@
 #include <iterator>
 #include <vector>
 
+#include "musacad/core/grips.hpp"
 #include "musacad/core/math/math.hpp"
 #include "musacad/render/gpu/buffer.hpp"
 #include "musacad/render/gpu/command_buffer.hpp"
@@ -1270,6 +1271,22 @@ void ViewportRenderer::draw_crosshair_and_snap(GpuCommandBuffer& cmd, int width,
             std::vector<core::Vec2>& dst = shifted || (at && !snapshot.hot_grip_hover) ? hot
                                            : at                                       ? hover
                                                                                       : normal;
+            // A dynamic block's click grips look their part: an arrow each way for a flip, one
+            // pointing down for the visibility states.
+            const auto grip_kind = static_cast<core::GripKind>(snapshot.grips[i].kind);
+            const double big = hpx * 1.3;
+            if (grip_kind == core::GripKind::Visibility) {
+                dst.insert(dst.end(), {{s.x - big, s.y - big * 0.8}, {s.x + big, s.y - big * 0.8}, {s.x, s.y + big}});
+                continue;
+            }
+            if (grip_kind == core::GripKind::Flip) {
+                for (const double side : {-1.0, 1.0}) {
+                    dst.insert(dst.end(), {{s.x + side * hpx * 0.3, s.y - big},
+                                           {s.x + side * hpx * 0.3, s.y + big},
+                                           {s.x + side * hpx * 1.9, s.y}});
+                }
+                continue;
+            }
             const core::Vec2 a{s.x - hpx, s.y - hpx};
             const core::Vec2 b{s.x + hpx, s.y - hpx};
             const core::Vec2 c{s.x + hpx, s.y + hpx};

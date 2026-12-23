@@ -90,6 +90,7 @@ public:
     core::MLineSettings mline_settings();
     std::uint16_t current_mleader_style();
     std::vector<std::string> block_names();
+    core::EditedBlock edited_block(); ///< the Block Editor's block: parameters, visibility state
     /// The selected dimensions' definition points (DIMREASSOCIATE).
     std::vector<core::SelectedDim> selected_dims();
     std::vector<std::vector<core::BlockAttDefInfo>> block_attdefs();
@@ -390,6 +391,8 @@ public:
     void show_dimension_grip_menu(const core::GripInfo& grip, QPoint global);
     /// A line's or an arc's end: Stretch, Lengthen; an arc's middle: Stretch, Radius.
     void show_curve_grip_menu(const core::GripInfo& grip, QPoint global);
+    /// A dynamic block's flip or visibility grip: turned over, or its states listed.
+    void click_dynamic_grip(const core::GripInfo& grip, QPoint global);
     /// The grip's menu, when its object has one (a right-click on it, or resting on it).
     bool show_grip_menu(const core::GripInfo& grip, QPoint global);
     /// Dynamic Input's down arrow: the current prompt's [options] in a menu at the cursor;
@@ -471,6 +474,7 @@ public:
     [[nodiscard]] int grip_count() const {
         std::scoped_lock lock(grips_mutex_);
         return static_cast<int>(grips_cache_.size());
+    std::vector<core::VisibilityMenu> visibility_menus_; ///< under grips_mutex_
     }
     /// The i-th cached grip (test hook for the real-window grip self-test).
     [[nodiscard]] core::GripInfo grip_info(int i) const {
@@ -1027,6 +1031,7 @@ private:
     // plus the active grip-drag state (direct manipulation, Phase 17).
     mutable std::mutex grips_mutex_;
     std::vector<core::GripInfo> grips_cache_;
+    std::vector<core::VisibilityMenu> visibility_menus_; ///< of the dynamic blocks selected
     std::vector<core::TextEditTarget> text_targets_; // for double-click-to-edit (same mutex)
     std::vector<core::AttribEditTarget> attrib_targets_; // EATTEDIT / double-click (same mutex)
     std::function<int(core::Vec2, std::string&, double, const std::string&, int&)> mtext_editor_callback_;
@@ -1137,6 +1142,7 @@ private:
     std::uint16_t current_mleader_style_ = 0;
     std::uint16_t current_table_style_ = 0;
     std::vector<std::string> block_names_;      ///< under layers_mutex_
+    core::EditedBlock edited_block_;            ///< under layers_mutex_
     std::vector<core::SelectedDim> selected_dims_; ///< under layers_mutex_ (written on the render thread)
     std::vector<std::vector<core::BlockAttDefInfo>> block_attdefs_; ///< under layers_mutex_
     std::shared_ptr<const std::vector<std::vector<core::Vec2>>> block_previews_; ///< under layers_mutex_

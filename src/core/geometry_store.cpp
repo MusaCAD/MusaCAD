@@ -1609,6 +1609,51 @@ std::string GeometryStore::linetype_name(Linetype lt, bool dxf) const {
 const BlockDef* GeometryStore::block(std::uint16_t index) const noexcept {
     return index < blocks_.size() ? &blocks_[index] : nullptr;
 }
+std::uint16_t GeometryStore::dynamic_source(std::uint16_t index) const noexcept {
+    if (index < blocks_.size() && !blocks_[index].dynamic_of.empty()) {
+        for (std::size_t i = 0; i < blocks_.size(); ++i) {
+            if (same_table_name(blocks_[i].name, blocks_[index].dynamic_of)) {
+                return static_cast<std::uint16_t>(i);
+            }
+        }
+    }
+    return index;
+}
+ParameterValues GeometryStore::dynamic_values_of(std::uint16_t index) const {
+    const BlockDef* source = block(dynamic_source(index));
+    if (source == nullptr) {
+        return {};
+    }
+    ParameterValues values = default_values(source->dynamic);
+    const ParameterValues& own = blocks_[index].dynamic_values;
+    for (std::size_t i = 0; i < values.size() && i < own.size(); ++i) {
+        values[i] = own[i];
+    }
+    return values;
+}
+const std::string& GeometryStore::block_name(std::uint16_t index) const noexcept {
+    static const std::string none;
+    const BlockDef* b = block(dynamic_source(index));
+    return b != nullptr ? b->name : none;
+}
+std::optional<Vec2> GeometryStore::into_block(const InsertData& in, Vec2 p) const noexcept {
+    const BlockDef* b = block(in.block);
+    if (b == nullptr || in.scale_x == 0.0 || in.scale_y == 0.0) {
+        return std::nullopt;
+    }
+    const Vec2 d = p - in.pos;
+    const double cs = std::cos(in.rotation);
+    const double sn = std::sin(in.rotation);
+    return Vec2{b->base.x + (d.x * cs + d.y * sn) / in.scale_x, b->base.y + (d.y * cs - d.x * sn) / in.scale_y};
+}
+Vec2 GeometryStore::out_of_block(const InsertData& in, Vec2 p) const noexcept {
+    const BlockDef* b = block(in.block);
+    const Vec2 base = b != nullptr ? b->base : Vec2{};
+    const Vec2 d{(p.x - base.x) * in.scale_x, (p.y - base.y) * in.scale_y};
+    const double cs = std::cos(in.rotation);
+    const double sn = std::sin(in.rotation);
+    return Vec2{in.pos.x + d.x * cs - d.y * sn, in.pos.y + d.x * sn + d.y * cs};
+}
 std::uint16_t GeometryStore::add_block(const BlockDef& def) {
     for (std::size_t i = 0; i < blocks_.size(); ++i) {
         if (same_table_name(blocks_[i].name, def.name)) {
@@ -1902,6 +1947,9 @@ bool GeometryStore::block_in_use(std::uint16_t index) const noexcept {
             if (i.block == index) {
                 used = true; // referenced from inside another block
             }
+        }
+        if (index < blocks_.size() && !b.dynamic_of.empty() && same_table_name(b.dynamic_of, blocks_[index].name)) {
+            used = true; // a dynamic block shown with other values
         }
     }
     return used;

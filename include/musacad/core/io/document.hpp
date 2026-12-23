@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/drawing_props.hpp"
 #include "musacad/core/entity_handle.hpp"
 #include "musacad/core/hatch_pattern.hpp"
@@ -360,6 +361,9 @@ struct DocBlockDef {
     std::vector<DocMLine> mlines;   ///< multilines (v49)
     std::string xref_path;          ///< XREF source drawing (v32); "" for an ordinary block
     std::uint8_t units = 0;         ///< v40: the block unit (an INSUNITS code; 0 unitless)
+    DynamicBlock dynamic{};         ///< v52: a dynamic block's parameters and actions
+    std::string dynamic_of{};       ///< v52: the dynamic block this one shows with other values
+    ParameterValues dynamic_values{};
     friend bool operator==(const DocBlockDef&, const DocBlockDef&) = default;
 };
 

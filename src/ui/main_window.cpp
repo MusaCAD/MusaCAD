@@ -341,6 +341,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             slot = &MainWindow::export_svg;
         } else if (action == "SPELL") {
             slot = &MainWindow::open_spell_dialog;
+        } else if (action == "BVSTATE") {
+            slot = &MainWindow::open_visibility_states;
         } else if (action == "ETRANSMIT") {
             slot = &MainWindow::open_transmit;
         }
@@ -621,6 +623,7 @@ void MainWindow::sync_from_engine() {
     processor_->set_mline_settings(viewport_->mline_settings());
     processor_->set_current_props(viewport_->current_props());
     processor_->set_block_names(viewport_->block_names());
+    processor_->set_edited_block(viewport_->edited_block());
     processor_->set_block_previews(viewport_->block_previews());
     {
         std::vector<core::LinetypeDef> loaded = viewport_->linetypes();
@@ -1020,6 +1023,10 @@ void MainWindow::build_contextual_tabs() {
                                                        [](const RibbonSel& s) { return s.block_editor && !s.block_test; });
     RibbonPanel* bopen = ribbon_->add_panel(bedit_page, QStringLiteral("Open/Save"), 100);
     bopen->set_representative_icon(ribbon_icon(QStringLiteral("assets/ribbon/refedit.svg")));
+    RibbonPanel* bparameters = ribbon_->add_panel(bedit_page, QStringLiteral("Action Parameters"), 80);
+    bparameters->set_representative_icon(ribbon_icon(QStringLiteral("assets/ribbon/block-parameter.svg")));
+    RibbonPanel* bvisibility = ribbon_->add_panel(bedit_page, QStringLiteral("Visibility"), 70);
+    bvisibility->set_representative_icon(ribbon_icon(QStringLiteral("assets/ribbon/block-states.svg")));
     RibbonPanel* bclose = ribbon_->add_panel(bedit_page, QStringLiteral("Close"), 90);
     bclose->set_representative_icon(ribbon_icon(QStringLiteral("assets/ribbon/refedit.svg")));
     const auto bedit_cmd = [&](RibbonPanel* panel, const QString& label, const char* alias, const char* name) {
@@ -1041,6 +1048,11 @@ void MainWindow::build_contextual_tabs() {
     bedit_cmd(bopen, QStringLiteral("Edit\nBlock"), "BEDIT", "edit");
     bedit_cmd(bopen, QStringLiteral("Save\nBlock"), "BSAVE", "save");
     bedit_cmd(bopen, QStringLiteral("Test\nBlock"), "BTESTBLOCK", "test");
+    bedit_cmd(bparameters, QStringLiteral("Parameter"), "BPARAMETER", "parameter");
+    bedit_cmd(bparameters, QStringLiteral("Action"), "BACTION", "action");
+    bedit_cmd(bvisibility, QStringLiteral("Visibility\nStates"), "BVSTATE", "states");
+    bedit_cmd(bvisibility, QStringLiteral("Make\nInvisible"), "BVHIDE", "hide");
+    bedit_cmd(bvisibility, QStringLiteral("Make\nVisible"), "BVSHOW", "show");
     bedit_cmd(bclose, QStringLiteral("Close Block\nEditor"), "BCLOSE", "close");
     const int test_page = ribbon_->add_contextual_tab(QStringLiteral("Test Block"), QColor(225, 180, 110),
                                                       [](const RibbonSel& s) { return s.block_test; });
@@ -2812,7 +2824,9 @@ void MainWindow::open_quick_select_dialog(bool filter) {
             break;
         case 9:
             for (const std::string& b : viewport_->block_names()) {
-                value->addItem(QString::fromStdString(b));
+                if (!b.starts_with('*')) { // not the anonymous ones
+                    value->addItem(QString::fromStdString(b));
+                }
             }
             break;
         default:
@@ -11404,7 +11418,7 @@ void MainWindow::open_block_attribute_manager() {
     const std::vector<core::AttribEditTarget> refs = viewport_->attrib_targets();
     std::vector<std::uint16_t> with_attribs;
     for (std::uint16_t i = 0; i < all.size() && i < names.size(); ++i) {
-        if (!all[i].empty()) {
+        if (!all[i].empty() && !names[i].starts_with('*')) { // an anonymous one follows its dynamic block
             with_attribs.push_back(i);
         }
     }

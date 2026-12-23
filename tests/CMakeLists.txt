@@ -193,6 +193,7 @@ set(_musacad_test_files
     test_dxf_r12.cpp
     test_transmit.cpp
     test_spell_fields.cpp
+    test_dynamic_blocks.cpp
     test_dxf_table.cpp
     test_layers.cpp
     test_layer_render.cpp
