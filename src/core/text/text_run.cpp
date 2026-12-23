@@ -4,6 +4,7 @@
 #include "musacad/core/text/text_run.hpp"
 
 #include <cmath>
+#include <numbers>
 #include <string_view>
 
 #include "musacad/core/font_engine.hpp"
@@ -12,6 +13,19 @@
 #include "musacad/core/text_style.hpp"
 
 namespace musacad::core::text {
+
+std::vector<std::string_view> text_letters(std::string_view text) {
+    std::vector<std::string_view> out;
+    for (std::size_t i = 0; i < text.size();) {
+        std::size_t n = 1;
+        while (i + n < text.size() && (static_cast<unsigned char>(text[i + n]) & 0xC0) == 0x80) {
+            ++n;
+        }
+        out.push_back(text.substr(i, n));
+        i += n;
+    }
+    return out;
+}
 
 void text_run_geometry(std::string_view raw, Vec2 origin, double height, double rotation, Justify justify,
                        std::string_view font_name, const IFontEngine* fonts, const TextStyle* ts, bool outlines,
@@ -46,6 +60,37 @@ void text_run_geometry(std::string_view raw, Vec2 origin, double height, double 
     const SubstitutedText sub = substitute_text_codes(raw);
     const std::string_view str = sub.text;
     out.outline = fonts != nullptr && fonts->is_outline_font(font_name);
+    if (ts != nullptr && ts->vertical && !out.outline) {
+        // Down the run, each letter centred on it and standing across it. No bars: over and
+        // under a vertical text there is nothing to put them on.
+        const Vec2 along{std::cos(rotation), std::sin(rotation)};
+        const Vec2 right{-along.y, along.x};
+        const double upright = rotation + std::numbers::pi / 2.0;
+        const std::vector<std::string_view> letters = text_letters(str);
+        const double run = letters.empty() ? 0.0
+                                           : (static_cast<double>(letters.size() - 1) * kVerticalPitch + 1.0) * height;
+        double at = justify == Justify::Left ? 0.0 : justify == Justify::Center ? -run * 0.5 : -run;
+        std::vector<Vec2> one;
+        for (const std::string_view c : letters) {
+            const Vec2 foot = origin + along * (at + height) - right * (text_width(c, height) * wf * 0.5);
+            one.clear();
+            append_text_segments(c, foot, height, upright, Justify::Left, one);
+            apply_text_style(one, foot, upright, wf, ob);
+            if (flip_x || flip_y) {
+                // Each letter turned over where it stands.
+                const Vec2 middle = origin + along * (at + height * 0.5);
+                for (Vec2& p : one) {
+                    const Vec2 d = p - middle;
+                    const double x = d.x * right.x + d.y * right.y;
+                    const double y = d.x * along.x + d.y * along.y;
+                    p = middle + right * (flip_x ? -x : x) + along * (flip_y ? -y : y);
+                }
+            }
+            out.segments.insert(out.segments.end(), one.begin(), one.end());
+            at += kVerticalPitch * height;
+        }
+        return;
+    }
     const auto measure = [&](std::string_view s) {
         return out.outline ? fonts->advance(font_name, s, height) : text_width(s, height);
     };

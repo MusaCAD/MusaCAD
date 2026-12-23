@@ -181,6 +181,19 @@ struct TextEditTarget {
     int attach = -1; ///< an MTEXT's attachment (0..8), so its editor can change it; -1 for other text
 };
 
+/// A text SPELL checks. An object keeps its `order` when it is edited, unlike its handle.
+struct SpellText {
+    EntityHandle handle;
+    std::uint32_t order = 0; ///< the object's draw order
+    std::uint32_t part = 0;  ///< which of its texts: a table's cell, a block's attribute
+    bool multiline = false;  ///< has MTEXT's format codes
+    std::string content;     ///< as it is stored
+    Vec2 lo{};
+    Vec2 hi{};
+    double height = 0.0;     ///< of its letters, 0 when not known
+    std::uint8_t space = 0;
+};
+
 /// Find the text to edit at a drawing point. Table cells require an exact hit;
 /// ordinary text keeps the pick aperture. Shared cell edges use snapshot order.
 [[nodiscard]] const TextEditTarget* text_edit_target_at(
@@ -452,6 +465,8 @@ struct RenderSnapshot {
     std::uint64_t active_document_id = 0;
     std::uint64_t saves_handled = 0; ///< how many SaveDocumentCommands have run
     std::uint64_t sync_id = 0;       ///< the last SyncCommand done
+    std::shared_ptr<const std::vector<SpellText>> spell_texts; ///< the last SpellTextsCommand's answer
+    std::uint64_t spell_id = 0;
     std::uint64_t file_errors = 0;   ///< how many opens and saves have failed
 
     void clear() noexcept {

@@ -19406,6 +19406,7 @@ std::size_t GeometryEngine::edit_texts(bool selection_only, std::uint64_t group,
         }
         Command c = capture_entity(h);
         int n = 0;
+        text_edited_ = h;
         std::visit(
             [&](auto& x) {
                 using T = std::decay_t<decltype(x)>;
@@ -19485,6 +19486,51 @@ std::size_t GeometryEngine::edit_texts(bool selection_only, std::uint64_t group,
         geom_dirty_ = true;
     }
     return touched.size();
+}
+
+void GeometryEngine::apply_spell_texts(const SpellTextsCommand& c) {
+    EntityHandle at;
+    std::uint32_t part = 0;
+    const auto next_part = [&] {
+        part = at == text_edited_ ? part + 1 : 0;
+        at = text_edited_;
+        const EntityProps* p = store_.props(at);
+        return p != nullptr ? p->order : 0;
+    };
+    std::size_t matches = 0;
+    if (c.change) {
+        (void)edit_texts(false, c.group, true, [&](std::string& s, EntityKind kind) {
+            if (next_part() != c.order || part != c.part) {
+                return 0;
+            }
+            return text::replace_word(s, text_edit_syntax(kind), c.find, c.replace, c.nth) ? 1 : 0;
+        }, matches);
+    }
+    const std::vector<EntityHandle> selected = selection_;
+    auto texts = std::make_shared<std::vector<SpellText>>();
+    at = EntityHandle::null();
+    (void)edit_texts(c.selection_only, 0, false, [&](std::string& s, EntityKind kind) {
+        SpellText t;
+        t.order = next_part();
+        t.part = part;
+        t.handle = at;
+        t.multiline = text_edit_syntax(kind) == text::EditSyntax::MText;
+        t.content = s;
+        (void)entity_aabb(store_, at, t.lo, t.hi);
+        if (const TextData* d = store_.text_like(at)) {
+            t.height = d->height;
+        } else if (const MTextData* m = kind == EntityKind::MText ? store_.mtext(at) : nullptr) {
+            t.height = m->text.height;
+        }
+        const EntityProps* p = store_.props(at);
+        t.space = p != nullptr ? p->space() : 0;
+        texts->push_back(std::move(t));
+        return 0;
+    }, matches);
+    selection_ = selected;
+    spell_texts_ = std::move(texts);
+    spell_id_ = c.id;
+    dirty_ = true;
 }
 
 void GeometryEngine::apply(const Command& command) {
@@ -21003,6 +21049,9 @@ void GeometryEngine::apply_one(const Command& command) {
             }
             if constexpr (std::is_same_v<T, LayerStateCommand>) {
                 apply_layer_state(c);
+            }
+            if constexpr (std::is_same_v<T, SpellTextsCommand>) {
+                apply_spell_texts(c);
             }
             if constexpr (std::is_same_v<T, FindTextCommand>) {
                 if (c.find.empty()) {
@@ -22523,6 +22572,9 @@ void GeometryEngine::apply_one(const Command& command) {
                 edit = c.op != LayerStateCommand::Op::List && c.op != LayerStateCommand::Op::Export &&
                        (c.op != LayerStateCommand::Op::Restore || layerp_changed_);
             }
+            if constexpr (std::is_same_v<T, SpellTextsCommand>) {
+                edit = c.change; // the list alone changes nothing
+            }
             if constexpr (std::is_same_v<T, FindTextCommand>) {
                 edit = c.do_replace; // finding only selects
             }
@@ -23705,6 +23757,8 @@ void GeometryEngine::rebuild_and_publish() {
     buf.saves_handled = saves_handled_;
     buf.sync_id = sync_id_;
     buf.file_errors = file_errors_;
+    buf.spell_texts = spell_texts_;
+    buf.spell_id = spell_id_;
     buf.active_document_id =
         active_idx_ < doc_metas_.size() ? doc_metas_[active_idx_].id : 0;
 

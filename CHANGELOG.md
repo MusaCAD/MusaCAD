@@ -26,6 +26,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   references or add a DXF copy (#177).
 - `XREF` **Bind** makes a reference part of the drawing, and **Path** points it at another
   file. Both can be undone (#174).
+- `SPELL` checks the spelling of the drawing's text, attributes, tables and dimensions. It
+  uses the Hunspell dictionaries on your computer and remembers the words you add (#62).
+- **Vertical** in the Text Style window and `-STYLE` writes the letters one under another,
+  and is kept in DXF (#62).
 
 ### Fixed
 - Plotting, printing, plot preview and pictures copied to the clipboard from the program's

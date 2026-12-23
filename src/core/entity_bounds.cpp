@@ -137,13 +137,11 @@ bool entity_aabb(const GeometryStore& store, EntityHandle h, Vec2& out_min, Vec2
     case EntityKind::Text:
     case EntityKind::AttDef: {
         const text::TextFrame f = text::frame_of(store, *store.text_like(h));
-        const double cs = std::cos(f.rotation);
-        const double sn = std::sin(f.rotation);
         Vec2 corners[4];
-        text::text_box_corners(f.advance, f.height, f.width_factor, f.oblique, corners);
+        f.corners(corners);
         bool first = true;
         for (const Vec2& c : corners) {
-            const Vec2 p{f.origin.x + c.x * cs - c.y * sn, f.origin.y + c.x * sn + c.y * cs};
+            const Vec2 p = c;
             if (first) {
                 out_min = out_max = p;
                 first = false;

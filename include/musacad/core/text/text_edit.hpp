@@ -18,5 +18,9 @@ enum class CaseChange { Sentence, Lower, Upper, Title, Toggle };
 [[nodiscard]] std::size_t find_replace(std::string& raw, EditSyntax syntax,
                                      std::string_view find, std::string_view replacement,
                                      bool match_case, bool whole_word, bool replace);
+/// Puts `replacement` in place of the `nth` (from 1) whole word `word`, as it is written;
+/// false when there is none.
+[[nodiscard]] bool replace_word(std::string& raw, EditSyntax syntax, std::string_view word,
+                                std::string_view replacement, int nth);
 
 } // namespace musacad::core::text

@@ -29,6 +29,11 @@ struct TextRunGeometry {
     std::vector<Vec2> bars;
 };
 
+/// Vertical text: from the top of one letter to the top of the next, in letter heights.
+inline constexpr double kVerticalPitch = 1.5;
+/// The letters of a text (UTF-8), one view each.
+[[nodiscard]] std::vector<std::string_view> text_letters(std::string_view text);
+
 /// Fills `out` (cleared first) for `raw` laid out from `origin` at cap `height`, `rotation`
 /// radians, in the font `font_name` (`fonts` null or the name not an outline face: the
 /// stroke font). `ts` gives the width factor, obliquing and the Backwards / Upside down
