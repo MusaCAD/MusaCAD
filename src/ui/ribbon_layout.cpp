@@ -911,6 +911,12 @@ void MainWindow::build_ribbon() {
                                            false),
              "XR");
     }
+    RibbonPanel* compare = ribbon_->add_panel(insert, QStringLiteral("Compare"), 25);
+    compare->set_representative_icon(asset("compare"));
+    large_split(compare, QStringLiteral("Compare"), "COMPARE",
+                menu_of({action("COMPARE", QStringLiteral("Compare Drawings"), "compare"),
+                         action("COMPARENEXT", QStringLiteral("Next Change"), "compare"),
+                         action("COMPAREPREV", QStringLiteral("Previous Change"), "compare")}));
     RibbonPanel* import_p = ribbon_->add_panel(insert, QStringLiteral("Import"), 30);
     import_p->set_representative_icon(asset("import"));
     {

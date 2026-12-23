@@ -7,6 +7,7 @@
 #include <cctype>
 
 #include "musacad/command/block_commands.hpp"
+#include "musacad/command/compare_commands.hpp"
 #include "musacad/command/commands.hpp"
 #include "musacad/command/dyn_fields.hpp"
 #include "musacad/core/dimension.hpp"
@@ -672,6 +673,12 @@ CommandRegistry CommandRegistry::make_default() {
         "Work out the fields in the selected objects again.");
     reg({"IMAGEFRAME"}, [] { return std::make_unique<ImageFrameCommand>(); }, "",
         "Image frames: hidden, shown and plotted, or shown on screen only.");
+    reg({"COMPARE", "-COMPARE"}, [] { return std::make_unique<CompareUiCommand>(); }, "assets/ribbon/compare.svg",
+        "Show what changed between this drawing and another, in a drawing of its own.");
+    reg({"COMPARENEXT"}, [] { return std::make_unique<CompareStepUiCommand>(true); }, "assets/ribbon/compare.svg",
+        "Zoom to the next change of a comparison.");
+    reg({"COMPAREPREV", "COMPAREPREVIOUS"}, [] { return std::make_unique<CompareStepUiCommand>(false); },
+        "assets/ribbon/compare.svg", "Zoom to the change before of a comparison.");
     reg({"XR", "XREF", "-XREF"}, [] { return std::make_unique<XrefCommand>(); }, "assets/ribbon/xref.svg",
         "External references: attach or overlay a drawing as a block that follows its file; bind, detach, path, reload, unload, ?.");
     reg({"MVIEW", "MV"}, [] { return std::make_unique<MviewCommand>(); }, "",

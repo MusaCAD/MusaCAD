@@ -27,6 +27,7 @@ add_library(musacad_core STATIC
     object_fields.cpp
     dynamic_block.cpp
     block_editor.cpp
+    compare.cpp
     text/text_frame.cpp
     text/text_run.cpp
     text_check.cpp

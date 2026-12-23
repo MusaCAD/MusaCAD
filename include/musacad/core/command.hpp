@@ -9,6 +9,7 @@
 #include <variant>
 #include <vector>
 
+#include "musacad/core/compare.hpp"
 #include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/block_attdef_info.hpp"
 #include "musacad/core/drawing_props.hpp"
@@ -2065,6 +2066,13 @@ struct LeaveMspaceCommand {
     Vec2 view_center{};
     double px_per_unit = 0.0;
 };
+/// COMPARE: a new drawing that shows this one and `other` (an open drawing's name, or a file)
+/// together: what only this one has, what only the other has and what both have in three
+/// colors, with a cloud around each change and a view of it.
+struct CompareCommand {
+    std::string other;
+    CompareOptions options{};
+};
 /// XREF Attach: the drawing at `path` becomes a block named after the file (its own
 /// blocks come along as "name|block") and one reference is placed.
 struct XrefAttachCommand {
@@ -2794,7 +2802,7 @@ using Command =
                  SetImageFrameCommand, SetActiveSpaceCommand, LayoutCommand, AddViewportCommand,
                  CreateViewportCommand, SetViewportViewCommand, EnterMspaceCommand, LeaveMspaceCommand,
                  XrefAttachCommand, XrefReloadCommand, XrefDetachCommand, XrefListCommand,
-                 XrefBindCommand, XrefPathCommand, XrefModeCommand, XrefChangeCommand,
+                 CompareCommand, XrefBindCommand, XrefPathCommand, XrefModeCommand, XrefChangeCommand,
                  SetImagePolyClipCommand, SetViewportLayerFreezeCommand,
                  SetInsertAttribsCommand, SetBlockAttDefsCommand, VportsCommand,
                  DividePathCommand, BreakCommand,

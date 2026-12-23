@@ -138,6 +138,7 @@
     <file>wipeout.svg</file>
     <file>xline.svg</file>
     <file>xref.svg</file>
+    <file>compare.svg</file>
     <file>zoom-extents.svg</file>
     <file>zoom.svg</file>
   </qresource>

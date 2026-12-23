@@ -671,6 +671,7 @@ private:
     void apply_image_clip(const SetImageClipCommand& c);
     void apply_layout(const LayoutCommand& c);
     void apply_create_viewport(const CreateViewportCommand& c);
+    void apply_compare(const CompareCommand& c);
     void apply_xref_attach(const XrefAttachCommand& c);
     void apply_xref_reload(const XrefReloadCommand& c);
     void apply_xref_detach(const XrefDetachCommand& c);
