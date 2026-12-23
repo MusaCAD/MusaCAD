@@ -21057,6 +21057,9 @@ void GeometryEngine::apply_one(const Command& command) {
             if constexpr (std::is_same_v<T, SetBlockAttDefsCommand>) {
                 apply_block_attdefs(c);
             }
+            if constexpr (std::is_same_v<T, CompareCommand>) {
+                apply_compare(c);
+            }
             if constexpr (std::is_same_v<T, XrefAttachCommand>) {
                 apply_xref_attach(c);
             }
@@ -22734,6 +22737,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 std::is_same_v<T, AreaQueryCommand> || std::is_same_v<T, ListQueryCommand> ||
                 std::is_same_v<T, MeasureQueryCommand> || std::is_same_v<T, MassPropQueryCommand> ||
                 std::is_same_v<T, TimeCommand> || std::is_same_v<T, StatusQueryCommand> ||
+                std::is_same_v<T, CompareCommand> ||          // makes a drawing of its own
                 std::is_same_v<T, AttOutCommand> ||           // writes a file, not the drawing
                 std::is_same_v<T, TableExportCommand> ||      // writes a file, not the drawing
                 std::is_same_v<T, SetUnitsDefaultsCommand> || // a setting, not an edit

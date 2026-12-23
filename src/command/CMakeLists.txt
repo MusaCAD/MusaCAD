@@ -10,6 +10,7 @@ add_library(musacad_command STATIC
     script.cpp
     script_commands.cpp
     block_commands.cpp
+    compare_commands.cpp
     calc.cpp)
 
 add_library(musacad::command ALIAS musacad_command)
