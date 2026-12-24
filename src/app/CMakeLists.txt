@@ -18,6 +18,8 @@ add_executable(musacad_app
     # Branding logo embedded as a Qt resource (:/branding/musacad_logo.svg) for the
     # window icon + About dialog. AUTORCC compiles the .qrc.
     ${CMAKE_SOURCE_DIR}/assets/branding/branding.qrc
+    # The license texts and the privacy notes for the About window.
+    ${CMAKE_SOURCE_DIR}/assets/branding/legal.qrc
     # Ribbon command icons (:/ribbon/*.svg) -- Musa-authored SVGs, registry-driven.
     ${CMAKE_SOURCE_DIR}/assets/ribbon/ribbon.qrc)
 set_target_properties(musacad_app PROPERTIES AUTORCC ON)

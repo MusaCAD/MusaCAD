@@ -20,6 +20,7 @@ add_library(musacad_ui STATIC
     transmit_dialog.cpp
     open_requests.cpp
     open_tests.cpp
+    about_dialog.cpp
     file_types.cpp
     script_host.cpp
     spell_dialog.cpp

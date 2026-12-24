@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Pranay Kiran
 
+#include "musacad/ui/about_dialog.hpp"
 #include "musacad/ui/file_types.hpp"
 #include "musacad/ui/open_requests.hpp"
 #include "musacad/ui/main_window.hpp"
@@ -13622,39 +13623,7 @@ void MainWindow::save_bug_report() {
 }
 
 void MainWindow::show_about() {
-    const auto sv = [](std::string_view s) { return QString::fromUtf8(s.data(), int(s.size())); };
-    const QString app = sv(core::app_name());
-    QDialog dlg(this);
-    dlg.setWindowTitle(QStringLiteral("About %1").arg(app));
-    auto* lay = new QVBoxLayout(&dlg);
-    lay->setSpacing(10);
-    lay->setContentsMargins(28, 22, 28, 18);
-
-    auto* logo = new QLabel(&dlg);
-    logo->setPixmap(QIcon(QStringLiteral(":/branding/musacad_logo.svg")).pixmap(96, 96));
-    logo->setAlignment(Qt::AlignCenter);
-    lay->addWidget(logo);
-
-    auto* title = new QLabel(QStringLiteral("<span style='font-size:15pt; font-weight:600'>%1</span>")
-                                 .arg(app), &dlg);
-    title->setAlignment(Qt::AlignCenter);
-    lay->addWidget(title);
-
-    auto* info = new QLabel(
-        QStringLiteral("Version %1<br>Build %2<br><br>"
-                       "A high-performance, multi-threaded 2D CAD engine.<br>"
-                       "© Musa CAD contributors — licensed under the "
-                       "<b>GNU LGPL-3.0-or-later</b>.")
-            .arg(sv(core::version_string()), sv(core::build_id())),
-        &dlg);
-    info->setTextFormat(Qt::RichText);
-    info->setAlignment(Qt::AlignCenter);
-    lay->addWidget(info);
-
-    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok, &dlg);
-    connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
-    lay->addWidget(buttons);
-    dlg.exec();
+    AboutDialog(QString::fromStdString(crash_report_about()).trimmed(), this).exec();
 }
 
 // --- Options and updates ---------------------------------------------------
@@ -13903,8 +13872,12 @@ bool MainWindow::selftest_updates() {
     if (const QString shot = qEnvironmentVariable("MUSACAD_ABOUT_SHOT"); !shot.isEmpty()) {
         QTimer::singleShot(150, this, [this, shot] {
             for (auto* dlg : findChildren<QDialog*>()) {
-                if (dlg->windowTitle().startsWith(QStringLiteral("About "))) {
-                    dlg->grab().save(shot);
+                if (dlg->objectName() == QLatin1String("AboutDialog")) {
+                    auto* tabs = dlg->findChild<QTabWidget*>(QStringLiteral("AboutTabs"));
+                    for (int i = 0; i < tabs->count(); ++i) { // shot.png, shot.png.1.png, ...
+                        tabs->setCurrentIndex(i);
+                        dlg->grab().save(i == 0 ? shot : shot + QStringLiteral(".%1.png").arg(i));
+                    }
                     dlg->accept();
                 }
             }
