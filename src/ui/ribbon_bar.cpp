@@ -732,7 +732,7 @@ RibbonBar::RibbonBar(QWidget* parent) : QWidget(parent) {
     // The application button sits at the left with the quick-access tools right after it, as
     // AutoCAD's strip has them; the stretch keeps everything at the left edge when the window is
     // wide (a button with no fixed policy would otherwise grow across the row).
-    app_button_ = new QPushButton(QStringLiteral("Musa CAD"), qat);
+    app_button_ = new QPushButton(QStringLiteral("File"), qat);
     app_button_->setObjectName(QStringLiteral("AppButton"));
     app_button_->setToolTip(QStringLiteral("Application menu"));
     app_button_->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);

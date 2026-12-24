@@ -51,6 +51,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - **Vertical** in the Text Style window and `-STYLE` writes the letters one under another,
   and is kept in DXF (#62).
 
+### Changed
+- The menu at the top left says **File** and has an arrow, and `Alt+F` opens it. It was only
+  a logo before, which did not look like a menu.
+
 ### Fixed
 - Plotting, printing, plot preview and pictures copied to the clipboard from the program's
   window include attached images. Only `musacad --plot` had them before.
