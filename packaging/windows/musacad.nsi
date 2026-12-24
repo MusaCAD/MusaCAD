@@ -185,7 +185,7 @@ SectionEnd
 ; drawings would not open with a double-click). Unticking it still works. We claim Musa's
 ; own .musa, and only ADD Musa to the "Open with" list for the shared .dxf/.dwg (never
 ; taking over those defaults).
-Section "Open .musa drawings with Musa CAD (recommended)" SecAssoc
+Section "Open drawings with Musa CAD (recommended)" SecAssoc
   WriteRegStr HKLM "Software\Classes\${PROGID}" "" "Musa CAD Drawing"
   WriteRegStr HKLM "Software\Classes\${PROGID}\DefaultIcon" "" "$INSTDIR\musacad.ico"
   WriteRegStr HKLM "Software\Classes\${PROGID}\shell\open\command" "" '"$INSTDIR\${EXENAME}" "%1"'
@@ -195,6 +195,15 @@ Section "Open .musa drawings with Musa CAD (recommended)" SecAssoc
   ; .dxf / .dwg -> only offer in the Open-With list, do not steal the default
   WriteRegStr HKLM "Software\Classes\.dxf\OpenWithProgids" "${PROGID}" ""
   WriteRegStr HKLM "Software\Classes\.dwg\OpenWithProgids" "${PROGID}" ""
+
+  ; Listed in Settings > Apps > Default apps, where Windows lets the user pick Musa CAD for
+  ; each of the three types. The key name is what the program's own Options opens there.
+  WriteRegStr HKLM "Software\${APPNAME}\Capabilities" "ApplicationName" "${APPNAME}"
+  WriteRegStr HKLM "Software\${APPNAME}\Capabilities" "ApplicationDescription" "2D CAD: opens Musa CAD, DXF and DWG drawings"
+  WriteRegStr HKLM "Software\${APPNAME}\Capabilities\FileAssociations" ".musa" "${PROGID}"
+  WriteRegStr HKLM "Software\${APPNAME}\Capabilities\FileAssociations" ".dxf" "${PROGID}"
+  WriteRegStr HKLM "Software\${APPNAME}\Capabilities\FileAssociations" ".dwg" "${PROGID}"
+  WriteRegStr HKLM "Software\RegisteredApplications" "${APPNAME}" "Software\${APPNAME}\Capabilities"
 
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, i 0, i 0)'  ; SHCNE_ASSOCCHANGED
 SectionEnd
@@ -208,7 +217,7 @@ Section "-Relaunch"
 SectionEnd
 
 LangString DESC_Core  ${LANG_ENGLISH} "The Musa CAD application and its Qt runtime."
-LangString DESC_Assoc ${LANG_ENGLISH} "Double-clicking a .musa drawing opens it in Musa CAD. Musa CAD is also added to Open With for .dxf and .dwg files."
+LangString DESC_Assoc ${LANG_ENGLISH} "Double-clicking a .musa drawing opens it in Musa CAD. For .dxf and .dwg files Musa CAD is added to Open With and to the Default apps settings."
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${SecCore}  $(DESC_Core)
   !insertmacro MUI_DESCRIPTION_TEXT ${SecAssoc} $(DESC_Assoc)
@@ -257,6 +266,7 @@ Section "Uninstall"
 
   DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
   DeleteRegKey HKLM "Software\${APPNAME}"
+  DeleteRegValue HKLM "Software\RegisteredApplications" "${APPNAME}"
   DeleteRegKey HKLM "Software\Classes\${PROGID}"
   DeleteRegValue HKLM "Software\Classes\.musa" ""
   DeleteRegValue HKLM "Software\Classes\.dxf\OpenWithProgids" "${PROGID}"

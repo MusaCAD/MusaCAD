@@ -52,6 +52,14 @@ TEST_CASE("parse_cli: a positional file is the drawing to open") {
     REQUIRE(d.input_is_dxf); // extension detection is case-insensitive
 }
 
+TEST_CASE("parse_cli: several files open together, and only in the window") {
+    const CliOptions o = parse({"musacad", "a.musa", "b.dwg", "c.dxf"});
+    REQUIRE(o.error.empty());
+    REQUIRE(o.input == "a.musa");
+    REQUIRE(o.more_inputs == std::vector<std::string>{"b.dwg", "c.dxf"});
+    REQUIRE(parse({"musacad", "--check", "a.musa", "b.musa"}).error == "unexpected extra argument: b.musa");
+}
+
 TEST_CASE("parse_cli: --help / --version / --check select their modes") {
     REQUIRE(parse({"musacad", "--help"}).mode == CliOptions::Mode::Help);
     REQUIRE(parse({"musacad", "-h"}).mode == CliOptions::Mode::Help);
@@ -70,7 +78,6 @@ TEST_CASE("parse_cli: --help / --version / --check select their modes") {
 TEST_CASE("parse_cli: malformed lines are usage errors, not silent defaults") {
     REQUIRE_FALSE(parse({"musacad", "--check"}).error.empty());              // no file
     REQUIRE_FALSE(parse({"musacad", "--nonsense"}).error.empty());           // unknown option
-    REQUIRE_FALSE(parse({"musacad", "a.musa", "b.musa"}).error.empty());     // two drawings
 }
 
 TEST_CASE("parse_cli: single-dash options are forwarded to Qt untouched") {

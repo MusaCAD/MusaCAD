@@ -5623,7 +5623,7 @@ IoResult save_dxf(const Document& doc, const std::string& path, DxfVersion versi
     return IoResult::success(msg + ".");
 }
 
-IoResult load_dxf(const std::string& path, Document& out) {
+IoResult load_dxf(const std::string& path, Document& out, const std::string& folder) {
     std::ifstream f(path, std::ios::binary);
     if (!f) {
         return IoResult::failure("Cannot open file: " + path);
@@ -5635,7 +5635,7 @@ IoResult load_dxf(const std::string& path, Document& out) {
     // cannot be a relative reference: read it in as an embedded payload instead.
     namespace fs = std::filesystem;
     std::error_code ec;
-    const fs::path dir = fs::path(path).parent_path();
+    const fs::path dir = folder.empty() ? fs::path(path).parent_path() : fs::path(folder);
     for (DocImageDef& d : out.image_defs) {
         if (d.source.empty() || !d.bytes.empty()) {
             continue;

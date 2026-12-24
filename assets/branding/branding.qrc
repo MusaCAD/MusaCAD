@@ -3,4 +3,8 @@
   <qresource prefix="/branding">
     <file alias="musacad_logo.svg">musacad_logo.svg</file>
   </qresource>
+  <qresource prefix="/desktop">
+    <file alias="entry.desktop">org.musacad.MusaCAD.desktop</file>
+    <file alias="mime.xml">org.musacad.MusaCAD.xml</file>
+  </qresource>
 </RCC>

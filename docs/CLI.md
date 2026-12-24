@@ -13,7 +13,7 @@ Its option tables are read from `musacad --help` when the wiki is built, so they
 each release. Offline, the short version:
 
 ```
-musacad [<drawing>]              open a drawing in the GUI
+musacad [<drawing>...]           open drawings in the GUI, each in a tab
 musacad --check <drawing> [--window x0,y0,x1,y1] [--lines] [--json]
                                  read a drawing, check its text, report, exit
 musacad --plot <drawing> <output> [--paper A3] [--portrait] [--scale 1:5] ...

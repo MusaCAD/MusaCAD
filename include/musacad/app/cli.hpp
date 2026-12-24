@@ -54,6 +54,7 @@ struct CliOptions {
 
     Mode mode = Mode::Gui;
     std::string input;         ///< drawing to open (Gui), validate (Check) or plot (Plot)
+    std::vector<std::string> more_inputs{}; ///< Gui: the other drawings to open
     bool input_is_dxf = false; ///< derived from the input's extension
     PlotRequest plot;          ///< meaningful when mode == Plot (--window also for Check)
     bool check_json = false;   ///< --check --json: the report as JSON on stdout
@@ -73,7 +74,7 @@ struct CliOptions {
 /// Qt object, so it is safe to call as the first statement of `main`.
 ///
 /// Grammar (double-dash options are ours; single-dash ones belong to Qt):
-///   musacad [<file>]              open a drawing in the GUI ("" = empty drawing)
+///   musacad [<file>...]           open drawings in the GUI, a tab each (none = empty drawing)
 ///   musacad --check <file>        parse the drawing and exit (validator)
 ///   musacad --plot <file> <out.pdf> [--paper A4] [--portrait|--landscape]
 ///           [--scale 1:5 | --fit] [--window x0,y0,x1,y1 | --extents] [--monochrome]

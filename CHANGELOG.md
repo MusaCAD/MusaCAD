@@ -51,9 +51,16 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - **Vertical** in the Text Style window and `-STYLE` writes the letters one under another,
   and is kept in DXF (#62).
 
+- Double-click a `.musa`, `.dxf` or `.dwg` file to open it in Musa CAD, on Linux, Windows and
+  macOS. The drawing opens as a tab of the running window. The AppImage has **Add to
+  Desktop** in Options, which sets this up. Files dropped on the window open too.
+
 ### Changed
 - The menu at the top left says **File** and has an arrow, and `Alt+F` opens it. It was only
   a logo before, which did not look like a menu.
+- **Open** opens DXF and DWG files directly, several at once if you like. There is no need to
+  use Import. Saving offers a `.musa` file beside the original, which stays as it is.
+  DWG files need a converter, as before; Musa CAD helps you to set one up.
 
 ### Fixed
 - Plotting, printing, plot preview and pictures copied to the clipboard from the program's
