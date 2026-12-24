@@ -77,18 +77,26 @@ QWidget#QatStrip {
     background: #3c3c3c;
     border-bottom: 1px solid #1f1f1f;
 }
-/* QAT application button: a clean, flat "Musa CAD" wordmark (matches the QPushButton
-   by objectName), highlighting on hover. */
+/* The File button: outlined and with an arrow, so that it reads as a menu and not as a title. */
 #AppButton {
-    background: transparent;
-    color: #e6e6e6;
+    background: #4a4a4a;
+    color: #f0f0f0;
     font-weight: 600;
-    border: none;
-    border-radius: 3px;
-    padding: 2px 10px;
+    border: 1px solid #626262;
+    border-radius: 4px;
+    padding: 2px 22px 2px 8px;
+    margin: 1px 2px;
 }
-#AppButton:hover { background: #3a3a3a; }
-#AppButton:pressed { background: #454545; }
+#AppButton:hover { background: #575757; border-color: #0bd1b5; }
+#AppButton:pressed, #AppButton:open { background: #333333; border-color: #0bd1b5; }
+#AppButton::menu-indicator {
+    image: url(:/ribbon/chevron-down.svg);
+    width: 10px;
+    height: 10px;
+    subcontrol-origin: padding;
+    subcontrol-position: center right;
+    right: 7px;
+}
 QWidget#QatStrip QToolButton {
     background: transparent;
     border: none;

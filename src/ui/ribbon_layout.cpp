@@ -112,26 +112,28 @@ void MainWindow::build_ribbon() {
     ribbon_ = new RibbonBar(this);
 
     // ------------------------------------------------------------------ the application menu
-    // The Musa mark is the application button (AutoCAD's "A"); its menu holds the file
+    // The Musa mark with "File" and an arrow is the application button (AutoCAD's "A"): the word
+    // people look for, and a sign that there is a menu behind it. Alt+F opens it. It holds the file
     // operations that AutoCAD keeps there too: New, Open, Save, Save As, Import, Export,
     // Plot, the DWG converter setup, Options, Check for Updates, About and Exit.
     if (QPushButton* app_btn = ribbon_->app_button()) {
         app_btn->setIcon(QIcon(QStringLiteral(":/branding/musacad_logo.svg")));
-        app_btn->setIconSize(QSize(22, 22));
-        app_btn->setToolTip(QStringLiteral("Musa CAD -- the application menu: New, Open, Save, "
-                                           "Import, Export, Plot"));
+        app_btn->setIconSize(QSize(20, 20));
+        app_btn->setShortcut(QKeySequence(Qt::ALT | Qt::Key_F));
+        app_btn->setToolTip(QStringLiteral("New, Open, Save, Import, Export, Plot and Options (Alt+F)"));
         const auto file_action = [this](QMenu* m, const QString& icon, const QString& text,
                                         void (MainWindow::*slot)(), const QKeySequence& shortcut = {}) {
-            QAction* a = m->addAction(ribbon_icon(icon), text);
-            if (!shortcut.isEmpty()) {
-                a->setShortcut(shortcut);
-                a->setShortcutVisibleInContextMenu(true);
-            }
+            // The keys are shown only: the Quick Access Toolbar's actions have them, and two
+            // actions with the same keys would leave neither working.
+            QAction* a = m->addAction(ribbon_icon(icon),
+                                      shortcut.isEmpty() ? text : text + QLatin1Char('\t') + shortcut.toString(QKeySequence::NativeText));
             connect(a, &QAction::triggered, this, slot);
             return a;
         };
-        connect(app_btn, &QPushButton::clicked, this, [this, app_btn, file_action] {
-            QMenu menu(this);
+        auto* app_menu = new QMenu(app_btn);
+        app_btn->setMenu(app_menu);
+        {
+            QMenu& menu = *app_menu;
             file_action(&menu, QStringLiteral("assets/ribbon/new.svg"), QStringLiteral("New"), &MainWindow::file_new,
                         QKeySequence::New);
             file_action(&menu, QStringLiteral("assets/ribbon/open.svg"), QStringLiteral("Open…"), &MainWindow::file_open,
@@ -153,21 +155,20 @@ void MainWindow::build_ribbon() {
             file_action(&menu, QStringLiteral("assets/ribbon/plot.svg"), QStringLiteral("Plot…"), &MainWindow::open_plot_dialog,
                         QKeySequence::Print);
             menu.addSeparator();
-            file_action(&menu, QStringLiteral("assets/ribbon/settings.svg"), QStringLiteral("DWG Setup…"),
+            file_action(&menu, QStringLiteral("assets/ribbon/convert.svg"), QStringLiteral("DWG Setup…"),
                         &MainWindow::configure_dwg_converter);
             file_action(&menu, QStringLiteral("assets/ribbon/settings.svg"), QStringLiteral("Options…"),
                         &MainWindow::open_options_dialog);
             menu.addSeparator();
-            file_action(&menu, QStringLiteral("assets/ribbon/settings.svg"), QStringLiteral("Check for Updates…"),
+            file_action(&menu, QStringLiteral("assets/ribbon/refresh.svg"), QStringLiteral("Check for Updates…"),
                         &MainWindow::check_for_updates);
-            file_action(&menu, QStringLiteral("assets/ribbon/settings.svg"), QStringLiteral("Save Bug Report…"),
+            file_action(&menu, QStringLiteral("assets/ribbon/bug.svg"), QStringLiteral("Save Bug Report…"),
                         &MainWindow::save_bug_report);
-            file_action(&menu, QStringLiteral("assets/ribbon/settings.svg"), QStringLiteral("About Musa CAD…"),
+            file_action(&menu, QStringLiteral("assets/ribbon/info.svg"), QStringLiteral("About Musa CAD…"),
                         &MainWindow::show_about);
             menu.addSeparator();
             connect(menu.addAction(QStringLiteral("Exit")), &QAction::triggered, this, &MainWindow::close);
-            menu.exec(app_btn->mapToGlobal(QPoint(0, app_btn->height())));
-        });
+        }
     }
 
     // ------------------------------------------------------------------ the Quick Access Toolbar

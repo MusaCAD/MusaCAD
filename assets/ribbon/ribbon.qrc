@@ -2,6 +2,10 @@
 <RCC version="1.0">
   <qresource prefix="/ribbon">
     <file>update.svg</file>
+    <file>convert.svg</file>
+    <file>refresh.svg</file>
+    <file>bug.svg</file>
+    <file>info.svg</file>
     <file>align.svg</file>
     <file>arc.svg</file>
     <file>array.svg</file>
