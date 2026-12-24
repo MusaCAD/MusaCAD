@@ -33,6 +33,7 @@
 
 #include "musacad/core/version.hpp"
 #include "musacad/ui/update_installer.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
 
@@ -76,7 +77,7 @@ UpdateChecker::Result parse_flathub(const QJsonObject& root) {
         }
     }
     if (best.isEmpty()) {
-        r.error = QStringLiteral("Flathub listed no releases.");
+        r.error = Text::tr("Flathub listed no releases.");
         return r;
     }
     r.ok = true;
@@ -90,7 +91,7 @@ UpdateChecker::Result parse_github(const QJsonObject& root, update::Channel chan
     UpdateChecker::Result r;
     const QString tag = root.value(QStringLiteral("tag_name")).toString();
     if (tag.isEmpty()) {
-        r.error = QStringLiteral("The release has no version tag.");
+        r.error = Text::tr("The release has no version tag.");
         return r;
     }
     r.ok = true;
@@ -182,7 +183,7 @@ void UpdateChecker::check() {
         QJsonParseError perr{};
         const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll(), &perr);
         if (perr.error != QJsonParseError::NoError || !doc.isObject()) {
-            r.error = QStringLiteral("The update server sent an unreadable answer.");
+            r.error = Text::tr("The update server sent an unreadable answer.");
             finish(std::move(r));
             return;
         }
@@ -200,7 +201,7 @@ void show_update_dialog(QWidget* parent, const UpdateChecker::Result& result, up
     auto* dlg = new QDialog(parent);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     dlg->setModal(false);
-    dlg->setWindowTitle(QStringLiteral("Update Available"));
+    dlg->setWindowTitle(Text::tr("Update Available"));
     auto* lay = new QVBoxLayout(dlg);
     lay->setContentsMargins(22, 20, 22, 16);
     lay->setSpacing(12);
@@ -213,7 +214,7 @@ void show_update_dialog(QWidget* parent, const UpdateChecker::Result& result, up
     logo->setAlignment(Qt::AlignTop);
     head->addWidget(logo);
     auto* title = new QLabel(
-        QStringLiteral("<div style='font-size:13pt; font-weight:600'>Musa CAD %1 is available</div>"
+        Text::tr("<div style='font-size:13pt; font-weight:600'>Musa CAD %1 is available</div>"
                        "<div style='margin-top:4px'>You have version %2. "
                        "<a href='%3' style='color:#0bd1b5'>See what's new</a></div>")
             .arg(result.latest.toHtmlEscaped(), UpdateChecker::current_version().toHtmlEscaped(),
@@ -240,8 +241,8 @@ void show_update_dialog(QWidget* parent, const UpdateChecker::Result& result, up
     };
 
     auto* buttons = new QHBoxLayout;
-    auto* skip = new QPushButton(QStringLiteral("Skip This Version"), dlg);
-    auto* later = new QPushButton(QStringLiteral("Later"), dlg);
+    auto* skip = new QPushButton(Text::tr("Skip This Version"), dlg);
+    auto* later = new QPushButton(Text::tr("Later"), dlg);
     auto* primary = new QPushButton(dlg);
     primary->setDefault(true);
     buttons->addWidget(skip);
@@ -256,14 +257,14 @@ void show_update_dialog(QWidget* parent, const UpdateChecker::Result& result, up
     const QString download = result.download_url;
     const QString page = result.release_page;
     const auto download_button = [&](const QString& label) {
-        primary->setText(download.isEmpty() ? QStringLiteral("Open Release Page") : label);
+        primary->setText(download.isEmpty() ? Text::tr("Open Release Page") : label);
         QObject::connect(primary, &QPushButton::clicked, dlg,
                          [open_and_close, download, page] { open_and_close(download.isEmpty() ? page : download); });
     };
 
     switch (channel) {
     case update::Channel::Flatpak: {
-        body(QStringLiteral("Update Musa CAD from your software center, or run this command in a terminal:"));
+        body(Text::tr("Update Musa CAD from your software center, or run this command in a terminal:"));
         const QString cmd = QStringLiteral("flatpak update %1").arg(kFlathubAppId);
         auto* row = new QHBoxLayout;
         auto* field = new QLineEdit(cmd, dlg);
@@ -271,41 +272,41 @@ void show_update_dialog(QWidget* parent, const UpdateChecker::Result& result, up
         field->setStyleSheet(QStringLiteral("font-family: monospace;"));
         row->addWidget(field, 1);
         lay->addLayout(row);
-        note(QStringLiteral("Installed from a downloaded .flatpak file? Switch to Flathub once, and updates "
+        note(Text::tr("Installed from a downloaded .flatpak file? Switch to Flathub once, and updates "
                             "arrive with the rest of your apps:\nflatpak install --reinstall flathub %1")
                  .arg(kFlathubAppId));
-        primary->setText(QStringLiteral("Copy Command"));
+        primary->setText(Text::tr("Copy Command"));
         QObject::connect(primary, &QPushButton::clicked, dlg, [primary, cmd] {
             QGuiApplication::clipboard()->setText(cmd);
-            primary->setText(QStringLiteral("Copied"));
+            primary->setText(Text::tr("Copied"));
         });
         break;
     }
     case update::Channel::AppImage: {
-        body(QStringLiteral("Download the new AppImage and use it in place of this one:"));
+        body(Text::tr("Download the new AppImage and use it in place of this one:"));
         note(QDir::toNativeSeparators(qEnvironmentVariable("APPIMAGE")));
-        download_button(QStringLiteral("Download AppImage"));
+        download_button(Text::tr("Download AppImage"));
         break;
     }
     case update::Channel::WindowsInstaller: {
         if (download.isEmpty() || !UpdateInstaller::supported()) {
-            body(QStringLiteral("Download the new installer and run it. It updates this installation and keeps "
+            body(Text::tr("Download the new installer and run it. It updates this installation and keeps "
                                 "your settings; save your drawings and close Musa CAD before it starts."));
-            download_button(QStringLiteral("Download Installer"));
+            download_button(Text::tr("Download Installer"));
             break;
         }
         // The whole update from here: the installer is downloaded and checked, Musa CAD
         // saves and closes, the installer runs silently over this installation (Windows
         // asks once for administrator consent) and starts the new version.
-        body(QStringLiteral("Musa CAD downloads the installer, checks it, and updates this installation in "
+        body(Text::tr("Musa CAD downloads the installer, checks it, and updates this installation in "
                             "place -- your settings and drawings stay as they are. You will be asked to save "
                             "any unsaved drawing, and Windows will ask for permission to install. The new "
                             "version starts when the update is done."));
-        note(QStringLiteral("%1\nDownloads %2")
+        note(Text::tr("%1\nDownloads %2")
                  .arg(QDir::toNativeSeparators(UpdateInstaller::install_dir()),
                       UpdateInstaller::self_is_signed()
-                          ? QStringLiteral("are accepted only with a valid signature.")
-                          : QStringLiteral("are checked against the release's size, checksum and version.")));
+                          ? Text::tr("are accepted only with a valid signature.")
+                          : Text::tr("are checked against the release's size, checksum and version.")));
         auto* status = new QLabel(dlg);
         status->setWordWrap(true);
         status->hide();
@@ -316,7 +317,7 @@ void show_update_dialog(QWidget* parent, const UpdateChecker::Result& result, up
         bar->hide();
         lay->addWidget(bar);
         auto* installer = new UpdateInstaller(dlg);
-        primary->setText(QStringLiteral("Download and Install"));
+        primary->setText(Text::tr("Download and Install"));
         QObject::connect(installer, &UpdateInstaller::stage, dlg, [status](const QString& what) {
             status->setText(what);
             status->show();
@@ -325,7 +326,7 @@ void show_update_dialog(QWidget* parent, const UpdateChecker::Result& result, up
             if (total > 0) {
                 bar->setRange(0, 1000);
                 bar->setValue(static_cast<int>(done * 1000 / total));
-                bar->setFormat(QStringLiteral("%1 of %2 MB").arg(done / 1'000'000).arg(total / 1'000'000));
+                bar->setFormat(Text::tr("%1 of %2 MB").arg(done / 1'000'000).arg(total / 1'000'000));
             }
             bar->show();
         });
@@ -334,25 +335,25 @@ void show_update_dialog(QWidget* parent, const UpdateChecker::Result& result, up
                              bar->hide();
                              if (!ok) {
                                  status->setText(what);
-                                 primary->setText(QStringLiteral("Try Again"));
+                                 primary->setText(Text::tr("Try Again"));
                                  primary->setEnabled(true);
                                  skip->setEnabled(true);
                                  return;
                              }
-                             status->setText(QStringLiteral("Checked. Saving your work and starting the update\u2026"));
+                             status->setText(Text::tr("Checked. Saving your work and starting the update\u2026"));
                              // Unsaved drawings first; a Cancel there keeps this version running.
                              if (prepare_for_install && !prepare_for_install()) {
-                                 status->setText(QStringLiteral("The update was postponed. The installer is ready at "
+                                 status->setText(Text::tr("The update was postponed. The installer is ready at "
                                                                 "%1; click Install to continue.")
                                                      .arg(QDir::toNativeSeparators(what)));
-                                 primary->setText(QStringLiteral("Install"));
+                                 primary->setText(Text::tr("Install"));
                                  primary->setEnabled(true);
                                  return;
                              }
                              QString err;
                              if (!UpdateInstaller::launch(what, UpdateInstaller::install_dir(), err)) {
                                  status->setText(err);
-                                 primary->setText(QStringLiteral("Install"));
+                                 primary->setText(Text::tr("Install"));
                                  primary->setEnabled(true);
                                  skip->setEnabled(true);
                                  return;
@@ -364,7 +365,7 @@ void show_update_dialog(QWidget* parent, const UpdateChecker::Result& result, up
         QObject::connect(primary, &QPushButton::clicked, dlg, [installer, result, primary, skip, status] {
             primary->setEnabled(false);
             skip->setEnabled(false);
-            status->setText(QStringLiteral("Starting\u2026"));
+            status->setText(Text::tr("Starting\u2026"));
             status->show();
             installer->start(result);
         });
@@ -373,14 +374,14 @@ void show_update_dialog(QWidget* parent, const UpdateChecker::Result& result, up
         break;
     }
     case update::Channel::MacDmg:
-        body(QStringLiteral("Download the new disk image, then drag Musa CAD into Applications to replace "
+        body(Text::tr("Download the new disk image, then drag Musa CAD into Applications to replace "
                             "this version."));
-        download_button(QStringLiteral("Download"));
+        download_button(Text::tr("Download"));
         break;
     case update::Channel::SourceBuild:
-        body(QStringLiteral("This copy of Musa CAD was built from source. Pull the new version and rebuild, "
+        body(Text::tr("This copy of Musa CAD was built from source. Pull the new version and rebuild, "
                             "or install a release package."));
-        primary->setText(QStringLiteral("Open Release Page"));
+        primary->setText(Text::tr("Open Release Page"));
         QObject::connect(primary, &QPushButton::clicked, dlg, [open_and_close, page] { open_and_close(page); });
         break;
     }

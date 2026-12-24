@@ -55,6 +55,7 @@
 #include "musacad/ui/command_line_widget.hpp"
 #include "musacad/ui/properties_panel.hpp"
 #include "musacad/ui/ribbon_bar.hpp"
+#include "musacad/ui/translate.hpp"
 #include "musacad/ui/viewport_window.hpp"
 
 namespace musacad::ui {
@@ -120,7 +121,7 @@ void MainWindow::build_ribbon() {
         app_btn->setIcon(QIcon(QStringLiteral(":/branding/musacad_logo.svg")));
         app_btn->setIconSize(QSize(20, 20));
         app_btn->setShortcut(QKeySequence(Qt::ALT | Qt::Key_F));
-        app_btn->setToolTip(QStringLiteral("New, Open, Save, Import, Export, Plot and Options (Alt+F)"));
+        app_btn->setToolTip(Text::tr("New, Open, Save, Import, Export, Plot and Options (Alt+F)"));
         const auto file_action = [this](QMenu* m, const QString& icon, const QString& text,
                                         void (MainWindow::*slot)(), const QKeySequence& shortcut = {}) {
             // The keys are shown only: the Quick Access Toolbar's actions have them, and two
@@ -134,40 +135,40 @@ void MainWindow::build_ribbon() {
         app_btn->setMenu(app_menu);
         {
             QMenu& menu = *app_menu;
-            file_action(&menu, QStringLiteral("assets/ribbon/new.svg"), QStringLiteral("New"), &MainWindow::file_new,
+            file_action(&menu, QStringLiteral("assets/ribbon/new.svg"), Text::tr("New"), &MainWindow::file_new,
                         QKeySequence::New);
-            file_action(&menu, QStringLiteral("assets/ribbon/open.svg"), QStringLiteral("Open…"), &MainWindow::file_open,
+            file_action(&menu, QStringLiteral("assets/ribbon/open.svg"), Text::tr("Open…"), &MainWindow::file_open,
                         QKeySequence::Open);
-            file_action(&menu, QStringLiteral("assets/ribbon/save.svg"), QStringLiteral("Save"), &MainWindow::file_save,
+            file_action(&menu, QStringLiteral("assets/ribbon/save.svg"), Text::tr("Save"), &MainWindow::file_save,
                         QKeySequence::Save);
-            file_action(&menu, QStringLiteral("assets/ribbon/saveas.svg"), QStringLiteral("Save As…"),
+            file_action(&menu, QStringLiteral("assets/ribbon/saveas.svg"), Text::tr("Save As…"),
                         &MainWindow::file_save_as, QKeySequence(QStringLiteral("Ctrl+Shift+S")));
             menu.addSeparator();
-            QMenu* imp = menu.addMenu(ribbon_icon(QStringLiteral("assets/ribbon/import.svg")), QStringLiteral("Import"));
+            QMenu* imp = menu.addMenu(ribbon_icon(QStringLiteral("assets/ribbon/import.svg")), Text::tr("Import"));
             file_action(imp, QStringLiteral("assets/ribbon/import.svg"), QStringLiteral("DXF…"), &MainWindow::file_import_dxf);
             file_action(imp, QStringLiteral("assets/ribbon/import.svg"), QStringLiteral("DWG…"), &MainWindow::file_import_dwg);
-            QMenu* exp = menu.addMenu(ribbon_icon(QStringLiteral("assets/ribbon/export.svg")), QStringLiteral("Export"));
+            QMenu* exp = menu.addMenu(ribbon_icon(QStringLiteral("assets/ribbon/export.svg")), Text::tr("Export"));
             file_action(exp, QStringLiteral("assets/ribbon/export.svg"), QStringLiteral("DXF…"), &MainWindow::file_export_dxf);
             file_action(exp, QStringLiteral("assets/ribbon/export.svg"), QStringLiteral("DWG…"), &MainWindow::file_export_dwg);
-            file_action(exp, QStringLiteral("assets/ribbon/plot.svg"), QStringLiteral("PDF (Plot)…"), &MainWindow::open_plot_dialog);
-            file_action(exp, QStringLiteral("assets/ribbon/image.svg"), QStringLiteral("Image…"), &MainWindow::export_image);
-            file_action(exp, QStringLiteral("assets/ribbon/export.svg"), QStringLiteral("SVG…"), &MainWindow::export_svg);
-            file_action(&menu, QStringLiteral("assets/ribbon/plot.svg"), QStringLiteral("Plot…"), &MainWindow::open_plot_dialog,
+            file_action(exp, QStringLiteral("assets/ribbon/plot.svg"), Text::tr("PDF (Plot)…"), &MainWindow::open_plot_dialog);
+            file_action(exp, QStringLiteral("assets/ribbon/image.svg"), Text::tr("Image…"), &MainWindow::export_image);
+            file_action(exp, QStringLiteral("assets/ribbon/export.svg"), Text::tr("SVG…"), &MainWindow::export_svg);
+            file_action(&menu, QStringLiteral("assets/ribbon/plot.svg"), Text::tr("Plot…"), &MainWindow::open_plot_dialog,
                         QKeySequence::Print);
             menu.addSeparator();
-            file_action(&menu, QStringLiteral("assets/ribbon/convert.svg"), QStringLiteral("DWG Setup…"),
+            file_action(&menu, QStringLiteral("assets/ribbon/convert.svg"), Text::tr("DWG Setup…"),
                         &MainWindow::configure_dwg_converter);
-            file_action(&menu, QStringLiteral("assets/ribbon/settings.svg"), QStringLiteral("Options…"),
+            file_action(&menu, QStringLiteral("assets/ribbon/settings.svg"), Text::tr("Options…"),
                         &MainWindow::open_options_dialog);
             menu.addSeparator();
-            file_action(&menu, QStringLiteral("assets/ribbon/refresh.svg"), QStringLiteral("Check for Updates…"),
+            file_action(&menu, QStringLiteral("assets/ribbon/refresh.svg"), Text::tr("Check for Updates…"),
                         &MainWindow::check_for_updates);
-            file_action(&menu, QStringLiteral("assets/ribbon/bug.svg"), QStringLiteral("Save Bug Report…"),
+            file_action(&menu, QStringLiteral("assets/ribbon/bug.svg"), Text::tr("Save Bug Report…"),
                         &MainWindow::save_bug_report);
-            file_action(&menu, QStringLiteral("assets/ribbon/info.svg"), QStringLiteral("About Musa CAD…"),
+            file_action(&menu, QStringLiteral("assets/ribbon/info.svg"), Text::tr("About Musa CAD…"),
                         &MainWindow::show_about);
             menu.addSeparator();
-            connect(menu.addAction(QStringLiteral("Exit")), &QAction::triggered, this, &MainWindow::close);
+            connect(menu.addAction(Text::tr("Exit")), &QAction::triggered, this, &MainWindow::close);
         }
     }
 
@@ -175,7 +176,8 @@ void MainWindow::build_ribbon() {
     std::vector<std::pair<QString, QToolButton*>> qat_items; // for its drop-down
     const auto qat = [&](const QString& icon, const QString& tip, const QKeySequence& shortcut,
                          void (MainWindow::*slot)()) {
-        auto* a = new QAction(ribbon_icon(icon), tip, this);
+        auto* a = new QAction(ribbon_icon(icon), shown(tip), this);
+        a->setProperty("englishName", tip);
         if (!shortcut.isEmpty()) {
             a->setShortcut(shortcut);
             a->setShortcutContext(Qt::ApplicationShortcut);
@@ -190,12 +192,12 @@ void MainWindow::build_ribbon() {
     qat(QStringLiteral("assets/ribbon/save.svg"), QStringLiteral("Save"), QKeySequence::Save, &MainWindow::file_save);
     qat(QStringLiteral("assets/ribbon/saveas.svg"), QStringLiteral("Save As"), QKeySequence(QStringLiteral("Ctrl+Shift+S")),
         &MainWindow::file_save_as);
-    auto* qat_undo = new QAction(ribbon_icon(QStringLiteral("assets/ribbon/undo.svg")), QStringLiteral("Undo"), this);
+    auto* qat_undo = new QAction(ribbon_icon(QStringLiteral("assets/ribbon/undo.svg")), Text::tr("Undo"), this);
     qat_undo->setShortcut(QKeySequence::Undo);
     qat_undo->setShortcutContext(Qt::ApplicationShortcut);
     connect(qat_undo, &QAction::triggered, this, [this] { processor_->undo(); });
     qat_items.emplace_back(QStringLiteral("Undo"), ribbon_->add_qat_action(qat_undo));
-    auto* qat_redo = new QAction(ribbon_icon(QStringLiteral("assets/ribbon/redo.svg")), QStringLiteral("Redo"), this);
+    auto* qat_redo = new QAction(ribbon_icon(QStringLiteral("assets/ribbon/redo.svg")), Text::tr("Redo"), this);
     // Ctrl+Y as in AutoCAD, on every platform, then the platform's own Redo keys
     // (Ctrl+Shift+Z on KDE and GNOME, where QKeySequence::Redo has no Ctrl+Y).
     QList<QKeySequence> redo_keys{QKeySequence(Qt::CTRL | Qt::Key_Y)};
@@ -229,7 +231,7 @@ void MainWindow::build_ribbon() {
             qat_default_shown_ << name;
         }
         for (const Extra& e : kExtras) {
-            auto* a = new QAction(ribbon_icon(QString::fromLatin1(e.icon)), QString::fromLatin1(e.name), this);
+            auto* a = new QAction(ribbon_icon(QString::fromLatin1(e.icon)), shown(e.name), this);
             const std::string alias = e.alias;
             connect(a, &QAction::triggered, this, [this, alias] {
                 command_widget_->focus_input();
@@ -250,9 +252,10 @@ void MainWindow::build_ribbon() {
             shown = settings.value(QStringLiteral("qat/shown")).toStringList();
         }
         auto* menu = new QMenu(this);
-        menu->setTitle(QStringLiteral("Customize Quick Access Toolbar"));
+        menu->setTitle(Text::tr("Customize Quick Access Toolbar"));
         for (const auto& [name, btn] : qat_items) {
             QAction* tick = menu->addAction(name);
+            set_name(tick, name);
             tick->setCheckable(true);
             tick->setChecked(shown.contains(name));
             btn->setVisible(tick->isChecked());
@@ -263,7 +266,7 @@ void MainWindow::build_ribbon() {
                     QStringList now;
                     for (QAction* a : menu->actions()) {
                         if (a->isCheckable() && a->isChecked() && a->data().toString() != QStringLiteral("below")) {
-                            now << a->text();
+                            now << english_name(a);
                         }
                     }
                     QSettings().setValue(QStringLiteral("qat/shown"), now);
@@ -271,11 +274,11 @@ void MainWindow::build_ribbon() {
             });
         }
         menu->addSeparator();
-        qat_more_commands_ = menu->addAction(QStringLiteral("More Commands..."));
+        qat_more_commands_ = menu->addAction(Text::tr("More Commands..."));
         qat_more_commands_->setObjectName(QStringLiteral("QatMoreCommands"));
         connect(qat_more_commands_, &QAction::triggered, this, &MainWindow::open_qat_customization);
         menu->addSeparator();
-        QAction* below = menu->addAction(QStringLiteral("Show Below the Ribbon"));
+        QAction* below = menu->addAction(Text::tr("Show Below the Ribbon"));
         below->setCheckable(true);
         below->setData(QStringLiteral("below"));
         below->setChecked(!harness && settings.value(QStringLiteral("qat/below"), false).toBool());
@@ -294,7 +297,7 @@ void MainWindow::build_ribbon() {
 
     // Multi-document and clipboard shortcuts (app-wide).
     const auto add_app_shortcut = [this](const QKeySequence& seq, const QString& what, auto slot) {
-        auto* act = new QAction(what, this); // named, so the key's purpose is on record (CUI, the docs)
+        auto* act = new QAction(shown(what), this); // named, so the key's purpose is on record (CUI, the docs)
         act->setShortcut(seq);
         act->setShortcutContext(Qt::ApplicationShortcut);
         connect(act, &QAction::triggered, this, slot);
@@ -326,7 +329,7 @@ void MainWindow::build_ribbon() {
         }
         QString tip = QStringLiteral("<b>") + head.toHtmlEscaped() + QStringLiteral("</b>");
         if (!info.description.empty()) {
-            tip += QStringLiteral("<br>") + QString::fromStdString(info.description).toHtmlEscaped();
+            tip += QStringLiteral("<br>") + shown(info.description).toHtmlEscaped();
         }
         return tip;
     };
@@ -379,7 +382,7 @@ void MainWindow::build_ribbon() {
     };
     // A menu entry running a command.
     const auto action = [&](const char* alias, const QString& text, const char* fallback = "") -> QAction* {
-        auto* a = new QAction(icon_of(alias, fallback), text, this);
+        auto* a = new QAction(icon_of(alias, fallback), shown(text), this);
         tag(a, alias);
         if (const command::CommandInfo* info = processor_->registry().find(alias); info != nullptr) {
             a->setToolTip(cmd_tooltip(*info));
@@ -394,12 +397,12 @@ void MainWindow::build_ribbon() {
     // tokens are fed in, "\\" waiting for the user's next input).
     const auto macro = [&](const QString& text, const char* alias, std::vector<std::string> tokens,
                            const char* icon_name = "") -> QAction* {
-        auto* a = new QAction(icon_name[0] != '\0' ? asset(icon_name) : icon_of(alias), text, this);
+        auto* a = new QAction(icon_name[0] != '\0' ? asset(icon_name) : icon_of(alias), shown(text), this);
         a->setObjectName(QStringLiteral("ribbon.macro.") + text.toLower().replace(QLatin1Char(' '), QLatin1Char('_')));
         tag(a, alias, tokens);
         if (const command::CommandInfo* info = processor_->registry().find(alias); info != nullptr) {
-            a->setToolTip(QStringLiteral("<b>%1</b><br>%2").arg(text.toHtmlEscaped(),
-                                                                 QString::fromStdString(info->description).toHtmlEscaped()));
+            a->setToolTip(QStringLiteral("<b>%1</b><br>%2").arg(shown(text).toHtmlEscaped(),
+                                                                 shown(info->description).toHtmlEscaped()));
         }
         connect(a, &QAction::triggered, this, [this, alias, tokens] {
             command_widget_->focus_input();
@@ -460,7 +463,7 @@ void MainWindow::build_ribbon() {
                 item->setToolTip(QString::fromStdString(names[i]));
             }
             if (list->count() == 0) {
-                auto* none = new QListWidgetItem(QStringLiteral("No blocks in this drawing"), list);
+                auto* none = new QListWidgetItem(Text::tr("No blocks in this drawing"), list);
                 none->setFlags(Qt::NoItemFlags);
             }
         });
@@ -588,10 +591,10 @@ void MainWindow::build_ribbon() {
         small(modify, c4, QStringLiteral("Offset"), "O");
         // Rotate / Scale by a typed value with a live ghost, from their arrows (issue #32).
         rotate_btn->setMenu(menu_of({}));
-        rotate_btn->menu()->addAction(QStringLiteral("Rotate by value…"), this, [this] { open_rotate_dialog(); });
+        rotate_btn->menu()->addAction(Text::tr("Rotate by value…"), this, [this] { open_rotate_dialog(); });
         rotate_btn->setPopupMode(QToolButton::MenuButtonPopup);
         scale_btn->setMenu(menu_of({}));
-        scale_btn->menu()->addAction(QStringLiteral("Scale by value…"), this, [this] { open_scale_dialog(); });
+        scale_btn->menu()->addAction(Text::tr("Scale by value…"), this, [this] { open_scale_dialog(); });
         scale_btn->setPopupMode(QToolButton::MenuButtonPopup);
     }
     {
@@ -655,7 +658,7 @@ void MainWindow::build_ribbon() {
         QWidget* c1 = annot->add_column_to(out);
         QToolButton* dimstyle_btn = annot->add_small(c1, asset("dim-style"), QStringLiteral("Dimension Style"));
         dimstyle_btn->setObjectName(QStringLiteral("ribbon.dimstyle"));
-        dimstyle_btn->setToolTip(QStringLiteral("Create and edit dimension styles."));
+        dimstyle_btn->setToolTip(Text::tr("Create and edit dimension styles."));
         tag(dimstyle_btn, "D"); // opens what DIMSTYLE opens
         connect(dimstyle_btn, &QToolButton::clicked, this, [this] { open_dimstyle_dialog(); });
         small(annot, c1, QStringLiteral("Text Style"), "ST", "text-style");
@@ -674,7 +677,7 @@ void MainWindow::build_ribbon() {
     QToolButton* layer_btn = layers->add_button(asset("layer-props"), QStringLiteral("Layer\nProperties"));
     layer_btn->setObjectName(QStringLiteral("ribbon.layer_manager"));
     tag(layer_btn, "LA"); // opens what LAYER opens
-    layer_btn->setToolTip(QStringLiteral("Open the Layer Properties manager."));
+    layer_btn->setToolTip(Text::tr("Open the Layer Properties manager."));
     connect(layer_btn, &QToolButton::clicked, this, [this] { open_layer_dialog(); });
     {
         QWidget* col = layers->add_column(/*icon_only=*/true);
@@ -682,7 +685,7 @@ void MainWindow::build_ribbon() {
         layer_combo_->setObjectName(QStringLiteral("CurrentLayerCombo"));
         layer_combo_->setMinimumWidth(190);
         layer_combo_->setIconSize(QSize(64, 16));
-        layer_combo_->setToolTip(QStringLiteral("Current layer. In the list, click a layer's bulb, sun or padlock to turn "
+        layer_combo_->setToolTip(Text::tr("Current layer. In the list, click a layer's bulb, sun or padlock to turn "
                                                 "it off, freeze it or lock it there and then."));
         layer_combo_->view()->viewport()->installEventFilter(this);
         connect(layer_combo_, &QComboBox::activated, this, [this](int index) {
@@ -741,7 +744,7 @@ void MainWindow::build_ribbon() {
         QWidget* col = props->add_column(/*icon_only=*/true);
         color_combo_ = new QComboBox(col);
         color_combo_->setObjectName(QStringLiteral("ribbon.color"));
-        color_combo_->setToolTip(QStringLiteral("Object colour: the selection's, or what new objects get (ByLayer or an override)."));
+        color_combo_->setToolTip(Text::tr("Object colour: the selection's, or what new objects get (ByLayer or an override)."));
         color_combo_->addItem(asset("color-swatch"), QStringLiteral("ByLayer"));
         for (const NamedColor& c : kColors) {
             color_combo_->addItem(swatch_icon(c.rgb), QString::fromUtf8(c.name));
@@ -751,13 +754,13 @@ void MainWindow::build_ribbon() {
         col->layout()->addWidget(color_combo_);
         linetype_combo_ = new QComboBox(col);
         linetype_combo_->setObjectName(QStringLiteral("ribbon.linetype"));
-        linetype_combo_->setToolTip(QStringLiteral("Linetype: the selection's, or what new objects get."));
+        linetype_combo_->setToolTip(Text::tr("Linetype: the selection's, or what new objects get."));
         linetype_combo_->addItems({QStringLiteral("ByLayer"), QStringLiteral("Continuous"), QStringLiteral("Dashed"),
                                    QStringLiteral("Center"), QStringLiteral("Hidden")});
         col->layout()->addWidget(linetype_combo_);
         lineweight_combo_ = new QComboBox(col);
         lineweight_combo_->setObjectName(QStringLiteral("ribbon.lineweight"));
-        lineweight_combo_->setToolTip(QStringLiteral("Lineweight: the selection's, or what new objects get."));
+        lineweight_combo_->setToolTip(Text::tr("Lineweight: the selection's, or what new objects get."));
         lineweight_combo_->addItem(QStringLiteral("ByLayer"));
         for (const int lw : kLineweights) {
             lineweight_combo_->addItem(QStringLiteral("%1 mm").arg(lw / 100.0, 0, 'f', 2), lw);
@@ -777,7 +780,7 @@ void MainWindow::build_ribbon() {
         QToolButton* lwt_btn = props->add_small(c1, asset("lwt"), QStringLiteral("Lineweight Display"));
         lwt_btn->setObjectName(QStringLiteral("ribbon.lwt"));
         tag(lwt_btn, "LWDISPLAY");
-        lwt_btn->setToolTip(QStringLiteral("Toggle display of lineweights (LWDISPLAY)."));
+        lwt_btn->setToolTip(Text::tr("Toggle display of lineweights (LWDISPLAY)."));
         lwt_btn->setCheckable(true);
         lwt_btn->setChecked(true); // LWDISPLAY defaults on
         connect(lwt_btn, &QToolButton::toggled, this,
@@ -798,7 +801,7 @@ void MainWindow::build_ribbon() {
         small(groups, col, QStringLiteral("Group Edit"), "GROUPEDIT", "group");
         QToolButton* pick = groups->add_small(col, asset("group-select"), QStringLiteral("Group Selection On/Off"));
         pick->setObjectName(QStringLiteral("ribbon.pickstyle"));
-        pick->setToolTip(QStringLiteral("Whether picking one member selects its whole group (PICKSTYLE)."));
+        pick->setToolTip(Text::tr("Whether picking one member selects its whole group (PICKSTYLE)."));
         pick->setCheckable(true);
         pick->setChecked(true);
         tag(pick, "PICKSTYLE");
@@ -828,24 +831,24 @@ void MainWindow::build_ribbon() {
         QToolButton* paste = clip->add_button(asset("paste"), QStringLiteral("Paste"));
         paste->setObjectName(QStringLiteral("ribbon.paste"));
         tag(paste, "PASTECLIP");
-        paste->setToolTip(QStringLiteral("<b>PASTECLIP (Ctrl+V)</b><br>Paste what the clipboard holds at a point: "
+        paste->setToolTip(Text::tr("<b>PASTECLIP (Ctrl+V)</b><br>Paste what the clipboard holds at a point: "
                                          "objects from any Musa CAD window, an image, or text."));
         connect(paste, &QToolButton::clicked, this, clip_paste);
         QWidget* col = clip->add_column(/*icon_only=*/true);
         QToolButton* cut = clip->add_small(col, asset("cut"), QStringLiteral("Cut"));
         cut->setObjectName(QStringLiteral("ribbon.cut"));
         tag(cut, "CUTCLIP");
-        cut->setToolTip(QStringLiteral("<b>CUT (Ctrl+X)</b><br>Move the selection to the clipboard."));
+        cut->setToolTip(Text::tr("<b>CUT (Ctrl+X)</b><br>Move the selection to the clipboard."));
         connect(cut, &QToolButton::clicked, this, clip_cut);
         QToolButton* copyc = clip->add_small(col, asset("copyclip"), QStringLiteral("Copy Clip"));
         copyc->setObjectName(QStringLiteral("ribbon.copyclip"));
         tag(copyc, "COPYCLIP");
-        copyc->setToolTip(QStringLiteral("<b>COPYCLIP (Ctrl+C)</b><br>Copy the selection to the clipboard, as "
+        copyc->setToolTip(Text::tr("<b>COPYCLIP (Ctrl+C)</b><br>Copy the selection to the clipboard, as "
                                          "objects for Musa CAD and a picture for other programs."));
         connect(copyc, &QToolButton::clicked, this, clip_copy);
         QToolButton* copyb = clip->add_small(col, asset("copybase"), QStringLiteral("Copy with Base Point"));
         copyb->setObjectName(QStringLiteral("ribbon.copybase"));
-        copyb->setToolTip(QStringLiteral("<b>COPYBASE</b><br>Copy with a base point: the point a paste puts on "
+        copyb->setToolTip(Text::tr("<b>COPYBASE</b><br>Copy with a base point: the point a paste puts on "
                                          "the insertion point."));
         tag(copyb, "COPYBASE");
         connect(copyb, &QToolButton::clicked, this, [this] { processor_->start_command("COPYBASE"); });
@@ -870,7 +873,7 @@ void MainWindow::build_ribbon() {
         QWidget* col2 = iblock->add_column();
         QToolButton* fd = iblock->add_small(col2, asset("insert"), QStringLiteral("From Drawing"));
         fd->setObjectName(QStringLiteral("ribbon.insert_drawing"));
-        fd->setToolTip(QStringLiteral("<b>INSERT ~</b><br>Insert a drawing file as a block, at its base point."));
+        fd->setToolTip(Text::tr("<b>INSERT ~</b><br>Insert a drawing file as a block, at its base point."));
         tag(fd, "-INSERT", {"~"});
         connect(fd, &QToolButton::clicked, this, [this] {
             command_widget_->focus_input();
@@ -932,7 +935,7 @@ void MainWindow::build_ribbon() {
                 this, &MainWindow::file_import_dwg);
         QToolButton* b = import_p->add_dropdown(asset("import"), QStringLiteral("Import"), m, /*split=*/false, RibbonTier::Primary);
         b->setObjectName(QStringLiteral("ribbon.import"));
-        b->setToolTip(QStringLiteral("Import geometry from a DXF or DWG file."));
+        b->setToolTip(Text::tr("Import geometry from a DXF or DWG file."));
     }
     RibbonPanel* data = ribbon_->add_panel(insert, QStringLiteral("Data"), 20);
     data->set_representative_icon(asset("field"));
@@ -947,11 +950,11 @@ void MainWindow::build_ribbon() {
         // AutoCAD's Linking & Extraction: every linked table read again from its file, or
         // the tables picked written back to theirs.
         QToolButton* down = data->add_small(col2, asset("table"), QStringLiteral("Download from Source"));
-        down->setToolTip(QStringLiteral("<b>DATALINKUPDATE</b><br>Read every linked table again from its file."));
+        down->setToolTip(Text::tr("<b>DATALINKUPDATE</b><br>Read every linked table again from its file."));
         tag(down, "DATALINKUPDATE", {"U", "K"});
         connect(down, &QToolButton::clicked, this, [this] { processor_->start_macro("DATALINKUPDATE", {"U", "K"}); });
         QToolButton* up = data->add_small(col2, asset("table"), QStringLiteral("Upload to Source"));
-        up->setToolTip(QStringLiteral("<b>DATALINKUPDATE</b><br>Write the tables you pick back to their files."));
+        up->setToolTip(Text::tr("<b>DATALINKUPDATE</b><br>Write the tables you pick back to their files."));
         tag(up, "DATALINKUPDATE", {"W"});
         connect(up, &QToolButton::clicked, this, [this] {
             command_widget_->focus_input();
@@ -971,7 +974,7 @@ void MainWindow::build_ribbon() {
         QWidget* col = text->add_column();
         text_style_combo_ = new QComboBox(col);
         text_style_combo_->setObjectName(QStringLiteral("ribbon.text_style"));
-        text_style_combo_->setToolTip(QStringLiteral("Text Style: the style new text takes."));
+        text_style_combo_->setToolTip(Text::tr("Text Style: the style new text takes."));
         text_style_combo_->setMinimumWidth(130);
         connect(text_style_combo_, &QComboBox::activated, this, [this](int index) {
             if (index >= 0) {
@@ -984,7 +987,7 @@ void MainWindow::build_ribbon() {
         text_height_combo_->setObjectName(QStringLiteral("ribbon.text_height"));
         text_height_combo_->setEditable(true);
         text_height_combo_->setInsertPolicy(QComboBox::NoInsert);
-        text_height_combo_->setToolTip(QStringLiteral("Text Height: the height new text takes (TEXTSIZE)."));
+        text_height_combo_->setToolTip(Text::tr("Text Height: the height new text takes (TEXTSIZE)."));
         text_height_combo_->addItems({QStringLiteral("1.8"), QStringLiteral("2.5"), QStringLiteral("3.5"), QStringLiteral("5"),
                                       QStringLiteral("7"), QStringLiteral("10")});
         text_height_combo_->setEditText(QString::number(processor_->text_size()));
@@ -1011,7 +1014,7 @@ void MainWindow::build_ribbon() {
         QWidget* col = dims->add_column();
         dim_style_combo_ = new QComboBox(col);
         dim_style_combo_->setObjectName(QStringLiteral("ribbon.dim_style"));
-        dim_style_combo_->setToolTip(QStringLiteral("Dimension Style: the style new dimensions take."));
+        dim_style_combo_->setToolTip(Text::tr("Dimension Style: the style new dimensions take."));
         dim_style_combo_->setMinimumWidth(130);
         connect(dim_style_combo_, &QComboBox::activated, this, [this](int index) {
             if (index >= 0) {
@@ -1037,7 +1040,7 @@ void MainWindow::build_ribbon() {
         QToolButton* ds = dims->add_small(c2, asset("dim-style"), QStringLiteral("Dimension Style"));
         ds->setObjectName(QStringLiteral("ribbon.dimstyle2"));
         tag(ds, "D");
-        ds->setToolTip(QStringLiteral("Create and edit dimension styles."));
+        ds->setToolTip(Text::tr("Create and edit dimension styles."));
         connect(ds, &QToolButton::clicked, this, [this] { open_dimstyle_dialog(); });
         small(dims, c2, QStringLiteral("Jog Line"), "DJL", "dim");
         QWidget* c3 = dims->add_column_to(out);
@@ -1055,7 +1058,7 @@ void MainWindow::build_ribbon() {
         QWidget* col = leaders->add_column();
         mleader_style_combo_ = new QComboBox(col);
         mleader_style_combo_->setObjectName(QStringLiteral("ribbon.mleader_style"));
-        mleader_style_combo_->setToolTip(QStringLiteral("Multileader Style: the style new multileaders take."));
+        mleader_style_combo_->setToolTip(Text::tr("Multileader Style: the style new multileaders take."));
         mleader_style_combo_->setMinimumWidth(130);
         connect(mleader_style_combo_, &QComboBox::activated, this, [this](int index) {
             if (index >= 0) {
@@ -1079,7 +1082,7 @@ void MainWindow::build_ribbon() {
         QWidget* col = tables->add_column();
         table_style_combo_ = new QComboBox(col);
         table_style_combo_->setObjectName(QStringLiteral("ribbon.table_style"));
-        table_style_combo_->setToolTip(QStringLiteral("Table Style: the style new tables take."));
+        table_style_combo_->setToolTip(Text::tr("Table Style: the style new tables take."));
         table_style_combo_->setMinimumWidth(120);
         connect(table_style_combo_, &QComboBox::activated, this, [this](int index) {
             if (index >= 0) {
@@ -1150,13 +1153,13 @@ void MainWindow::build_ribbon() {
         QToolButton* zoom = nav->add_dropdown(asset("zoom"), QStringLiteral("Zoom"), zoom_menu, /*split=*/true, RibbonTier::Primary);
         zoom->setObjectName(QStringLiteral("ribbon.cmd.Z"));
         tag(zoom, "Z");
-        zoom->setToolTip(QStringLiteral("<b>ZOOM (Z)</b><br>Zoom in or out to change the view magnification."));
+        zoom->setToolTip(Text::tr("<b>ZOOM (Z)</b><br>Zoom in or out to change the view magnification."));
         connect(zoom, &QToolButton::clicked, this, [this] { processor_->start_macro("Z", {"E"}); });
         QWidget* col = nav->add_column();
         QToolButton* zext = nav->add_small(col, asset("zoom-extents"), QStringLiteral("Zoom Extents"));
         zext->setObjectName(QStringLiteral("ribbon.zoom_extents"));
         tag(zext, "Z", {"E"});
-        zext->setToolTip(QStringLiteral("Zoom to show the full drawing extents."));
+        zext->setToolTip(Text::tr("Zoom to show the full drawing extents."));
         connect(zext, &QToolButton::clicked, this, [this] { processor_->start_macro("Z", {"E"}); });
         small(nav, col, QStringLiteral("Pan"), "P", "pan");
     }
@@ -1166,7 +1169,7 @@ void MainWindow::build_ribbon() {
     vtools->set_representative_icon(asset("pan"));
     {
         // The bar itself: Pan and the Zoom tools, at the drawing's right edge.
-        navbar_ = new QToolBar(QStringLiteral("Navigation Bar"), this);
+        navbar_ = new QToolBar(Text::tr("Navigation Bar"), this);
         navbar_->setObjectName(QStringLiteral("NavigationBar"));
         navbar_->setOrientation(Qt::Vertical);
         navbar_->setMovable(false);
@@ -1195,7 +1198,7 @@ void MainWindow::build_ribbon() {
         navbar_toggle_->setObjectName(QStringLiteral("ribbon.navbar"));
         tag(navbar_toggle_, "NAVBAR");
         navbar_toggle_->setCheckable(true);
-        navbar_toggle_->setToolTip(QStringLiteral("<b>NAVBAR</b><br>Show or hide the navigation bar: Pan and the Zoom tools at "
+        navbar_toggle_->setToolTip(Text::tr("<b>NAVBAR</b><br>Show or hide the navigation bar: Pan and the Zoom tools at "
                                                   "the drawing's right edge."));
         connect(navbar_toggle_, &QToolButton::toggled, this, [this](bool on) { show_navbar(on); });
         ucsicon_toggle_ = vtools->add_button(asset("view"), QStringLiteral("UCS\nIcon"), RibbonTier::Secondary);
@@ -1203,7 +1206,7 @@ void MainWindow::build_ribbon() {
         tag(ucsicon_toggle_, "UCSICON");
         ucsicon_toggle_->setCheckable(true);
         ucsicon_toggle_->setChecked(true);
-        ucsicon_toggle_->setToolTip(QStringLiteral("<b>UCSICON</b><br>Show or hide the UCS icon."));
+        ucsicon_toggle_->setToolTip(Text::tr("<b>UCSICON</b><br>Show or hide the UCS icon."));
         connect(ucsicon_toggle_, &QToolButton::toggled, this, [this](bool on) {
             const int v = viewport_->selection_setting("UCSICON");
             viewport_->set_selection_setting("UCSICON", on ? (v | 1) : (v & ~1));
@@ -1243,7 +1246,7 @@ void MainWindow::build_ribbon() {
         QToolButton* vp_btn = mvp->add_dropdown(asset("vports"), QStringLiteral("Viewport\nConfiguration"), vp_menu,
                                                 /*split=*/false, RibbonTier::Primary);
         vp_btn->setObjectName(QStringLiteral("ribbon.vports"));
-        vp_btn->setToolTip(QStringLiteral("Split the model window into tiled viewports, each with its own "
+        vp_btn->setToolTip(Text::tr("Split the model window into tiled viewports, each with its own "
                                           "view (VPORTS). Click a viewport to make it current."));
         QWidget* col = mvp->add_column();
         small(mvp, col, QStringLiteral("Named"), "VPORTS", "vports");
@@ -1255,7 +1258,7 @@ void MainWindow::build_ribbon() {
         QToolButton* pp = palettes->add_button(asset("properties"), QStringLiteral("Properties"));
         pp->setObjectName(QStringLiteral("ribbon.cmd.PR"));
         tag(pp, "PR");
-        pp->setToolTip(QStringLiteral("<b>PROPERTIES (PR)</b><br>Show or hide the Properties palette."));
+        pp->setToolTip(Text::tr("<b>PROPERTIES (PR)</b><br>Show or hide the Properties palette."));
         connect(pp, &QToolButton::clicked, this, [this] {
             command_widget_->focus_input();
             processor_->start_command("PR");
@@ -1263,12 +1266,12 @@ void MainWindow::build_ribbon() {
         QToolButton* lp = palettes->add_button(asset("layer-props"), QStringLiteral("Layer\nProperties"));
         lp->setObjectName(QStringLiteral("ribbon.layer_manager2"));
         tag(lp, "LA");
-        lp->setToolTip(QStringLiteral("Open the Layer Properties manager."));
+        lp->setToolTip(Text::tr("Open the Layer Properties manager."));
         connect(lp, &QToolButton::clicked, this, [this] { open_layer_dialog(); });
         QToolButton* tp = palettes->add_button(asset("settings"), QStringLiteral("Tool\nPalettes"), RibbonTier::Secondary);
         tp->setObjectName(QStringLiteral("ribbon.tool_palettes"));
         tag(tp, "TOOLPALETTES");
-        tp->setToolTip(QStringLiteral("<b>TOOLPALETTES (Ctrl+3)</b><br>Show or hide the Tool Palettes."));
+        tp->setToolTip(Text::tr("<b>TOOLPALETTES (Ctrl+3)</b><br>Show or hide the Tool Palettes."));
         connect(tp, &QToolButton::clicked, this,
                 [this] { show_tool_palettes(tool_palettes_dock_ != nullptr && !tool_palettes_dock_->isVisible()); });
     }
@@ -1291,11 +1294,11 @@ void MainWindow::build_ribbon() {
             });
         };
         QWidget* col = iface->add_column();
-        toggle(col, QStringLiteral("File Tabs"), "ribbon.file_tabs", QStringLiteral("Show or hide the drawing tabs."),
+        toggle(col, QStringLiteral("File Tabs"), "ribbon.file_tabs", Text::tr("Show or hide the drawing tabs."),
                [this]() -> QWidget* { return file_tabs_ != nullptr ? file_tabs_->parentWidget() : nullptr; });
-        toggle(col, QStringLiteral("Layout Tabs"), "ribbon.layout_tabs", QStringLiteral("Show or hide the Model and layout tabs."),
+        toggle(col, QStringLiteral("Layout Tabs"), "ribbon.layout_tabs", Text::tr("Show or hide the Model and layout tabs."),
                [this]() -> QWidget* { return layout_tabs_; });
-        toggle(col, QStringLiteral("Status Bar"), "ribbon.status_bar", QStringLiteral("Show or hide the status bar."),
+        toggle(col, QStringLiteral("Status Bar"), "ribbon.status_bar", Text::tr("Show or hide the status bar."),
                [this]() -> QWidget* { return statusBar(); });
     }
 
@@ -1311,7 +1314,7 @@ void MainWindow::build_ribbon() {
     {
         QToolButton* tp = customize->add_button(asset("settings"), QStringLiteral("Tool\nPalettes"), RibbonTier::Secondary);
         tag(tp, "TOOLPALETTES");
-        tp->setToolTip(QStringLiteral("<b>TOOLPALETTES (Ctrl+3)</b><br>Show or hide the Tool Palettes."));
+        tp->setToolTip(Text::tr("<b>TOOLPALETTES (Ctrl+3)</b><br>Show or hide the Tool Palettes."));
         connect(tp, &QToolButton::clicked, this,
                 [this] { show_tool_palettes(tool_palettes_dock_ != nullptr && !tool_palettes_dock_->isVisible()); });
     }
@@ -1331,7 +1334,7 @@ void MainWindow::build_ribbon() {
         QToolButton* p = plot->add_button(asset("plot"), QStringLiteral("Plot"));
         p->setObjectName(QStringLiteral("ribbon.plot"));
         tag(p, "PLOT"); // opens what PLOT opens
-        p->setToolTip(QStringLiteral("<b>PLOT (Ctrl+P)</b><br>Plot or print the drawing to paper or PDF."));
+        p->setToolTip(Text::tr("<b>PLOT (Ctrl+P)</b><br>Plot or print the drawing to paper or PDF."));
         connect(p, &QToolButton::clicked, this, &MainWindow::open_plot_dialog);
         QWidget* col = plot->add_column();
         small(plot, col, QStringLiteral("Batch Plot"), "PUBLISH", "plot");
@@ -1349,7 +1352,7 @@ void MainWindow::build_ribbon() {
         QAction* pdf = m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/plot.svg")), QStringLiteral("PDF…"));
         tag(pdf, "EXPORTPDF");
         connect(pdf, &QAction::triggered, this, [this] { processor_->start_command("EXPORTPDF"); });
-        QAction* picture = m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/image.svg")), QStringLiteral("Image…"));
+        QAction* picture = m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/image.svg")), Text::tr("Image…"));
         tag(picture, "PNGOUT");
         connect(picture, &QAction::triggered, this, [this] { processor_->start_command("PNGOUT"); });
         QAction* svg = m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/export.svg")), QStringLiteral("SVG…"));
@@ -1357,12 +1360,12 @@ void MainWindow::build_ribbon() {
         connect(svg, &QAction::triggered, this, [this] { processor_->start_command("SVGOUT"); });
         QToolButton* b = export_p->add_dropdown(asset("export"), QStringLiteral("Export"), m, /*split=*/false, RibbonTier::Primary);
         b->setObjectName(QStringLiteral("ribbon.export"));
-        b->setToolTip(QStringLiteral("Export the drawing to a DXF, DWG or PDF file, an image or SVG."));
+        b->setToolTip(Text::tr("Export the drawing to a DXF, DWG or PDF file, an image or SVG."));
         QWidget* col = export_p->add_column();
         small(export_p, col, QStringLiteral("eTransmit"), "ETRANSMIT", "export");
         QToolButton* setup = export_p->add_small(col, asset("settings"), QStringLiteral("DWG Setup"));
         setup->setObjectName(QStringLiteral("ribbon.dwg_setup"));
-        setup->setToolTip(QStringLiteral("Configure or download the external DWG converter."));
+        setup->setToolTip(Text::tr("Configure or download the external DWG converter."));
         connect(setup, &QToolButton::clicked, this, &MainWindow::configure_dwg_converter);
     }
 
@@ -1375,16 +1378,16 @@ void MainWindow::build_ribbon() {
     {
         auto* search = new QLineEdit;
         search->setObjectName(QStringLiteral("CommandSearch"));
-        search->setPlaceholderText(QStringLiteral("Search commands"));
+        search->setPlaceholderText(Text::tr("Search commands"));
         search->setClearButtonEnabled(true);
         search->setMinimumWidth(180);
         search->setMaximumWidth(280);
-        search->setToolTip(QStringLiteral("Type part of a command's name or of what it does; Enter runs it."));
+        search->setToolTip(Text::tr("Type part of a command's name or of what it does; Enter runs it."));
         QStringList entries;
         std::set<std::string> seen;
         for (const command::CommandSuggestion& s : processor_->registry().suggest("")) {
             if (seen.insert(s.name).second) {
-                entries << QString::fromStdString(s.name + " - " + s.description);
+                entries << QString::fromStdString(s.name + " - ") + shown(s.description);
             }
         }
         entries.sort();
@@ -1445,7 +1448,7 @@ void MainWindow::apply_property_combo(core::PropertyId id, int index) {
             cur.set_color_by_layer(true);
         } else if (index == color_combo_->count() - 1) {
             const QColor picked = QColorDialog::getColor(QColor(cur.color.r, cur.color.g, cur.color.b), this,
-                                                         QStringLiteral("Select Colour"));
+                                                         Text::tr("Select Colour"));
             if (!picked.isValid()) {
                 refresh_property_combos(true);
                 return;

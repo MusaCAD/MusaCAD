@@ -232,6 +232,7 @@ public:
     /// discovery, off-thread convert, fail-safe load, gap catalog, export round-trip.
     bool selftest_dwg();
     bool selftest_open_files(); // open_tests.cpp
+    bool selftest_language();   // translate_tests.cpp
     /// Headless plot of a real file through the EXACT app path (engine load -> prepare_plot
     /// -> paint_plot to PDF), bypassing the file dialogs. `area`: 0 Display, 1 Extents,
     /// 2 Window. For diagnosing plot output without the GUI.

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Pranay Kiran
 
 #include "musacad/ui/plot_dialog.hpp"
+#include "musacad/ui/translate.hpp"
 
 #include <array>
 
@@ -33,7 +34,7 @@ const std::span<const PaperSize>& papers() {
 PlotDialog::PlotDialog(const PlotSpec& initial, std::vector<std::string> printer_names,
                        std::vector<std::string> setup_names, QWidget* parent)
     : QDialog(parent), spec_(initial) {
-    setWindowTitle(QStringLiteral("Plot"));
+    setWindowTitle(Text::tr("Plot"));
     setModal(true);
     auto* outer = new QVBoxLayout(this);
     auto* form = new QFormLayout;
@@ -41,34 +42,34 @@ PlotDialog::PlotDialog(const PlotSpec& initial, std::vector<std::string> printer
 
     // Target: PDF + every installed printer.
     target_ = new QComboBox(this);
-    target_->addItem(QStringLiteral("PDF File…"), QStringLiteral("PDF"));
+    target_->addItem(Text::tr("PDF File…"), QStringLiteral("PDF"));
     for (const std::string& p : printer_names) {
         target_->addItem(QString::fromStdString(p), QString::fromStdString(p));
     }
-    form->addRow(QStringLiteral("Printer/plotter"), target_);
+    form->addRow(Text::tr("Printer/plotter"), target_);
 
     paper_ = new QComboBox(this);
     for (const Paper& p : papers()) {
         paper_->addItem(QString::fromLatin1(p.name));
     }
-    form->addRow(QStringLiteral("Paper size"), paper_);
+    form->addRow(Text::tr("Paper size"), paper_);
 
     orient_ = new QComboBox(this);
-    orient_->addItems({QStringLiteral("Landscape"), QStringLiteral("Portrait")});
-    form->addRow(QStringLiteral("Orientation"), orient_);
+    orient_->addItems({Text::tr("Landscape"), Text::tr("Portrait")});
+    form->addRow(Text::tr("Orientation"), orient_);
 
     // Plot area + the "Pick Window" button (yields to the viewport).
     area_ = new QComboBox(this);
-    area_->addItems({QStringLiteral("Display"), QStringLiteral("Extents"), QStringLiteral("Window")});
+    area_->addItems({Text::tr("Display"), Text::tr("Extents"), Text::tr("Window")});
     auto* area_row = new QHBoxLayout;
     area_row->addWidget(area_, 1);
-    auto* pick = new QPushButton(QStringLiteral("Pick Window <"), this);
+    auto* pick = new QPushButton(Text::tr("Pick Window <"), this);
     area_row->addWidget(pick);
-    form->addRow(QStringLiteral("Plot area"), area_row);
+    form->addRow(Text::tr("Plot area"), area_row);
     connect(pick, &QPushButton::clicked, this, [this] { Q_EMIT pickWindowRequested(); });
 
     // Scale: fit, or an explicit mm : drawing-unit ratio.
-    fit_ = new QCheckBox(QStringLiteral("Fit to paper"), this);
+    fit_ = new QCheckBox(Text::tr("Fit to paper"), this);
     form->addRow(QString(), fit_);
     scale_num_ = new QDoubleSpinBox(this);
     scale_num_->setRange(0.0001, 1e6);
@@ -77,17 +78,17 @@ PlotDialog::PlotDialog(const PlotSpec& initial, std::vector<std::string> printer
     scale_den_->setRange(0.0001, 1e6);
     scale_den_->setDecimals(4);
     units_ = new QComboBox(this);
-    units_->addItems({QStringLiteral("mm"), QStringLiteral("inches")});
-    units_->setToolTip(QStringLiteral("The scale and the offset in millimetres or inches."));
+    units_->addItems({QStringLiteral("mm"), Text::tr("inches")});
+    units_->setToolTip(Text::tr("The scale and the offset in millimetres or inches."));
     auto* scale_row = new QHBoxLayout;
     scale_row->addWidget(scale_num_);
     scale_row->addWidget(units_);
     scale_row->addWidget(new QLabel(QStringLiteral("=  "), this));
     scale_row->addWidget(scale_den_);
-    scale_row->addWidget(new QLabel(QStringLiteral("units"), this));
-    form->addRow(QStringLiteral("Scale"), scale_row);
+    scale_row->addWidget(new QLabel(Text::tr("units"), this));
+    form->addRow(Text::tr("Scale"), scale_row);
 
-    center_ = new QCheckBox(QStringLiteral("Center the plot"), this);
+    center_ = new QCheckBox(Text::tr("Center the plot"), this);
     form->addRow(QString(), center_);
     off_x_ = new QDoubleSpinBox(this);
     off_x_->setRange(-10000, 10000);
@@ -100,19 +101,19 @@ PlotDialog::PlotDialog(const PlotSpec& initial, std::vector<std::string> printer
     off_row->addWidget(off_y_);
     off_units_ = new QLabel(QStringLiteral("mm"), this);
     off_row->addWidget(off_units_);
-    form->addRow(QStringLiteral("Offset"), off_row);
+    form->addRow(Text::tr("Offset"), off_row);
 
-    lineweights_ = new QCheckBox(QStringLiteral("Plot object lineweights"), this);
+    lineweights_ = new QCheckBox(Text::tr("Plot object lineweights"), this);
     form->addRow(QString(), lineweights_);
 
     style_ = new QComboBox(this);
-    style_->addItems({QStringLiteral("None"), QStringLiteral("Monochrome (all black)"),
-                      QStringLiteral("Grayscale")});
-    form->addRow(QStringLiteral("Plot style (CTB)"), style_);
+    style_->addItems({Text::tr("None"), Text::tr("Monochrome (all black)"),
+                      Text::tr("Grayscale")});
+    form->addRow(Text::tr("Plot style (CTB)"), style_);
 
     copies_ = new QSpinBox(this);
     copies_->setRange(1, 999);
-    form->addRow(QStringLiteral("Copies"), copies_);
+    form->addRow(Text::tr("Copies"), copies_);
 
     // Saved page setups: recall a named setup, or save the current one.
     setup_ = new QComboBox(this);
@@ -122,9 +123,9 @@ PlotDialog::PlotDialog(const PlotSpec& initial, std::vector<std::string> printer
     }
     auto* setup_row = new QHBoxLayout;
     setup_row->addWidget(setup_, 1);
-    auto* save_setup = new QPushButton(QStringLiteral("Save As…"), this);
+    auto* save_setup = new QPushButton(Text::tr("Save As…"), this);
     setup_row->addWidget(save_setup);
-    form->addRow(QStringLiteral("Page setup"), setup_row);
+    form->addRow(Text::tr("Page setup"), setup_row);
     connect(setup_, &QComboBox::activated, this, [this](int i) {
         if (i > 0) {
             Q_EMIT recallSetupRequested(setup_->itemText(i));
@@ -135,8 +136,8 @@ PlotDialog::PlotDialog(const PlotSpec& initial, std::vector<std::string> printer
 
     // Buttons: Preview + Plot/Cancel.
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
-    buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("Plot"));
-    auto* preview = buttons->addButton(QStringLiteral("Preview…"), QDialogButtonBox::ActionRole);
+    buttons->button(QDialogButtonBox::Ok)->setText(Text::tr("Plot"));
+    auto* preview = buttons->addButton(Text::tr("Preview…"), QDialogButtonBox::ActionRole);
     connect(preview, &QPushButton::clicked, this, [this] { Q_EMIT previewRequested(); });
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
@@ -162,7 +163,7 @@ void PlotDialog::show_units(bool inches) {
         b->setValue(b->value() * f);
     }
     inches_shown_ = inches;
-    off_units_->setText(inches ? QStringLiteral("inches") : QStringLiteral("mm"));
+    off_units_->setText(inches ? Text::tr("inches") : QStringLiteral("mm"));
     if (units_->currentIndex() != (inches ? 1 : 0)) {
         const QSignalBlocker block(units_);
         units_->setCurrentIndex(inches ? 1 : 0);
@@ -199,7 +200,7 @@ void PlotDialog::set_spec(const PlotSpec& s) {
         const QSignalBlocker block(units_);
         units_->setCurrentIndex(inches ? 1 : 0);
     }
-    off_units_->setText(inches ? QStringLiteral("inches") : QStringLiteral("mm"));
+    off_units_->setText(inches ? Text::tr("inches") : QStringLiteral("mm"));
     scale_num_->setValue(s.scale_num * f);
     scale_den_->setValue(s.scale_den);
     center_->setChecked(s.center);

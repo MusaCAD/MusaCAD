@@ -3,6 +3,7 @@
 
 #include "musacad/ui/layer_dialog.hpp"
 #include "musacad/core/io/dxf.hpp"
+#include "musacad/ui/translate.hpp"
 
 #include <QCheckBox>
 #include <QColor>
@@ -64,17 +65,17 @@ LayerDialog::LayerDialog(LayersGetter layers, CurrentGetter current, Submit subm
     : QDialog(parent), layers_(std::move(layers)), current_(std::move(current)),
       submit_(std::move(submit)), vp_frozen_(std::move(vp_frozen)), used_(std::move(used)),
       filters_(std::move(filters)), linetypes_(std::move(linetypes)) {
-    setWindowTitle(QStringLiteral("Layer Properties Manager"));
+    setWindowTitle(Text::tr("Layer Properties Manager"));
     setModal(false);
     resize(640, 320);
 
     auto* outer = new QVBoxLayout(this);
 
     auto* toolbar = new QHBoxLayout;
-    auto* new_btn = new QPushButton(QStringLiteral("New Layer"), this);
-    auto* del_btn = new QPushButton(QStringLiteral("Delete"), this);
-    auto* cur_btn = new QPushButton(QStringLiteral("Set Current"), this);
-    auto* assign_btn = new QPushButton(QStringLiteral("Assign Selection"), this);
+    auto* new_btn = new QPushButton(Text::tr("New Layer"), this);
+    auto* del_btn = new QPushButton(Text::tr("Delete"), this);
+    auto* cur_btn = new QPushButton(Text::tr("Set Current"), this);
+    auto* assign_btn = new QPushButton(Text::tr("Assign Selection"), this);
     toolbar->addWidget(new_btn);
     toolbar->addWidget(del_btn);
     toolbar->addWidget(cur_btn);
@@ -83,24 +84,24 @@ LayerDialog::LayerDialog(LayersGetter layers, CurrentGetter current, Submit subm
     // AutoCAD's filters: the layers shown by what they are, and Invert filter.
     filter_ = new QComboBox(this);
     filter_->setObjectName(QStringLiteral("LayerFilter"));
-    filter_->addItems({QStringLiteral("All"), QStringLiteral("All Used Layers"), QStringLiteral("Layers On"),
-                       QStringLiteral("Layers Off"), QStringLiteral("Frozen"), QStringLiteral("Thawed"),
-                       QStringLiteral("Locked"), QStringLiteral("Unlocked")});
-    filter_->setToolTip(QStringLiteral("Filter: the layers shown."));
+    filter_->addItems({Text::tr("All"), Text::tr("All Used Layers"), Text::tr("Layers On"),
+                       Text::tr("Layers Off"), Text::tr("Frozen"), Text::tr("Thawed"),
+                       Text::tr("Locked"), Text::tr("Unlocked")});
+    filter_->setToolTip(Text::tr("Filter: the layers shown."));
     toolbar->addWidget(filter_);
-    invert_ = new QCheckBox(QStringLiteral("Invert filter"), this);
+    invert_ = new QCheckBox(Text::tr("Invert filter"), this);
     invert_->setObjectName(QStringLiteral("LayerFilterInvert"));
     toolbar->addWidget(invert_);
     // Group filters of the drawing's own: the selected layers, named, shown together.
-    auto* new_filter = new QPushButton(QStringLiteral("New Group Filter"), this);
+    auto* new_filter = new QPushButton(Text::tr("New Group Filter"), this);
     new_filter->setObjectName(QStringLiteral("LayerNewGroupFilter"));
-    new_filter->setToolTip(QStringLiteral("A filter of the selected layers, kept in the drawing."));
-    auto* new_pfilter = new QPushButton(QStringLiteral("New Property Filter"), this);
+    new_filter->setToolTip(Text::tr("A filter of the selected layers, kept in the drawing."));
+    auto* new_pfilter = new QPushButton(Text::tr("New Property Filter"), this);
     new_pfilter->setObjectName(QStringLiteral("LayerNewPropertyFilter"));
-    new_pfilter->setToolTip(QStringLiteral("A filter of the layers with a name and settings, kept in the drawing."));
+    new_pfilter->setToolTip(Text::tr("A filter of the layers with a name and settings, kept in the drawing."));
     toolbar->addWidget(new_pfilter);
     connect(new_pfilter, &QPushButton::clicked, this, [this] { new_property_filter(); });
-    auto* del_filter = new QPushButton(QStringLiteral("Delete Filter"), this);
+    auto* del_filter = new QPushButton(Text::tr("Delete Filter"), this);
     del_filter->setObjectName(QStringLiteral("LayerDeleteFilter"));
     toolbar->addWidget(new_filter);
     toolbar->addWidget(del_filter);
@@ -110,19 +111,24 @@ LayerDialog::LayerDialog(LayersGetter layers, CurrentGetter current, Submit subm
     connect(invert_, &QCheckBox::toggled, this, [this] { apply_filter(); });
     search_ = new QLineEdit(this);
     search_->setObjectName(QStringLiteral("LayerSearch"));
-    search_->setPlaceholderText(QStringLiteral("Search for layer"));
+    search_->setPlaceholderText(Text::tr("Search for layer"));
     search_->setClearButtonEnabled(true);
-    search_->setToolTip(QStringLiteral("Show the layers whose name holds this text; * and ? are wild cards."));
+    search_->setToolTip(Text::tr("Show the layers whose name holds this text; * and ? are wild cards."));
     toolbar->addWidget(search_);
     connect(search_, &QLineEdit::textChanged, this, [this] { apply_filter(); });
     outer->addLayout(toolbar);
 
     table_ = new QTableWidget(0, kColCount, this);
-    table_->setHorizontalHeaderLabels({"Name", "On", "Frozen", "Locked", "Color", "Linetype",
-                                       "Lineweight", "Plot", "New VP Freeze", "VP Freeze", "Description", "Transparency",
-                                       "Plot Style"});
+    table_->setHorizontalHeaderLabels({Text::tr("Name"), Text::tr("On"), Text::tr("Frozen"), Text::tr("Locked"),
+                                       Text::tr("Color"), Text::tr("Linetype"), Text::tr("Lineweight"), Text::tr("Plot"),
+                                       Text::tr("New VP Freeze"), Text::tr("VP Freeze"), Text::tr("Description"),
+                                       Text::tr("Transparency"), Text::tr("Plot Style")});
     table_->horizontalHeader()->setStretchLastSection(false);
     table_->horizontalHeader()->setSectionResizeMode(kName, QHeaderView::Stretch);
+    // A title can be longer than the usual column, more so in other languages.
+    for (int c = 0; c < table_->columnCount(); ++c) {
+        table_->setColumnWidth(c, std::max(table_->columnWidth(c), table_->horizontalHeader()->sectionSizeHint(c)));
+    }
     table_->verticalHeader()->setVisible(false);
     outer->addWidget(table_, 1);
 
@@ -165,18 +171,18 @@ LayerDialog::LayerDialog(LayersGetter layers, CurrentGetter current, Submit subm
             if (item->column() == kName && edited.name != shown_[static_cast<std::size_t>(row)].name) {
                 for (std::size_t i = 0; i < shown_.size(); ++i) {
                     if (static_cast<int>(i) != row && lower(shown_[i].name) == lower(edited.name)) {
-                        refused = QStringLiteral("A layer named %1 already exists.").arg(QString::fromStdString(edited.name));
+                        refused = Text::tr("A layer named %1 already exists.").arg(QString::fromStdString(edited.name));
                     }
                 }
                 if (edited.name.empty()) {
-                    refused = QStringLiteral("A layer needs a name.");
+                    refused = Text::tr("A layer needs a name.");
                 }
             }
             if (item->column() == kFrozen && edited.frozen && row == static_cast<int>(shown_current_)) {
-                refused = QStringLiteral("Cannot freeze the current layer.");
+                refused = Text::tr("Cannot freeze the current layer.");
             }
             if (!refused.isEmpty()) {
-                QMessageBox::warning(this, QStringLiteral("Layer Properties Manager"), refused);
+                QMessageBox::warning(this, Text::tr("Layer Properties Manager"), refused);
                 const std::vector<core::Layer> back = shown_;
                 rebuild_table(back, shown_current_, shown_vp_);
                 return;
@@ -234,14 +240,14 @@ void LayerDialog::new_group_filter() {
         }
     }
     if (members.empty()) {
-        QMessageBox::information(this, QStringLiteral("New Group Filter"),
-                                 QStringLiteral("Select the layers the filter is to show."));
+        QMessageBox::information(this, Text::tr("New Group Filter"),
+                                 Text::tr("Select the layers the filter is to show."));
         return;
     }
     bool ok = false;
-    const QString name = QInputDialog::getText(this, QStringLiteral("New Group Filter"), QStringLiteral("Filter name:"),
+    const QString name = QInputDialog::getText(this, Text::tr("New Group Filter"), Text::tr("Filter name:"),
                                                QLineEdit::Normal,
-                                               QStringLiteral("Group Filter%1").arg(shown_filters_.size() + 1), &ok)
+                                               Text::tr("Group Filter%1").arg(shown_filters_.size() + 1), &ok)
                              .trimmed();
     if (!ok || name.isEmpty()) {
         return;
@@ -272,26 +278,26 @@ void LayerDialog::new_group_filter() {
 
 void LayerDialog::new_property_filter() {
     QDialog dlg(this);
-    dlg.setWindowTitle(QStringLiteral("Layer Filter Properties"));
+    dlg.setWindowTitle(Text::tr("Layer Filter Properties"));
     auto* form = new QFormLayout(&dlg);
-    auto* name = new QLineEdit(QStringLiteral("Properties Filter%1").arg(shown_filters_.size() + 1), &dlg);
+    auto* name = new QLineEdit(Text::tr("Properties Filter%1").arg(shown_filters_.size() + 1), &dlg);
     auto* pattern = new QLineEdit(&dlg);
-    pattern->setPlaceholderText(QStringLiteral("e.g. A-* (empty: any)"));
+    pattern->setPlaceholderText(Text::tr("e.g. A-* (empty: any)"));
     const auto tri = [&dlg](const QString& yes, const QString& no) {
         auto* c = new QComboBox(&dlg);
-        c->addItems({QStringLiteral("Any"), yes, no});
+        c->addItems({Text::tr("Any"), yes, no});
         return c;
     };
-    QComboBox* on = tri(QStringLiteral("On"), QStringLiteral("Off"));
-    QComboBox* frozen = tri(QStringLiteral("Frozen"), QStringLiteral("Thawed"));
-    QComboBox* locked = tri(QStringLiteral("Locked"), QStringLiteral("Unlocked"));
-    QComboBox* plot = tri(QStringLiteral("Plotted"), QStringLiteral("Not plotted"));
-    form->addRow(QStringLiteral("Filter name:"), name);
-    form->addRow(QStringLiteral("Layer name:"), pattern);
-    form->addRow(QStringLiteral("On:"), on);
-    form->addRow(QStringLiteral("Freeze:"), frozen);
-    form->addRow(QStringLiteral("Lock:"), locked);
-    form->addRow(QStringLiteral("Plot:"), plot);
+    QComboBox* on = tri(Text::tr("On"), Text::tr("Off"));
+    QComboBox* frozen = tri(Text::tr("Frozen"), Text::tr("Thawed"));
+    QComboBox* locked = tri(Text::tr("Locked"), Text::tr("Unlocked"));
+    QComboBox* plot = tri(Text::tr("Plotted"), Text::tr("Not plotted"));
+    form->addRow(Text::tr("Filter name:"), name);
+    form->addRow(Text::tr("Layer name:"), pattern);
+    form->addRow(Text::tr("On:"), on);
+    form->addRow(Text::tr("Freeze:"), frozen);
+    form->addRow(Text::tr("Lock:"), locked);
+    form->addRow(Text::tr("Plot:"), plot);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
     connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
@@ -334,8 +340,8 @@ void LayerDialog::new_property_filter() {
 void LayerDialog::delete_group_filter() {
     const int which = filter_->currentIndex() - kBuiltInFilters;
     if (which < 0 || static_cast<std::size_t>(which) >= shown_filters_.size()) {
-        QMessageBox::information(this, QStringLiteral("Delete Filter"),
-                                 QStringLiteral("The built-in filters cannot be deleted; pick a group filter."));
+        QMessageBox::information(this, Text::tr("Delete Filter"),
+                                 Text::tr("The built-in filters cannot be deleted; pick a group filter."));
         return;
     }
     std::vector<core::LayerGroupFilter> next = shown_filters_;
@@ -457,7 +463,7 @@ void LayerDialog::rebuild_table(const std::vector<core::Layer>& layers, std::uin
         } else {
             auto* none = new QTableWidgetItem(QStringLiteral("—")); // no current viewport
             none->setFlags(Qt::NoItemFlags);
-            none->setToolTip(QStringLiteral("Freeze per viewport: MSPACE into a viewport first."));
+            none->setToolTip(Text::tr("Freeze per viewport: MSPACE into a viewport first."));
             table_->setItem(row, kVpFreeze, none);
         }
 
@@ -470,7 +476,7 @@ void LayerDialog::rebuild_table(const std::vector<core::Layer>& layers, std::uin
         connect(color, &QPushButton::clicked, this, [this, row, l] {
             const QColor picked =
                 QColorDialog::getColor(QColor(l.color.r, l.color.g, l.color.b), this,
-                                       QStringLiteral("Layer Colour"),
+                                       Text::tr("Layer Colour"),
                                        QColorDialog::DontUseNativeDialog);
             if (picked.isValid()) {
                 core::Layer updated = layer_from_row(row);
@@ -518,7 +524,7 @@ void LayerDialog::rebuild_table(const std::vector<core::Layer>& layers, std::uin
         tpy->setRange(0, 90);
         tpy->setSuffix(QStringLiteral(" %"));
         tpy->setValue(l.transparency);
-        tpy->setToolTip(QStringLiteral("How see-through the layer's objects are on screen, 0 to 90 percent."));
+        tpy->setToolTip(Text::tr("How see-through the layer's objects are on screen, 0 to 90 percent."));
         connect(tpy, &QSpinBox::valueChanged, this, [this, row] {
             if (!building_) {
                 submit_row(row);
@@ -541,7 +547,7 @@ void LayerDialog::rebuild_table(const std::vector<core::Layer>& layers, std::uin
         }
         auto* style = new QTableWidgetItem(QStringLiteral("Color_%1").arg(aci));
         style->setFlags(Qt::ItemIsSelectable);
-        style->setToolTip(QStringLiteral("Colour-dependent plot styles: the layer plots as its colour does."));
+        style->setToolTip(Text::tr("Colour-dependent plot styles: the layer plots as its colour does."));
         table_->setItem(row, kPlotStyle, style);
     }
     building_ = false;

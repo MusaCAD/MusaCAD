@@ -39,6 +39,7 @@
 #include "musacad/ui/command_line_widget.hpp"
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/viewport_window.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
 
@@ -131,16 +132,16 @@ void MainWindow::open_spell_dialog() {
     auto* dlg = new QDialog(this);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     dlg->setObjectName(QStringLiteral("SpellDialog"));
-    dlg->setWindowTitle(QStringLiteral("Check Spelling"));
+    dlg->setWindowTitle(Text::tr("Check Spelling"));
     auto* outer = new QVBoxLayout(dlg);
     auto* top = new QHBoxLayout;
     outer->addLayout(top);
-    top->addWidget(new QLabel(QStringLiteral("Where to check:"), dlg));
+    top->addWidget(new QLabel(Text::tr("Where to check:"), dlg));
     auto* where = new QComboBox(dlg);
-    where->addItems({QStringLiteral("Entire drawing"), QStringLiteral("Current selection")});
+    where->addItems({Text::tr("Entire drawing"), Text::tr("Current selection")});
     where->setCurrentIndex(viewport_->selection_count() > 0 ? 1 : 0);
     top->addWidget(where, 1);
-    auto* start = new QPushButton(QStringLiteral("Start"), dlg);
+    auto* start = new QPushButton(Text::tr("Start"), dlg);
     start->setObjectName(QStringLiteral("SpellStart"));
     top->addWidget(start);
 
@@ -148,7 +149,7 @@ void MainWindow::open_spell_dialog() {
     outer->addLayout(body, 1);
     auto* left = new QVBoxLayout;
     body->addLayout(left, 1);
-    left->addWidget(new QLabel(QStringLiteral("Not in dictionary:"), dlg));
+    left->addWidget(new QLabel(Text::tr("Not in dictionary:"), dlg));
     auto* context = new QLabel(dlg);
     context->setObjectName(QStringLiteral("SpellContext"));
     context->setTextFormat(Qt::RichText);
@@ -157,14 +158,14 @@ void MainWindow::open_spell_dialog() {
     context->setMinimumSize(320, 52);
     context->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     left->addWidget(context);
-    left->addWidget(new QLabel(QStringLiteral("Change to:"), dlg));
+    left->addWidget(new QLabel(Text::tr("Change to:"), dlg));
     auto* to = new QLineEdit(dlg);
     to->setObjectName(QStringLiteral("SpellChangeTo"));
     left->addWidget(to);
     auto* suggestions = new QListWidget(dlg);
     suggestions->setObjectName(QStringLiteral("SpellSuggestions"));
     left->addWidget(suggestions, 1);
-    left->addWidget(new QLabel(QStringLiteral("Dictionary:"), dlg));
+    left->addWidget(new QLabel(Text::tr("Dictionary:"), dlg));
     auto* dictionary = new QComboBox(dlg);
     for (const auto& [path, name] : find_dictionaries()) {
         dictionary->addItem(name, path);
@@ -174,7 +175,7 @@ void MainWindow::open_spell_dialog() {
         dictionary->addItem(QFileInfo(last).fileName(), last); // one chosen from another folder
     }
     dictionary->setCurrentIndex(first_choice(*dictionary));
-    auto* browse = new QPushButton(QStringLiteral("Browse…"), dlg);
+    auto* browse = new QPushButton(Text::tr("Browse…"), dlg);
     auto* dict_row = new QHBoxLayout;
     dict_row->addWidget(dictionary, 1);
     dict_row->addWidget(browse);
@@ -210,7 +211,7 @@ void MainWindow::open_spell_dialog() {
     const auto say = [=](const QString& s) { context->setText(s.toHtmlEscaped()); };
     enable(false);
     if (dictionary->count() == 0) {
-        say(QStringLiteral("No dictionary was found. Install a Hunspell dictionary for your language (LibreOffice "
+        say(Text::tr("No dictionary was found. Install a Hunspell dictionary for your language (LibreOffice "
                            "has them too), or choose a .dic file with Browse."));
         start->setEnabled(false);
     }
@@ -227,7 +228,7 @@ void MainWindow::open_spell_dialog() {
         *dict = {};
         loaded->clear();
         if (!dict->load_files(QFile::encodeName(path).toStdString())) {
-            say(QStringLiteral("The dictionary %1 could not be read.").arg(path));
+            say(Text::tr("The dictionary %1 could not be read.").arg(path));
             return false;
         }
         *loaded = path;
@@ -366,8 +367,8 @@ void MainWindow::open_spell_dialog() {
         enable(false);
         suggestions->clear();
         to->clear();
-        say(QStringLiteral("Spelling check complete.") +
-            (check->changed > 0 ? QStringLiteral(" %1 changed.").arg(check->changed) : QString()));
+        say(Text::tr("Spelling check complete.") +
+            (check->changed > 0 ? Text::tr(" %1 changed.").arg(check->changed) : QString()));
         start->setEnabled(true);
         start->setDefault(true);
     };
@@ -381,8 +382,8 @@ void MainWindow::open_spell_dialog() {
         const Texts texts = ask(std::move(c));
         *check = {};
         if (texts == nullptr || texts->empty()) {
-            say(where->currentIndex() == 1 ? QStringLiteral("There is no text in the selection.")
-                                           : QStringLiteral("There is no text in the drawing."));
+            say(where->currentIndex() == 1 ? Text::tr("There is no text in the selection.")
+                                           : Text::tr("There is no text in the drawing."));
             return;
         }
         check->texts = *texts;
@@ -424,8 +425,8 @@ void MainWindow::open_spell_dialog() {
         QDir().mkpath(QFileInfo(path).path());
         QFile f(path);
         if (!f.open(QIODevice::Append) || f.write(QByteArray::fromStdString(word) + '\n') < 0) {
-            QMessageBox::warning(dlg, QStringLiteral("Check Spelling"),
-                                 QStringLiteral("The word could not be saved in %1.").arg(path));
+            QMessageBox::warning(dlg, Text::tr("Check Spelling"),
+                                 Text::tr("The word could not be saved in %1.").arg(path));
         }
         dict->add(word);
         (*next)();
@@ -442,8 +443,8 @@ void MainWindow::open_spell_dialog() {
         }
     });
     connect(browse, &QPushButton::clicked, dlg, [=] {
-        const QString file = QFileDialog::getOpenFileName(dlg, QStringLiteral("Choose Dictionary"), QString(),
-                                                          QStringLiteral("Hunspell dictionaries (*.dic)"));
+        const QString file = QFileDialog::getOpenFileName(dlg, Text::tr("Choose Dictionary"), QString(),
+                                                          Text::tr("Hunspell dictionaries (*.dic)"));
         if (file.isEmpty()) {
             return;
         }

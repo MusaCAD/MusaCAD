@@ -32,6 +32,7 @@
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/open_requests.hpp"
 #include "musacad/ui/theme.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace {
 QtMessageHandler g_previous_message_handler = nullptr;
@@ -216,6 +217,13 @@ int main(int argc, char* argv[]) {
         qEnvironmentVariableIsSet("MUSACAD_CMDCTL_SHOT") ||
         qEnvironmentVariableIsSet("MUSACAD_STRETCH_SHOT") || qEnvironmentVariableIsSet("MUSACAD_SMOKE");
 
+    // The harnesses run in English unless they ask for a language.
+    if (const QString asked = qEnvironmentVariable("MUSACAD_LANGUAGE"); !asked.isEmpty()) {
+        musacad::ui::load_language(asked);
+    } else if (!harness) {
+        musacad::ui::load_language(musacad::ui::chosen_language());
+    }
+
     QStringList drawings;
     if (!opts.input.empty()) {
         drawings << QFileInfo(QString::fromStdString(opts.input)).absoluteFilePath();
@@ -316,6 +324,10 @@ int main(int argc, char* argv[]) {
                 app.exit(window.selftest_updates() ? 0 : 1);
                 return;
             }
+            if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("language")) {
+                app.exit(window.selftest_language() ? 0 : 1);
+                return;
+            }
             if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("open")) {
                 app.exit(window.selftest_open_files() ? 0 : 1);
                 return;
@@ -377,13 +389,14 @@ int main(int argc, char* argv[]) {
             const bool ok_dwg = window.selftest_dwg();
             const bool ok_cmds = window.selftest_commands();
             const bool ok_open = window.selftest_open_files();
+            const bool ok_language = window.selftest_language();
             const bool ok_vports = window.selftest_vports();
             const bool ok_band = window.selftest_scale_band();
             const bool ok_blocks = window.selftest_block_editor();
             const bool ok = ok_delete && ok_modify && ok_dialog && ok_persist && ok_theme &&
                             ok_layers && ok_annotation && ok_grips && ok_mtext && ok_props &&
                             ok_linetype && ok_dimprops && ok_dyn && ok_pdlg && ok_dwg &&
-                            ok_cmds && ok_open && ok_vports && ok_band && ok_updates && ok_drafting && ok_blocks && ok_input && ok_page_setups && ok_qat && ok_ribbon_order && ok_workspace_ribbon && ok_tool_palettes;
+                            ok_cmds && ok_open && ok_language && ok_vports && ok_band && ok_updates && ok_drafting && ok_blocks && ok_input && ok_page_setups && ok_qat && ok_ribbon_order && ok_workspace_ribbon && ok_tool_palettes;
             std::printf("[selftest] overall: %s\n", ok ? "PASS" : "FAIL");
             app.exit(ok ? 0 : 1);
         });

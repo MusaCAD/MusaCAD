@@ -47,6 +47,7 @@ modules:
       - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_CXX_FLAGS_RELEASE=-DNDEBUG
       - -DMUSACAD_BUILD_DEV_TOOLS=OFF
+      - -DMUSACAD_TRANSLATIONS=ON
     sources:
       - type: dir
         path: .src               # populated by build_flatpak.sh (clean rsync of the tree)

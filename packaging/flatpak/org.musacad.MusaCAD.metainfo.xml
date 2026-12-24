@@ -34,6 +34,10 @@
   </description>
 
   <launchable type="desktop-id">org.musacad.MusaCAD.desktop</launchable>
+  <languages>
+    <lang>en</lang>
+    <lang>es</lang>
+  </languages>
   <provides>
     <mediatype>application/x-musacad-drawing</mediatype>
     <mediatype>image/vnd.dxf</mediatype>

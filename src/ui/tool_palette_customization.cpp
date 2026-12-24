@@ -5,6 +5,7 @@
 #include "musacad/ui/command_icons.hpp"
 #include "musacad/ui/command_line_widget.hpp"
 #include "musacad/command/command_processor.hpp"
+#include "musacad/ui/translate.hpp"
 #include <QApplication>
 #include <QDialog>
 #include <QDockWidget>
@@ -45,7 +46,7 @@ protected:
             QPainter painter(viewport());
             painter.setPen(palette().color(QPalette::Disabled, QPalette::Text));
             painter.drawText(viewport()->rect().adjusted(16, 16, -16, -16), Qt::AlignCenter | Qt::TextWordWrap,
-                             QStringLiteral("Right-click to add commands."));
+                             Text::tr("Right-click to add commands."));
         }
     }
 };
@@ -77,11 +78,18 @@ public:
     bool persist() const { return persist_; }
     void set_persist(bool on) { persist_ = on; }
 
+    /// A palette of the program by its English name, which is what the settings keep.
+    QString palette_name(int index) const {
+        const QWidget* list = tabs_->widget(index);
+        const QVariant name = list != nullptr ? list->property("paletteName") : QVariant();
+        return name.isValid() ? name.toString() : tabs_->tabText(index);
+    }
+
     QVariantMap state() const {
         QVariantList palettes;
         QStringList order;
         for (int i = 0; i < tabs_->count(); ++i) {
-            const QString name = tabs_->tabText(i);
+            const QString name = palette_name(i);
             order << name;
             auto* list = qobject_cast<QListWidget*>(tabs_->widget(i));
             if (!is_custom(list)) continue;
@@ -90,7 +98,7 @@ public:
             palettes << QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("commands"), commands}};
         }
         return {{QStringLiteral("palettes"), palettes}, {QStringLiteral("order"), order},
-                {QStringLiteral("current"), tabs_->tabText(tabs_->currentIndex())}};
+                {QStringLiteral("current"), palette_name(tabs_->currentIndex())}};
     }
 
     void restore(const QVariantMap& saved) {
@@ -108,11 +116,11 @@ public:
         int place = 0;
         for (const auto& name : saved.value(QStringLiteral("order")).toStringList()) {
             for (int i = place; i < tabs_->count(); ++i) {
-                if (tabs_->tabText(i) == name) { tabs_->tabBar()->moveTab(i, place++); break; }
+                if (palette_name(i) == name) { tabs_->tabBar()->moveTab(i, place++); break; }
             }
         }
         for (int i = 0; i < tabs_->count(); ++i) {
-            if (tabs_->tabText(i) == saved.value(QStringLiteral("current")).toString()) tabs_->setCurrentIndex(i);
+            if (palette_name(i) == saved.value(QStringLiteral("current")).toString()) tabs_->setCurrentIndex(i);
         }
         reveal_current_tab();
     }
@@ -123,7 +131,7 @@ public:
         auto* list = new CommandPaletteList(tabs_);
         list->setProperty("customPalette", true);
         list->setAccessibleName(name);
-        list->setAccessibleDescription(QStringLiteral("Right-click to add or remove commands. Drag tools to reorder them."));
+        list->setAccessibleDescription(Text::tr("Right-click to add or remove commands. Drag tools to reorder them."));
         list->setIconSize(QSize(32, 32));
         list->setSpacing(2);
         list->setUniformItemSizes(true);
@@ -160,8 +168,8 @@ public:
             if (exists) continue;
             auto* item = new QListWidgetItem(info ? ribbon_icon(QString::fromStdString(info->icon)) : QIcon(), name, list);
             item->setData(Qt::UserRole, name);
-            item->setToolTip(info ? QString::fromStdString(info->description)
-                                 : QStringLiteral("This command is not available in this version."));
+            item->setToolTip(info ? shown(info->description)
+                                 : Text::tr("This command is not available in this version."));
             if (info == nullptr) item->setFlags(item->flags() & ~Qt::ItemIsEnabled);
         }
         save();
@@ -184,14 +192,14 @@ public:
     void name_dialog(QListWidget* rename = nullptr) {
         QInputDialog dialog(tabs_);
         dialog.setObjectName(rename ? QStringLiteral("RenamePaletteDialog") : QStringLiteral("NewPaletteDialog"));
-        dialog.setWindowTitle(rename ? QStringLiteral("Rename Palette") : QStringLiteral("New Palette"));
-        dialog.setLabelText(QStringLiteral("Palette name:"));
+        dialog.setWindowTitle(rename ? Text::tr("Rename Palette") : Text::tr("New Palette"));
+        dialog.setLabelText(Text::tr("Palette name:"));
         dialog.setTextValue(rename ? tabs_->tabText(tabs_->indexOf(rename)) : QString());
         if (dialog.exec() != QDialog::Accepted) return;
         const QString name = dialog.textValue().trimmed();
         if (!valid_name(name, rename)) {
-            QMessageBox::information(tabs_, QStringLiteral("Tool Palettes"), name.isEmpty()
-                ? QStringLiteral("Enter a palette name.") : QStringLiteral("A palette with this name already exists."));
+            QMessageBox::information(tabs_, Text::tr("Tool Palettes"), name.isEmpty()
+                ? Text::tr("Enter a palette name.") : Text::tr("A palette with this name already exists."));
             return;
         }
         if (rename) rename_palette(rename, name);
@@ -201,8 +209,8 @@ public:
     void delete_palette(QListWidget* list) {
         if (!is_custom(list)) return;
         const QString name = tabs_->tabText(tabs_->indexOf(list));
-        QMessageBox dialog(QMessageBox::Question, QStringLiteral("Delete Palette"),
-                           QStringLiteral("Delete palette \"%1\" and its tools?").arg(name),
+        QMessageBox dialog(QMessageBox::Question, Text::tr("Delete Palette"),
+                           Text::tr("Delete palette \"%1\" and its tools?").arg(name),
                            QMessageBox::Yes | QMessageBox::No, tabs_);
         dialog.setObjectName(QStringLiteral("DeletePaletteDialog"));
         dialog.setDefaultButton(QMessageBox::No);
@@ -216,19 +224,19 @@ public:
         if (!is_custom(palette)) return;
         QDialog dialog(tabs_);
         dialog.setObjectName(QStringLiteral("AddPaletteCommandsDialog"));
-        dialog.setWindowTitle(QStringLiteral("Add Commands"));
+        dialog.setWindowTitle(Text::tr("Add Commands"));
         dialog.resize(520, 500);
         auto* layout = new QVBoxLayout(&dialog);
-        layout->addWidget(new QLabel(QStringLiteral("Choose commands to add to this palette."), &dialog));
+        layout->addWidget(new QLabel(Text::tr("Choose commands to add to this palette."), &dialog));
         auto* search = new QLineEdit(&dialog);
         search->setObjectName(QStringLiteral("PaletteCommandSearch"));
-        search->setPlaceholderText(QStringLiteral("Search commands"));
-        search->setAccessibleName(QStringLiteral("Search commands"));
+        search->setPlaceholderText(Text::tr("Search commands"));
+        search->setAccessibleName(Text::tr("Search commands"));
         search->setClearButtonEnabled(true);
         layout->addWidget(search);
         auto* list = new QListWidget(&dialog);
         list->setObjectName(QStringLiteral("PaletteCommandList"));
-        list->setAccessibleName(QStringLiteral("Commands"));
+        list->setAccessibleName(Text::tr("Commands"));
         layout->addWidget(list);
         auto commands = registry_.commands();
         std::sort(commands.begin(), commands.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
@@ -237,7 +245,7 @@ public:
             const auto* info = registry_.find("." + command.name);
             if (info == nullptr) continue;
             auto* item = new QListWidgetItem(ribbon_icon(QString::fromStdString(info->icon)), name, list);
-            item->setToolTip(QString::fromStdString(command.description));
+            item->setToolTip(shown(command.description));
             item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
             item->setCheckState(Qt::Unchecked);
             for (int row = 0; row < palette->count(); ++row) {
@@ -254,7 +262,7 @@ public:
             }
         });
         auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
-        buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("Add"));
+        buttons->button(QDialogButtonBox::Ok)->setText(Text::tr("Add"));
         connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
         connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
         layout->addWidget(buttons);
@@ -301,7 +309,8 @@ private:
     bool valid_name(const QString& name, QWidget* except) const {
         if (name.isEmpty()) return false;
         for (int i = 0; i < tabs_->count(); ++i) {
-            if (tabs_->widget(i) != except && tabs_->tabText(i).compare(name, Qt::CaseInsensitive) == 0) return false;
+            if (tabs_->widget(i) != except && (tabs_->tabText(i).compare(name, Qt::CaseInsensitive) == 0 ||
+                                               palette_name(i).compare(name, Qt::CaseInsensitive) == 0)) return false;
         }
         return true;
     }
@@ -317,17 +326,17 @@ private:
     void show_menu(QListWidget* list, int row, QPoint global) {
         QMenu menu(tabs_);
         menu.setObjectName(QStringLiteral("ToolPaletteMenu"));
-        menu.addAction(QStringLiteral("New Palette..."), this, [this] { name_dialog(); });
+        menu.addAction(Text::tr("New Palette..."), this, [this] { name_dialog(); });
         if (is_custom(list)) {
-            menu.addAction(QStringLiteral("Rename Palette..."), this, [this, list] { name_dialog(list); });
-            menu.addAction(QStringLiteral("Delete Palette..."), this, [this, list] { delete_palette(list); });
+            menu.addAction(Text::tr("Rename Palette..."), this, [this, list] { name_dialog(list); });
+            menu.addAction(Text::tr("Delete Palette..."), this, [this, list] { delete_palette(list); });
             menu.addSeparator();
-            menu.addAction(QStringLiteral("Add Commands..."), this, [this, list] { command_dialog(list); });
+            menu.addAction(Text::tr("Add Commands..."), this, [this, list] { command_dialog(list); });
             if (row >= 0) {
                 menu.addSeparator();
-                menu.addAction(QStringLiteral("Remove Tool"), this, [this, list, row] { remove_tool(list, row); });
-                auto* up = menu.addAction(QStringLiteral("Move Up"), this, [this, list, row] { move_tool(list, row, -1); });
-                auto* down = menu.addAction(QStringLiteral("Move Down"), this, [this, list, row] { move_tool(list, row, 1); });
+                menu.addAction(Text::tr("Remove Tool"), this, [this, list, row] { remove_tool(list, row); });
+                auto* up = menu.addAction(Text::tr("Move Up"), this, [this, list, row] { move_tool(list, row, -1); });
+                auto* down = menu.addAction(Text::tr("Move Down"), this, [this, list, row] { move_tool(list, row, 1); });
                 up->setEnabled(row > 0);
                 down->setEnabled(row + 1 < list->count());
             }
@@ -426,7 +435,7 @@ bool MainWindow::selftest_tool_palettes() {
                     QTimer::singleShot(0, menu, [menu] {
                         menu->close();
                         for (auto* action : menu->actions()) {
-                            if (action->text() == QStringLiteral("New Palette...")) { action->trigger(); break; }
+                            if (action->text() == Text::tr("New Palette...")) { action->trigger(); break; }
                         }
                     });
                 }
@@ -434,8 +443,8 @@ bool MainWindow::selftest_tool_palettes() {
             return false;
         }
     };
-    const auto find = [tabs](const QString& name) -> QListWidget* {
-        for (int i = 0; i < tabs->count(); ++i) if (tabs->tabText(i) == name) return qobject_cast<QListWidget*>(tabs->widget(i));
+    const auto find = [tabs, editor](const QString& name) -> QListWidget* {
+        for (int i = 0; i < tabs->count(); ++i) if (editor->palette_name(i) == name) return qobject_cast<QListWidget*>(tabs->widget(i));
         return nullptr;
     };
     check(drive(QStringLiteral("NewPaletteDialog"), [](QDialog* dialog) {

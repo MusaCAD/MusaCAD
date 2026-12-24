@@ -66,6 +66,7 @@
 #include "musacad/render/gl_backend.hpp"
 #include "musacad/render/viewport_renderer.hpp"
 #include "musacad/core/io/dxf.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
 
@@ -746,9 +747,9 @@ void ViewportWindow::show_context_menu(QPoint global, core::Vec2 /*world*/) {
     const std::string last = processor_->last_command();
     QAction* repeat = nullptr;
     if (!last.empty()) {
-        repeat = menu.addAction(QStringLiteral("Repeat %1").arg(QString::fromStdString(last).toUpper()));
+        repeat = menu.addAction(Text::tr("Repeat %1").arg(QString::fromStdString(last).toUpper()));
     }
-    QMenu* recent = menu.addMenu(QStringLiteral("Recent Input"));
+    QMenu* recent = menu.addMenu(Text::tr("Recent Input"));
     recent->setObjectName(QStringLiteral("RecentCommandsMenu"));
     std::vector<std::pair<QAction*, std::string>> recents;
     const auto& hist = processor_->recent_commands();
@@ -757,31 +758,31 @@ void ViewportWindow::show_context_menu(QPoint global, core::Vec2 /*world*/) {
     }
     recent->setEnabled(!recents.empty());
     menu.addSeparator();
-    QMenu* clip = menu.addMenu(QStringLiteral("Clipboard"));
-    QAction* cut = clip->addAction(QStringLiteral("Cut"));
-    QAction* copy = clip->addAction(QStringLiteral("Copy"));
-    QAction* paste = clip->addAction(QStringLiteral("Paste"));
+    QMenu* clip = menu.addMenu(Text::tr("Clipboard"));
+    QAction* cut = clip->addAction(Text::tr("Cut"));
+    QAction* copy = clip->addAction(Text::tr("Copy"));
+    QAction* paste = clip->addAction(Text::tr("Paste"));
     cut->setEnabled(has_sel);
     copy->setEnabled(has_sel);
-    QMenu* iso = menu.addMenu(QStringLiteral("Isolate"));
-    QAction* isolate = iso->addAction(QStringLiteral("Isolate Objects"));
-    QAction* hide = iso->addAction(QStringLiteral("Hide Objects"));
-    QAction* end_iso = iso->addAction(QStringLiteral("End Object Isolation"));
+    QMenu* iso = menu.addMenu(Text::tr("Isolate"));
+    QAction* isolate = iso->addAction(Text::tr("Isolate Objects"));
+    QAction* hide = iso->addAction(Text::tr("Hide Objects"));
+    QAction* end_iso = iso->addAction(Text::tr("End Object Isolation"));
     isolate->setEnabled(has_sel);
     hide->setEnabled(has_sel);
     end_iso->setEnabled(object_isolation());
     menu.addSeparator();
-    QAction* erase = has_sel ? menu.addAction(QStringLiteral("Erase")) : nullptr;
-    QAction* similar = menu.addAction(QStringLiteral("Select Similar"));
+    QAction* erase = has_sel ? menu.addAction(Text::tr("Erase")) : nullptr;
+    QAction* similar = menu.addAction(Text::tr("Select Similar"));
     similar->setEnabled(has_sel);
-    QAction* qselect = menu.addAction(QStringLiteral("Quick Select\u2026"));
-    QAction* deselect = menu.addAction(QStringLiteral("Deselect All"));
+    QAction* qselect = menu.addAction(Text::tr("Quick Select\u2026"));
+    QAction* deselect = menu.addAction(Text::tr("Deselect All"));
     deselect->setEnabled(has_sel);
     menu.addSeparator();
-    QAction* undo = menu.addAction(QStringLiteral("Undo"));
-    QAction* redo = menu.addAction(QStringLiteral("Redo"));
+    QAction* undo = menu.addAction(Text::tr("Undo"));
+    QAction* redo = menu.addAction(Text::tr("Redo"));
     menu.addSeparator();
-    QAction* props = menu.addAction(QStringLiteral("Properties"));
+    QAction* props = menu.addAction(Text::tr("Properties"));
     QAction* chosen = menu.exec(global);
     if (chosen == nullptr) {
         return;
@@ -1192,12 +1193,12 @@ void ViewportWindow::show_osnap_menu(QPoint global) {
             menu.addSeparator();
             continue;
         }
-        QAction* a = menu.addAction(QString::fromUtf8(it.label));
+        QAction* a = menu.addAction(shown(it.label));
         a->setEnabled(active); // a snap is for a pick a command is asking for
         actions.emplace_back(a, it.keyword);
     }
     menu.addSeparator();
-    QAction* settings = menu.addAction(QStringLiteral("Osnap Settings\u2026"));
+    QAction* settings = menu.addAction(Text::tr("Osnap Settings\u2026"));
     const QAction* chosen = menu.exec(global);
     if (chosen == nullptr) {
         return;
@@ -1592,7 +1593,7 @@ void ViewportWindow::stop_render_thread() noexcept {
 
 QString ViewportWindow::gl_requirement_message(int major, int minor, const QString& renderer,
                                                bool on_macos) {
-    QString m = QStringLiteral(
+    QString m = Text::tr(
         "Musa CAD's viewport needs OpenGL 4.1 Core, and this system provides OpenGL %1.%2");
     m = m.arg(major).arg(minor);
     if (!renderer.isEmpty()) {
@@ -1600,16 +1601,16 @@ QString ViewportWindow::gl_requirement_message(int major, int minor, const QStri
     }
     m += QStringLiteral(".\n\n");
     if (on_macos) {
-        m += QStringLiteral(
+        m += Text::tr(
             "Musa CAD supports the OpenGL 4.1 Core profile provided by macOS. "
             "This session could not provide a compatible context; try a local desktop session "
             "and check for macOS updates.\n\n");
     } else {
-        m += QStringLiteral(
+        m += Text::tr(
             "A current graphics driver, or a GPU that supports OpenGL 4.1, is what it takes; "
             "on a virtual machine, enable 3D acceleration.\n\n");
     }
-    m += QStringLiteral(
+    m += Text::tr(
         "The command line works without the viewport: `musacad --check <drawing>` and "
         "`musacad --plot <drawing> <out.pdf>`.\n\nMusa CAD will close now.");
     return m;
@@ -1622,7 +1623,7 @@ std::unique_ptr<ViewportWindow::RenderSession> ViewportWindow::create_render_ses
     context.setFormat(format());
     if (!context.create() || !context.makeCurrent(this)) {
         std::fprintf(stderr, "[musacad_ui] could not create/make-current GL context for viewport; viewport disabled\n");
-        Q_EMIT viewportUnavailable(gl_requirement_message(0, 0, QStringLiteral("no OpenGL context")));
+        Q_EMIT viewportUnavailable(gl_requirement_message(0, 0, Text::tr("no OpenGL context")));
         return nullptr;
     }
     // Reject contexts below the shared 4.1 Core baseline before loading GL functions.
@@ -1655,7 +1656,7 @@ std::unique_ptr<ViewportWindow::RenderSession> ViewportWindow::create_render_ses
         std::fprintf(stderr, "[musacad_ui] GL device creation failed; viewport disabled\n");
         context.doneCurrent();
         Q_EMIT viewportUnavailable(gl_requirement_message(context.format().majorVersion(),
-            context.format().minorVersion(), QStringLiteral("OpenGL functions unavailable")));
+            context.format().minorVersion(), Text::tr("OpenGL functions unavailable")));
         return nullptr;
     }
     state->renderer = std::make_unique<render::ViewportRenderer>(*device);
@@ -2271,11 +2272,11 @@ void ViewportWindow::mousePressEvent(QMouseEvent* event) {
     if (event->button() == Qt::RightButton && pan_mode_ && processor_ != nullptr) {
         QMenu menu;
         menu.setObjectName(QStringLiteral("PanMenu"));
-        menu.addAction(QStringLiteral("Exit"));
+        menu.addAction(Text::tr("Exit"));
         menu.addSeparator();
-        QAction* extents = menu.addAction(QStringLiteral("Zoom Extents"));
-        QAction* window = menu.addAction(QStringLiteral("Zoom Window"));
-        QAction* previous = menu.addAction(QStringLiteral("Zoom Previous"));
+        QAction* extents = menu.addAction(Text::tr("Zoom Extents"));
+        QAction* window = menu.addAction(Text::tr("Zoom Window"));
+        QAction* previous = menu.addAction(Text::tr("Zoom Previous"));
         QAction* chosen = menu.exec(event->globalPosition().toPoint());
         if (chosen != nullptr) {
             processor_->cancel();
@@ -2965,11 +2966,11 @@ void ViewportWindow::show_polyline_grip_menu(const core::GripInfo& grip, QPoint 
     using Op = core::PolylineVertexCommand::Op;
     const bool segment = grip.index >= core::kSegmentGripBase;
     QMenu menu;
-    QAction* stretch = menu.addAction(segment ? QStringLiteral("Stretch") : QStringLiteral("Stretch Vertex"));
-    QAction* add = menu.addAction(QStringLiteral("Add Vertex"));
-    QAction* remove = segment ? nullptr : menu.addAction(QStringLiteral("Remove Vertex"));
-    QAction* to_arc = segment ? menu.addAction(QStringLiteral("Convert to Arc")) : nullptr;
-    QAction* to_line = segment ? menu.addAction(QStringLiteral("Convert to Line")) : nullptr;
+    QAction* stretch = menu.addAction(segment ? Text::tr("Stretch") : Text::tr("Stretch Vertex"));
+    QAction* add = menu.addAction(Text::tr("Add Vertex"));
+    QAction* remove = segment ? nullptr : menu.addAction(Text::tr("Remove Vertex"));
+    QAction* to_arc = segment ? menu.addAction(Text::tr("Convert to Arc")) : nullptr;
+    QAction* to_line = segment ? menu.addAction(Text::tr("Convert to Line")) : nullptr;
     QAction* chosen = menu.exec(global);
     if (chosen == nullptr) {
         return;
@@ -3029,8 +3030,8 @@ bool ViewportWindow::show_grip_menu(const core::GripInfo& grip, QPoint global) {
 
 void ViewportWindow::show_curve_grip_menu(const core::GripInfo& grip, QPoint global) {
     QMenu menu;
-    QAction* stretch = menu.addAction(QStringLiteral("Stretch"));
-    QAction* other = menu.addAction(grip.index == 3 ? QStringLiteral("Radius") : QStringLiteral("Lengthen"));
+    QAction* stretch = menu.addAction(Text::tr("Stretch"));
+    QAction* other = menu.addAction(grip.index == 3 ? Text::tr("Radius") : Text::tr("Lengthen"));
     QAction* chosen = menu.exec(global);
     if (processor_ == nullptr || (chosen != stretch && chosen != other)) {
         return;
@@ -3087,16 +3088,16 @@ void ViewportWindow::show_dimension_grip_menu(const core::GripInfo& grip, QPoint
     using Op = core::DimGripMenuCommand::Op;
     const bool text = grip.index == core::DimData::kTextGripIndex;
     QMenu menu;
-    QAction* stretch = menu.addAction(QStringLiteral("Stretch"));
-    QAction* with_line = text ? menu.addAction(QStringLiteral("Move with Dim Line")) : nullptr;
-    QAction* text_only = text ? menu.addAction(QStringLiteral("Move Text Only")) : nullptr;
-    QAction* with_leader = text ? menu.addAction(QStringLiteral("Move with Leader")) : nullptr;
-    QAction* above = text ? menu.addAction(QStringLiteral("Above Dim Line")) : nullptr;
-    QAction* center = text ? menu.addAction(QStringLiteral("Center Vertically")) : nullptr;
-    QAction* reset = text ? menu.addAction(QStringLiteral("Reset Text Position")) : nullptr;
-    QAction* cont = text ? nullptr : menu.addAction(QStringLiteral("Continue Dimension"));
-    QAction* base = text ? nullptr : menu.addAction(QStringLiteral("Baseline Dimension"));
-    QAction* flip = text ? nullptr : menu.addAction(QStringLiteral("Flip Arrow"));
+    QAction* stretch = menu.addAction(Text::tr("Stretch"));
+    QAction* with_line = text ? menu.addAction(Text::tr("Move with Dim Line")) : nullptr;
+    QAction* text_only = text ? menu.addAction(Text::tr("Move Text Only")) : nullptr;
+    QAction* with_leader = text ? menu.addAction(Text::tr("Move with Leader")) : nullptr;
+    QAction* above = text ? menu.addAction(Text::tr("Above Dim Line")) : nullptr;
+    QAction* center = text ? menu.addAction(Text::tr("Center Vertically")) : nullptr;
+    QAction* reset = text ? menu.addAction(Text::tr("Reset Text Position")) : nullptr;
+    QAction* cont = text ? nullptr : menu.addAction(Text::tr("Continue Dimension"));
+    QAction* base = text ? nullptr : menu.addAction(Text::tr("Baseline Dimension"));
+    QAction* flip = text ? nullptr : menu.addAction(Text::tr("Flip Arrow"));
     QAction* chosen = menu.exec(global);
     if (chosen == nullptr || processor_ == nullptr) {
         return;
@@ -4162,7 +4163,7 @@ void ViewportWindow::dyn_end_step() {
         // empty (accept <0>, end the command, ...). Mirrors sub_prompt_handle_key's Enter.
         const std::string v = sub_entry_;
         sub_entry_.clear();
-        processor_->submit_line(v);
+        processor_->submit_line(answer(processor_->current_prompt(), v));
         rebuild_overlay();
     } else {
         // Active command with no canvas input field -> end the current step.
@@ -4334,7 +4335,7 @@ void ViewportWindow::prepare_dyn_label(render::DynLabel& label, const std::strin
     const double dpr = devicePixelRatio();
     const double h = 12.0 * dpr;
     const double ch = 9.0 * dpr;
-    const std::string name = QString::fromStdString(caption).toUpper().toStdString();
+    const std::string name = shown(caption).toUpper().toStdString();
     label.caption_width = cmd_advance(name, ch);
     const double available = std::max(24.0 * dpr, std::min(320.0 * dpr,
         dyn_viewport_size().x - label.caption_width - 64.0 * dpr));
@@ -4538,7 +4539,7 @@ bool ViewportWindow::sub_prompt_handle_key(int key, const QString& text) {
         if (const std::optional<std::string> pointer = command::dyn_pointer_input(v, next)) {
             v = *pointer;
         }
-        processor_->submit_line(v); // empty -> the command's default (accept <0>, end LINE, ...)
+        processor_->submit_line(answer(processor_->current_prompt(), v)); // empty -> the command's default (accept <0>, end LINE, ...)
         rebuild_overlay();
         return true;
     }
@@ -4606,7 +4607,7 @@ void ViewportWindow::build_sub_prompt_ui(render::CanvasCommandUI& ui) {
                    : static_cast<double>(s.size()) * h * 0.55;
     };
     const std::string prompt = processor_ != nullptr ? processor_->current_prompt() : std::string{};
-    std::string label = dynprompt_.load() != 0 ? prompt : std::string{}; // DYNPROMPT 0: no prompt
+    std::string label = dynprompt_.load() != 0 ? shown(prompt).toStdString() : std::string{}; // DYNPROMPT 0: no prompt
     // Long keyword lists belong in the existing Down-arrow menu, rather than a
     // half-visible row over the drawing. Keep short choices and trailing defaults.
     const auto options_begin = label.find('[');
@@ -4650,10 +4651,10 @@ void ViewportWindow::build_sub_prompt_ui(render::CanvasCommandUI& ui) {
     const bool has_options = prompt.find('[') != std::string::npos;
     std::string hint;
     if (dimensions) {
-        hint = dyn_field_count() > 1 ? "Tab  switch field   ·   Enter  accept" : "Enter  accept";
-        if (has_options) hint += "   ·   ↓  options";
+        hint = dyn_field_count() > 1 ? Text::tr("Tab  switch field   ·   Enter  accept").toStdString() : Text::tr("Enter  accept").toStdString();
+        if (has_options) hint += "   ·   " + Text::tr("↓  options").toStdString();
     } else if (has_options) {
-        hint = "↓  options";
+        hint = Text::tr("↓  options").toStdString();
     }
     const double hh = 9*dpr;
     const std::string help = fit_ui_text(hint, hh, maxw-2*padx);
@@ -4661,9 +4662,9 @@ void ViewportWindow::build_sub_prompt_ui(render::CanvasCommandUI& ui) {
     const double prompt_height = show_prompt ? row : 0.0;
     const double help_height = help.empty() ? 0.0 : 19*dpr;
     const double value_height = dimensions ? 0.0 : row+2*dpr;
-    const std::string shown = fit_ui_text(value.empty() ? "Type a value" : value, h, maxw-2*padx-8*dpr, true);
+    const std::string entry = fit_ui_text(value.empty() ? Text::tr("Type a value").toStdString() : value, h, maxw-2*padx-8*dpr, true);
     const double bw = std::min(maxw, std::max({160*dpr, adv(prompt_text)+2*padx,
-        dimensions ? 0.0 : adv(shown)+2*padx+8*dpr, cmd_advance(help,hh)+2*padx}));
+        dimensions ? 0.0 : adv(entry)+2*padx+8*dpr, cmd_advance(help,hh)+2*padx}));
     const double bh = prompt_height + value_height + help_height;
     const double ax = std::clamp(cursor_px_x_.load(std::memory_order_relaxed)+18*dpr,
                                  4*dpr, std::max(4*dpr,scrw-bw-4*dpr));
@@ -4677,9 +4678,9 @@ void ViewportWindow::build_sub_prompt_ui(render::CanvasCommandUI& ui) {
     if (!dimensions) {
         const double vy=ay+prompt_height;
         ui_outline(ui.accent_lines,ax,vy,bw,value_height);
-        append_glyphs(shown,ax+padx,vy+pady+h,h,value.empty() ? ui.muted_glyphs : ui.glyph_fills);
+        append_glyphs(entry,ax+padx,vy+pady+h,h,value.empty() ? ui.muted_glyphs : ui.glyph_fills);
         if (!sub_entry_.empty()) {
-            const double cx=ax+padx+adv(shown)+2*dpr;
+            const double cx=ax+padx+adv(entry)+2*dpr;
             ui.accent_lines.insert(ui.accent_lines.end(),{{cx,vy+pady},{cx,vy+pady+h}});
         }
     }
@@ -4735,7 +4736,7 @@ bool ViewportWindow::dyn_handle_key(int key, const QString& text) {
     }
     if (c.isLetter()) {
         // An option keyword (e.g. Area/Dimensions/Rotation, Close/Undo) -> the pipeline.
-        processor_->submit_line(std::string(1, c.toUpper().toLatin1()));
+        processor_->submit_line(answer(processor_->current_prompt(), QString(c.toUpper()).toStdString()));
         dyn_reset();
         return true;
     }
@@ -4824,6 +4825,9 @@ bool ViewportWindow::show_prompt_options() {
         return false;
     }
     const std::string inside = p.substr(lb + 1, rb - lb - 1);
+    const QStringList labels = prompt_options(shown(p));
+    const bool translated = labels.size() == prompt_options(QString::fromStdString(p)).size();
+    qsizetype index = 0;
     QMenu menu;
     std::vector<std::pair<QAction*, std::string>> keys;
     std::size_t from = 0;
@@ -4840,8 +4844,9 @@ bool ViewportWindow::show_prompt_options() {
             key = option; // "?" and the like
         }
         if (!option.empty()) {
-            keys.emplace_back(menu.addAction(QString::fromStdString(option)), key);
+            keys.emplace_back(menu.addAction(translated ? labels[index] : QString::fromStdString(option)), key);
         }
+        ++index;
         if (slash == std::string::npos) {
             break;
         }

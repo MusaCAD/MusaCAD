@@ -29,6 +29,7 @@
 #include "musacad/core/io/dxf.hpp"
 #include "musacad/core/text/mtext.hpp"
 #include "musacad/core/text/text_codes.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
 namespace {
@@ -51,7 +52,7 @@ QString escaped(const QString& s) {
 MTextEditor::MTextEditor(const QString& source, double height, const QString& font, QWidget* parent, int attach)
     : QDialog(parent, Qt::Tool), original_(source), synced_source_(source), source_original_(source), height_(height > 0 ? height : 2.5) {
     setObjectName(QStringLiteral("MTextEditor"));
-    setWindowTitle(QStringLiteral("Text Editor"));
+    setWindowTitle(Text::tr("Text Editor"));
     resize(660, 300);
     setMinimumSize(420, 220);
     auto* layout = new QVBoxLayout(this);
@@ -63,7 +64,7 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
     auto* family = new QFontComboBox(format);
     family->setObjectName(QStringLiteral("MTextFont"));
     family->setMaximumWidth(190);
-    family->setToolTip(QStringLiteral("Font"));
+    family->setToolTip(Text::tr("Font"));
     format->addWidget(family);
     auto* height_box = new QDoubleSpinBox(format);
     height_box->setObjectName(QStringLiteral("MTextHeight"));
@@ -71,26 +72,26 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
     height_box->setDecimals(3);
     height_box->setKeyboardTracking(false);
     height_box->setValue(height_);
-    height_box->setPrefix(QStringLiteral("Height "));
-    height_box->setToolTip(QStringLiteral("Height of the selected characters in drawing units"));
+    height_box->setPrefix(Text::tr("Height "));
+    height_box->setToolTip(Text::tr("Height of the selected characters in drawing units"));
     format->addWidget(height_box);
     auto* header = new QHBoxLayout;
     header->addWidget(format, 1);
     if (attach >= 0 && attach < 9) {
         justify_ = new QComboBox(this);
         justify_->setObjectName(QStringLiteral("MTextJustify"));
-        justify_->setAccessibleName(QStringLiteral("Justification"));
-        justify_->setToolTip(QStringLiteral("Justification: where the text sits in its box"));
-        justify_->addItems({QStringLiteral("Top Left"), QStringLiteral("Top Center"), QStringLiteral("Top Right"),
-                            QStringLiteral("Middle Left"), QStringLiteral("Middle Center"), QStringLiteral("Middle Right"),
-                            QStringLiteral("Bottom Left"), QStringLiteral("Bottom Center"), QStringLiteral("Bottom Right")});
+        justify_->setAccessibleName(Text::tr("Justification"));
+        justify_->setToolTip(Text::tr("Justification: where the text sits in its box"));
+        justify_->addItems({Text::tr("Top Left"), Text::tr("Top Center"), Text::tr("Top Right"),
+                            Text::tr("Middle Left"), Text::tr("Middle Center"), Text::tr("Middle Right"),
+                            Text::tr("Bottom Left"), Text::tr("Bottom Center"), Text::tr("Bottom Right")});
         justify_->setCurrentIndex(attach);
         header->addWidget(justify_);
         connect(justify_, &QComboBox::activated, this, [this] { editor_->setFocus(); });
     }
-    source_box_ = new QCheckBox(QStringLiteral("Source"), this);
+    source_box_ = new QCheckBox(Text::tr("Source"), this);
     source_box_->setObjectName(QStringLiteral("MTextSource"));
-    source_box_->setToolTip(QStringLiteral("Edit MTEXT formatting codes"));
+    source_box_->setToolTip(Text::tr("Edit MTEXT formatting codes"));
     header->addWidget(source_box_);
     layout->addLayout(header);
     editor_ = new QTextEdit(this);
@@ -121,7 +122,7 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
         visual_document_ = nullptr;
     }
     editor_->setDocument(source_mode_ ? source_document_ : visual_document_);
-    source_notice_ = new QLabel(QStringLiteral("This text contains formatting that cannot yet be edited visually."), this);
+    source_notice_ = new QLabel(Text::tr("This text contains formatting that cannot yet be edited visually."), this);
     source_notice_->setWordWrap(true);
     source_notice_->setObjectName(QStringLiteral("MTextSourceNotice"));
     layout->addWidget(source_notice_);
@@ -157,24 +158,24 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
         });
         return a;
     };
-    auto* bold = toggle(QStringLiteral("B"), QStringLiteral("Bold"), QStringLiteral("MTextBold"),
+    auto* bold = toggle(QStringLiteral("B"), Text::tr("Bold"), QStringLiteral("MTextBold"),
                         [](QTextCharFormat& f, bool on) { f.setFontWeight(on ? QFont::Bold : QFont::Normal); });
-    auto* italic = toggle(QStringLiteral("I"), QStringLiteral("Italic"), QStringLiteral("MTextItalic"),
+    auto* italic = toggle(QStringLiteral("I"), Text::tr("Italic"), QStringLiteral("MTextItalic"),
                           [](QTextCharFormat& f, bool on) { f.setFontItalic(on); });
-    auto* underline = toggle(QStringLiteral("U"), QStringLiteral("Underline"), QStringLiteral("MTextUnderline"),
+    auto* underline = toggle(QStringLiteral("U"), Text::tr("Underline"), QStringLiteral("MTextUnderline"),
                              [](QTextCharFormat& f, bool on) { f.setFontUnderline(on); });
-    auto* overline = toggle(QStringLiteral("O̅"), QStringLiteral("Overline"), QStringLiteral("MTextOverline"),
+    auto* overline = toggle(QStringLiteral("O̅"), Text::tr("Overline"), QStringLiteral("MTextOverline"),
                             [](QTextCharFormat& f, bool on) { f.setFontOverline(on); });
-    auto* strike = toggle(QStringLiteral("S̶"), QStringLiteral("Strikethrough"), QStringLiteral("MTextStrike"),
+    auto* strike = toggle(QStringLiteral("S̶"), Text::tr("Strikethrough"), QStringLiteral("MTextStrike"),
                           [](QTextCharFormat& f, bool on) { f.setFontStrikeOut(on); });
     QFont bold_font = styles->font(); bold_font.setBold(true); bold->setFont(bold_font);
     QFont italic_font = styles->font(); italic_font.setItalic(true); italic->setFont(italic_font);
     QFont underline_font = styles->font(); underline_font.setUnderline(true); underline->setFont(underline_font);
     styles->addSeparator();
-    auto* color = styles->addAction(QStringLiteral("Color…"));
+    auto* color = styles->addAction(Text::tr("Color…"));
     color->setObjectName(QStringLiteral("MTextColor"));
     connect(color, &QAction::triggered, this, [this, merge] {
-        const QColor c = QColorDialog::getColor(editor_->textColor(), this, QStringLiteral("Text Color"));
+        const QColor c = QColorDialog::getColor(editor_->textColor(), this, Text::tr("Text Color"));
         if (c.isValid()) {
             QTextCharFormat f;
             f.setForeground(c);
@@ -182,21 +183,21 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
         }
     });
     auto* symbols = new QToolButton(styles);
-    symbols->setText(QStringLiteral("Symbol"));
+    symbols->setText(Text::tr("Symbol"));
     symbols->setPopupMode(QToolButton::InstantPopup);
     auto* menu = new QMenu(symbols);
-    for (const auto& pair : {std::pair{QStringLiteral("Diameter  Ø"), QStringLiteral("Ø")},
-                            std::pair{QStringLiteral("Degree  °"), QStringLiteral("°")},
-                            std::pair{QStringLiteral("Plus/minus  ±"), QStringLiteral("±")}}) {
+    for (const auto& pair : {std::pair{Text::tr("Diameter  Ø"), QStringLiteral("Ø")},
+                            std::pair{Text::tr("Degree  °"), QStringLiteral("°")},
+                            std::pair{Text::tr("Plus/minus  ±"), QStringLiteral("±")}}) {
         menu->addAction(pair.first, this, [this, value = pair.second] { editor_->insertPlainText(value); editor_->setFocus(); });
     }
     symbols->setMenu(menu);
     styles->addWidget(symbols);
     styles->addSeparator();
-    auto* undo = styles->addAction(QStringLiteral("Undo"));
+    auto* undo = styles->addAction(Text::tr("Undo"));
     undo->setObjectName(QStringLiteral("MTextUndo"));
     connect(undo, &QAction::triggered, editor_, &QTextEdit::undo);
-    auto* redo = styles->addAction(QStringLiteral("Redo"));
+    auto* redo = styles->addAction(Text::tr("Redo"));
     redo->setObjectName(QStringLiteral("MTextRedo"));
     connect(redo, &QAction::triggered, editor_, &QTextEdit::redo);
     connect(editor_, &QTextEdit::currentCharFormatChanged, this,
@@ -211,14 +212,14 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
         strike->setChecked(f.fontStrikeOut());
     });
     auto* footer = new QHBoxLayout;
-    footer->addWidget(new QLabel(QStringLiteral("Ctrl+Enter to save · Esc to cancel"), this));
+    footer->addWidget(new QLabel(Text::tr("Ctrl+Enter to save · Esc to cancel"), this));
     footer->addStretch();
-    auto* cancel = new QPushButton(QStringLiteral("Cancel"), this);
+    auto* cancel = new QPushButton(Text::tr("Cancel"), this);
     cancel->setObjectName(QStringLiteral("MTextCancel"));
     cancel->setAutoDefault(false);
     connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
     footer->addWidget(cancel);
-    auto* close = new QPushButton(QStringLiteral("Close Text Editor"), this);
+    auto* close = new QPushButton(Text::tr("Close Text Editor"), this);
     close->setObjectName(QStringLiteral("MTextSave"));
     close->setAutoDefault(false);
     connect(close, &QPushButton::clicked, this, &QDialog::accept);
@@ -267,7 +268,7 @@ void MTextEditor::set_source_mode(bool source) {
             source_position_ = source_anchor_ = 0;
         }
         synced_source_ = raw;
-        source_notice_->setText(QStringLiteral("Edit formatting codes here. Clear Source to return to visual editing."));
+        source_notice_->setText(Text::tr("Edit formatting codes here. Clear Source to return to visual editing."));
     } else {
         source_position_ = cursor.position();
         source_anchor_ = cursor.anchor();
@@ -277,7 +278,7 @@ void MTextEditor::set_source_mode(bool source) {
             document->setDefaultFont(visual_document_ ? visual_document_->defaultFont() : editor_->font());
             if (!load_formatted(document, raw, height_)) {
                 delete document;
-                source_notice_->setText(QStringLiteral("This text contains formatting that cannot yet be edited visually."));
+                source_notice_->setText(Text::tr("This text contains formatting that cannot yet be edited visually."));
                 update_mode_controls();
                 editor_->setFocus();
                 return;

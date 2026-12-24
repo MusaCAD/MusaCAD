@@ -33,6 +33,7 @@
 #include "musacad/ui/image_export.hpp"
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/viewport_window.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
 
@@ -291,7 +292,7 @@ std::string MainWindow::ScriptControl::plot_to_file(const std::string& layout, c
     }
     const auto go_to = [this](std::uint8_t s) {
         w_.engine_->submit(core::SetActiveSpaceCommand{s, {}});
-        return w_.pump_with_progress(QStringLiteral("Plotting…"), [this, s] {
+        return w_.pump_with_progress(Text::tr("Plotting…"), [this, s] {
             w_.engine_->consume_snapshot();
             return w_.engine_->snapshot().active_space == s;
         }, 60'000);
@@ -318,8 +319,8 @@ std::string MainWindow::ScriptControl::plot_to_file(const std::string& layout, c
 }
 
 void MainWindow::choose_script() {
-    const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Select Script File"), QString(),
-                                                      QStringLiteral("Scripts (*.scr);;All files (*)"));
+    const QString path = QFileDialog::getOpenFileName(this, Text::tr("Select Script File"), QString(),
+                                                      Text::tr("Scripts (*.scr);;All files (*)"));
     if (path.isEmpty()) {
         return;
     }
@@ -371,7 +372,7 @@ void MainWindow::finish_script() {
         // The script has said whether the changes in front may go; other tabs still ask.
         engine_->submit(core::CloseDocumentCommand{viewport_->active_document_id()});
         const std::uint64_t id = viewport_->active_document_id();
-        pump_with_progress(QStringLiteral("Closing…"), [this, id] {
+        pump_with_progress(Text::tr("Closing…"), [this, id] {
             for (const core::DocumentInfo& d : viewport_->documents()) {
                 if (d.id == id) {
                     return false;

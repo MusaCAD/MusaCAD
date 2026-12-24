@@ -51,6 +51,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - **Vertical** in the Text Style window and `-STYLE` writes the letters one under another,
   and is kept in DXF (#62).
 
+- Musa CAD in other languages, starting with Spanish. It follows the language of your system,
+  or choose one in Options. Prompt options work in your language and, with an underscore, in
+  English: `_Close`. The Spanish texts are new, so corrections are welcome. The
+  [translation guide](translations/README.md) explains how to add a language (#179).
 - About Musa CAD shows the build details with a **Copy** button for bug reports, the credits,
   the libraries and their licenses, the full license text and the privacy policy.
 - Double-click a `.musa`, `.dxf` or `.dwg` file to open it in Musa CAD, on Linux, Windows and

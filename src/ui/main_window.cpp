@@ -169,6 +169,7 @@
 #include "musacad/ui/ribbon_bar.hpp"
 #include "musacad/ui/update_installer.hpp"
 #include "musacad/ui/viewport_window.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
 
@@ -263,7 +264,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
 
     // Command-line palette (bottom dock).
     command_widget_ = new CommandLineWidget;
-    auto* dock = new QDockWidget(QStringLiteral("Command Line"), this);
+    auto* dock = new QDockWidget(Text::tr("Command Line"), this);
     dock->setObjectName(QStringLiteral("CommandDock"));
     dock->setWidget(command_widget_);
     dock->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
@@ -432,7 +433,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
                 list << QString::fromStdString(s);
             }
             bool ok = false;
-            const QString pick = QInputDialog::getItem(this, QString::fromStdString(title), QString(), list, 0, false, &ok);
+            const QString pick = QInputDialog::getItem(this, shown(title), QString(), list, 0, false, &ok);
             if (!ok) {
                 return 0;
             }
@@ -508,7 +509,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             std::printf("[viewport] unavailable: %s\n", text.toStdString().c_str());
             std::fflush(stdout);
         } else {
-            QMessageBox::critical(this, QStringLiteral("Musa CAD cannot draw on this system"), text);
+            QMessageBox::critical(this, Text::tr("Musa CAD cannot draw on this system"), text);
         }
         QCoreApplication::exit(2);
     }, Qt::QueuedConnection);
@@ -526,7 +527,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     if (font_engine_) {
         properties_panel_->set_font_names(font_engine_->available()); // PR Font dropdown
     }
-    properties_dock_ = new QDockWidget(QStringLiteral("Properties"), this);
+    properties_dock_ = new QDockWidget(Text::tr("Properties"), this);
     properties_dock_->setObjectName(QStringLiteral("PropertiesDock"));
     properties_dock_->setWidget(properties_panel_);
     properties_dock_->setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable |
@@ -798,7 +799,7 @@ QWidget* MainWindow::build_central() {
     auto* new_tab = new QToolButton(tab_row);
     new_tab->setObjectName(QStringLiteral("FileTabsNew"));
     new_tab->setText(QStringLiteral("+"));
-    new_tab->setToolTip(QStringLiteral("New drawing (Ctrl+N)"));
+    new_tab->setToolTip(Text::tr("New drawing (Ctrl+N)"));
     connect(new_tab, &QToolButton::clicked, this, [this] { create_new_tab(); });
     tab_lay->addWidget(new_tab);
     tab_lay->addStretch(1);
@@ -913,7 +914,7 @@ void MainWindow::build_contextual_tabs() {
         gallery->setUniformItemSizes(true);
         gallery->setMinimumWidth(72 * 5 + 24);
         combo->setView(gallery);
-        combo->setToolTip(QStringLiteral("Hatch pattern (applies to the selected hatch)."));
+        combo->setToolTip(Text::tr("Hatch pattern (applies to the selected hatch)."));
         connect(combo, &QComboBox::activated, this, [combo, set_prop] {
             PropertyValue v;
             v.text = combo->currentText().toStdString();
@@ -922,7 +923,7 @@ void MainWindow::build_contextual_tabs() {
         hpat->add_widget(combo);
         QToolButton* solid = hpat->add_button(ribbon_icon(QStringLiteral("assets/ribbon/hatch.svg")),
                                               QStringLiteral("Solid\nFill"), RibbonTier::Secondary);
-        solid->setToolTip(QStringLiteral("Switch the selected hatch to a solid fill."));
+        solid->setToolTip(Text::tr("Switch the selected hatch to a solid fill."));
         connect(solid, &QToolButton::clicked, this, [set_prop] {
             PropertyValue v;
             v.text = "SOLID";
@@ -931,9 +932,9 @@ void MainWindow::build_contextual_tabs() {
     }
     RibbonPanel* hprop = ribbon_->add_panel(hatch_page, QStringLiteral("Properties"), 90);
     hprop->set_representative_icon(ribbon_icon(QStringLiteral("assets/ribbon/properties.svg")));
-    num_field(hprop, QStringLiteral("Scale"), QStringLiteral("ctx.hatch.scale"),
+    num_field(hprop, Text::tr("Scale"), QStringLiteral("ctx.hatch.scale"),
               PropertyId::HatchScale);
-    num_field(hprop, QStringLiteral("Angle"), QStringLiteral("ctx.hatch.angle"),
+    num_field(hprop, Text::tr("Angle"), QStringLiteral("ctx.hatch.angle"),
               PropertyId::HatchAngle);
     RibbonPanel* hbnd = ribbon_->add_panel(hatch_page, QStringLiteral("Boundary"), 80);
     hbnd->set_representative_icon(ribbon_icon(QStringLiteral("assets/ribbon/rectangle.svg")));
@@ -942,7 +943,7 @@ void MainWindow::build_contextual_tabs() {
         // hatch selected, by internal points.
         QToolButton* reh = hbnd->add_button(ribbon_icon(QStringLiteral("assets/ribbon/hatch.svg")),
                                             QStringLiteral("Pick\nPoints"), RibbonTier::Primary);
-        reh->setToolTip(QStringLiteral("Pick internal points to add their areas to the selected hatch."));
+        reh->setToolTip(Text::tr("Pick internal points to add their areas to the selected hatch."));
         reh->setProperty("musacadCommand", QStringLiteral("HATCHEDIT")); // for --dump-wiki-data
         reh->setProperty("musacadMacro", QStringList{QStringLiteral("AD")});
         connect(reh, &QToolButton::clicked, this, [this] {
@@ -970,7 +971,7 @@ void MainWindow::build_contextual_tabs() {
         if (font->count() == 0) {
             font->addItem(QStringLiteral("Standard"));
         }
-        font->setToolTip(QStringLiteral("Text font (applies to the selected text)."));
+        font->setToolTip(Text::tr("Text font (applies to the selected text)."));
         connect(font, &QComboBox::activated, this, [font, set_prop] {
             const QString name = font->currentText();
             PropertyValue v;
@@ -979,14 +980,14 @@ void MainWindow::build_contextual_tabs() {
         });
         tfmt->add_widget(font);
     }
-    num_field(tfmt, QStringLiteral("Height"), QStringLiteral("ctx.text.height"),
+    num_field(tfmt, Text::tr("Height"), QStringLiteral("ctx.text.height"),
               PropertyId::TextHeight);
     RibbonPanel* tedit = ribbon_->add_panel(text_page, QStringLiteral("Edit"), 90);
     tedit->set_representative_icon(ribbon_icon(QStringLiteral("assets/ribbon/text.svg")));
     {
         QToolButton* ed = tedit->add_button(ribbon_icon(QStringLiteral("assets/ribbon/text.svg")),
                                             QStringLiteral("Edit\nText"), RibbonTier::Primary);
-        ed->setToolTip(QStringLiteral("Edit the contents of the selected text."));
+        ed->setToolTip(Text::tr("Edit the contents of the selected text."));
         ed->setProperty("musacadCommand", QStringLiteral("ED")); // for --dump-wiki-data
         connect(ed, &QToolButton::clicked, this, [this] {
             command_widget_->focus_input();
@@ -1011,7 +1012,7 @@ void MainWindow::build_contextual_tabs() {
         b->setObjectName(QStringLiteral("ribbon.block.%1").arg(QString::fromUtf8(alias)));
         b->setProperty("musacadCommand", QString::fromUtf8(alias)); // for --dump-wiki-data
         if (info != nullptr) {
-            b->setToolTip(QString::fromStdString(info->description));
+            b->setToolTip(shown(info->description));
         }
         connect(b, &QToolButton::clicked, this, [this, alias] {
             command_widget_->focus_input();
@@ -1043,7 +1044,7 @@ void MainWindow::build_contextual_tabs() {
         b->setObjectName(QStringLiteral("ribbon.bedit.%1").arg(QString::fromUtf8(name)));
         b->setProperty("musacadCommand", QString::fromUtf8(alias)); // for --dump-wiki-data
         if (info != nullptr) {
-            b->setToolTip(QString::fromStdString(info->description));
+            b->setToolTip(shown(info->description));
         }
         connect(b, &QToolButton::clicked, this, [this, alias] {
             command_widget_->focus_input();
@@ -1192,13 +1193,13 @@ void MainWindow::build_status_bar() {
     const bool dyn_initial =
         QSettings().value(QStringLiteral("dyn/enabled"), kDynDefaultEnabled).toBool();
     {
-        auto* help = new QAction(QStringLiteral("Help"), this);
+        auto* help = new QAction(Text::tr("Help"), this);
         help->setShortcut(QKeySequence(Qt::Key_F1));
         help->setShortcutContext(Qt::ApplicationShortcut);
         connect(help, &QAction::triggered, this, [this] { viewport_->open_help(); });
         addAction(help);
         // Ctrl+1: the Properties palette, as in AutoCAD (PROPERTIES / PR at the prompt).
-        auto* props = new QAction(QStringLiteral("Properties"), this);
+        auto* props = new QAction(Text::tr("Properties"), this);
         props->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_1));
         props->setShortcutContext(Qt::ApplicationShortcut);
         connect(props, &QAction::triggered, this, [this] { toggle_properties(); });
@@ -1347,7 +1348,7 @@ void MainWindow::build_status_bar() {
     auto* iso_menu = new QMenu(this);
     for (int k = 0; k < 3; ++k) {
         static constexpr const char* kPlanes[3] = {"Isoplane Left", "Isoplane Top", "Isoplane Right"};
-        QAction* a = iso_menu->addAction(QString::fromLatin1(kPlanes[k]));
+        QAction* a = iso_menu->addAction(shown(kPlanes[k]));
         a->setCheckable(true);
         connect(a, &QAction::triggered, this, [this, k] {
             core::GridSettings g = processor_->grid_settings();
@@ -1365,7 +1366,7 @@ void MainWindow::build_status_bar() {
     iso_btn->setMenu(iso_menu);
     iso_btn->setPopupMode(QToolButton::MenuButtonPopup);
     {
-        auto* cycle = new QAction(QStringLiteral("Next isoplane"), this);
+        auto* cycle = new QAction(Text::tr("Next isoplane"), this);
         cycle->setShortcuts({QKeySequence(Qt::Key_F5), QKeySequence(QStringLiteral("Ctrl+E"))});
         cycle->setShortcutContext(Qt::ApplicationShortcut);
         connect(cycle, &QAction::triggered, this, &MainWindow::cycle_isoplane);
@@ -1474,7 +1475,7 @@ void MainWindow::build_status_bar() {
         {"Extension", core::SnapType::Extension},
         {"Parallel", core::SnapType::Parallel},           {"Nearest", core::SnapType::Nearest}};
     for (const auto& [label, type] : kSnapTypes) {
-        QAction* a = osnap_menu->addAction(QString::fromUtf8(label));
+        QAction* a = osnap_menu->addAction(shown(label));
         a->setCheckable(true);
         a->setChecked((modes_.snap_mask.load() & core::snap_bit(type)) != 0);
         const std::uint32_t bit = core::snap_bit(type);
@@ -1493,24 +1494,24 @@ void MainWindow::build_status_bar() {
         }
     });
     osnap_menu->addSeparator();
-    osnap_menu->addAction(QStringLiteral("Settings\u2026"), this, [this] { open_osnap_settings_dialog(); });
+    osnap_menu->addAction(Text::tr("Settings\u2026"), this, [this] { open_osnap_settings_dialog(); });
     viewport_->set_osnap_settings_callback([this] { open_osnap_settings_dialog(); });
     connect(command_widget_, &CommandLineWidget::inputTextChanged, this,
             [this](const QString& text) { viewport_->set_typed_text(text.toStdString()); });
     viewport_->set_open_file_dialog([this](const std::string& filter) {
-        return QFileDialog::getOpenFileName(this, QStringLiteral("Open"), QString(),
+        return QFileDialog::getOpenFileName(this, Text::tr("Open"), QString(),
                                             QString::fromStdString(filter))
             .toStdString();
     });
     viewport_->set_save_file_dialog([this](const std::string& filter, const std::string& suggested) {
-        const QString path = QFileDialog::getSaveFileName(this, QStringLiteral("Save"), QString::fromStdString(suggested),
+        const QString path = QFileDialog::getSaveFileName(this, Text::tr("Save"), QString::fromStdString(suggested),
                                                           QString::fromStdString(filter));
         return path.isEmpty() ? std::string() : path.toStdString();
     });
     viewport_->set_image_file_dialog([this] {
         return QFileDialog::getOpenFileName(
-                   this, QStringLiteral("Attach image"), QString(),
-                   QStringLiteral("Images (*.png *.jpg *.jpeg *.bmp *.gif *.tif *.tiff);;All files (*)"))
+                   this, Text::tr("Attach image"), QString(),
+                   Text::tr("Images (*.png *.jpg *.jpeg *.bmp *.gif *.tif *.tiff);;All files (*)"))
             .toStdString();
     });
     osnap_btn->setMenu(osnap_menu);
@@ -2315,13 +2316,13 @@ private:
             for (const std::string& a : registry_.aliases_of(info->name)) {
                 names << QString::fromStdString(a);
             }
-            html += QStringLiteral("<p>Command: <b>%1</b>").arg(QString::fromStdString(info->name).toHtmlEscaped());
+            html += Text::tr("<p>Command: <b>%1</b>").arg(QString::fromStdString(info->name).toHtmlEscaped());
             if (names.size() > 1) {
-                html += QStringLiteral("<br>Typed as: %1").arg(names.join(QStringLiteral(", ")).toHtmlEscaped());
+                html += Text::tr("<br>Typed as: %1").arg(names.join(QStringLiteral(", ")).toHtmlEscaped());
             }
             html += QStringLiteral("</p>");
-            if (!info->description.empty() && QString::fromStdString(info->description) != target_->toolTip()) {
-                html += QStringLiteral("<p>%1</p>").arg(QString::fromStdString(info->description).toHtmlEscaped());
+            if (!info->description.empty() && shown(info->description) != target_->toolTip()) {
+                html += QStringLiteral("<p>%1</p>").arg(shown(info->description).toHtmlEscaped());
             }
             if (button != nullptr && !button->icon().isNull()) {
                 // The tool's icon, large, as the extended tooltip's picture.
@@ -2653,7 +2654,7 @@ void MainWindow::open_matchprop_dialog() {
     // parity but disabled -- they gate no registry descriptors yet.
     const core::MatchPropFilter cur = read_match_filter();
     QDialog dlg(this);
-    dlg.setWindowTitle(QStringLiteral("Property Settings"));
+    dlg.setWindowTitle(Text::tr("Property Settings"));
     dlg.setObjectName(QStringLiteral("MatchPropSettings"));
     auto* outer = new QVBoxLayout(&dlg);
 
@@ -2662,42 +2663,42 @@ void MainWindow::open_matchprop_dialog() {
         cb->setChecked(on);
         cb->setEnabled(enabled);
         if (!enabled) {
-            cb->setToolTip(QStringLiteral("Not yet applicable in Musa CAD"));
+            cb->setToolTip(Text::tr("Not yet applicable in Musa CAD"));
         }
         lay->addWidget(cb);
         return cb;
     };
 
-    auto* basic = new QGroupBox(QStringLiteral("Basic Properties"), &dlg);
+    auto* basic = new QGroupBox(Text::tr("Basic Properties"), &dlg);
     auto* bl = new QVBoxLayout(basic);
-    QCheckBox* c_color = add_check(bl, QStringLiteral("Color"), cur.color, true);
-    QCheckBox* c_layer = add_check(bl, QStringLiteral("Layer"), cur.layer, true);
-    QCheckBox* c_lw = add_check(bl, QStringLiteral("Lineweight"), cur.lineweight, true);
-    QCheckBox* c_lt = add_check(bl, QStringLiteral("Linetype"), cur.linetype, true);
-    QCheckBox* c_cts = add_check(bl, QStringLiteral("Linetype Scale"), cur.celtscale, true);
-    QCheckBox* c_plot = add_check(bl, QStringLiteral("Plot Style"), cur.plotstyle, false);
-    QCheckBox* c_transp = add_check(bl, QStringLiteral("Transparency"), cur.transparency, true);
-    QCheckBox* c_thick = add_check(bl, QStringLiteral("Thickness"), cur.thickness, false);
+    QCheckBox* c_color = add_check(bl, Text::tr("Color"), cur.color, true);
+    QCheckBox* c_layer = add_check(bl, Text::tr("Layer"), cur.layer, true);
+    QCheckBox* c_lw = add_check(bl, Text::tr("Lineweight"), cur.lineweight, true);
+    QCheckBox* c_lt = add_check(bl, Text::tr("Linetype"), cur.linetype, true);
+    QCheckBox* c_cts = add_check(bl, Text::tr("Linetype Scale"), cur.celtscale, true);
+    QCheckBox* c_plot = add_check(bl, Text::tr("Plot Style"), cur.plotstyle, false);
+    QCheckBox* c_transp = add_check(bl, Text::tr("Transparency"), cur.transparency, true);
+    QCheckBox* c_thick = add_check(bl, Text::tr("Thickness"), cur.thickness, false);
     outer->addWidget(basic);
 
     // AutoCAD's Special Properties, in its two columns; the ones without a modelled
     // property are shown disabled so a saved filter reads the same as AutoCAD's.
-    auto* special = new QGroupBox(QStringLiteral("Special Properties"), &dlg);
+    auto* special = new QGroupBox(Text::tr("Special Properties"), &dlg);
     auto* sg = new QGridLayout(special);
     auto* sl = new QVBoxLayout;
     auto* sr = new QVBoxLayout;
     sg->addLayout(sl, 0, 0);
     sg->addLayout(sr, 0, 1);
-    QCheckBox* c_dim = add_check(sl, QStringLiteral("Dimension"), cur.dimension, true);
-    QCheckBox* c_text = add_check(sl, QStringLiteral("Text"), cur.text, true);
-    QCheckBox* c_hatch = add_check(sl, QStringLiteral("Hatch"), cur.hatch, true);
-    QCheckBox* c_pline = add_check(sl, QStringLiteral("Polyline"), cur.polyline, true);
-    QCheckBox* c_vp = add_check(sl, QStringLiteral("Viewport"), cur.viewport, false);
-    QCheckBox* c_table = add_check(sr, QStringLiteral("Table"), cur.table, false);
-    QCheckBox* c_mat = add_check(sr, QStringLiteral("Material"), cur.material, false);
-    QCheckBox* c_shadow = add_check(sr, QStringLiteral("Shadow display"), cur.shadow, false);
-    QCheckBox* c_mld = add_check(sr, QStringLiteral("Multileader"), cur.multileader, false);
-    QCheckBox* c_center = add_check(sr, QStringLiteral("Center object"), cur.center_object, false);
+    QCheckBox* c_dim = add_check(sl, Text::tr("Dimension"), cur.dimension, true);
+    QCheckBox* c_text = add_check(sl, Text::tr("Text"), cur.text, true);
+    QCheckBox* c_hatch = add_check(sl, Text::tr("Hatch"), cur.hatch, true);
+    QCheckBox* c_pline = add_check(sl, Text::tr("Polyline"), cur.polyline, true);
+    QCheckBox* c_vp = add_check(sl, Text::tr("Viewport"), cur.viewport, false);
+    QCheckBox* c_table = add_check(sr, Text::tr("Table"), cur.table, false);
+    QCheckBox* c_mat = add_check(sr, Text::tr("Material"), cur.material, false);
+    QCheckBox* c_shadow = add_check(sr, Text::tr("Shadow display"), cur.shadow, false);
+    QCheckBox* c_mld = add_check(sr, Text::tr("Multileader"), cur.multileader, false);
+    QCheckBox* c_center = add_check(sr, Text::tr("Center object"), cur.center_object, false);
     outer->addWidget(special);
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
@@ -2772,7 +2773,7 @@ void MainWindow::open_quick_select_dialog(bool filter) {
     };
 
     QDialog dlg(this);
-    dlg.setWindowTitle(filter ? QStringLiteral("Object Selection Filters") : QStringLiteral("Quick Select"));
+    dlg.setWindowTitle(filter ? Text::tr("Object Selection Filters") : Text::tr("Quick Select"));
     dlg.setObjectName(filter ? QStringLiteral("FilterDialog") : QStringLiteral("QuickSelectDialog"));
     auto* outer = new QVBoxLayout(&dlg);
     auto* form = new QGridLayout;
@@ -2784,27 +2785,27 @@ void MainWindow::open_quick_select_dialog(bool filter) {
         ++row;
     };
     auto* apply_to = new QComboBox(&dlg);
-    apply_to->addItems({QStringLiteral("Entire drawing"), QStringLiteral("Current selection")});
+    apply_to->addItems({Text::tr("Entire drawing"), Text::tr("Current selection")});
     apply_to->setEnabled(viewport_->selection_count() > 0);
-    add_row(QStringLiteral("Apply to:"), apply_to);
+    add_row(Text::tr("Apply to:"), apply_to);
     auto* kind = new QComboBox(&dlg);
     for (const Kind& k : kKinds) {
-        kind->addItem(QString::fromUtf8(k.label));
+        kind->addItem(shown(k.label));
     }
-    add_row(QStringLiteral("Object type:"), kind);
+    add_row(Text::tr("Object type:"), kind);
     auto* prop = new QComboBox(&dlg);
-    prop->addItem(QStringLiteral("(none: the object type alone)"));
+    prop->addItem(Text::tr("(none: the object type alone)"));
     for (const Prop& p : kProps) {
-        prop->addItem(QString::fromUtf8(p.label));
+        prop->addItem(shown(p.label));
     }
-    add_row(QStringLiteral("Properties:"), prop);
+    add_row(Text::tr("Properties:"), prop);
     auto* op = new QComboBox(&dlg);
-    op->addItems({QStringLiteral("= Equals"), QStringLiteral("<> Not Equal"), QStringLiteral("> Greater than"),
-                  QStringLiteral("< Less than"), QStringLiteral("* Wildcard Match")});
-    add_row(QStringLiteral("Operator:"), op);
+    op->addItems({Text::tr("= Equals"), Text::tr("<> Not Equal"), Text::tr("> Greater than"),
+                  Text::tr("< Less than"), Text::tr("* Wildcard Match")});
+    add_row(Text::tr("Operator:"), op);
     auto* value = new QComboBox(&dlg);
     value->setEditable(true);
-    add_row(QStringLiteral("Value:"), value);
+    add_row(Text::tr("Value:"), value);
     // The value list follows the property: layer names, linetypes, colours.
     const auto refill = [&] {
         value->clear();
@@ -2844,15 +2845,15 @@ void MainWindow::open_quick_select_dialog(bool filter) {
     connect(prop, &QComboBox::currentIndexChanged, &dlg, [&](int) { refill(); });
     refill();
 
-    auto* how = new QGroupBox(QStringLiteral("How to apply:"), &dlg);
+    auto* how = new QGroupBox(Text::tr("How to apply:"), &dlg);
     auto* hl = new QVBoxLayout(how);
-    auto* include = new QRadioButton(QStringLiteral("Include in new selection set"), how);
-    auto* exclude = new QRadioButton(QStringLiteral("Exclude from new selection set"), how);
+    auto* include = new QRadioButton(Text::tr("Include in new selection set"), how);
+    auto* exclude = new QRadioButton(Text::tr("Exclude from new selection set"), how);
     include->setChecked(true);
     hl->addWidget(include);
     hl->addWidget(exclude);
     outer->addWidget(how);
-    auto* append = new QCheckBox(QStringLiteral("Append to current selection set"), &dlg);
+    auto* append = new QCheckBox(Text::tr("Append to current selection set"), &dlg);
     outer->addWidget(append);
 
     // FILTER: several conditions, all of which must hold (each narrows the last).
@@ -2860,9 +2861,9 @@ void MainWindow::open_quick_select_dialog(bool filter) {
     if (filter) {
         list = new QListWidget(&dlg);
         list->setObjectName(QStringLiteral("FilterConditions"));
-        outer->addWidget(new QLabel(QStringLiteral("Conditions (every one must hold):"), &dlg));
+        outer->addWidget(new QLabel(Text::tr("Conditions (every one must hold):"), &dlg));
         outer->addWidget(list);
-        auto* add_btn = new QPushButton(QStringLiteral("Add to List"), &dlg);
+        auto* add_btn = new QPushButton(Text::tr("Add to List"), &dlg);
         outer->addWidget(add_btn);
         connect(add_btn, &QPushButton::clicked, &dlg, [&] {
             list->addItem(QStringLiteral("%1 | %2 %3 %4")
@@ -2877,7 +2878,7 @@ void MainWindow::open_quick_select_dialog(bool filter) {
     }
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
-    buttons->button(QDialogButtonBox::Ok)->setText(filter ? QStringLiteral("Apply") : QStringLiteral("OK"));
+    buttons->button(QDialogButtonBox::Ok)->setText(filter ? Text::tr("Apply") : Text::tr("OK"));
     connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
     outer->addWidget(buttons);
@@ -2918,10 +2919,10 @@ void MainWindow::open_quick_select_dialog(bool filter) {
 void MainWindow::open_purge_dialog() {
     const core::RenderSnapshot::PurgeCandidates cand = viewport_->purge_candidates();
     QDialog dlg(this);
-    dlg.setWindowTitle(QStringLiteral("Purge"));
+    dlg.setWindowTitle(Text::tr("Purge"));
     dlg.setObjectName(QStringLiteral("PurgeDialog"));
     auto* outer = new QVBoxLayout(&dlg);
-    outer->addWidget(new QLabel(QStringLiteral("Items not used in drawing:"), &dlg));
+    outer->addWidget(new QLabel(Text::tr("Items not used in drawing:"), &dlg));
     auto* tree = new QTreeWidget(&dlg);
     tree->setObjectName(QStringLiteral("PurgeTree"));
     tree->setHeaderHidden(true);
@@ -2940,7 +2941,7 @@ void MainWindow::open_purge_dialog() {
         if (c.names->empty()) {
             continue;
         }
-        auto* top = new QTreeWidgetItem(tree, {QStringLiteral("%1 (%2)").arg(QString::fromUtf8(c.title)).arg(c.names->size())});
+        auto* top = new QTreeWidgetItem(tree, {QStringLiteral("%1 (%2)").arg(shown(c.title)).arg(c.names->size())});
         top->setFlags(top->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsAutoTristate);
         top->setCheckState(0, Qt::Checked);
         for (const std::string& n : *c.names) {
@@ -2953,23 +2954,23 @@ void MainWindow::open_purge_dialog() {
         top->setExpanded(true);
     }
     if (total == 0) {
-        auto* none = new QTreeWidgetItem(tree, {QStringLiteral("(nothing unused)")});
+        auto* none = new QTreeWidgetItem(tree, {Text::tr("(nothing unused)")});
         none->setFlags(Qt::NoItemFlags);
     }
-    auto* confirm = new QCheckBox(QStringLiteral("Confirm each item to be purged"), &dlg);
+    auto* confirm = new QCheckBox(Text::tr("Confirm each item to be purged"), &dlg);
     outer->addWidget(confirm);
-    auto* unnamed = new QGroupBox(QStringLiteral("Unnamed Objects"), &dlg);
+    auto* unnamed = new QGroupBox(Text::tr("Unnamed Objects"), &dlg);
     auto* ul = new QVBoxLayout(unnamed);
-    auto* zero = new QCheckBox(QStringLiteral("Purge zero-length geometry (%1)").arg(cand.zero_length), unnamed);
-    auto* empty = new QCheckBox(QStringLiteral("Purge empty text objects (%1)").arg(cand.empty_text), unnamed);
+    auto* zero = new QCheckBox(Text::tr("Purge zero-length geometry (%1)").arg(cand.zero_length), unnamed);
+    auto* empty = new QCheckBox(Text::tr("Purge empty text objects (%1)").arg(cand.empty_text), unnamed);
     zero->setEnabled(cand.zero_length > 0);
     empty->setEnabled(cand.empty_text > 0);
     ul->addWidget(zero);
     ul->addWidget(empty);
     outer->addWidget(unnamed);
     auto* buttons = new QDialogButtonBox(&dlg);
-    QPushButton* purge_checked = buttons->addButton(QStringLiteral("Purge Checked Items"), QDialogButtonBox::AcceptRole);
-    QPushButton* purge_all = buttons->addButton(QStringLiteral("Purge All"), QDialogButtonBox::ActionRole);
+    QPushButton* purge_checked = buttons->addButton(Text::tr("Purge Checked Items"), QDialogButtonBox::AcceptRole);
+    QPushButton* purge_all = buttons->addButton(Text::tr("Purge All"), QDialogButtonBox::ActionRole);
     buttons->addButton(QDialogButtonBox::Close);
     purge_checked->setEnabled(total > 0 || cand.zero_length > 0 || cand.empty_text > 0);
     purge_all->setEnabled(purge_checked->isEnabled());
@@ -2993,8 +2994,8 @@ void MainWindow::open_purge_dialog() {
                 continue;
             }
             if (confirm->isChecked() &&
-                QMessageBox::question(this, QStringLiteral("Purge"),
-                                      QStringLiteral("Purge \"%1\"?").arg(it->text(0))) != QMessageBox::Yes) {
+                QMessageBox::question(this, Text::tr("Purge"),
+                                      Text::tr("Purge \"%1\"?").arg(it->text(0))) != QMessageBox::Yes) {
                 continue;
             }
             core::PurgeCommand c;
@@ -3037,7 +3038,7 @@ void MainWindow::open_quickcalc_dialog() {
     auto* dlg = new QDialog(this);
     palette = dlg;
     dlg->setAttribute(Qt::WA_DeleteOnClose);
-    dlg->setWindowTitle(QStringLiteral("QuickCalc"));
+    dlg->setWindowTitle(Text::tr("QuickCalc"));
     dlg->setObjectName(QStringLiteral("QuickCalcDialog"));
     auto* outer = new QVBoxLayout(dlg);
     auto* history = new QListWidget(dlg);
@@ -3046,7 +3047,7 @@ void MainWindow::open_quickcalc_dialog() {
     outer->addWidget(history);
     auto* expr = new QLineEdit(dlg);
     expr->setObjectName(QStringLiteral("QuickCalcExpression"));
-    expr->setPlaceholderText(QStringLiteral("Expression, e.g. 2*(3+4), sin(30), dist([0,0],[3,4]), cvunit(1,inch,mm)"));
+    expr->setPlaceholderText(Text::tr("Expression, e.g. 2*(3+4), sin(30), dist([0,0],[3,4]), cvunit(1,inch,mm)"));
     outer->addWidget(expr);
     auto* result = new QLabel(QStringLiteral("= "), dlg);
     result->setObjectName(QStringLiteral("QuickCalcResult"));
@@ -3058,7 +3059,7 @@ void MainWindow::open_quickcalc_dialog() {
         std::string error;
         const auto v = command::calc::evaluate(expr->text().toStdString(), error);
         if (!v) {
-            result->setText(QStringLiteral("Error: %1").arg(QString::fromStdString(error)));
+            result->setText(Text::tr("Error: %1").arg(shown(error)));
             return;
         }
         *last_value = command::calc::format(*v);
@@ -3106,8 +3107,8 @@ void MainWindow::open_quickcalc_dialog() {
     }
     outer->addLayout(sci);
     auto* edit_row = new QHBoxLayout;
-    auto* clear = new QPushButton(QStringLiteral("Clear"), dlg);
-    auto* back = new QPushButton(QStringLiteral("Backspace"), dlg);
+    auto* clear = new QPushButton(Text::tr("Clear"), dlg);
+    auto* back = new QPushButton(Text::tr("Backspace"), dlg);
     edit_row->addWidget(clear);
     edit_row->addWidget(back);
     outer->addLayout(edit_row);
@@ -3118,7 +3119,7 @@ void MainWindow::open_quickcalc_dialog() {
     connect(back, &QPushButton::clicked, dlg, [expr] { expr->backspace(); });
 
     // Units conversion (length): the same table cvunit uses.
-    auto* units = new QGroupBox(QStringLiteral("Units Conversion"), dlg);
+    auto* units = new QGroupBox(Text::tr("Units Conversion"), dlg);
     auto* ug = new QGridLayout(units);
     auto* uvalue = new QLineEdit(QStringLiteral("1"), units);
     auto* ufrom = new QComboBox(units);
@@ -3131,20 +3132,20 @@ void MainWindow::open_quickcalc_dialog() {
     ufrom->setCurrentIndex(4);
     uto->setCurrentIndex(0);
     auto* uresult = new QLabel(units);
-    ug->addWidget(new QLabel(QStringLiteral("Value:"), units), 0, 0);
+    ug->addWidget(new QLabel(Text::tr("Value:"), units), 0, 0);
     ug->addWidget(uvalue, 0, 1);
-    ug->addWidget(new QLabel(QStringLiteral("Convert from:"), units), 1, 0);
+    ug->addWidget(new QLabel(Text::tr("Convert from:"), units), 1, 0);
     ug->addWidget(ufrom, 1, 1);
-    ug->addWidget(new QLabel(QStringLiteral("Convert to:"), units), 2, 0);
+    ug->addWidget(new QLabel(Text::tr("Convert to:"), units), 2, 0);
     ug->addWidget(uto, 2, 1);
-    ug->addWidget(new QLabel(QStringLiteral("Converted value:"), units), 3, 0);
+    ug->addWidget(new QLabel(Text::tr("Converted value:"), units), 3, 0);
     ug->addWidget(uresult, 3, 1);
     const auto convert = [=] {
         std::string error;
         const std::string e = "cvunit(" + uvalue->text().toStdString() + "," + ufrom->currentText().toStdString() +
                               "," + uto->currentText().toStdString() + ")";
         const auto v = command::calc::evaluate(e, error);
-        uresult->setText(v ? QString::fromStdString(command::calc::format(*v)) : QString::fromStdString(error));
+        uresult->setText(v ? QString::fromStdString(command::calc::format(*v)) : shown(error));
     };
     connect(uvalue, &QLineEdit::textChanged, dlg, [convert](const QString&) { convert(); });
     connect(ufrom, &QComboBox::currentIndexChanged, dlg, [convert](int) { convert(); });
@@ -3153,11 +3154,11 @@ void MainWindow::open_quickcalc_dialog() {
     outer->addWidget(units);
 
     auto* buttons = new QDialogButtonBox(dlg);
-    QPushButton* paste = buttons->addButton(QStringLiteral("Paste to command line"), QDialogButtonBox::ActionRole);
-    QPushButton* apply = buttons->addButton(QStringLiteral("Apply"), QDialogButtonBox::ActionRole);
+    QPushButton* paste = buttons->addButton(Text::tr("Paste to command line"), QDialogButtonBox::ActionRole);
+    QPushButton* apply = buttons->addButton(Text::tr("Apply"), QDialogButtonBox::ActionRole);
     buttons->addButton(QDialogButtonBox::Close);
-    paste->setToolTip(QStringLiteral("Type the value into the command line (an active prompt takes it)."));
-    apply->setToolTip(QStringLiteral("Feed the value to the running command's prompt."));
+    paste->setToolTip(Text::tr("Type the value into the command line (an active prompt takes it)."));
+    apply->setToolTip(Text::tr("Feed the value to the running command's prompt."));
     connect(paste, &QPushButton::clicked, dlg, [this, last_value, evaluate]() {
         if (last_value->empty()) {
             evaluate();
@@ -3191,7 +3192,7 @@ void MainWindow::open_dwgprops_dialog() {
     const core::DrawingProps cur = viewport_->drawing_props();
     const core::DrawingTimes times = viewport_->drawing_times();
     QDialog dlg(this);
-    dlg.setWindowTitle(QStringLiteral("Drawing Properties"));
+    dlg.setWindowTitle(Text::tr("Drawing Properties"));
     dlg.setObjectName(QStringLiteral("DwgPropsDialog"));
     auto* outer = new QVBoxLayout(&dlg);
     auto* tabs = new QTabWidget(&dlg);
@@ -3215,12 +3216,12 @@ void MainWindow::open_dwgprops_dialog() {
         gl->addWidget(v, row, 1);
         ++row;
     };
-    gen_row(QStringLiteral("Name:"), path.isEmpty() ? QStringLiteral("(not saved yet)") : fi.fileName());
-    gen_row(QStringLiteral("Location:"), path.isEmpty() ? QStringLiteral("-") : fi.absolutePath());
-    gen_row(QStringLiteral("Size:"), fi.exists() ? QStringLiteral("%1 bytes").arg(fi.size()) : QStringLiteral("-"));
-    gen_row(QStringLiteral("Modified:"), fi.exists() ? fi.lastModified().toString() : QStringLiteral("-"));
+    gen_row(Text::tr("Name:"), path.isEmpty() ? Text::tr("(not saved yet)") : fi.fileName());
+    gen_row(Text::tr("Location:"), path.isEmpty() ? QStringLiteral("-") : fi.absolutePath());
+    gen_row(Text::tr("Size:"), fi.exists() ? Text::tr("%1 bytes").arg(fi.size()) : QStringLiteral("-"));
+    gen_row(Text::tr("Modified:"), fi.exists() ? fi.lastModified().toString() : QStringLiteral("-"));
     gl->setRowStretch(row, 1);
-    tabs->addTab(general, QStringLiteral("General"));
+    tabs->addTab(general, Text::tr("General"));
 
     // Summary: the six fields.
     auto* summary = new QWidget(tabs);
@@ -3231,16 +3232,16 @@ void MainWindow::open_dwgprops_dialog() {
         sl->addWidget(e, r, 1);
         return e;
     };
-    QLineEdit* title = field(0, QStringLiteral("Title:"), cur.title);
-    QLineEdit* subject = field(1, QStringLiteral("Subject:"), cur.subject);
-    QLineEdit* author = field(2, QStringLiteral("Author:"), cur.author);
-    QLineEdit* keywords = field(3, QStringLiteral("Keywords:"), cur.keywords);
-    sl->addWidget(new QLabel(QStringLiteral("Comments:"), summary), 4, 0);
+    QLineEdit* title = field(0, Text::tr("Title:"), cur.title);
+    QLineEdit* subject = field(1, Text::tr("Subject:"), cur.subject);
+    QLineEdit* author = field(2, Text::tr("Author:"), cur.author);
+    QLineEdit* keywords = field(3, Text::tr("Keywords:"), cur.keywords);
+    sl->addWidget(new QLabel(Text::tr("Comments:"), summary), 4, 0);
     auto* comments = new QPlainTextEdit(QString::fromStdString(cur.comments), summary);
     comments->setMaximumHeight(90);
     sl->addWidget(comments, 4, 1);
-    QLineEdit* hyperlink = field(5, QStringLiteral("Hyperlink base:"), cur.hyperlink_base);
-    tabs->addTab(summary, QStringLiteral("Summary"));
+    QLineEdit* hyperlink = field(5, Text::tr("Hyperlink base:"), cur.hyperlink_base);
+    tabs->addTab(summary, Text::tr("Summary"));
 
     // Statistics: the drawing's times.
     auto* stats = new QWidget(tabs);
@@ -3249,12 +3250,12 @@ void MainWindow::open_dwgprops_dialog() {
         return epoch > 0 ? QDateTime::fromSecsSinceEpoch(epoch).toString() : QStringLiteral("-");
     };
     const auto total = static_cast<long long>(times.edit_seconds);
-    stl->addWidget(new QLabel(QStringLiteral("Created:"), stats), 0, 0);
+    stl->addWidget(new QLabel(Text::tr("Created:"), stats), 0, 0);
     stl->addWidget(new QLabel(when(times.created), stats), 0, 1);
-    stl->addWidget(new QLabel(QStringLiteral("Last saved:"), stats), 1, 0);
+    stl->addWidget(new QLabel(Text::tr("Last saved:"), stats), 1, 0);
     stl->addWidget(new QLabel(when(times.updated), stats), 1, 1);
-    stl->addWidget(new QLabel(QStringLiteral("Total editing time:"), stats), 2, 0);
-    stl->addWidget(new QLabel(QStringLiteral("%1 days %2:%3:%4")
+    stl->addWidget(new QLabel(Text::tr("Total editing time:"), stats), 2, 0);
+    stl->addWidget(new QLabel(Text::tr("%1 days %2:%3:%4")
                                   .arg(total / 86400)
                                   .arg((total % 86400) / 3600, 2, 10, QLatin1Char('0'))
                                   .arg((total % 3600) / 60, 2, 10, QLatin1Char('0'))
@@ -3262,14 +3263,14 @@ void MainWindow::open_dwgprops_dialog() {
                               stats),
                    2, 1);
     stl->setRowStretch(3, 1);
-    tabs->addTab(stats, QStringLiteral("Statistics"));
+    tabs->addTab(stats, Text::tr("Statistics"));
 
     // Custom: name / value pairs.
     auto* custom = new QWidget(tabs);
     auto* cl = new QVBoxLayout(custom);
     auto* table = new QTableWidget(static_cast<int>(cur.custom.size()), 2, custom);
     table->setObjectName(QStringLiteral("DwgPropsCustom"));
-    table->setHorizontalHeaderLabels({QStringLiteral("Name"), QStringLiteral("Value")});
+    table->setHorizontalHeaderLabels({Text::tr("Name"), Text::tr("Value")});
     table->horizontalHeader()->setStretchLastSection(true);
     for (int i = 0; i < static_cast<int>(cur.custom.size()); ++i) {
         table->setItem(i, 0, new QTableWidgetItem(QString::fromStdString(cur.custom[static_cast<std::size_t>(i)].first)));
@@ -3277,8 +3278,8 @@ void MainWindow::open_dwgprops_dialog() {
     }
     cl->addWidget(table);
     auto* crow = new QHBoxLayout;
-    auto* add = new QPushButton(QStringLiteral("Add"), custom);
-    auto* del = new QPushButton(QStringLiteral("Delete"), custom);
+    auto* add = new QPushButton(Text::tr("Add"), custom);
+    auto* del = new QPushButton(Text::tr("Delete"), custom);
     crow->addWidget(add);
     crow->addWidget(del);
     crow->addStretch(1);
@@ -3286,7 +3287,7 @@ void MainWindow::open_dwgprops_dialog() {
     connect(add, &QPushButton::clicked, &dlg, [table] {
         const int r = table->rowCount();
         table->insertRow(r);
-        table->setItem(r, 0, new QTableWidgetItem(QStringLiteral("Property")));
+        table->setItem(r, 0, new QTableWidgetItem(Text::tr("Property")));
         table->setItem(r, 1, new QTableWidgetItem(QString()));
         table->editItem(table->item(r, 0));
     });
@@ -3295,7 +3296,7 @@ void MainWindow::open_dwgprops_dialog() {
             table->removeRow(table->currentRow());
         }
     });
-    tabs->addTab(custom, QStringLiteral("Custom"));
+    tabs->addTab(custom, Text::tr("Custom"));
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
     connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
@@ -3326,41 +3327,41 @@ void MainWindow::open_dwgprops_dialog() {
 void MainWindow::open_units_dialog() {
     core::DrawingUnits u = viewport_->units();
     QDialog dlg(this);
-    dlg.setWindowTitle(QStringLiteral("Drawing Units"));
+    dlg.setWindowTitle(Text::tr("Drawing Units"));
     dlg.setObjectName(QStringLiteral("UnitsDialog"));
     auto* outer = new QVBoxLayout(&dlg);
     auto* top = new QHBoxLayout;
     outer->addLayout(top);
 
-    auto* length = new QGroupBox(QStringLiteral("Length"), &dlg);
+    auto* length = new QGroupBox(Text::tr("Length"), &dlg);
     auto* lg = new QGridLayout(length);
-    lg->addWidget(new QLabel(QStringLiteral("Type:"), length), 0, 0);
+    lg->addWidget(new QLabel(Text::tr("Type:"), length), 0, 0);
     auto* ltype = new QComboBox(length);
-    ltype->addItems({QStringLiteral("Scientific"), QStringLiteral("Decimal"), QStringLiteral("Engineering"),
-                     QStringLiteral("Architectural"), QStringLiteral("Fractional")});
+    ltype->addItems({Text::tr("Scientific"), Text::tr("Decimal"), Text::tr("Engineering"),
+                     Text::tr("Architectural"), Text::tr("Fractional")});
     ltype->setCurrentIndex(static_cast<int>(u.linear) - 1);
     lg->addWidget(ltype, 1, 0);
-    lg->addWidget(new QLabel(QStringLiteral("Precision:"), length), 2, 0);
+    lg->addWidget(new QLabel(Text::tr("Precision:"), length), 2, 0);
     auto* lprec = new QComboBox(length);
     lg->addWidget(lprec, 3, 0);
     top->addWidget(length);
 
-    auto* angle = new QGroupBox(QStringLiteral("Angle"), &dlg);
+    auto* angle = new QGroupBox(Text::tr("Angle"), &dlg);
     auto* ag = new QGridLayout(angle);
-    ag->addWidget(new QLabel(QStringLiteral("Type:"), angle), 0, 0);
+    ag->addWidget(new QLabel(Text::tr("Type:"), angle), 0, 0);
     auto* atype = new QComboBox(angle);
-    atype->addItems({QStringLiteral("Decimal Degrees"), QStringLiteral("Deg/Min/Sec"), QStringLiteral("Grads"),
-                     QStringLiteral("Radians"), QStringLiteral("Surveyor's Units")});
+    atype->addItems({Text::tr("Decimal Degrees"), Text::tr("Deg/Min/Sec"), Text::tr("Grads"),
+                     Text::tr("Radians"), Text::tr("Surveyor's Units")});
     atype->setCurrentIndex(static_cast<int>(u.angular));
     ag->addWidget(atype, 1, 0);
-    ag->addWidget(new QLabel(QStringLiteral("Precision:"), angle), 2, 0);
+    ag->addWidget(new QLabel(Text::tr("Precision:"), angle), 2, 0);
     auto* aprec = new QComboBox(angle);
     for (int i = 0; i <= 8; ++i) {
         aprec->addItem(QString::number(i));
     }
     aprec->setCurrentIndex(u.angular_precision);
     ag->addWidget(aprec, 3, 0);
-    auto* clockwise = new QCheckBox(QStringLiteral("Clockwise"), angle);
+    auto* clockwise = new QCheckBox(Text::tr("Clockwise"), angle);
     clockwise->setChecked(u.clockwise);
     ag->addWidget(clockwise, 4, 0);
     top->addWidget(angle);
@@ -3382,18 +3383,18 @@ void MainWindow::open_units_dialog() {
     lprec->setCurrentIndex(u.linear_precision);
     connect(ltype, &QComboBox::currentIndexChanged, &dlg, [&](int) { fill_precision(); });
 
-    auto* ins = new QGroupBox(QStringLiteral("Insertion scale"), &dlg);
+    auto* ins = new QGroupBox(Text::tr("Insertion scale"), &dlg);
     auto* il = new QVBoxLayout(ins);
-    il->addWidget(new QLabel(QStringLiteral("Units to scale inserted content:"), ins));
+    il->addWidget(new QLabel(Text::tr("Units to scale inserted content:"), ins));
     auto* insunits = new QComboBox(ins);
     for (int i = 0; i < core::units::kInsunitsCount; ++i) {
-        insunits->addItem(QString::fromUtf8(core::units::insunits_name(static_cast<std::uint8_t>(i))));
+        insunits->addItem(shown(core::units::insunits_name(static_cast<std::uint8_t>(i))));
     }
     insunits->setCurrentIndex(u.insunits);
     il->addWidget(insunits);
     outer->addWidget(ins);
 
-    auto* sample = new QGroupBox(QStringLiteral("Sample Output"), &dlg);
+    auto* sample = new QGroupBox(Text::tr("Sample Output"), &dlg);
     auto* sl = new QVBoxLayout(sample);
     auto* sample_label = new QLabel(sample);
     sl->addWidget(sample_label);
@@ -3424,18 +3425,18 @@ void MainWindow::open_units_dialog() {
     refresh_sample();
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
-    QPushButton* direction = buttons->addButton(QStringLiteral("Direction\u2026"), QDialogButtonBox::ActionRole);
+    QPushButton* direction = buttons->addButton(Text::tr("Direction\u2026"), QDialogButtonBox::ActionRole);
     connect(direction, &QPushButton::clicked, &dlg, [&] {
         // Direction Control: the base angle from one of the compass points or a value.
         QDialog dd(&dlg);
-        dd.setWindowTitle(QStringLiteral("Direction Control"));
+        dd.setWindowTitle(Text::tr("Direction Control"));
         auto* dl = new QVBoxLayout(&dd);
-        dl->addWidget(new QLabel(QStringLiteral("Base Angle"), &dd));
-        auto* east = new QRadioButton(QStringLiteral("East      0"), &dd);
-        auto* north = new QRadioButton(QStringLiteral("North    90"), &dd);
-        auto* west = new QRadioButton(QStringLiteral("West    180"), &dd);
-        auto* south = new QRadioButton(QStringLiteral("South   270"), &dd);
-        auto* other = new QRadioButton(QStringLiteral("Other"), &dd);
+        dl->addWidget(new QLabel(Text::tr("Base Angle"), &dd));
+        auto* east = new QRadioButton(Text::tr("East      0"), &dd);
+        auto* north = new QRadioButton(Text::tr("North    90"), &dd);
+        auto* west = new QRadioButton(Text::tr("West    180"), &dd);
+        auto* south = new QRadioButton(Text::tr("South   270"), &dd);
+        auto* other = new QRadioButton(Text::tr("Other"), &dd);
         auto* value = new QLineEdit(QString::number(core::to_degrees(base_angle)), &dd);
         const double deg = core::to_degrees(base_angle);
         (std::abs(deg) < 1e-9 ? east : std::abs(deg - 90.0) < 1e-9 ? north : std::abs(deg - 180.0) < 1e-9 ? west
@@ -3481,7 +3482,7 @@ void MainWindow::set_selection_color() {
     if (viewport_ == nullptr || viewport_->selection_count() == 0) {
         return;
     }
-    const QColor c = QColorDialog::getColor(Qt::white, this, QStringLiteral("Object Colour"),
+    const QColor c = QColorDialog::getColor(Qt::white, this, Text::tr("Object Colour"),
                                             QColorDialog::DontUseNativeDialog);
     if (!c.isValid()) {
         return;
@@ -3580,7 +3581,7 @@ QString current_name(const NamedListDialog& d) {
 } // namespace
 
 void MainWindow::open_view_manager() {
-    const NamedListDialog d = make_named_list_dialog(this, QStringLiteral("View Manager"));
+    const NamedListDialog d = make_named_list_dialog(this, Text::tr("View Manager"));
     const auto refill = [this, d] {
         const QString keep = current_name(d);
         d.list->clear();
@@ -3598,14 +3599,14 @@ void MainWindow::open_view_manager() {
             again = name == keep ? item : again;
         }
         d.list->setCurrentItem(again != nullptr ? again : d.list->item(0));
-        d.status->setText(d.list->count() == 0 ? QStringLiteral("No saved views: New saves the view on screen.")
+        d.status->setText(d.list->count() == 0 ? Text::tr("No saved views: New saves the view on screen.")
                                                : QString());
     };
     const auto later = [refill, d] { QTimer::singleShot(250, d.dlg, refill); }; // after the engine has it
-    auto* set_current = new QPushButton(QStringLiteral("Set Current"), d.dlg);
-    auto* add = new QPushButton(QStringLiteral("New..."), d.dlg);
-    auto* remove = new QPushButton(QStringLiteral("Delete"), d.dlg);
-    auto* close = new QPushButton(QStringLiteral("Close"), d.dlg);
+    auto* set_current = new QPushButton(Text::tr("Set Current"), d.dlg);
+    auto* add = new QPushButton(Text::tr("New..."), d.dlg);
+    auto* remove = new QPushButton(Text::tr("Delete"), d.dlg);
+    auto* close = new QPushButton(Text::tr("Close"), d.dlg);
     for (QPushButton* b : {set_current, add, remove}) {
         d.buttons->addWidget(b);
     }
@@ -3626,10 +3627,10 @@ void MainWindow::open_view_manager() {
     connect(add, &QPushButton::clicked, d.dlg, [this, d, later] {
         // New View: the name, and the layers saved with it (AutoCAD's Save layer snapshot).
         QDialog nv(d.dlg);
-        nv.setWindowTitle(QStringLiteral("New View"));
+        nv.setWindowTitle(Text::tr("New View"));
         auto* form = new QFormLayout(&nv);
         auto* name_edit = new QLineEdit(&nv);
-        auto* snapshot = new QCheckBox(QStringLiteral("Save layer snapshot with view"), &nv);
+        auto* snapshot = new QCheckBox(Text::tr("Save layer snapshot with view"), &nv);
         snapshot->setChecked(true);
         auto* category = new QComboBox(&nv);
         category->setEditable(true);
@@ -3642,20 +3643,20 @@ void MainWindow::open_view_manager() {
                 category->addItem(c);
             }
         }
-        form->addRow(QStringLiteral("View name:"), name_edit);
-        form->addRow(QStringLiteral("View category:"), category);
+        form->addRow(Text::tr("View name:"), name_edit);
+        form->addRow(Text::tr("View category:"), category);
         // Boundary, as AutoCAD's New View has it: the display as it is, or a window picked in
         // the drawing (the windows close while it is picked).
-        auto* current_display = new QRadioButton(QStringLiteral("Current display"), &nv);
-        auto* define_window = new QRadioButton(QStringLiteral("Define window"), &nv);
-        auto* pick_window = new QPushButton(QStringLiteral("Define View Window"), &nv);
+        auto* current_display = new QRadioButton(Text::tr("Current display"), &nv);
+        auto* define_window = new QRadioButton(Text::tr("Define window"), &nv);
+        auto* pick_window = new QPushButton(Text::tr("Define View Window"), &nv);
         pick_window->setObjectName(QStringLiteral("NewViewDefineWindow"));
         current_display->setChecked(true);
         auto* boundary = new QHBoxLayout;
         boundary->addWidget(current_display);
         boundary->addWidget(define_window);
         boundary->addWidget(pick_window);
-        form->addRow(QStringLiteral("Boundary:"), boundary);
+        form->addRow(Text::tr("Boundary:"), boundary);
         std::optional<std::pair<core::Vec2, core::Vec2>> window;
         connect(pick_window, &QPushButton::clicked, &nv, [this, &nv, d, &window, define_window, current_display] {
             nv.hide();
@@ -3727,7 +3728,7 @@ QString MainWindow::load_user_aliases() {
     QFile f(user_pgp_path());
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
         user_aliases_applied_ = false;
-        return QStringLiteral("No command aliases of your own (%1).").arg(QDir::toNativeSeparators(user_pgp_path()));
+        return Text::tr("No command aliases of your own (%1).").arg(QDir::toNativeSeparators(user_pgp_path()));
     }
     const QByteArray bytes = f.readAll();
     int loaded = 0;
@@ -3741,12 +3742,12 @@ QString MainWindow::load_user_aliases() {
         }
     }
     user_aliases_applied_ = true;
-    QString msg = QStringLiteral("%1 command alias%2 of your own read from %3.")
+    QString msg = (loaded == 1 ? Text::tr("%1 command alias of your own read from %2.")
+                               : Text::tr("%1 command aliases of your own read from %2."))
                       .arg(loaded)
-                      .arg(loaded == 1 ? QString() : QStringLiteral("es"))
                       .arg(QDir::toNativeSeparators(user_pgp_path()));
     if (!unknown.isEmpty()) {
-        msg += QStringLiteral(" Not commands Musa CAD has: ") + unknown.join(QStringLiteral(", ")) + QLatin1Char('.');
+        msg += QLatin1Char(' ') + Text::tr("Not commands Musa CAD has: %1.").arg(unknown.join(QStringLiteral(", ")));
     }
     return msg;
 }
@@ -3824,22 +3825,22 @@ int MainWindow::open_field_dialog(std::string& code) {
 
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("FieldDialog"));
-    dlg.setWindowTitle(QStringLiteral("Field"));
+    dlg.setWindowTitle(Text::tr("Field"));
     auto* lay = new QVBoxLayout(&dlg);
     auto* cols = new QHBoxLayout;
     lay->addLayout(cols);
     auto* left = new QVBoxLayout;
-    left->addWidget(new QLabel(QStringLiteral("Field category:"), &dlg));
+    left->addWidget(new QLabel(Text::tr("Field category:"), &dlg));
     auto* category = new QComboBox(&dlg);
-    category->addItems({QStringLiteral("All"), QStringLiteral("Date & Time"), QStringLiteral("Document"), QStringLiteral("Objects"), QStringLiteral("Other")});
+    category->addItems({Text::tr("All"), Text::tr("Date & Time"), Text::tr("Document"), Text::tr("Objects"), Text::tr("Other")});
     left->addWidget(category);
-    left->addWidget(new QLabel(QStringLiteral("Field names:"), &dlg));
+    left->addWidget(new QLabel(Text::tr("Field names:"), &dlg));
     auto* names = new QListWidget(&dlg);
     names->setObjectName(QStringLiteral("FieldNames"));
     left->addWidget(names, 1);
     cols->addLayout(left, 1);
     auto* right = new QVBoxLayout;
-    right->addWidget(new QLabel(QStringLiteral("Preview:"), &dlg));
+    right->addWidget(new QLabel(Text::tr("Preview:"), &dlg));
     auto* preview = new QLabel(&dlg);
     preview->setObjectName(QStringLiteral("FieldPreview"));
     preview->setFrameShape(QFrame::StyledPanel);
@@ -3849,7 +3850,7 @@ int MainWindow::open_field_dialog(std::string& code) {
     auto* object_row = new QWidget(&dlg);
     auto* object_lay = new QHBoxLayout(object_row);
     object_lay->setContentsMargins(0, 0, 0, 0);
-    auto* pick = new QPushButton(QStringLiteral("Select object"), object_row);
+    auto* pick = new QPushButton(Text::tr("Select object"), object_row);
     pick->setObjectName(QStringLiteral("FieldPick"));
     pick->setAutoDefault(false);
     object_lay->addWidget(pick);
@@ -3873,22 +3874,22 @@ int MainWindow::open_field_dialog(std::string& code) {
     formula->setObjectName(QStringLiteral("FieldFormula"));
     formula->setPlaceholderText(QStringLiteral("(120 + 35) * 2"));
     formula_lay->addWidget(formula, 1);
-    auto* put = new QPushButton(QStringLiteral("Insert property"), formula_row);
+    auto* put = new QPushButton(Text::tr("Insert property"), formula_row);
     put->setAutoDefault(false);
-    put->setToolTip(QStringLiteral("Put the selected object's property in the formula"));
+    put->setToolTip(Text::tr("Put the selected object's property in the formula"));
     formula_lay->addWidget(put);
     right->addWidget(formula_row);
-    auto* date_label = new QLabel(QStringLiteral("Date format:"), &dlg);
+    auto* date_label = new QLabel(Text::tr("Date format:"), &dlg);
     right->addWidget(date_label);
     auto* date_format = new QLineEdit(&dlg);
     date_format->setObjectName(QStringLiteral("FieldDateFormat"));
     right->addWidget(date_format);
-    right->addWidget(new QLabel(QStringLiteral("Format:"), &dlg));
+    right->addWidget(new QLabel(Text::tr("Format:"), &dlg));
     auto* formats = new QListWidget(&dlg);
     formats->setObjectName(QStringLiteral("FieldFormats"));
     right->addWidget(formats, 1);
     cols->addLayout(right, 1);
-    lay->addWidget(new QLabel(QStringLiteral("Field expression:"), &dlg));
+    lay->addWidget(new QLabel(Text::tr("Field expression:"), &dlg));
     auto* expr = new QLineEdit(&dlg);
     expr->setObjectName(QStringLiteral("FieldExpression"));
     expr->setReadOnly(true);
@@ -3973,7 +3974,7 @@ int MainWindow::open_field_dialog(std::string& code) {
         }
         const auto add = [formats](const auto& list) {
             for (const auto& [label, fmt] : list) {
-                auto* it = new QListWidgetItem(QString::fromUtf8(label), formats);
+                auto* it = new QListWidgetItem(shown(label), formats);
                 it->setData(Qt::UserRole, QString::fromUtf8(fmt));
             }
         };
@@ -4004,7 +4005,7 @@ int MainWindow::open_field_dialog(std::string& code) {
     const auto fill_names = [&] {
         names->clear();
         for (const Field& f : fields) {
-            if (category->currentIndex() == 0 || f.category == category->currentText()) {
+            if (category->currentIndex() == 0 || shown(f.category) == category->currentText()) {
                 names->addItem(f.name);
             }
         }
@@ -4082,12 +4083,12 @@ int MainWindow::open_tolerance_dialog(std::vector<std::string>& cells) {
     const QColor ink = palette().color(QPalette::Text);
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("ToleranceDialog"));
-    dlg.setWindowTitle(QStringLiteral("Geometric Tolerance"));
+    dlg.setWindowTitle(Text::tr("Geometric Tolerance"));
     auto* lay = new QVBoxLayout(&dlg);
     auto* grid = new QGridLayout;
     lay->addLayout(grid);
-    const QStringList heads{QStringLiteral("Sym"), QStringLiteral("Tolerance 1"), QStringLiteral("Tolerance 2"),
-                            QStringLiteral("Datum 1"), QStringLiteral("Datum 2"), QStringLiteral("Datum 3")};
+    const QStringList heads{Text::tr("Sym"), Text::tr("Tolerance 1"), Text::tr("Tolerance 2"),
+                            Text::tr("Datum 1"), Text::tr("Datum 2"), Text::tr("Datum 3")};
     for (int c = 0; c < heads.size(); ++c) {
         grid->addWidget(new QLabel(heads[c], &dlg), 0, c, Qt::AlignHCenter);
     }
@@ -4101,7 +4102,7 @@ int MainWindow::open_tolerance_dialog(std::vector<std::string>& cells) {
         b->setProperty("raw", QString());
         auto* menu = new QMenu(b);
         for (const auto& [raw, name] : choices) {
-            QAction* a = menu->addAction(gdt_icon(raw, ink), QString::fromLatin1(name));
+            QAction* a = menu->addAction(gdt_icon(raw, ink), shown(name));
             const QString r = QString::fromLatin1(raw);
             QObject::connect(a, &QAction::triggered, b, [b, r, ink] {
                 b->setProperty("raw", r);
@@ -4128,7 +4129,7 @@ int MainWindow::open_tolerance_dialog(std::vector<std::string>& cells) {
     for (int r = 0; r < 2; ++r) {
         Row& row = rows[static_cast<std::size_t>(r)];
         const QString suffix = r == 0 ? QString() : QStringLiteral("Row2");
-        row.sym = picker(sym_choices, QStringLiteral("The characteristic symbol"));
+        row.sym = picker(sym_choices, Text::tr("The characteristic symbol"));
         row.sym->setObjectName(QStringLiteral("ToleranceSym") + suffix);
         grid->addWidget(row.sym, 1 + r, 0, Qt::AlignHCenter);
         for (int i = 0; i < 2; ++i) {
@@ -4138,11 +4139,11 @@ int MainWindow::open_tolerance_dialog(std::vector<std::string>& cells) {
             dia->setFixedSize(34, 34);
             dia->setIconSize(QSize(24, 24));
             dia->setIcon(gdt_icon("%%c", ink));
-            dia->setToolTip(QStringLiteral("A diameter symbol before the value"));
+            dia->setToolTip(Text::tr("A diameter symbol before the value"));
             auto* value = new QLineEdit(&dlg);
             value->setObjectName(QStringLiteral("ToleranceValue%1").arg(i + 1) + suffix);
             value->setMinimumWidth(70);
-            QToolButton* mc = picker(kConditions, QStringLiteral("Material condition"));
+            QToolButton* mc = picker(kConditions, Text::tr("Material condition"));
             box->addWidget(dia);
             box->addWidget(value);
             box->addWidget(mc);
@@ -4154,7 +4155,7 @@ int MainWindow::open_tolerance_dialog(std::vector<std::string>& cells) {
             auto* value = new QLineEdit(&dlg);
             value->setObjectName(QStringLiteral("ToleranceDatum%1").arg(i + 1) + suffix);
             value->setMaximumWidth(60);
-            QToolButton* mc = picker(kConditions, QStringLiteral("Material condition"));
+            QToolButton* mc = picker(kConditions, Text::tr("Material condition"));
             box->addWidget(value);
             box->addWidget(mc);
             grid->addLayout(box, 1 + r, 3 + i);
@@ -4171,13 +4172,13 @@ int MainWindow::open_tolerance_dialog(std::vector<std::string>& cells) {
     projected->setFixedSize(34, 34);
     projected->setIconSize(QSize(24, 24));
     projected->setIcon(gdt_icon("\\U+24C5", ink));
-    projected->setToolTip(QStringLiteral("Projected tolerance zone"));
+    projected->setToolTip(Text::tr("Projected tolerance zone"));
     auto* datum_id = new QLineEdit(&dlg);
     datum_id->setObjectName(QStringLiteral("ToleranceDatumId"));
     datum_id->setMaximumWidth(60);
-    extra->addRow(QStringLiteral("Height:"), height);
-    extra->addRow(QStringLiteral("Projected Tolerance Zone:"), projected);
-    extra->addRow(QStringLiteral("Datum Identifier:"), datum_id);
+    extra->addRow(Text::tr("Height:"), height);
+    extra->addRow(Text::tr("Projected Tolerance Zone:"), projected);
+    extra->addRow(Text::tr("Datum Identifier:"), datum_id);
     lay->addLayout(extra);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
     lay->addWidget(buttons);
@@ -4259,15 +4260,15 @@ void MainWindow::apply_user_shortcuts() {
 void MainWindow::open_cui_dialog() {
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("CuiDialog"));
-    dlg.setWindowTitle(QStringLiteral("Customize User Interface"));
+    dlg.setWindowTitle(Text::tr("Customize User Interface"));
     auto* lay = new QVBoxLayout(&dlg);
-    lay->addWidget(new QLabel(QStringLiteral("Keyboard Shortcuts"), &dlg));
+    lay->addWidget(new QLabel(Text::tr("Keyboard Shortcuts"), &dlg));
     auto* search = new QLineEdit(&dlg);
-    search->setPlaceholderText(QStringLiteral("Search commands"));
+    search->setPlaceholderText(Text::tr("Search commands"));
     lay->addWidget(search);
     auto* table = new QTableWidget(0, 3, &dlg);
     table->setObjectName(QStringLiteral("CuiShortcuts"));
-    table->setHorizontalHeaderLabels({QStringLiteral("Command"), QStringLiteral("Shortcut"), QStringLiteral("Description")});
+    table->setHorizontalHeaderLabels({Text::tr("Command"), Text::tr("Shortcut"), Text::tr("Description")});
     table->horizontalHeader()->setStretchLastSection(true);
     table->verticalHeader()->hide();
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -4288,7 +4289,7 @@ void MainWindow::open_cui_dialog() {
         table->insertRow(r);
         table->setItem(r, 0, new QTableWidgetItem(QString::fromStdString(c.name)));
         table->setItem(r, 1, new QTableWidgetItem(key_of(QString::fromStdString(c.name))));
-        table->setItem(r, 2, new QTableWidgetItem(QString::fromStdString(c.description)));
+        table->setItem(r, 2, new QTableWidgetItem(shown(c.description)));
     }
     table->resizeColumnToContents(0);
     connect(search, &QLineEdit::textChanged, &dlg, [table](const QString& s) {
@@ -4299,12 +4300,12 @@ void MainWindow::open_cui_dialog() {
         }
     });
     auto* row = new QHBoxLayout;
-    row->addWidget(new QLabel(QStringLiteral("Shortcut:"), &dlg));
+    row->addWidget(new QLabel(Text::tr("Shortcut:"), &dlg));
     auto* keys = new QKeySequenceEdit(&dlg);
     keys->setObjectName(QStringLiteral("CuiKeys"));
     row->addWidget(keys, 1);
-    auto* assign = new QPushButton(QStringLiteral("Assign"), &dlg);
-    auto* clear = new QPushButton(QStringLiteral("Remove"), &dlg);
+    auto* assign = new QPushButton(Text::tr("Assign"), &dlg);
+    auto* clear = new QPushButton(Text::tr("Remove"), &dlg);
     row->addWidget(assign);
     row->addWidget(clear);
     lay->addLayout(row);
@@ -4336,8 +4337,8 @@ void MainWindow::open_cui_dialog() {
             taken = other;
         }
         if (!taken.isEmpty() &&
-            QMessageBox::question(&dlg, QStringLiteral("Keyboard Shortcuts"),
-                                  QStringLiteral("%1 is used by %2. Give it to %3?").arg(seq.toString(QKeySequence::NativeText), taken, cmd)) !=
+            QMessageBox::question(&dlg, Text::tr("Keyboard Shortcuts"),
+                                  Text::tr("%1 is used by %2. Give it to %3?").arg(seq.toString(QKeySequence::NativeText), taken, cmd)) !=
                 QMessageBox::Yes) {
             return;
         }
@@ -4356,7 +4357,7 @@ void MainWindow::open_cui_dialog() {
         table->item(table->currentRow(), 1)->setText(QString());
     });
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
-    auto* aliases = buttons->addButton(QStringLiteral("Command Aliases..."), QDialogButtonBox::ActionRole);
+    auto* aliases = buttons->addButton(Text::tr("Command Aliases..."), QDialogButtonBox::ActionRole);
     connect(aliases, &QPushButton::clicked, this, &MainWindow::open_alias_editor);
     connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
@@ -4376,9 +4377,9 @@ void MainWindow::open_alias_editor() {
     auto* dlg = new QDialog(this);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     dlg->setObjectName(QStringLiteral("AliasEditDialog"));
-    dlg->setWindowTitle(QStringLiteral("Command Aliases"));
+    dlg->setWindowTitle(Text::tr("Command Aliases"));
     auto* lay = new QVBoxLayout(dlg);
-    auto* note = new QLabel(QStringLiteral("Aliases of your own, beside Musa CAD's: type the alias at the command line to "
+    auto* note = new QLabel(Text::tr("Aliases of your own, beside Musa CAD's: type the alias at the command line to "
                                            "start its command. One of Musa CAD's aliases given here starts your command "
                                            "instead. Kept in %1.")
                                 .arg(QDir::toNativeSeparators(user_pgp_path())),
@@ -4387,7 +4388,7 @@ void MainWindow::open_alias_editor() {
     lay->addWidget(note);
     auto* table = new QTableWidget(0, 2, dlg);
     table->setObjectName(QStringLiteral("AliasTable"));
-    table->setHorizontalHeaderLabels({QStringLiteral("Alias"), QStringLiteral("Command")});
+    table->setHorizontalHeaderLabels({Text::tr("Alias"), Text::tr("Command")});
     table->horizontalHeader()->setStretchLastSection(true);
     table->verticalHeader()->hide();
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -4430,7 +4431,7 @@ void MainWindow::open_alias_editor() {
         const bool known = cmd.isEmpty() || processor_->registry().contains(cmd.toStdString());
         const QSignalBlocker quiet(table);
         item->setForeground(known ? palette().color(QPalette::Text) : QColor(200, 40, 40));
-        item->setToolTip(known ? QString() : QStringLiteral("Not a command Musa CAD has."));
+        item->setToolTip(known ? QString() : Text::tr("Not a command Musa CAD has."));
     };
     for (int r = 0; r < table->rowCount(); ++r) {
         check(table->item(r, 1));
@@ -4438,10 +4439,10 @@ void MainWindow::open_alias_editor() {
     connect(table, &QTableWidget::itemChanged, dlg, check);
 
     auto* row = new QHBoxLayout;
-    auto* add = new QPushButton(QStringLiteral("Add"), dlg);
-    auto* remove = new QPushButton(QStringLiteral("Remove"), dlg);
-    auto* load = new QPushButton(QStringLiteral("Load..."), dlg);
-    load->setToolTip(QStringLiteral("Add the aliases of another PGP file -- an acad.pgp, say."));
+    auto* add = new QPushButton(Text::tr("Add"), dlg);
+    auto* remove = new QPushButton(Text::tr("Remove"), dlg);
+    auto* load = new QPushButton(Text::tr("Load..."), dlg);
+    load->setToolTip(Text::tr("Add the aliases of another PGP file -- an acad.pgp, say."));
     row->addWidget(add);
     row->addWidget(remove);
     row->addStretch(1);
@@ -4468,10 +4469,10 @@ void MainWindow::open_alias_editor() {
         }
     });
     connect(load, &QPushButton::clicked, dlg, [dlg, load_file] {
-        const QString path = QFileDialog::getOpenFileName(dlg, QStringLiteral("Load Aliases"), QString(),
-                                                          QStringLiteral("PGP files (*.pgp);;All files (*)"));
+        const QString path = QFileDialog::getOpenFileName(dlg, Text::tr("Load Aliases"), QString(),
+                                                          Text::tr("PGP files (*.pgp);;All files (*)"));
         if (!path.isEmpty() && !load_file(path)) {
-            QMessageBox::warning(dlg, QStringLiteral("Load Aliases"), QStringLiteral("Could not read %1.").arg(path));
+            QMessageBox::warning(dlg, Text::tr("Load Aliases"), Text::tr("Could not read %1.").arg(path));
         }
     });
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel | QDialogButtonBox::Apply, dlg);
@@ -4493,8 +4494,8 @@ void MainWindow::open_alias_editor() {
         QDir().mkpath(QFileInfo(user_pgp_path()).absolutePath());
         QFile f(user_pgp_path());
         if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
-            QMessageBox::warning(dlg, QStringLiteral("Command Aliases"),
-                                 QStringLiteral("Could not write %1.").arg(QDir::toNativeSeparators(user_pgp_path())));
+            QMessageBox::warning(dlg, Text::tr("Command Aliases"),
+                                 Text::tr("Could not write %1.").arg(QDir::toNativeSeparators(user_pgp_path())));
             return false;
         }
         f.write(out.toUtf8());
@@ -4514,7 +4515,7 @@ void MainWindow::open_alias_editor() {
 }
 
 void MainWindow::open_table_style_dialog() {
-    const NamedListDialog d = make_named_list_dialog(this, QStringLiteral("Table Style"));
+    const NamedListDialog d = make_named_list_dialog(this, Text::tr("Table Style"));
     d.dlg->setObjectName(QStringLiteral("TableStyleDialog"));
     const auto refill = [this, d] {
         const QString keep = current_name(d);
@@ -4527,7 +4528,7 @@ void MainWindow::open_table_style_dialog() {
         const QList<QListWidgetItem*> found = d.list->findItems(keep, Qt::MatchExactly);
         d.list->setCurrentItem(found.isEmpty() ? d.list->item(cur < styles.size() ? cur : 0) : found.front());
         d.status->setText(cur < styles.size()
-                              ? QStringLiteral("Current table style: %1").arg(QString::fromStdString(styles[cur].name))
+                              ? Text::tr("Current table style: %1").arg(QString::fromStdString(styles[cur].name))
                               : QString());
     };
     const auto later = [refill, d] { QTimer::singleShot(250, d.dlg, refill); }; // after the engine has it
@@ -4557,13 +4558,13 @@ void MainWindow::open_table_style_dialog() {
         QDoubleSpinBox* margin = spin(st.margin, 0.0, 10.0);
         auto* lw = new QSpinBox(&dlg);
         lw->setRange(0, 211);
-        lw->setSuffix(QStringLiteral(" (1/100 mm)"));
+        lw->setSuffix(Text::tr(" (1/100 mm)"));
         lw->setValue(st.lineweight);
-        form->addRow(QStringLiteral("Title text height:"), title_h);
-        form->addRow(QStringLiteral("Header text height:"), header_h);
-        form->addRow(QStringLiteral("Data text height:"), data_h);
-        form->addRow(QStringLiteral("Cell margin (x text height):"), margin);
-        form->addRow(QStringLiteral("Lineweight:"), lw);
+        form->addRow(Text::tr("Title text height:"), title_h);
+        form->addRow(Text::tr("Header text height:"), header_h);
+        form->addRow(Text::tr("Data text height:"), data_h);
+        form->addRow(Text::tr("Cell margin (x text height):"), margin);
+        form->addRow(Text::tr("Lineweight:"), lw);
         // The border and text colours: ByLayer, or one picked in the Select Color window.
         core::ElementColor line_c = st.line_color;
         core::ElementColor text_c = st.text_color;
@@ -4585,8 +4586,8 @@ void MainWindow::open_table_style_dialog() {
             });
             return b;
         };
-        form->addRow(QStringLiteral("Grid color:"), color_button(line_c));
-        form->addRow(QStringLiteral("Text color:"), color_button(text_c));
+        form->addRow(Text::tr("Grid color:"), color_button(line_c));
+        form->addRow(Text::tr("Text color:"), color_button(text_c));
         auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
         connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
         connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
@@ -4603,11 +4604,11 @@ void MainWindow::open_table_style_dialog() {
         st.lineweight = static_cast<std::uint8_t>(lw->value());
         return true;
     };
-    auto* set_current = new QPushButton(QStringLiteral("Set Current"), d.dlg);
-    auto* add = new QPushButton(QStringLiteral("New..."), d.dlg);
-    auto* modify = new QPushButton(QStringLiteral("Modify..."), d.dlg);
-    auto* remove = new QPushButton(QStringLiteral("Delete"), d.dlg);
-    auto* close = new QPushButton(QStringLiteral("Close"), d.dlg);
+    auto* set_current = new QPushButton(Text::tr("Set Current"), d.dlg);
+    auto* add = new QPushButton(Text::tr("New..."), d.dlg);
+    auto* modify = new QPushButton(Text::tr("Modify..."), d.dlg);
+    auto* remove = new QPushButton(Text::tr("Delete"), d.dlg);
+    auto* close = new QPushButton(Text::tr("Close"), d.dlg);
     for (QPushButton* b : {set_current, add, modify, remove}) {
         d.buttons->addWidget(b);
     }
@@ -4624,16 +4625,16 @@ void MainWindow::open_table_style_dialog() {
     connect(add, &QPushButton::clicked, d.dlg, [this, d, later, style_named, edit] {
         bool ok = false;
         const QString base = current_name(d);
-        const QString name = QInputDialog::getText(d.dlg, QStringLiteral("Create New Table Style"),
-                                                   QStringLiteral("New style name (starting from %1):").arg(base),
-                                                   QLineEdit::Normal, QStringLiteral("Copy of %1").arg(base), &ok)
+        const QString name = QInputDialog::getText(d.dlg, Text::tr("Create New Table Style"),
+                                                   Text::tr("New style name (starting from %1):").arg(base),
+                                                   QLineEdit::Normal, Text::tr("Copy of %1").arg(base), &ok)
                                  .trimmed();
         if (!ok || name.isEmpty()) {
             return;
         }
         core::TableStyle st = style_named(base);
         st.name = name.toStdString();
-        if (edit(d.dlg, QStringLiteral("New Table Style: %1").arg(name), st)) {
+        if (edit(d.dlg, Text::tr("New Table Style: %1").arg(name), st)) {
             engine_->submit(core::TableStyleCommand{Op::Add, {}, st});
             later();
         }
@@ -4644,7 +4645,7 @@ void MainWindow::open_table_style_dialog() {
             return;
         }
         core::TableStyle st = style_named(name);
-        if (edit(d.dlg, QStringLiteral("Modify Table Style: %1").arg(name), st)) {
+        if (edit(d.dlg, Text::tr("Modify Table Style: %1").arg(name), st)) {
             engine_->submit(core::TableStyleCommand{Op::Modify, name.toStdString(), st});
             later();
         }
@@ -4673,12 +4674,12 @@ void MainWindow::open_block_editor_dialog() {
         }
     }
     if (names.isEmpty()) {
-        QMessageBox::information(this, QStringLiteral("Edit Block Definition"), QStringLiteral("The drawing has no blocks."));
+        QMessageBox::information(this, Text::tr("Edit Block Definition"), Text::tr("The drawing has no blocks."));
         return;
     }
     bool ok = false;
-    const QString name = QInputDialog::getItem(this, QStringLiteral("Edit Block Definition"),
-                                               QStringLiteral("Block to edit:"), names, 0, false, &ok);
+    const QString name = QInputDialog::getItem(this, Text::tr("Edit Block Definition"),
+                                               Text::tr("Block to edit:"), names, 0, false, &ok);
     if (ok && !name.isEmpty()) {
         engine_->submit(core::BlockEditCommand{core::BlockEditCommand::Op::Open, name.toStdString(), true,
                                                processor_->new_group()});
@@ -4715,19 +4716,19 @@ void MainWindow::open_sysvar_dialog() {
 
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("SysVarDialog"));
-    dlg.setWindowTitle(QStringLiteral("System Variables"));
+    dlg.setWindowTitle(Text::tr("System Variables"));
     dlg.resize(460, 560);
     auto* box = new QVBoxLayout(&dlg);
     auto* filter = new QLineEdit(&dlg);
-    filter->setPlaceholderText(QStringLiteral("Show the variables whose name has..."));
+    filter->setPlaceholderText(Text::tr("Show the variables whose name has..."));
     box->addWidget(filter);
     auto* table = new QTableWidget(&dlg);
     table->setColumnCount(2);
-    table->setHorizontalHeaderLabels({QStringLiteral("Variable"), QStringLiteral("Value")});
+    table->setHorizontalHeaderLabels({Text::tr("Variable"), Text::tr("Value")});
     table->horizontalHeader()->setStretchLastSection(true);
     table->verticalHeader()->setVisible(false);
     box->addWidget(table, 1);
-    auto* status = new QLabel(QStringLiteral("Double-click a value to change it."), &dlg);
+    auto* status = new QLabel(Text::tr("Double-click a value to change it."), &dlg);
     status->setWordWrap(true);
     box->addWidget(status);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dlg);
@@ -4765,7 +4766,7 @@ void MainWindow::open_sysvar_dialog() {
                 }
                 status->setText(refused && !capture->lines.empty()
                                     ? QString::fromStdString(capture->lines.front())
-                                    : QStringLiteral("%1 set.").arg(QString::fromStdString(name)));
+                                    : Text::tr("%1 set.").arg(QString::fromStdString(name)));
                 // The value as it is now (after the drawing has taken it).
                 const int row = item->row();
                 QTimer::singleShot(200, table, [table, row, name, value_of, filling] {
@@ -4778,7 +4779,7 @@ void MainWindow::open_sysvar_dialog() {
 }
 
 void MainWindow::open_mleader_style_dialog() {
-    const NamedListDialog d = make_named_list_dialog(this, QStringLiteral("Multileader Style Manager"));
+    const NamedListDialog d = make_named_list_dialog(this, Text::tr("Multileader Style Manager"));
     d.dlg->setObjectName(QStringLiteral("MLeaderStyleDialog"));
     const auto refill = [this, d] {
         const QString keep = current_name(d);
@@ -4791,7 +4792,7 @@ void MainWindow::open_mleader_style_dialog() {
         const QList<QListWidgetItem*> found = d.list->findItems(keep, Qt::MatchExactly);
         d.list->setCurrentItem(found.isEmpty() ? d.list->item(cur < styles.size() ? cur : 0) : found.front());
         d.status->setText(cur < styles.size()
-                              ? QStringLiteral("Current multileader style: %1").arg(QString::fromStdString(styles[cur].name))
+                              ? Text::tr("Current multileader style: %1").arg(QString::fromStdString(styles[cur].name))
                               : QString());
     };
     const auto later = [refill, d] { QTimer::singleShot(250, d.dlg, refill); }; // after the engine has it
@@ -4817,22 +4818,22 @@ void MainWindow::open_mleader_style_dialog() {
             return s;
         };
         auto* arrow = new QComboBox(&dlg);
-        arrow->addItems({QStringLiteral("Closed filled"), QStringLiteral("Architectural tick"), QStringLiteral("Open"),
-                         QStringLiteral("Dot")});
+        arrow->addItems({Text::tr("Closed filled"), Text::tr("Architectural tick"), Text::tr("Open"),
+                         Text::tr("Dot")});
         arrow->setCurrentIndex(std::min<int>(st.arrow, 3));
         QDoubleSpinBox* arrow_size = spin(st.arrow_size, 0.0001, 1e6);
         auto* leader_type = new QComboBox(&dlg);
-        leader_type->addItems({QStringLiteral("Straight"), QStringLiteral("Spline"), QStringLiteral("None")});
+        leader_type->addItems({Text::tr("Straight"), Text::tr("Spline"), Text::tr("None")});
         leader_type->setCurrentIndex(std::min<int>(st.leader_type, 2));
         auto* max_points = new QSpinBox(&dlg);
         max_points->setRange(0, 99);
-        max_points->setSpecialValueText(QStringLiteral("No limit"));
+        max_points->setSpecialValueText(Text::tr("No limit"));
         max_points->setValue(st.max_points);
-        auto* landing = new QCheckBox(QStringLiteral("Automatically include landing"), &dlg);
+        auto* landing = new QCheckBox(Text::tr("Automatically include landing"), &dlg);
         landing->setChecked(st.landing);
         QDoubleSpinBox* landing_distance = spin(st.landing_distance, 0.0, 1e6);
         auto* content = new QComboBox(&dlg);
-        content->addItems({QStringLiteral("Mtext"), QStringLiteral("Block"), QStringLiteral("None")});
+        content->addItems({Text::tr("Mtext"), Text::tr("Block"), Text::tr("None")});
         content->setCurrentIndex(!st.block.empty() ? 1 : st.text ? 0 : 2);
         // Block: the source block -- AutoCAD's tag blocks, then the drawing's own.
         auto* source = new QComboBox(&dlg);
@@ -4851,16 +4852,16 @@ void MainWindow::open_mleader_style_dialog() {
         connect(content, &QComboBox::currentIndexChanged, source, [source](int i) { source->setEnabled(i == 1); });
         QDoubleSpinBox* text_height = spin(st.text_height, 0.0001, 1e6);
         QDoubleSpinBox* gap = spin(st.landing_gap, 0.0, 1e6);
-        form->addRow(QStringLiteral("Leader type:"), leader_type);
-        form->addRow(QStringLiteral("Arrowhead symbol:"), arrow);
-        form->addRow(QStringLiteral("Arrowhead size:"), arrow_size);
-        form->addRow(QStringLiteral("Maximum leader points:"), max_points);
+        form->addRow(Text::tr("Leader type:"), leader_type);
+        form->addRow(Text::tr("Arrowhead symbol:"), arrow);
+        form->addRow(Text::tr("Arrowhead size:"), arrow_size);
+        form->addRow(Text::tr("Maximum leader points:"), max_points);
         form->addRow(landing);
-        form->addRow(QStringLiteral("Landing distance:"), landing_distance);
-        form->addRow(QStringLiteral("Multileader type:"), content);
-        form->addRow(QStringLiteral("Source block:"), source);
-        form->addRow(QStringLiteral("Text height:"), text_height);
-        form->addRow(QStringLiteral("Landing gap:"), gap);
+        form->addRow(Text::tr("Landing distance:"), landing_distance);
+        form->addRow(Text::tr("Multileader type:"), content);
+        form->addRow(Text::tr("Source block:"), source);
+        form->addRow(Text::tr("Text height:"), text_height);
+        form->addRow(Text::tr("Landing gap:"), gap);
         auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
         connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
         connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
@@ -4880,11 +4881,11 @@ void MainWindow::open_mleader_style_dialog() {
         st.landing_gap = gap->value();
         return true;
     };
-    auto* set_current = new QPushButton(QStringLiteral("Set Current"), d.dlg);
-    auto* add = new QPushButton(QStringLiteral("New..."), d.dlg);
-    auto* modify = new QPushButton(QStringLiteral("Modify..."), d.dlg);
-    auto* remove = new QPushButton(QStringLiteral("Delete"), d.dlg);
-    auto* close = new QPushButton(QStringLiteral("Close"), d.dlg);
+    auto* set_current = new QPushButton(Text::tr("Set Current"), d.dlg);
+    auto* add = new QPushButton(Text::tr("New..."), d.dlg);
+    auto* modify = new QPushButton(Text::tr("Modify..."), d.dlg);
+    auto* remove = new QPushButton(Text::tr("Delete"), d.dlg);
+    auto* close = new QPushButton(Text::tr("Close"), d.dlg);
     for (QPushButton* b : {set_current, add, modify, remove}) {
         d.buttons->addWidget(b);
     }
@@ -4901,16 +4902,16 @@ void MainWindow::open_mleader_style_dialog() {
     connect(add, &QPushButton::clicked, d.dlg, [this, d, later, style_named, edit] {
         bool ok = false;
         const QString base = current_name(d);
-        const QString name = QInputDialog::getText(d.dlg, QStringLiteral("Create New Multileader Style"),
-                                                   QStringLiteral("New style name (starting from %1):").arg(base),
-                                                   QLineEdit::Normal, QStringLiteral("Copy of %1").arg(base), &ok)
+        const QString name = QInputDialog::getText(d.dlg, Text::tr("Create New Multileader Style"),
+                                                   Text::tr("New style name (starting from %1):").arg(base),
+                                                   QLineEdit::Normal, Text::tr("Copy of %1").arg(base), &ok)
                                  .trimmed();
         if (!ok || name.isEmpty()) {
             return;
         }
         core::MLeaderStyle st = style_named(base);
         st.name = name.toStdString();
-        if (edit(d.dlg, QStringLiteral("New Multileader Style: %1").arg(name), st)) {
+        if (edit(d.dlg, Text::tr("New Multileader Style: %1").arg(name), st)) {
             engine_->submit(core::MLeaderStyleCommand{Op::Add, {}, st});
             later();
         }
@@ -4921,7 +4922,7 @@ void MainWindow::open_mleader_style_dialog() {
             return;
         }
         core::MLeaderStyle st = style_named(name);
-        if (edit(d.dlg, QStringLiteral("Modify Multileader Style: %1").arg(name), st)) {
+        if (edit(d.dlg, Text::tr("Modify Multileader Style: %1").arg(name), st)) {
             engine_->submit(core::MLeaderStyleCommand{Op::Modify, name.toStdString(), st, processor_->begin_group()});
             later();
         }
@@ -4945,7 +4946,7 @@ void MainWindow::open_mleader_style_dialog() {
 // description, the caps at each end (a line, the outer arc, the inner arcs, the angle), the
 // fill, the joints, and the elements (offset, colour, linetype), Add and Delete.
 void MainWindow::open_mline_style_dialog() {
-    const NamedListDialog d = make_named_list_dialog(this, QStringLiteral("Multiline Style"));
+    const NamedListDialog d = make_named_list_dialog(this, Text::tr("Multiline Style"));
     d.dlg->setObjectName(QStringLiteral("MLineStyleDialog"));
     const auto refill = [this, d] {
         const QString keep = current_name(d);
@@ -4958,7 +4959,7 @@ void MainWindow::open_mline_style_dialog() {
         d.list->setCurrentItem(found.isEmpty() ? d.list->item(ms.current < ms.styles.size() ? ms.current : 0)
                                                : found.front());
         d.status->setText(ms.current < ms.styles.size()
-                              ? QStringLiteral("Current multiline style: %1").arg(QString::fromStdString(ms.styles[ms.current].name))
+                              ? Text::tr("Current multiline style: %1").arg(QString::fromStdString(ms.styles[ms.current].name))
                               : QString());
     };
     const auto later = [refill, d] { QTimer::singleShot(250, d.dlg, refill); }; // after the engine has it
@@ -4977,14 +4978,14 @@ void MainWindow::open_mline_style_dialog() {
         auto* lay = new QVBoxLayout(&dlg);
         auto* desc = new QLineEdit(QString::fromStdString(st.description), &dlg);
         auto* form = new QFormLayout;
-        form->addRow(QStringLiteral("Description:"), desc);
+        form->addRow(Text::tr("Description:"), desc);
         lay->addLayout(form);
         // Caps: start and end, each a line, the outer arc and the inner arcs, and its angle.
-        auto* caps = new QGroupBox(QStringLiteral("Caps"), &dlg);
+        auto* caps = new QGroupBox(Text::tr("Caps"), &dlg);
         auto* cg = new QGridLayout(caps);
-        cg->addWidget(new QLabel(QStringLiteral("Start"), caps), 0, 1);
-        cg->addWidget(new QLabel(QStringLiteral("End"), caps), 0, 2);
-        const QStringList rows{QStringLiteral("Line:"), QStringLiteral("Outer arc:"), QStringLiteral("Inner arcs:")};
+        cg->addWidget(new QLabel(Text::tr("Start"), caps), 0, 1);
+        cg->addWidget(new QLabel(Text::tr("End"), caps), 0, 2);
+        const QStringList rows{Text::tr("Line:"), Text::tr("Outer arc:"), Text::tr("Inner arcs:")};
         const std::uint16_t start_bits[3] = {core::MLineStyle::kStartLine, core::MLineStyle::kStartOuterArc,
                                              core::MLineStyle::kStartInnerArcs};
         const std::uint16_t end_bits[3] = {core::MLineStyle::kEndLine, core::MLineStyle::kEndOuterArc,
@@ -5001,7 +5002,7 @@ void MainWindow::open_mline_style_dialog() {
             bits.emplace_back(s, start_bits[r]);
             bits.emplace_back(e, end_bits[r]);
         }
-        cg->addWidget(new QLabel(QStringLiteral("Angle:"), caps), 4, 0);
+        cg->addWidget(new QLabel(Text::tr("Angle:"), caps), 4, 0);
         auto* sa = new QDoubleSpinBox(caps);
         auto* ea = new QDoubleSpinBox(caps);
         for (QDoubleSpinBox* b : {sa, ea}) {
@@ -5016,9 +5017,9 @@ void MainWindow::open_mline_style_dialog() {
         // Fill and joints.
         auto* fill_form = new QFormLayout;
         auto* fill = new QComboBox(&dlg);
-        fill->addItems({QStringLiteral("None"), QStringLiteral("ByLayer"), QStringLiteral("ByBlock"), QStringLiteral("Red"),
-                        QStringLiteral("Yellow"), QStringLiteral("Green"), QStringLiteral("Cyan"), QStringLiteral("Blue"),
-                        QStringLiteral("Magenta"), QStringLiteral("White")});
+        fill->addItems({Text::tr("None"), QStringLiteral("ByLayer"), QStringLiteral("ByBlock"), Text::tr("Red"),
+                        Text::tr("Yellow"), Text::tr("Green"), Text::tr("Cyan"), Text::tr("Blue"),
+                        Text::tr("Magenta"), Text::tr("White")});
         const core::Rgb kColors[] = {{255, 0, 0}, {255, 255, 0}, {0, 255, 0}, {0, 255, 255},
                                      {0, 0, 255}, {255, 0, 255}, {255, 255, 255}};
         if ((st.flags & core::MLineStyle::kFill) == 0) {
@@ -5034,19 +5035,19 @@ void MainWindow::open_mline_style_dialog() {
         }
         auto* joints = new QCheckBox(&dlg);
         joints->setChecked((st.flags & core::MLineStyle::kJoints) != 0);
-        fill_form->addRow(QStringLiteral("Fill color:"), fill);
-        fill_form->addRow(QStringLiteral("Display joints:"), joints);
+        fill_form->addRow(Text::tr("Fill color:"), fill);
+        fill_form->addRow(Text::tr("Display joints:"), joints);
         lay->addLayout(fill_form);
         // Elements: offset, colour, linetype.
-        auto* elems = new QGroupBox(QStringLiteral("Elements"), &dlg);
+        auto* elems = new QGroupBox(Text::tr("Elements"), &dlg);
         auto* eg = new QVBoxLayout(elems);
         auto* table = new QTableWidget(0, 3, elems);
         table->setObjectName(QStringLiteral("MLineStyleElements"));
-        table->setHorizontalHeaderLabels({QStringLiteral("Offset"), QStringLiteral("Color"), QStringLiteral("Ltype")});
+        table->setHorizontalHeaderLabels({Text::tr("Offset"), Text::tr("Color"), Text::tr("Ltype")});
         table->horizontalHeader()->setStretchLastSection(true);
-        const QStringList color_names{QStringLiteral("BYLAYER"), QStringLiteral("BYBLOCK"), QStringLiteral("Red"),
-                                      QStringLiteral("Yellow"), QStringLiteral("Green"), QStringLiteral("Cyan"),
-                                      QStringLiteral("Blue"), QStringLiteral("Magenta"), QStringLiteral("White")};
+        const QStringList color_names{QStringLiteral("BYLAYER"), QStringLiteral("BYBLOCK"), Text::tr("Red"),
+                                      Text::tr("Yellow"), Text::tr("Green"), Text::tr("Cyan"),
+                                      Text::tr("Blue"), Text::tr("Magenta"), Text::tr("White")};
         const QStringList lt_names{QStringLiteral("BYLAYER"), QStringLiteral("BYBLOCK"), QStringLiteral("Continuous"),
                                    QStringLiteral("DASHED"), QStringLiteral("CENTER"), QStringLiteral("HIDDEN")};
         const auto add_row = [&, table](const core::MLineElement& e) {
@@ -5081,8 +5082,8 @@ void MainWindow::open_mline_style_dialog() {
         }
         eg->addWidget(table);
         auto* row_buttons = new QHBoxLayout;
-        auto* add = new QPushButton(QStringLiteral("Add"), elems);
-        auto* del = new QPushButton(QStringLiteral("Delete"), elems);
+        auto* add = new QPushButton(Text::tr("Add"), elems);
+        auto* del = new QPushButton(Text::tr("Delete"), elems);
         row_buttons->addWidget(add);
         row_buttons->addWidget(del);
         row_buttons->addStretch(1);
@@ -5136,12 +5137,12 @@ void MainWindow::open_mline_style_dialog() {
         }
         return true;
     };
-    auto* set_current = new QPushButton(QStringLiteral("Set Current"), d.dlg);
-    auto* add = new QPushButton(QStringLiteral("New..."), d.dlg);
-    auto* modify = new QPushButton(QStringLiteral("Modify..."), d.dlg);
-    auto* rename = new QPushButton(QStringLiteral("Rename"), d.dlg);
-    auto* remove = new QPushButton(QStringLiteral("Delete"), d.dlg);
-    auto* close = new QPushButton(QStringLiteral("Close"), d.dlg);
+    auto* set_current = new QPushButton(Text::tr("Set Current"), d.dlg);
+    auto* add = new QPushButton(Text::tr("New..."), d.dlg);
+    auto* modify = new QPushButton(Text::tr("Modify..."), d.dlg);
+    auto* rename = new QPushButton(Text::tr("Rename"), d.dlg);
+    auto* remove = new QPushButton(Text::tr("Delete"), d.dlg);
+    auto* close = new QPushButton(Text::tr("Close"), d.dlg);
     for (QPushButton* b : {set_current, add, modify, rename, remove}) {
         d.buttons->addWidget(b);
     }
@@ -5166,8 +5167,8 @@ void MainWindow::open_mline_style_dialog() {
     connect(add, &QPushButton::clicked, d.dlg, [d, later, style_named, edit, submit] {
         bool ok = false;
         const QString base = current_name(d);
-        const QString name = QInputDialog::getText(d.dlg, QStringLiteral("Create New Multiline Style"),
-                                                   QStringLiteral("New style name (starting from %1):").arg(base),
+        const QString name = QInputDialog::getText(d.dlg, Text::tr("Create New Multiline Style"),
+                                                   Text::tr("New style name (starting from %1):").arg(base),
                                                    QLineEdit::Normal, QString(), &ok)
                                  .trimmed();
         if (!ok || name.isEmpty()) {
@@ -5175,7 +5176,7 @@ void MainWindow::open_mline_style_dialog() {
         }
         core::MLineStyle st = style_named(base);
         st.name = name.toStdString();
-        if (edit(d.dlg, QStringLiteral("New Multiline Style: %1").arg(name), st)) {
+        if (edit(d.dlg, Text::tr("New Multiline Style: %1").arg(name), st)) {
             submit(Op::Define, {}, {}, st);
             later();
         }
@@ -5186,7 +5187,7 @@ void MainWindow::open_mline_style_dialog() {
             return;
         }
         core::MLineStyle st = style_named(name);
-        if (edit(d.dlg, QStringLiteral("Modify Multiline Style: %1").arg(name), st)) {
+        if (edit(d.dlg, Text::tr("Modify Multiline Style: %1").arg(name), st)) {
             submit(Op::Define, {}, {}, st);
             later();
         }
@@ -5195,8 +5196,8 @@ void MainWindow::open_mline_style_dialog() {
     connect(rename, &QPushButton::clicked, d.dlg, [d, later, submit] {
         const QString name = current_name(d);
         bool ok = false;
-        const QString to = QInputDialog::getText(d.dlg, QStringLiteral("Rename Multiline Style"),
-                                                 QStringLiteral("New name for %1:").arg(name), QLineEdit::Normal, name, &ok)
+        const QString to = QInputDialog::getText(d.dlg, Text::tr("Rename Multiline Style"),
+                                                 Text::tr("New name for %1:").arg(name), QLineEdit::Normal, name, &ok)
                                .trimmed();
         if (ok && !to.isEmpty() && to != name) {
             submit(Op::Rename, name.toStdString(), to.toStdString(), {});
@@ -5221,7 +5222,7 @@ int MainWindow::open_select_color(bool& by_layer, core::Rgb& color) {
     // Color tab; the colour chosen shows at the foot.
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("SelectColorDialog"));
-    dlg.setWindowTitle(QStringLiteral("Select Color"));
+    dlg.setWindowTitle(Text::tr("Select Color"));
     auto* outer = new QVBoxLayout(&dlg);
     auto* tabs = new QTabWidget(&dlg);
     bool chosen_by_layer = by_layer;
@@ -5229,16 +5230,16 @@ int MainWindow::open_select_color(bool& by_layer, core::Rgb& color) {
     auto* shown = new QLabel(&dlg);
     const auto show = [&chosen_by_layer, &chosen, shown] {
         if (chosen_by_layer) {
-            shown->setText(QStringLiteral("Color: ByLayer"));
+            shown->setText(Text::tr("Color: ByLayer"));
             return;
         }
         for (long i = 1; i <= 255; ++i) {
             if (core::io::dxf_aci_to_rgb(i) == chosen) {
-                shown->setText(QStringLiteral("Color: %1  (index %2)").arg(i).arg(i));
+                shown->setText(Text::tr("Color: %1  (index %2)").arg(i).arg(i));
                 return;
             }
         }
-        shown->setText(QStringLiteral("Color: %1,%2,%3").arg(chosen.r).arg(chosen.g).arg(chosen.b));
+        shown->setText(Text::tr("Color: %1,%2,%3").arg(chosen.r).arg(chosen.g).arg(chosen.b));
     };
     auto* index_tab = new QWidget(tabs);
     auto* il = new QVBoxLayout(index_tab);
@@ -5248,7 +5249,7 @@ int MainWindow::open_select_color(bool& by_layer, core::Rgb& color) {
         const core::Rgb c = core::io::dxf_aci_to_rgb(aci);
         auto* b = new QToolButton(index_tab);
         b->setFixedSize(16, 16);
-        b->setToolTip(QStringLiteral("Index color %1 (%2,%3,%4)").arg(aci).arg(c.r).arg(c.g).arg(c.b));
+        b->setToolTip(Text::tr("Index color %1 (%2,%3,%4)").arg(aci).arg(c.r).arg(c.g).arg(c.b));
         b->setStyleSheet(QStringLiteral("background: rgb(%1,%2,%3); border: 1px solid #555;").arg(c.r).arg(c.g).arg(c.b));
         connect(b, &QToolButton::clicked, &dlg, [&chosen_by_layer, &chosen, c, show] {
             chosen_by_layer = false;
@@ -5274,7 +5275,7 @@ int MainWindow::open_select_color(bool& by_layer, core::Rgb& color) {
         show();
     });
     il->addWidget(by_layer_btn, 0, Qt::AlignLeft);
-    tabs->addTab(index_tab, QStringLiteral("Index Color"));
+    tabs->addTab(index_tab, Text::tr("Index Color"));
     auto* true_tab = new QColorDialog(QColor(color.r, color.g, color.b), tabs);
     true_tab->setWindowFlags(Qt::Widget);
     true_tab->setOptions(QColorDialog::NoButtons | QColorDialog::DontUseNativeDialog);
@@ -5284,7 +5285,7 @@ int MainWindow::open_select_color(bool& by_layer, core::Rgb& color) {
                            static_cast<std::uint8_t>(q.blue())};
         show();
     });
-    tabs->addTab(true_tab, QStringLiteral("True Color"));
+    tabs->addTab(true_tab, Text::tr("True Color"));
     outer->addWidget(tabs);
     outer->addWidget(shown);
     show();
@@ -5306,17 +5307,17 @@ int MainWindow::open_lineweight_settings(bool& by_layer, std::uint8_t& lw) {
     static constexpr int kWeights[] = {0, 5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100, 106, 120, 140, 158, 200, 211};
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("LineweightSettingsDialog"));
-    dlg.setWindowTitle(QStringLiteral("Lineweight Settings"));
+    dlg.setWindowTitle(Text::tr("Lineweight Settings"));
     auto* outer = new QHBoxLayout(&dlg);
     auto* list = new QListWidget(&dlg);
-    auto* inches = new QRadioButton(QStringLiteral("Inches (in)"), &dlg);
-    auto* mm = new QRadioButton(QStringLiteral("Millimeters (mm)"), &dlg);
+    auto* inches = new QRadioButton(Text::tr("Inches (in)"), &dlg);
+    auto* mm = new QRadioButton(Text::tr("Millimeters (mm)"), &dlg);
     mm->setChecked(true);
     const auto fill = [list, inches, by_layer, lw] {
         const int keep = list->currentRow();
         list->clear();
         list->addItem(QStringLiteral("ByLayer"));
-        list->addItem(QStringLiteral("Default"));
+        list->addItem(Text::tr("Default"));
         for (const int w : kWeights) {
             list->addItem(inches->isChecked() ? QStringLiteral("%1\"").arg(w / 2540.0, 0, 'f', 3)
                                               : QStringLiteral("%1 mm").arg(w / 100.0, 0, 'f', 2));
@@ -5335,16 +5336,16 @@ int MainWindow::open_lineweight_settings(bool& by_layer, std::uint8_t& lw) {
     fill();
     outer->addWidget(list, 1);
     auto* side = new QVBoxLayout;
-    auto* units = new QGroupBox(QStringLiteral("Units for Listing"), &dlg);
+    auto* units = new QGroupBox(Text::tr("Units for Listing"), &dlg);
     auto* ul = new QVBoxLayout(units);
     ul->addWidget(mm);
     ul->addWidget(inches);
     connect(inches, &QRadioButton::toggled, &dlg, [fill](bool) { fill(); });
     side->addWidget(units);
-    auto* display = new QCheckBox(QStringLiteral("Display Lineweight"), &dlg);
+    auto* display = new QCheckBox(Text::tr("Display Lineweight"), &dlg);
     display->setChecked(viewport_->selection_setting("LWDISPLAY") != 0);
     side->addWidget(display);
-    side->addWidget(new QLabel(QStringLiteral("Default: 0.25 mm"), &dlg));
+    side->addWidget(new QLabel(Text::tr("Default: 0.25 mm"), &dlg));
     side->addStretch(1);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, Qt::Vertical, &dlg);
     connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
@@ -5371,10 +5372,10 @@ void MainWindow::open_linetype_manager() {
     auto* dlg = new QDialog(this);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     dlg->setObjectName(QStringLiteral("LinetypeManager"));
-    dlg->setWindowTitle(QStringLiteral("Linetype Manager"));
+    dlg->setWindowTitle(Text::tr("Linetype Manager"));
     auto* outer = new QVBoxLayout(dlg);
     auto* table = new QTableWidget(0, 2, dlg);
-    table->setHorizontalHeaderLabels({QStringLiteral("Linetype"), QStringLiteral("Appearance / Description")});
+    table->setHorizontalHeaderLabels({Text::tr("Linetype"), Text::tr("Appearance / Description")});
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
     table->setSelectionMode(QAbstractItemView::SingleSelection);
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -5398,7 +5399,7 @@ void MainWindow::open_linetype_manager() {
         for (int i = 0; i < 4; ++i) {
             table->setItem(i + 1, 0,
                            new QTableWidgetItem(QString::fromLatin1(core::builtin_linetype_name(static_cast<core::Linetype>(i)))));
-            table->setItem(i + 1, 1, new QTableWidgetItem(QString::fromLatin1(kLooks[i])));
+            table->setItem(i + 1, 1, new QTableWidgetItem(shown(kLooks[i])));
         }
         for (std::size_t k = 0; k < loaded.size(); ++k) {
             table->setItem(static_cast<int>(5 + k), 0, new QTableWidgetItem(QString::fromStdString(loaded[k].name)));
@@ -5409,19 +5410,19 @@ void MainWindow::open_linetype_manager() {
     auto* current = new QLabel(dlg);
     const auto show_current = [this, current, name_of] {
         const core::EntityProps p = viewport_->current_props();
-        current->setText(QStringLiteral("Current Linetype: %1")
+        current->setText(Text::tr("Current Linetype: %1")
                              .arg(p.linetype_by_layer() ? QStringLiteral("ByLayer") : name_of(p.linetype)));
     };
     show_current();
     auto* buttons_row = new QHBoxLayout;
-    auto* load = new QPushButton(QStringLiteral("Load..."), dlg);
-    auto* set_current = new QPushButton(QStringLiteral("Current"), dlg);
+    auto* load = new QPushButton(Text::tr("Load..."), dlg);
+    auto* set_current = new QPushButton(Text::tr("Current"), dlg);
     buttons_row->addWidget(current, 1);
     buttons_row->addWidget(load);
     buttons_row->addWidget(set_current);
     outer->addLayout(buttons_row);
     outer->addWidget(table, 1);
-    auto* details = new QGroupBox(QStringLiteral("Details"), dlg);
+    auto* details = new QGroupBox(Text::tr("Details"), dlg);
     auto* df = new QFormLayout(details);
     auto* global = new QDoubleSpinBox(details);
     global->setDecimals(4);
@@ -5431,27 +5432,27 @@ void MainWindow::open_linetype_manager() {
     object->setDecimals(4);
     object->setRange(0.0001, 1e6);
     object->setValue(viewport_->current_celtscale());
-    df->addRow(QStringLiteral("Global scale factor:"), global);
-    df->addRow(QStringLiteral("Current object scale:"), object);
+    df->addRow(Text::tr("Global scale factor:"), global);
+    df->addRow(Text::tr("Current object scale:"), object);
     outer->addWidget(details);
     connect(load, &QPushButton::clicked, dlg, [this, dlg, refill] {
         // Load or Reload Linetypes: a .lin file's linetypes (Musa CAD's own until File...
         // picks one), ticked ones loaded -- one already in the drawing reloaded.
         QDialog pick(dlg);
-        pick.setWindowTitle(QStringLiteral("Load or Reload Linetypes"));
+        pick.setWindowTitle(Text::tr("Load or Reload Linetypes"));
         auto* lay = new QVBoxLayout(&pick);
         auto* file_row = new QHBoxLayout;
-        auto* file_btn = new QPushButton(QStringLiteral("File..."), &pick);
+        auto* file_btn = new QPushButton(Text::tr("File..."), &pick);
         // Musa CAD's own linetypes at the drawing's MEASUREMENT: acad.lin's sizes or acadiso.lin's.
         const bool metric = viewport_->units().measurement == 1;
-        auto* file_name = new QLabel(metric ? QStringLiteral("musacad.lin (Musa CAD's own, acadiso.lin sizes)")
-                                            : QStringLiteral("musacad.lin (Musa CAD's own, acad.lin sizes)"),
+        auto* file_name = new QLabel(metric ? Text::tr("musacad.lin (Musa CAD's own, acadiso.lin sizes)")
+                                            : Text::tr("musacad.lin (Musa CAD's own, acad.lin sizes)"),
                                      &pick);
         file_row->addWidget(file_btn);
         file_row->addWidget(file_name, 1);
         lay->addLayout(file_row);
         auto* avail = new QTableWidget(0, 2, &pick);
-        avail->setHorizontalHeaderLabels({QStringLiteral("Linetype"), QStringLiteral("Description")});
+        avail->setHorizontalHeaderLabels({Text::tr("Linetype"), Text::tr("Description")});
         avail->setSelectionBehavior(QAbstractItemView::SelectRows);
         avail->setSelectionMode(QAbstractItemView::ExtendedSelection);
         avail->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -5469,8 +5470,8 @@ void MainWindow::open_linetype_manager() {
         };
         list();
         connect(file_btn, &QPushButton::clicked, &pick, [&pick, file_name, defs, list] {
-            const QString path = QFileDialog::getOpenFileName(&pick, QStringLiteral("Select Linetype File"), QString(),
-                                                              QStringLiteral("Linetype files (*.lin);;All files (*)"));
+            const QString path = QFileDialog::getOpenFileName(&pick, Text::tr("Select Linetype File"), QString(),
+                                                              Text::tr("Linetype files (*.lin);;All files (*)"));
             if (path.isEmpty()) {
                 return;
             }
@@ -5541,39 +5542,39 @@ int MainWindow::open_qleader_settings(command::QLeaderSettings& io) {
     // AutoCAD's Leader Settings: the Annotation tab and the Leader Line & Arrow tab.
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("LeaderSettingsDialog"));
-    dlg.setWindowTitle(QStringLiteral("Leader Settings"));
+    dlg.setWindowTitle(Text::tr("Leader Settings"));
     auto* outer = new QVBoxLayout(&dlg);
     auto* tabs = new QTabWidget(&dlg);
     auto* ann = new QWidget(tabs);
     auto* al = new QVBoxLayout(ann);
-    auto* type_box = new QGroupBox(QStringLiteral("Annotation Type"), ann);
+    auto* type_box = new QGroupBox(Text::tr("Annotation Type"), ann);
     auto* tl = new QVBoxLayout(type_box);
-    auto* mtext = new QRadioButton(QStringLiteral("MText"), type_box);
-    auto* none = new QRadioButton(QStringLiteral("None"), type_box);
+    auto* mtext = new QRadioButton(Text::tr("MText"), type_box);
+    auto* none = new QRadioButton(Text::tr("None"), type_box);
     (io.mtext ? mtext : none)->setChecked(true);
     tl->addWidget(mtext);
     tl->addWidget(none);
     al->addWidget(type_box);
-    auto* opt_box = new QGroupBox(QStringLiteral("MText options"), ann);
+    auto* opt_box = new QGroupBox(Text::tr("MText options"), ann);
     auto* ol = new QVBoxLayout(opt_box);
-    auto* width = new QCheckBox(QStringLiteral("Prompt for width"), opt_box);
+    auto* width = new QCheckBox(Text::tr("Prompt for width"), opt_box);
     width->setChecked(io.prompt_width);
-    auto* left = new QCheckBox(QStringLiteral("Always left justify"), opt_box);
+    auto* left = new QCheckBox(Text::tr("Always left justify"), opt_box);
     left->setChecked(io.left_justify);
     ol->addWidget(width);
     ol->addWidget(left);
     al->addWidget(opt_box);
     connect(mtext, &QRadioButton::toggled, opt_box, &QWidget::setEnabled);
     opt_box->setEnabled(io.mtext);
-    tabs->addTab(ann, QStringLiteral("Annotation"));
+    tabs->addTab(ann, Text::tr("Annotation"));
     auto* line = new QWidget(tabs);
     auto* lf = new QFormLayout(line);
     auto* arrow = new QComboBox(line);
-    arrow->addItems({QStringLiteral("From the dimension style"), QStringLiteral("Closed filled"), QStringLiteral("Architectural tick"),
-                     QStringLiteral("Open"), QStringLiteral("Dot")});
+    arrow->addItems({Text::tr("From the dimension style"), Text::tr("Closed filled"), Text::tr("Architectural tick"),
+                     Text::tr("Open"), Text::tr("Dot")});
     arrow->setCurrentIndex(io.arrow == 255 ? 0 : io.arrow + 1);
-    lf->addRow(QStringLiteral("Arrowhead:"), arrow);
-    auto* no_limit = new QCheckBox(QStringLiteral("No limit"), line);
+    lf->addRow(Text::tr("Arrowhead:"), arrow);
+    auto* no_limit = new QCheckBox(Text::tr("No limit"), line);
     no_limit->setChecked(io.max_points == 0);
     auto* points = new QSpinBox(line);
     points->setRange(2, 100);
@@ -5583,8 +5584,8 @@ int MainWindow::open_qleader_settings(command::QLeaderSettings& io) {
     auto* points_row = new QHBoxLayout;
     points_row->addWidget(no_limit);
     points_row->addWidget(points);
-    lf->addRow(QStringLiteral("Number of points:"), points_row);
-    const QStringList angles{QStringLiteral("Any angle"), QStringLiteral("Horizontal"), QStringLiteral("90"),
+    lf->addRow(Text::tr("Number of points:"), points_row);
+    const QStringList angles{Text::tr("Any angle"), Text::tr("Horizontal"), QStringLiteral("90"),
                              QStringLiteral("45"), QStringLiteral("30"), QStringLiteral("15")};
     auto* first = new QComboBox(line);
     first->addItems(angles);
@@ -5592,9 +5593,9 @@ int MainWindow::open_qleader_settings(command::QLeaderSettings& io) {
     auto* second = new QComboBox(line);
     second->addItems(angles);
     second->setCurrentIndex(std::min<int>(io.second_angle, 5));
-    lf->addRow(QStringLiteral("First segment:"), first);
-    lf->addRow(QStringLiteral("Second segment:"), second);
-    tabs->addTab(line, QStringLiteral("Leader Line && Arrow"));
+    lf->addRow(Text::tr("First segment:"), first);
+    lf->addRow(Text::tr("Second segment:"), second);
+    tabs->addTab(line, Text::tr("Leader Line && Arrow"));
     outer->addWidget(tabs);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
     connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
@@ -5660,7 +5661,7 @@ QPixmap table_preview(const core::TableStyle& st, bool title, bool header, int c
             p.setFont(f);
             p.setPen(color(st.text_color));
             p.drawText(cell, Qt::AlignCenter,
-                       kind == 0 ? QStringLiteral("Title") : kind == 1 ? QStringLiteral("Header") : QStringLiteral("Data"));
+                       kind == 0 ? Text::tr("Title") : kind == 1 ? Text::tr("Header") : Text::tr("Data"));
         }
         y += hh;
     }
@@ -5673,7 +5674,7 @@ int MainWindow::open_insert_table_dialog(command::InsertTableSettings& io) {
     // styles of the first two rows; the insertion point is asked for after it.
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("InsertTableDialog"));
-    dlg.setWindowTitle(QStringLiteral("Insert Table"));
+    dlg.setWindowTitle(Text::tr("Insert Table"));
     auto* form = new QFormLayout(&dlg);
     auto* style = new QComboBox(&dlg);
     for (const core::TableStyle& st : viewport_->table_styles()) {
@@ -5683,10 +5684,10 @@ int MainWindow::open_insert_table_dialog(command::InsertTableSettings& io) {
         style->addItem(QStringLiteral("Standard"));
     }
     style->setCurrentIndex(std::min<int>(io.style, style->count() - 1));
-    form->addRow(QStringLiteral("Table style:"), style);
+    form->addRow(Text::tr("Table style:"), style);
     // Insert options: an empty table, or one from a data link (its file's rows and columns).
-    auto* from_empty = new QRadioButton(QStringLiteral("Start from empty table"), &dlg);
-    auto* from_link = new QRadioButton(QStringLiteral("From a data link"), &dlg);
+    auto* from_empty = new QRadioButton(Text::tr("Start from empty table"), &dlg);
+    auto* from_link = new QRadioButton(Text::tr("From a data link"), &dlg);
     from_empty->setChecked(true);
     auto* link = new QComboBox(&dlg);
     link->setObjectName(QStringLiteral("InsertTableLink"));
@@ -5695,7 +5696,7 @@ int MainWindow::open_insert_table_dialog(command::InsertTableSettings& io) {
             link->addItem(QString::fromStdString(dl.name));
         }
     }
-    auto* manage = new QPushButton(QStringLiteral("Data Links..."), &dlg);
+    auto* manage = new QPushButton(Text::tr("Data Links..."), &dlg);
     connect(manage, &QPushButton::clicked, &dlg, [this, link] {
         open_data_link_manager();
         const QString keep = link->currentText();
@@ -5710,12 +5711,12 @@ int MainWindow::open_insert_table_dialog(command::InsertTableSettings& io) {
     auto* link_row = new QHBoxLayout;
     link_row->addWidget(link, 1);
     link_row->addWidget(manage);
-    form->addRow(QStringLiteral("Insert options:"), from_empty);
+    form->addRow(Text::tr("Insert options:"), from_empty);
     form->addRow(QString(), from_link);
     form->addRow(QString(), link_row);
     // Insertion behavior: a point (the table at the sizes set) or a window it fills.
-    auto* at_point = new QRadioButton(QStringLiteral("Specify insertion point"), &dlg);
-    auto* in_window = new QRadioButton(QStringLiteral("Specify window"), &dlg);
+    auto* at_point = new QRadioButton(Text::tr("Specify insertion point"), &dlg);
+    auto* in_window = new QRadioButton(Text::tr("Specify window"), &dlg);
     auto* behavior = new QButtonGroup(&dlg);
     behavior->addButton(at_point);
     behavior->addButton(in_window);
@@ -5723,7 +5724,7 @@ int MainWindow::open_insert_table_dialog(command::InsertTableSettings& io) {
     source->addButton(from_empty);
     source->addButton(from_link);
     (io.window ? in_window : at_point)->setChecked(true);
-    form->addRow(QStringLiteral("Insertion behavior:"), at_point);
+    form->addRow(Text::tr("Insertion behavior:"), at_point);
     form->addRow(QString(), in_window);
     auto* cols = new QSpinBox(&dlg);
     cols->setRange(1, 500);
@@ -5737,18 +5738,18 @@ int MainWindow::open_insert_table_dialog(command::InsertTableSettings& io) {
     rows->setValue(io.rows);
     auto* row_h = new QSpinBox(&dlg);
     row_h->setRange(1, 100);
-    row_h->setSuffix(QStringLiteral(" line(s)"));
+    row_h->setSuffix(Text::tr(" line(s)"));
     row_h->setValue(io.row_lines);
-    form->addRow(QStringLiteral("Columns:"), cols);
-    form->addRow(QStringLiteral("Column width:"), col_w);
-    form->addRow(QStringLiteral("Data rows:"), rows);
-    form->addRow(QStringLiteral("Row height:"), row_h);
+    form->addRow(Text::tr("Columns:"), cols);
+    form->addRow(Text::tr("Column width:"), col_w);
+    form->addRow(Text::tr("Data rows:"), rows);
+    form->addRow(Text::tr("Row height:"), row_h);
     // Set cell styles, as AutoCAD's window has them: the first row's, the second row's, and
     // Data for the rest. A title row and a header row are what a table here can have, so the
     // second row is a header only under a title.
-    auto* cell_box = new QGroupBox(QStringLiteral("Set cell styles"), &dlg);
+    auto* cell_box = new QGroupBox(Text::tr("Set cell styles"), &dlg);
     auto* cell_form = new QFormLayout(cell_box);
-    const QStringList kinds{QStringLiteral("Title"), QStringLiteral("Header"), QStringLiteral("Data")};
+    const QStringList kinds{Text::tr("Title"), Text::tr("Header"), Text::tr("Data")};
     auto* first_row = new QComboBox(cell_box);
     first_row->addItems(kinds);
     first_row->setCurrentIndex(io.title ? 0 : io.header ? 1 : 2);
@@ -5756,11 +5757,11 @@ int MainWindow::open_insert_table_dialog(command::InsertTableSettings& io) {
     second_row->addItems(kinds);
     second_row->setCurrentIndex(io.title && io.header ? 1 : 2);
     auto* other_rows = new QComboBox(cell_box);
-    other_rows->addItem(QStringLiteral("Data"));
+    other_rows->addItem(Text::tr("Data"));
     other_rows->setEnabled(false);
-    cell_form->addRow(QStringLiteral("First row cell style:"), first_row);
-    cell_form->addRow(QStringLiteral("Second row cell style:"), second_row);
-    cell_form->addRow(QStringLiteral("All other row cell styles:"), other_rows);
+    cell_form->addRow(Text::tr("First row cell style:"), first_row);
+    cell_form->addRow(Text::tr("Second row cell style:"), second_row);
+    cell_form->addRow(Text::tr("All other row cell styles:"), other_rows);
     form->addRow(cell_box);
     const auto has_title = [first_row] { return first_row->currentIndex() == 0; };
     const auto has_header = [first_row, second_row] {
@@ -5782,7 +5783,7 @@ int MainWindow::open_insert_table_dialog(command::InsertTableSettings& io) {
     connect(cols, &QSpinBox::valueChanged, &dlg, redraw);
     connect(rows, &QSpinBox::valueChanged, &dlg, redraw);
     redraw();
-    form->insertRow(1, QStringLiteral("Preview:"), preview);
+    form->insertRow(1, Text::tr("Preview:"), preview);
     const auto sync_link = [=] {
         const bool linked = from_link->isChecked();
         link->setEnabled(linked);
@@ -5818,9 +5819,9 @@ void MainWindow::open_data_link_manager() {
     pending_data_links_ = viewport_->data_links();
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("DataLinkManager"));
-    dlg.setWindowTitle(QStringLiteral("Data Link Manager"));
+    dlg.setWindowTitle(Text::tr("Data Link Manager"));
     auto* lay = new QVBoxLayout(&dlg);
-    lay->addWidget(new QLabel(QStringLiteral("Data links (Excel workbooks and CSV files):"), &dlg));
+    lay->addWidget(new QLabel(Text::tr("Data links (Excel workbooks and CSV files):"), &dlg));
     auto* list = new QListWidget(&dlg);
     list->setObjectName(QStringLiteral("DataLinkList"));
     lay->addWidget(list, 1);
@@ -5855,11 +5856,11 @@ void MainWindow::open_data_link_manager() {
         return nullptr;
     };
     const auto describe = [](const core::DataLink& dl) {
-        QString text = QStringLiteral("File: %1").arg(QDir::toNativeSeparators(QString::fromStdString(dl.path)));
+        QString text = Text::tr("File: %1").arg(QDir::toNativeSeparators(QString::fromStdString(dl.path)));
         if (!dl.sheet.empty()) {
-            text += QStringLiteral("\nSheet: %1").arg(QString::fromStdString(dl.sheet));
+            text += QLatin1Char('\n') + Text::tr("Sheet: %1").arg(QString::fromStdString(dl.sheet));
         }
-        text += QStringLiteral("\nCells: %1").arg(dl.range.empty() ? QStringLiteral("all") : QString::fromStdString(dl.range));
+        text += QLatin1Char('\n') + Text::tr("Cells: %1").arg(dl.range.empty() ? Text::tr("all") : QString::fromStdString(dl.range));
         return text;
     };
     connect(list, &QListWidget::currentRowChanged, &dlg, [&] {
@@ -5870,7 +5871,7 @@ void MainWindow::open_data_link_manager() {
     // the whole sheet or a range of its cells. False when cancelled.
     const auto link_options = [&dlg](const QString& path, std::string& sheet, std::string& range) {
         QDialog opt(&dlg);
-        opt.setWindowTitle(QStringLiteral("Link Options"));
+        opt.setWindowTitle(Text::tr("Link Options"));
         auto* form = new QFormLayout(&opt);
         auto* sheets = new QComboBox(&opt);
         const bool workbook = path.endsWith(QStringLiteral(".xlsx"), Qt::CaseInsensitive) ||
@@ -5881,12 +5882,12 @@ void MainWindow::open_data_link_manager() {
             }
             const int at = sheets->findText(QString::fromStdString(sheet));
             sheets->setCurrentIndex(at >= 0 ? at : 0);
-            form->addRow(QStringLiteral("Select the Excel sheet to link to:"), sheets);
+            form->addRow(Text::tr("Select the Excel sheet to link to:"), sheets);
         } else {
             sheets->hide();
         }
-        auto* whole = new QRadioButton(workbook ? QStringLiteral("Link entire sheet") : QStringLiteral("Link entire file"), &opt);
-        auto* part = new QRadioButton(QStringLiteral("Link to range:"), &opt);
+        auto* whole = new QRadioButton(workbook ? Text::tr("Link entire sheet") : Text::tr("Link entire file"), &opt);
+        auto* part = new QRadioButton(Text::tr("Link to range:"), &opt);
         auto* cells = new QLineEdit(QString::fromStdString(range), &opt);
         cells->setPlaceholderText(QStringLiteral("A1:D10"));
         (range.empty() ? whole : part)->setChecked(true);
@@ -5904,15 +5905,15 @@ void MainWindow::open_data_link_manager() {
         return true;
     };
     const auto pick_file = [&dlg](const QString& start) {
-        return QFileDialog::getOpenFileName(&dlg, QStringLiteral("Data File"), start,
-                                            QStringLiteral("Data files (*.xlsx *.csv);;Excel workbooks (*.xlsx);;"
+        return QFileDialog::getOpenFileName(&dlg, Text::tr("Data File"), start,
+                                            Text::tr("Data files (*.xlsx *.csv);;Excel workbooks (*.xlsx);;"
                                                            "CSV files (*.csv);;Text files (*.txt);;All files (*)"));
     };
     auto* row = new QHBoxLayout;
-    auto* add = new QPushButton(QStringLiteral("New Data Link..."), &dlg);
-    auto* change = new QPushButton(QStringLiteral("Change File..."), &dlg);
-    auto* options = new QPushButton(QStringLiteral("Link Options..."), &dlg);
-    auto* remove = new QPushButton(QStringLiteral("Delete"), &dlg);
+    auto* add = new QPushButton(Text::tr("New Data Link..."), &dlg);
+    auto* change = new QPushButton(Text::tr("Change File..."), &dlg);
+    auto* options = new QPushButton(Text::tr("Link Options..."), &dlg);
+    auto* remove = new QPushButton(Text::tr("Delete"), &dlg);
     row->addWidget(add);
     row->addWidget(change);
     row->addWidget(options);
@@ -5920,7 +5921,7 @@ void MainWindow::open_data_link_manager() {
     lay->addLayout(row);
     connect(add, &QPushButton::clicked, &dlg, [&] {
         bool ok = false;
-        const QString name = QInputDialog::getText(&dlg, QStringLiteral("New Data Link"), QStringLiteral("Name:"),
+        const QString name = QInputDialog::getText(&dlg, Text::tr("New Data Link"), Text::tr("Name:"),
                                                    QLineEdit::Normal, QString(), &ok)
                                  .trimmed();
         if (!ok || name.isEmpty()) {
@@ -5928,8 +5929,8 @@ void MainWindow::open_data_link_manager() {
         }
         for (const core::DataLink& dl : pending_data_links_) {
             if (QString::fromStdString(dl.name).compare(name, Qt::CaseInsensitive) == 0) {
-                QMessageBox::information(&dlg, QStringLiteral("New Data Link"),
-                                         QStringLiteral("There is a data link named \"%1\" already.").arg(name));
+                QMessageBox::information(&dlg, Text::tr("New Data Link"),
+                                         Text::tr("There is a data link named \"%1\" already.").arg(name));
                 return;
             }
         }
@@ -6048,30 +6049,32 @@ QIcon hatch_swatch(const std::string& name, const QColor& ink) {
 } // namespace
 
 void MainWindow::build_tool_palettes() {
-    tool_palettes_dock_ = new QDockWidget(QStringLiteral("Tool Palettes"), this);
+    tool_palettes_dock_ = new QDockWidget(Text::tr("Tool Palettes"), this);
     tool_palettes_dock_->setObjectName(QStringLiteral("ToolPalettesDock"));
     auto* tabs = new QTabWidget(tool_palettes_dock_);
     tabs->setObjectName(QStringLiteral("ToolPalettes"));
     tabs->setTabPosition(QTabWidget::West);
     tabs->setDocumentMode(true);
-    const auto make_list = [tabs](const QString& title) {
+    // The settings know a palette by its English name, so another language keeps their order.
+    const auto make_list = [tabs](const QString& name, const QString& title) {
         auto* list = new QListWidget(tabs);
         list->setIconSize(QSize(32, 32));
         list->setSpacing(2);
         list->setUniformItemSizes(true);
         tabs->addTab(list, title);
+        list->setProperty("paletteName", name);
         return list;
     };
     // A command tool: its icon and tooltip from the command table; a click starts it.
     const auto command_tab = [this, make_list](const QString& title, std::initializer_list<std::pair<const char*, const char*>> tools) {
-        QListWidget* list = make_list(title);
+        QListWidget* list = make_list(title, shown(title));
         for (const auto& [label, alias] : tools) {
             const command::CommandInfo* info = processor_->registry().find(alias);
             auto* it = new QListWidgetItem(ribbon_icon(info != nullptr ? QString::fromStdString(info->icon) : QString()),
-                                           QString::fromLatin1(label), list);
+                                           shown(label), list);
             it->setData(Qt::UserRole, QString::fromLatin1(alias));
             if (info != nullptr) {
-                it->setToolTip(QString::fromStdString(info->description));
+                it->setToolTip(shown(info->description));
             }
         }
         connect(list, &QListWidget::itemClicked, this, [this](QListWidgetItem* it) {
@@ -6121,7 +6124,7 @@ void MainWindow::build_tool_palettes() {
                                                {"Tolerance", "TOL"}});
     // Hatches and Fills: a click starts -HATCH with the pattern set, at its internal point.
     {
-        QListWidget* list = make_list(QStringLiteral("Hatches and Fills"));
+        QListWidget* list = make_list(QStringLiteral("Hatches and Fills"), Text::tr("Hatches and Fills"));
         const QColor ink = palette().color(QPalette::Text);
         for (const std::string& name : core::hatch::pattern_choice_list()) {
             auto* it = new QListWidgetItem(hatch_swatch(name, ink), QString::fromStdString(name), list);
@@ -6135,7 +6138,7 @@ void MainWindow::build_tool_palettes() {
         });
     }
     // Blocks: the drawing's own; a click inserts one, at the point picked next.
-    palette_blocks_ = make_list(QStringLiteral("Blocks"));
+    palette_blocks_ = make_list(QStringLiteral("Blocks"), Text::tr("Blocks"));
     connect(palette_blocks_, &QListWidget::itemClicked, this, [this](QListWidgetItem* it) {
         command_widget_->focus_input();
         processor_->start_macro("-INSERT", {it->text().toStdString()});
@@ -6154,7 +6157,7 @@ void MainWindow::build_tool_palettes() {
     tool_palettes_dock_->setWidget(tabs);
     addDockWidget(Qt::LeftDockWidgetArea, tool_palettes_dock_);
     tool_palettes_dock_->hide();
-    auto* toggle = new QAction(QStringLiteral("Tool Palettes"), this);
+    auto* toggle = new QAction(Text::tr("Tool Palettes"), this);
     toggle->setShortcut(QKeySequence(QStringLiteral("Ctrl+3")));
     toggle->setShortcutContext(Qt::ApplicationShortcut);
     connect(toggle, &QAction::triggered, this, [this] { show_tool_palettes(!tool_palettes_dock_->isVisible()); });
@@ -6195,7 +6198,7 @@ QVariantMap MainWindow::capture_workspace() const {
             if (a->data().toString() == QStringLiteral("below")) {
                 below = a->isChecked();
             } else if (a->isChecked()) {
-                shown << a->text();
+                shown << english_name(a);
             }
         }
     }
@@ -6231,7 +6234,7 @@ void MainWindow::apply_workspace(const QVariantMap& w) {
                 continue;
             }
             a->setChecked(a->data().toString() == QStringLiteral("below") ? w.value(QStringLiteral("qat_below")).toBool()
-                                                                          : shown.contains(a->text()));
+                                                                          : shown.contains(english_name(a)));
         }
     }
 }
@@ -6299,8 +6302,8 @@ bool MainWindow::workspace_op(const std::string& op, const QString& name, const 
 void MainWindow::open_save_workspace() {
     QInputDialog dlg(this);
     dlg.setObjectName(QStringLiteral("SaveWorkspaceDialog"));
-    dlg.setWindowTitle(QStringLiteral("Save Workspace"));
-    dlg.setLabelText(QStringLiteral("Name:"));
+    dlg.setWindowTitle(Text::tr("Save Workspace"));
+    dlg.setLabelText(Text::tr("Name:"));
     dlg.setComboBoxItems(saved_workspaces_.keys());
     dlg.setComboBoxEditable(true);
     dlg.setTextValue(QString());
@@ -6312,13 +6315,13 @@ void MainWindow::open_save_workspace() {
         return;
     }
     if (name.compare(kBuiltinWorkspace, Qt::CaseInsensitive) == 0) {
-        QMessageBox::information(this, QStringLiteral("Save Workspace"),
-                                 QStringLiteral("\"%1\" is built in: save the workspace under another name.").arg(kBuiltinWorkspace));
+        QMessageBox::information(this, Text::tr("Save Workspace"),
+                                 Text::tr("\"%1\" is built in: save the workspace under another name.").arg(kBuiltinWorkspace));
         return;
     }
     if (saved_workspaces_.contains(name) &&
-        QMessageBox::question(this, QStringLiteral("Save Workspace"),
-                              QStringLiteral("Workspace \"%1\" already exists. Replace it?").arg(name)) != QMessageBox::Yes) {
+        QMessageBox::question(this, Text::tr("Save Workspace"),
+                              Text::tr("Workspace \"%1\" already exists. Replace it?").arg(name)) != QMessageBox::Yes) {
         return;
     }
     (void)workspace_op("saveas", name, {});
@@ -6361,7 +6364,7 @@ void MainWindow::init_workspaces(const QVariantMap& default_ribbon) {
     btn->setAutoRaise(true);
     btn->setFocusPolicy(Qt::NoFocus);
     btn->setIcon(ribbon_icon(QStringLiteral("assets/ribbon/settings.svg")));
-    btn->setToolTip(QStringLiteral("Workspace Switching"));
+    btn->setToolTip(Text::tr("Workspace Switching"));
     btn->setPopupMode(QToolButton::InstantPopup);
     auto* menu = new QMenu(btn);
     btn->setMenu(menu);
@@ -6374,7 +6377,7 @@ void MainWindow::init_workspaces(const QVariantMap& default_ribbon) {
             connect(a, &QAction::triggered, this, [this, n] { (void)workspace_op("current", n, {}); });
         }
         menu->addSeparator();
-        menu->addAction(QStringLiteral("Save Current As\u2026"), this, &MainWindow::open_save_workspace);
+        menu->addAction(Text::tr("Save Current As\u2026"), this, &MainWindow::open_save_workspace);
     });
     statusBar()->addPermanentWidget(btn);
 }
@@ -6391,7 +6394,7 @@ void MainWindow::show_navbar(bool on) {
 }
 
 void MainWindow::open_page_setup_manager() {
-    const NamedListDialog d = make_named_list_dialog(this, QStringLiteral("Page Setup Manager"));
+    const NamedListDialog d = make_named_list_dialog(this, Text::tr("Page Setup Manager"));
     d.dlg->setObjectName(QStringLiteral("PageSetupManager"));
     const auto refill = [this, d] {
         const QString keep = current_name(d);
@@ -6402,10 +6405,10 @@ void MainWindow::open_page_setup_manager() {
         const QList<QListWidgetItem*> found = d.list->findItems(keep, Qt::MatchExactly);
         d.list->setCurrentItem(found.isEmpty() ? d.list->item(0) : found.front());
         d.status->setText(d.list->count() == 0
-                              ? QStringLiteral("No page setups: New names the plot settings you choose.")
+                              ? Text::tr("No page setups: New names the plot settings you choose.")
                           : current_page_setup_.empty()
                               ? QString()
-                              : QStringLiteral("Current: %1").arg(QString::fromStdString(current_page_setup_)));
+                              : Text::tr("Current: %1").arg(QString::fromStdString(current_page_setup_)));
     };
     const auto later = [refill, d] { QTimer::singleShot(250, d.dlg, refill); }; // after the engine has it
     // The plot settings of setup `name`, in the Plot window with OK in place of Plot.
@@ -6415,9 +6418,9 @@ void MainWindow::open_page_setup_manager() {
             printers.push_back(pi.printerName().toStdString());
         }
         PlotDialog dlg(seed, printers, page_setup_names(), parent);
-        dlg.setWindowTitle(QStringLiteral("Page Setup - %1").arg(QString::fromStdString(name)));
+        dlg.setWindowTitle(Text::tr("Page Setup - %1").arg(QString::fromStdString(name)));
         if (auto* box = dlg.findChild<QDialogButtonBox*>(); box != nullptr && box->button(QDialogButtonBox::Ok) != nullptr) {
-            box->button(QDialogButtonBox::Ok)->setText(QStringLiteral("OK"));
+            box->button(QDialogButtonBox::Ok)->setText(Text::tr("OK"));
         }
         connect(&dlg, &PlotDialog::previewRequested, this, [this, &dlg] { plot_preview(dlg.spec()); });
         if (dlg.exec() == QDialog::Accepted) {
@@ -6425,13 +6428,13 @@ void MainWindow::open_page_setup_manager() {
             later();
         }
     };
-    auto* set_current = new QPushButton(QStringLiteral("Set Current"), d.dlg);
-    auto* add = new QPushButton(QStringLiteral("New..."), d.dlg);
-    auto* modify = new QPushButton(QStringLiteral("Modify..."), d.dlg);
-    auto* remove = new QPushButton(QStringLiteral("Delete"), d.dlg);
-    auto* import_button = new QPushButton(QStringLiteral("Import..."), d.dlg);
+    auto* set_current = new QPushButton(Text::tr("Set Current"), d.dlg);
+    auto* add = new QPushButton(Text::tr("New..."), d.dlg);
+    auto* modify = new QPushButton(Text::tr("Modify..."), d.dlg);
+    auto* remove = new QPushButton(Text::tr("Delete"), d.dlg);
+    auto* import_button = new QPushButton(Text::tr("Import..."), d.dlg);
     import_button->setObjectName(QStringLiteral("ImportPageSetups"));
-    auto* close = new QPushButton(QStringLiteral("Close"), d.dlg);
+    auto* close = new QPushButton(Text::tr("Close"), d.dlg);
     for (QPushButton* b : {set_current, add, modify, remove, import_button}) {
         d.buttons->addWidget(b);
     }
@@ -6457,8 +6460,8 @@ void MainWindow::open_page_setup_manager() {
     });
     connect(add, &QPushButton::clicked, d.dlg, [this, d, edit] {
         bool ok = false;
-        const QString name = QInputDialog::getText(d.dlg, QStringLiteral("New Page Setup"), QStringLiteral("New page setup name:"),
-                                                   QLineEdit::Normal, QStringLiteral("Setup%1").arg(d.list->count() + 1), &ok)
+        const QString name = QInputDialog::getText(d.dlg, Text::tr("New Page Setup"), Text::tr("New page setup name:"),
+                                                   QLineEdit::Normal, Text::tr("Setup%1").arg(d.list->count() + 1), &ok)
                                  .trimmed();
         if (ok && !name.isEmpty()) {
             edit(d.dlg, name.toStdString(), current_plot_seed());
@@ -6494,47 +6497,47 @@ void MainWindow::open_page_setup_manager() {
 
 void MainWindow::import_page_setups(QWidget* parent, const QString& source) {
     const QString path = source.isEmpty()
-        ? QFileDialog::getOpenFileName(parent, QStringLiteral("Import Page Setups"), {},
-                                      QStringLiteral("Musa CAD drawings (*.musa)")) : source;
+        ? QFileDialog::getOpenFileName(parent, Text::tr("Import Page Setups"), {},
+                                      Text::tr("Musa CAD drawings (*.musa)")) : source;
     if (path.isEmpty()) return;
     core::io::Document document;
     const auto result = core::io::load_native(path.toStdString(), document);
     if (!result.ok) {
-        QMessageBox::warning(parent, QStringLiteral("Import Page Setups"), QString::fromStdString(result.message));
+        QMessageBox::warning(parent, Text::tr("Import Page Setups"), shown(result.message));
         return;
     }
     std::map<std::string, core::PageSetup> named;
     for (const auto& setup : document.page_setups) {
         if (!core::valid_page_setup(setup)) {
-            QMessageBox::warning(parent, QStringLiteral("Import Page Setups"),
-                                 QStringLiteral("The source drawing contains invalid page setup settings."));
+            QMessageBox::warning(parent, Text::tr("Import Page Setups"),
+                                 Text::tr("The source drawing contains invalid page setup settings."));
             return;
         }
         named[setup.name] = setup;
     }
     if (named.empty()) {
-        QMessageBox::information(parent, QStringLiteral("Import Page Setups"),
-                                 QStringLiteral("The source drawing has no named page setups."));
+        QMessageBox::information(parent, Text::tr("Import Page Setups"),
+                                 Text::tr("The source drawing has no named page setups."));
         return;
     }
     QDialog dialog(parent);
     dialog.setObjectName(QStringLiteral("ImportPageSetupsDialog"));
-    dialog.setWindowTitle(QStringLiteral("Import Page Setups"));
+    dialog.setWindowTitle(Text::tr("Import Page Setups"));
     auto* layout = new QVBoxLayout(&dialog);
-    auto* source_label = new QLabel(QStringLiteral("Source drawing: %1").arg(path), &dialog);
+    auto* source_label = new QLabel(Text::tr("Source drawing: %1").arg(path), &dialog);
     source_label->setTextFormat(Qt::PlainText);
     source_label->setWordWrap(true);
     layout->addWidget(source_label);
     auto* list = new QTreeWidget(&dialog);
     list->setObjectName(QStringLiteral("PageSetupsToImport"));
-    list->setHeaderLabels({QStringLiteral("Name"), QStringLiteral("Device"), QStringLiteral("Paper"), QStringLiteral("Orientation")});
+    list->setHeaderLabels({Text::tr("Name"), Text::tr("Device"), Text::tr("Paper"), Text::tr("Orientation")});
     list->setRootIsDecorated(false);
     list->setSelectionMode(QAbstractItemView::ExtendedSelection);
     list->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
     for (const auto& [name, setup] : named) {
         new QTreeWidgetItem(list, {QString::fromStdString(name), QString::fromStdString(setup.target),
                                   QString::fromStdString(setup.paper),
-                                  setup.landscape ? QStringLiteral("Landscape") : QStringLiteral("Portrait")});
+                                  setup.landscape ? Text::tr("Landscape") : Text::tr("Portrait")});
     }
     layout->addWidget(list);
     auto* details = new QLabel(&dialog);
@@ -6542,8 +6545,8 @@ void MainWindow::import_page_setups(QWidget* parent, const QString& source) {
     details->setWordWrap(true);
     layout->addWidget(details);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
-    buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("Import"));
-    auto* select_all = buttons->addButton(QStringLiteral("Select All"), QDialogButtonBox::ActionRole);
+    buttons->button(QDialogButtonBox::Ok)->setText(Text::tr("Import"));
+    auto* select_all = buttons->addButton(Text::tr("Select All"), QDialogButtonBox::ActionRole);
     connect(select_all, &QPushButton::clicked, list, &QTreeWidget::selectAll);
     connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
@@ -6552,10 +6555,10 @@ void MainWindow::import_page_setups(QWidget* parent, const QString& source) {
         const auto* item = list->currentItem();
         if (!item) { details->clear(); return; }
         const auto& setup = named.at(item->text(0).toStdString());
-        const QString area = setup.area == 0 ? QStringLiteral("Display") : setup.area == 1 ? QStringLiteral("Extents") : QStringLiteral("Window");
-        const QString scale = setup.fit ? QStringLiteral("Fit to paper")
+        const QString area = setup.area == 0 ? Text::tr("Display") : setup.area == 1 ? Text::tr("Extents") : Text::tr("Window");
+        const QString scale = setup.fit ? Text::tr("Fit to paper")
             : QStringLiteral("%1:%2").arg(setup.scale_num).arg(setup.scale_den);
-        details->setText(QStringLiteral("%1 × %2 mm · %3 · %4\n%5 page setup(s) selected")
+        details->setText(Text::tr("%1 × %2 mm · %3 · %4\n%5 page setup(s) selected")
                             .arg(setup.paper_w_mm).arg(setup.paper_h_mm).arg(area, scale).arg(list->selectedItems().size()));
     };
     connect(list, &QTreeWidget::itemSelectionChanged, &dialog, update);
@@ -6575,12 +6578,12 @@ void MainWindow::import_page_setups(QWidget* parent, const QString& source) {
     }
     if (selected.empty()) return;
     if (!replacements.empty()) {
-        QMessageBox confirm(QMessageBox::Question, QStringLiteral("Replace Page Setups"), {},
+        QMessageBox confirm(QMessageBox::Question, Text::tr("Replace Page Setups"), {},
                             QMessageBox::Yes | QMessageBox::Cancel, parent);
         confirm.setObjectName(QStringLiteral("ReplacePageSetups"));
         confirm.setTextFormat(Qt::PlainText);
-        confirm.setText(QStringLiteral("Replace these existing page setups?\n\n%1").arg(replacements.join(QLatin1Char('\n'))));
-        confirm.button(QMessageBox::Yes)->setText(QStringLiteral("Replace"));
+        confirm.setText(Text::tr("Replace these existing page setups?\n\n%1").arg(replacements.join(QLatin1Char('\n'))));
+        confirm.button(QMessageBox::Yes)->setText(Text::tr("Replace"));
         confirm.setDefaultButton(QMessageBox::Cancel);
         if (confirm.exec() != QMessageBox::Yes) return;
     }
@@ -6593,24 +6596,24 @@ int MainWindow::open_dim_inspect_dialog(core::DimInspectCommand& io) {
     // (each with its check box), and Remove Inspection.
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("DimInspectDialog"));
-    dlg.setWindowTitle(QStringLiteral("Inspection Dimension"));
+    dlg.setWindowTitle(Text::tr("Inspection Dimension"));
     auto* outer = new QVBoxLayout(&dlg);
-    auto* shape = new QGroupBox(QStringLiteral("Shape"), &dlg);
+    auto* shape = new QGroupBox(Text::tr("Shape"), &dlg);
     auto* sl = new QVBoxLayout(shape);
-    auto* round = new QRadioButton(QStringLiteral("Round"), shape);
-    auto* angular = new QRadioButton(QStringLiteral("Angular"), shape);
-    auto* none = new QRadioButton(QStringLiteral("None"), shape);
+    auto* round = new QRadioButton(Text::tr("Round"), shape);
+    auto* angular = new QRadioButton(Text::tr("Angular"), shape);
+    auto* none = new QRadioButton(Text::tr("None"), shape);
     (io.shape == 2 ? angular : io.shape == 3 ? none : round)->setChecked(true);
     sl->addWidget(round);
     sl->addWidget(angular);
     sl->addWidget(none);
     outer->addWidget(shape);
-    auto* fields = new QGroupBox(QStringLiteral("Label/Inspection rate"), &dlg);
+    auto* fields = new QGroupBox(Text::tr("Label/Inspection rate"), &dlg);
     auto* fl = new QGridLayout(fields);
-    auto* use_label = new QCheckBox(QStringLiteral("Label"), fields);
+    auto* use_label = new QCheckBox(Text::tr("Label"), fields);
     auto* label = new QLineEdit(QString::fromStdString(io.label), fields);
     use_label->setChecked(!io.label.empty());
-    auto* use_rate = new QCheckBox(QStringLiteral("Inspection rate"), fields);
+    auto* use_rate = new QCheckBox(Text::tr("Inspection rate"), fields);
     auto* rate = new QLineEdit(QString::fromStdString(io.rate.empty() ? std::string("100%") : io.rate), fields);
     use_rate->setChecked(!io.rate.empty());
     fl->addWidget(use_label, 0, 0);
@@ -6623,7 +6626,7 @@ int MainWindow::open_dim_inspect_dialog(core::DimInspectCommand& io) {
     connect(use_rate, &QCheckBox::toggled, rate, &QWidget::setEnabled);
     outer->addWidget(fields);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
-    QPushButton* remove = buttons->addButton(QStringLiteral("Remove Inspection"), QDialogButtonBox::ResetRole);
+    QPushButton* remove = buttons->addButton(Text::tr("Remove Inspection"), QDialogButtonBox::ResetRole);
     bool removing = false;
     connect(remove, &QPushButton::clicked, &dlg, [&] {
         removing = true;
@@ -6643,7 +6646,7 @@ int MainWindow::open_dim_inspect_dialog(core::DimInspectCommand& io) {
 }
 
 void MainWindow::open_layer_states_manager() {
-    const NamedListDialog d = make_named_list_dialog(this, QStringLiteral("Layer States Manager"));
+    const NamedListDialog d = make_named_list_dialog(this, Text::tr("Layer States Manager"));
     const auto refill = [this, d] {
         const QString keep = current_name(d);
         d.list->clear();
@@ -6655,7 +6658,7 @@ void MainWindow::open_layer_states_manager() {
         const QList<QListWidgetItem*> found = d.list->findItems(keep, Qt::MatchExactly);
         d.list->setCurrentItem(found.isEmpty() ? d.list->item(0) : found.front());
         d.status->setText(d.list->count() == 0
-                              ? QStringLiteral("No layer states: New saves every layer's settings as they are now.")
+                              ? Text::tr("No layer states: New saves every layer's settings as they are now.")
                               : QString());
     };
     const auto later = [refill, d] { QTimer::singleShot(250, d.dlg, refill); };
@@ -6663,13 +6666,13 @@ void MainWindow::open_layer_states_manager() {
         engine_->submit(core::LayerStateCommand{op, name.toStdString(), to.toStdString()});
         later();
     };
-    auto* add = new QPushButton(QStringLiteral("New..."), d.dlg);
-    auto* restore = new QPushButton(QStringLiteral("Restore"), d.dlg);
-    auto* rename = new QPushButton(QStringLiteral("Rename..."), d.dlg);
-    auto* remove = new QPushButton(QStringLiteral("Delete"), d.dlg);
-    auto* import_btn = new QPushButton(QStringLiteral("Import..."), d.dlg);
-    auto* export_btn = new QPushButton(QStringLiteral("Export..."), d.dlg);
-    auto* close = new QPushButton(QStringLiteral("Close"), d.dlg);
+    auto* add = new QPushButton(Text::tr("New..."), d.dlg);
+    auto* restore = new QPushButton(Text::tr("Restore"), d.dlg);
+    auto* rename = new QPushButton(Text::tr("Rename..."), d.dlg);
+    auto* remove = new QPushButton(Text::tr("Delete"), d.dlg);
+    auto* import_btn = new QPushButton(Text::tr("Import..."), d.dlg);
+    auto* export_btn = new QPushButton(Text::tr("Export..."), d.dlg);
+    auto* close = new QPushButton(Text::tr("Close"), d.dlg);
     for (QPushButton* b : {add, restore, rename, remove, import_btn, export_btn}) {
         d.buttons->addWidget(b);
     }
@@ -6678,8 +6681,8 @@ void MainWindow::open_layer_states_manager() {
     using Op = core::LayerStateCommand::Op;
     // AutoCAD's layer state files (.las), one state each.
     connect(import_btn, &QPushButton::clicked, d.dlg, [d, run] {
-        const QString path = QFileDialog::getOpenFileName(d.dlg, QStringLiteral("Import Layer State"), QString(),
-                                                          QStringLiteral("Layer states (*.las)"));
+        const QString path = QFileDialog::getOpenFileName(d.dlg, Text::tr("Import Layer State"), QString(),
+                                                          Text::tr("Layer states (*.las)"));
         if (!path.isEmpty()) {
             run(Op::Import, QString(), path);
         }
@@ -6689,17 +6692,17 @@ void MainWindow::open_layer_states_manager() {
         if (name.isEmpty()) {
             return;
         }
-        const QString path = QFileDialog::getSaveFileName(d.dlg, QStringLiteral("Export Layer State"),
+        const QString path = QFileDialog::getSaveFileName(d.dlg, Text::tr("Export Layer State"),
                                                           name + QStringLiteral(".las"),
-                                                          QStringLiteral("Layer states (*.las)"));
+                                                          Text::tr("Layer states (*.las)"));
         if (!path.isEmpty()) {
             run(Op::Export, name, path);
         }
     });
     connect(add, &QPushButton::clicked, d.dlg, [d, run] {
         bool ok = false;
-        const QString name = QInputDialog::getText(d.dlg, QStringLiteral("New Layer State"),
-                                                   QStringLiteral("Layer state name:"), QLineEdit::Normal, QString(), &ok)
+        const QString name = QInputDialog::getText(d.dlg, Text::tr("New Layer State"),
+                                                   Text::tr("Layer state name:"), QLineEdit::Normal, QString(), &ok)
                                  .trimmed();
         if (ok && !name.isEmpty()) {
             run(Op::Save, name);
@@ -6717,7 +6720,7 @@ void MainWindow::open_layer_states_manager() {
             return;
         }
         bool ok = false;
-        const QString to = QInputDialog::getText(d.dlg, QStringLiteral("Rename Layer State"), QStringLiteral("New name:"),
+        const QString to = QInputDialog::getText(d.dlg, Text::tr("Rename Layer State"), Text::tr("New name:"),
                                                  QLineEdit::Normal, from, &ok)
                                .trimmed();
         if (ok && !to.isEmpty() && to != from) {
@@ -6738,7 +6741,7 @@ void MainWindow::open_layer_states_manager() {
 void MainWindow::open_text_style_dialog() {
     auto* dlg = new QDialog(this);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
-    dlg->setWindowTitle(QStringLiteral("Text Style"));
+    dlg->setWindowTitle(Text::tr("Text Style"));
     auto* list = new QListWidget(dlg);
     auto* font = new QComboBox(dlg);
     font->setEditable(true);
@@ -6747,7 +6750,7 @@ void MainWindow::open_text_style_dialog() {
     auto* height = new QDoubleSpinBox(dlg);
     height->setDecimals(4);
     height->setRange(0.0, 1e6);
-    height->setToolTip(QStringLiteral("0: the height is asked for each text."));
+    height->setToolTip(Text::tr("0: the height is asked for each text."));
     auto* width = new QDoubleSpinBox(dlg);
     width->setDecimals(4);
     width->setRange(0.01, 100.0);
@@ -6755,16 +6758,16 @@ void MainWindow::open_text_style_dialog() {
     oblique->setDecimals(2);
     oblique->setRange(-85.0, 85.0);
     auto* form = new QFormLayout;
-    form->addRow(QStringLiteral("Font name:"), font);
-    form->addRow(QStringLiteral("Height:"), height);
-    form->addRow(QStringLiteral("Width factor:"), width);
-    form->addRow(QStringLiteral("Oblique angle:"), oblique);
-    auto* upside = new QCheckBox(QStringLiteral("Upside down"), dlg);
-    auto* backwards = new QCheckBox(QStringLiteral("Backwards"), dlg);
-    form->addRow(QStringLiteral("Effects:"), upside);
+    form->addRow(Text::tr("Font name:"), font);
+    form->addRow(Text::tr("Height:"), height);
+    form->addRow(Text::tr("Width factor:"), width);
+    form->addRow(Text::tr("Oblique angle:"), oblique);
+    auto* upside = new QCheckBox(Text::tr("Upside down"), dlg);
+    auto* backwards = new QCheckBox(Text::tr("Backwards"), dlg);
+    form->addRow(Text::tr("Effects:"), upside);
     form->addRow(QString(), backwards);
-    auto* vertical = new QCheckBox(QStringLiteral("Vertical"), dlg);
-    vertical->setToolTip(QStringLiteral("The letters one below the other. Only with the stroke font."));
+    auto* vertical = new QCheckBox(Text::tr("Vertical"), dlg);
+    vertical->setToolTip(Text::tr("The letters one below the other. Only with the stroke font."));
     form->addRow(QString(), vertical);
     const auto allow_vertical = [font, vertical] {
         const QString f = font->currentText().trimmed();
@@ -6773,11 +6776,11 @@ void MainWindow::open_text_style_dialog() {
     };
     connect(font, &QComboBox::currentTextChanged, dlg, allow_vertical);
     auto* current_label = new QLabel(dlg);
-    auto* set_current = new QPushButton(QStringLiteral("Set Current"), dlg);
-    auto* new_style = new QPushButton(QStringLiteral("New..."), dlg);
-    auto* delete_style = new QPushButton(QStringLiteral("Delete"), dlg);
-    auto* apply = new QPushButton(QStringLiteral("Apply"), dlg);
-    auto* close = new QPushButton(QStringLiteral("Close"), dlg);
+    auto* set_current = new QPushButton(Text::tr("Set Current"), dlg);
+    auto* new_style = new QPushButton(Text::tr("New..."), dlg);
+    auto* delete_style = new QPushButton(Text::tr("Delete"), dlg);
+    auto* apply = new QPushButton(Text::tr("Apply"), dlg);
+    auto* close = new QPushButton(Text::tr("Close"), dlg);
     auto* side = new QVBoxLayout;
     side->addWidget(set_current);
     side->addWidget(new_style);
@@ -6785,7 +6788,7 @@ void MainWindow::open_text_style_dialog() {
     side->addStretch(1);
     auto* body = new QHBoxLayout;
     auto* left = new QVBoxLayout;
-    left->addWidget(new QLabel(QStringLiteral("Styles:"), dlg));
+    left->addWidget(new QLabel(Text::tr("Styles:"), dlg));
     left->addWidget(list, 1);
     body->addLayout(left, 1);
     body->addLayout(form, 2);
@@ -6826,7 +6829,7 @@ void MainWindow::open_text_style_dialog() {
                 pick = static_cast<int>(i);
             }
         }
-        current_label->setText(QStringLiteral("Current text style: %1")
+        current_label->setText(Text::tr("Current text style: %1")
                                    .arg(QString::fromStdString(cur < styles->size() ? (*styles)[cur].name
                                                                                     : std::string("Standard"))));
         list->setCurrentRow(pick);
@@ -6860,20 +6863,20 @@ void MainWindow::open_text_style_dialog() {
     connect(set_current, &QPushButton::clicked, dlg, [=, this] {
         const core::TextStyle s = edited();
         engine_->submit(core::SetTextStyleCommand{s, true});
-        current_label->setText(QStringLiteral("Current text style: %1").arg(QString::fromStdString(s.name)));
+        current_label->setText(Text::tr("Current text style: %1").arg(QString::fromStdString(s.name)));
     });
     connect(new_style, &QPushButton::clicked, dlg, [=, this] {
         bool ok = false;
-        const QString name = QInputDialog::getText(dlg, QStringLiteral("New Text Style"), QStringLiteral("Style name:"),
-                                                   QLineEdit::Normal, QStringLiteral("Style1"), &ok)
+        const QString name = QInputDialog::getText(dlg, Text::tr("New Text Style"), Text::tr("Style name:"),
+                                                   QLineEdit::Normal, Text::tr("Style1"), &ok)
                                  .trimmed();
         if (!ok || name.isEmpty()) {
             return;
         }
         for (const core::TextStyle& s : *styles) {
             if (QString::fromStdString(s.name).compare(name, Qt::CaseInsensitive) == 0) {
-                QMessageBox::information(dlg, QStringLiteral("Text Style"),
-                                         QStringLiteral("A text style named %1 already exists.").arg(name));
+                QMessageBox::information(dlg, Text::tr("Text Style"),
+                                         Text::tr("A text style named %1 already exists.").arg(name));
                 return;
             }
         }
@@ -6887,7 +6890,7 @@ void MainWindow::open_text_style_dialog() {
     connect(delete_style, &QPushButton::clicked, dlg, [=, this] {
         const int row = list->currentRow();
         if (row <= 0 || row >= static_cast<int>(styles->size())) {
-            QMessageBox::information(dlg, QStringLiteral("Text Style"), QStringLiteral("Standard cannot be deleted."));
+            QMessageBox::information(dlg, Text::tr("Text Style"), Text::tr("Standard cannot be deleted."));
             return;
         }
         const std::string name = (*styles)[static_cast<std::size_t>(row)].name;
@@ -6898,8 +6901,8 @@ void MainWindow::open_text_style_dialog() {
                                            [&](const core::TextStyle& s) { return s.name == name; });
             fill(gone ? std::string("Standard") : name);
             if (!gone) {
-                QMessageBox::information(dlg, QStringLiteral("Text Style"),
-                                         QStringLiteral("%1 is the current style or text uses it, so it stays.")
+                QMessageBox::information(dlg, Text::tr("Text Style"),
+                                         Text::tr("%1 is the current style or text uses it, so it stays.")
                                              .arg(QString::fromStdString(name)));
             }
         });
@@ -6916,15 +6919,15 @@ void MainWindow::open_layer_walk_dialog() {
     }
     auto* dlg = new QDialog(this);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
-    dlg->setWindowTitle(QStringLiteral("LayerWalk - %1 layers").arg(before.size()));
+    dlg->setWindowTitle(Text::tr("LayerWalk - %1 layers").arg(before.size()));
     auto* list = new QListWidget(dlg);
     list->setSelectionMode(QAbstractItemView::ExtendedSelection);
     for (const core::Layer& l : before) {
         list->addItem(QString::fromStdString(l.name));
     }
-    auto* restore = new QCheckBox(QStringLiteral("Restore on exit"), dlg);
+    auto* restore = new QCheckBox(Text::tr("Restore on exit"), dlg);
     restore->setChecked(true);
-    auto* hint = new QLabel(QStringLiteral("Only the layers selected here are shown. Ctrl and Shift select several."), dlg);
+    auto* hint = new QLabel(Text::tr("Only the layers selected here are shown. Ctrl and Shift select several."), dlg);
     hint->setWordWrap(true);
     hint->setEnabled(false);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, dlg);
@@ -6961,22 +6964,22 @@ void MainWindow::open_layer_walk_dialog() {
 void MainWindow::open_find_dialog() {
     auto* dlg = new QDialog(this);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
-    dlg->setWindowTitle(QStringLiteral("Find and Replace"));
+    dlg->setWindowTitle(Text::tr("Find and Replace"));
     auto* form = new QFormLayout;
     auto* what = new QLineEdit(dlg);
     auto* with = new QLineEdit(dlg);
     auto* where = new QComboBox(dlg);
-    where->addItem(QStringLiteral("Entire drawing"));
-    where->addItem(QStringLiteral("Current selection"));
+    where->addItem(Text::tr("Entire drawing"));
+    where->addItem(Text::tr("Current selection"));
     if (viewport_->selection_count() > 0) {
         where->setCurrentIndex(1);
     }
-    form->addRow(QStringLiteral("Find what:"), what);
-    form->addRow(QStringLiteral("Replace with:"), with);
-    form->addRow(QStringLiteral("Find where:"), where);
-    auto* match_case = new QCheckBox(QStringLiteral("Match case"), dlg);
-    auto* whole = new QCheckBox(QStringLiteral("Find whole words only"), dlg);
-    auto* scope = new QLabel(QStringLiteral("Searches text, multiline text, leaders, table cells, block attributes "
+    form->addRow(Text::tr("Find what:"), what);
+    form->addRow(Text::tr("Replace with:"), with);
+    form->addRow(Text::tr("Find where:"), where);
+    auto* match_case = new QCheckBox(Text::tr("Match case"), dlg);
+    auto* whole = new QCheckBox(Text::tr("Find whole words only"), dlg);
+    auto* scope = new QLabel(Text::tr("Searches text, multiline text, leaders, table cells, block attributes "
                                             "and dimension text."),
                              dlg);
     scope->setWordWrap(true);
@@ -6987,8 +6990,8 @@ void MainWindow::open_find_dialog() {
     layout->addWidget(whole);
     layout->addWidget(scope);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, dlg);
-    auto* find = buttons->addButton(QStringLiteral("Find"), QDialogButtonBox::ActionRole);
-    auto* replace = buttons->addButton(QStringLiteral("Replace All"), QDialogButtonBox::ActionRole);
+    auto* find = buttons->addButton(Text::tr("Find"), QDialogButtonBox::ActionRole);
+    auto* replace = buttons->addButton(Text::tr("Replace All"), QDialogButtonBox::ActionRole);
     find->setDefault(true);
     layout->addWidget(buttons);
     const auto run = [this, what, with, where, match_case, whole](bool do_replace) {
@@ -7072,7 +7075,7 @@ bool MainWindow::paste_at(core::Vec2 at, bool original) {
         const bool saved = pending_paste_image_.save(path, "PNG");
         pending_paste_image_ = QImage();
         if (!saved) {
-            command_widget_->append_line(QStringLiteral("The pasted image could not be stored in %1.").arg(dir).toStdString());
+            command_widget_->append_line(Text::tr("The pasted image could not be stored in %1.").arg(dir).toStdString());
             return true;
         }
         core::AttachImageCommand img;
@@ -11229,11 +11232,11 @@ void MainWindow::open_text_editor(double wx, double wy, double pick_radius,
     if (table_cell) {
         QDialog dlg(this);
         dlg.setObjectName(QStringLiteral("TableCellEditor"));
-        dlg.setWindowTitle(QStringLiteral("Edit Table Cell"));
+        dlg.setWindowTitle(Text::tr("Edit Table Cell"));
         auto* layout = new QVBoxLayout(&dlg);
         auto* editor = new QPlainTextEdit(QString::fromStdString(content), &dlg);
         editor->setObjectName(QStringLiteral("TableCellText"));
-        editor->setAccessibleName(QStringLiteral("Cell text"));
+        editor->setAccessibleName(Text::tr("Cell text"));
         editor->setLineWrapMode(QPlainTextEdit::NoWrap);
         editor->document()->setModified(false);
         layout->addWidget(editor);
@@ -11249,7 +11252,7 @@ void MainWindow::open_text_editor(double wx, double wy, double pick_radius,
         if (edit_mtext({wx, wy}, updated, height, font, justified) != 1) return;
     } else {
         QDialog dlg(this);
-        dlg.setWindowTitle(QStringLiteral("Edit Text"));
+        dlg.setWindowTitle(Text::tr("Edit Text"));
         auto* layout = new QVBoxLayout(&dlg);
         auto* single = new QLineEdit(QString::fromStdString(content), &dlg);
         single->selectAll();
@@ -11318,7 +11321,7 @@ void MainWindow::open_attribute_editor(core::EntityHandle handle, std::uint16_t 
 
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("AttributeEditor"));
-    dlg.setWindowTitle(QStringLiteral("Enhanced Attribute Editor"));
+    dlg.setWindowTitle(Text::tr("Enhanced Attribute Editor"));
     auto* v = new QVBoxLayout(&dlg);
     auto* head = new QLabel(&dlg);
     head->setObjectName(QStringLiteral("AttributeEditorHeader"));
@@ -11326,8 +11329,8 @@ void MainWindow::open_attribute_editor(core::EntityHandle handle, std::uint16_t 
 
     auto* table = new QTableWidget(static_cast<int>(defs.size()), 3, &dlg);
     table->setObjectName(QStringLiteral("AttributeEditorTable"));
-    table->setHorizontalHeaderLabels({QStringLiteral("Tag"), QStringLiteral("Prompt"),
-                                      QStringLiteral("Value")});
+    table->setHorizontalHeaderLabels({Text::tr("Tag"), Text::tr("Prompt"),
+                                      Text::tr("Value")});
     table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
     table->verticalHeader()->setVisible(false);
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -11343,7 +11346,7 @@ void MainWindow::open_attribute_editor(core::EntityHandle handle, std::uint16_t 
         auto* val = new QTableWidgetItem(QString::fromStdString(value));
         if ((a.flags & core::kAttConstant) != 0) {
             val->setFlags(val->flags() & ~Qt::ItemIsEditable); // Constant: always the default
-            val->setToolTip(QStringLiteral("Constant attribute (BATTMAN changes its value)."));
+            val->setToolTip(Text::tr("Constant attribute (BATTMAN changes its value)."));
         }
         table->setItem(r, 0, tag);
         table->setItem(r, 1, prompt);
@@ -11354,7 +11357,7 @@ void MainWindow::open_attribute_editor(core::EntityHandle handle, std::uint16_t 
     auto* row = new QWidget(&dlg);
     auto* h = new QHBoxLayout(row);
     h->setContentsMargins(0, 0, 0, 0);
-    h->addWidget(new QLabel(QStringLiteral("Value:"), row));
+    h->addWidget(new QLabel(Text::tr("Value:"), row));
     auto* value_edit = new QLineEdit(row);
     value_edit->setObjectName(QStringLiteral("AttributeEditorValue"));
     h->addWidget(value_edit, 1);
@@ -11363,11 +11366,11 @@ void MainWindow::open_attribute_editor(core::EntityHandle handle, std::uint16_t 
     bool syncing = false;
     const auto show_row = [&](int r) {
         if (r < 0 || r >= table->rowCount()) {
-            head->setText(QStringLiteral("Block: %1").arg(block_name));
+            head->setText(Text::tr("Block: %1").arg(block_name));
             return;
         }
         syncing = true;
-        head->setText(QStringLiteral("Block: %1    Tag: %2").arg(block_name, table->item(r, 0)->text()));
+        head->setText(Text::tr("Block: %1    Tag: %2").arg(block_name, table->item(r, 0)->text()));
         value_edit->setText(table->item(r, 2)->text());
         value_edit->setEnabled((table->item(r, 2)->flags() & Qt::ItemIsEditable) != 0);
         syncing = false;
@@ -11431,19 +11434,19 @@ void MainWindow::open_block_attribute_manager() {
         }
     }
     if (with_attribs.empty()) {
-        QMessageBox::information(this, QStringLiteral("Block Attribute Manager"),
-                                 QStringLiteral("This drawing has no blocks with attributes."));
+        QMessageBox::information(this, Text::tr("Block Attribute Manager"),
+                                 Text::tr("This drawing has no blocks with attributes."));
         return;
     }
 
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("BlockAttributeManager"));
-    dlg.setWindowTitle(QStringLiteral("Block Attribute Manager"));
+    dlg.setWindowTitle(Text::tr("Block Attribute Manager"));
     auto* v = new QVBoxLayout(&dlg);
     auto* top = new QWidget(&dlg);
     auto* th = new QHBoxLayout(top);
     th->setContentsMargins(0, 0, 0, 0);
-    th->addWidget(new QLabel(QStringLiteral("Block:"), top));
+    th->addWidget(new QLabel(Text::tr("Block:"), top));
     auto* combo = new QComboBox(top);
     combo->setObjectName(QStringLiteral("BattmanBlock"));
     for (const std::uint16_t bi : with_attribs) {
@@ -11457,21 +11460,21 @@ void MainWindow::open_block_attribute_manager() {
     mh->setContentsMargins(0, 0, 0, 0);
     auto* table = new QTableWidget(0, 5, mid);
     table->setObjectName(QStringLiteral("BattmanTable"));
-    table->setHorizontalHeaderLabels({QStringLiteral("Tag"), QStringLiteral("Prompt"),
-                                      QStringLiteral("Default"), QStringLiteral("Modes"),
-                                      QStringLiteral("Height")});
+    table->setHorizontalHeaderLabels({Text::tr("Tag"), Text::tr("Prompt"),
+                                      Text::tr("Default"), Text::tr("Modes"),
+                                      Text::tr("Height")});
     table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     table->verticalHeader()->setVisible(false);
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
     table->setSelectionMode(QAbstractItemView::SingleSelection);
-    table->setToolTip(QStringLiteral("Modes: I invisible, C constant, V verify, P preset. Cells edit in place."));
+    table->setToolTip(Text::tr("Modes: I invisible, C constant, V verify, P preset. Cells edit in place."));
     mh->addWidget(table, 1);
     auto* side = new QWidget(mid);
     auto* sv = new QVBoxLayout(side);
     sv->setContentsMargins(0, 0, 0, 0);
-    auto* up = new QPushButton(QStringLiteral("Move Up"), side);
-    auto* down = new QPushButton(QStringLiteral("Move Down"), side);
-    auto* remove = new QPushButton(QStringLiteral("Remove"), side);
+    auto* up = new QPushButton(Text::tr("Move Up"), side);
+    auto* down = new QPushButton(Text::tr("Move Down"), side);
+    auto* remove = new QPushButton(Text::tr("Remove"), side);
     up->setObjectName(QStringLiteral("BattmanUp"));
     down->setObjectName(QStringLiteral("BattmanDown"));
     remove->setObjectName(QStringLiteral("BattmanRemove"));
@@ -11485,7 +11488,7 @@ void MainWindow::open_block_attribute_manager() {
     auto* foot = new QLabel(&dlg);
     foot->setObjectName(QStringLiteral("BattmanFound"));
     v->addWidget(foot);
-    auto* sync = new QCheckBox(QStringLiteral("Apply changes to existing references (sync values by tag)"), &dlg);
+    auto* sync = new QCheckBox(Text::tr("Apply changes to existing references (sync values by tag)"), &dlg);
     sync->setObjectName(QStringLiteral("BattmanSync"));
     sync->setChecked(true);
     v->addWidget(sync);
@@ -11507,7 +11510,7 @@ void MainWindow::open_block_attribute_manager() {
         for (const core::AttribEditTarget& t : refs) {
             found += t.block == bi ? 1 : 0;
         }
-        foot->setText(QStringLiteral("References in the active space: %1").arg(found));
+        foot->setText(Text::tr("References in the active space: %1").arg(found));
         if (table->rowCount() > 0) {
             table->setCurrentCell(0, 0);
         }
@@ -11571,7 +11574,7 @@ int s_drafting_tab = 2; // DSETTINGS opens where it was left (Object Snap at fir
 // Object Snap and Dynamic Input, each the settings the status bar and the commands use.
 void MainWindow::open_osnap_settings_dialog() {
     QDialog dlg(this);
-    dlg.setWindowTitle(QStringLiteral("Drafting Settings"));
+    dlg.setWindowTitle(Text::tr("Drafting Settings"));
     auto* layout = new QVBoxLayout(&dlg);
     auto* tabs = new QTabWidget(&dlg);
     layout->addWidget(tabs);
@@ -11592,38 +11595,38 @@ void MainWindow::open_osnap_settings_dialog() {
     auto* grid_col = new QVBoxLayout;
     snap_cols->addLayout(snap_col);
     snap_cols->addLayout(grid_col);
-    auto* snap_on = new QCheckBox(QStringLiteral("Snap On (F9)"), &dlg);
+    auto* snap_on = new QCheckBox(Text::tr("Snap On (F9)"), &dlg);
     snap_on->setChecked(checked(snap_action_));
     snap_col->addWidget(snap_on);
     auto* snap_spacing = new QFormLayout;
     QDoubleSpinBox* snap_x = spin(processor_->snap_spacing(), 0.0001, 1e9);
     QDoubleSpinBox* snap_y = spin(processor_->snap_spacing_y(), 0.0001, 1e9);
-    auto* equal = new QCheckBox(QStringLiteral("Equal X and Y spacing"), &dlg);
+    auto* equal = new QCheckBox(Text::tr("Equal X and Y spacing"), &dlg);
     equal->setChecked(processor_->snap_spacing() == processor_->snap_spacing_y());
-    snap_spacing->addRow(QStringLiteral("Snap X spacing:"), snap_x);
-    snap_spacing->addRow(QStringLiteral("Snap Y spacing:"), snap_y);
+    snap_spacing->addRow(Text::tr("Snap X spacing:"), snap_x);
+    snap_spacing->addRow(Text::tr("Snap Y spacing:"), snap_y);
     snap_spacing->addRow(QString(), equal);
-    auto* snap_box = new QGroupBox(QStringLiteral("Snap spacing"), &dlg);
+    auto* snap_box = new QGroupBox(Text::tr("Snap spacing"), &dlg);
     snap_box->setLayout(snap_spacing);
     snap_col->addWidget(snap_box);
     command::TrackingSettings ts = processor_->tracking_settings();
     QDoubleSpinBox* polar_dist = spin(ts.polar_distance, 0.0, 1e9);
     auto* polar_form = new QFormLayout;
-    polar_form->addRow(QStringLiteral("Polar distance:"), polar_dist);
-    auto* polar_box = new QGroupBox(QStringLiteral("Polar spacing"), &dlg);
+    polar_form->addRow(Text::tr("Polar distance:"), polar_dist);
+    auto* polar_box = new QGroupBox(Text::tr("Polar spacing"), &dlg);
     polar_box->setLayout(polar_form);
     snap_col->addWidget(polar_box);
-    auto* grid_snap = new QRadioButton(QStringLiteral("Grid snap"), &dlg);
-    auto* polar_snap = new QRadioButton(QStringLiteral("PolarSnap"), &dlg);
+    auto* grid_snap = new QRadioButton(Text::tr("Grid snap"), &dlg);
+    auto* polar_snap = new QRadioButton(Text::tr("PolarSnap"), &dlg);
     (processor_->snap_type() == 1 ? polar_snap : grid_snap)->setChecked(true);
     auto* type_layout = new QVBoxLayout;
     type_layout->addWidget(grid_snap);
     type_layout->addWidget(polar_snap);
-    auto* type_box = new QGroupBox(QStringLiteral("Snap type"), &dlg);
+    auto* type_box = new QGroupBox(Text::tr("Snap type"), &dlg);
     type_box->setLayout(type_layout);
     snap_col->addWidget(type_box);
     snap_col->addStretch(1);
-    auto* grid_on = new QCheckBox(QStringLiteral("Grid On (F7)"), &dlg);
+    auto* grid_on = new QCheckBox(Text::tr("Grid On (F7)"), &dlg);
     grid_on->setChecked(checked(grid_action_));
     grid_col->addWidget(grid_on);
     const core::GridSettings gs = processor_->grid_settings();
@@ -11633,27 +11636,27 @@ void MainWindow::open_osnap_settings_dialog() {
     major->setRange(1, 100);
     major->setValue(gs.major);
     auto* grid_form = new QFormLayout;
-    grid_form->addRow(QStringLiteral("Grid X spacing:"), grid_x);
-    grid_form->addRow(QStringLiteral("Grid Y spacing:"), grid_y);
-    grid_form->addRow(QStringLiteral("Major line every:"), major);
-    auto* grid_hint = new QLabel(QStringLiteral("A spacing of 0 follows the zoom."), &dlg);
+    grid_form->addRow(Text::tr("Grid X spacing:"), grid_x);
+    grid_form->addRow(Text::tr("Grid Y spacing:"), grid_y);
+    grid_form->addRow(Text::tr("Major line every:"), major);
+    auto* grid_hint = new QLabel(Text::tr("A spacing of 0 follows the zoom."), &dlg);
     grid_hint->setEnabled(false);
     grid_form->addRow(QString(), grid_hint);
-    auto* grid_box = new QGroupBox(QStringLiteral("Grid spacing"), &dlg);
+    auto* grid_box = new QGroupBox(Text::tr("Grid spacing"), &dlg);
     grid_box->setLayout(grid_form);
     grid_col->addWidget(grid_box);
-    auto* adaptive = new QCheckBox(QStringLiteral("Adaptive grid"), &dlg);
+    auto* adaptive = new QCheckBox(Text::tr("Adaptive grid"), &dlg);
     adaptive->setChecked(gs.adaptive);
-    auto* subdivide = new QCheckBox(QStringLiteral("Allow subdivision below grid spacing"), &dlg);
+    auto* subdivide = new QCheckBox(Text::tr("Allow subdivision below grid spacing"), &dlg);
     subdivide->setChecked(gs.subdivide);
     subdivide->setEnabled(gs.adaptive);
-    auto* beyond = new QCheckBox(QStringLiteral("Display grid beyond Limits"), &dlg);
+    auto* beyond = new QCheckBox(Text::tr("Display grid beyond Limits"), &dlg);
     beyond->setChecked(gs.beyond_limits);
     auto* behaviour = new QVBoxLayout;
     behaviour->addWidget(adaptive);
     behaviour->addWidget(subdivide);
     behaviour->addWidget(beyond);
-    auto* behaviour_box = new QGroupBox(QStringLiteral("Grid behavior"), &dlg);
+    auto* behaviour_box = new QGroupBox(Text::tr("Grid behavior"), &dlg);
     behaviour_box->setLayout(behaviour);
     grid_col->addWidget(behaviour_box);
     grid_col->addStretch(1);
@@ -11663,12 +11666,12 @@ void MainWindow::open_osnap_settings_dialog() {
             snap_y->setValue(v);
         }
     });
-    tabs->addTab(snap_page, QStringLiteral("Snap and Grid"));
+    tabs->addTab(snap_page, Text::tr("Snap and Grid"));
 
     // Polar Tracking.
     auto* polar_page = new QWidget(&dlg);
     auto* pl = new QVBoxLayout(polar_page);
-    auto* polar_on = new QCheckBox(QStringLiteral("Polar Tracking On (F10)"), &dlg);
+    auto* polar_on = new QCheckBox(Text::tr("Polar Tracking On (F10)"), &dlg);
     polar_on->setChecked(checked(polar_action_));
     pl->addWidget(polar_on);
     auto* increment = new QComboBox(&dlg);
@@ -11677,7 +11680,7 @@ void MainWindow::open_osnap_settings_dialog() {
         increment->addItem(QString::fromLatin1(a));
     }
     increment->setCurrentText(QString::number(core::to_degrees(ts.polar_increment), 'g', 6));
-    auto* use_additional = new QCheckBox(QStringLiteral("Additional angles:"), &dlg);
+    auto* use_additional = new QCheckBox(Text::tr("Additional angles:"), &dlg);
     use_additional->setChecked(ts.use_additional);
     QStringList extra;
     for (const double a : ts.additional) {
@@ -11686,38 +11689,38 @@ void MainWindow::open_osnap_settings_dialog() {
     auto* additional = new QLineEdit(extra.join(QStringLiteral(", ")), &dlg);
     additional->setPlaceholderText(QStringLiteral("e.g. 12, 75"));
     auto* angle_form = new QFormLayout;
-    angle_form->addRow(QStringLiteral("Increment angle:"), increment);
+    angle_form->addRow(Text::tr("Increment angle:"), increment);
     angle_form->addRow(use_additional, additional);
-    auto* angle_box = new QGroupBox(QStringLiteral("Polar angle settings"), &dlg);
+    auto* angle_box = new QGroupBox(Text::tr("Polar angle settings"), &dlg);
     angle_box->setLayout(angle_form);
     pl->addWidget(angle_box);
-    auto* ortho_only = new QRadioButton(QStringLiteral("Track orthogonally only"), &dlg);
-    auto* all_polar = new QRadioButton(QStringLiteral("Track using all polar angle settings"), &dlg);
+    auto* ortho_only = new QRadioButton(Text::tr("Track orthogonally only"), &dlg);
+    auto* all_polar = new QRadioButton(Text::tr("Track using all polar angle settings"), &dlg);
     (ts.otrack_polar ? all_polar : ortho_only)->setChecked(true);
     auto* track_layout = new QVBoxLayout;
     track_layout->addWidget(ortho_only);
     track_layout->addWidget(all_polar);
-    auto* track_box = new QGroupBox(QStringLiteral("Object Snap Tracking Settings"), &dlg);
+    auto* track_box = new QGroupBox(Text::tr("Object Snap Tracking Settings"), &dlg);
     track_box->setLayout(track_layout);
     pl->addWidget(track_box);
-    auto* absolute = new QRadioButton(QStringLiteral("Absolute"), &dlg);
-    auto* relative = new QRadioButton(QStringLiteral("Relative to last segment"), &dlg);
+    auto* absolute = new QRadioButton(Text::tr("Absolute"), &dlg);
+    auto* relative = new QRadioButton(Text::tr("Relative to last segment"), &dlg);
     (ts.relative ? relative : absolute)->setChecked(true);
     auto* measure_layout = new QVBoxLayout;
     measure_layout->addWidget(absolute);
     measure_layout->addWidget(relative);
-    auto* measure_box = new QGroupBox(QStringLiteral("Polar Angle measurement"), &dlg);
+    auto* measure_box = new QGroupBox(Text::tr("Polar Angle measurement"), &dlg);
     measure_box->setLayout(measure_layout);
     pl->addWidget(measure_box);
     pl->addStretch(1);
-    tabs->addTab(polar_page, QStringLiteral("Polar Tracking"));
+    tabs->addTab(polar_page, Text::tr("Polar Tracking"));
 
     // Object Snap.
     auto* osnap_page = new QWidget(&dlg);
     auto* ol = new QVBoxLayout(osnap_page);
-    auto* osnap_on = new QCheckBox(QStringLiteral("Object Snap On (F3)"), &dlg);
+    auto* osnap_on = new QCheckBox(Text::tr("Object Snap On (F3)"), &dlg);
     osnap_on->setChecked(checked(osnap_action_));
-    auto* otrack_on = new QCheckBox(QStringLiteral("Object Snap Tracking On (F11)"), &dlg);
+    auto* otrack_on = new QCheckBox(Text::tr("Object Snap Tracking On (F11)"), &dlg);
     otrack_on->setChecked(checked(otrack_action_));
     auto* on_row = new QHBoxLayout;
     on_row->addWidget(osnap_on);
@@ -11733,12 +11736,12 @@ void MainWindow::open_osnap_settings_dialog() {
         boxes.emplace_back(bit, cb);
         ++row;
     }
-    auto* modes_box = new QGroupBox(QStringLiteral("Object Snap modes"), &dlg);
+    auto* modes_box = new QGroupBox(Text::tr("Object Snap modes"), &dlg);
     modes_box->setLayout(grid);
     ol->addWidget(modes_box);
     auto* pick_row = new QHBoxLayout;
-    auto* all = new QPushButton(QStringLiteral("Select All"), &dlg);
-    auto* none = new QPushButton(QStringLiteral("Clear All"), &dlg);
+    auto* all = new QPushButton(Text::tr("Select All"), &dlg);
+    auto* none = new QPushButton(Text::tr("Clear All"), &dlg);
     pick_row->addStretch(1);
     pick_row->addWidget(all);
     pick_row->addWidget(none);
@@ -11754,21 +11757,21 @@ void MainWindow::open_osnap_settings_dialog() {
             cb->setChecked(false);
         }
     });
-    tabs->addTab(osnap_page, QStringLiteral("Object Snap"));
+    tabs->addTab(osnap_page, Text::tr("Object Snap"));
 
     // Dynamic Input.
     auto* dyn_page = new QWidget(&dlg);
     auto* dl = new QVBoxLayout(dyn_page);
-    auto* dyn_on = new QCheckBox(QStringLiteral("Enable Dynamic Input (F12)"), &dlg);
+    auto* dyn_on = new QCheckBox(Text::tr("Enable Dynamic Input (F12)"), &dlg);
     dyn_on->setChecked(checked(dyn_action_));
     dl->addWidget(dyn_on);
-    auto* dyn_hint = new QLabel(QStringLiteral("Input at the cursor: the prompt, the coordinates and the "
+    auto* dyn_hint = new QLabel(Text::tr("Input at the cursor: the prompt, the coordinates and the "
                                                "lengths and angles of what is being drawn."),
                                 &dlg);
     dyn_hint->setWordWrap(true);
     dl->addWidget(dyn_hint);
     dl->addStretch(1);
-    tabs->addTab(dyn_page, QStringLiteral("Dynamic Input"));
+    tabs->addTab(dyn_page, Text::tr("Dynamic Input"));
 
     tabs->setCurrentIndex(std::clamp(s_drafting_tab, 0, tabs->count() - 1));
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
@@ -11978,7 +11981,7 @@ void MainWindow::update_title() {
     // With the performance overlay on: the frame rate and the build stamp, so a stale
     // binary is obvious at a glance.
     const int fps = viewport_ != nullptr ? static_cast<int>(viewport_->fps() + 0.5) : 0;
-    setWindowTitle(QStringLiteral("%1%2  —  %3  —  %4 FPS  —  build %5")
+    setWindowTitle(Text::tr("%1%2  —  %3  —  %4 FPS  —  build %5")
                        .arg(name, mark, app)
                        .arg(fps)
                        .arg(QString::fromStdString(std::string(core::build_id()))));
@@ -12015,8 +12018,8 @@ bool MainWindow::confirm_discard_if_dirty() {
         return true;
     }
     const auto choice = QMessageBox::warning(
-        this, QStringLiteral("Unsaved changes"),
-        QStringLiteral("The current drawing has unsaved changes. Save before continuing?"),
+        this, Text::tr("Unsaved changes"),
+        Text::tr("The current drawing has unsaved changes. Save before continuing?"),
         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
     if (choice == QMessageBox::Cancel) {
         return false;
@@ -12049,7 +12052,7 @@ void MainWindow::submit_save(const QString& path, bool dxf, bool r12) {
 QString MainWindow::confirm_unchanged_on_disk(std::uint64_t id, const QString& path) {
     // A save still under way changes the file too: let it finish, so that it is not taken for
     // somebody else's.
-    if (!pump_with_progress(QStringLiteral("Saving…"),
+    if (!pump_with_progress(Text::tr("Saving…"),
                             [this] { return viewport_->saves_handled() >= saves_submitted_; }, 60'000)) {
         return path; // the engine is busy: the save waits its turn behind the other one
     }
@@ -12059,7 +12062,7 @@ QString MainWindow::confirm_unchanged_on_disk(std::uint64_t id, const QString& p
         }
         if (d.read_only) {
             return save_path_with_extension(
-                QFileDialog::getSaveFileName(this, QStringLiteral("Save Drawing As (it is open read-only)"),
+                QFileDialog::getSaveFileName(this, Text::tr("Save Drawing As (it is open read-only)"),
                                              suggested_save_name(QStringLiteral(".musa")),
                                              QStringLiteral("Musa CAD (*.musa)")),
                 QStringLiteral(".musa"));
@@ -12068,13 +12071,13 @@ QString MainWindow::confirm_unchanged_on_disk(std::uint64_t id, const QString& p
         if (now == 0 || now == d.disk_stamp) {
             break;
         }
-        QMessageBox box(QMessageBox::Warning, QStringLiteral("File changed on disk"),
-                        QStringLiteral("%1 was changed by another program after you opened or last saved it. "
+        QMessageBox box(QMessageBox::Warning, Text::tr("File changed on disk"),
+                        Text::tr("%1 was changed by another program after you opened or last saved it. "
                                        "Saving now replaces those changes.")
                             .arg(QFileInfo(path).fileName()),
                         QMessageBox::NoButton, this);
-        QPushButton* other = box.addButton(QStringLiteral("Save As…"), QMessageBox::AcceptRole);
-        QPushButton* overwrite = box.addButton(QStringLiteral("Overwrite"), QMessageBox::DestructiveRole);
+        QPushButton* other = box.addButton(Text::tr("Save As…"), QMessageBox::AcceptRole);
+        QPushButton* overwrite = box.addButton(Text::tr("Overwrite"), QMessageBox::DestructiveRole);
         box.addButton(QMessageBox::Cancel);
         box.setDefaultButton(other);
         box.exec();
@@ -12085,7 +12088,7 @@ QString MainWindow::confirm_unchanged_on_disk(std::uint64_t id, const QString& p
             return {};
         }
         return save_path_with_extension(
-            QFileDialog::getSaveFileName(this, QStringLiteral("Save Drawing As"),
+            QFileDialog::getSaveFileName(this, Text::tr("Save Drawing As"),
                                          suggested_save_name(QStringLiteral(".musa")),
                                          QStringLiteral("Musa CAD (*.musa)")),
             QStringLiteral(".musa"));
@@ -12116,11 +12119,12 @@ bool MainWindow::selftest_vports() {
     // what was found, what is required, and platform-specific recovery steps.
     const QString gl_mac = ViewportWindow::gl_requirement_message(3, 3, QStringLiteral("test renderer"), true);
     const QString gl_pc = ViewportWindow::gl_requirement_message(3, 3, QStringLiteral("llvmpipe"), false);
+    const bool english = language() == QStringLiteral("en");
     const bool gl_msg_ok = gl_mac.contains(QStringLiteral("OpenGL 3.3 (test renderer)")) &&
                            gl_mac.contains(QStringLiteral("4.1 Core")) &&
-                           gl_mac.contains(QStringLiteral("local desktop session")) &&
+                           (!english || gl_mac.contains(QStringLiteral("local desktop session"))) &&
                            gl_pc.contains(QStringLiteral("OpenGL 3.3 (llvmpipe)")) &&
-                           gl_pc.contains(QStringLiteral("graphics driver")) &&
+                           (!english || gl_pc.contains(QStringLiteral("graphics driver"))) &&
                            !gl_pc.contains(QStringLiteral("Metal")) &&
                            gl_pc.contains(QStringLiteral("musacad --plot"));
     std::printf("[selftest] OpenGL requirement message (found / required / what helps): %s\n",
@@ -12230,7 +12234,7 @@ bool MainWindow::selftest_vports() {
         auto* tabs = qobject_cast<QTabWidget*>(tool_palettes_dock_->widget());
         QListWidget* hatches = nullptr;
         for (int i = 0; tabs != nullptr && i < tabs->count(); ++i) {
-            if (tabs->tabText(i) == QStringLiteral("Hatches and Fills")) {
+            if (tabs->tabText(i) == Text::tr("Hatches and Fills")) {
                 hatches = qobject_cast<QListWidget*>(tabs->widget(i));
             }
         }
@@ -12313,14 +12317,14 @@ QString MainWindow::open_path_with_references(const QString& path, bool dxf) {
     const QString name = QFileInfo(path).fileName();
     QMessageBox box(this);
     box.setIcon(QMessageBox::Question);
-    box.setWindowTitle(QStringLiteral("Open %1").arg(name));
-    box.setText(QStringLiteral("%1 uses other files kept beside it: external references or images.")
+    box.setWindowTitle(Text::tr("Open %1").arg(name));
+    box.setText(Text::tr("%1 uses other files kept beside it: external references or images.")
                     .arg(name));
-    box.setInformativeText(QStringLiteral(
+    box.setInformativeText(Text::tr(
         "Musa CAD runs in a sandbox and was given only this one file. Choose the folder that "
         "contains it so those files can load too."));
-    QPushButton* choose = box.addButton(QStringLiteral("Choose Folder…"), QMessageBox::AcceptRole);
-    QPushButton* without = box.addButton(QStringLiteral("Open Without Them"), QMessageBox::ActionRole);
+    QPushButton* choose = box.addButton(Text::tr("Choose Folder…"), QMessageBox::AcceptRole);
+    QPushButton* without = box.addButton(Text::tr("Open Without Them"), QMessageBox::ActionRole);
     QPushButton* cancel = box.addButton(QMessageBox::Cancel);
     box.setDefaultButton(choose);
     box.setEscapeButton(cancel);
@@ -12332,7 +12336,7 @@ QString MainWindow::open_path_with_references(const QString& path, bool dxf) {
         return QString();
     }
     const QString dir =
-        QFileDialog::getExistingDirectory(this, QStringLiteral("Folder containing %1").arg(name));
+        QFileDialog::getExistingDirectory(this, Text::tr("Folder containing %1").arg(name));
     const QString inside = dir.isEmpty() ? QString() : QDir(dir).filePath(name);
     if (!inside.isEmpty() && QFileInfo(inside).isFile()) {
         return inside; // relative xref and image paths resolve against this folder
@@ -12354,15 +12358,15 @@ QString MainWindow::export_path_with_images(const QString& path) {
     const QString name = QFileInfo(path).fileName();
     QMessageBox box(this);
     box.setIcon(QMessageBox::Question);
-    box.setWindowTitle(QStringLiteral("Export DXF"));
-    box.setText(QStringLiteral("The drawing embeds %1 %2, and DXF keeps images as separate files "
+    box.setWindowTitle(Text::tr("Export DXF"));
+    box.setText(Text::tr("The drawing embeds %1 %2, and DXF keeps images as separate files "
                                "beside the drawing.")
                     .arg(images)
-                    .arg(images == 1 ? QStringLiteral("image") : QStringLiteral("images")));
-    box.setInformativeText(QStringLiteral(
+                    .arg(images == 1 ? Text::tr("image") : Text::tr("images")));
+    box.setInformativeText(Text::tr(
         "Musa CAD runs in a sandbox and may write only the one file you chose. Choose the "
         "folder to export %1 into, so the images can be written there too.").arg(name));
-    QPushButton* choose = box.addButton(QStringLiteral("Choose Folder…"), QMessageBox::AcceptRole);
+    QPushButton* choose = box.addButton(Text::tr("Choose Folder…"), QMessageBox::AcceptRole);
     QPushButton* cancel = box.addButton(QMessageBox::Cancel);
     box.setDefaultButton(choose);
     box.setEscapeButton(cancel);
@@ -12370,7 +12374,7 @@ QString MainWindow::export_path_with_images(const QString& path) {
     if (box.clickedButton() != choose) {
         return QString();
     }
-    const QString dir = QFileDialog::getExistingDirectory(this, QStringLiteral("Export %1 into").arg(name));
+    const QString dir = QFileDialog::getExistingDirectory(this, Text::tr("Export %1 into").arg(name));
     if (dir.isEmpty()) {
         return QString();
     }
@@ -12378,8 +12382,8 @@ QString MainWindow::export_path_with_images(const QString& path) {
     // The save dialog confirmed replacing a file only in the folder it showed; a
     // same-named file in a different folder gets its own confirmation.
     if (QFileInfo::exists(target) && !QFileInfo::exists(path) &&
-        QMessageBox::question(this, QStringLiteral("Export DXF"),
-                              QStringLiteral("%1 already exists in that folder. Replace it?").arg(name)) !=
+        QMessageBox::question(this, Text::tr("Export DXF"),
+                              Text::tr("%1 already exists in that folder. Replace it?").arg(name)) !=
             QMessageBox::Yes) {
         return QString();
     }
@@ -12488,14 +12492,14 @@ bool MainWindow::confirm_open_elsewhere(const QString& path, bool& read_only) {
     }
     const QString user = QString::fromStdString(holder->user);
     const QString computer = QString::fromStdString(holder->computer);
-    QMessageBox box(QMessageBox::Warning, QStringLiteral("Drawing in use"),
-                    QStringLiteral("%1 is open in another Musa CAD: %2 on %3.")
-                        .arg(QFileInfo(path).fileName(), user.isEmpty() ? QStringLiteral("somebody") : user,
-                             computer.isEmpty() ? QStringLiteral("another computer") : computer),
+    QMessageBox box(QMessageBox::Warning, Text::tr("Drawing in use"),
+                    Text::tr("%1 is open in another Musa CAD: %2 on %3.")
+                        .arg(QFileInfo(path).fileName(), user.isEmpty() ? Text::tr("somebody") : user,
+                             computer.isEmpty() ? Text::tr("another computer") : computer),
                     QMessageBox::NoButton, this);
     box.setTextFormat(Qt::PlainText);
-    box.setInformativeText(QStringLiteral("You can open it read-only, and save your changes under another name."));
-    QPushButton* open = box.addButton(QStringLiteral("Open Read-Only"), QMessageBox::AcceptRole);
+    box.setInformativeText(Text::tr("You can open it read-only, and save your changes under another name."));
+    QPushButton* open = box.addButton(Text::tr("Open Read-Only"), QMessageBox::AcceptRole);
     box.addButton(QMessageBox::Cancel);
     box.setDefaultButton(open);
     box.exec();
@@ -12525,13 +12529,13 @@ void MainWindow::file_open() {
 #if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
     const QString musa = QStringLiteral("*.musa"), dwg = QStringLiteral("*.dwg"), dxf = QStringLiteral("*.dxf");
 #else
-    const QString musa = QStringLiteral("*.musa *.MUSA"), dwg = QStringLiteral("*.dwg *.DWG"),
-                  dxf = QStringLiteral("*.dxf *.DXF");
+    const QString musa = Text::tr("*.musa *.MUSA"), dwg = Text::tr("*.dwg *.DWG"),
+                  dxf = Text::tr("*.dxf *.DXF");
 #endif
     // All files too: a drawing saved without its extension can still be found (#109).
     open_drawings(QFileDialog::getOpenFileNames(
-        this, QStringLiteral("Open Drawing"), QString(),
-        QStringLiteral("Drawings (%1 %2 %3);;Musa CAD (%1);;DWG (%2);;DXF (%3);;All files (*)").arg(musa, dwg, dxf)));
+        this, Text::tr("Open Drawing"), QString(),
+        Text::tr("Drawings (%1 %2 %3);;Musa CAD (%1);;DWG (%2);;DXF (%3);;All files (*)").arg(musa, dwg, dxf)));
 }
 
 void MainWindow::file_save() {
@@ -12544,7 +12548,7 @@ void MainWindow::file_save() {
 }
 
 void MainWindow::file_save_as() {
-    const QString path = QFileDialog::getSaveFileName(this, QStringLiteral("Save Drawing As"),
+    const QString path = QFileDialog::getSaveFileName(this, Text::tr("Save Drawing As"),
                                                       suggested_save_name(QStringLiteral(".musa")),
                                                       QStringLiteral("Musa CAD (*.musa)"));
     save_to(save_path_with_extension(path, QStringLiteral(".musa")), false);
@@ -12594,14 +12598,14 @@ void MainWindow::sync_layout_tabs() {
 void MainWindow::layout_tab_menu(int index, QPoint global) {
     using Op = core::LayoutCommand::Op;
     QMenu menu(this);
-    QAction* add = menu.addAction(QStringLiteral("New layout"));
+    QAction* add = menu.addAction(Text::tr("New layout"));
     QAction* rename = nullptr;
     QAction* remove = nullptr;
     QString current;
     if (index > 0 && layout_tabs_ != nullptr) {
         current = layout_tabs_->tabText(index);
-        rename = menu.addAction(QStringLiteral("Rename \"%1\"\u2026").arg(current));
-        remove = menu.addAction(QStringLiteral("Delete \"%1\"").arg(current));
+        rename = menu.addAction(Text::tr("Rename \"%1\"\u2026").arg(current));
+        remove = menu.addAction(Text::tr("Delete \"%1\"").arg(current));
     }
     QAction* chosen = menu.exec(global);
     if (chosen == nullptr) {
@@ -12609,17 +12613,17 @@ void MainWindow::layout_tab_menu(int index, QPoint global) {
     }
     if (chosen == add) {
         bool ok = false;
-        const QString name = QInputDialog::getText(this, QStringLiteral("New layout"),
-                                                   QStringLiteral("Layout name:"), QLineEdit::Normal,
-                                                   QStringLiteral("Layout%1").arg(layout_tabs_->count()), &ok);
+        const QString name = QInputDialog::getText(this, Text::tr("New layout"),
+                                                   Text::tr("Layout name:"), QLineEdit::Normal,
+                                                   Text::tr("Layout%1").arg(layout_tabs_->count()), &ok);
         if (ok && !name.trimmed().isEmpty()) {
             engine_->submit(core::LayoutCommand{Op::New, name.trimmed().toStdString(), std::string(),
                                                 processor_->begin_group()});
         }
     } else if (chosen == rename) {
         bool ok = false;
-        const QString name = QInputDialog::getText(this, QStringLiteral("Rename layout"),
-                                                   QStringLiteral("New name:"), QLineEdit::Normal, current, &ok);
+        const QString name = QInputDialog::getText(this, Text::tr("Rename layout"),
+                                                   Text::tr("New name:"), QLineEdit::Normal, current, &ok);
         if (ok && !name.trimmed().isEmpty() && name.trimmed() != current) {
             engine_->submit(core::LayoutCommand{Op::Rename, current.toStdString(),
                                                 name.trimmed().toStdString(), processor_->begin_group()});
@@ -12640,7 +12644,7 @@ void MainWindow::sync_document_tabs() {
     }
     const std::uint64_t active = viewport_->active_document_id();
     const auto label = [](const core::DocumentInfo& d) {
-        return QString::fromStdString(d.name) + (d.read_only ? QStringLiteral(" (read-only)") : QString()) +
+        return QString::fromStdString(d.name) + (d.read_only ? Text::tr(" (read-only)") : QString()) +
                (d.dirty ? QStringLiteral(" *") : QString());
     };
     if (drawing_locks_) {
@@ -12759,8 +12763,8 @@ bool MainWindow::prompt_save_document(std::uint64_t id, const QString& name, con
         switch_to_document(id); // make it active so Save targets the right store (FIFO)
     }
     const auto choice = QMessageBox::warning(
-        this, QStringLiteral("Unsaved changes"),
-        QStringLiteral("Save changes to %1?").arg(name),
+        this, Text::tr("Unsaved changes"),
+        Text::tr("Save changes to %1?").arg(name),
         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
     if (choice == QMessageBox::Cancel) {
         return false;
@@ -12769,7 +12773,7 @@ bool MainWindow::prompt_save_document(std::uint64_t id, const QString& name, con
         saving_on_quit_.push_back(id);
         QString p = path;
         if (p.isEmpty()) {
-            p = QFileDialog::getSaveFileName(this, QStringLiteral("Save Drawing As"),
+            p = QFileDialog::getSaveFileName(this, Text::tr("Save Drawing As"),
                                              suggested_save_name(QStringLiteral(".musa")),
                                              QStringLiteral("Musa CAD (*.musa)"));
             if (p.isEmpty()) {
@@ -12789,10 +12793,10 @@ void MainWindow::close_document_tab(std::uint64_t id) {
         return;
     }
     if (viewport_->block_editor()) {
-        QMessageBox::information(this, QStringLiteral("Block Editor"),
+        QMessageBox::information(this, Text::tr("Block Editor"),
                                  viewport_->block_test()
-                                     ? QStringLiteral("Close Test Block, then close the Block Editor before closing drawings.")
-                                     : QStringLiteral("Close the Block Editor before closing drawings. Choose whether to save its changes there."));
+                                     ? Text::tr("Close Test Block, then close the Block Editor before closing drawings.")
+                                     : Text::tr("Close the Block Editor before closing drawings. Choose whether to save its changes there."));
         return;
     }
     bool found = false;
@@ -12835,10 +12839,10 @@ bool MainWindow::save_all_before_quit() {
         return true;
     }
     if (viewport_->block_editor()) {
-        QMessageBox::information(this, QStringLiteral("Block Editor"),
+        QMessageBox::information(this, Text::tr("Block Editor"),
                                  viewport_->block_test()
-                                     ? QStringLiteral("Close Test Block, then close the Block Editor before quitting.")
-                                     : QStringLiteral("Close the Block Editor before quitting. Choose whether to save its changes there."));
+                                     ? Text::tr("Close Test Block, then close the Block Editor before quitting.")
+                                     : Text::tr("Close the Block Editor before quitting. Choose whether to save its changes there."));
         return false;
     }
     saving_on_quit_.clear();
@@ -12862,10 +12866,10 @@ bool MainWindow::save_all_before_quit() {
         }
         return names;
     };
-    pump_with_progress(QStringLiteral("Saving…"), [&unsaved] { return unsaved().isEmpty(); }, 10'000);
+    pump_with_progress(Text::tr("Saving…"), [&unsaved] { return unsaved().isEmpty(); }, 10'000);
     if (const QStringList names = unsaved(); !names.isEmpty()) {
-        QMessageBox::warning(this, QStringLiteral("Not saved"),
-                             QStringLiteral("%1 could not be saved, so Musa CAD stays open. The command line says "
+        QMessageBox::warning(this, Text::tr("Not saved"),
+                             Text::tr("%1 could not be saved, so Musa CAD stays open. The command line says "
                                             "why. Save it somewhere else, or close it without saving.")
                                  .arg(names.join(QStringLiteral(", "))));
         return false;
@@ -12874,18 +12878,18 @@ bool MainWindow::save_all_before_quit() {
 }
 
 void MainWindow::file_import_dxf() {
-    const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Import DXF"), QString(),
+    const QString path = QFileDialog::getOpenFileName(this, Text::tr("Import DXF"), QString(),
                                                       QStringLiteral("DXF (*.dxf)"));
     open_from(path, true); // a new tab; current work is untouched
 }
 
 void MainWindow::file_export_dxf() {
-    const QString r2000 = QStringLiteral("AutoCAD 2000 DXF (*.dxf)");
-    const QString r12 = QStringLiteral("AutoCAD R12 DXF, for CNC, laser and older programs (*.dxf)");
+    const QString r2000 = Text::tr("AutoCAD 2000 DXF (*.dxf)");
+    const QString r12 = Text::tr("AutoCAD R12 DXF, for CNC, laser and older programs (*.dxf)");
     QSettings settings;
     QString chosen =
         settings.value(QStringLiteral("export/dxf_version")).toString() == QStringLiteral("R12") ? r12 : r2000;
-    const QString path = QFileDialog::getSaveFileName(this, QStringLiteral("Export DXF"),
+    const QString path = QFileDialog::getSaveFileName(this, Text::tr("Export DXF"),
                                                       suggested_save_name(QStringLiteral(".dxf")),
                                                       r2000 + QStringLiteral(";;") + r12, &chosen);
     if (path.isEmpty()) {
@@ -12906,8 +12910,8 @@ bool MainWindow::offer_dwg_setup(const QString& title) {
     box.setIcon(QMessageBox::Information);
     box.setWindowTitle(title);
     box.setText(DwgConverter::install_hint());
-    QPushButton* dl = box.addButton(QStringLiteral("Download ODA File Converter…"), QMessageBox::AcceptRole);
-    QPushButton* cfg = box.addButton(QStringLiteral("DWG Setup…"), QMessageBox::ActionRole);
+    QPushButton* dl = box.addButton(Text::tr("Download ODA File Converter…"), QMessageBox::AcceptRole);
+    QPushButton* cfg = box.addButton(Text::tr("DWG Setup…"), QMessageBox::ActionRole);
     box.addButton(QMessageBox::Cancel);
     box.exec();
     command_widget_->append_line(DwgConverter::install_hint().toStdString());
@@ -12924,18 +12928,18 @@ bool MainWindow::offer_dwg_setup(const QString& title) {
 QString MainWindow::download_dwg_converter() {
     const OdaInstaller::Release known = OdaInstaller::fallback_release();
     if (known.filename.isEmpty()) {
-        QMessageBox::information(this, QStringLiteral("Download ODA File Converter"),
-                                 QStringLiteral("The Open Design Alliance publishes no ODA File Converter "
+        QMessageBox::information(this, Text::tr("Download ODA File Converter"),
+                                 Text::tr("The Open Design Alliance publishes no ODA File Converter "
                                                 "for this platform (%1 %2).")
                                      .arg(QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture()));
         return {};
     }
     // The acknowledgement: what is fetched, from where, to where, under whose terms.
     QDialog ack(this);
-    ack.setWindowTitle(QStringLiteral("Download ODA File Converter"));
+    ack.setWindowTitle(Text::tr("Download ODA File Converter"));
     auto* v = new QVBoxLayout(&ack);
     auto* text = new QLabel(
-        QStringLiteral(
+        Text::tr(
             "Musa CAD will download ODA File Converter from the Open Design Alliance "
             "(opendesign.com), about %1 MB, and keep it in:\n%2\n\n"
             "ODA File Converter is a separate program published under the Open Design "
@@ -12948,7 +12952,7 @@ QString MainWindow::download_dwg_converter() {
     text->setWordWrap(true);
     v->addWidget(text);
     if (DwgConverter::in_flatpak() && qEnvironmentVariable("DISPLAY").isEmpty()) {
-        auto* fp = new QLabel(QStringLiteral(
+        auto* fp = new QLabel(Text::tr(
             "Inside the Flatpak the converter runs outside the sandbox (it needs an X11 "
             "display, which the sandbox has none of under Wayland). Allow that once with:\n"
             "    flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD"), &ack);
@@ -12956,15 +12960,15 @@ QString MainWindow::download_dwg_converter() {
         fp->setTextInteractionFlags(Qt::TextSelectableByMouse);
         v->addWidget(fp);
     }
-    auto* link = new QLabel(QStringLiteral("<a href=\"%1\">The ODA File Converter page at opendesign.com</a>")
+    auto* link = new QLabel(Text::tr("<a href=\"%1\">The ODA File Converter page at opendesign.com</a>")
                                 .arg(OdaInstaller::page_url().toString()), &ack);
     link->setOpenExternalLinks(true);
     v->addWidget(link);
-    auto* accept = new QCheckBox(QStringLiteral("I accept the Open Design Alliance's terms for ODA File Converter"), &ack);
+    auto* accept = new QCheckBox(Text::tr("I accept the Open Design Alliance's terms for ODA File Converter"), &ack);
     accept->setObjectName(QStringLiteral("OdaAccept"));
     v->addWidget(accept);
     auto* bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &ack);
-    bb->button(QDialogButtonBox::Ok)->setText(QStringLiteral("Download"));
+    bb->button(QDialogButtonBox::Ok)->setText(Text::tr("Download"));
     bb->button(QDialogButtonBox::Ok)->setEnabled(false);
     connect(accept, &QCheckBox::toggled, bb->button(QDialogButtonBox::Ok), &QPushButton::setEnabled);
     connect(bb, &QDialogButtonBox::accepted, &ack, &QDialog::accept);
@@ -12975,8 +12979,8 @@ QString MainWindow::download_dwg_converter() {
     }
 
     // The download, with progress and a Cancel.
-    QProgressDialog dlg(QStringLiteral("Reading the download page…"), QStringLiteral("Cancel"), 0, 100, this);
-    dlg.setWindowTitle(QStringLiteral("Download ODA File Converter"));
+    QProgressDialog dlg(Text::tr("Reading the download page…"), Text::tr("Cancel"), 0, 100, this);
+    dlg.setWindowTitle(Text::tr("Download ODA File Converter"));
     dlg.setWindowModality(Qt::ApplicationModal);
     dlg.setMinimumDuration(0);
     dlg.setAutoClose(false);
@@ -12991,7 +12995,7 @@ QString MainWindow::download_dwg_converter() {
         if (total > 0) {
             dlg.setMaximum(100);
             dlg.setValue(static_cast<int>(done * 100 / total));
-            dlg.setLabelText(QStringLiteral("Downloading… %1 of %2 MB").arg(done / 1'000'000).arg(total / 1'000'000));
+            dlg.setLabelText(Text::tr("Downloading… %1 of %2 MB").arg(done / 1'000'000).arg(total / 1'000'000));
         } else {
             dlg.setMaximum(0);
         }
@@ -13009,7 +13013,7 @@ QString MainWindow::download_dwg_converter() {
     dlg.close();
     if (!ok) {
         if (result != QStringLiteral("Cancelled.")) {
-            QMessageBox::warning(this, QStringLiteral("Download ODA File Converter"), result);
+            QMessageBox::warning(this, Text::tr("Download ODA File Converter"), result);
             command_widget_->append_line(result.toStdString());
         }
         return {};
@@ -13020,32 +13024,32 @@ QString MainWindow::download_dwg_converter() {
     QString program;
     QString err;
     const bool unpacked = run_with_progress(
-        QStringLiteral("Unpacking ODA File Converter…"),
+        Text::tr("Unpacking ODA File Converter…"),
         [&](QString& e) { return OdaInstaller::install_from_file(archive, program, e); }, err);
     if (!unpacked) {
-        QMessageBox::warning(this, QStringLiteral("Download ODA File Converter"), err);
+        QMessageBox::warning(this, Text::tr("Download ODA File Converter"), err);
         command_widget_->append_line(err.toStdString());
         return {};
     }
     QSettings().setValue(QStringLiteral("io/dwg_converter_path"), program);
     const QString note =
         (installer.release().version.isEmpty()
-             ? QStringLiteral("ODA File Converter is installed at %1. DWG import and export use it from now on.")
+             ? Text::tr("ODA File Converter is installed at %1. DWG import and export use it from now on.")
                    .arg(QDir::toNativeSeparators(program))
-             : QStringLiteral("ODA File Converter %1 is installed at %2. DWG import and export use it from now on.")
+             : Text::tr("ODA File Converter %1 is installed at %2. DWG import and export use it from now on.")
                    .arg(installer.release().version, QDir::toNativeSeparators(program)));
     command_widget_->append_line(note.toStdString());
-    QMessageBox::information(this, QStringLiteral("Download ODA File Converter"), note);
+    QMessageBox::information(this, Text::tr("Download ODA File Converter"), note);
     return program;
 }
 
 void MainWindow::configure_dwg_converter() {
     QDialog dlg(this);
-    dlg.setWindowTitle(QStringLiteral("DWG Converter Setup"));
+    dlg.setWindowTitle(Text::tr("DWG Converter Setup"));
     auto* v = new QVBoxLayout(&dlg);
 
     auto* info = new QLabel(
-        QStringLiteral(
+        Text::tr(
             "DWG import and export run through a separate converter program; Musa CAD never "
             "bundles one (it stays LGPL-clean).\n"
             "  • Download ODA File Converter: Musa CAD fetches the free converter from the Open "
@@ -13064,14 +13068,14 @@ void MainWindow::configure_dwg_converter() {
     // host through flatpak-spawn once the user has granted that portal access.
     QCheckBox* host_box = nullptr;
     if (DwgConverter::in_flatpak()) {
-        host_box = new QCheckBox(QStringLiteral("Use a converter installed on the host (Flatpak)"), &dlg);
+        host_box = new QCheckBox(Text::tr("Use a converter installed on the host (Flatpak)"), &dlg);
         host_box->setObjectName(QStringLiteral("DwgHostMode"));
         host_box->setChecked(DwgConverter::host_mode());
-        host_box->setToolTip(QStringLiteral(
+        host_box->setToolTip(Text::tr(
             "Looks the converter up and runs it outside the sandbox. Allow it once with:\n"
             "flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD"));
         v->addWidget(host_box);
-        auto* how = new QLabel(QStringLiteral(
+        auto* how = new QLabel(Text::tr(
             "Inside the Flatpak the converter must be installed on your system and Musa CAD "
             "allowed to run it there:\n    flatpak override --user --talk-name=org.freedesktop.Flatpak "
             "org.musacad.MusaCAD"), &dlg);
@@ -13085,8 +13089,8 @@ void MainWindow::configure_dwg_converter() {
     h->setContentsMargins(0, 0, 0, 0);
     auto* path_edit = new QLineEdit(
         QSettings().value(QStringLiteral("io/dwg_converter_path")).toString(), row);
-    path_edit->setPlaceholderText(QStringLiteral("converter path (blank = auto-detect on PATH)"));
-    auto* browse = new QPushButton(QStringLiteral("Browse…"), row);
+    path_edit->setPlaceholderText(Text::tr("converter path (blank = auto-detect on PATH)"));
+    auto* browse = new QPushButton(Text::tr("Browse…"), row);
     h->addWidget(path_edit);
     h->addWidget(browse);
     v->addWidget(row);
@@ -13101,18 +13105,18 @@ void MainWindow::configure_dwg_converter() {
                                                                              : DwgConverter::from_program(p);
         if (c.available()) {
             const bool managed = c.program() == OdaInstaller::installed_program();
-            status->setText(QStringLiteral("✔ Detected: %1 — %2%3%4")
+            status->setText(Text::tr("✔ Detected: %1 — %2%3%4")
                                 .arg(DwgConverter::kind_name(c.kind()), c.program(),
-                                     managed ? QStringLiteral(" (downloaded by Musa CAD)") : QString(),
-                                     c.on_host() ? QStringLiteral(" (on the host)") : QString()));
+                                     managed ? Text::tr(" (downloaded by Musa CAD)") : QString(),
+                                     c.on_host() ? Text::tr(" (on the host)") : QString()));
         } else if (DwgConverter::host_mode()) {
             status->setText(p.isEmpty()
-                                ? QStringLiteral("✗ No converter found on the host's PATH (is the "
+                                ? Text::tr("✗ No converter found on the host's PATH (is the "
                                                  "flatpak override in place?).")
-                                : QStringLiteral("✗ No converter at that path on the host."));
+                                : Text::tr("✗ No converter at that path on the host."));
         } else {
-            status->setText(p.isEmpty() ? QStringLiteral("✗ No converter found on PATH.")
-                                        : QStringLiteral("✗ No converter at that path."));
+            status->setText(p.isEmpty() ? Text::tr("✗ No converter found on PATH.")
+                                        : Text::tr("✗ No converter at that path."));
         }
     };
     connect(path_edit, &QLineEdit::textChanged, &dlg, [refresh] { refresh(); });
@@ -13120,7 +13124,7 @@ void MainWindow::configure_dwg_converter() {
         connect(host_box, &QCheckBox::toggled, &dlg, [refresh](bool) { refresh(); });
     }
     connect(browse, &QPushButton::clicked, &dlg, [&dlg, path_edit] {
-        const QString f = QFileDialog::getOpenFileName(&dlg, QStringLiteral("Select DWG converter"));
+        const QString f = QFileDialog::getOpenFileName(&dlg, Text::tr("Select DWG converter"));
         if (!f.isEmpty()) {
             path_edit->setText(f);
         }
@@ -13129,13 +13133,13 @@ void MainWindow::configure_dwg_converter() {
     auto* links = new QWidget(&dlg);
     auto* lh = new QHBoxLayout(links);
     lh->setContentsMargins(0, 0, 0, 0);
-    auto* detect = new QPushButton(QStringLiteral("Auto-detect on PATH"), links);
-    auto* oda = new QPushButton(QStringLiteral("Download ODA File Converter…"), links);
+    auto* detect = new QPushButton(Text::tr("Auto-detect on PATH"), links);
+    auto* oda = new QPushButton(Text::tr("Download ODA File Converter…"), links);
     oda->setObjectName(QStringLiteral("DwgDownloadOda"));
-    auto* remove = new QPushButton(QStringLiteral("Remove downloaded"), links);
+    auto* remove = new QPushButton(Text::tr("Remove downloaded"), links);
     remove->setObjectName(QStringLiteral("DwgRemoveOda"));
     remove->setEnabled(!OdaInstaller::installed_program().isEmpty());
-    auto* ldwg = new QPushButton(QStringLiteral("Get LibreDWG…"), links);
+    auto* ldwg = new QPushButton(Text::tr("Get LibreDWG…"), links);
     lh->addWidget(detect);
     lh->addWidget(oda);
     lh->addWidget(remove);
@@ -13155,14 +13159,14 @@ void MainWindow::configure_dwg_converter() {
         }
     });
     connect(remove, &QPushButton::clicked, &dlg, [this, &dlg, path_edit, remove, refresh] {
-        if (QMessageBox::question(&dlg, QStringLiteral("Remove ODA File Converter"),
-                                  QStringLiteral("Delete the ODA File Converter that Musa CAD downloaded (%1)?")
+        if (QMessageBox::question(&dlg, Text::tr("Remove ODA File Converter"),
+                                  Text::tr("Delete the ODA File Converter that Musa CAD downloaded (%1)?")
                                       .arg(QDir::toNativeSeparators(OdaInstaller::install_dir()))) != QMessageBox::Yes) {
             return;
         }
         QString err;
         if (!OdaInstaller::remove_installed(err)) {
-            QMessageBox::warning(&dlg, QStringLiteral("Remove ODA File Converter"), err);
+            QMessageBox::warning(&dlg, Text::tr("Remove ODA File Converter"), err);
             return;
         }
         if (path_edit->text().trimmed().startsWith(OdaInstaller::install_dir())) {
@@ -13249,7 +13253,7 @@ bool MainWindow::pump_with_progress(const QString& label, const std::function<bo
 }
 
 void MainWindow::file_import_dwg() {
-    const QString dwg = QFileDialog::getOpenFileName(this, QStringLiteral("Import DWG"), QString(),
+    const QString dwg = QFileDialog::getOpenFileName(this, Text::tr("Import DWG"), QString(),
                                                      QStringLiteral("DWG (*.dwg)"));
     if (!dwg.isEmpty()) {
         open_dwg(dwg, true);
@@ -13259,7 +13263,7 @@ void MainWindow::file_import_dwg() {
 void MainWindow::open_dwg(const QString& dwg, bool log_beside) {
     DwgConverter conv = DwgConverter::discover();
     if (!conv.available()) {
-        if (offer_dwg_setup(QStringLiteral("Open DWG"))) {
+        if (offer_dwg_setup(Text::tr("Open DWG"))) {
             conv = DwgConverter::discover(); // the user may have configured one
         }
         if (!conv.available()) {
@@ -13271,10 +13275,10 @@ void MainWindow::open_dwg(const QString& dwg, bool log_beside) {
     const QTemporaryDir folder;
     const QString tmp = (folder.isValid() ? QDir(folder.path()) : QDir::temp()).filePath(QStringLiteral("musacad_dwgin.dxf"));
     QString err;
-    if (!run_with_progress(QStringLiteral("Converting DWG…"),
+    if (!run_with_progress(Text::tr("Converting DWG…"),
                            [&](QString& e) { return conv.to_dxf(dwg, tmp, e); }, err)) {
         command_widget_->append_line("The DWG could not be opened: " + err.toStdString());
-        QMessageBox::warning(this, QStringLiteral("Open DWG"), err);
+        QMessageBox::warning(this, Text::tr("Open DWG"), err);
         return;
     }
     const std::uint64_t sv0 = viewport_->status_version();
@@ -13284,7 +13288,7 @@ void MainWindow::open_dwg(const QString& dwg, bool log_beside) {
     // blank window. The status change also carries the importer's itemised gap catalog
     // ("Imported N ...; skipped K unsupported (HATCH x12, ...)"), logged next to the
     // source so migration gaps are recorded, not silently dropped.
-    pump_with_progress(QStringLiteral("Loading drawing…"),
+    pump_with_progress(Text::tr("Loading drawing…"),
                        [this, sv0] { return viewport_->status_version() != sv0; }, 600'000);
     const std::string summary = viewport_->last_status();
     if (!summary.empty() && (!log_beside || portal_file_grant(dwg))) {
@@ -13306,14 +13310,14 @@ void MainWindow::open_dwg(const QString& dwg, bool log_beside) {
 void MainWindow::file_export_dwg() {
     DwgConverter conv = DwgConverter::discover();
     if (!conv.available()) {
-        if (offer_dwg_setup(QStringLiteral("DWG export"))) {
+        if (offer_dwg_setup(Text::tr("DWG export"))) {
             conv = DwgConverter::discover();
         }
         if (!conv.available()) {
             return;
         }
     }
-    QString dwg = QFileDialog::getSaveFileName(this, QStringLiteral("Export DWG"),
+    QString dwg = QFileDialog::getSaveFileName(this, Text::tr("Export DWG"),
                                                suggested_save_name(QStringLiteral(".dwg")),
                                                QStringLiteral("DWG (*.dwg)"));
     if (dwg.isEmpty()) {
@@ -13325,7 +13329,7 @@ void MainWindow::file_export_dwg() {
     QFile::remove(tmp);
     save_to(tmp, true);
     const bool staged = pump_with_progress(
-        QStringLiteral("Preparing DXF…"),
+        Text::tr("Preparing DXF…"),
         [&tmp] {
             const QFileInfo fi(tmp);
             return fi.exists() && fi.size() > 0;
@@ -13333,20 +13337,20 @@ void MainWindow::file_export_dwg() {
         600'000);
     if (!staged) {
         command_widget_->append_line("DWG export failed: could not write the intermediate DXF.");
-        QMessageBox::warning(this, QStringLiteral("DWG export"),
-                             QStringLiteral("Could not write the intermediate DXF."));
+        QMessageBox::warning(this, Text::tr("DWG export"),
+                             Text::tr("Could not write the intermediate DXF."));
         return;
     }
     // Stage 2: convert DXF -> DWG (two-stage lossy: capped by DXF export then the
     // converter). Default DWG version ACAD2018 (widely compatible).
     QString err;
-    if (!run_with_progress(QStringLiteral("Exporting DWG…"),
+    if (!run_with_progress(Text::tr("Exporting DWG…"),
                            [&](QString& e) {
                                return conv.to_dwg(tmp, dwg, QStringLiteral("ACAD2018"), e);
                            },
                            err)) {
         command_widget_->append_line("DWG export failed: " + err.toStdString());
-        QMessageBox::warning(this, QStringLiteral("DWG export"), err);
+        QMessageBox::warning(this, Text::tr("DWG export"), err);
         QFile::remove(tmp);
         return;
     }
@@ -13421,17 +13425,17 @@ void show_report_dialog(QWidget* parent, const QString& title, const QString& le
     view->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     view->setPlainText(text);
     lay->addWidget(view, 1);
-    auto* where = new QLabel(QStringLiteral("Saved as %1").arg(QDir::toNativeSeparators(path)), &dlg);
+    auto* where = new QLabel(Text::tr("Saved as %1").arg(QDir::toNativeSeparators(path)), &dlg);
     where->setTextInteractionFlags(Qt::TextSelectableByMouse);
     where->setStyleSheet(QStringLiteral("color: palette(mid);"));
     lay->addWidget(where);
 
     auto* row = new QHBoxLayout;
     row->setSpacing(8);
-    auto* open_folder = new QPushButton(QStringLiteral("Open Folder"), &dlg);
-    auto* copy = new QPushButton(QStringLiteral("Copy"), &dlg);
-    auto* save_as = new QPushButton(QStringLiteral("Save Report As…"), &dlg);
-    auto* close = new QPushButton(QStringLiteral("Close"), &dlg);
+    auto* open_folder = new QPushButton(Text::tr("Open Folder"), &dlg);
+    auto* copy = new QPushButton(Text::tr("Copy"), &dlg);
+    auto* save_as = new QPushButton(Text::tr("Save Report As…"), &dlg);
+    auto* close = new QPushButton(Text::tr("Close"), &dlg);
     save_as->setDefault(true);
     row->addWidget(open_folder);
     row->addWidget(copy);
@@ -13445,21 +13449,21 @@ void show_report_dialog(QWidget* parent, const QString& title, const QString& le
     });
     QObject::connect(copy, &QPushButton::clicked, &dlg, [text, copy] {
         QGuiApplication::clipboard()->setText(text);
-        copy->setText(QStringLiteral("Copied"));
+        copy->setText(Text::tr("Copied"));
     });
     QObject::connect(save_as, &QPushButton::clicked, &dlg, [&dlg, path, text] {
         const QString dest = QFileDialog::getSaveFileName(
-            &dlg, QStringLiteral("Save Report As"),
+            &dlg, Text::tr("Save Report As"),
             QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QLatin1Char('/') +
                 QFileInfo(path).fileName(),
-            QStringLiteral("Text files (*.txt)"));
+            Text::tr("Text files (*.txt)"));
         if (dest.isEmpty()) {
             return;
         }
         QFile f(dest);
         if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate) || f.write(text.toUtf8()) < 0) {
-            QMessageBox::warning(&dlg, QStringLiteral("Save Report As"),
-                                 QStringLiteral("The report could not be written to %1.").arg(QDir::toNativeSeparators(dest)));
+            QMessageBox::warning(&dlg, Text::tr("Save Report As"),
+                                 Text::tr("The report could not be written to %1.").arg(QDir::toNativeSeparators(dest)));
             return;
         }
         dlg.accept();
@@ -13468,7 +13472,9 @@ void show_report_dialog(QWidget* parent, const QString& title, const QString& le
     dlg.exec();
 }
 
-const QString kIssueLink = QStringLiteral("<a href='https://github.com/MusaCAD/MusaCAD/issues/new'>a new issue</a>");
+QString issue_link() {
+    return QStringLiteral("<a href='https://github.com/MusaCAD/MusaCAD/issues/new'>%1</a>").arg(Text::tr("a new issue"));
+}
 } // namespace
 
 void MainWindow::offer_crash_reports(const QStringList& paths) {
@@ -13481,14 +13487,14 @@ void MainWindow::offer_crash_reports(const QStringList& paths) {
         return;
     }
     const QString text = QString::fromUtf8(f.readAll());
-    QString lead = QStringLiteral(
+    QString lead = Text::tr(
         "Musa CAD stopped unexpectedly the last time it ran. A report of what happened was saved: the "
         "version and system, the last commands, and where in the program it stopped. It holds no drawing "
-        "contents, only the drawing's file name. Attaching it to %1 helps find and fix the cause.").arg(kIssueLink);
+        "contents, only the drawing's file name. Attaching it to %1 helps find and fix the cause.").arg(issue_link());
     if (paths.size() > 1) {
-        lead += QStringLiteral(" (%1 reports in all; the others are in the same folder.)").arg(paths.size());
+        lead += Text::tr(" (%1 reports in all; the others are in the same folder.)").arg(paths.size());
     }
-    show_report_dialog(this, QStringLiteral("Musa CAD closed unexpectedly"), lead, path, text);
+    show_report_dialog(this, Text::tr("Musa CAD closed unexpectedly"), lead, path, text);
 }
 
 // --- Automatic save and recovery ---------------------------------------------
@@ -13531,11 +13537,11 @@ void MainWindow::offer_recovered_drawings() {
     }
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("DrawingRecovery"));
-    dlg.setWindowTitle(QStringLiteral("Drawing Recovery"));
+    dlg.setWindowTitle(Text::tr("Drawing Recovery"));
     dlg.resize(640, 320);
     auto* lay = new QVBoxLayout(&dlg);
     lay->setContentsMargins(20, 18, 20, 14);
-    auto* lead = new QLabel(QStringLiteral("Musa CAD did not close normally. These drawings had unsaved changes. "
+    auto* lead = new QLabel(Text::tr("Musa CAD did not close normally. These drawings had unsaved changes. "
                                            "Each one opens in a new tab, and your own file stays as it is."),
                             &dlg);
     lead->setWordWrap(true);
@@ -13543,19 +13549,19 @@ void MainWindow::offer_recovered_drawings() {
     auto* list = new QTreeWidget(&dlg);
     list->setRootIsDecorated(false);
     list->setSelectionMode(QAbstractItemView::NoSelection);
-    list->setHeaderLabels({QStringLiteral("Drawing"), QStringLiteral("Saved automatically"), QStringLiteral("File")});
+    list->setHeaderLabels({QStringLiteral("Drawing"), Text::tr("Saved automatically"), Text::tr("File")});
     for (const core::io::AutosavedDrawing& d : found) {
         new QTreeWidgetItem(list, {QString::fromStdString(d.name),
                                    QLocale().toString(QDateTime::fromSecsSinceEpoch(d.saved), QLocale::ShortFormat),
-                                   d.path.empty() ? QStringLiteral("Not saved yet") : QString::fromStdString(d.path)});
+                                   d.path.empty() ? Text::tr("Not saved yet") : QString::fromStdString(d.path)});
     }
     list->resizeColumnToContents(0);
     list->resizeColumnToContents(1);
     lay->addWidget(list, 1);
     auto* bb = new QDialogButtonBox(&dlg);
-    auto* recover = bb->addButton(QStringLiteral("Recover"), QDialogButtonBox::AcceptRole);
-    auto* discard = bb->addButton(QStringLiteral("Discard"), QDialogButtonBox::DestructiveRole);
-    bb->addButton(QStringLiteral("Ask Again Later"), QDialogButtonBox::RejectRole);
+    auto* recover = bb->addButton(Text::tr("Recover"), QDialogButtonBox::AcceptRole);
+    auto* discard = bb->addButton(Text::tr("Discard"), QDialogButtonBox::DestructiveRole);
+    bb->addButton(Text::tr("Ask Again Later"), QDialogButtonBox::RejectRole);
     recover->setDefault(true);
     bool discarded = false;
     connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
@@ -13580,7 +13586,7 @@ void MainWindow::offer_recovered_drawings() {
         core::OpenDocumentCommand oc;
         oc.path = d.file;
         oc.new_tab = true;
-        oc.name = (QFileInfo(QString::fromStdString(d.name)).completeBaseName() + QStringLiteral(" (recovered)"))
+        oc.name = (QFileInfo(QString::fromStdString(d.name)).completeBaseName() + Text::tr(" (recovered)"))
                       .toStdString();
         oc.recovered = true;
         oc.original = d.path;
@@ -13595,7 +13601,7 @@ void MainWindow::offer_recovered_drawings() {
         return viewport_->documents().size() >= open_before + found.size() &&
                recovery_folder_->drawings().size() >= found.size();
     };
-    pump_with_progress(QStringLiteral("Recovering drawings…"), copied, 60'000);
+    pump_with_progress(Text::tr("Recovering drawings…"), copied, 60'000);
     if (copied()) {
         for (const auto& folder : folders) {
             folder->remove();
@@ -13616,9 +13622,9 @@ void MainWindow::save_bug_report() {
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         f.write(QByteArray::fromStdString(text));
     }
-    show_report_dialog(this, QStringLiteral("Bug Report"),
-                       QStringLiteral("The version and system and the last commands, to attach to %1 with a few "
-                                      "words on what went wrong. It holds no drawing contents.").arg(kIssueLink),
+    show_report_dialog(this, Text::tr("Bug Report"),
+                       Text::tr("The version and system and the last commands, to attach to %1 with a few "
+                                      "words on what went wrong. It holds no drawing contents.").arg(issue_link()),
                        path, QString::fromStdString(text));
 }
 
@@ -13764,8 +13770,8 @@ void MainWindow::on_update_check_finished(const UpdateChecker::Result& result) {
     update_check_manual_ = false;
     if (!result.ok) {
         if (manual) {
-            QMessageBox::warning(this, QStringLiteral("Check for Updates"),
-                                 QStringLiteral("Musa CAD could not check for updates.\n\n%1").arg(result.error));
+            QMessageBox::warning(this, Text::tr("Check for Updates"),
+                                 Text::tr("Musa CAD could not check for updates.\n\n%1").arg(result.error));
         }
         return; // an automatic check fails silently and tries again later
     }
@@ -13779,8 +13785,8 @@ void MainWindow::on_update_check_finished(const UpdateChecker::Result& result) {
         }
         update_button_->setVisible(false);
         if (manual) {
-            QMessageBox::information(this, QStringLiteral("Check for Updates"),
-                                     QStringLiteral("Musa CAD %1 is the latest version.").arg(current));
+            QMessageBox::information(this, Text::tr("Check for Updates"),
+                                     Text::tr("Musa CAD %1 is the latest version.").arg(current));
         }
         return;
     }
@@ -13810,9 +13816,9 @@ void MainWindow::show_update_indicator(const UpdateChecker::Result& result) {
         return;
     }
     pending_update_ = result;
-    update_button_->setAccessibleName(QStringLiteral("Update available: %1").arg(result.latest));
+    update_button_->setAccessibleName(Text::tr("Update available: %1").arg(result.latest));
     update_button_->setToolTip(
-        QStringLiteral("Musa CAD %1 is available. Click to see what's new and how to update.").arg(result.latest));
+        Text::tr("Musa CAD %1 is available. Click to see what's new and how to update.").arg(result.latest));
     update_button_->setVisible(true);
 }
 
@@ -13845,12 +13851,12 @@ bool MainWindow::selftest_updates() {
     bool opened = false;
     bool skipped = false;
     for (auto* dlg : findChildren<QDialog*>()) {
-        if (dlg->windowTitle() != QStringLiteral("Update Available") || !dlg->isVisible()) {
+        if (dlg->windowTitle() != Text::tr("Update Available") || !dlg->isVisible()) {
             continue;
         }
         opened = true;
         for (auto* button : dlg->findChildren<QPushButton*>()) {
-            if (button->text() == QStringLiteral("Skip This Version")) {
+            if (button->text() == Text::tr("Skip This Version")) {
                 button->click();
                 skipped = true;
                 break;
@@ -13892,7 +13898,7 @@ bool MainWindow::selftest_updates() {
 
 void MainWindow::open_options_dialog() {
     QDialog dlg(this);
-    dlg.setWindowTitle(QStringLiteral("Options"));
+    dlg.setWindowTitle(Text::tr("Options"));
     auto* lay = new QVBoxLayout(&dlg);
     lay->setContentsMargins(20, 18, 20, 14);
     lay->setSpacing(10);
@@ -13903,20 +13909,38 @@ void MainWindow::open_options_dialog() {
         return l;
     };
 
-    auto* updates = new QGroupBox(QStringLiteral("Updates"), &dlg);
+    auto* interface = new QGroupBox(Text::tr("Language"), &dlg);
+    auto* il = new QVBoxLayout(interface);
+    auto* language_row = new QHBoxLayout;
+    auto* language_box = new QComboBox(interface);
+    language_box->setObjectName(QStringLiteral("InterfaceLanguage"));
+    language_box->addItem(Text::tr("The system's"), QString());
+    for (const Language& l : languages()) {
+        language_box->addItem(l.name, l.code);
+    }
+    const QString language_before = chosen_language();
+    language_box->setCurrentIndex(std::max(0, language_box->findData(language_before)));
+    language_row->addWidget(language_box);
+    language_row->addStretch(1);
+    il->addLayout(language_row);
+    il->addWidget(hint(Text::tr("Takes effect the next time Musa CAD starts. Commands keep their English names, "
+                                "and options also work in English with an underscore: _Close.")));
+    lay->addWidget(interface);
+
+    auto* updates = new QGroupBox(Text::tr("Updates"), &dlg);
     auto* ul = new QVBoxLayout(updates);
-    auto* auto_check = new QCheckBox(QStringLiteral("Check for updates automatically"), updates);
+    auto* auto_check = new QCheckBox(Text::tr("Check for updates automatically"), updates);
     auto_check->setChecked(auto_update_checks_enabled());
     ul->addWidget(auto_check);
-    ul->addWidget(hint(QStringLiteral("Once a day, in the background. Musa CAD asks %1 for the latest version "
+    ul->addWidget(hint(Text::tr("Once a day, in the background. Musa CAD asks %1 for the latest version "
                                       "number and sends nothing else. A new version shows in the status bar; "
                                       "it never interrupts your work.%2")
                            .arg(update_server_name(),
                                 UpdateInstaller::supported()
-                                    ? QStringLiteral(" From there, Musa CAD can download the new installer, "
+                                    ? Text::tr(" From there, Musa CAD can download the new installer, "
                                                      "check it and update this installation in place.")
                                     : QString())));
-    auto* check_now = new QPushButton(QStringLiteral("Check Now"), updates);
+    auto* check_now = new QPushButton(Text::tr("Check Now"), updates);
     auto* check_row = new QHBoxLayout;
     check_row->addWidget(check_now);
     check_row->addStretch(1);
@@ -13926,16 +13950,16 @@ void MainWindow::open_options_dialog() {
 
     if (const file_types::Offer offer = file_types::offer(); offer != file_types::Offer::Nothing) {
         const bool settings = offer == file_types::Offer::SystemSettings;
-        auto* files = new QGroupBox(QStringLiteral("Files"), &dlg);
+        auto* files = new QGroupBox(Text::tr("Files"), &dlg);
         auto* fl = new QVBoxLayout(files);
         auto* row = new QHBoxLayout;
-        auto* button = new QPushButton(settings ? QStringLiteral("Choose Default Programs…") : QStringLiteral("Add to the Desktop"), files);
+        auto* button = new QPushButton(settings ? Text::tr("Choose Default Programs…") : Text::tr("Add to the Desktop"), files);
         row->addWidget(button);
         row->addStretch(1);
         fl->addLayout(row);
-        fl->addWidget(hint(settings ? QStringLiteral("Opens the Windows settings, where you can make Musa CAD the program "
+        fl->addWidget(hint(settings ? Text::tr("Opens the Windows settings, where you can make Musa CAD the program "
                                                      "that opens .musa, .dxf and .dwg files.")
-                                    : QStringLiteral("Adds Musa CAD to the menu, and to the programs that open .musa, .dxf "
+                                    : Text::tr("Adds Musa CAD to the menu, and to the programs that open .musa, .dxf "
                                                      "and .dwg files in the file manager. Do it again if you move the AppImage.")));
         connect(button, &QPushButton::clicked, &dlg, [settings, button, &dlg] {
             if (settings) {
@@ -13944,37 +13968,37 @@ void MainWindow::open_options_dialog() {
             }
             QString error;
             if (file_types::add_to_desktop(error)) {
-                button->setText(QStringLiteral("Added"));
+                button->setText(Text::tr("Added"));
             } else {
-                QMessageBox::warning(&dlg, QStringLiteral("Options"), error);
+                QMessageBox::warning(&dlg, Text::tr("Options"), error);
             }
         });
         lay->addWidget(files);
     }
 
-    auto* saving = new QGroupBox(QStringLiteral("Automatic Save"), &dlg);
+    auto* saving = new QGroupBox(Text::tr("Automatic Save"), &dlg);
     auto* sl = new QVBoxLayout(saving);
     auto* save_row = new QHBoxLayout;
     auto* save_minutes = new QSpinBox(saving);
     save_minutes->setObjectName(QStringLiteral("AutosaveMinutes"));
     save_minutes->setRange(0, 600);
-    save_minutes->setSpecialValueText(QStringLiteral("Off"));
+    save_minutes->setSpecialValueText(Text::tr("Off"));
     save_minutes->setValue(viewport_->selection_setting("SAVETIME"));
-    save_row->addWidget(new QLabel(QStringLiteral("Minutes between saves:"), saving));
+    save_row->addWidget(new QLabel(Text::tr("Minutes between saves:"), saving));
     save_row->addWidget(save_minutes);
     save_row->addStretch(1);
     sl->addLayout(save_row);
-    sl->addWidget(hint(QStringLiteral("Keeps a copy of each drawing with unsaved changes. After a crash or a power "
+    sl->addWidget(hint(Text::tr("Keeps a copy of each drawing with unsaved changes. After a crash or a power "
                                       "cut, Musa CAD offers the copies at the next start. Your own files change "
                                       "only when you save them.")));
     lay->addWidget(saving);
 
-    auto* display = new QGroupBox(QStringLiteral("Display"), &dlg);
+    auto* display = new QGroupBox(Text::tr("Display"), &dlg);
     auto* dl = new QVBoxLayout(display);
-    auto* perf = new QCheckBox(QStringLiteral("Show performance overlay"), display);
+    auto* perf = new QCheckBox(Text::tr("Show performance overlay"), display);
     perf->setChecked(perf_overlay_);
     dl->addWidget(perf);
-    dl->addWidget(hint(QStringLiteral("The frame rate and frame time in the corner of the drawing area, and the "
+    dl->addWidget(hint(Text::tr("The frame rate and frame time in the corner of the drawing area, and the "
                                       "frame rate and build date in the title bar.")));
     lay->addWidget(display);
 
@@ -13994,6 +14018,9 @@ void MainWindow::open_options_dialog() {
     st.setValue(QStringLiteral("updates/auto_check"), auto_check->isChecked());
     st.setValue(QStringLiteral("display/performance_overlay"), perf->isChecked());
     set_performance_overlay(perf->isChecked());
+    if (const QString code = language_box->currentData().toString(); code != language_before) {
+        choose_language(code);
+    }
     viewport_->set_selection_setting("SAVETIME", save_minutes->value());
 }
 
@@ -14081,9 +14108,9 @@ void MainWindow::publish() {
     // The sheets: Model and every layout, all ticked to begin with.
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("PublishDialog"));
-    dlg.setWindowTitle(QStringLiteral("Publish"));
+    dlg.setWindowTitle(Text::tr("Publish"));
     auto* outer = new QVBoxLayout(&dlg);
-    outer->addWidget(new QLabel(QStringLiteral("Sheets to publish, one page each, to a PDF file:"), &dlg));
+    outer->addWidget(new QLabel(Text::tr("Sheets to publish, one page each, to a PDF file:"), &dlg));
     auto* list = new QListWidget(&dlg);
     const auto add_sheet = [&](const QString& name, std::uint8_t space) {
         auto* item = new QListWidgetItem(name, list);
@@ -14097,7 +14124,7 @@ void MainWindow::publish() {
     }
     outer->addWidget(list);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Cancel, &dlg);
-    buttons->addButton(QStringLiteral("Publish..."), QDialogButtonBox::AcceptRole);
+    buttons->addButton(Text::tr("Publish..."), QDialogButtonBox::AcceptRole);
     connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
     outer->addWidget(buttons);
@@ -14114,9 +14141,9 @@ void MainWindow::publish() {
         command_widget_->append_line("PUBLISH: no sheets ticked.");
         return;
     }
-    QString path = QFileDialog::getSaveFileName(this, QStringLiteral("Publish to PDF"),
+    QString path = QFileDialog::getSaveFileName(this, Text::tr("Publish to PDF"),
                                                 suggested_save_name(QStringLiteral(".pdf")),
-                                                QStringLiteral("PDF (*.pdf)"));
+                                                Text::tr("PDF (*.pdf)"));
     if (path.isEmpty()) {
         return;
     }
@@ -14124,7 +14151,7 @@ void MainWindow::publish() {
     PdfBook book(path.toStdString());
     for (const std::uint8_t space : spaces) {
         engine_->submit(core::SetActiveSpaceCommand{space, {}});
-        pump_with_progress(QStringLiteral("Publishing…"), [this, space] {
+        pump_with_progress(Text::tr("Publishing…"), [this, space] {
             engine_->consume_snapshot();
             return engine_->snapshot().active_space == space;
         }, 10'000);
@@ -14146,7 +14173,7 @@ void MainWindow::publish() {
         command_widget_->append_line("Published " + std::to_string(book.pages()) +
                                      (book.pages() == 1 ? " sheet to " : " sheets to ") + path.toStdString() + ".");
     } else {
-        QMessageBox::warning(this, QStringLiteral("Publish"), QString::fromStdString("Publish: " + err));
+        QMessageBox::warning(this, Text::tr("Publish"), Text::tr("Publish: %1").arg(shown(err)));
     }
 }
 
@@ -14207,7 +14234,7 @@ bool MainWindow::prepare_plot(const PlotSpec& spec, core::Vec2& amin, core::Vec2
         amax = spec.win_max;
     } else { // Extents
         if (!live.has_bounds) {
-            QMessageBox::information(this, QStringLiteral("Plot"), QStringLiteral("Nothing to plot."));
+            QMessageBox::information(this, Text::tr("Plot"), Text::tr("Nothing to plot."));
             return false;
         }
         amin = live.bounds_min;
@@ -14237,7 +14264,7 @@ bool MainWindow::prepare_plot(const PlotSpec& spec, core::Vec2& amin, core::Vec2
     const double tol = plot_tolerance(amin, amax, spec.paper_w_mm, spec.paper_h_mm);
     const std::uint64_t v0 = engine_->plot_snapshot_version();
     engine_->submit(core::BuildPlotSnapshotCommand{tol});
-    pump_with_progress(QStringLiteral("Preparing plot…"),
+    pump_with_progress(Text::tr("Preparing plot…"),
                        [this, v0] { return engine_->plot_snapshot_version() != v0; }, 60'000);
     return true;
 }
@@ -14254,9 +14281,9 @@ void MainWindow::do_plot(const PlotSpec& spec) {
     const QSizeF paper(spec.paper_w_mm, spec.paper_h_mm);
 
     if (spec.target == "PDF") {
-        QString path = QFileDialog::getSaveFileName(this, QStringLiteral("Plot to PDF"),
+        QString path = QFileDialog::getSaveFileName(this, Text::tr("Plot to PDF"),
                                                     suggested_save_name(QStringLiteral(".pdf")),
-                                                    QStringLiteral("PDF (*.pdf)"));
+                                                    Text::tr("PDF (*.pdf)"));
         if (path.isEmpty()) {
             return;
         }
@@ -14266,14 +14293,14 @@ void MainWindow::do_plot(const PlotSpec& spec) {
         // write_plot_pdf is the shared device setup + paint_plot call the headless CLI uses;
         // the GUI adds only the file dialog and the progress modal around it.
         run_with_progress(
-            QStringLiteral("Plotting…"),
+            Text::tr("Plotting…"),
             [&](QString&) -> bool {
                 return write_plot_pdf(path.toStdString(), snap, spec, amin, amax, write_err);
             },
             err);
         if (!write_err.empty()) {
-            QMessageBox::warning(this, QStringLiteral("Plot"),
-                                 QString::fromStdString(write_err));
+            QMessageBox::warning(this, Text::tr("Plot"),
+                                 shown(write_err));
             return;
         }
         command_widget_->append_line("Plotted to PDF: " + path.toStdString());
@@ -14283,17 +14310,17 @@ void MainWindow::do_plot(const PlotSpec& spec) {
     // A physical printer.
     QPrinterInfo info = QPrinterInfo::printerInfo(QString::fromStdString(spec.target));
     if (info.isNull()) {
-        QMessageBox::warning(this, QStringLiteral("Plot"),
-                             QStringLiteral("Printer not found: ") + QString::fromStdString(spec.target));
+        QMessageBox::warning(this, Text::tr("Plot"),
+                             Text::tr("Printer not found: ") + QString::fromStdString(spec.target));
         return;
     }
     QString err;
     bool ok = run_with_progress(
-        QStringLiteral("Printing…"),
+        Text::tr("Printing…"),
         [&](QString& e) -> bool {
             QPrinter pr(info, QPrinter::HighResolution);
             if (!pr.setPageSize(QPageSize(paper, QPageSize::Millimeter))) {
-                e = QStringLiteral("The printer rejected the page size.");
+                e = Text::tr("The printer rejected the page size.");
                 return false;
             }
             pr.setCopyCount(std::max(1, spec.copies));
@@ -14302,8 +14329,8 @@ void MainWindow::do_plot(const PlotSpec& spec) {
         },
         err);
     if (!ok) {
-        QMessageBox::warning(this, QStringLiteral("Plot"),
-                             err.isEmpty() ? QStringLiteral("Printing failed.") : err);
+        QMessageBox::warning(this, Text::tr("Plot"),
+                             err.isEmpty() ? Text::tr("Printing failed.") : err);
         return;
     }
     command_widget_->append_line("Sent to printer: " + spec.target);
@@ -14324,7 +14351,7 @@ void MainWindow::plot_preview(const PlotSpec& spec) {
     img.fill(Qt::white);
     paint_plot(img, engine_->plot_snapshot(), spec, amin, amax);
     auto* dlg = new QDialog(this);
-    dlg->setWindowTitle(QStringLiteral("Plot Preview"));
+    dlg->setWindowTitle(Text::tr("Plot Preview"));
     auto* scene = new QGraphicsScene(dlg);
     scene->setBackgroundBrush(QColor(90, 90, 90));
     scene->addPixmap(QPixmap::fromImage(img));
@@ -14333,11 +14360,11 @@ void MainWindow::plot_preview(const PlotSpec& spec) {
     view->setRenderHint(QPainter::SmoothPixmapTransform);
     view->setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
     auto* bar = new QHBoxLayout;
-    auto* zoom_in = new QPushButton(QStringLiteral("Zoom In"), dlg);
-    auto* zoom_out = new QPushButton(QStringLiteral("Zoom Out"), dlg);
-    auto* fit = new QPushButton(QStringLiteral("Fit"), dlg);
-    auto* plot = new QPushButton(QStringLiteral("Plot…"), dlg);
-    auto* close = new QPushButton(QStringLiteral("Close"), dlg);
+    auto* zoom_in = new QPushButton(Text::tr("Zoom In"), dlg);
+    auto* zoom_out = new QPushButton(Text::tr("Zoom Out"), dlg);
+    auto* fit = new QPushButton(Text::tr("Fit"), dlg);
+    auto* plot = new QPushButton(Text::tr("Plot…"), dlg);
+    auto* close = new QPushButton(Text::tr("Close"), dlg);
     bar->addWidget(zoom_in);
     bar->addWidget(zoom_out);
     bar->addWidget(fit);
@@ -14485,9 +14512,9 @@ std::vector<std::string> MainWindow::page_setup_names() {
 
 void MainWindow::save_page_setup(const PlotSpec& spec) {
     bool ok = false;
-    const QString name = QInputDialog::getText(this, QStringLiteral("Save Page Setup"),
-                                               QStringLiteral("Name:"), QLineEdit::Normal,
-                                               QStringLiteral("Setup1"), &ok);
+    const QString name = QInputDialog::getText(this, Text::tr("Save Page Setup"),
+                                               Text::tr("Name:"), QLineEdit::Normal,
+                                               Text::tr("Setup1"), &ok);
     if (!ok || name.trimmed().isEmpty()) {
         return;
     }

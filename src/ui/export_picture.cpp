@@ -25,6 +25,7 @@
 #include "musacad/ui/image_export.hpp"
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/viewport_window.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
 
@@ -60,7 +61,7 @@ bool MainWindow::write_picture(const QString& path, PictureFormat format, PlotSp
     const core::RenderSnapshot& snap = engine_->plot_snapshot();
     QString unused;
     run_with_progress(
-        QStringLiteral("Exporting…"),
+        Text::tr("Exporting…"),
         [&](QString&) { return write_plot_picture(path.toStdString(), format, snap, spec, amin, amax, dpi, error); },
         unused);
     return error.empty();
@@ -68,7 +69,7 @@ bool MainWindow::write_picture(const QString& path, PictureFormat format, PlotSp
 
 void MainWindow::export_picture(PictureFormat format) {
     const bool svg = format == PictureFormat::Svg;
-    const QString title = svg ? QStringLiteral("Export SVG") : QStringLiteral("Export Image");
+    const QString title = svg ? Text::tr("Export SVG") : Text::tr("Export Image");
     // A layout exports its sheet, 1:1; the model an area the window asks for.
     PlotSpec spec = current_plot_seed();
     engine_->consume_snapshot();
@@ -93,27 +94,27 @@ void MainWindow::export_picture(PictureFormat format) {
     if (svg) {
         kind->hide();
     } else {
-        form->addRow(QStringLiteral("Format"), kind);
+        form->addRow(Text::tr("Format"), kind);
     }
     auto* area = new QComboBox(&dlg);
     if (sheet) {
-        area->addItem(QStringLiteral("Layout"), static_cast<int>(PlotSpec::Area::Window));
+        area->addItem(Text::tr("Layout"), static_cast<int>(PlotSpec::Area::Window));
         area->setEnabled(false);
     } else {
-        area->addItem(QStringLiteral("Extents"), static_cast<int>(PlotSpec::Area::Extents));
-        area->addItem(QStringLiteral("Display"), static_cast<int>(PlotSpec::Area::Display));
+        area->addItem(Text::tr("Extents"), static_cast<int>(PlotSpec::Area::Extents));
+        area->addItem(Text::tr("Display"), static_cast<int>(PlotSpec::Area::Display));
         if (spec.area == PlotSpec::Area::Window) {
-            area->addItem(QStringLiteral("Last plot window"), static_cast<int>(PlotSpec::Area::Window));
+            area->addItem(Text::tr("Last plot window"), static_cast<int>(PlotSpec::Area::Window));
         }
     }
-    form->addRow(QStringLiteral("Area"), area);
+    form->addRow(Text::tr("Area"), area);
     auto* width_mm = new QDoubleSpinBox(&dlg);
     width_mm->setRange(1.0, 10000.0);
     width_mm->setDecimals(1);
     width_mm->setSuffix(QStringLiteral(" mm"));
     width_mm->setValue(sheet ? spec.paper_w_mm : settings.value(QStringLiteral("width_mm"), 200.0).toDouble());
     width_mm->setEnabled(!sheet);
-    form->addRow(QStringLiteral("Width"), width_mm);
+    form->addRow(Text::tr("Width"), width_mm);
     auto* dpi = new QSpinBox(&dlg);
     dpi->setRange(10, 4800);
     dpi->setSuffix(QStringLiteral(" dpi"));
@@ -121,16 +122,16 @@ void MainWindow::export_picture(PictureFormat format) {
     if (svg) {
         dpi->hide();
     } else {
-        form->addRow(QStringLiteral("Resolution"), dpi);
+        form->addRow(Text::tr("Resolution"), dpi);
     }
     auto* background = new QComboBox(&dlg);
-    background->addItems({QStringLiteral("White"), QStringLiteral("Dark"), QStringLiteral("Transparent")});
+    background->addItems({Text::tr("White"), Text::tr("Dark"), Text::tr("Transparent")});
     background->setCurrentIndex(std::clamp(settings.value(QStringLiteral("background"), 0).toInt(), 0, 2));
-    form->addRow(QStringLiteral("Background"), background);
+    form->addRow(Text::tr("Background"), background);
     auto* size = new QLabel(&dlg);
-    form->addRow(QStringLiteral("Size"), size);
+    form->addRow(Text::tr("Size"), size);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Cancel, &dlg);
-    QPushButton* go = buttons->addButton(QStringLiteral("Export…"), QDialogButtonBox::AcceptRole);
+    QPushButton* go = buttons->addButton(Text::tr("Export…"), QDialogButtonBox::AcceptRole);
     outer->addWidget(buttons);
     connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
@@ -161,10 +162,10 @@ void MainWindow::export_picture(PictureFormat format) {
         QString text = QStringLiteral("%1 × %2 mm").arg(s.paper_w_mm, 0, 'f', 1).arg(s.paper_h_mm, 0, 'f', 1);
         if (!svg) {
             const PixelSize px = picture_pixels(s.paper_w_mm, s.paper_h_mm, dpi->value());
-            text = QStringLiteral("%1 × %2 pixels").arg(px.width).arg(px.height);
+            text = Text::tr("%1 × %2 pixels").arg(px.width).arg(px.height);
         }
         size->setText(jpeg && s.background == PlotSpec::Background::Transparent
-                          ? QStringLiteral("JPEG has no transparent background")
+                          ? Text::tr("JPEG has no transparent background")
                           : text);
     };
     connect(kind, &QComboBox::currentIndexChanged, &dlg, refresh);
@@ -189,8 +190,8 @@ void MainWindow::export_picture(PictureFormat format) {
                         : format == PictureFormat::Jpeg ? QStringLiteral(".jpg")
                                                           : QStringLiteral(".png");
     const QString filter = svg                               ? QStringLiteral("SVG (*.svg)")
-                           : format == PictureFormat::Jpeg ? QStringLiteral("JPEG (*.jpg *.jpeg)")
-                                                             : QStringLiteral("PNG (*.png)");
+                           : format == PictureFormat::Jpeg ? Text::tr("JPEG (*.jpg *.jpeg)")
+                                                             : Text::tr("PNG (*.png)");
     QString path = QFileDialog::getSaveFileName(this, title, suggested_save_name(ext), filter);
     if (path.isEmpty()) {
         return;

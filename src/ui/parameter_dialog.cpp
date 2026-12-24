@@ -14,11 +14,13 @@
 #include <QLineEdit>
 #include <QVBoxLayout>
 
+#include "musacad/ui/translate.hpp"
+
 namespace musacad::ui {
 
 ParameterDialog::ParameterDialog(DialogSpec spec, QWidget* parent)
     : QDialog(parent), spec_(std::move(spec)) {
-    setWindowTitle(QString::fromStdString(spec_.title));
+    setWindowTitle(shown(spec_.title));
     setModal(false);
 
     auto* outer = new QVBoxLayout(this);
@@ -31,7 +33,7 @@ ParameterDialog::ParameterDialog(DialogSpec spec, QWidget* parent)
         row.type = f.type;
         row.form_row = row_index;
         row.group = f.group;
-        const QString label = QString::fromStdString(f.label);
+        const QString label = shown(f.label);
 
         switch (f.type) {
         case FieldType::Number:
@@ -47,7 +49,7 @@ ParameterDialog::ParameterDialog(DialogSpec spec, QWidget* parent)
         case FieldType::Choice: {
             auto* combo = new QComboBox(this);
             for (const std::string& c : f.choices) {
-                combo->addItem(QString::fromStdString(c));
+                combo->addItem(shown(c), QString::fromStdString(c));
             }
             combo->setCurrentIndex(f.choice);
             connect(combo, &QComboBox::currentIndexChanged, this, [this] {
@@ -83,7 +85,7 @@ ParameterDialog::ParameterDialog(DialogSpec spec, QWidget* parent)
 }
 
 void ParameterDialog::update_visibility() {
-    const QString active = controller_ != nullptr ? controller_->currentText() : QString();
+    const QString active = controller_ != nullptr ? controller_->currentData().toString() : QString();
     for (const auto& [key, row] : rows_) {
         const bool visible =
             row.group.empty() || QString::fromStdString(row.group) == active;
@@ -116,7 +118,7 @@ std::string ParameterDialog::choice_value(const std::string& key) const {
     if (it == rows_.end() || it->second.combo == nullptr) {
         return {};
     }
-    return it->second.combo->currentText().toStdString();
+    return it->second.combo->currentData().toString().toStdString();
 }
 
 bool ParameterDialog::boolean(const std::string& key) const {

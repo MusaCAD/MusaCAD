@@ -72,6 +72,9 @@ find_package(Python3 COMPONENTS Interpreter QUIET)
 if(Python3_Interpreter_FOUND)
     add_test(NAME release_version
         COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/test_release_version.py")
+    # The texts of the engine and the commands, as the translators get them.
+    add_test(NAME message_catalog
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_SOURCE_DIR}/tools/messages.py" --check)
 endif()
 
 include(FetchContent)

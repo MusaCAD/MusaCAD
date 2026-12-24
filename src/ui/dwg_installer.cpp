@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Pranay Kiran
 
 #include "musacad/ui/dwg_installer.hpp"
+#include "musacad/ui/translate.hpp"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -62,18 +63,18 @@ bool run(const QString& program, const QStringList& args, const QString& cwd, QS
     proc.setWorkingDirectory(cwd);
     proc.start(program, args);
     if (!proc.waitForStarted(20'000)) {
-        err = QStringLiteral("Could not start %1: %2").arg(program, proc.errorString());
+        err = Text::tr("Could not start %1: %2").arg(program, proc.errorString());
         return false;
     }
     if (!proc.waitForFinished(kUnpackTimeoutMs)) {
         proc.kill();
         proc.waitForFinished(2'000);
-        err = QStringLiteral("%1 did not finish in time.").arg(program);
+        err = Text::tr("%1 did not finish in time.").arg(program);
         return false;
     }
     if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0) {
         const QString tail = QString::fromUtf8(proc.readAllStandardError()).trimmed();
-        err = QStringLiteral("%1 exited with code %2. %3").arg(program).arg(proc.exitCode()).arg(tail);
+        err = Text::tr("%1 exited with code %2. %3").arg(program).arg(proc.exitCode()).arg(tail);
         return false;
     }
     return true;
@@ -104,7 +105,7 @@ bool OdaInstaller::remove_installed(QString& err) {
         return true;
     }
     if (!QDir(dir).removeRecursively()) {
-        err = QStringLiteral("Could not remove %1.").arg(dir);
+        err = Text::tr("Could not remove %1.").arg(dir);
         return false;
     }
     return true;
@@ -199,11 +200,11 @@ OdaInstaller::Release OdaInstaller::fallback_release() {
 bool OdaInstaller::install_from_file(const QString& archive, QString& program, QString& err) {
     const QString dir = install_dir();
     if (!QDir().mkpath(dir)) {
-        err = QStringLiteral("Could not create %1.").arg(dir);
+        err = Text::tr("Could not create %1.").arg(dir);
         return false;
     }
     if (!QFileInfo::exists(archive)) {
-        err = QStringLiteral("%1 does not exist.").arg(archive);
+        err = Text::tr("%1 does not exist.").arg(archive);
         return false;
     }
 #if defined(Q_OS_WIN)
@@ -236,7 +237,7 @@ bool OdaInstaller::install_from_file(const QString& archive, QString& program, Q
     if (!app.isEmpty()) {
         copied = run(QStringLiteral("ditto"), {app, dir + QStringLiteral("/ODAFileConverter.app")}, dir, err);
     } else {
-        err = QStringLiteral("The disk image holds no application bundle.");
+        err = Text::tr("The disk image holds no application bundle.");
     }
     QString detach_err;
     run(QStringLiteral("hdiutil"), {QStringLiteral("detach"), mnt}, dir, detach_err);
@@ -254,7 +255,7 @@ bool OdaInstaller::install_from_file(const QString& archive, QString& program, Q
 #endif
     program = program_in(dir);
     if (program.isEmpty()) {
-        err = QStringLiteral("The download unpacked, but no ODAFileConverter program was found in %1.").arg(dir);
+        err = Text::tr("The download unpacked, but no ODAFileConverter program was found in %1.").arg(dir);
         return false;
     }
     // The archive is not needed once unpacked (the AppImage alone is 85 MB).
@@ -293,13 +294,13 @@ void OdaInstaller::start() {
     done_ = false;
     cancelled_ = false;
     if (platform_pattern().isEmpty()) {
-        fail(QStringLiteral("The Open Design Alliance publishes no ODA File Converter for this platform "
+        fail(Text::tr("The Open Design Alliance publishes no ODA File Converter for this platform "
                             "(%1 %2).")
                  .arg(QSysInfo::prettyProductName(), QSysInfo::currentCpuArchitecture()));
         return;
     }
     if (!QSslSocket::supportsSsl()) {
-        fail(QStringLiteral("This build of Musa CAD cannot make secure (https) connections, so it cannot "
+        fail(Text::tr("This build of Musa CAD cannot make secure (https) connections, so it cannot "
                             "download the converter. Download it from %1 and Browse to it in DWG Setup.")
                  .arg(page_url().toString()));
         return;
@@ -312,19 +313,19 @@ void OdaInstaller::cancel() {
     if (reply_ != nullptr) {
         reply_->abort();
     } else {
-        fail(QStringLiteral("Cancelled."));
+        fail(Text::tr("Cancelled."));
     }
 }
 
 void OdaInstaller::fetch_page() {
-    Q_EMIT stage(QStringLiteral("Reading the download page…"));
+    Q_EMIT stage(Text::tr("Reading the download page…"));
     reply_ = net_->get(request_for(page_url()));
     connect(reply_, &QNetworkReply::finished, this, [this] {
         QNetworkReply* r = reply_;
         reply_ = nullptr;
         r->deleteLater();
         if (cancelled_) {
-            fail(QStringLiteral("Cancelled."));
+            fail(Text::tr("Cancelled."));
             return;
         }
         std::optional<Release> rel;
@@ -344,18 +345,18 @@ void OdaInstaller::fetch_page() {
 void OdaInstaller::fetch_file() {
     const QString dl = install_dir() + QStringLiteral("/download");
     if (!QDir().mkpath(dl)) {
-        fail(QStringLiteral("Could not create %1.").arg(dl));
+        fail(Text::tr("Could not create %1.").arg(dl));
         return;
     }
     target_ = dl + QStringLiteral("/") + release_.filename;
     out_ = new QFile(target_ + QStringLiteral(".part"));
     if (!out_->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        fail(QStringLiteral("Could not write %1.").arg(out_->fileName()));
+        fail(Text::tr("Could not write %1.").arg(out_->fileName()));
         return;
     }
     Q_EMIT stage(release_.version.isEmpty()
-                     ? QStringLiteral("Downloading %1…").arg(release_.filename)
-                     : QStringLiteral("Downloading %1 (%2)…").arg(release_.filename, release_.version));
+                     ? Text::tr("Downloading %1…").arg(release_.filename)
+                     : Text::tr("Downloading %1 (%2)…").arg(release_.filename, release_.version));
     QNetworkRequest req = request_for(download_url(release_.filename));
     req.setTransferTimeout(0); // a large file on a slow line: no idle timeout
     reply_ = net_->get(req);
@@ -371,7 +372,7 @@ void OdaInstaller::fetch_file() {
         reply_ = nullptr;
         r->deleteLater();
         if (cancelled_) {
-            fail(QStringLiteral("Cancelled."));
+            fail(Text::tr("Cancelled."));
             return;
         }
         const int status = r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
@@ -379,14 +380,14 @@ void OdaInstaller::fetch_file() {
             // Qt reports a 404 as an error before the status is looked at, so both routes
             // land here: the file is not where the page said. The names have changed
             // before (September 2026); the page always has the current one.
-            fail(QStringLiteral("The download server answered %1 for %2. The Open Design Alliance may "
+            fail(Text::tr("The download server answered %1 for %2. The Open Design Alliance may "
                                 "have renamed the file: download it from %3 and Browse to it in DWG Setup.")
                      .arg(status == 0 ? 404 : status)
                      .arg(release_.filename, page_url().toString()));
             return;
         }
         if (r->error() != QNetworkReply::NoError) {
-            fail(QStringLiteral("The download failed: %1").arg(r->errorString()));
+            fail(Text::tr("The download failed: %1").arg(r->errorString()));
             return;
         }
         // The link redirects to the file server, where the current build's name carries
@@ -400,7 +401,7 @@ void OdaInstaller::fetch_file() {
         }
         QFile::remove(target_);
         if (out_ == nullptr || !out_->rename(target_)) {
-            fail(QStringLiteral("Could not place the downloaded file at %1.").arg(target_));
+            fail(Text::tr("Could not place the downloaded file at %1.").arg(target_));
             return;
         }
         delete out_;

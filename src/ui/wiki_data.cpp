@@ -16,6 +16,7 @@
 
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/ribbon_bar.hpp"
+#include "musacad/ui/translate.hpp"
 #include "musacad/ui/viewport_window.hpp"
 
 namespace musacad::ui {
@@ -128,7 +129,7 @@ QJsonObject MainWindow::wiki_ui_data() const {
                 continue;
             }
             qat.append(QJsonObject{{QStringLiteral("label"), clean(a->text())},
-                                   {QStringLiteral("shown"), qat_default_shown_.contains(a->text())}});
+                                   {QStringLiteral("shown"), qat_default_shown_.contains(english_name(a))}});
         }
     }
     out.insert(QStringLiteral("quickAccessToolbar"), qat);

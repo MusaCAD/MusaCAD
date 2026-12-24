@@ -4,6 +4,7 @@
 #include "musacad/ui/dwg_converter.hpp"
 
 #include "musacad/ui/dwg_installer.hpp"
+#include "musacad/ui/translate.hpp"
 
 #include <QCollator>
 #include <QDir>
@@ -45,20 +46,20 @@ bool run_sync(const QString& program, const QStringList& args, QString& err, boo
         proc.start(program, args);
     }
     if (!proc.waitForStarted(kStartTimeoutMs)) {
-        err = QStringLiteral("Could not start converter '%1': %2").arg(program, proc.errorString());
+        err = Text::tr("Could not start converter '%1': %2").arg(program, proc.errorString());
         return false;
     }
     if (!proc.waitForFinished(kRunTimeoutMs)) {
         proc.kill();
         proc.waitForFinished(2'000);
-        err = QStringLiteral("Converter timed out after %1s.").arg(kRunTimeoutMs / 1000);
+        err = Text::tr("Converter timed out after %1s.").arg(kRunTimeoutMs / 1000);
         return false;
     }
     if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0) {
         const QString tail = QString::fromUtf8(proc.readAllStandardError()).trimmed();
-        err = QStringLiteral("Converter exited with code %1. %2").arg(proc.exitCode()).arg(tail);
+        err = Text::tr("Converter exited with code %1. %2").arg(proc.exitCode()).arg(tail);
         if (host) {
-            err += QStringLiteral(
+            err += Text::tr(
                 "\n\nThe converter runs outside the sandbox; if that was refused, allow it once "
                 "with:\n    flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD");
         }
@@ -218,7 +219,7 @@ DwgConverter DwgConverter::discover() {
 QString DwgConverter::kind_name(Kind k) {
     switch (k) {
     case Kind::Generic:
-        return QStringLiteral("custom wrapper");
+        return Text::tr("custom wrapper");
     case Kind::LibreDwg:
         return QStringLiteral("LibreDWG");
     case Kind::Oda:
@@ -226,18 +227,18 @@ QString DwgConverter::kind_name(Kind k) {
     case Kind::None:
         break;
     }
-    return QStringLiteral("none");
+    return Text::tr("none");
 }
 
 QString DwgConverter::install_hint() {
-    QString hint = QStringLiteral(
+    QString hint = Text::tr(
         "No DWG converter found. DWG import and export run through a separate converter "
         "program (Musa CAD never bundles one -- it stays LGPL-clean). \"Download ODA File "
         "Converter\" fetches the free converter from the Open Design Alliance and sets it up; "
         "or install ODA File Converter (opendesign.com) or LibreDWG (dwg2dxf) yourself and "
         "Browse to it in DWG Setup.");
     if (in_flatpak()) {
-        hint += QStringLiteral(
+        hint += Text::tr(
             "\n\nThis is the Flatpak: the sandbox cannot see programs installed on your "
             "system. To use one, allow Musa CAD to run it on the host once --\n"
             "    flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD\n"
@@ -253,7 +254,7 @@ bool DwgConverter::to_dxf(const QString& dwg_in, const QString& dxf_out, QString
         return false;
     }
     if (!QFileInfo::exists(dwg_in)) {
-        err = QStringLiteral("Input file does not exist: %1").arg(dwg_in);
+        err = Text::tr("Input file does not exist: %1").arg(dwg_in);
         return false;
     }
     switch (kind_) {
@@ -273,12 +274,12 @@ bool DwgConverter::to_dxf(const QString& dwg_in, const QString& dxf_out, QString
         QTemporaryDir in_dir(scratch_base(host_) + QStringLiteral("/dwg-in-XXXXXX"));
         QTemporaryDir out_dir(scratch_base(host_) + QStringLiteral("/dwg-out-XXXXXX"));
         if (!in_dir.isValid() || !out_dir.isValid()) {
-            err = QStringLiteral("Could not create a temporary workspace.");
+            err = Text::tr("Could not create a temporary workspace.");
             return false;
         }
         const QString staged = in_dir.filePath(QStringLiteral("input.dwg"));
         if (!QFile::copy(dwg_in, staged)) {
-            err = QStringLiteral("Could not stage the DWG for conversion.");
+            err = Text::tr("Could not stage the DWG for conversion.");
             return false;
         }
         // <inDir> <outDir> <outVer> <outType> <recurse> <audit> [filter]
@@ -291,12 +292,12 @@ bool DwgConverter::to_dxf(const QString& dwg_in, const QString& dxf_out, QString
         }
         const QString produced = out_dir.filePath(QStringLiteral("input.dxf"));
         if (!QFileInfo::exists(produced)) {
-            err = QStringLiteral("ODA converter produced no DXF output.");
+            err = Text::tr("ODA converter produced no DXF output.");
             return false;
         }
         QFile::remove(dxf_out);
         if (!QFile::copy(produced, dxf_out)) {
-            err = QStringLiteral("Could not read the converted DXF.");
+            err = Text::tr("Could not read the converted DXF.");
             return false;
         }
         break;
@@ -305,7 +306,7 @@ bool DwgConverter::to_dxf(const QString& dwg_in, const QString& dxf_out, QString
         return false;
     }
     if (!QFileInfo::exists(dxf_out)) {
-        err = QStringLiteral("Conversion reported success but produced no DXF.");
+        err = Text::tr("Conversion reported success but produced no DXF.");
         return false;
     }
     return true;
@@ -318,7 +319,7 @@ bool DwgConverter::to_dwg(const QString& dxf_in, const QString& dwg_out, const Q
         return false;
     }
     if (!QFileInfo::exists(dxf_in)) {
-        err = QStringLiteral("Input DXF does not exist: %1").arg(dxf_in);
+        err = Text::tr("Input DXF does not exist: %1").arg(dxf_in);
         return false;
     }
     switch (kind_) {
@@ -340,12 +341,12 @@ bool DwgConverter::to_dwg(const QString& dxf_in, const QString& dwg_out, const Q
         QTemporaryDir in_dir(scratch_base(host_) + QStringLiteral("/dwg-in-XXXXXX"));
         QTemporaryDir out_dir(scratch_base(host_) + QStringLiteral("/dwg-out-XXXXXX"));
         if (!in_dir.isValid() || !out_dir.isValid()) {
-            err = QStringLiteral("Could not create a temporary workspace.");
+            err = Text::tr("Could not create a temporary workspace.");
             return false;
         }
         const QString staged = in_dir.filePath(QStringLiteral("input.dxf"));
         if (!QFile::copy(dxf_in, staged)) {
-            err = QStringLiteral("Could not stage the DXF for conversion.");
+            err = Text::tr("Could not stage the DXF for conversion.");
             return false;
         }
         if (!run_sync(program_,
@@ -356,12 +357,12 @@ bool DwgConverter::to_dwg(const QString& dxf_in, const QString& dwg_out, const Q
         }
         const QString produced = out_dir.filePath(QStringLiteral("input.dwg"));
         if (!QFileInfo::exists(produced)) {
-            err = QStringLiteral("ODA converter produced no DWG output.");
+            err = Text::tr("ODA converter produced no DWG output.");
             return false;
         }
         QFile::remove(dwg_out);
         if (!QFile::copy(produced, dwg_out)) {
-            err = QStringLiteral("Could not read the converted DWG.");
+            err = Text::tr("Could not read the converted DWG.");
             return false;
         }
         break;
@@ -370,7 +371,7 @@ bool DwgConverter::to_dwg(const QString& dxf_in, const QString& dwg_out, const Q
         return false;
     }
     if (!QFileInfo::exists(dwg_out)) {
-        err = QStringLiteral("Conversion reported success but produced no DWG.");
+        err = Text::tr("Conversion reported success but produced no DWG.");
         return false;
     }
     return true;

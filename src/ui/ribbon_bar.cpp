@@ -38,6 +38,8 @@
 #include <QToolBar>
 #include <QVBoxLayout>
 
+#include "musacad/ui/translate.hpp"
+
 namespace musacad::ui {
 
 namespace {
@@ -214,11 +216,11 @@ RibbonPanel::RibbonPanel(const QString& title, QWidget* parent) : QFrame(parent)
     auto* tl = new QHBoxLayout(title_row_);
     tl->setContentsMargins(0, 0, 0, 0);
     tl->setSpacing(0);
-    title_label_ = new QLabel(title, title_row_);
+    title_label_ = new QLabel(shown(title), title_row_);
     title_label_->setObjectName(QStringLiteral("RibbonPanelTitle"));
     title_label_->setAlignment(Qt::AlignHCenter);
     title_label_->installEventFilter(this); // dragging the title floats the panel
-    title_label_->setToolTip(QStringLiteral("Drag the title away to float the panel."));
+    title_label_->setToolTip(Text::tr("Drag the title away to float the panel."));
     tl->addWidget(title_label_, 1);
     outer_->addWidget(title_row_);
 }
@@ -249,14 +251,14 @@ QToolButton* RibbonPanel::make_button_in(QWidget* host, const QIcon& icon, const
                                    : Qt::ToolButtonIconOnly);
     btn->setIcon(icon);
     btn->setIconSize(QSize(small ? kSmallIcon : kFullIcon, small ? kSmallIcon : kFullIcon));
-    btn->setText(label);
+    btn->setText(shown(label));
     btn->setAutoRaise(true);
     btn->setEnabled(enabled);
     btn->setMinimumWidth(small ? 0 : kFullMinW);
     if (!enabled) {
-        btn->setToolTip(label + QStringLiteral(" (coming soon)"));
+        btn->setToolTip(Text::tr("%1 (coming soon)").arg(shown(label)));
     } else if (!text) {
-        btn->setToolTip(label); // the label lives in the tooltip; bind() may replace it
+        btn->setToolTip(shown(label)); // the label lives in the tooltip; bind() may replace it
     }
     if (QLayout* lay = host->layout(); lay != nullptr) {
         lay->addWidget(btn);
@@ -335,7 +337,7 @@ QWidget* RibbonPanel::expander() {
     row->setContentsMargins(2, 2, 2, 2);
     row->setSpacing(5);
     pl->addWidget(expander_widget_);
-    auto* foot = new QLabel(title_, expander_popout_);
+    auto* foot = new QLabel(shown(title_), expander_popout_);
     foot->setObjectName(QStringLiteral("RibbonPanelTitle"));
     foot->setAlignment(Qt::AlignHCenter);
     pl->addWidget(foot);
@@ -343,10 +345,10 @@ QWidget* RibbonPanel::expander() {
     // The title turns into the arrowed button that opens it.
     title_button_ = new QToolButton(title_row_);
     title_button_->setObjectName(QStringLiteral("RibbonPanelTitleButton"));
-    title_button_->setText(title_ + QStringLiteral("  \u25BE"));
+    title_button_->setText(shown(title_) + QStringLiteral("  \u25BE"));
     title_button_->setToolButtonStyle(Qt::ToolButtonTextOnly);
     title_button_->setAutoRaise(true);
-    title_button_->setToolTip(QStringLiteral("More %1 tools").arg(title_));
+    title_button_->setToolTip(Text::tr("More %1 tools").arg(shown(title_)));
     connect(title_button_, &QToolButton::clicked, this, [this] { toggle_expander(); });
     title_button_->installEventFilter(this); // dragging the title floats the panel
     auto* tl = static_cast<QHBoxLayout*>(title_row_->layout());
@@ -525,8 +527,8 @@ void RibbonPanel::set_state(PanelState s) {
             outer_->insertWidget(0, flyout_btn_);
         }
         flyout_btn_->setIcon(repr_icon_);
-        flyout_btn_->setText(title_);
-        flyout_btn_->setToolTip(title_);
+        flyout_btn_->setText(shown(title_));
+        flyout_btn_->setToolTip(shown(title_));
         flyout_btn_->setToolButtonStyle(title_only_ ? Qt::ToolButtonTextOnly : Qt::ToolButtonTextUnderIcon);
         // The popout: a child frame of the top-level window so it overlays inline below the
         // tab strip (and is captured by a per-window screenshot, unlike a Qt::Popup menu).
@@ -732,9 +734,9 @@ RibbonBar::RibbonBar(QWidget* parent) : QWidget(parent) {
     // The application button sits at the left with the quick-access tools right after it, as
     // AutoCAD's strip has them; the stretch keeps everything at the left edge when the window is
     // wide (a button with no fixed policy would otherwise grow across the row).
-    app_button_ = new QPushButton(QStringLiteral("File"), qat);
+    app_button_ = new QPushButton(Text::tr("File"), qat);
     app_button_->setObjectName(QStringLiteral("AppButton"));
-    app_button_->setToolTip(QStringLiteral("Application menu"));
+    app_button_->setToolTip(Text::tr("Application menu"));
     app_button_->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     app_button_->setCursor(Qt::PointingHandCursor);
     qat_layout_->addWidget(app_button_);
@@ -757,7 +759,7 @@ RibbonBar::RibbonBar(QWidget* parent) : QWidget(parent) {
     minimize_btn_->setObjectName(QStringLiteral("RibbonMinimize"));
     minimize_btn_->setAutoRaise(true);
     minimize_btn_->setText(QStringLiteral("\u25B4")); // a small up-pointing triangle
-    minimize_btn_->setToolTip(QStringLiteral("Minimize the ribbon to its tabs (or double-click a tab)."));
+    minimize_btn_->setToolTip(Text::tr("Minimize the ribbon to its tabs (or double-click a tab)."));
     tab_layout->addWidget(minimize_btn_);
     tab_layout->addStretch(1);
     root->addWidget(tab_row);
@@ -853,7 +855,7 @@ void RibbonBar::set_qat_menu(QMenu* menu) {
     btn->setObjectName(QStringLiteral("QatCustomize"));
     btn->setAutoRaise(true);
     btn->setText(QStringLiteral("\u25BE"));
-    btn->setToolTip(QStringLiteral("Customize Quick Access Toolbar"));
+    btn->setToolTip(Text::tr("Customize Quick Access Toolbar"));
     btn->setMenu(menu);
     btn->setPopupMode(QToolButton::InstantPopup);
     qat_layout_->insertWidget(qat_layout_->count() - 1, btn); // the last thing before the stretch
@@ -866,7 +868,7 @@ void RibbonBar::set_qat_below(bool below) {
 
 void RibbonBar::show_customize_menu(const QPoint& global) {
     QMenu menu(this);
-    QMenu* tabs_menu = menu.addMenu(QStringLiteral("Show Tabs"));
+    QMenu* tabs_menu = menu.addMenu(Text::tr("Show Tabs"));
     int shown = 0;
     for (int i = 0; i < tabs_->count(); ++i) {
         shown += tabs_->isTabVisible(i) ? 1 : 0;
@@ -885,9 +887,9 @@ void RibbonBar::show_customize_menu(const QPoint& global) {
             save_shown();
         });
     }
-    QMenu* panels_menu = menu.addMenu(QStringLiteral("Show Panels"));
+    QMenu* panels_menu = menu.addMenu(Text::tr("Show Panels"));
     for (RibbonPanel* p : panels_of(pages_->currentIndex())) {
-        QAction* a = panels_menu->addAction(p->title());
+        QAction* a = panels_menu->addAction(ui::shown(p->title()));
         a->setCheckable(true);
         a->setChecked(!p->isHidden());
         connect(a, &QAction::toggled, this, [this, p](bool on) {
@@ -909,27 +911,27 @@ QVariantMap RibbonBar::layout_state() const {
             continue;
         }
         if (!tabs_->isTabVisible(i)) {
-            tabs << tabs_->tabText(i);
+            tabs << tab_name(i);
         }
         QStringList names;
         for (RibbonPanel* p : panel_order_.at(static_cast<std::size_t>(page))) {
             names << p->title();
-            if (p->isHidden()) panels << tabs_->tabText(i) + QLatin1Char('/') + p->title();
+            if (p->isHidden()) panels << tab_name(i) + QLatin1Char('/') + p->title();
         }
-        panel_order.insert(tabs_->tabText(i), names);
+        panel_order.insert(tab_name(i), names);
     }
     QStringList order; // the fixed tabs as the user has arranged them
     for (int i = 0; i < tabs_->count(); ++i) {
         const int page = page_of_tab(i);
         if (page >= 0 && !is_contextual_page(page)) {
-            order << tabs_->tabText(i);
+            order << tab_name(i);
         }
     }
     QVariantList floating;
     for (const auto& f : floating_) {
         const int tab = tab_for_page(f.page);
         if (tab >= 0) {
-            floating << QVariantMap{{QStringLiteral("tab"), tabs_->tabText(tab)},
+            floating << QVariantMap{{QStringLiteral("tab"), tab_name(tab)},
                                     {QStringLiteral("panel"), f.panel->title()},
                                     {QStringLiteral("position"), f.window->pos()}};
         }
@@ -938,7 +940,7 @@ QVariantMap RibbonBar::layout_state() const {
     return {{QStringLiteral("hidden_tabs"), tabs}, {QStringLiteral("hidden_panels"), panels},
             {QStringLiteral("tab_order"), order}, {QStringLiteral("panel_order"), panel_order},
             {QStringLiteral("floating"), floating}, {QStringLiteral("mode"), static_cast<int>(mode_)},
-            {QStringLiteral("current_tab"), current >= 0 ? tabs_->tabText(current) : QString()}};
+            {QStringLiteral("current_tab"), current >= 0 ? tab_name(current) : QString()}};
 }
 
 void RibbonBar::save_shown() const {
@@ -980,7 +982,7 @@ void RibbonBar::restore_layout(const QVariantMap& state) {
             for (const QString& name : order) {
                 for (int i = place; i < tabs_->count(); ++i) {
                     const int page = page_of_tab(i);
-                    if (page >= 0 && !is_contextual_page(page) && tabs_->tabText(i) == name) {
+                    if (page >= 0 && !is_contextual_page(page) && tab_name(i) == name) {
                         tabs_->moveTab(i, place);
                         ++place;
                         break;
@@ -993,10 +995,10 @@ void RibbonBar::restore_layout(const QVariantMap& state) {
             if (page < 0 || is_contextual_page(page)) {
                 continue;
             }
-            tabs_->setTabVisible(i, !tabs.contains(tabs_->tabText(i)));
+            tabs_->setTabVisible(i, !tabs.contains(tab_name(i)));
             auto& existing = panel_order_.at(static_cast<std::size_t>(page));
             std::vector<RibbonPanel*> ordered;
-            for (const auto& name : panel_order.value(tabs_->tabText(i)).toStringList()) {
+            for (const auto& name : panel_order.value(tab_name(i)).toStringList()) {
                 const auto found = std::find_if(existing.begin(), existing.end(), [&](auto* p) { return p->title() == name; });
                 if (found != existing.end() && std::find(ordered.begin(), ordered.end(), *found) == ordered.end()) ordered.push_back(*found);
             }
@@ -1017,9 +1019,9 @@ void RibbonBar::restore_layout(const QVariantMap& state) {
         }
         int current = first_visible;
         const QString selected = state.value(QStringLiteral("current_tab"),
-            tabs_->tabText(tab_for_page(last_fixed_page_))).toString();
+            tab_name(tab_for_page(last_fixed_page_))).toString();
         for (int i = 0; i < tabs_->count(); ++i) {
-            if (!is_contextual_page(page_of_tab(i)) && tabs_->isTabVisible(i) && tabs_->tabText(i) == selected) current = i;
+            if (!is_contextual_page(page_of_tab(i)) && tabs_->isTabVisible(i) && tab_name(i) == selected) current = i;
         }
         if (current >= 0) last_fixed_page_ = page_of_tab(current);
         // Selection-driven tabs remain active until the drawing selection changes.
@@ -1033,7 +1035,7 @@ void RibbonBar::restore_layout(const QVariantMap& state) {
             const auto saved = entry.toMap();
             for (int i = 0; i < tabs_->count(); ++i) {
                 const int page = page_of_tab(i);
-                if (page < 0 || is_contextual_page(page) || tabs_->tabText(i) != saved.value(QStringLiteral("tab")).toString()) continue;
+                if (page < 0 || is_contextual_page(page) || tab_name(i) != saved.value(QStringLiteral("tab")).toString()) continue;
                 for (auto* panel : panel_order_.at(static_cast<std::size_t>(page))) {
                     if (panel->title() != saved.value(QStringLiteral("panel")).toString() || is_floating(panel)) continue;
                     const auto position = saved.value(QStringLiteral("position"));
@@ -1055,7 +1057,7 @@ void RibbonBar::restore_layout(const QVariantMap& state) {
             const int page = page_of_tab(i);
             if (page < 0 || is_contextual_page(page)) continue;
             for (auto* panel : panel_order_.at(static_cast<std::size_t>(page))) {
-                const bool visible = !panels.contains(tabs_->tabText(i) + QLatin1Char('/') + panel->title());
+                const bool visible = !panels.contains(tab_name(i) + QLatin1Char('/') + panel->title());
                 panel->setVisible(visible);
                 if (is_floating(panel)) panel->window()->setVisible(visible);
             }
@@ -1079,10 +1081,10 @@ void RibbonBar::set_mode(MinimizeMode m) {
         mode_ = m; // set_minimized(false) reads it as the full ribbon
     }
     const bool panels = m == MinimizeMode::PanelTitles || m == MinimizeMode::PanelButtons;
-    minimize_btn_->setToolTip(m == MinimizeMode::Full           ? QStringLiteral("Minimize to tabs.")
-                              : m == MinimizeMode::Tabs         ? QStringLiteral("Minimize to panel titles.")
-                              : m == MinimizeMode::PanelTitles  ? QStringLiteral("Minimize to panel buttons.")
-                                                                : QStringLiteral("Show the full ribbon."));
+    minimize_btn_->setToolTip(m == MinimizeMode::Full           ? Text::tr("Minimize to tabs.")
+                              : m == MinimizeMode::Tabs         ? Text::tr("Minimize to panel titles.")
+                              : m == MinimizeMode::PanelTitles  ? Text::tr("Minimize to panel buttons.")
+                                                                : Text::tr("Show the full ribbon."));
     if (panels || was_panels) {
         schedule_relayout();
     }
@@ -1097,8 +1099,8 @@ void RibbonBar::set_minimized(bool on) {
     minimized_ = on;
     pages_->setVisible(!on);
     minimize_btn_->setText(on ? QStringLiteral("\u25BE") : QStringLiteral("\u25B4"));
-    minimize_btn_->setToolTip(on ? QStringLiteral("Show the ribbon's panels again (or click a tab).")
-                                 : QStringLiteral("Minimize the ribbon to its tabs (or double-click a tab)."));
+    minimize_btn_->setToolTip(on ? Text::tr("Show the ribbon's panels again (or click a tab).")
+                                 : Text::tr("Minimize the ribbon to its tabs (or double-click a tab)."));
     if (!on) {
         schedule_relayout();
     }
@@ -1134,7 +1136,8 @@ int RibbonBar::create_page() {
 
 int RibbonBar::add_tab(const QString& title) {
     const int page = create_page();
-    const int tab = tabs_->addTab(title);
+    pages_->widget(page)->setProperty("tabName", title);
+    const int tab = tabs_->addTab(shown(title));
     tabs_->setTabData(tab, page);
     return page;
 }
@@ -1142,6 +1145,7 @@ int RibbonBar::add_tab(const QString& title) {
 int RibbonBar::add_contextual_tab(const QString& title, const QColor& accent,
                                   std::function<bool(const RibbonSel&)> predicate) {
     const int page = create_page();
+    pages_->widget(page)->setProperty("tabName", title);
     contextual_.push_back(Contextual{page, title, accent, std::move(predicate), false});
     return page;
 }
@@ -1274,7 +1278,7 @@ void RibbonBar::float_panel(RibbonPanel* panel, QPoint global) {
     panel->set_floating_host(win);
     auto* back = new QToolButton(win);
     back->setObjectName(QStringLiteral("FloatingRibbonPanelReturn"));
-    back->setText(QStringLiteral("Return Panels to Ribbon"));
+    back->setText(Text::tr("Return Panels to Ribbon"));
     back->setAutoRaise(true);
     connect(back, &QToolButton::clicked, this, [this, panel] { dock_panel(panel); });
     box->addWidget(back, 0, Qt::AlignRight);
@@ -1341,6 +1345,11 @@ bool RibbonBar::eventFilter(QObject* watched, QEvent* event) {
     return QWidget::eventFilter(watched, event);
 }
 
+QString RibbonBar::tab_name(int tab_index) const {
+    const int page = page_of_tab(tab_index);
+    return page < 0 ? QString() : pages_->widget(page)->property("tabName").toString();
+}
+
 int RibbonBar::page_of_tab(int tab_index) const {
     if (tab_index < 0 || tab_index >= tabs_->count()) {
         return -1;
@@ -1370,7 +1379,7 @@ std::vector<RibbonBar::TabStructure> RibbonBar::structure() const {
         if (page < 0 || is_contextual_page(page)) {
             continue;
         }
-        out.push_back(TabStructure{tabs_->tabText(t), false, panels_of(page)});
+        out.push_back(TabStructure{tab_name(t), false, panels_of(page)});
     }
     for (const Contextual& c : contextual_) {
         out.push_back(TabStructure{c.title, true, panels_of(c.page_index)});
@@ -1565,7 +1574,7 @@ void RibbonBar::update_contextual(const RibbonSel& sel) {
         for (Contextual& c : contextual_) {
             const bool want = c.predicate(sel);
             if (want && !c.shown) {
-                const int tab = tabs_->addTab(c.title); // contextual tabs append after fixed
+                const int tab = tabs_->addTab(shown(c.title)); // contextual tabs append after fixed
                 tabs_->setTabData(tab, c.page_index);
                 tabs_->setTabTextColor(tab, c.accent);
                 static_cast<RibbonTabBar*>(tabs_)->set_accent(c.page_index, c.accent);

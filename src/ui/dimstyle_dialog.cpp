@@ -40,6 +40,7 @@
 #include "musacad/core/dimension.hpp"
 #include "musacad/core/math/math.hpp"
 #include "musacad/core/text/stroke_font.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
 
@@ -81,7 +82,7 @@ QComboBox* color_box(const core::ElementColor& c, QWidget* parent) {
     int at = 0;
     for (const auto& [name, rgb] : kNamedColors) {
         const QColor q(rgb.r, rgb.g, rgb.b);
-        box->addItem(swatch(q), QString::fromLatin1(name), QVariant::fromValue(q));
+        box->addItem(swatch(q), shown(name), QVariant::fromValue(q));
         if (!c.by_layer && c.color == rgb) {
             at = box->count() - 1;
         }
@@ -92,7 +93,7 @@ QComboBox* color_box(const core::ElementColor& c, QWidget* parent) {
                      QVariant::fromValue(q));
         at = box->count() - 1;
     }
-    box->addItem(QStringLiteral("Select Colour..."), QStringLiteral("pick"));
+    box->addItem(Text::tr("Select Colour..."), QStringLiteral("pick"));
     box->setCurrentIndex(at);
     auto prev = std::make_shared<int>(at);
     QObject::connect(box, &QComboBox::activated, box, [box, prev](int i) {
@@ -102,7 +103,7 @@ QComboBox* color_box(const core::ElementColor& c, QWidget* parent) {
         }
         const QVariant was = box->itemData(*prev);
         const QColor start = was.userType() == QMetaType::QColor ? was.value<QColor>() : QColor(Qt::white);
-        const QColor q = QColorDialog::getColor(start, box, QStringLiteral("Select Colour"));
+        const QColor q = QColorDialog::getColor(start, box, Text::tr("Select Colour"));
         if (!q.isValid()) {
             box->setCurrentIndex(*prev);
             return;
@@ -391,14 +392,14 @@ QString dimstyle_summary(const core::DimStyle& s) {
     const char* moved = s.text_move == 1 ? "moved text keeps a leader to its line"
                         : s.text_move == 2 ? "moved text stands on its own"
                                            : "moved text takes its dimension line along";
-    return QStringLiteral("Text %1 high, %2 the dimension line\nArrowheads: %3, %4\nValues like %5 and %6\n%7")
+    return Text::tr("Text %1 high, %2 the dimension line\nArrowheads: %3, %4\nValues like %5 and %6\n%7")
         .arg(qs(core::format_dim_value(s.text_height, core::DimStyle{})))
-        .arg(s.text_above ? QStringLiteral("above") : QStringLiteral("centred on"))
-        .arg(QString::fromLatin1(arrow_name(s.arrow_type)).toLower())
+        .arg(s.text_above ? Text::tr("above") : Text::tr("centred on"))
+        .arg(shown(arrow_name(s.arrow_type)).toLower())
         .arg(qs(core::format_dim_value(s.arrow_size, core::DimStyle{})))
         .arg(qs(core::format_dim_value(1234.5, s)))
         .arg(qs(core::format_dim_value(0.5, s)))
-        .arg(QString::fromLatin1(moved).left(1).toUpper() + QString::fromLatin1(moved).mid(1));
+        .arg(shown(moved));
 }
 
 // ---------------------------------------------------------------------------
@@ -430,71 +431,71 @@ DimStyleEditor::DimStyleEditor(const core::DimStyle& style, const QString& title
     QDoubleSpinBox* ext_beyond = length_box(style.ext_extension, 0.0, this);
     QDoubleSpinBox* ext_offset = length_box(style.ext_offset, 0.0, this);
     QFormLayout* dl = form();
-    row(dl, QStringLiteral("Colour:"), dim_color);
-    row(dl, QStringLiteral("Lineweight:"), lineweight);
+    row(dl, Text::tr("Colour:"), dim_color);
+    row(dl, Text::tr("Lineweight:"), lineweight);
     QFormLayout* el = form();
-    row(el, QStringLiteral("Colour:"), ext_color);
-    row(el, QStringLiteral("Extend beyond dim lines:"), ext_beyond);
-    row(el, QStringLiteral("Offset from origin:"), ext_offset);
-    tabs->addTab(page(tabs, {group(QStringLiteral("Dimension lines"), dl, this),
-                             group(QStringLiteral("Extension lines"), el, this)}),
-                 QStringLiteral("Lines"));
+    row(el, Text::tr("Colour:"), ext_color);
+    row(el, Text::tr("Extend beyond dim lines:"), ext_beyond);
+    row(el, Text::tr("Offset from origin:"), ext_offset);
+    tabs->addTab(page(tabs, {group(Text::tr("Dimension lines"), dl, this),
+                             group(Text::tr("Extension lines"), el, this)}),
+                 Text::tr("Lines"));
 
     // Symbols and arrows.
     auto* arrow_type = new QComboBox(this);
     for (std::uint8_t t = 0; t < 4; ++t) {
-        arrow_type->addItem(arrow_icon(t), QString::fromLatin1(arrow_name(t)));
+        arrow_type->addItem(arrow_icon(t), shown(arrow_name(t)));
     }
     arrow_type->setIconSize(QSize(28, 14));
     arrow_type->setCurrentIndex(style.arrow_type < 4 ? style.arrow_type : 0);
     QDoubleSpinBox* arrow_size = length_box(style.arrow_size, 0.0, this);
     auto* arrow_color = color_box(style.arrow_color, this);
     QFormLayout* af = form();
-    row(af, QStringLiteral("Arrowheads:"), arrow_type);
-    row(af, QStringLiteral("Arrow size:"), arrow_size);
-    row(af, QStringLiteral("Colour:"), arrow_color);
-    auto* leaders_note = new QLabel(QStringLiteral("Leaders and multileaders drawn in this style use these arrowheads."), this);
+    row(af, Text::tr("Arrowheads:"), arrow_type);
+    row(af, Text::tr("Arrow size:"), arrow_size);
+    row(af, Text::tr("Colour:"), arrow_color);
+    auto* leaders_note = new QLabel(Text::tr("Leaders and multileaders drawn in this style use these arrowheads."), this);
     leaders_note->setWordWrap(true);
     leaders_note->setEnabled(false);
     af->addRow(leaders_note);
-    tabs->addTab(page(tabs, {group(QStringLiteral("Arrowheads"), af, this)}), QStringLiteral("Symbols and Arrows"));
+    tabs->addTab(page(tabs, {group(Text::tr("Arrowheads"), af, this)}), Text::tr("Symbols and Arrows"));
 
     // Text.
     QDoubleSpinBox* text_height = length_box(style.text_height, 0.0001, this);
     auto* text_color = color_box(style.text_color, this);
     auto* vertical = new QComboBox(this);
-    vertical->addItems({QStringLiteral("Centered"), QStringLiteral("Above"), QStringLiteral("Outside"),
-                        QStringLiteral("JIS"), QStringLiteral("Below")});
+    vertical->addItems({Text::tr("Centered"), Text::tr("Above"), Text::tr("Outside"),
+                        QStringLiteral("JIS"), Text::tr("Below")});
     vertical->setCurrentIndex(core::dim_text_vpos(style)); // DIMTAD's order
     QFormLayout* ta = form();
-    row(ta, QStringLiteral("Text height:"), text_height);
-    row(ta, QStringLiteral("Text colour:"), text_color);
+    row(ta, Text::tr("Text height:"), text_height);
+    row(ta, Text::tr("Text colour:"), text_color);
     auto* horizontal = new QComboBox(this);
-    horizontal->addItems({QStringLiteral("Centered"), QStringLiteral("At Ext Line 1"), QStringLiteral("At Ext Line 2"),
-                          QStringLiteral("Over Ext Line 1"), QStringLiteral("Over Ext Line 2")});
+    horizontal->addItems({Text::tr("Centered"), Text::tr("At Ext Line 1"), Text::tr("At Ext Line 2"),
+                          Text::tr("Over Ext Line 1"), Text::tr("Over Ext Line 2")});
     horizontal->setCurrentIndex(style.text_just); // DIMJUST's order
     auto* direction = new QComboBox(this);
-    direction->addItems({QStringLiteral("Left-to-Right"), QStringLiteral("Right-to-Left")});
+    direction->addItems({Text::tr("Left-to-Right"), Text::tr("Right-to-Left")});
     direction->setCurrentIndex(style.text_rtl ? 1 : 0); // DIMTXTDIRECTION
     QFormLayout* tp = form();
-    row(tp, QStringLiteral("Vertical:"), vertical);
-    row(tp, QStringLiteral("Horizontal:"), horizontal);
-    row(tp, QStringLiteral("View Direction:"), direction);
-    tabs->addTab(page(tabs, {group(QStringLiteral("Text appearance"), ta, this),
-                             group(QStringLiteral("Text placement"), tp, this)}),
-                 QStringLiteral("Text"));
+    row(tp, Text::tr("Vertical:"), vertical);
+    row(tp, Text::tr("Horizontal:"), horizontal);
+    row(tp, Text::tr("View Direction:"), direction);
+    tabs->addTab(page(tabs, {group(Text::tr("Text appearance"), ta, this),
+                             group(Text::tr("Text placement"), tp, this)}),
+                 Text::tr("Text"));
 
     // Fit.
     auto* fit_box = new QVBoxLayout;
     fit_box->setContentsMargins(12, 12, 12, 12);
     fit_box->setSpacing(8);
-    auto* fit_intro = new QLabel(QStringLiteral("When the text does not fit between the extension lines:"), this);
+    auto* fit_intro = new QLabel(Text::tr("When the text does not fit between the extension lines:"), this);
     fit_intro->setWordWrap(true);
     fit_box->addWidget(fit_intro);
     auto* fits = new QButtonGroup(this);
-    const QString fit_names[3] = {QStringLiteral("Move the text outside (best fit)"),
-                                  QStringLiteral("Always keep the text between the extension lines"),
-                                  QStringLiteral("Always place the text outside")};
+    const QString fit_names[3] = {Text::tr("Move the text outside (best fit)"),
+                                  Text::tr("Always keep the text between the extension lines"),
+                                  Text::tr("Always place the text outside")};
     for (int i = 0; i < 3; ++i) {
         auto* rb = new QRadioButton(fit_names[i], this);
         fits->addButton(rb, i);
@@ -506,13 +507,13 @@ DimStyleEditor::DimStyleEditor(const core::DimStyle& style, const QString& title
     auto* move_box = new QVBoxLayout;
     move_box->setContentsMargins(12, 12, 12, 12);
     move_box->setSpacing(8);
-    auto* move_intro = new QLabel(QStringLiteral("When the text is moved from where it would be, place it:"), this);
+    auto* move_intro = new QLabel(Text::tr("When the text is moved from where it would be, place it:"), this);
     move_intro->setWordWrap(true);
     move_box->addWidget(move_intro);
     auto* moves = new QButtonGroup(this);
-    const QString move_names[3] = {QStringLiteral("Beside the dimension line (the line moves with it)"),
-                                   QStringLiteral("Over the dimension line, with a leader"),
-                                   QStringLiteral("Over the dimension line, without a leader")};
+    const QString move_names[3] = {Text::tr("Beside the dimension line (the line moves with it)"),
+                                   Text::tr("Over the dimension line, with a leader"),
+                                   Text::tr("Over the dimension line, without a leader")};
     for (int i = 0; i < 3; ++i) {
         auto* rb = new QRadioButton(move_names[i], this);
         moves->addButton(rb, i);
@@ -521,18 +522,18 @@ DimStyleEditor::DimStyleEditor(const core::DimStyle& style, const QString& title
     if (QAbstractButton* b = moves->button(style.text_move < 3 ? style.text_move : 0)) {
         b->setChecked(true);
     }
-    tabs->addTab(page(tabs, {group(QStringLiteral("Fit options"), fit_box, this),
-                             group(QStringLiteral("Text placement"), move_box, this)}),
-                 QStringLiteral("Fit"));
+    tabs->addTab(page(tabs, {group(Text::tr("Fit options"), fit_box, this),
+                             group(Text::tr("Text placement"), move_box, this)}),
+                 Text::tr("Fit"));
 
     // Primary units.
     auto* separator = new QComboBox(this);
-    separator->addItems({QStringLiteral("'.' (Period)"), QStringLiteral("',' (Comma)")});
+    separator->addItems({Text::tr("'.' (Period)"), Text::tr("',' (Comma)")});
     separator->setCurrentIndex(style.decimal_separator == ',' ? 1 : 0);
     auto* precision = new QComboBox(this);
     auto* unit = new QComboBox(this);
-    unit->addItems({QStringLiteral("Scientific"), QStringLiteral("Decimal"), QStringLiteral("Engineering"),
-                    QStringLiteral("Architectural"), QStringLiteral("Fractional")});
+    unit->addItems({Text::tr("Scientific"), Text::tr("Decimal"), Text::tr("Engineering"),
+                    Text::tr("Architectural"), Text::tr("Fractional")});
     unit->setCurrentIndex(std::clamp(static_cast<int>(style.linear_unit == 6 ? 2 : style.linear_unit) - 1, 0, 4));
     const auto fill_precision = [precision, separator, unit](int keep) {
         const QChar sep = separator->currentIndex() == 1 ? QLatin1Char(',') : QLatin1Char('.');
@@ -546,7 +547,7 @@ DimStyleEditor::DimStyleEditor(const core::DimStyle& style, const QString& title
     };
     fill_precision(style.precision);
     auto* fraction = new QComboBox(this);
-    fraction->addItems({QStringLiteral("Horizontal"), QStringLiteral("Diagonal"), QStringLiteral("Not stacked")});
+    fraction->addItems({Text::tr("Horizontal"), Text::tr("Diagonal"), Text::tr("Not stacked")});
     fraction->setCurrentIndex(std::clamp(static_cast<int>(style.fraction_format), 0, 2));
     QDoubleSpinBox* round_off = length_box(style.round_off, 0.0, this);
     const auto [post_pre, post_suf] = post_parts(style.post, "<>");
@@ -554,36 +555,36 @@ DimStyleEditor::DimStyleEditor(const core::DimStyle& style, const QString& title
     auto* suffix = new QLineEdit(post_suf, this);
     QDoubleSpinBox* lfac = length_box(style.linear_factor, 0.0001, this);
     QFormLayout* lu = form();
-    row(lu, QStringLiteral("Unit format:"), unit);
-    row(lu, QStringLiteral("Precision:"), precision);
-    row(lu, QStringLiteral("Fraction format:"), fraction);
-    row(lu, QStringLiteral("Decimal separator:"), separator);
-    row(lu, QStringLiteral("Round off:"), round_off);
-    row(lu, QStringLiteral("Prefix:"), prefix);
-    row(lu, QStringLiteral("Suffix:"), suffix);
-    row(lu, QStringLiteral("Measurement scale factor:"), lfac);
+    row(lu, Text::tr("Unit format:"), unit);
+    row(lu, Text::tr("Precision:"), precision);
+    row(lu, Text::tr("Fraction format:"), fraction);
+    row(lu, Text::tr("Decimal separator:"), separator);
+    row(lu, Text::tr("Round off:"), round_off);
+    row(lu, Text::tr("Prefix:"), prefix);
+    row(lu, Text::tr("Suffix:"), suffix);
+    row(lu, Text::tr("Measurement scale factor:"), lfac);
     auto* angle_unit = new QComboBox(this);
-    angle_unit->addItems({QStringLiteral("Decimal Degrees"), QStringLiteral("Degrees Minutes Seconds"),
-                          QStringLiteral("Gradians"), QStringLiteral("Radians")});
+    angle_unit->addItems({Text::tr("Decimal Degrees"), Text::tr("Degrees Minutes Seconds"),
+                          Text::tr("Gradians"), Text::tr("Radians")});
     angle_unit->setCurrentIndex(std::clamp(static_cast<int>(style.angular_unit), 0, 3));
     auto* angle_precision = new QComboBox(this);
-    angle_precision->addItem(QStringLiteral("As linear"));
+    angle_precision->addItem(Text::tr("As linear"));
     for (int places = 0; places <= 8; ++places) {
         angle_precision->addItem(precision_sample(places, QLatin1Char('.')));
     }
     angle_precision->setCurrentIndex(std::clamp(static_cast<int>(style.angular_precision) + 1, 0, 9));
     QFormLayout* au = form();
-    row(au, QStringLiteral("Units format:"), angle_unit);
-    row(au, QStringLiteral("Precision:"), angle_precision);
-    auto* leading = new QCheckBox(QStringLiteral("Leading  (0.50 reads .50)"), this);
+    row(au, Text::tr("Units format:"), angle_unit);
+    row(au, Text::tr("Precision:"), angle_precision);
+    auto* leading = new QCheckBox(Text::tr("Leading  (0.50 reads .50)"), this);
     leading->setChecked((style.zero_suppression & core::kDimZinLeading) != 0);
-    auto* trailing = new QCheckBox(QStringLiteral("Trailing  (12.50 reads 12.5)"), this);
+    auto* trailing = new QCheckBox(Text::tr("Trailing  (12.50 reads 12.5)"), this);
     trailing->setChecked((style.zero_suppression & core::kDimZinTrailing) != 0);
     // Feet and inches (Engineering, Architectural): AutoCAD's 0 feet and 0 inches boxes.
     const int fi = style.zero_suppression & core::kDimZinFeetInches;
-    auto* zero_feet = new QCheckBox(QStringLiteral("0 feet  (0'-6\" reads 6\")"), this);
+    auto* zero_feet = new QCheckBox(Text::tr("0 feet  (0'-6\" reads 6\")"), this);
     zero_feet->setChecked(fi == 0 || fi == 3);
-    auto* zero_inches = new QCheckBox(QStringLiteral("0 inches  (1'-0\" reads 1')"), this);
+    auto* zero_inches = new QCheckBox(Text::tr("0 inches  (1'-0\" reads 1')"), this);
     zero_inches->setChecked(fi == 0 || fi == 2);
     auto* zeros = new QVBoxLayout;
     zeros->setContentsMargins(12, 12, 12, 12);
@@ -592,17 +593,17 @@ DimStyleEditor::DimStyleEditor(const core::DimStyle& style, const QString& title
     zeros->addWidget(trailing);
     zeros->addWidget(zero_feet);
     zeros->addWidget(zero_inches);
-    tabs->addTab(page(tabs, {group(QStringLiteral("Linear dimensions"), lu, this),
-                             group(QStringLiteral("Zero suppression"), zeros, this),
-                             group(QStringLiteral("Angular dimensions"), au, this)}),
-                 QStringLiteral("Primary Units"));
+    tabs->addTab(page(tabs, {group(Text::tr("Linear dimensions"), lu, this),
+                             group(Text::tr("Zero suppression"), zeros, this),
+                             group(Text::tr("Angular dimensions"), au, this)}),
+                 Text::tr("Primary Units"));
 
     // Alternate units: the length again, in brackets after it.
-    auto* alt_on = new QCheckBox(QStringLiteral("Display alternate units"), this);
+    auto* alt_on = new QCheckBox(Text::tr("Display alternate units"), this);
     alt_on->setChecked(style.alt);
     auto* alt_unit = new QComboBox(this);
-    alt_unit->addItems({QStringLiteral("Scientific"), QStringLiteral("Decimal"), QStringLiteral("Engineering"),
-                        QStringLiteral("Architectural"), QStringLiteral("Fractional")});
+    alt_unit->addItems({Text::tr("Scientific"), Text::tr("Decimal"), Text::tr("Engineering"),
+                        Text::tr("Architectural"), Text::tr("Fractional")});
     alt_unit->setCurrentIndex(std::clamp(static_cast<int>(style.alt_unit == 6 ? 2 : style.alt_unit) - 1, 0, 4));
     auto* alt_precision = new QComboBox(this);
     const auto fill_alt_precision = [alt_precision, alt_unit](int keep) {
@@ -621,35 +622,35 @@ DimStyleEditor::DimStyleEditor(const core::DimStyle& style, const QString& title
     // at the start of DIMAPOST.
     const bool alt_below = style.alt_post.rfind("\\X", 0) == 0;
     const auto [apost_pre, apost_suf] = post_parts(alt_below ? style.alt_post.substr(2) : style.alt_post, "[]");
-    auto* place_after = new QRadioButton(QStringLiteral("After primary value"), this);
-    auto* place_below = new QRadioButton(QStringLiteral("Below primary value"), this);
+    auto* place_after = new QRadioButton(Text::tr("After primary value"), this);
+    auto* place_below = new QRadioButton(Text::tr("Below primary value"), this);
     (alt_below ? place_below : place_after)->setChecked(true);
     auto* alt_prefix = new QLineEdit(apost_pre, this);
     auto* alt_suffix = new QLineEdit(apost_suf, this);
     QFormLayout* alt = form();
-    row(alt, QStringLiteral("Unit format:"), alt_unit);
-    row(alt, QStringLiteral("Precision:"), alt_precision);
-    row(alt, QStringLiteral("Multiplier for alt units:"), alt_factor);
-    row(alt, QStringLiteral("Round distances to:"), alt_round);
-    row(alt, QStringLiteral("Prefix:"), alt_prefix);
-    row(alt, QStringLiteral("Suffix:"), alt_suffix);
-    row(alt, QStringLiteral("Placement:"), place_after);
+    row(alt, Text::tr("Unit format:"), alt_unit);
+    row(alt, Text::tr("Precision:"), alt_precision);
+    row(alt, Text::tr("Multiplier for alt units:"), alt_factor);
+    row(alt, Text::tr("Round distances to:"), alt_round);
+    row(alt, Text::tr("Prefix:"), alt_prefix);
+    row(alt, Text::tr("Suffix:"), alt_suffix);
+    row(alt, Text::tr("Placement:"), place_after);
     row(alt, QString(), place_below);
     auto* alt_head = new QVBoxLayout;
     alt_head->setContentsMargins(12, 12, 12, 12);
     alt_head->addWidget(alt_on);
-    tabs->addTab(page(tabs, {group(QStringLiteral("Alternate units"), alt_head, this),
-                             group(QStringLiteral("Alternate units format"), alt, this)}),
-                 QStringLiteral("Alternate Units"));
+    tabs->addTab(page(tabs, {group(Text::tr("Alternate units"), alt_head, this),
+                             group(Text::tr("Alternate units format"), alt, this)}),
+                 Text::tr("Alternate Units"));
 
     // Tolerances: the method (DIMTOL / DIMLIM), the precision (DIMTDEC) and the upper and
     // lower values (DIMTP, DIMTM) a dimension without a tolerance of its own takes.
     auto* tol_method = new QComboBox(this);
-    tol_method->addItems({QStringLiteral("None"), QStringLiteral("Symmetrical"), QStringLiteral("Deviation"),
-                          QStringLiteral("Limits"), QStringLiteral("Basic")});
+    tol_method->addItems({Text::tr("None"), Text::tr("Symmetrical"), Text::tr("Deviation"),
+                          Text::tr("Limits"), Text::tr("Basic")});
     tol_method->setCurrentIndex(std::min<int>(style.tol_method, 4));
     auto* tol_precision = new QComboBox(this);
-    tol_precision->addItem(QStringLiteral("As the primary units"));
+    tol_precision->addItem(Text::tr("As the primary units"));
     for (int places = 0; places <= 8; ++places) {
         tol_precision->addItem(unit_sample(2, places, QLatin1Char('.')));
     }
@@ -662,11 +663,11 @@ DimStyleEditor::DimStyleEditor(const core::DimStyle& style, const QString& title
     tol_height->setSingleStep(0.05);
     tol_height->setValue(style.tol_height);
     QFormLayout* tol = form();
-    row(tol, QStringLiteral("Method:"), tol_method);
-    row(tol, QStringLiteral("Precision:"), tol_precision);
-    row(tol, QStringLiteral("Upper value:"), tol_upper);
-    row(tol, QStringLiteral("Lower value:"), tol_lower);
-    row(tol, QStringLiteral("Scaling for height:"), tol_height);
+    row(tol, Text::tr("Method:"), tol_method);
+    row(tol, Text::tr("Precision:"), tol_precision);
+    row(tol, Text::tr("Upper value:"), tol_upper);
+    row(tol, Text::tr("Lower value:"), tol_lower);
+    row(tol, Text::tr("Scaling for height:"), tol_height);
     const auto tol_enable = [tol_method, tol_precision, tol_upper, tol_lower, tol_height] {
         const int m = tol_method->currentIndex();
         tol_precision->setEnabled(m != 0 && m != 4);
@@ -676,7 +677,7 @@ DimStyleEditor::DimStyleEditor(const core::DimStyle& style, const QString& title
     };
     tol_enable();
     connect(tol_method, &QComboBox::currentIndexChanged, this, tol_enable);
-    tabs->addTab(page(tabs, {group(QStringLiteral("Tolerance format"), tol, this)}), QStringLiteral("Tolerances"));
+    tabs->addTab(page(tabs, {group(Text::tr("Tolerance format"), tol, this)}), Text::tr("Tolerances"));
 
     auto* preview = new DimStylePreview(this);
     read_ = [=, this] {
@@ -770,7 +771,7 @@ DimStyleEditor::DimStyleEditor(const core::DimStyle& style, const QString& title
     body->addWidget(tabs, 3);
     auto* side = new QVBoxLayout;
     side->setSpacing(6);
-    auto* preview_title = new QLabel(QStringLiteral("Preview"), this);
+    auto* preview_title = new QLabel(Text::tr("Preview"), this);
     QFont bold = preview_title->font();
     bold.setBold(true);
     preview_title->setFont(bold);
@@ -794,7 +795,7 @@ DimStyleManager::DimStyleManager(std::vector<core::DimStyle> styles, std::uint16
                                  std::vector<std::string> unused, Submit submit, QWidget* parent)
     : QDialog(parent), styles_(std::move(styles)), current_(current), unused_(std::move(unused)),
       submit_(std::move(submit)) {
-    setWindowTitle(QStringLiteral("Dimension Style Manager"));
+    setWindowTitle(Text::tr("Dimension Style Manager"));
     if (styles_.empty()) {
         styles_.push_back(core::DimStyle{"Standard"});
     }
@@ -805,17 +806,17 @@ DimStyleManager::DimStyleManager(std::vector<core::DimStyle> styles, std::uint16
     bold.setBold(true);
 
     current_label_ = new QLabel(this);
-    auto* styles_title = new QLabel(QStringLiteral("Styles"), this);
+    auto* styles_title = new QLabel(Text::tr("Styles"), this);
     styles_title->setFont(bold);
     list_ = new QListWidget(this);
     list_->setMinimumWidth(190);
     list_->setSpacing(2);
     list_->setContextMenuPolicy(Qt::CustomContextMenu);
     filter_ = new QComboBox(this);
-    filter_->addItems({QStringLiteral("All styles"), QStringLiteral("Styles in use")});
+    filter_->addItems({Text::tr("All styles"), Text::tr("Styles in use")});
     auto* filter_row = new QHBoxLayout;
     filter_row->setSpacing(8);
-    filter_row->addWidget(new QLabel(QStringLiteral("List:"), this));
+    filter_row->addWidget(new QLabel(Text::tr("List:"), this));
     filter_row->addWidget(filter_, 1);
     auto* left = new QVBoxLayout;
     left->setSpacing(8);
@@ -837,14 +838,14 @@ DimStyleManager::DimStyleManager(std::vector<core::DimStyle> styles, std::uint16
     middle->setSpacing(8);
     middle->addWidget(preview_title_);
     middle->addWidget(preview_, 1);
-    middle->addWidget(group(QStringLiteral("Description"), desc_box, this));
+    middle->addWidget(group(Text::tr("Description"), desc_box, this));
 
-    current_btn_ = new QPushButton(QStringLiteral("Set Current"), this);
-    auto* new_btn = new QPushButton(QStringLiteral("New..."), this);
-    auto* modify_btn = new QPushButton(QStringLiteral("Modify..."), this);
-    rename_btn_ = new QPushButton(QStringLiteral("Rename..."), this);
-    delete_btn_ = new QPushButton(QStringLiteral("Delete"), this);
-    auto* close_btn = new QPushButton(QStringLiteral("Close"), this);
+    current_btn_ = new QPushButton(Text::tr("Set Current"), this);
+    auto* new_btn = new QPushButton(Text::tr("New..."), this);
+    auto* modify_btn = new QPushButton(Text::tr("Modify..."), this);
+    rename_btn_ = new QPushButton(Text::tr("Rename..."), this);
+    delete_btn_ = new QPushButton(Text::tr("Delete"), this);
+    auto* close_btn = new QPushButton(Text::tr("Close"), this);
     for (QPushButton* b : {current_btn_, new_btn, modify_btn, rename_btn_, delete_btn_, close_btn}) {
         b->setMinimumWidth(116);
     }
@@ -874,11 +875,11 @@ DimStyleManager::DimStyleManager(std::vector<core::DimStyle> styles, std::uint16
             return;
         }
         QMenu menu(this);
-        QAction* cur = menu.addAction(QStringLiteral("Set Current"));
-        QAction* mod = menu.addAction(QStringLiteral("Modify..."));
+        QAction* cur = menu.addAction(Text::tr("Set Current"));
+        QAction* mod = menu.addAction(Text::tr("Modify..."));
         menu.addSeparator();
-        QAction* ren = menu.addAction(QStringLiteral("Rename..."));
-        QAction* del = menu.addAction(QStringLiteral("Delete"));
+        QAction* ren = menu.addAction(Text::tr("Rename..."));
+        QAction* del = menu.addAction(Text::tr("Delete"));
         cur->setEnabled(current_btn_->isEnabled());
         ren->setEnabled(rename_btn_->isEnabled());
         del->setEnabled(delete_btn_->isEnabled());
@@ -934,7 +935,7 @@ void DimStyleManager::refresh() {
             QFont f = item->font();
             f.setBold(true);
             item->setFont(f);
-            item->setToolTip(QStringLiteral("The current style: new dimensions are drawn in it."));
+            item->setToolTip(Text::tr("The current style: new dimensions are drawn in it."));
         }
     }
     int row = 0;
@@ -945,7 +946,7 @@ void DimStyleManager::refresh() {
     }
     list_->setCurrentRow(row);
     list_->blockSignals(false);
-    current_label_->setText(QStringLiteral("Current dimension style: <b>%1</b>").arg(qs(styles_[current_].name).toHtmlEscaped()));
+    current_label_->setText(Text::tr("Current dimension style: <b>%1</b>").arg(qs(styles_[current_].name).toHtmlEscaped()));
     show_selected();
 }
 
@@ -957,11 +958,11 @@ int DimStyleManager::selected() const {
 
 void DimStyleManager::show_selected() {
     const auto i = static_cast<std::size_t>(selected());
-    preview_title_->setText(QStringLiteral("Preview of: ") + qs(styles_[i].name));
+    preview_title_->setText(Text::tr("Preview of: ") + qs(styles_[i].name));
     preview_->set_style(styles_[i]);
     QString text = dimstyle_summary(styles_[i]);
     if (i == current_) {
-        text = QStringLiteral("The current style.\n") + text;
+        text = Text::tr("The current style.\n") + text;
     }
     description_->setText(text);
     update_buttons();
@@ -972,9 +973,9 @@ void DimStyleManager::update_buttons() {
     current_btn_->setEnabled(i != current_);
     rename_btn_->setEnabled(i != 0);
     delete_btn_->setEnabled(i != 0 && i != current_ && !in_use(i));
-    delete_btn_->setToolTip(i == 0            ? QStringLiteral("Standard is always there.")
-                            : i == current_   ? QStringLiteral("The current style cannot be deleted.")
-                            : in_use(i)       ? QStringLiteral("Dimensions use this style.")
+    delete_btn_->setToolTip(i == 0            ? Text::tr("Standard is always there.")
+                            : i == current_   ? Text::tr("The current style cannot be deleted.")
+                            : in_use(i)       ? Text::tr("Dimensions use this style.")
                                               : QString());
 }
 
@@ -988,28 +989,28 @@ void DimStyleManager::set_current() {
 void DimStyleManager::new_style() {
     const auto from = static_cast<std::size_t>(selected());
     bool ok = false;
-    const QString name = QInputDialog::getText(this, QStringLiteral("Create New Dimension Style"),
-                                               QStringLiteral("New style name (starting with %1):").arg(qs(styles_[from].name)),
-                                               QLineEdit::Normal, QStringLiteral("Copy of ") + qs(styles_[from].name), &ok)
+    const QString name = QInputDialog::getText(this, Text::tr("Create New Dimension Style"),
+                                               Text::tr("New style name (starting with %1):").arg(qs(styles_[from].name)),
+                                               QLineEdit::Normal, Text::tr("Copy of ") + qs(styles_[from].name), &ok)
                              .trimmed();
     if (!ok || name.isEmpty()) {
         return;
     }
     for (const QChar c : name) {
         if (QStringLiteral("<>/\\\":;?*|,=`").contains(c)) {
-            QMessageBox::warning(this, windowTitle(), QStringLiteral("A style name cannot contain %1").arg(c));
+            QMessageBox::warning(this, windowTitle(), Text::tr("A style name cannot contain %1").arg(c));
             return;
         }
     }
     for (const core::DimStyle& s : styles_) {
         if (qs(s.name) == name) {
-            QMessageBox::warning(this, windowTitle(), QStringLiteral("There is already a style called %1.").arg(name));
+            QMessageBox::warning(this, windowTitle(), Text::tr("There is already a style called %1.").arg(name));
             return;
         }
     }
     core::DimStyle start = styles_[from];
     start.name = name.toStdString();
-    DimStyleEditor editor(start, QStringLiteral("New Dimension Style: ") + name, this);
+    DimStyleEditor editor(start, Text::tr("New Dimension Style: ") + name, this);
     if (editor.exec() != QDialog::Accepted) {
         return;
     }
@@ -1025,7 +1026,7 @@ void DimStyleManager::new_style() {
 
 void DimStyleManager::modify_style() {
     const auto i = static_cast<std::size_t>(selected());
-    DimStyleEditor editor(styles_[i], QStringLiteral("Modify Dimension Style: ") + qs(styles_[i].name), this);
+    DimStyleEditor editor(styles_[i], Text::tr("Modify Dimension Style: ") + qs(styles_[i].name), this);
     if (editor.exec() != QDialog::Accepted) {
         return;
     }
@@ -1042,7 +1043,7 @@ void DimStyleManager::rename_style() {
         return;
     }
     bool ok = false;
-    const QString name = QInputDialog::getText(this, QStringLiteral("Rename Dimension Style"), QStringLiteral("New name:"),
+    const QString name = QInputDialog::getText(this, Text::tr("Rename Dimension Style"), Text::tr("New name:"),
                                                QLineEdit::Normal, qs(styles_[i].name), &ok)
                              .trimmed();
     if (!ok || name.isEmpty() || name == qs(styles_[i].name)) {
@@ -1050,13 +1051,13 @@ void DimStyleManager::rename_style() {
     }
     for (const QChar c : name) { // as New checks a name
         if (QStringLiteral("<>/\\\":;?*|,=`").contains(c)) {
-            QMessageBox::warning(this, windowTitle(), QStringLiteral("A style name cannot contain %1").arg(c));
+            QMessageBox::warning(this, windowTitle(), Text::tr("A style name cannot contain %1").arg(c));
             return;
         }
     }
     for (const core::DimStyle& s : styles_) {
         if (qs(s.name) == name) {
-            QMessageBox::warning(this, windowTitle(), QStringLiteral("There is already a style called %1.").arg(name));
+            QMessageBox::warning(this, windowTitle(), Text::tr("There is already a style called %1.").arg(name));
             return;
         }
     }
@@ -1076,7 +1077,7 @@ void DimStyleManager::delete_style() {
     if (i == 0 || i == current_ || in_use(i)) {
         return;
     }
-    if (QMessageBox::question(this, windowTitle(), QStringLiteral("Delete the dimension style %1?").arg(qs(styles_[i].name))) !=
+    if (QMessageBox::question(this, windowTitle(), Text::tr("Delete the dimension style %1?").arg(qs(styles_[i].name))) !=
         QMessageBox::Yes) {
         return;
     }
