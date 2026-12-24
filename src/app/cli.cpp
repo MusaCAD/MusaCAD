@@ -319,7 +319,13 @@ CliOptions parse_cli(int argc, const char* const* argv) {
             o.output = std::string(a);
             continue;
         }
-        o.error = "unexpected extra argument: " + std::string(a);
+        o.more_inputs.emplace_back(a);
+    }
+
+    // Several drawings open together in the window; every other mode takes one.
+    if (!o.more_inputs.empty() &&
+        (want_check || want_plot || want_convert || !o.script.empty() || !o.dump_path.empty())) {
+        o.error = "unexpected extra argument: " + o.more_inputs.front();
         return o;
     }
 
@@ -396,7 +402,7 @@ std::string help_text() {
     return "Musa CAD -- 2D CAD engine\n"
            "\n"
            "Usage:\n"
-           "  musacad [<drawing>]              open a drawing in the GUI\n"
+           "  musacad [<drawing>...]           open drawings in the GUI, each in a tab\n"
            "  musacad --check <drawing> [check options]\n"
            "                                   read a drawing, check its text, report, exit\n"
            "  musacad --plot <drawing> <output> [plot options]\n"
@@ -413,7 +419,8 @@ std::string help_text() {
            "  musacad --help                   show this help\n"
            "  musacad --version                show the version\n"
            "\n"
-           "<drawing> is a .musa file, or a .dxf file (loaded through the DXF importer).\n"
+           "<drawing> is a .musa or .dxf file. The window opens .dwg files too, with the DWG\n"
+           "converter chosen in DWG Setup.\n"
            "\n"
            "Plot options:\n"
            "  --paper <name>    sheet: A4 A3 A2 A1 A0 Letter Tabloid   (default A4)\n"

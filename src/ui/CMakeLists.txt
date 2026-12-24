@@ -18,6 +18,9 @@ add_library(musacad_ui STATIC
     image_export.cpp
     export_picture.cpp
     transmit_dialog.cpp
+    open_requests.cpp
+    open_tests.cpp
+    file_types.cpp
     script_host.cpp
     spell_dialog.cpp
     block_states_dialog.cpp

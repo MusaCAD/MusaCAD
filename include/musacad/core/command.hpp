@@ -1404,6 +1404,7 @@ struct OpenDocumentCommand {
     /// The file is an automatic save of the drawing `original` ("" = it was never saved): the
     /// tab opens unsaved and with no path of its own, so saving asks where to. Needs new_tab.
     bool recovered = false;
+    /// Also the DWG that a DXF was converted from: images and references are found beside it.
     std::string original{};
     bool read_only = false; ///< saved only under another name (somebody else has it open)
 };

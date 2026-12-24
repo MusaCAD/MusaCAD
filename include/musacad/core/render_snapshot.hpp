@@ -248,6 +248,7 @@ struct DocumentInfo {
     bool dirty = false;
     std::uint64_t disk_stamp = 0; ///< io::file_stamp of `path` as last opened or saved (0: none)
     bool read_only = false; ///< OpenDocumentCommand::read_only
+    std::string folder{};   ///< no `path` yet: where the DXF, the DWG or the lost drawing was
 };
 
 /// A construction line (XLINE/RAY) as the renderer needs it: it is infinite, so it is

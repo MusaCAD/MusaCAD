@@ -12,6 +12,7 @@
 
 #include <QApplication>
 #include <QDir>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QSettings>
@@ -21,6 +22,7 @@
 #include <QTimer>
 
 #include "musacad/core/crash_report.hpp"
+#include "musacad/core/io/drawing_kind.hpp"
 
 #include "musacad/app/cli.hpp"
 #include "musacad/app/plot_cli.hpp"
@@ -28,6 +30,7 @@
 #include "musacad/app/win_console.hpp"
 #include "musacad/app/win_gpu.hpp"
 #include "musacad/ui/main_window.hpp"
+#include "musacad/ui/open_requests.hpp"
 #include "musacad/ui/theme.hpp"
 
 namespace {
@@ -196,6 +199,39 @@ int main(int argc, char* argv[]) {
     // window's app id, which is how the shell finds the entry's name and icon for it.
     QGuiApplication::setDesktopFileName(QStringLiteral("org.musacad.MusaCAD"));
 
+    // The headless capture and self-test harnesses all set one of these variables. They get a
+    // window and drawings of their own, whatever else runs.
+    const bool harness =
+        qEnvironmentVariableIsSet("MUSACAD_DUMP_UI") || qEnvironmentVariableIsSet("MUSACAD_SELFTEST") ||
+        qEnvironmentVariableIsSet("MUSACAD_PLOT_TEST") ||
+        qEnvironmentVariableIsSet("MUSACAD_GUI_PLOT_TEST") ||
+        qEnvironmentVariableIsSet("MUSACAD_DYN_SHOT") || qEnvironmentVariableIsSet("MUSACAD_OFFSET_SHOT") ||
+        qEnvironmentVariableIsSet("MUSACAD_MULTIDOC_SHOT") ||
+        qEnvironmentVariableIsSet("MUSACAD_TEXT_SHOT") ||
+        qEnvironmentVariableIsSet("MUSACAD_MATCHPROP_SHOT") ||
+        qEnvironmentVariableIsSet("MUSACAD_LTSCALE_SHOT") || qEnvironmentVariableIsSet("MUSACAD_MLT_SHOT") ||
+        qEnvironmentVariableIsSet("MUSACAD_HATCH_SHOT") ||
+        qEnvironmentVariableIsSet("MUSACAD_RIBBON_SHOT") ||
+        qEnvironmentVariableIsSet("MUSACAD_LISTING_SHOT") ||
+        qEnvironmentVariableIsSet("MUSACAD_CMDCTL_SHOT") ||
+        qEnvironmentVariableIsSet("MUSACAD_STRETCH_SHOT") || qEnvironmentVariableIsSet("MUSACAD_SMOKE");
+
+    QStringList drawings;
+    if (!opts.input.empty()) {
+        drawings << QFileInfo(QString::fromStdString(opts.input)).absoluteFilePath();
+    }
+    for (const std::string& more : opts.more_inputs) {
+        drawings << QFileInfo(QString::fromStdString(more)).absoluteFilePath();
+    }
+    static constexpr auto needs_converter = [](const QString& path) {
+        return musacad::core::io::drawing_kind(path.toStdString()) == musacad::core::io::DrawingKind::Dwg;
+    };
+    if (!drawings.isEmpty() && !harness && !qEnvironmentVariableIsSet("MUSACAD_SOFTWARE_GL")) {
+        if (musacad::ui::OpenRequests::hand_over(drawings)) {
+            return kExitOk; // the Musa CAD already running opens them
+        }
+    }
+
     // Branding: window / taskbar icon from the embedded logo (Qt renders the SVG at every
     // size the desktop asks for). The .desktop entry + .ico cover launcher/Windows icons.
     app.setWindowIcon(QIcon(QStringLiteral(":/branding/musacad_logo.svg")));
@@ -221,24 +257,9 @@ int main(int argc, char* argv[]) {
         }
         window.set_launch_arguments(launch); // a restart on the software renderer opens the same (#98)
     }
-    // Launch maximized (full screen) like every desktop CAD -- EXCEPT under the headless capture/
-    // self-test harnesses, which set their own window geometry (a fixed width per shot kind) and
-    // would be broken by a maximized window swallowing the resize(). Those all set a MUSACAD_* env
-    // var below, so detect any of them and fall back to a plain show().
-    const bool harness =
-        qEnvironmentVariableIsSet("MUSACAD_DUMP_UI") || qEnvironmentVariableIsSet("MUSACAD_SELFTEST") ||
-        qEnvironmentVariableIsSet("MUSACAD_PLOT_TEST") ||
-        qEnvironmentVariableIsSet("MUSACAD_GUI_PLOT_TEST") ||
-        qEnvironmentVariableIsSet("MUSACAD_DYN_SHOT") || qEnvironmentVariableIsSet("MUSACAD_OFFSET_SHOT") ||
-        qEnvironmentVariableIsSet("MUSACAD_MULTIDOC_SHOT") ||
-        qEnvironmentVariableIsSet("MUSACAD_TEXT_SHOT") ||
-        qEnvironmentVariableIsSet("MUSACAD_MATCHPROP_SHOT") ||
-        qEnvironmentVariableIsSet("MUSACAD_LTSCALE_SHOT") || qEnvironmentVariableIsSet("MUSACAD_MLT_SHOT") ||
-        qEnvironmentVariableIsSet("MUSACAD_HATCH_SHOT") ||
-        qEnvironmentVariableIsSet("MUSACAD_RIBBON_SHOT") ||
-        qEnvironmentVariableIsSet("MUSACAD_LISTING_SHOT") ||
-        qEnvironmentVariableIsSet("MUSACAD_CMDCTL_SHOT") ||
-        qEnvironmentVariableIsSet("MUSACAD_STRETCH_SHOT") || qEnvironmentVariableIsSet("MUSACAD_SMOKE");
+    // Launch maximized (full screen) like every desktop CAD -- EXCEPT under the harnesses, which
+    // set their own window geometry (a fixed width per shot kind) and would be broken by a
+    // maximized window swallowing the resize().
     if (harness) {
         window.show();
     } else {
@@ -246,17 +267,25 @@ int main(int argc, char* argv[]) {
         window.start_update_checks();
         window.start_autosave();
         window.start_drawing_locks();
-        QTimer::singleShot(600, &window, [&window, crash_reports] {
+        window.start_open_requests();
+        QTimer::singleShot(600, &window, [&window, crash_reports, drawings] {
             window.offer_recovered_drawings();
             window.offer_crash_reports(crash_reports);
+            for (const QString& path : drawings) {
+                if (needs_converter(path)) {
+                    window.open_drawing(path); // may ask for the converter: after the questions above
+                }
+            }
         });
     }
 
-    // `musacad drawing.musa` -- the file argument rides the EXISTING OpenDocumentCommand
+    // `musacad drawing.musa` -- a file argument rides the EXISTING OpenDocumentCommand
     // (the same geometry-thread path File ▸ Open uses). Submitting before exec() is safe:
     // the command sits on the MPSC queue until the geometry worker picks it up.
-    if (!opts.input.empty()) {
-        window.open_from(QString::fromStdString(opts.input), opts.input_is_dxf);
+    for (const QString& path : drawings) {
+        if (!needs_converter(path)) {
+            window.open_drawing(path);
+        }
     }
 
     // Headless structural check: dump the ribbon/frame widget tree and confirm
@@ -285,6 +314,10 @@ int main(int argc, char* argv[]) {
         QTimer::singleShot(900, &window, [&window, &app] {
             if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("updates")) {
                 app.exit(window.selftest_updates() ? 0 : 1);
+                return;
+            }
+            if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("open")) {
+                app.exit(window.selftest_open_files() ? 0 : 1);
                 return;
             }
             if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("blocks")) {
@@ -343,13 +376,14 @@ int main(int argc, char* argv[]) {
             const bool ok_pdlg = window.selftest_param_dialogs();
             const bool ok_dwg = window.selftest_dwg();
             const bool ok_cmds = window.selftest_commands();
+            const bool ok_open = window.selftest_open_files();
             const bool ok_vports = window.selftest_vports();
             const bool ok_band = window.selftest_scale_band();
             const bool ok_blocks = window.selftest_block_editor();
             const bool ok = ok_delete && ok_modify && ok_dialog && ok_persist && ok_theme &&
                             ok_layers && ok_annotation && ok_grips && ok_mtext && ok_props &&
                             ok_linetype && ok_dimprops && ok_dyn && ok_pdlg && ok_dwg &&
-                            ok_cmds && ok_vports && ok_band && ok_updates && ok_drafting && ok_blocks && ok_input && ok_page_setups && ok_qat && ok_ribbon_order && ok_workspace_ribbon && ok_tool_palettes;
+                            ok_cmds && ok_open && ok_vports && ok_band && ok_updates && ok_drafting && ok_blocks && ok_input && ok_page_setups && ok_qat && ok_ribbon_order && ok_workspace_ribbon && ok_tool_palettes;
             std::printf("[selftest] overall: %s\n", ok ? "PASS" : "FAIL");
             app.exit(ok ? 0 : 1);
         });

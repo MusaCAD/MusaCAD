@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-musacad-drawing">
+    <comment>Musa CAD drawing</comment>
+    <icon name="org.musacad.MusaCAD"/>
+    <glob pattern="*.musa"/>
+    <magic priority="60">
+      <match type="string" offset="0" value="MUSACAD "/>
+    </magic>
+  </mime-type>
+</mime-info>

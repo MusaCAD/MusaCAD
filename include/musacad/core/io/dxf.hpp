@@ -71,6 +71,6 @@ struct R12Conversions {
 
 [[nodiscard]] IoResult save_dxf(const Document& doc, const std::string& path,
                                 DxfVersion version = DxfVersion::R2000, const IFontEngine* fonts = nullptr);
-[[nodiscard]] IoResult load_dxf(const std::string& path, Document& out);
+[[nodiscard]] IoResult load_dxf(const std::string& path, Document& out, const std::string& folder = {});
 
 } // namespace musacad::core::io

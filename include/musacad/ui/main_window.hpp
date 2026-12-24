@@ -57,6 +57,7 @@ namespace musacad::ui {
 class ViewportWindow;
 class CommandLineWidget;
 class RibbonBar;
+class OpenRequests;
 class ParameterDialog;
 class PropertiesPanel;
 class DynInput;
@@ -230,6 +231,7 @@ public:
     /// Real-window self-test: DWG import/export via a MOCK external converter --
     /// discovery, off-thread convert, fail-safe load, gap catalog, export round-trip.
     bool selftest_dwg();
+    bool selftest_open_files(); // open_tests.cpp
     /// Headless plot of a real file through the EXACT app path (engine load -> prepare_plot
     /// -> paint_plot to PDF), bypassing the file dialogs. `area`: 0 Display, 1 Extents,
     /// 2 Window. For diagnosing plot output without the GUI.
@@ -242,7 +244,14 @@ public:
     /// Open a drawing into a new tab by submitting the EXISTING OpenDocumentCommand
     /// (the same geometry-thread path File ▸ Open uses -- there is no second load
     /// path). Public so `musacad <file>` can hand the CLI's argument straight in.
-    void open_from(const QString& path, bool dxf);
+    /// `source`: the DWG that `path` was converted from, whose name and folder it gets.
+    void open_from(const QString& path, bool dxf, const QString& source = {});
+    /// Open a .musa, .dxf or .dwg drawing, whichever it is (io::drawing_kind), in a new tab.
+    void open_drawing(const QString& path);
+    void open_drawings(const QStringList& paths);
+    /// From now on drawings opened from the file manager come to this window. main() calls it
+    /// for an interactive session only.
+    void start_open_requests();
 
     /// Start the background update check (once a day, when the Options allow it) and
     /// restore an update found earlier. main() calls this for an interactive session only
@@ -450,6 +459,10 @@ private:
     // Import = convert DWG->DXF then the existing fail-safe DXF load; export =
     // existing DXF export then convert DXF->DWG. Conversion runs off the UI thread.
     void file_import_dwg();
+    /// Convert and open a DWG. `log_beside` keeps what was skipped in a file next to it.
+    void open_dwg(const QString& dwg, bool log_beside);
+    /// Files dropped on the window, or handed over by Finder. True when the event was one.
+    bool file_event(QEvent* event);
     void file_export_dwg();
     /// "DWG Converter Setup" dialog: shows the detected converter, lets the user
     /// Browse to one / auto-detect on PATH / open the download pages, and saves the
@@ -503,6 +516,7 @@ private:
     void finish_script();
     void sync_from_engine(); ///< the published state into the processor and the panels
     class ScriptControl;
+    std::unique_ptr<OpenRequests> open_requests_;
     std::shared_ptr<ScriptControl> script_; ///< shared_ptr: the type is complete only in script_host.cpp
     bool script_waits_ = false; ///< something was submitted that the next entry may depend on
     std::shared_ptr<const core::FieldObject> field_object_; ///< the object picked for FIELD

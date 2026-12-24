@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Pranay Kiran
 
+#include "musacad/ui/file_types.hpp"
+#include "musacad/ui/open_requests.hpp"
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/mtext_editor.hpp"
+#include "musacad/core/io/drawing_kind.hpp"
 #include "musacad/core/text/mtext.hpp"
 #include <QTextCursor>
 
@@ -76,6 +79,7 @@
 #include <QMetaObject>
 #include <QGuiApplication>
 #include <QStandardPaths>
+#include <QFileOpenEvent>
 #include <QMimeData>
 #include <QDateTime>
 #include <QPointer>
@@ -1586,6 +1590,9 @@ void MainWindow::dump_ui() {
 }
 
 bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
+    if (file_event(event)) {
+        return true;
+    }
     // Dialogs and popup menus own their keys, including when a button has focus.
     // Routing Escape to the drawing here could destroy the command whose editor
     // is still running inside its input handler.
@@ -12263,15 +12270,20 @@ QString MainWindow::save_path_with_extension(QString path, const QString& ext) {
 
 QString MainWindow::suggested_save_name(const QString& ext) const {
     QString name;
+    QString folder;
     if (viewport_ != nullptr) {
         const std::uint64_t active = viewport_->active_document_id();
         for (const core::DocumentInfo& d : viewport_->documents()) {
             if (d.id == active) {
                 name = QString::fromStdString(d.name);
+                folder = QString::fromStdString(d.folder);
             }
         }
     }
     const QString path = active_doc_path();
+    if (path.isEmpty() && !folder.isEmpty() && !portal_file_grant(folder + QLatin1Char('/') + name)) {
+        return QDir(folder).filePath(QFileInfo(name).completeBaseName() + ext); // beside the DXF or DWG
+    }
     const QFileInfo info(path.isEmpty() ? name : path);
     QString base = info.completeBaseName();
     if (base.isEmpty()) {
@@ -12373,7 +12385,72 @@ QString MainWindow::export_path_with_images(const QString& path) {
     return target;
 }
 
-void MainWindow::open_from(const QString& path_in, bool dxf) {
+void MainWindow::open_drawing(const QString& path) {
+    switch (core::io::drawing_kind(path.toStdString())) {
+    case core::io::DrawingKind::Dwg:
+        open_dwg(path, false);
+        break;
+    case core::io::DrawingKind::Dxf:
+        open_from(path, true);
+        break;
+    case core::io::DrawingKind::Musa:
+        open_from(path, false);
+        break;
+    }
+}
+
+void MainWindow::open_drawings(const QStringList& paths) {
+    for (const QString& path : paths) {
+        open_drawing(path);
+    }
+}
+
+void MainWindow::start_open_requests() {
+    open_requests_ = std::make_unique<OpenRequests>([this](const QStringList& files) {
+        if (QApplication::activeModalWidget() != nullptr) {
+            return false; // busy with a question: the files open in a window of their own
+        }
+        setWindowState(windowState() & ~Qt::WindowMinimized);
+        raise();
+        activateWindow();
+        QTimer::singleShot(0, this, [this, files] { open_drawings(files); });
+        return true;
+    });
+}
+
+bool MainWindow::file_event(QEvent* event) {
+    if (event->type() == QEvent::FileOpen) { // macOS: Finder, or a file put on the Dock icon
+        const QString file = static_cast<QFileOpenEvent*>(event)->file();
+        if (!file.isEmpty()) {
+            QTimer::singleShot(0, this, [this, file] { open_drawing(file); });
+        }
+        return !file.isEmpty();
+    }
+    if (event->type() != QEvent::DragEnter && event->type() != QEvent::DragMove && event->type() != QEvent::Drop) {
+        return false;
+    }
+    auto* drop = static_cast<QDropEvent*>(event);
+    if (drop->mimeData() == nullptr || !drop->mimeData()->hasUrls() || QApplication::activeModalWidget() != nullptr) {
+        return false; // a drag of something else, from the tool palettes for one
+    }
+    QStringList files;
+    for (const QUrl& url : drop->mimeData()->urls()) {
+        if (url.isLocalFile() && QFileInfo(url.toLocalFile()).isFile()) {
+            files << url.toLocalFile();
+        }
+    }
+    if (files.isEmpty()) {
+        return false;
+    }
+    drop->setDropAction(Qt::CopyAction); // the files stay where they are
+    drop->accept();
+    if (event->type() == QEvent::Drop) {
+        QTimer::singleShot(0, this, [this, files] { open_drawings(files); });
+    }
+    return true;
+}
+
+void MainWindow::open_from(const QString& path_in, bool dxf, const QString& source) {
     const QString path = path_in.isEmpty() ? path_in : open_path_with_references(path_in, dxf);
     if (path.isEmpty()) {
         return;
@@ -12394,7 +12471,8 @@ void MainWindow::open_from(const QString& path_in, bool dxf) {
     oc.path = path.toStdString();
     oc.dxf = dxf;
     oc.new_tab = true;
-    oc.name = QFileInfo(path).fileName().toStdString();
+    oc.name = QFileInfo(source.isEmpty() ? path : source).fileName().toStdString();
+    oc.original = source.toStdString();
     oc.read_only = read_only;
     engine_->submit(std::move(oc));
 }
@@ -12442,10 +12520,17 @@ void MainWindow::file_new() {
 }
 
 void MainWindow::file_open() {
+    // Some file dialogs tell upper from lower case, and older programs wrote PLAN.DWG.
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+    const QString musa = QStringLiteral("*.musa"), dwg = QStringLiteral("*.dwg"), dxf = QStringLiteral("*.dxf");
+#else
+    const QString musa = QStringLiteral("*.musa *.MUSA"), dwg = QStringLiteral("*.dwg *.DWG"),
+                  dxf = QStringLiteral("*.dxf *.DXF");
+#endif
     // All files too: a drawing saved without its extension can still be found (#109).
-    const QString path = QFileDialog::getOpenFileName(this, QStringLiteral("Open Drawing"), QString(),
-                                                      QStringLiteral("Musa CAD (*.musa);;All files (*)"));
-    open_from(path, false);
+    open_drawings(QFileDialog::getOpenFileNames(
+        this, QStringLiteral("Open Drawing"), QString(),
+        QStringLiteral("Drawings (%1 %2 %3);;Musa CAD (%1);;DWG (%2);;DXF (%3);;All files (*)").arg(musa, dwg, dxf)));
 }
 
 void MainWindow::file_save() {
@@ -13165,12 +13250,15 @@ bool MainWindow::pump_with_progress(const QString& label, const std::function<bo
 void MainWindow::file_import_dwg() {
     const QString dwg = QFileDialog::getOpenFileName(this, QStringLiteral("Import DWG"), QString(),
                                                      QStringLiteral("DWG (*.dwg)"));
-    if (dwg.isEmpty()) {
-        return;
+    if (!dwg.isEmpty()) {
+        open_dwg(dwg, true);
     }
+}
+
+void MainWindow::open_dwg(const QString& dwg, bool log_beside) {
     DwgConverter conv = DwgConverter::discover();
     if (!conv.available()) {
-        if (offer_dwg_setup(QStringLiteral("DWG import"))) {
+        if (offer_dwg_setup(QStringLiteral("Open DWG"))) {
             conv = DwgConverter::discover(); // the user may have configured one
         }
         if (!conv.available()) {
@@ -13179,17 +13267,17 @@ void MainWindow::file_import_dwg() {
     }
     // Convert to a temp DXF off the UI thread, then load via the EXISTING fail-safe
     // DXF importer (one geometry-thread op; store unchanged on any error).
-    const QString tmp = QDir::temp().filePath(QStringLiteral("musacad_dwgin.dxf"));
-    QFile::remove(tmp);
+    const QTemporaryDir folder;
+    const QString tmp = (folder.isValid() ? QDir(folder.path()) : QDir::temp()).filePath(QStringLiteral("musacad_dwgin.dxf"));
     QString err;
     if (!run_with_progress(QStringLiteral("Converting DWG…"),
                            [&](QString& e) { return conv.to_dxf(dwg, tmp, e); }, err)) {
-        command_widget_->append_line("DWG import failed: " + err.toStdString());
-        QMessageBox::warning(this, QStringLiteral("DWG import"), err);
+        command_widget_->append_line("The DWG could not be opened: " + err.toStdString());
+        QMessageBox::warning(this, QStringLiteral("Open DWG"), err);
         return;
     }
     const std::uint64_t sv0 = viewport_->status_version();
-    open_from(tmp, true);
+    open_from(tmp, true, dwg);
     // The parse + index runs on the geometry thread; a large DXF can take seconds, so
     // keep an indeterminate dialog up until the store reports back instead of a frozen
     // blank window. The status change also carries the importer's itemised gap catalog
@@ -13198,10 +13286,10 @@ void MainWindow::file_import_dwg() {
     pump_with_progress(QStringLiteral("Loading drawing…"),
                        [this, sv0] { return viewport_->status_version() != sv0; }, 600'000);
     const std::string summary = viewport_->last_status();
-    if (!summary.empty() && portal_file_grant(dwg)) {
-        // No log file beside a portal grant (it would be a hidden temporary): the command
-        // line carries the gap catalog instead.
-        command_widget_->append_line("DWG imported via " + conv.program().toStdString() + ": " + summary);
+    if (!summary.empty() && (!log_beside || portal_file_grant(dwg))) {
+        // Opening leaves nothing beside the drawing, and beside a portal grant a log would be
+        // a hidden temporary: the command line carries the gap catalog instead.
+        command_widget_->append_line("DWG opened with " + conv.program().toStdString() + ": " + summary);
     } else if (!summary.empty()) {
         const QString log_path = dwg + QStringLiteral(".import.log");
         QFile log(log_path);
@@ -13212,7 +13300,6 @@ void MainWindow::file_import_dwg() {
         }
         command_widget_->append_line("DWG imported. Gap log: " + log_path.toStdString());
     }
-    QFile::remove(tmp);
 }
 
 void MainWindow::file_export_dwg() {
@@ -13863,6 +13950,34 @@ void MainWindow::open_options_dialog() {
     ul->addLayout(check_row);
     connect(check_now, &QPushButton::clicked, this, [this] { check_for_updates(); });
     lay->addWidget(updates);
+
+    if (const file_types::Offer offer = file_types::offer(); offer != file_types::Offer::Nothing) {
+        const bool settings = offer == file_types::Offer::SystemSettings;
+        auto* files = new QGroupBox(QStringLiteral("Files"), &dlg);
+        auto* fl = new QVBoxLayout(files);
+        auto* row = new QHBoxLayout;
+        auto* button = new QPushButton(settings ? QStringLiteral("Choose Default Programs…") : QStringLiteral("Add to the Desktop"), files);
+        row->addWidget(button);
+        row->addStretch(1);
+        fl->addLayout(row);
+        fl->addWidget(hint(settings ? QStringLiteral("Opens the Windows settings, where you can make Musa CAD the program "
+                                                     "that opens .musa, .dxf and .dwg files.")
+                                    : QStringLiteral("Adds Musa CAD to the menu, and to the programs that open .musa, .dxf "
+                                                     "and .dwg files in the file manager. Do it again if you move the AppImage.")));
+        connect(button, &QPushButton::clicked, &dlg, [settings, button, &dlg] {
+            if (settings) {
+                file_types::open_system_settings();
+                return;
+            }
+            QString error;
+            if (file_types::add_to_desktop(error)) {
+                button->setText(QStringLiteral("Added"));
+            } else {
+                QMessageBox::warning(&dlg, QStringLiteral("Options"), error);
+            }
+        });
+        lay->addWidget(files);
+    }
 
     auto* saving = new QGroupBox(QStringLiteral("Automatic Save"), &dlg);
     auto* sl = new QVBoxLayout(saving);

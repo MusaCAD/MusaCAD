@@ -7,6 +7,7 @@ Comment=High-performance, multi-threaded 2D CAD engine
 Exec=musacad_app %F
 Icon=org.musacad.MusaCAD
 Terminal=false
+MimeType=application/x-musacad-drawing;image/vnd.dxf;image/vnd.dwg;
 Categories=Graphics;Engineering;2DGraphics;
 Keywords=CAD;2D;drafting;technical drawing;engineering;architecture;mechanical;floor plan;blueprint;DXF;DWG;
 StartupNotify=true

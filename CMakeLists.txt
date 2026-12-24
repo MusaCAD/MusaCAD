@@ -122,6 +122,8 @@ if(UNIX AND NOT APPLE)
     install(TARGETS musacad_app RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
     install(FILES assets/branding/org.musacad.MusaCAD.desktop
             DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
+    install(FILES assets/branding/org.musacad.MusaCAD.xml
+            DESTINATION "${CMAKE_INSTALL_DATADIR}/mime/packages")
     install(FILES assets/branding/musacad_logo.svg
             DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps"
             RENAME org.musacad.MusaCAD.svg)

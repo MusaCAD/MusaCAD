@@ -1346,6 +1346,11 @@ exporter end to end.
   blocking call runs on a short worker thread behind a modal indeterminate progress
   dialog that pumps the event loop (`run_with_progress`). The store is never touched
   during conversion.
+* **Open is import.** OPEN, a dropped file, the command line, the file manager and Finder all
+  end in `MainWindow::open_drawings()`. `drawing_kind()` goes by the extension, then by the
+  content. A drawing from a DXF or DWG file remembers its source, so Save suggests a `.musa`
+  name beside it and relative references are found. A second program hands its files to the
+  first through `OpenRequests`, a local socket of the same user.
 * **Import = convert then the EXISTING fail-safe DXF load.** DWG → temp DXF →
   `open_from(tempDxf, dxf=true)` → `OpenDocumentCommand` → the geometry thread's
   `load_document_replace` (one op; store unchanged on any converter/parse error).

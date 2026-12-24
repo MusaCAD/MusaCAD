@@ -23343,7 +23343,7 @@ void GeometryEngine::open_into_new_tab(const Command& command) {
     io::Document doc;
     const std::uint64_t stamp = io::file_stamp(open->path); // before reading: a change meanwhile shows
     const io::IoResult r =
-        open->dxf ? io::load_dxf(open->path, doc) : io::load_native(open->path, doc);
+        open->dxf ? io::load_dxf(open->path, doc, doc_dir_of(open->original)) : io::load_native(open->path, doc);
     if (!r.ok) {
         ++file_errors_;
         report(r.message); // load failed -> no tab created, nothing disturbed
@@ -23377,7 +23377,7 @@ void GeometryEngine::open_into_new_tab(const Command& command) {
     m.name = open->name.empty() ? doc_basename(open->path) : open->name;
     m.path = open->dxf || open->recovered ? std::string{} : open->path; // DXF import has no native path
     m.disk_stamp = m.path.empty() ? 0 : stamp;
-    m.folder = doc_dir_of(open->original);
+    m.folder = doc_dir_of(open->dxf && open->original.empty() ? open->path : open->original);
     m.is_dxf_path = open->dxf;
     m.read_only = open->read_only && !m.path.empty();
     doc_metas_.push_back(std::move(m));
@@ -24242,6 +24242,7 @@ void GeometryEngine::rebuild_and_publish() {
         di.path = doc_metas_[i].path;
         di.disk_stamp = doc_metas_[i].disk_stamp;
         di.read_only = doc_metas_[i].read_only;
+        di.folder = doc_metas_[i].path.empty() ? doc_metas_[i].folder : std::string();
         if (i == active_idx_) {
             di.dirty = buf.dirty;
         } else {

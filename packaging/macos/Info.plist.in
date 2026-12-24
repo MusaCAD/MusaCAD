@@ -31,8 +31,12 @@
             <string>Musa CAD Drawing</string>
             <key>CFBundleTypeExtensions</key>
             <array><string>musa</string></array>
+            <key>LSItemContentTypes</key>
+            <array><string>org.musacad.drawing</string></array>
             <key>CFBundleTypeRole</key>
             <string>Editor</string>
+            <key>LSHandlerRank</key>
+            <string>Owner</string>
         </dict>
         <dict>
             <key>CFBundleTypeName</key>
@@ -41,6 +45,34 @@
             <array><string>dxf</string></array>
             <key>CFBundleTypeRole</key>
             <string>Editor</string>
+            <key>LSHandlerRank</key>
+            <string>Default</string>
+        </dict>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>DWG Drawing</string>
+            <key>CFBundleTypeExtensions</key>
+            <array><string>dwg</string></array>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>LSHandlerRank</key>
+            <string>Default</string>
+        </dict>
+    </array>
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>org.musacad.drawing</string>
+            <key>UTTypeDescription</key>
+            <string>Musa CAD Drawing</string>
+            <key>UTTypeConformsTo</key>
+            <array><string>public.data</string></array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array><string>musa</string></array>
+            </dict>
         </dict>
     </array>
 </dict>
