@@ -14,6 +14,7 @@ release procedures or licensing:
 | [Roadmap](ROADMAP.md) | Links to the active work and earlier planning records. |
 | [Releasing](RELEASING.md) | Checks, packaging and publication steps. |
 | [Windows signing](WINDOWS_SIGNING.md) | Current updater checks and signing integration. |
+| [Privacy](PRIVACY.md) | What Musa CAD stores and sends. Shown in About. |
 | [Third-party licenses](THIRD_PARTY_LICENSES.md) | Dependencies and license notices. |
 | [Release notes](release-notes/) | Historical notes for each tagged release. |
 

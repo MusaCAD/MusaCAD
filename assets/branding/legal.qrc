@@ -1,0 +1,8 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource prefix="/legal">
+    <file alias="lgpl.txt">../../COPYING.LESSER</file>
+    <file alias="gpl.txt">../../COPYING</file>
+    <file alias="privacy.md">../../docs/PRIVACY.md</file>
+  </qresource>
+</RCC>
