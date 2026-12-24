@@ -17,6 +17,7 @@
 #include "musacad/core/geometry_engine.hpp"
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/viewport_window.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
 
@@ -34,20 +35,20 @@ const core::BlockParameter* visibility_of(const core::EditedBlock& b) {
 void MainWindow::open_visibility_states() {
     using Op = core::BlockParameterCommand::Op;
     QDialog dlg(this);
-    dlg.setWindowTitle(QStringLiteral("Visibility States"));
+    dlg.setWindowTitle(Text::tr("Visibility States"));
     dlg.setObjectName(QStringLiteral("VisibilityStates"));
     auto* row = new QHBoxLayout(&dlg);
     auto* left = new QVBoxLayout;
-    left->addWidget(new QLabel(QStringLiteral("Visibility states:"), &dlg));
+    left->addWidget(new QLabel(Text::tr("Visibility states:"), &dlg));
     auto* list = new QListWidget(&dlg);
     left->addWidget(list);
-    auto* note = new QLabel(QStringLiteral("BVHIDE and BVSHOW hide and show objects in the current state."), &dlg);
+    auto* note = new QLabel(Text::tr("BVHIDE and BVSHOW hide and show objects in the current state."), &dlg);
     note->setWordWrap(true);
     left->addWidget(note);
     row->addLayout(left, 1);
     auto* right = new QVBoxLayout;
     const auto button = [&](const char* text) {
-        auto* b = new QPushButton(QString::fromLatin1(text), &dlg);
+        auto* b = new QPushButton(shown(text), &dlg);
         b->setAutoDefault(false);
         right->addWidget(b);
         return b;
@@ -73,7 +74,7 @@ void MainWindow::open_visibility_states() {
                 QFont f = item->font();
                 f.setBold(true);
                 item->setFont(f);
-                item->setToolTip(QStringLiteral("The current state"));
+                item->setToolTip(Text::tr("The current state"));
             }
             if (name == select || (select.isEmpty() && i == b.state)) {
                 list->setCurrentItem(item);
@@ -128,16 +129,16 @@ void MainWindow::open_visibility_states() {
     connect(fresh, &QPushButton::clicked, &dlg, [&] {
         bool ok = false;
         const QString name =
-            QInputDialog::getText(&dlg, QStringLiteral("New Visibility State"), QStringLiteral("Visibility state name:"),
-                                  QLineEdit::Normal, QStringLiteral("VisibilityState%1").arg(list->count()), &ok)
+            QInputDialog::getText(&dlg, Text::tr("New Visibility State"), Text::tr("Visibility state name:"),
+                                  QLineEdit::Normal, Text::tr("VisibilityState%1").arg(list->count()), &ok)
                 .trimmed();
         if (!ok || name.isEmpty()) {
             return;
         }
-        const QStringList starts{QStringLiteral("Leave the objects as they are in the current state"),
-                                 QStringLiteral("Hide all the objects"), QStringLiteral("Show all the objects")};
-        const QString start = QInputDialog::getItem(&dlg, QStringLiteral("New Visibility State"),
-                                                    QStringLiteral("In the new state:"), starts, 0, false, &ok);
+        const QStringList starts{Text::tr("Leave the objects as they are in the current state"),
+                                 Text::tr("Hide all the objects"), Text::tr("Show all the objects")};
+        const QString start = QInputDialog::getItem(&dlg, Text::tr("New Visibility State"),
+                                                    Text::tr("In the new state:"), starts, 0, false, &ok);
         if (ok) {
             send(Op::NewState, name, {}, static_cast<core::BlockParameterCommand::Start>(starts.indexOf(start)));
         }
@@ -145,7 +146,7 @@ void MainWindow::open_visibility_states() {
     connect(rename, &QPushButton::clicked, &dlg, [&] {
         bool ok = false;
         const QString name =
-            QInputDialog::getText(&dlg, QStringLiteral("Rename Visibility State"), QStringLiteral("New name:"),
+            QInputDialog::getText(&dlg, Text::tr("Rename Visibility State"), Text::tr("New name:"),
                                   QLineEdit::Normal, selected(), &ok)
                 .trimmed();
         if (ok && !name.isEmpty() && name != selected()) {

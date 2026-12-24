@@ -12,8 +12,12 @@ CMake 3.25+, Ninja and Qt 6.4+. On Debian or Ubuntu, install these packages and
 check that the compiler meets the version requirement:
 
 ```sh
-sudo apt-get install -y build-essential cmake ninja-build qt6-base-dev
+sudo apt-get install -y build-essential cmake ninja-build qt6-base-dev \
+    qt6-tools-dev qt6-l10n-tools
 ```
+
+The last two build the translations of the interface. Without them the program is in English
+only. Packages use `-DMUSACAD_TRANSLATIONS=ON`, which stops the build when they are missing.
 
 Then:
 

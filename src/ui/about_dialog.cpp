@@ -123,7 +123,7 @@ QWidget* about_page(QWidget* parent) {
                           Text::tr("Report a security problem"))}
              .join(dot));
     lay->addSpacing(8);
-    line(QStringLiteral("© 2026 Pranay Kiran, %1<br>GNU LGPL-3.0-or-later").arg(Text::tr("Musa CAD contributors").toHtmlEscaped()));
+    line(Text::tr("© 2026 Pranay Kiran, %1<br>GNU LGPL-3.0-or-later").arg(Text::tr("Musa CAD contributors").toHtmlEscaped()));
     line(QStringLiteral("<span style='color:#9aa0a6'>%1</span>")
              .arg(Text::tr("AutoCAD is a registered trademark of Autodesk, Inc. Musa CAD is an independent project, "
                            "not affiliated with or endorsed by Autodesk.")

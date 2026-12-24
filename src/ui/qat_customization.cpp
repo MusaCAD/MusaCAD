@@ -6,6 +6,7 @@
 #include "musacad/ui/command_icons.hpp"
 #include "musacad/ui/command_line_widget.hpp"
 #include "musacad/ui/ribbon_bar.hpp"
+#include "musacad/ui/translate.hpp"
 #include <QAction>
 #include <QApplication>
 #include <QLayout>
@@ -52,7 +53,7 @@ void MainWindow::set_qat_commands(const QStringList& commands) {
     QStringList hidden;
     for (QAction* action : qat_menu_->actions()) {
         if (action->property("qatCommand").isValid()) {
-            if (!action->isChecked()) hidden << action->text();
+            if (!action->isChecked()) hidden << english_name(action);
             delete action;
         }
     }
@@ -62,7 +63,7 @@ void MainWindow::set_qat_commands(const QStringList& commands) {
     for (const QString& name : qat_commands_) {
         const auto* info = processor_->registry().find("." + name.toStdString());
         auto* command = new QAction(ribbon_icon(QString::fromStdString(info->icon)), name, ribbon_);
-        command->setToolTip(QStringLiteral("%1\n%2").arg(name, QString::fromStdString(info->description)));
+        command->setToolTip(QStringLiteral("%1\n%2").arg(name, shown(info->description)));
         auto* button = ribbon_->add_qat_command(command);
         button->setObjectName(QStringLiteral("QatCommand_%1").arg(name));
         connect(command, &QAction::triggered, this, [this, name] {
@@ -94,7 +95,7 @@ void MainWindow::restore_qat_commands() {
     set_qat_commands(commands);
     if (has_shown) {
         for (QAction* action : qat_menu_->actions()) {
-            if (action->property("qatCommand").isValid()) action->setChecked(shown.contains(action->text()));
+            if (action->property("qatCommand").isValid()) action->setChecked(shown.contains(english_name(action)));
         }
     }
     qat_persist_ = persist;
@@ -103,19 +104,19 @@ void MainWindow::restore_qat_commands() {
 void MainWindow::open_qat_customization() {
     QDialog dialog(this);
     dialog.setObjectName(QStringLiteral("QatCommandsDialog"));
-    dialog.setWindowTitle(QStringLiteral("Customize Quick Access Toolbar"));
+    dialog.setWindowTitle(Text::tr("Customize Quick Access Toolbar"));
     dialog.resize(560, 540);
     auto* layout = new QVBoxLayout(&dialog);
-    layout->addWidget(new QLabel(QStringLiteral("Choose additional commands for the Quick Access Toolbar."), &dialog));
+    layout->addWidget(new QLabel(Text::tr("Choose additional commands for the Quick Access Toolbar."), &dialog));
     auto* search = new QLineEdit(&dialog);
     search->setObjectName(QStringLiteral("QatCommandSearch"));
-    search->setAccessibleName(QStringLiteral("Search commands"));
-    search->setPlaceholderText(QStringLiteral("Search commands"));
+    search->setAccessibleName(Text::tr("Search commands"));
+    search->setPlaceholderText(Text::tr("Search commands"));
     search->setClearButtonEnabled(true);
     layout->addWidget(search);
     auto* list = new QListWidget(&dialog);
     list->setObjectName(QStringLiteral("QatCommandList"));
-    list->setAccessibleName(QStringLiteral("Additional commands"));
+    list->setAccessibleName(Text::tr("Additional commands"));
     layout->addWidget(list);
     auto commands = processor_->registry().commands();
     std::sort(commands.begin(), commands.end(), [](const auto& a, const auto& b) { return a.name < b.name; });
@@ -125,7 +126,7 @@ void MainWindow::open_qat_customization() {
         if (info == nullptr) continue;
         auto* item = new QListWidgetItem(ribbon_icon(QString::fromStdString(info->icon)), name, list);
         item->setData(Qt::UserRole, name);
-        item->setToolTip(QString::fromStdString(command.description));
+        item->setToolTip(shown(command.description));
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
         item->setCheckState(qat_commands_.contains(name) ? Qt::Checked : Qt::Unchecked);
     }
@@ -133,7 +134,7 @@ void MainWindow::open_qat_customization() {
     const auto update_count = [list, count] {
         int checked = 0;
         for (int i = 0; i < list->count(); ++i) checked += list->item(i)->checkState() == Qt::Checked;
-        count->setText(QStringLiteral("%1 commands selected").arg(checked));
+        count->setText(Text::tr("%1 commands selected").arg(checked));
     };
     connect(list, &QListWidget::itemChanged, &dialog, update_count);
     update_count();

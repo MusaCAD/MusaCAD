@@ -75,3 +75,6 @@ musacad_enable_sanitizers(musacad_app)
 # Place the runnable next to a predictable path.
 set_target_properties(musacad_app PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+
+include(Translations)
+musacad_add_translations(musacad_app)

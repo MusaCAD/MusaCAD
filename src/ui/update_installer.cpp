@@ -19,6 +19,7 @@
 #include <string>
 
 #include "musacad/ui/update_channel.hpp"
+#include "musacad/ui/translate.hpp"
 
 #if defined(Q_OS_WIN)
 #define WIN32_LEAN_AND_MEAN
@@ -168,11 +169,11 @@ bool UpdateInstaller::verify_installer(const QString& path, const QString& versi
                                        const QString& expected_sha256, bool require_signature, QString& err) {
     const QFileInfo fi(path);
     if (!fi.exists() || !fi.isFile()) {
-        err = QStringLiteral("The downloaded installer is missing (%1).").arg(QDir::toNativeSeparators(path));
+        err = Text::tr("The downloaded installer is missing (%1).").arg(QDir::toNativeSeparators(path));
         return false;
     }
     if (expected_size > 0 && fi.size() != expected_size) {
-        err = QStringLiteral("The download is %1 bytes; the release says %2. It was not run.")
+        err = Text::tr("The download is %1 bytes; the release says %2. It was not run.")
                   .arg(fi.size())
                   .arg(expected_size);
         return false;
@@ -180,35 +181,35 @@ bool UpdateInstaller::verify_installer(const QString& path, const QString& versi
     if (!expected_sha256.isEmpty()) {
         QFile f(path);
         if (!f.open(QIODevice::ReadOnly)) {
-            err = QStringLiteral("Could not read the download to check it.");
+            err = Text::tr("Could not read the download to check it.");
             return false;
         }
         QCryptographicHash hash(QCryptographicHash::Sha256);
         if (!hash.addData(&f)) {
-            err = QStringLiteral("Could not read the download to check it.");
+            err = Text::tr("Could not read the download to check it.");
             return false;
         }
         const QString actual = QString::fromLatin1(hash.result().toHex());
         if (actual != expected_sha256.toLower()) {
-            err = QStringLiteral("The download's SHA-256 does not match the one the release published. "
+            err = Text::tr("The download's SHA-256 does not match the one the release published. "
                                  "It was not run.");
             return false;
         }
     }
 #if defined(Q_OS_WIN)
     if (!is_pe_executable(path)) {
-        err = QStringLiteral("The download is not a Windows program. It was not run.");
+        err = Text::tr("The download is not a Windows program. It was not run.");
         return false;
     }
     const QString have = product_version_of(path);
     if (have.isEmpty() || !(update::parse_version(have.toStdString()) == update::parse_version(version.toStdString()))) {
-        err = QStringLiteral("The download says it is version \"%1\", not the %2 the release announced. "
+        err = Text::tr("The download says it is version \"%1\", not the %2 the release announced. "
                              "It was not run.")
-                  .arg(have.isEmpty() ? QStringLiteral("unknown") : have, version);
+                  .arg(have.isEmpty() ? Text::tr("unknown") : have, version);
         return false;
     }
     if (require_signature && !has_valid_signature(path)) {
-        err = QStringLiteral("This copy of Musa CAD is signed, but the downloaded installer carries no valid "
+        err = Text::tr("This copy of Musa CAD is signed, but the downloaded installer carries no valid "
                              "signature. It was not run.");
         return false;
     }
@@ -216,7 +217,7 @@ bool UpdateInstaller::verify_installer(const QString& path, const QString& versi
 #else
     Q_UNUSED(version);
     Q_UNUSED(require_signature);
-    err = QStringLiteral("In-place updates are only supported on Windows.");
+    err = Text::tr("In-place updates are only supported on Windows.");
     return false;
 #endif
 }
@@ -228,7 +229,7 @@ bool UpdateInstaller::launch(const QString& installer, const QString& install_di
     // reads it to the end of the line, unquoted, so it must come last.
     const QString dir = QDir::toNativeSeparators(QDir::cleanPath(install_dir));
     if (dir.contains(QLatin1Char('"')) || dir.contains(QLatin1Char('\n'))) {
-        err = QStringLiteral("The installation folder's name cannot be passed to the installer.");
+        err = Text::tr("The installation folder's name cannot be passed to the installer.");
         return false;
     }
     const std::wstring file = QDir::toNativeSeparators(installer).toStdWString();
@@ -243,8 +244,8 @@ bool UpdateInstaller::launch(const QString& installer, const QString& install_di
     if (!ShellExecuteExW(&sei)) {
         const DWORD code = GetLastError();
         err = code == ERROR_CANCELLED
-                  ? QStringLiteral("The update was not allowed to run as administrator, so nothing was changed.")
-                  : QStringLiteral("The installer could not be started (Windows error %1).").arg(code);
+                  ? Text::tr("The update was not allowed to run as administrator, so nothing was changed.")
+                  : Text::tr("The installer could not be started (Windows error %1).").arg(code);
         return false;
     }
     if (sei.hProcess != nullptr) {
@@ -254,7 +255,7 @@ bool UpdateInstaller::launch(const QString& installer, const QString& install_di
 #else
     Q_UNUSED(installer);
     Q_UNUSED(install_dir);
-    err = QStringLiteral("In-place updates are only supported on Windows.");
+    err = Text::tr("In-place updates are only supported on Windows.");
     return false;
 #endif
 }
@@ -315,27 +316,27 @@ void UpdateInstaller::start(const UpdateChecker::Result& update) {
     update_ = update;
     sha256_.clear();
     if (!supported()) {
-        fail(QStringLiteral("This copy of Musa CAD cannot update itself; download the new version from %1.")
+        fail(Text::tr("This copy of Musa CAD cannot update itself; download the new version from %1.")
                  .arg(update.release_page));
         return;
     }
     if (update.download_url.isEmpty() || update.download_name.isEmpty() || update.latest.isEmpty()) {
-        fail(QStringLiteral("The release carries no installer for this computer."));
+        fail(Text::tr("The release carries no installer for this computer."));
         return;
     }
     if (!allowed_url(QUrl(update.download_url)) ||
         (!update.checksum_url.isEmpty() && !allowed_url(QUrl(update.checksum_url)))) {
-        fail(QStringLiteral("The update is not hosted where Musa CAD releases live; it was not downloaded."));
+        fail(Text::tr("The update is not hosted where Musa CAD releases live; it was not downloaded."));
         return;
     }
     if (!QSslSocket::supportsSsl()) {
-        fail(QStringLiteral("This build of Musa CAD cannot make secure (https) connections. Download the new "
+        fail(Text::tr("This build of Musa CAD cannot make secure (https) connections. Download the new "
                             "version from %1.")
                  .arg(update.release_page));
         return;
     }
     if (!QDir().mkpath(downloads_dir())) {
-        fail(QStringLiteral("Could not create %1.").arg(QDir::toNativeSeparators(downloads_dir())));
+        fail(Text::tr("Could not create %1.").arg(QDir::toNativeSeparators(downloads_dir())));
         return;
     }
     target_ = downloads_dir() + QStringLiteral("/") + update.download_name;
@@ -351,29 +352,29 @@ void UpdateInstaller::cancel() {
     if (reply_ != nullptr) {
         reply_->abort();
     } else {
-        fail(QStringLiteral("Cancelled."));
+        fail(Text::tr("Cancelled."));
     }
 }
 
 void UpdateInstaller::fetch_checksum() {
-    Q_EMIT stage(QStringLiteral("Reading the release's checksum…"));
+    Q_EMIT stage(Text::tr("Reading the release's checksum…"));
     reply_ = get(update_.checksum_url);
     connect(reply_, &QNetworkReply::finished, this, [this] {
         QNetworkReply* r = reply_;
         reply_ = nullptr;
         r->deleteLater();
         if (cancelled_) {
-            fail(QStringLiteral("Cancelled."));
+            fail(Text::tr("Cancelled."));
             return;
         }
         if (r->error() != QNetworkReply::NoError) {
-            fail(QStringLiteral("The release's checksum could not be read: %1").arg(r->errorString()));
+            fail(Text::tr("The release's checksum could not be read: %1").arg(r->errorString()));
             return;
         }
         const std::string hex =
             update::parse_sha256_sums(QString::fromUtf8(r->readAll()).toStdString(), update_.download_name.toStdString());
         if (hex.empty()) {
-            fail(QStringLiteral("The release's checksum file names no SHA-256 for %1.").arg(update_.download_name));
+            fail(Text::tr("The release's checksum file names no SHA-256 for %1.").arg(update_.download_name));
             return;
         }
         sha256_ = QString::fromStdString(hex);
@@ -395,10 +396,10 @@ void UpdateInstaller::fetch_installer() {
     }
     out_ = new QFile(target_ + QStringLiteral(".part"));
     if (!out_->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        fail(QStringLiteral("Could not write %1.").arg(QDir::toNativeSeparators(out_->fileName())));
+        fail(Text::tr("Could not write %1.").arg(QDir::toNativeSeparators(out_->fileName())));
         return;
     }
-    Q_EMIT stage(QStringLiteral("Downloading %1…").arg(update_.download_name));
+    Q_EMIT stage(Text::tr("Downloading %1…").arg(update_.download_name));
     reply_ = get(update_.download_url);
     reply_->setReadBufferSize(0);
     connect(reply_, &QNetworkReply::readyRead, this, [this] {
@@ -413,16 +414,16 @@ void UpdateInstaller::fetch_installer() {
         reply_ = nullptr;
         r->deleteLater();
         if (cancelled_) {
-            fail(QStringLiteral("Cancelled."));
+            fail(Text::tr("Cancelled."));
             return;
         }
         if (r->error() != QNetworkReply::NoError) {
-            fail(QStringLiteral("The download failed: %1").arg(r->errorString()));
+            fail(Text::tr("The download failed: %1").arg(r->errorString()));
             return;
         }
         const int status = r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status != 200) {
-            fail(QStringLiteral("The download server answered %1 for %2.").arg(status).arg(update_.download_name));
+            fail(Text::tr("The download server answered %1 for %2.").arg(status).arg(update_.download_name));
             return;
         }
         if (out_ != nullptr) {
@@ -431,7 +432,7 @@ void UpdateInstaller::fetch_installer() {
         }
         QFile::remove(target_);
         if (out_ == nullptr || !out_->rename(target_)) {
-            fail(QStringLiteral("Could not place the download at %1.").arg(QDir::toNativeSeparators(target_)));
+            fail(Text::tr("Could not place the download at %1.").arg(QDir::toNativeSeparators(target_)));
             return;
         }
         delete out_;
@@ -441,7 +442,7 @@ void UpdateInstaller::fetch_installer() {
 }
 
 void UpdateInstaller::verify_and_finish() {
-    Q_EMIT stage(QStringLiteral("Checking the download…"));
+    Q_EMIT stage(Text::tr("Checking the download…"));
     QString err;
     if (!verify_installer(target_, update_.latest, update_.download_size, sha256_, self_is_signed(), err)) {
         QFile::remove(target_);

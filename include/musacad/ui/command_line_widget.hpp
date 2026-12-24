@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <deque>
 #include <string>
 #include <vector>
 
@@ -48,6 +49,7 @@ public:
 
     /// Test hook: the full scrollback text (used by MUSACAD_SELFTEST to verify the
     /// engine's command-result messages reach the command line).
+    /// In English whatever the language, so the tests read the same.
     [[nodiscard]] std::string debug_scrollback() const;
 
     /// When true, ENTER always accepts the highlighted suggestion. Default false
@@ -68,6 +70,7 @@ protected:
 
 private:
     void on_return();
+    void add_line(const std::string& english, const QString& text);
     void update_suggestions();
     void hide_suggestions();
     [[nodiscard]] bool suggestions_visible() const;
@@ -80,7 +83,9 @@ private:
     QLineEdit* input_ = nullptr;
     QListWidget* suggest_popup_ = nullptr;
     bool enter_picks_first_ = false;
-    QString prompt_text_ = QStringLiteral("Command: ");
+    std::string prompt_ = "Command: "; ///< in English, as the commands give it
+    QString prompt_text_;              ///< in the language of the interface
+    std::deque<std::string> raw_lines_; ///< the scrollback in English, for the self-test
 };
 
 } // namespace musacad::ui

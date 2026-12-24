@@ -22,12 +22,14 @@
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QScrollArea>
 #include <QString>
 #include <QVBoxLayout>
 
 #include "musacad/core/entity_handle.hpp"
 #include "musacad/core/hatch_pattern.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
 
@@ -49,6 +51,16 @@ QString lw_label(int hundredths) {
 }
 
 const char* kVaries = "*VARIES*";
+
+/// "Line", "3 Lines" or "Mixed (5)" in the language of the interface. A plural is made from the
+/// name and the count: "Línea (3)".
+QString type_text(const std::string& label) {
+    static const QRegularExpression several(QStringLiteral("^(\\d+) (.+)s$"));
+    const QString text = QString::fromStdString(label);
+    const QRegularExpressionMatch m = several.match(text);
+    return language() == QStringLiteral("en") || !m.hasMatch() ? shown(label)
+                                                               : QStringLiteral("%1 (%2)").arg(shown(m.captured(2)), m.captured(1));
+}
 
 } // namespace
 
@@ -131,9 +143,9 @@ void PropertiesPanel::rebuild() {
         const QString layer = current_layer_ < layers_.size()
                                   ? QString::fromStdString(layers_[current_layer_].name)
                                   : QString();
-        header->setText(QStringLiteral("No selection  (current layer: %1)").arg(layer));
+        header->setText(Text::tr("No selection  (current layer: %1)").arg(layer));
     } else {
-        header->setText(QString::fromStdString(summary_.type_label));
+        header->setText(type_text(summary_.type_label));
     }
     col->addWidget(header);
 
@@ -142,12 +154,12 @@ void PropertiesPanel::rebuild() {
     std::string current_group;
     for (const PropertyField& f : summary_.fields) {
         if (current_form == nullptr || f.group != current_group) {
-            auto* box = new QGroupBox(QString::fromStdString(f.group), content);
+            auto* box = new QGroupBox(shown(f.group), content);
             current_form = new QFormLayout(box);
             col->addWidget(box);
             current_group = f.group;
         }
-        const QString label = QString::fromStdString(f.label);
+        const QString label = shown(f.label);
         const PropertyId id = f.id;
         const bool varies = f.varies;
 
@@ -214,10 +226,10 @@ void PropertiesPanel::rebuild() {
                                    static_cast<std::uint8_t>(
                                        static_cast<int>(core::EntityKind::MText) + 1);
             const std::string initial = varies ? std::string() : f.value.text;
-            auto* btn = new QPushButton(QStringLiteral("Edit text…"));
+            auto* btn = new QPushButton(Text::tr("Edit text…"));
             connect(btn, &QPushButton::clicked, this, [this, id, multiline, initial] {
                 QDialog dlg(this);
-                dlg.setWindowTitle(QStringLiteral("Edit contents"));
+                dlg.setWindowTitle(Text::tr("Edit contents"));
                 auto* lay = new QVBoxLayout(&dlg);
                 QPlainTextEdit* multi = nullptr;
                 QLineEdit* single = nullptr;
@@ -282,7 +294,7 @@ void PropertiesPanel::rebuild() {
             }
             connect(btn, &QPushButton::clicked, this, [this, id] {
                 const QColor picked = QColorDialog::getColor(Qt::white, this,
-                                                             QStringLiteral("Select color"));
+                                                             Text::tr("Select color"));
                 if (picked.isValid()) {
                     PropertyValue pv;
                     pv.flag = false;
@@ -356,8 +368,8 @@ void PropertiesPanel::rebuild() {
         }
         case PropEditor::DimArrowTypeCombo: {
             auto* e = new QComboBox();
-            e->addItems({QStringLiteral("ByStyle"), QStringLiteral("Filled"),
-                         QStringLiteral("Tick"), QStringLiteral("Open"), QStringLiteral("Dot")});
+            e->addItems({QStringLiteral("ByStyle"), Text::tr("Filled"),
+                         Text::tr("Tick"), Text::tr("Open"), Text::tr("Dot")});
             if (varies) {
                 e->addItem(QString::fromLatin1(kVaries));
                 e->setCurrentIndex(e->count() - 1);
@@ -374,8 +386,8 @@ void PropertiesPanel::rebuild() {
         }
         case PropEditor::DimPlacementCombo: {
             auto* e = new QComboBox();
-            e->addItems({QStringLiteral("ByStyle"), QStringLiteral("Above"),
-                         QStringLiteral("Centered")});
+            e->addItems({QStringLiteral("ByStyle"), Text::tr("Above"),
+                         Text::tr("Centered")});
             if (varies) {
                 e->addItem(QString::fromLatin1(kVaries));
                 e->setCurrentIndex(e->count() - 1);
@@ -412,8 +424,8 @@ void PropertiesPanel::rebuild() {
             // TextFit values. Auto is what the style itself defaults to, so a drawing
             // that never touches this row simply stops colliding.
             auto* e = new QComboBox();
-            e->addItems({QStringLiteral("ByStyle"), QStringLiteral("Auto (fit)"),
-                         QStringLiteral("Always inside"), QStringLiteral("Always outside")});
+            e->addItems({QStringLiteral("ByStyle"), Text::tr("Auto (fit)"),
+                         Text::tr("Always inside"), Text::tr("Always outside")});
             if (varies) {
                 e->addItem(QString::fromLatin1(kVaries));
                 e->setCurrentIndex(e->count() - 1);
@@ -433,9 +445,9 @@ void PropertiesPanel::rebuild() {
             // mode is the dimension's own content, not an override of a shared style, so
             // index 0 is the real value TolMode::None.
             auto* e = new QComboBox();
-            e->addItems({QStringLiteral("None"), QStringLiteral("Symmetric (±)"),
-                         QStringLiteral("Limits (stacked)"), QStringLiteral("Basic (boxed)"),
-                         QStringLiteral("Reference (parenthesised)")});
+            e->addItems({Text::tr("None"), Text::tr("Symmetric (±)"),
+                         Text::tr("Limits (stacked)"), Text::tr("Basic (boxed)"),
+                         Text::tr("Reference (parenthesised)")});
             if (varies) {
                 e->addItem(QString::fromLatin1(kVaries));
                 e->setCurrentIndex(e->count() - 1);
@@ -558,13 +570,13 @@ void PropertiesPanel::rebuild() {
         }
         case PropEditor::JustifyCombo: {
             auto* e = new QComboBox();
-            e->addItems({QStringLiteral("Left"), QStringLiteral("Center"), QStringLiteral("Right"),
-                         QStringLiteral("Aligned"), QStringLiteral("Middle"), QStringLiteral("Fit"),
-                         QStringLiteral("Top left"), QStringLiteral("Top center"),
-                         QStringLiteral("Top right"), QStringLiteral("Middle left"),
-                         QStringLiteral("Middle center"), QStringLiteral("Middle right"),
-                         QStringLiteral("Bottom left"), QStringLiteral("Bottom center"),
-                         QStringLiteral("Bottom right")});
+            e->addItems({Text::tr("Left"), Text::tr("Center"), Text::tr("Right"),
+                         Text::tr("Aligned"), Text::tr("Middle"), Text::tr("Fit"),
+                         Text::tr("Top left"), Text::tr("Top center"),
+                         Text::tr("Top right"), Text::tr("Middle left"),
+                         Text::tr("Middle center"), Text::tr("Middle right"),
+                         Text::tr("Bottom left"), Text::tr("Bottom center"),
+                         Text::tr("Bottom right")});
             if (varies) {
                 e->addItem(QString::fromLatin1(kVaries));
                 e->setCurrentIndex(e->count() - 1);
@@ -581,11 +593,11 @@ void PropertiesPanel::rebuild() {
         }
         case PropEditor::AttachCombo: {
             auto* e = new QComboBox();
-            e->addItems({QStringLiteral("Top Left"), QStringLiteral("Top Center"),
-                         QStringLiteral("Top Right"), QStringLiteral("Middle Left"),
-                         QStringLiteral("Middle Center"), QStringLiteral("Middle Right"),
-                         QStringLiteral("Bottom Left"), QStringLiteral("Bottom Center"),
-                         QStringLiteral("Bottom Right")});
+            e->addItems({Text::tr("Top Left"), Text::tr("Top Center"),
+                         Text::tr("Top Right"), Text::tr("Middle Left"),
+                         Text::tr("Middle Center"), Text::tr("Middle Right"),
+                         Text::tr("Bottom Left"), Text::tr("Bottom Center"),
+                         Text::tr("Bottom Right")});
             if (varies) {
                 e->addItem(QString::fromLatin1(kVaries));
                 e->setCurrentIndex(e->count() - 1);

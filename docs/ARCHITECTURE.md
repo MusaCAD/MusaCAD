@@ -2590,3 +2590,19 @@ the viewport sets a bit per `EntityKind` from the published selection, and the m
 hands it to the command processor with the selection count (`selection_kinds()`; all bits
 when not known). FLATTEN, CHANGE and HATCHEDIT's recreate Boundary are engine commands over
 the selection, one undo group each.
+
+## Languages of the interface (issue #179)
+
+- `translations/musacad_<code>.ts` holds a language. `cmake/Translations.cmake` compiles the
+  files with `lrelease` into the program's resources, together with Qt's own `qtbase` texts.
+- The windows mark their texts with `Text::tr()` (`ui/translate.hpp`).
+- The engine and the commands do not use Qt and keep speaking English. `shown()` translates a
+  message where the window displays it: `tools/messages.py` reads their sources and lists every
+  message, a value in it as `%1`, and `shown()` finds the form a message has and puts its values
+  into the translation. A message it does not know stays in English.
+- `answer()` turns a typed option into the English one by its place in the prompt's brackets.
+  Commands, scripts, macros and the crash report therefore only ever see English.
+- Settings and workspaces keep the English names of tabs, panels and tools, so they survive a
+  change of language.
+- `MUSACAD_LANGUAGE` sets a language for one run. `MUSACAD_SELFTEST=language` checks the values
+  and the options in every language.

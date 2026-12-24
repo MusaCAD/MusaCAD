@@ -258,6 +258,7 @@ private:
     void schedule_relayout();                                // coalesced, deferred to event loop
     void relayout_page(int page_index);                      // synchronous force-settled collapse
     [[nodiscard]] std::vector<RibbonPanel*> panels_of(int page_index) const;
+    [[nodiscard]] QString tab_name(int tab_index) const;     // in English, as the settings keep it
     [[nodiscard]] int page_of_tab(int tab_index) const;      // via tabData
     [[nodiscard]] int tab_for_page(int page_index) const;    // -1 if not shown
     [[nodiscard]] bool is_contextual_page(int page_index) const;

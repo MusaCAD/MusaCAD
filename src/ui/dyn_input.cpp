@@ -19,6 +19,7 @@
 #include "musacad/command/command_registry.hpp"
 #include "musacad/command/dyn_fields.hpp"
 #include "musacad/core/math/math.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
 
@@ -42,7 +43,7 @@ DynInput::DynInput(QWidget* parent) : QWidget(parent) {
     auto* col = new QVBoxLayout(this);
     col->setContentsMargins(4, 2, 4, 2);
     col->setSpacing(1);
-    prompt_ = new QLabel(QStringLiteral("Command:"), this);
+    prompt_ = new QLabel(Text::tr("Command:"), this);
     prompt_->setObjectName(QStringLiteral("DynPrompt"));
     col->addWidget(prompt_);
 
@@ -78,7 +79,7 @@ DynInput::DynInput(QWidget* parent) : QWidget(parent) {
 }
 
 void DynInput::set_prompt(const std::string& prompt) {
-    prompt_->setText(prompt.empty() ? QStringLiteral("Command:") : QString::fromStdString(prompt));
+    prompt_->setText(prompt.empty() ? Text::tr("Command:") : QString::fromStdString(prompt));
     // A new prompt usually means a new command step -> clear stale typed text.
     primary_->clear();
     secondary_->clear();
@@ -144,14 +145,14 @@ void DynInput::refresh_live() {
     case PreviewKind::Segment: {
         double len = 0, ang = 0;
         length_angle(len, ang);
-        primary_->setPlaceholderText(QStringLiteral("len %1").arg(fmt(len)));
-        secondary_->setPlaceholderText(QStringLiteral("ang %1").arg(fmt(ang)));
+        primary_->setPlaceholderText(Text::tr("len %1").arg(fmt(len)));
+        secondary_->setPlaceholderText(Text::tr("ang %1").arg(fmt(ang)));
         two = have_anchor;
         break;
     }
     case PreviewKind::Circle: {
         const double r = have_anchor ? core::distance(pts[0], cur) : 0.0;
-        primary_->setPlaceholderText(QStringLiteral("radius %1").arg(fmt(r)));
+        primary_->setPlaceholderText(Text::tr("radius %1").arg(fmt(r)));
         break;
     }
     case PreviewKind::Rectangle: {
@@ -163,8 +164,8 @@ void DynInput::refresh_live() {
     }
     default:
         primary_->setPlaceholderText(processor_->has_active_command()
-                                         ? QStringLiteral("x,y / @dx,dy / @d<a")
-                                         : QStringLiteral("command"));
+                                         ? Text::tr("x,y / @dx,dy / @d<a")
+                                         : Text::tr("command"));
         break;
     }
     if (two != secondary_->isVisible()) {

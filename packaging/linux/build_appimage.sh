@@ -28,7 +28,7 @@ echo "==> Musa CAD AppImage build  (version=$VERSION, qmake=$QMAKE)"
 # 1. Build the release binary (preset 'release') unless BUILD=0.
 if [[ "${BUILD:-1}" == "1" ]]; then
   echo "==> Configuring + building release preset"
-  cmake --preset release >/dev/null
+  cmake --preset release -DMUSACAD_TRANSLATIONS=ON >/dev/null
   cmake --build --preset release --target musacad_app
 fi
 BIN="$REPO_ROOT/build/release/bin/musacad_app"

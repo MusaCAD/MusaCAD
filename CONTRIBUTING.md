@@ -24,6 +24,11 @@ Use the [security policy](SECURITY.md) for vulnerabilities and the
 Questions about using Musa CAD can go in the issue tracker; the
 [wiki](https://wiki.musacad.org/) is the first place to look for command help.
 
+## Translate
+
+Musa CAD is translated in the files in [translations](translations/README.md). The guide there
+says how to add or correct a language. No programming is needed.
+
 ## Make a change
 
 Discuss substantial features, dependencies, or architectural changes in an issue

@@ -24,6 +24,7 @@
 #include "musacad/ui/command_line_widget.hpp"
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/viewport_window.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
 
@@ -37,13 +38,13 @@ void MainWindow::open_transmit() {
         changed = changed || (d.id == id && d.dirty);
     }
     if (changed || active_doc_path().isEmpty()) {
-        if (QMessageBox::question(this, QStringLiteral("eTransmit"),
-                                  QStringLiteral("The drawing is packed as it is saved. Save it now?"),
+        if (QMessageBox::question(this, Text::tr("eTransmit"),
+                                  Text::tr("The drawing is packed as it is saved. Save it now?"),
                                   QMessageBox::Save | QMessageBox::Cancel, QMessageBox::Save) != QMessageBox::Save) {
             return;
         }
         file_save();
-        if (!pump_with_progress(QStringLiteral("Saving…"),
+        if (!pump_with_progress(Text::tr("Saving…"),
                                 [this] {
                                     if (viewport_->saves_handled() < saves_submitted_ || active_doc_path().isEmpty()) {
                                         return false;
@@ -64,12 +65,12 @@ void MainWindow::open_transmit() {
 
     QDialog dlg(this);
     dlg.setObjectName(QStringLiteral("transmitDialog"));
-    dlg.setWindowTitle(QStringLiteral("eTransmit – %1").arg(QFileInfo(path).fileName()));
+    dlg.setWindowTitle(Text::tr("eTransmit – %1").arg(QFileInfo(path).fileName()));
     dlg.resize(680, 420);
     auto* outer = new QVBoxLayout(&dlg);
     auto* tree = new QTreeWidget(&dlg);
     tree->setObjectName(QStringLiteral("transmitFiles"));
-    tree->setHeaderLabels({QStringLiteral("File"), QStringLiteral("Type"), QStringLiteral("Used by"), QStringLiteral("Location")});
+    tree->setHeaderLabels({Text::tr("File"), Text::tr("Type"), Text::tr("Used by"), Text::tr("Location")});
     tree->setRootIsDecorated(false);
     outer->addWidget(tree, 1);
     auto* status = new QLabel(&dlg);
@@ -81,11 +82,11 @@ void MainWindow::open_transmit() {
 
     QSettings settings;
     settings.beginGroup(QStringLiteral("transmit"));
-    auto* bind = new QCheckBox(QStringLiteral("Bind the references: make them part of the drawing"), &dlg);
+    auto* bind = new QCheckBox(Text::tr("Bind the references: make them part of the drawing"), &dlg);
     bind->setChecked(settings.value(QStringLiteral("bind"), false).toBool());
     outer->addWidget(bind);
     auto* row = new QHBoxLayout;
-    auto* dxf = new QCheckBox(QStringLiteral("Add a DXF copy of the drawing:"), &dlg);
+    auto* dxf = new QCheckBox(Text::tr("Add a DXF copy of the drawing:"), &dlg);
     dxf->setChecked(settings.value(QStringLiteral("dxf"), false).toBool());
     row->addWidget(dxf);
     auto* version = new QComboBox(&dlg);
@@ -96,8 +97,8 @@ void MainWindow::open_transmit() {
     outer->addLayout(row);
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dlg);
-    QPushButton* zip = buttons->addButton(QStringLiteral("Save as ZIP…"), QDialogButtonBox::ActionRole);
-    QPushButton* folder = buttons->addButton(QStringLiteral("Save to Folder…"), QDialogButtonBox::ActionRole);
+    QPushButton* zip = buttons->addButton(Text::tr("Save as ZIP…"), QDialogButtonBox::ActionRole);
+    QPushButton* folder = buttons->addButton(Text::tr("Save to Folder…"), QDialogButtonBox::ActionRole);
     zip->setDefault(true);
     outer->addWidget(buttons);
     connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
@@ -128,7 +129,7 @@ void MainWindow::open_transmit() {
             const QString where = QString::fromStdString(f.path);
             auto* item = new QTreeWidgetItem(tree, {QString::fromStdString(f.name), QString::fromLatin1(kind),
                                                     QString::fromStdString(f.used_by),
-                                                    f.missing ? QStringLiteral("Missing: %1").arg(where)
+                                                    f.missing ? Text::tr("Missing: %1").arg(where)
                                                               : QDir::toNativeSeparators(where)});
             if (f.missing) {
                 for (int c = 0; c < 4; ++c) {
@@ -140,8 +141,8 @@ void MainWindow::open_transmit() {
             tree->resizeColumnToContents(c);
         }
         const std::size_t missing = package.missing();
-        status->setText(missing == 0 ? QStringLiteral("%1 file(s), none missing.").arg(package.files.size())
-                                     : QStringLiteral("%1 of %2 files are missing and cannot be packed.")
+        status->setText(missing == 0 ? Text::tr("%1 file(s), none missing.").arg(package.files.size())
+                                     : Text::tr("%1 of %2 files are missing and cannot be packed.")
                                            .arg(missing)
                                            .arg(package.files.size()));
         QStringList names;
@@ -149,7 +150,7 @@ void MainWindow::open_transmit() {
             names << QString::fromStdString(f);
         }
         fonts->setVisible(!names.isEmpty());
-        fonts->setText(QStringLiteral("Fonts used (not packed): %1").arg(names.join(QStringLiteral(", "))));
+        fonts->setText(Text::tr("Fonts used (not packed): %1").arg(names.join(QStringLiteral(", "))));
     };
     connect(bind, &QCheckBox::toggled, &dlg, refresh);
     connect(dxf, &QCheckBox::toggled, &dlg, refresh);
@@ -160,7 +161,7 @@ void MainWindow::open_transmit() {
         o.overwrite = overwrite;
         const io::IoResult r = io::transmit(path.toStdString(), to.toStdString(), o);
         if (!r.ok) {
-            QMessageBox::warning(&dlg, QStringLiteral("eTransmit"), QString::fromStdString(r.message));
+            QMessageBox::warning(&dlg, Text::tr("eTransmit"), QString::fromStdString(r.message));
             return;
         }
         settings.setValue(QStringLiteral("bind"), o.bind);
@@ -170,15 +171,15 @@ void MainWindow::open_transmit() {
         dlg.accept();
     };
     connect(zip, &QPushButton::clicked, &dlg, [&] {
-        const QString to = QFileDialog::getSaveFileName(&dlg, QStringLiteral("Save Package As"),
+        const QString to = QFileDialog::getSaveFileName(&dlg, Text::tr("Save Package As"),
                                                         suggested_save_name(QStringLiteral(".zip")),
-                                                        QStringLiteral("ZIP file (*.zip)"));
+                                                        Text::tr("ZIP file (*.zip)"));
         if (!to.isEmpty()) {
             pack(save_path_with_extension(to, QStringLiteral(".zip")), true);
         }
     });
     connect(folder, &QPushButton::clicked, &dlg, [&] {
-        const QString in = QFileDialog::getExistingDirectory(&dlg, QStringLiteral("Folder to Put the Package In"));
+        const QString in = QFileDialog::getExistingDirectory(&dlg, Text::tr("Folder to Put the Package In"));
         if (in.isEmpty()) {
             return;
         }

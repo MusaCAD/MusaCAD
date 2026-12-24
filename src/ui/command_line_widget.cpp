@@ -17,6 +17,8 @@
 #include "musacad/command/command_processor.hpp"
 #include "musacad/core/crash_report.hpp"
 
+#include "musacad/ui/translate.hpp"
+
 namespace musacad::ui {
 
 namespace {
@@ -38,6 +40,7 @@ CommandLineWidget::CommandLineWidget(QWidget* parent) : QWidget(parent) {
     scrollback_->setMaximumBlockCount(500);
     scrollback_->setFixedHeight(110);
 
+    prompt_text_ = shown(prompt_);
     prompt_label_ = new QLabel(prompt_text_, this);
     prompt_label_->setObjectName(QStringLiteral("CommandPrompt"));
     input_ = new QLineEdit(this);
@@ -83,17 +86,28 @@ void CommandLineWidget::debug_set_input(const QString& text) {
     input_->setText(text);
 }
 
-void CommandLineWidget::append_line(const std::string& line) {
+void CommandLineWidget::append_line(const std::string& line) { add_line(line, shown(line)); }
+
+void CommandLineWidget::add_line(const std::string& line, const QString& text) {
     core::crash::note(line);
-    scrollback_->appendPlainText(QString::fromStdString(line));
+    raw_lines_.push_back(line);
+    if (raw_lines_.size() > 500) {
+        raw_lines_.pop_front();
+    }
+    scrollback_->appendPlainText(text);
 }
 
 std::string CommandLineWidget::debug_scrollback() const {
-    return scrollback_->toPlainText().toStdString();
+    std::string all;
+    for (const std::string& line : raw_lines_) {
+        all += (all.empty() ? "" : "\n") + line;
+    }
+    return all;
 }
 
 void CommandLineWidget::set_prompt(const std::string& prompt) {
-    prompt_text_ = QString::fromStdString(prompt);
+    prompt_ = prompt;
+    prompt_text_ = shown(prompt);
     prompt_label_->setText(prompt_text_);
 }
 
@@ -164,11 +178,11 @@ void CommandLineWidget::accept_highlighted() {
 
 void CommandLineWidget::on_return() {
     const QString entry = input_->text();
-    append_line(prompt_text_.toStdString() + entry.toStdString()); // echo the typed line
+    add_line(prompt_ + entry.toStdString(), prompt_text_ + entry); // echo the typed line
     input_->clear();
     hide_suggestions();
     if (processor_) {
-        processor_->submit_line(entry.toStdString()); // history is recorded by the processor
+        processor_->submit_line(answer(prompt_, entry.toStdString())); // history is recorded by the processor
     }
 }
 

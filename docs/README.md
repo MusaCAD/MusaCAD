@@ -15,6 +15,7 @@ release procedures or licensing:
 | [Releasing](RELEASING.md) | Checks, packaging and publication steps. |
 | [Windows signing](WINDOWS_SIGNING.md) | Current updater checks and signing integration. |
 | [Privacy](PRIVACY.md) | What Musa CAD stores and sends. Shown in About. |
+| [Translating](../translations/README.md) | How to add or correct a language. |
 | [Third-party licenses](THIRD_PARTY_LICENSES.md) | Dependencies and license notices. |
 | [Release notes](release-notes/) | Historical notes for each tagged release. |
 

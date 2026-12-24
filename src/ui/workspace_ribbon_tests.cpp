@@ -3,6 +3,7 @@
 
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/ribbon_bar.hpp"
+#include "musacad/ui/translate.hpp"
 #include <QApplication>
 #include <QElapsedTimer>
 #include <QScreen>
@@ -71,7 +72,7 @@ bool MainWindow::selftest_workspace_ribbon() {
     pump();
     auto* tabs = ribbon->findChild<QTabBar*>(QStringLiteral("RibbonTabs"));
     auto* pages = ribbon->findChild<QStackedWidget*>(QStringLiteral("RibbonPages"));
-    check(tabs->tabText(0) == QStringLiteral("View") && !tabs->isTabVisible(0) && hidden->isHidden(),
+    check(tabs->tabText(0) == shown("View") && !tabs->isTabVisible(0) && hidden->isHidden(),
           "tab order and visibility are restored");
     check(tabs->currentIndex() == 1 && pages->currentIndex() == tools, "the selected tab matches its page after reordering");
     check(ribbon->is_floating(first) && ribbon->is_floating(last) && first->window()->isVisible(),
