@@ -60,3 +60,5 @@ staging_test/
 
 # ---- Internal working notes (assistant session logs/reports; never published) ----
 /.internal/
+
+__pycache__/
