@@ -829,6 +829,7 @@ QWidget* MainWindow::build_central() {
 
     // Model/Layout tabs, bottom-left.
     auto* layout_tabs = new QTabBar(central);
+    layout_tabs->setDrawBase(false); // else a light line runs on beside the tabs
     layout_tabs->setFocusPolicy(Qt::NoFocus); // a mouse surface, like the file tabs
     layout_tabs->setObjectName(QStringLiteral("LayoutTabs"));
     layout_tabs->addTab(QStringLiteral("Model"));
