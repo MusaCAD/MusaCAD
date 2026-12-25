@@ -12,10 +12,13 @@ ribbon and the windows (`Commands` and `Text`) are the best place to begin.
 
 ## Start or correct a language
 
+The easiest way is [on Weblate](https://hosted.weblate.org/projects/musacad/musacad/), in your browser.
+To work on the files instead:
+
 1. Copy `musacad_es.ts` to `musacad_<code>.ts`, with the code of your language: `fr`, `de`,
    `pt_BR`. Empty its translations, or run the command under *After the program changes*, which
    makes a new file.
-2. Translate in Qt Linguist, or on the project's translation site if you prefer a browser.
+2. Translate in Qt Linguist.
 3. Send the file in a pull request, or attach it to an issue.
 
 Mark a translation as finished when you are sure of it. Unfinished ones are used too, and tell
