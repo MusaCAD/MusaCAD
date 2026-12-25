@@ -5,10 +5,10 @@
 
 #include <algorithm>
 #include <cctype>
-#include <charconv>
 #include <vector>
 
 #include "musacad/core/compare.hpp"
+#include "musacad/core/text/parse_double.hpp"
 
 namespace musacad::command {
 
@@ -96,8 +96,7 @@ void CompareUiCommand::input(CommandContext& ctx, const std::string& text) {
         return;
     case Ask::Tolerance: {
         double v = 0.0;
-        const auto [end, error] = std::from_chars(t.data(), t.data() + t.size(), v);
-        if (error != std::errc{} || end != t.data() + t.size() || !(v > 0.0)) {
+        if (!core::parse_double_all(t, v) || !(v > 0.0)) {
             ctx.echo("Enter a distance greater than 0.");
             return;
         }

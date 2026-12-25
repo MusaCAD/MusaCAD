@@ -3,6 +3,7 @@
 
 #include "musacad/core/text/text_codes.hpp"
 #include "musacad/core/object_fields.hpp"
+#include "musacad/core/text/parse_double.hpp"
 
 #include <charconv>
 #include <optional>
@@ -12,6 +13,7 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <map>
 #include <mutex>
 #include <sstream>
@@ -495,9 +497,8 @@ std::optional<double> expression_value(const FieldContext& fc, std::string_view 
             if (p == nullptr || p->kind == ObjectProperty::Kind::Text || p->kind == ObjectProperty::Kind::Point) {
                 return std::nullopt;
             }
-            char buf[40];
             const double v = p->kind == ObjectProperty::Kind::Angle ? to_degrees(p->number) : p->number;
-            value.assign(buf, std::to_chars(buf, buf + sizeof buf, v).ptr);
+            value = format_double_g(v, std::numeric_limits<double>::max_digits10); // reads back exactly
         } else {
             value = field_value(fc, field);
         }

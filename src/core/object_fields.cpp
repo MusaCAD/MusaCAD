@@ -15,6 +15,7 @@
 #include "musacad/core/geometry_store.hpp"
 #include "musacad/core/hatch.hpp"
 #include "musacad/core/properties_registry.hpp"
+#include "musacad/core/text/parse_double.hpp"
 #include "musacad/core/text/text_codes.hpp"
 
 namespace musacad::core::text {
@@ -149,8 +150,8 @@ private:
         } else {
             skip();
             const char* first = s_.data() + at_;
-            const auto [end, err] = std::from_chars(first, s_.data() + s_.size(), v);
-            ok_ = ok_ && err == std::errc{};
+            const auto [end, number] = parse_double(first, s_.data() + s_.size(), v);
+            ok_ = ok_ && number;
             at_ += static_cast<std::size_t>(end - first);
         }
         --depth_;
