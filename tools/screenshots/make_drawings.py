@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LGPL-3.0-or-later
 # Copyright (C) 2026 Pranay Kiran
-"""Write the drawings the listing screenshots show, as DXF files in <out_dir>:
+"""Write the drawings the screenshots show, as DXF files in <out_dir>:
 
-    residence.dxf        a single-storey house: floor plan, south elevation, room schedule
-    flange.dxf           a dimensioned flange: front view, section A-A, GD&T, title block
-    footing-detail.dxf   a wall / strip-footing construction section with its materials
+    bearing-housing.dxf  a machined bearing housing: front view, section A-A, GD&T, title block
+    house.dxf            a two-bedroom house: the ground floor plan at 1:50
+    wall-section.dxf     an outside wall on its strip footing, with every material
 
 Every line of them is made here, so the screenshots carry no third-party drawing.
 
     tools/screenshots/make_drawings.py <out_dir>
 """
 import math
+import random
 import os
 import sys
 
@@ -27,6 +28,10 @@ def num(v):
 
 def rgb_int(c):
     return (c[0] << 16) | (c[1] << 8) | c[2]
+
+
+FONT_STYLE = "SHEET"
+FONT_FILE = "arial.ttf"
 
 
 class Dxf:
@@ -76,17 +81,18 @@ class Dxf:
 
     def ellipse(self, c, major, ratio, layer, color=None):
         self._add("ELLIPSE", layer, [(10, c[0]), (20, c[1]), (30, 0), (11, major[0]), (21, major[1]),
-                                     (31, 0), (40, ratio), (41, 0), (42, 2 * math.pi)], color)
+                                     (31, 0), (40, ratio), (41, 0), (42, repr(2 * math.pi))], color)
 
     def text(self, p, h, s, layer, just=0, rot=0.0, color=None):
         """just: 0 left, 1 centred, 2 right -- on the point given."""
-        pairs = [(10, p[0]), (20, p[1]), (30, 0), (40, h), (1, s), (50, rot), (72, just)]
+        pairs = [(10, p[0]), (20, p[1]), (30, 0), (40, h), (1, s), (50, rot), (7, FONT_STYLE), (72, just)]
         if just:
             pairs += [(11, p[0]), (21, p[1]), (31, 0)]
         self._add("TEXT", layer, pairs, color)
 
     def mtext(self, p, h, lines, layer, width=0.0, color=None):
-        pairs = [(10, p[0]), (20, p[1]), (30, 0), (40, h), (41, width), (71, 1), (1, "\\P".join(lines))]
+        pairs = [(10, p[0]), (20, p[1]), (30, 0), (40, h), (41, width), (71, 1), (7, FONT_STYLE), (44, 1.15),
+                 (1, "\\P".join(lines))]
         self._add("MTEXT", layer, pairs, color)
 
     def hatch(self, loops, pattern, layer, scale=1.0, angle=0.0, color=None):
@@ -104,13 +110,14 @@ class Dxf:
         pairs.append((98, 0))
         self._add("HATCH", layer, pairs, color)
 
-    def dim(self, kind, a, b, place, layer, style):
-        """kind: 0 linear, 1 aligned, 3 diameter, 4 radius, 5 angular. Linear runs along
-        the axis the two points differ most on; radius / diameter take the centre and a
-        point on the curve; angular the vertex and a point on each ray."""
-        self._add("DIMENSION", layer, [(2, "*D0"), (3, style), (10, place[0]), (20, place[1]), (30, 0),
-                                       (11, place[0]), (21, place[1]), (31, 0), (70, kind),
-                                       (13, a[0]), (23, a[1]), (33, 0), (14, b[0]), (24, b[1]), (34, 0)])
+    def dim(self, a, b, place, layer, style, vertical=False, text=None):
+        """A linear dimension from a to b, across or up, its line and text at place."""
+        pairs = [(2, "*D0"), (3, style), (10, place[0]), (20, place[1]), (30, 0),
+                 (11, place[0]), (21, place[1]), (31, 0), (70, 0)]
+        if text:
+            pairs.append((1, text))
+        pairs += [(13, a[0]), (23, a[1]), (33, 0), (14, b[0]), (24, b[1]), (34, 0), (50, 90 if vertical else 0)]
+        self._add("DIMENSION", layer, pairs)
 
     def leader(self, tip, knee, layer, style):
         self._add("LEADER", layer, [(3, style), (71, 1), (76, 2), (10, tip[0]), (20, tip[1]), (30, 0),
@@ -150,9 +157,14 @@ class Dxf:
         for name, color, ltype, lw in self.layers:
             put(0, "LAYER"), put(2, name), put(70, 0), put(62, 7), put(420, rgb_int(color)), put(6, ltype), put(370, lw)
         put(0, "ENDTAB")
+        put(0, "TABLE"), put(2, "STYLE"), put(70, 1)
+        put(0, "STYLE"), put(5, "1A"), put(2, FONT_STYLE), put(70, 0), put(40, 0), put(41, 1), put(50, 0)
+        put(71, 0), put(42, 2.5), put(3, FONT_FILE), put(4, "")
+        put(0, "ENDTAB")
         put(0, "TABLE"), put(2, "DIMSTYLE"), put(70, len(self.dimstyles))
         for name, text, arrow, prec in self.dimstyles:
             put(0, "DIMSTYLE"), put(2, name), put(70, 0), put(140, text), put(41, arrow), put(271, prec)
+            put(42, text * 0.35), put(44, text * 0.5), put(147, text * 0.35), put(77, 1), put(73, 0), put(74, 0), put(340, "1A")
         put(0, "ENDTAB")
         put(0, "ENDSEC")
         put(0, "SECTION"), put(2, "ENTITIES")
@@ -170,500 +182,445 @@ class Dxf:
 # ---------------------------------------------------------------------------
 
 
-def door(d, layer, hinge, wall_dir, swing_dir, width):
-    """A door leaf standing open at 90 degrees and its swing to the far jamb."""
-    leaf_end = (hinge[0] + swing_dir[0] * width, hinge[1] + swing_dir[1] * width)
-    d.line(hinge, leaf_end, layer)
-    a_leaf = math.degrees(math.atan2(swing_dir[1], swing_dir[0]))
-    a_jamb = math.degrees(math.atan2(wall_dir[1], wall_dir[0]))
-    cross = swing_dir[0] * wall_dir[1] - swing_dir[1] * wall_dir[0]
-    if cross > 0:
-        d.arc(hinge, width, a_leaf, a_jamb, layer)
-    else:
-        d.arc(hinge, width, a_jamb, a_leaf, layer)
+def arc_points(c, r, a0, a1, n=8):
+    return [(c[0] + r * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+             c[1] + r * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
 
 
-def bubble(d, layer, text_layer, c, r, label, h):
-    d.circle(c, r, layer)
-    d.text((c[0], c[1] - h / 2), h, label, text_layer, just=1)
+def solid(d, pts, layer):
+    d.hatch([pts], "SOLID", layer)
 
 
-def level_mark(d, layer, x, y, label, size):
-    d.poly([(x, y), (x - size * 0.6, y + size), (x + size * 0.6, y + size)], layer, closed=True)
-    d.hatch([[(x, y), (x - size * 0.6, y + size), (x + size * 0.6, y + size)]], "SOLID", layer)
-    d.line((x - size * 0.6, y), (x + size * 7, y), layer)
-    d.text((x + size, y + size * 0.35), size * 0.9, label, layer)
+def box(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
 
-# ---------------------------------------------------------------------------
-# 1. The house: plan, south elevation, room schedule (mm, 1:100)
-# ---------------------------------------------------------------------------
-
-
-def residence(path):
-    d = Dxf(ltscale=40)
-    d.layer("A-WALL", (228, 228, 228), lw=35)
-    d.layer("A-DOOR", (126, 204, 146), lw=18)
-    d.layer("A-GLAZ", (116, 196, 236), lw=18)
-    d.layer("A-FURN", (128, 132, 146), lw=13)
-    d.layer("A-FLOR-PATT", (66, 72, 84), lw=9)
-    d.layer("A-GRID", (214, 84, 84), "CENTER", lw=13)
-    d.layer("A-GRID-IDEN", (214, 84, 84), lw=18)
-    d.layer("A-ANNO-DIMS", (92, 196, 204), lw=13)
-    d.layer("A-ANNO-TEXT", (236, 206, 112), lw=18)
-    d.layer("A-ELEV", (228, 228, 228), lw=25)
-    d.layer("A-ELEV-PATT", (150, 104, 86), lw=9)
-    d.layer("A-ELEV-GLAZ", (52, 92, 128), lw=9)
-    d.layer("A-ELEV-ROOF", (176, 110, 78), lw=9)
-    d.layer("A-SITE", (112, 92, 72), lw=9)
-    d.layer("A-TABL", (150, 154, 168), lw=13)
-    d.dimstyle("ARCH", 270, 190, 0)
-
-    W, H = 14000, 9000
-    ext_t, int_t = 300, 120
-
-    # Exterior wall: one closed centre line, cut where the windows and the entry are.
-    ring = [(0, 0), (W, 0), (W, H), (0, H)]
-    edges = [(ring[i], ring[(i + 1) % 4]) for i in range(4)]
-    lengths = [math.dist(a, b) for a, b in edges]
-    starts = [sum(lengths[:i]) for i in range(4)]
-    total = sum(lengths)
-    windows = {  # edge: [(from, to)] along the edge
-        0: [(1000, 3400), (6200, 8300), (10700, 12800)],
-        2: [(1200, 2200), (3800, 5400), (7100, 8100), (10800, 12800)],
-        3: [(5200, 7500)],
-    }
-    entry = (1, 4100, 5100)
-    openings = [(starts[e] + a, starts[e] + b) for e, spans in windows.items() for a, b in spans]
-    openings.append((starts[entry[0]] + entry[1], starts[entry[0]] + entry[2]))
-    openings.sort()
-
-    def point_at(s):
-        s %= total
-        for i in range(4):
-            if s <= starts[i] + lengths[i] + 1e-9:
-                t = (s - starts[i]) / lengths[i]
-                a, b = edges[i]
-                return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
-        return ring[0]
-
-    for i, (_, s1) in enumerate(openings):
-        s0 = s1
-        s1n = openings[(i + 1) % len(openings)][0] + (total if i + 1 == len(openings) else 0)
-        pts = [point_at(s0)]
-        for k in range(1, 9):
-            corner = starts[k % 4] + (total if k >= 4 else 0)
-            if s0 < corner < s1n:
-                pts.append(ring[k % 4])
-        pts.append(point_at(s1n))
-        d.poly(pts, "A-WALL", width=ext_t)
-
-    # Windows in the exterior wall: the wall faces and a double glass line.
-    for e, spans in windows.items():
-        a, b = edges[e]
-        ux, uy = (b[0] - a[0]) / lengths[e], (b[1] - a[1]) / lengths[e]
-        nx, ny = -uy, ux
-        for s0, s1 in spans:
-            p0 = (a[0] + ux * s0, a[1] + uy * s0)
-            p1 = (a[0] + ux * s1, a[1] + uy * s1)
-            for off in (-ext_t / 2, -25, 25, ext_t / 2):
-                d.line((p0[0] + nx * off, p0[1] + ny * off), (p1[0] + nx * off, p1[1] + ny * off), "A-GLAZ")
-
-    # Interior walls (centre lines, openings as (from, to) along them).
-    def wall(a, b, gaps=()):
-        L = math.dist(a, b)
-        ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
-        cut = [0.0]
-        for g0, g1 in gaps:
-            cut += [g0, g1]
-        cut.append(L)
-        for k in range(0, len(cut), 2):
-            s0, s1 = cut[k], cut[k + 1]
-            d.poly([(a[0] + ux * s0, a[1] + uy * s0), (a[0] + ux * s1, a[1] + uy * s1)], "A-WALL", width=int_t)
-
-    d.poly([(5000, 0), (5000, 4000), (7400, 4000)], "A-WALL", width=int_t)  # bedroom 1 / living, corridor
-    wall((8300, 4000), (W, 4000), [(3500, 4400)])                            # corridor, bedroom 2 door
-    wall((0, 5200), (W, 5200), [(2800, 4600), (5400, 6200), (8200, 9100), (11300, 12200)])
-    wall((5000, 5200), (5000, H))
-    wall((9500, 0), (9500, 4000))
-    wall((7800, 5200), (7800, H))
-    wall((11000, 5200), (11000, H))
-
-    # Doors: hinge at the wall face, swinging into the room.
-    fi = int_t / 2
-    door(d, "A-DOOR", (7400, 4000 - fi), (1, 0), (0, -1), 900)       # bedroom 1
-    door(d, "A-DOOR", (12700, 4000 - fi), (-1, 0), (0, -1), 900)     # bedroom 2
-    door(d, "A-DOOR", (5400, 5200 + fi), (1, 0), (0, 1), 800)        # bath
-    door(d, "A-DOOR", (9100, 5200 + fi), (-1, 0), (0, 1), 900)       # study
-    door(d, "A-DOOR", (11300, 5200 + fi), (1, 0), (0, 1), 900)       # utility
-    door(d, "A-DOOR", (W - ext_t / 2, 4100), (0, 1), (-1, 0), 1000)  # entry
-
-    # Furniture.
-    F = "A-FURN"
-    # living
-    d.rect(300, 1200, 1250, 3900, F)
-    d.rect(300, 1200, 1250, 1450, F)
-    d.rect(300, 3650, 1250, 3900, F)
-    d.line((500, 2100), (1250, 2100), F)
-    d.line((500, 3000), (1250, 3000), F)
-    d.rect(1850, 1900, 2750, 3200, F)
-    for y0 in (1000, 3350):
-        d.rect(3300, y0, 4100, y0 + 800, F)
-        d.rect(3300, y0, 4100, y0 + 180, F)
-    d.rect(4500, 1300, 4850, 3800, F)
-    # kitchen / dining
-    d.rect(300, 8250, 4700, 8850, F)
-    d.rect(1900, 8350, 2700, 8750, F)
-    d.circle((2300, 8550), 60, F)
-    for x in (3650, 4150):
-        for y in (8420, 8680):
-            d.circle((x, y), 110, F)
-    d.rect(300, 7250, 1000, 8150, F)
-    d.line((300, 7250), (1000, 8150), F)
-    d.line((300, 8150), (1000, 7250), F)
-    d.rect(1700, 6050, 3300, 6950, F)
-    for x0 in (1900, 2575):
-        d.rect(x0, 7020, x0 + 450, 7470, F)
-        d.rect(x0, 5530, x0 + 450, 5980, F)
-    d.rect(1180, 6275, 1630, 6725, F)
-    d.rect(3370, 6275, 3820, 6725, F)
-    # bedroom 1
-    d.rect(5150, 1200, 7150, 2800, F)
-    d.rect(5230, 1300, 5630, 1950, F)
-    d.rect(5230, 2050, 5630, 2700, F)
-    d.line((6150, 1200), (6150, 2800), F)
-    d.rect(5150, 700, 5600, 1150, F)
-    d.rect(5150, 2850, 5600, 3300, F)
-    d.rect(8840, 600, 9440, 3400, F)
-    d.line((8840, 2000), (9440, 2000), F)
-    # bedroom 2
-    d.rect(9560, 1100, 11560, 2500, F)
-    d.rect(9640, 1200, 10040, 2400, F)
-    d.line((10500, 1100), (10500, 2500), F)
-    d.rect(13250, 800, 13850, 2300, F)
-    d.circle((12950, 1550), 250, F)
-    # bath
-    d.rect(5160, 8100, 6860, 8850, F)
-    d.rect(5260, 8190, 6760, 8760, F)
-    d.circle((6560, 8475), 50, F)
-    d.rect(7240, 8600, 7680, 8850, F)
-    d.ellipse((7460, 8300), (0, -300), 0.7, F)
-    d.rect(5060, 6200, 5560, 7200, F)
-    d.ellipse((5310, 6700), (0, 300), 0.7, F)
-    tiles = [[(5060, 5260), (7740, 5260), (7740, 8850), (5060, 8850)]]
-    d.hatch(tiles, "NET", "A-FLOR-PATT", scale=2400)
-    # study
-    d.rect(7960, 8250, 9400, 8850, F)
-    d.circle((8680, 7900), 280, F)
-    d.rect(10640, 5500, 10940, 8500, F)
-    for y in range(6100, 8500, 600):
-        d.line((10640, y), (10940, y), F)
-    # utility
-    for x0 in (11160, 11820):
-        d.rect(x0, 8250, x0 + 600, 8850, F)
-        d.circle((x0 + 300, 8550), 220, F)
-    d.rect(13000, 8350, 13750, 8850, F)
-    d.rect(13080, 8420, 13670, 8790, F)
-    d.hatch([[(11060, 5260), (13850, 5260), (13850, 8850), (11060, 8850)]], "NET", "A-FLOR-PATT", scale=2400)
-
-    # Rooms: names and areas.
-    rooms = [
-        ("LIVING", (0, 0, 5000, 5200)), ("KITCHEN / DINING", (0, 5200, 5000, H)),
-        ("BEDROOM 1", (5000, 0, 9500, 4000)), ("BEDROOM 2", (9500, 0, W, 4000)),
-        ("BATH", (5000, 5200, 7800, H)), ("STUDY", (7800, 5200, 11000, H)),
-        ("UTILITY", (11000, 5200, W, H)), ("HALL", (5000, 4000, W, 5200)),
-    ]
-
-    def inner(x0, y0, x1, y1):
-        def half(v, lo, hi):
-            return ext_t / 2 if v in (lo, hi) else int_t / 2
-        w = (x1 - x0) - half(x0, 0, W) - half(x1, 0, W)
-        h = (y1 - y0) - half(y0, 0, H) - half(y1, 0, H)
-        return w * h / 1e6
-
-    label_at = {"LIVING": (2500, 4550), "KITCHEN / DINING": (2500, 7950), "BEDROOM 1": (7250, 3450),
-                "BEDROOM 2": (11750, 3450), "BATH": (6450, 7500), "STUDY": (9400, 7000),
-                "UTILITY": (12500, 7300), "HALL": (9500, 4500)}
-    for name, box in rooms:
-        x, y = label_at[name]
-        d.text((x, y), 300, name, "A-ANNO-TEXT", just=1)
-        d.text((x, y - 400), 220, f"{inner(*box):.1f} m2", "A-ANNO-TEXT", just=1)
-
-    # Grid.
-    cols = [("A", 0), ("B", 5000), ("C", 9500), ("D", W)]
-    rows = [("1", 0), ("2", 4600), ("3", H)]
-    for label, x in cols:
-        d.line((x, -700), (x, H + 1150), "A-GRID")
-        bubble(d, "A-GRID-IDEN", "A-GRID-IDEN", (x, H + 1600), 450, label, 380)
-    for label, y in rows:
-        d.line((-2650, y), (W + 700, y), "A-GRID")
-        bubble(d, "A-GRID-IDEN", "A-GRID-IDEN", (-3100, y), 450, label, 380)
-
-    # Dimensions.
-    for (a, b) in ((0, 5000), (5000, 9500), (9500, W)):
-        d.dim(0, (a, 0), (b, 0), ((a + b) / 2, -1100), "A-ANNO-DIMS", "ARCH")
-    d.dim(0, (0, 0), (W, 0), (W / 2, -1900), "A-ANNO-DIMS", "ARCH")
-    for (a, b) in ((0, 4600), (4600, H)):
-        d.dim(0, (0, a), (0, b), (-1100, (a + b) / 2), "A-ANNO-DIMS", "ARCH")
-    d.dim(0, (0, 0), (0, H), (-1900, H / 2), "A-ANNO-DIMS", "ARCH")
-
-    # North point.
-    nc = (W + 1900, H - 300)
-    d.circle(nc, 550, "A-ANNO-TEXT")
-    d.poly([(nc[0], nc[1] + 700), (nc[0] - 260, nc[1] - 400), (nc[0], nc[1] - 150),
-            (nc[0] + 260, nc[1] - 400)], "A-ANNO-TEXT", closed=True)
-    d.hatch([[(nc[0], nc[1] + 700), (nc[0] - 260, nc[1] - 400), (nc[0], nc[1] - 150)]], "SOLID", "A-ANNO-TEXT")
-    d.text((nc[0], nc[1] + 950), 320, "N", "A-ANNO-TEXT", just=1)
-
-    d.text((0, -3000), 560, "GROUND FLOOR PLAN", "A-ANNO-TEXT")
-    d.text((0, -3500), 260, "SCALE 1:100", "A-ANNO-TEXT")
-
-    # South elevation, to the right of the plan.
-    dx, G = 25500, 3900
-    FFL, EAVES, RIDGE = G + 450, G + 450 + 2900, G + 450 + 5000
-    x0, x1 = dx - 150, dx + W + 150
-    d.hatch([[(dx - 1500, G - 350), (dx + W + 1500, G - 350), (dx + W + 1500, G), (dx - 1500, G)]],
-            "EARTH", "A-SITE", scale=700)
-    d.hatch([[(x0, G), (x1, G), (x1, FFL), (x0, FFL)]], "CONC", "A-ELEV-PATT", scale=900)
-    d.rect(x0, G, x1, FFL, "A-ELEV")
-    glazing = []
-    wall_loops = [[(x0, FFL), (x1, FFL), (x1, EAVES), (x0, EAVES)]]
-    for a, b in windows[0]:
-        wx0, wx1 = dx + a, dx + b
-        sill, head = FFL + 900, FFL + 2350
-        wall_loops.append([(wx0, sill - 60), (wx1 + 60, sill - 60), (wx1 + 60, head), (wx0 - 60, head),
-                           (wx0 - 60, sill - 60)])
-        d.rect(wx0, sill, wx1, head, "A-ELEV")
-        d.rect(wx0 - 60, sill - 60, wx1 + 60, sill, "A-ELEV")
-        mid = (wx0 + wx1) / 2
-        for gx0, gx1 in ((wx0 + 70, mid - 35), (mid + 35, wx1 - 70)):
-            glazing.append([(gx0, sill + 70), (gx1, sill + 70), (gx1, head - 70), (gx0, head - 70)])
-            d.rect(gx0, sill + 70, gx1, head - 70, "A-ELEV")
-    d.hatch(wall_loops, "BRICK", "A-ELEV-PATT", scale=700)
-    d.hatch(glazing, "SOLID", "A-ELEV-GLAZ")
-    d.rect(x0, FFL, x1, EAVES, "A-ELEV")
-    roof = [(dx - 650, EAVES), (dx + W + 650, EAVES), (dx + W - 2000, RIDGE), (dx + 2000, RIDGE)]
-    d.hatch([roof], "LINE", "A-ELEV-ROOF", scale=1600)
-    d.poly(roof, "A-ELEV", closed=True)
-    d.poly([(dx - 700, EAVES - 40), (dx + W + 700, EAVES - 40)], "A-ELEV", width=90)
-    d.poly([(dx - 1500, G), (dx + W + 1500, G)], "A-ELEV", width=60)
-    for label, y in (("GL  +0.000", G), ("FFL  +0.450", FFL), ("EAVES  +3.350", EAVES),
-                     ("RIDGE  +5.450", RIDGE)):
-        level_mark(d, "A-ANNO-TEXT", dx + W + 2100, y, label, 260)
-    d.text((dx, G - 1000), 560, "SOUTH ELEVATION", "A-ANNO-TEXT")
-    d.text((dx, G - 1500), 260, "SCALE 1:100", "A-ANNO-TEXT")
-
-    # Room schedule, under the elevation.
-    tx, ty, row = dx, 1200, 540
-    colw = [1100, 4200, 2000, 4300]
-    heads = ["No.", "ROOM", "AREA m2", "FLOOR FINISH"]
-    finishes = {"LIVING": "OAK BOARDS", "KITCHEN / DINING": "PORCELAIN TILE", "BEDROOM 1": "OAK BOARDS",
-                "BEDROOM 2": "OAK BOARDS", "BATH": "CERAMIC TILE", "STUDY": "OAK BOARDS",
-                "UTILITY": "CERAMIC TILE", "HALL": "PORCELAIN TILE"}
-    body = [(f"{i + 1:02d}", name, f"{inner(*box):.1f}", finishes[name]) for i, (name, box) in enumerate(rooms)]
-    total_w = sum(colw)
-    nrows = len(body) + 1
-    d.rect(tx, ty - nrows * row, tx + total_w, ty, "A-TABL")
-    for r in range(1, nrows):
-        d.line((tx, ty - r * row), (tx + total_w, ty - r * row), "A-TABL")
-    cx = tx
-    for w in colw[:-1]:
-        cx += w
-        d.line((cx, ty), (cx, ty - nrows * row), "A-TABL")
-    for r, cells in enumerate([heads] + body):
-        cx = tx
-        for w, cell in zip(colw, cells):
-            d.text((cx + 150, ty - r * row - row + 140), 250, cell, "A-ANNO-TEXT")
-            cx += w
-    d.text((tx, ty + 250), 360, "ROOM SCHEDULE", "A-ANNO-TEXT")
-    d.save(path)
+def title_block(d, x1, y0, k, rows, edge, text):
+    """A 180 x 48 block with its lower right corner at (x1, y0), k drawing units to a sheet mm."""
+    x0 = x1 - 180 * k
+    d.rect(x0, y0, x1, y0 + 48 * k, edge)
+    d.line((x0, y0 + 28 * k), (x1, y0 + 28 * k), edge)
+    d.line((x0, y0 + 14 * k), (x1, y0 + 14 * k), edge)
+    d.line((x0 + 90 * k, y0), (x0 + 90 * k, y0 + 28 * k), edge)
+    d.line((x0 + 135 * k, y0), (x0 + 135 * k, y0 + 28 * k), edge)
+    title, sub, cells = rows
+    d.text((x0 + 5 * k, y0 + 37.5 * k), 6.5 * k, title, text)
+    d.text((x0 + 5 * k, y0 + 31 * k), 3.4 * k, sub, text)
+    for (cx, cy), (name, value) in zip(((0, 14), (90, 14), (135, 14), (0, 0), (90, 0), (135, 0)), cells):
+        d.text((x0 + (cx + 5) * k, y0 + (cy + 9.4) * k), 2.3 * k, name, text)
+        d.text((x0 + (cx + 5) * k, y0 + (cy + 3) * k), 4 * k, value, text)
 
 
 # ---------------------------------------------------------------------------
-# 2. The flange: front view, section A-A, dimensions, GD&T (mm, 1:2)
+# 1. The bearing housing (mm, 1:1 on A3)
 # ---------------------------------------------------------------------------
 
 
-def flange(path):
+def bearing_housing(path):
+    """For a 6205 bearing (25 x 52 x 15) held by a DIN 472 ring."""
     d = Dxf(ltscale=0.9)
-    d.layer("OUTLINE", (235, 235, 235), lw=50)
-    d.layer("THIN", (200, 200, 200), lw=18)
-    d.layer("CENTER", (224, 96, 96), "CENTER", lw=18)
-    d.layer("HATCH", (120, 150, 196), lw=13)
-    d.layer("DIMS", (100, 206, 170), lw=18)
-    d.layer("TEXT", (238, 210, 120), lw=25)
-    d.layer("BORDER", (170, 174, 188), lw=35)
-    d.dimstyle("ISO-5", 5, 3.5, 0)
+    d.layer("OUTLINE", (240, 240, 244), lw=50)
+    d.layer("HATCH", (112, 132, 168), lw=13)
+    d.layer("CENTRE", (232, 104, 96), "CENTER", lw=18)
+    d.layer("DIMS", (96, 208, 188), lw=18)
+    d.layer("TEXT", (240, 214, 130), lw=18)
+    d.layer("SHEET", (150, 156, 172), lw=35)
+    d.dimstyle("ISO-35", 4.2, 3.4, 1)
+    D = "ISO-35"
 
     # Front view.
-    O = "OUTLINE"
-    d.circle((0, 0), 100, O)
-    d.circle((0, 0), 55, O)
-    d.circle((0, 0), 25, O)
-    d.poly([(-7, 24.0), (-7, 28.8), (7, 28.8), (7, 24.0)], O)
-    d.circle((0, 0), 75, "CENTER")
-    holes = [(75 * math.cos(math.radians(a)), 75 * math.sin(math.radians(a))) for a in range(30, 390, 60)]
-    for hx, hy in holes:
-        d.circle((hx, hy), 9, O)
-        d.line((hx - 13, hy), (hx + 13, hy), "CENTER")
-        d.line((hx, hy - 13), (hx, hy + 13), "CENTER")
-    d.line((-116, 0), (116, 0), "CENTER")
-    d.line((0, -116), (0, 116), "CENTER")
-    # Cutting plane A-A.
-    for y in (122, -122):
-        d.poly([(0, y), (0, y - 12 if y > 0 else y + 12)], O, width=1.2)
-        d.leader((14, y), (0, y), "THIN", "ISO-5")
-        d.text((18, y - 3), 7, "A", "TEXT")
-    d.text((0, -140), 6, "VIEW FROM FRONT", "TEXT", just=1)
+    cx, cy = 92.0, 172.0
+    for r in (65, 38, 37, 26, 22):
+        d.circle((cx, cy), r, "OUTLINE")
+    d.circle((cx, cy), 52, "CENTRE")
+    for i in range(4):
+        a = math.radians(90 * i)
+        hx, hy = cx + 52 * math.cos(a), cy + 52 * math.sin(a)
+        d.circle((hx, hy), 5.5, "OUTLINE")
+    d.line((cx - 73, cy), (cx + 73, cy), "CENTRE")
+    d.line((cx, cy - 73), (cx, cy + 73), "CENTRE")
+    for s in (1, -1):  # the cutting plane and the way it looks
+        y = cy + s * 80
+        d.poly([(cx, y - s * 8), (cx, y)], "OUTLINE", width=0.9)
+        d.line((cx, y), (cx + 11, y), "OUTLINE")
+        tip = (cx + 17, y)
+        solid(d, [tip, (cx + 11, y + 1.8), (cx + 11, y - 1.8)], "OUTLINE")
+        d.text((cx + 21, y - 2.6), 5.2, "A", "TEXT")
 
-    # Section A-A, the axis along x.
-    sx = 150
+    # Section A-A. x along the bore, from the mounting face; y from the axis.
+    sx = 236.0
+    P = lambda x, y: (sx + x, cy + y)
+    fillet = arc_points((18, 42), 4, 270, 180)
+    upper = [(-5, 22), (22, 22), (22, 26), (37, 26), (37, 27.5), (39.2, 27.5), (39.2, 26), (41, 26), (42, 27),
+             (42, 37), (41, 38)] + fillet + [(14, 46.5), (0, 46.5), (0, 31), (-4, 31), (-5, 30)]
+    rim = [(0, 57.5), (14, 57.5), (14, 64), (13, 65), (1, 65), (0, 64)]
+    for s in (1, -1):
+        for part in (upper, rim):
+            pts = [P(x, s * y) for x, y in part]
+            d.hatch([pts], "ANSI31", "HATCH", scale=20)
+            d.poly(pts, "OUTLINE", closed=True)
+        for x in (0, 14):  # the bolt hole
+            d.line(P(x, s * 46.5), P(x, s * 57.5), "OUTLINE")
+        d.line(P(-6, s * 52), P(20, s * 52), "CENTRE")
+    for x, r in ((-5, 22), (22, 22), (37, 26), (39.2, 26), (41, 26), (42, 27)):
+        d.line(P(x, -r), P(x, r), "OUTLINE")
+    d.line(P(-14, 0), P(52, 0), "CENTRE")
 
-    def region(pts, mirror=False):
-        if mirror:
-            pts = [(x, -y) for x, y in pts]
-        pts = [(sx + x, y) for x, y in pts]
-        d.hatch([pts], "ANSI31", "HATCH", scale=24)
-        d.poly(pts, O, closed=True)
+    # Dimensions of the section.
+    v = lambda x, r, at, text: d.dim(P(x, -r), P(x, r), P(at, 0), "DIMS", D, vertical=True, text=text)
+    v(-5, 22, -19, "%%c44")
+    v(-4, 31, -31, "%%c62 h7")
+    v(0, 65, -43, "%%c130")
+    v(41, 26, 57, "%%c52 H7")
+    v(41, 38, 69, "%%c76")
+    h = lambda x0, r0, x1, r1, at: d.dim(P(x0, r0), P(x1, r1), P((x0 + x1) / 2, at), "DIMS", D)
+    h(0, 65, 14, 65, 76)
+    h(22, -26, 42, -27, -77)
+    h(-5, -30, 42, -27, -89)
 
-    top = [(0, 84), (20, 84), (20, 100), (0, 100)]
-    body_top = [(-3, 28.8), (-3, 55), (0, 55), (0, 66), (20, 66), (20, 45), (56, 45), (60, 41), (60, 28.8)]
-    body_bottom = [(-3, 25), (-3, 55), (0, 55), (0, 66), (20, 66), (20, 45), (56, 45), (60, 41), (60, 25)]
-    region(top)
-    region(top, mirror=True)
-    region(body_top)
-    region(body_bottom, mirror=True)
-    for y in (75, -75):
-        d.line((sx - 8, y), (sx + 28, y), "CENTER")
-    d.line((sx - 12, 0), (sx + 72, 0), "CENTER")
-    d.text((sx + 30, -140), 6, "SECTION A-A", "TEXT", just=1)
+    # Notes on the features.
+    def note(tip, knee, lines, right=True):
+        d.leader(tip, knee, "DIMS", D)
+        d.mtext((knee[0] + (2 if right else -2), knee[1] + 2), 3.8, lines, "TEXT", width=0)
 
-    # Dimensions.
-    D = "DIMS"
-    q = math.sqrt(0.5)
-    d.dim(3, (0, 0), (100 * q, 100 * q), (100 * q, 100 * q), D, "ISO-5")
-    d.dim(3, (0, 0), (-25 * q, -25 * q), (-25 * q, -25 * q), D, "ISO-5")
-    d.dim(5, (0, 0), holes[0], holes[5], D, "ISO-5")
-    d.dim(0, (sx, 100), (sx + 20, 100), (sx + 10, 114), D, "ISO-5")
-    d.dim(0, (sx - 3, -55), (sx + 60, -41), (sx + 28, -118), D, "ISO-5")
-    d.dim(0, (sx + 60, 45), (sx + 60, -45), (sx + 78, 0), D, "ISO-5")
-    d.dim(0, (sx + 20, 100), (sx + 20, -100), (sx + 96, 0), D, "ISO-5")
-    d.leader(holes[1], (-70, 118), "THIN", "ISO-5")
-    d.text((-128, 121), 5, "6X %%c18 THRU", "TEXT")
-    d.text((-128, 113), 5, "EQ SP ON %%c150 PCD", "TEXT")
-    d.tolerance((-128, 100), ["{\\Fgdt;j}", "{\\Fgdt;n}0.2{\\Fgdt;m}", "A", "B"], "DIMS", "ISO-5")
-    d.leader((sx + 58, 43), (sx + 62, 126), "THIN", "ISO-5")
-    d.tolerance((sx + 64, 126), ["{\\Fgdt;b}", "0.05", "A"], "DIMS", "ISO-5")
+    a = math.radians(-25)
+    note((cx + 5.5 * math.cos(a), cy - 52 + 5.5 * math.sin(a)), (cx + 52, cy - 66), ["4 x %%c11 THRU"])
+    d.tolerance((cx + 54, cy - 79), ["\\U+2316", "%%c0.2", "A", "B"], "DIMS", D)
+    note(P(38.2, 27.5), P(78, 47), ["RING GROOVE", "%%c55 x 2.2"])
+    d.text((cx, cy - 98), 5.2, "FRONT VIEW", "TEXT", just=1)
+    d.text((sx + 18, cy - 104), 5.2, "SECTION A-A", "TEXT", just=1)
 
-    # Notes, border and title block.
-    d.mtext((262, 118), 5, ["NOTES:", "1. DIMENSIONS IN MILLIMETRES.", "2. BREAK SHARP EDGES 0.5 X 45%%d.",
-                            "3. GENERAL TOLERANCES ISO 2768-m.", "4. FACE A FLAT WITHIN 0.05."], "TEXT", width=160)
-    d.rect(-150, -152, 430, 148, "BORDER")
-    d.rect(262, -152, 430, -82, "BORDER")
-    for y in (-100, -118, -136):
-        d.line((262, y), (430, y), "BORDER")
-    d.line((346, -152), (346, -100), "BORDER")
-    d.text((270, -95), 8, "WELD-NECK FLANGE", "TEXT")
-    d.text((270, -111), 5, "DWG No. MC-1024", "TEXT")
-    d.text((354, -111), 5, "SHEET 1 OF 1", "TEXT")
-    d.text((270, -129), 5, "MATERIAL S355J2", "TEXT")
-    d.text((354, -129), 5, "SCALE 1:2", "TEXT")
-    d.text((270, -147), 5, "REV B", "TEXT")
-    d.text((354, -147), 5, "A3", "TEXT")
+    # Datum A, the mounting face; datum B, the axis of the spigot; the bore's runout to them.
+    solid(d, [P(0, -61), P(-3.4, -59), P(-3.4, -63)], "DIMS")
+    d.line(P(-3.4, -61), P(-9, -61), "DIMS")
+    d.tolerance(P(-15.8, -65.2), ["A"], "DIMS", D)
+    solid(d, [P(-31, -31), P(-33, -34.4), P(-29, -34.4)], "DIMS")
+    d.line(P(-31, -34.4), P(-31, -39), "DIMS")
+    d.tolerance(P(-34.4, -47.4), ["B"], "DIMS", D)
+    d.tolerance(P(60, -48), ["\\U+2330", "0.02", "A", "B"], "DIMS", D)
+    d.leader(P(39.9, -26), P(59, -48), "DIMS", D)
+
+    # The sheet.
+    d.rect(10, 10, 410, 287, "SHEET")
+    d.mtext((316, 277), 3.3, ["NOTES", "1. DIMENSIONS IN MILLIMETRES.", "2. TOLERANCES ISO 2768-mK.",
+                              "3. BREAK SHARP EDGES 0.3 x 45%%d.", "4. BORE Ra 1.6, OTHERWISE Ra 3.2.",
+                              "5. FOR BEARING 6205 WITH", "    RETAINING RING DIN 472 - 52 x 2."], "TEXT", width=0)
+    title_block(d, 410, 10, 1, ("BEARING HOUSING", "FLANGED, FOR DEEP GROOVE BALL BEARING 6205",
+                                (("DRAWING NO.", "MC-2040"), ("SCALE", "1:1"), ("SHEET", "1 OF 1"),
+                                 ("MATERIAL", "EN-GJL-250"), ("SIZE", "A3"), ("REVISION", "B"))), "SHEET", "TEXT")
     d.save(path)
 
 
 # ---------------------------------------------------------------------------
-# 3. The wall / strip-footing detail (mm, 1:10)
+# 2. The house (mm, 1:50)
 # ---------------------------------------------------------------------------
 
 
-def footing_detail(path):
+def house(path):
+    d = Dxf(ltscale=35)
+    d.layer("A-WALL", (222, 224, 230), lw=35)
+    d.layer("A-DOOR", (132, 208, 150), lw=18)
+    d.layer("A-GLAZ", (112, 192, 240), lw=25)
+    d.layer("A-FURN", (134, 142, 164), lw=13)
+    d.layer("A-FLOR", (62, 72, 92), lw=9)
+    d.layer("A-ANNO-DIMS", (96, 200, 208), lw=13)
+    d.layer("A-ANNO-TEXT", (242, 214, 130), lw=18)
+    d.layer("A-ANNO-NOTE", (190, 196, 210), lw=13)
+    d.dimstyle("ARCH-50", 190, 130, 0)
+    D, F = "ARCH-50", "A-FURN"
+    W, H = 12000, 8600
+
+    # Walls, cut at their openings: (x0, y0, x1, y1), openings along the wall.
+    def wall(x0, y0, x1, y1, openings=()):
+        across = x1 - x0 > y1 - y0
+        at = x0 if across else y0
+        for a, b in list(openings) + [(x1 if across else y1, None)]:
+            if a > at:
+                solid(d, box(at, y0, a, y1) if across else box(x0, at, x1, a), "A-WALL")
+                d.rect(*((at, y0, a, y1) if across else (x0, at, x1, a)), "A-WALL")
+            at = b
+
+    south = [(1000, 2000), (3600, 6000), (8200, 10400)]
+    north = [(3400, 5200), (7400, 8300), (9700, 11300)]
+    west = [(1200, 3600), (5600, 7400)]
+    wall(0, 0, W, 200, south)
+    wall(0, H - 200, W, H, north)
+    wall(0, 200, 200, H - 200, west)
+    wall(W - 200, 200, W, H - 200, [(4000, 4700)])
+    wall(6700, 200, 6800, 8400, [(3900, 4800)])
+    wall(6800, 3700, 11800, 3800, [(10700, 11500)])
+    wall(6800, 4900, 11800, 5000, [(7000, 7800), (9200, 10000)])
+    wall(8900, 5000, 9000, 8400)
+
+    def window(x0, y0, x1, y1):
+        d.rect(x0, y0, x1, y1, "A-GLAZ")
+        if x1 - x0 > y1 - y0:
+            d.line((x0, (y0 + y1) / 2), (x1, (y0 + y1) / 2), "A-GLAZ")
+        else:
+            d.line(((x0 + x1) / 2, y0), ((x0 + x1) / 2, y1), "A-GLAZ")
+
+    for a, b in south[1:]:
+        window(a, 0, b, 200)
+    for a, b in north:
+        window(a, H - 200, b, H)
+    for a, b in west:
+        window(0, a, 200, b)
+    window(W - 200, 4000, W, 4700)
+
+    def door(hx, hy, along, into):
+        """Hinged at (hx, hy); the opening runs along x by `along`, the leaf stands into the room by `into`."""
+        r = abs(along)
+        d.rect(min(hx, hx + math.copysign(40, along)), min(hy, hy + into),
+               max(hx, hx + math.copysign(40, along)), max(hy, hy + into), "A-DOOR")
+        a0, a1 = (0 if along > 0 else 180), (90 if into > 0 else 270)
+        if a0 == 0 and a1 == 270:
+            a0 = 360
+        d.arc((hx, hy), r, min(a0, a1), max(a0, a1), "A-DOOR")
+
+    door(1000, 200, 1000, 1000)
+    door(10700, 3700, 800, -800)
+    door(7000, 5000, 800, 800)
+    door(9200, 5000, 800, 800)
+
+    # Living: a rug, a sofa, two chairs, a low table and a media unit.
+    for m in (0, 100):  # it runs under the sofa
+        d.poly([(3000, 3500 - m), (2500 + m, 3500 - m), (2500 + m, 1150 + m), (5900 - m, 1150 + m),
+                (5900 - m, 3500 - m), (5400, 3500 - m)], "A-FLOR")
+    d.rect(3000, 3300, 5400, 4200, F)
+    d.rect(3000, 3980, 5400, 4200, F)
+    d.rect(3000, 3300, 3200, 3980, F)
+    d.rect(5200, 3300, 5400, 3980, F)
+    d.line((4200, 3300), (4200, 3980), F)
+    d.rect(3550, 2050, 4850, 2650, F)
+    for x in (2650, 5050):
+        d.rect(x, 1350, x + 750, 2050, F)
+        d.rect(x, 1350, x + 750, 1500, F)
+    d.rect(3500, 260, 5900, 620, F)
+
+    # Dining: a table for six.
+    d.rect(900, 5700, 2700, 6600, F)
+    for x in (1000, 1600, 2200):
+        for y0, y1, back in ((5250, 5640, 5250), (6660, 7050, 7000)):
+            d.rect(x, y0, x + 400, y1, F)
+            d.rect(x, back, x + 400, back + 50, F)
+
+    # Kitchen: an L of units, the sink under the window, hob, fridge, and an island with stools.
+    d.poly([(3300, 8400), (3300, 7800), (6100, 7800), (6100, 5700), (6700, 5700)], F)
+    d.rect(3750, 7900, 4850, 8300, F)
+    d.rect(3820, 7960, 4300, 8240, F)
+    d.circle((4320 + 260, 8100), 40, F)
+    for hx, hy in ((6260, 6700), (6540, 6700), (6260, 7050), (6540, 7050)):
+        d.circle((hx, hy), 105, F)
+    d.rect(6050, 5000, 6700, 5650, F)
+    d.line((6050, 5000), (6700, 5650), F)
+    d.line((6050, 5650), (6700, 5000), F)
+    d.rect(3700, 5900, 5200, 6600, F)
+    for x in (4050, 4450, 4850):
+        d.circle((x, 5680), 150, F)
+
+    # Bedroom 1: a double bed, side tables, a wardrobe.
+    def bed(x0, y0, x1, y1, pillows):
+        d.rect(x0, y0, x1, y1, F)
+        d.line((x1 - 750, y0), (x1 - 750, y1), F)
+        d.line((x1 - 950, y0), (x1 - 950, y1), F)
+        n = len(pillows)
+        for p in pillows:
+            d.rect(x1 - 560, p, x1 - 120, p + (y1 - y0) / n - 200, F)
+
+    bed(9700, 1000, 11800, 2600, (1100, 1900))
+    d.rect(11350, 500, 11800, 950, F)
+    d.rect(11350, 2650, 11800, 3100, F)
+    d.rect(6800, 500, 7400, 3100, F)
+    d.line((7100, 500), (7100, 3100), F)
+    d.line((6800, 1800), (7400, 1800), F)
+
+    # Bath: shower, toilet, basin.
+    d.rect(6800, 7400, 7800, 8400, F)
+    d.line((6800, 7400), (7800, 8400), F)
+    d.line((6800, 8400), (7800, 7400), F)
+    d.circle((7300, 7900), 60, F)
+    d.rect(8700, 7300, 8900, 7800, F)
+    d.ellipse((8450, 7550), (260, 0), 0.72, F)
+    d.rect(8400, 5700, 8900, 6500, F)
+    d.ellipse((8640, 6100), (0, 260), 0.66, F)
+
+    # Bedroom 2: a single bed, a desk and its chair, a wardrobe.
+    d.rect(10900, 6300, 11800, 8400, F)
+    d.line((10900, 7650), (11800, 7650), F)
+    d.line((10900, 7500), (11800, 7500), F)
+    d.rect(11030, 7800, 11670, 8250, F)
+    d.rect(9050, 7800, 10500, 8400, F)
+    d.rect(9550, 7250, 10000, 7700, F)
+    d.rect(10500, 5000, 11800, 5600, F)
+    d.line((11150, 5000), (11150, 5600), F)
+
+    T = "A-ANNO-TEXT"
+    for x, y, name, area in ((1350, 3150, "LIVING", "28.6 m\\U+00B2"), (1720, 7650, "KITCHEN / DINING", "24.7 m\\U+00B2"),
+                             (8550, 1900, "BEDROOM 1", "17.5 m\\U+00B2"), (8950, 4330, "HALL", "5.5 m\\U+00B2"),
+                             (7900, 6850, "BATH", "7.1 m\\U+00B2"), (9930, 6550, "BEDROOM 2", "9.5 m\\U+00B2")):
+        d.text((x, y), 190, name, T, just=1)
+        d.text((x, y - 270), 160, area, "A-ANNO-NOTE", just=1)
+
+    # Dimensions: openings first, then the whole.
+    def chain(points, at, vertical, side):
+        for a, b in zip(points, points[1:]):
+            if vertical:
+                d.dim((side, a), (side, b), (at, (a + b) / 2), "A-ANNO-DIMS", D, vertical=True)
+            else:
+                d.dim((a, side), (b, side), ((a + b) / 2, at), "A-ANNO-DIMS", D)
+
+    chain([0, 1000, 2000, 3600, 6000, 8200, 10400, W], -650, False, 0)
+    chain([0, W], -1200, False, 0)
+    chain([0, 3400, 5200, 7400, 8300, 9700, 11300, W], H + 650, False, H)
+    chain([0, 1200, 3600, 5600, 7400, H], -650, True, 0)
+    chain([0, H], -1200, True, 0)
+    chain([0, 4000, 4700, H], W + 650, True, W)
+
+    # Title, scale bar, north point.
+    d.text((0, -2150), 320, "GROUND FLOOR PLAN", T)
+    d.text((0, -2600), 230, "SCALE 1:50", "A-ANNO-NOTE")
+    for i in range(5):
+        cells = box(i * 1000, -3150, 1000 + i * 1000, -3010)
+        d.poly(cells, "A-ANNO-NOTE", closed=True)
+        if i % 2 == 0:
+            solid(d, cells, "A-ANNO-NOTE")
+        d.text((i * 1000, -3420), 180, str(i), "A-ANNO-NOTE", just=1)
+    d.text((5000, -3420), 180, "5 m", "A-ANNO-NOTE", just=1)
+    n = (14500, 8300)
+    d.circle(n, 420, "A-ANNO-NOTE")
+    solid(d, [(n[0], n[1] + 420), (n[0] - 170, n[1] - 300), (n[0], n[1] - 150)], T)
+    d.poly([(n[0], n[1] + 420), (n[0] + 170, n[1] - 300), (n[0], n[1] - 150)], T, closed=True)
+    d.text((n[0], n[1] + 500), 230, "N", T, just=1)
+    d.layer("A-TTLB", (150, 156, 172), lw=35)
+    d.rect(-3750, -3800, 15750, 9800, "A-TTLB")
+    title_block(d, 15750, -3800, 50, ("GROUND FLOOR PLAN", "TWO-BEDROOM HOUSE, 103 m\\U+00B2",
+                                      (("DRAWING NO.", "A-101"), ("SCALE", "1:50"), ("SHEET", "1 OF 1"),
+                                       ("PROJECT", "TWO-BEDROOM HOUSE"), ("SIZE", "A3"), ("REVISION", "C"))),
+                "A-TTLB", T)
+    d.save(path)
+
+
+# ---------------------------------------------------------------------------
+# 3. The outside wall on its strip footing (mm, 1:10)
+# ---------------------------------------------------------------------------
+
+
+def wall_section(path):
     d = Dxf(ltscale=6)
-    d.layer("S-CONC", (170, 170, 176), lw=35)
-    d.layer("S-CONC-PATT", (128, 132, 140), lw=9)
-    d.layer("A-BRCK", (204, 120, 92), lw=35)
-    d.layer("A-BRCK-PATT", (170, 96, 72), lw=9)
-    d.layer("A-BLCK", (190, 190, 196), lw=35)
-    d.layer("A-BLCK-PATT", (118, 122, 132), lw=9)
-    d.layer("A-INSL", (232, 206, 96), lw=18)
-    d.layer("A-MEMB", (96, 150, 232), lw=18)
-    d.layer("G-SOIL", (138, 110, 78), lw=9)
-    d.layer("G-FILL", (150, 142, 124), lw=9)
-    d.layer("A-ANNO-TEXT", (238, 210, 120), lw=18)
-    d.layer("A-ANNO-DIMS", (100, 206, 190), lw=13)
-    d.layer("A-TTLB", (170, 174, 188), lw=35)
-    d.dimstyle("DET-10", 32, 24, 0)
+    d.layer("S-CONC", (200, 202, 210), lw=35)
+    d.layer("S-CONC-PATT", (138, 144, 156), lw=9)
+    d.layer("A-BRCK", (224, 128, 96), lw=35)
+    d.layer("A-BRCK-PATT", (188, 104, 78), lw=9)
+    d.layer("A-BLCK", (200, 202, 210), lw=35)
+    d.layer("A-BLCK-PATT", (118, 126, 142), lw=9)
+    d.layer("A-INSL", (238, 208, 92), lw=18)
+    d.layer("A-MEMB", (92, 156, 244), lw=18)
+    d.layer("G-SOIL", (142, 114, 82), lw=9)
+    d.layer("G-FILL", (160, 150, 130), lw=9)
+    d.layer("A-ANNO-TEXT", (242, 214, 130), lw=18)
+    d.layer("A-ANNO-DIMS", (96, 208, 192), lw=13)
+    d.layer("A-TTLB", (150, 156, 172), lw=35)
+    d.dimstyle("DET-10", 40, 32, 0)
+    D, T = "DET-10", "A-ANNO-TEXT"
 
     def region(pts, pattern, patt_layer, scale, edge_layer, angle=0.0):
         d.hatch([pts], pattern, patt_layer, scale=scale, angle=angle)
         d.poly(pts, edge_layer, closed=True)
 
-    TOP = 700
+    TOP, FLOOR = 860, 165
+    rnd = random.Random(7)
+
+    def concrete(x0, y0, x1, y1, edge=True):
+        """Speckle and small angular stones, as concrete is drawn by hand."""
+        area = (x1 - x0) * (y1 - y0)
+        for _ in range(int(area / 520)):
+            x, y = rnd.uniform(x0 + 4, x1 - 4), rnd.uniform(y0 + 4, y1 - 4)
+            d.line((x, y), (x + 2.5, y + rnd.uniform(-2, 2)), "S-CONC-PATT")
+        cell = 58
+        for i in range(int((x1 - x0) // cell)):
+            for j in range(int((y1 - y0) // cell)):
+                cx, cy = x0 + (i + rnd.uniform(0.35, 0.65)) * cell, y0 + (j + rnd.uniform(0.35, 0.65)) * cell
+                r, a = rnd.uniform(6, 13), rnd.uniform(0, 120)
+                d.poly([(cx + r * rnd.uniform(0.8, 1.2) * math.cos(math.radians(a + k)),
+                         cy + r * rnd.uniform(0.6, 1.0) * math.sin(math.radians(a + k))) for k in (0, 120, 240)],
+                       "S-CONC-PATT", closed=True)
+        if edge:
+            d.rect(x0, y0, x1, y1, "S-CONC")
+
+    def hardcore(x0, y0, x1, y1):
+        """Broken stone: a grid of corners moved about, each cell drawn a little smaller."""
+        nx, ny = round((x1 - x0) / 62), round((y1 - y0) / 50)
+        w, h = (x1 - x0) / nx, (y1 - y0) / ny
+        at = {}
+        for i in range(nx + 1):
+            for j in range(ny + 1):
+                at[i, j] = (x0 + i * w + (rnd.uniform(-17, 17) if 0 < i < nx else 0),
+                            y0 + j * h + (rnd.uniform(-13, 13) if 0 < j < ny else 0))
+        for i in range(nx):
+            for j in range(ny):
+                c = [at[i, j], at[i + 1, j], at[i + 1, j + 1], at[i, j + 1]]
+                mx, my = sum(p[0] for p in c) / 4, sum(p[1] for p in c) / 4
+                d.poly([(mx + (x - mx) * 0.84, my + (y - my) * 0.8) for x, y in c], "G-FILL", closed=True)
+        d.rect(x0, y0, x1, y1, "G-FILL")
     # Ground.
-    region([(-1000, 0), (-290, 0), (-290, -650), (-350, -650), (-350, -950), (-1000, -950)],
-           "EARTH", "G-SOIL", 400, "G-SOIL")
-    region([(10, -400), (1000, -400), (1000, -950), (450, -950), (450, -650), (10, -650)],
-           "EARTH", "G-SOIL", 400, "G-SOIL")
-    # Footing.
-    region([(-350, -950), (450, -950), (450, -650), (-350, -650)], "CONC", "S-CONC-PATT", 200, "S-CONC")
-    # Leaves.
-    region([(-290, -650), (-190, -650), (-190, TOP), (-290, TOP)], "BRICK", "A-BRCK-PATT", 300, "A-BRCK")
-    region([(-90, -650), (10, -650), (10, TOP), (-90, TOP)], "ANSI32", "A-BLCK-PATT", 160, "A-BLCK")
-    # Cavity: lean-mix fill below ground, insulation above the DPC.
-    region([(-190, -650), (-90, -650), (-90, -150), (-190, -150)], "CONC", "S-CONC-PATT", 140, "S-CONC")
-    region([(-165, 150), (-90, 150), (-90, TOP), (-165, TOP)], "INSUL", "A-INSL", 70, "A-INSL")
-    # Floor build-up.
-    region([(10, -400), (1000, -400), (1000, -200), (10, -200)], "GRAVEL", "G-FILL", 200, "G-FILL")
-    region([(10, -200), (1000, -200), (1000, -100), (10, -100)], "INSUL", "A-INSL", 90, "A-INSL")
-    region([(10, -100), (1000, -100), (1000, 50), (10, 50)], "CONC", "S-CONC-PATT", 160, "S-CONC")
-    region([(10, 50), (1000, 50), (1000, 115), (10, 115)], "DOTS", "S-CONC-PATT", 160, "S-CONC")
-    # Membranes: the DPM under the slab turned up the wall, the DPCs in both leaves.
-    d.poly([(1000, -100), (18, -100), (18, 150)], "A-MEMB", width=8)
-    d.poly([(-290, 150), (-190, 150)], "A-MEMB", width=10)
-    d.poly([(-90, 150), (10, 150)], "A-MEMB", width=10)
-    # Ground line and break lines.
-    d.poly([(-1000, 0), (-290, 0)], "G-SOIL", width=10)
-    for x0, x1 in ((-300, 20),):
-        d.poly([(x0, TOP), (x0 + 120, TOP), (x0 + 150, TOP + 50), (x0 + 190, TOP - 50), (x0 + 220, TOP),
-                (x1, TOP)], "A-TTLB")
-    d.poly([(1000, 160), (1000, 60), (1050, 20), (950, -40), (1000, -80), (1000, -420)], "A-TTLB")
+    region([(-900, 0), (-290, 0), (-290, -500), (-350, -500), (-350, -800), (-900, -800)],
+           "EARTH", "G-SOIL", 190, "G-SOIL")
+    region([(10, -335), (1000, -335), (1000, -800), (450, -800), (450, -500), (10, -500)],
+           "EARTH", "G-SOIL", 190, "G-SOIL")
+    concrete(-350, -800, 450, -500)
+    # The two leaves, the cavity between them.
+    region(box(-290, -500, -190, TOP), "BRICK", "A-BRCK-PATT", 260, "A-BRCK")
+    region(box(-90, -500, 10, TOP), "ANSI32", "A-BLCK-PATT", 160, "A-BLCK")
+    concrete(-190, -500, -90, -75)
+    region(box(-165, -75, -90, TOP), "INSUL", "A-INSL", 80, "A-INSL")
+    # The floor.
+    hardcore(10, -335, 1000, -185)
+    concrete(10, -185, 1000, -50)
+    region(box(35, -50, 1000, 90), "INSUL", "A-INSL", 100, "A-INSL")
+    region(box(35, 90, 1000, FLOOR), "DOTS", "S-CONC-PATT", 160, "S-CONC")
+    region(box(10, -50, 35, FLOOR), "INSUL", "A-INSL", 60, "A-INSL")
+    # Membranes.
+    d.poly([(1000, -188), (12, -188), (12, 150)], "A-MEMB", width=9)
+    d.poly([(-290, 150), (-190, 150)], "A-MEMB", width=12)
+    d.poly([(-90, 150), (10, 150)], "A-MEMB", width=12)
+    d.poly([(-900, 0), (-290, 0)], "G-SOIL", width=10)
+    # Break lines.
+    d.poly([(-330, TOP), (-180, TOP), (-160, TOP + 45), (-120, TOP - 45), (-100, TOP), (50, TOP)], "A-TTLB")
+    d.poly([(1000, 210), (1000, -430), (1045, -450), (955, -490), (1000, -510), (1000, -840)], "A-TTLB")
 
-    # Labels.
-    T, L = "A-ANNO-TEXT", "A-ANNO-TEXT"
-    left = [((-240, 480), "102.5 FACING BRICK"), ((-128, 420), "75 PIR CAVITY INSULATION"),
-            ((-240, 150), "DPC 150 ABOVE GROUND"), ((-140, -400), "LEAN-MIX CAVITY FILL")]
-    for i, (tip, label) in enumerate(left):
-        ky = 660 - i * 150
-        d.leader(tip, (-620, ky), L, "DET-10")
-        d.text((-640, ky - 12), 34, label, T, just=2)
-    right = [((-40, 560), "100 DENSE CONCRETE BLOCK"), ((500, 82), "65 SAND / CEMENT SCREED"),
-             ((500, -30), "150 CONCRETE SLAB ON 1200g DPM"), ((600, -150), "100 FLOOR INSULATION"),
-             ((700, -300), "200 COMPACTED HARDCORE"), ((200, -800), "800 x 300 C25 STRIP FOOTING")]
-    for i, (tip, label) in enumerate(right):
-        ky = 600 - i * 230
-        d.leader(tip, (1120, ky), L, "DET-10")
-        d.text((1140, ky - 12), 34, label, T)
+    left = [((-240, 690), 760, "102.5 FACING BRICK"), ((-128, 480), 560, "75 INSULATION BOARD"),
+            ((-240, 156), 360, "DPC 150 ABOVE GROUND")]
+    for tip, y, label in left:
+        d.leader(tip, (-420, y), T, D)
+        d.text((-440, y - 14), 38, label, T, just=2)
+    right = [((-40, 700), 700, "100 CONCRETE BLOCK"), ((560, 125), 500, "75 SCREED"),
+             ((640, 20), 380, "140 FLOOR INSULATION"), ((720, -120), 130, "135 CONCRETE SLAB"),
+             ((800, -188), 0, "DAMP-PROOF MEMBRANE"), ((880, -270), -130, "150 HARDCORE"),
+             ((300, -650), -650, "800 x 300 FOOTING, C25/30")]
+    for tip, y, label in right:
+        d.leader(tip, (1130, y), T, D)
+        d.text((1150, y - 14), 38, label, T)
 
-    # Dimensions and levels.
-    d.dim(0, (-350, -950), (450, -950), (50, -1060), "A-ANNO-DIMS", "DET-10")
-    d.dim(0, (-350, -650), (-350, -950), (-470, -800), "A-ANNO-DIMS", "DET-10")
-    d.dim(0, (-1000, 0), (-1000, -950), (-1120, -475), "A-ANNO-DIMS", "DET-10")
-    level_mark(d, T, -800, 0, "GL  +0.000", 36)
-    level_mark(d, T, 700, 115, "FFL  +0.115", 36)
+    d.dim((-350, -800), (450, -800), (50, -910), "A-ANNO-DIMS", D)
+    for y0, y1, x in ((-800, -500, -990), (-500, 0, -990), (-800, 0, -1100)):
+        d.dim((-900, y0), (-900, y1), (x, (y0 + y1) / 2), "A-ANNO-DIMS", D, vertical=True)
 
-    # Border and title block.
-    d.rect(-1400, -1250, 2200, 820, "A-TTLB")
-    d.rect(1300, -1250, 2200, -900, "A-TTLB")
-    d.line((1300, -1030), (2200, -1030), "A-TTLB")
-    d.line((1300, -1140), (2200, -1140), "A-TTLB")
-    d.line((1750, -1250), (1750, -1030), "A-TTLB")
-    d.text((1330, -985), 52, "DETAIL 04", T)
-    d.text((1330, -1010), 22, "EXTERNAL WALL / STRIP FOOTING", T)
-    d.text((1330, -1095), 26, "SHEET A-501", T)
-    d.text((1780, -1095), 26, "SCALE 1:10", T)
-    d.text((1330, -1205), 26, "REV C", T)
-    d.text((1780, -1205), 26, "A3", T)
+    def level(x, y, label):
+        tri = [(x, y), (x - 24, y + 40), (x + 24, y + 40)]
+        solid(d, tri, T)
+        d.line((x - 24, y), (x + 40, y), T)
+        d.text((x + 40, y + 12), 38, label, T)
+
+    level(-800, 6, "GL  +0.000")
+    level(230, FLOOR, "FFL  +0.165")
+
+    d.rect(-1250, -1330, 2050, 980, "A-TTLB")
+    d.text((-1200, -1200), 56, "EXTERNAL WALL AT STRIP FOOTING", T)
+    d.text((-1200, -1285), 38, "SCALE 1:10", T)
+    title_block(d, 2050, -1330, 7.2, ("WALL SECTION", "CAVITY WALL, GROUND FLOOR AND FOOTING",
+                                    (("DRAWING NO.", "A-501"), ("SCALE", "1:10"), ("SHEET", "1 OF 1"),
+                                     ("PROJECT", "TWO-BEDROOM HOUSE"), ("SIZE", "A3"), ("REVISION", "C"))),
+                "A-TTLB", T)
     d.save(path)
 
 
@@ -673,9 +630,9 @@ def main():
         return 2
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    residence(os.path.join(out, "residence.dxf"))
-    flange(os.path.join(out, "flange.dxf"))
-    footing_detail(os.path.join(out, "footing-detail.dxf"))
+    bearing_housing(os.path.join(out, "bearing-housing.dxf"))
+    house(os.path.join(out, "house.dxf"))
+    wall_section(os.path.join(out, "wall-section.dxf"))
     print(f"drawings written to {out}")
     return 0
 

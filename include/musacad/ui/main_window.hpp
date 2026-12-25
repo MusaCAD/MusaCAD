@@ -216,7 +216,7 @@ public:
     /// `dir` open in tabs, one scene per `kind` (0 overview with the Properties palette,
     /// 1 architectural, 2 mechanical, 3 the Hatch Editor, 4 a command typed at the
     /// cursor, 5 PLINE with Dynamic Input and polar tracking), written to `out_png`.
-    bool listing_shot(int kind, const std::string& dir, const std::string& out_png);
+    bool listing_shot(int kind, const std::string& dir, const std::string& out_png, QSize size = {1000, 700});
     /// Real-window self-test: parametric CIRCLE/RECTANGLE/ROTATE dialogs collect +
     /// submit the existing Command; the typed path converges; undo restores.
     bool selftest_param_dialogs();

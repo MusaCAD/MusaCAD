@@ -12,9 +12,8 @@ it to PDF with Musa CAD:
     musacad --check flange.musa
     musacad --plot flange.musa flange.pdf --paper A4 --landscape --fit
 
-The README preview is this PDF rendered with Poppler:
-
-    pdftoppm -png -singlefile -scale-to 1320 flange.pdf automation-flange
+flange_set.py beside this file goes further: a table of parts, with a section and a title
+block on every sheet.
 """
 import math
 import sys
