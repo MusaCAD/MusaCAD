@@ -83,3 +83,10 @@ endif()
 
 musacad_set_warnings(musacad_ui BASELINE)
 musacad_enable_sanitizers(musacad_ui)
+
+if(MSVC)
+    # main_window.cpp sends hundreds of commands to the engine, and MSVC inlines the whole
+    # clean-up of the command variant at each of them: ten minutes and more memory than a 16 GB
+    # machine has. It is windows and dialogs, nothing that needs inlining.
+    set_source_files_properties(main_window.cpp PROPERTIES COMPILE_OPTIONS "/Ob0")
+endif()

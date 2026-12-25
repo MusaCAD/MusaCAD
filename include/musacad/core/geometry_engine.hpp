@@ -96,7 +96,9 @@ public:
     void stop() noexcept;
 
     /// Enqueues a command for the geometry thread (any producer thread).
-    void submit(Command command) { queue_.push(std::move(command)); }
+    // Not inline: Command has some 240 alternatives, and the code that moves and destroys one
+    // would be repeated at every call. MSVC ran out of memory on that.
+    void submit(Command command);
 
     /// Render-thread side: tries to swap in the latest published snapshot.
     /// Returns true if a newer snapshot became available.

@@ -84,6 +84,7 @@ jobs:
         run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_SANITIZERS=OFF -DENABLE_TSAN=OFF -DMUSACAD_MSVC_WERROR=ON -DMUSACAD_TRANSLATIONS=ON
 
       - name: Build
+        timeout-minutes: 90
         shell: cmd
         run: cmake --build build --target musacad_app musacad_launcher
 
