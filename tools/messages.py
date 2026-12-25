@@ -238,6 +238,18 @@ def ribbon(path):
                             yield text
 
 
+# A value as printf writes it: %.4f, %s, %u.
+PRINTF = re.compile(r"(?<!%)%[-+#0-9.]*(?:l|ll|z)?[dufgsc](?![A-Za-z])")
+
+
+def numbered(text):
+    """"PDMODE=%u  PDSIZE=%s" as "PDMODE=%1  PDSIZE=%2", the form the window looks for."""
+    if re.search(r"%\d", text) or not PRINTF.search(text):
+        return text
+    count = itertools.count(1)
+    return PRINTF.sub(lambda _: f"%{next(count)}", text).replace("%%", "%")
+
+
 def catalog():
     found = {"Messages": set(), "Commands": set(), "Names": set()}
     for folder in ("src/core", "src/command"):
@@ -261,6 +273,7 @@ def catalog():
     # The labels of the value fields at the cursor.
     fields = (ROOT / "src/command/dyn_fields.cpp").read_text(encoding="utf-8")
     found["Names"].update(re.findall(r'"([A-Z][a-z]+(?: [a-z]+)*)"', fields))
+    found["Messages"] = {numbered(t) for t in found["Messages"]}
     found["Names"] -= found["Commands"] | found["Messages"]
     return found
 

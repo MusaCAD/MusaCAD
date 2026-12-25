@@ -4477,10 +4477,6 @@ visibilidad</translation>
         <translation type="unfinished">BOUNDARY ha creado %1 polilíneas.</translation>
     </message>
     <message>
-        <source>Base image size: Width: %f, Height: %f, %s</source>
-        <translation type="unfinished">Tamaño de la imagen base: Anchura: %f, Altura: %f, %s</translation>
-    </message>
-    <message>
         <source>Base point: </source>
         <translation type="unfinished">Punto base: </translation>
     </message>
@@ -5337,10 +5333,6 @@ visibilidad</translation>
         <translation type="unfinished">Modos de refent actuales: %1</translation>
     </message>
     <message>
-        <source>Current point modes:  PDMODE=%u  PDSIZE=%s</source>
-        <translation type="unfinished">Modos de punto actuales:  PDMODE=%u  PDSIZE=%s</translation>
-    </message>
-    <message>
         <source>Current positive angle in UCS:  ANGDIR=</source>
         <translation type="unfinished">Ángulo positivo actual en SCP:  ANGDIR=</translation>
     </message>
@@ -5469,8 +5461,16 @@ visibilidad</translation>
         <translation type="unfinished">Parámetros actuales: Proyección=%1, Arista=Ninguna, Modo=Estándar</translation>
     </message>
     <message>
-        <source>Current settings: Tolerance=%.6g, Combine partial overlap=%s, Combine end to end=%s</source>
-        <translation type="unfinished">Parámetros actuales: Tolerancia=%.6g, Combinar solape parcial=%s, Combinar extremo con extremo=%s</translation>
+        <source>Base image size: Width: %1, Height: %2, %3</source>
+        <translation type="unfinished">Tamaño de la imagen base: Anchura: %1, Altura: %2, %3</translation>
+    </message>
+    <message>
+        <source>Current point modes:  PDMODE=%1  PDSIZE=%2</source>
+        <translation type="unfinished">Modos de punto actuales:  PDMODE=%1  PDSIZE=%2</translation>
+    </message>
+    <message>
+        <source>Current settings: Tolerance=%1, Combine partial overlap=%2, Combine end to end=%3</source>
+        <translation type="unfinished">Parámetros actuales: Tolerancia=%1, Combinar solape parcial=%2, Combinar extremo con extremo=%3</translation>
     </message>
     <message>
         <source>Current table style: %1  Cell width: %2  Cell height: %3 line(s)</source>
@@ -9719,8 +9719,24 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">T fusionada creada.</translation>
     </message>
     <message>
-        <source>Minimum arc length: %.4f   Maximum arc length: %.4f   Style: %s   Type: %s</source>
-        <translation type="unfinished">Longitud de arco mínima: %.4f   Longitud de arco máxima: %.4f   Estilo: %s   Tipo: %s</translation>
+        <source>Minimum arc length: %1   Maximum arc length: %2   Style: %3   Type: %4</source>
+        <translation type="unfinished">Longitud de arco mínima: %1   Longitud de arco máxima: %2   Estilo: %3   Tipo: %4</translation>
+    </message>
+    <message>
+        <source>PDMODE=%1  PDSIZE=%2</source>
+        <translation type="unfinished">PDMODE=%1  PDSIZE=%2</translation>
+    </message>
+    <message>
+        <source>Specify maximum length of arc &lt;%1&gt;: </source>
+        <translation type="unfinished">Precise longitud máxima de arco &lt;%1&gt;: </translation>
+    </message>
+    <message>
+        <source>Specify minimum length of arc &lt;%1&gt;: </source>
+        <translation type="unfinished">Precise longitud mínima de arco &lt;%1&gt;: </translation>
+    </message>
+    <message>
+        <source>Viewport aligned: scale %1.</source>
+        <translation type="unfinished">Ventana gráfica alineada: escala %1.</translation>
     </message>
     <message>
         <source>Mirrored (source erased).</source>
@@ -10537,10 +10553,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>PASTEORIG pastes objects copied from a drawing; the clipboard holds something else.</source>
         <translation type="unfinished">PASTEORIG pega objetos copiados de un dibujo; el portapapeles contiene otra cosa.</translation>
-    </message>
-    <message>
-        <source>PDMODE=%u  PDSIZE=%.4f</source>
-        <translation type="unfinished">PDMODE=%u  PDSIZE=%.4f</translation>
     </message>
     <message>
         <source>PEDIT Spline&apos;s curve: 5 a quadratic, 6 a cubic B-spline.</source>
@@ -13489,10 +13501,6 @@ Diámetro = %2</translation>
         <translation type="unfinished">Precise esquina inferior izquierda o [ACT/DES] &lt;%1,%2&gt;: </translation>
     </message>
     <message>
-        <source>Specify maximum length of arc &lt;%.4f&gt;: </source>
-        <translation type="unfinished">Precise longitud máxima de arco &lt;%.4f&gt;: </translation>
-    </message>
-    <message>
         <source>Specify method of distribution [Equal/Offset] &lt;</source>
         <translation type="unfinished">Precise método de distribución [Igual/Desfase] &lt;</translation>
     </message>
@@ -13503,10 +13511,6 @@ Diámetro = %2</translation>
     <message>
         <source>Specify method of distribution [Equal/Offset] &lt;Offset&gt;: </source>
         <translation type="unfinished">Precise método de distribución [Igual/Desfase] &lt;Desfase&gt;: </translation>
-    </message>
-    <message>
-        <source>Specify minimum length of arc &lt;%.4f&gt;: </source>
-        <translation type="unfinished">Precise longitud mínima de arco &lt;%.4f&gt;: </translation>
     </message>
     <message>
         <source>Specify move point or [Base point/Copy/Undo/eXit]: </source>
@@ -15489,10 +15493,6 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>View &quot;%1&quot; saved.</source>
         <translation type="unfinished">Vista &quot;%1&quot; guardada.</translation>
-    </message>
-    <message>
-        <source>Viewport aligned: scale %.6g.</source>
-        <translation type="unfinished">Ventana gráfica alineada: escala %.6g.</translation>
     </message>
     <message>
         <source>Viewport clipped to the boundary.</source>

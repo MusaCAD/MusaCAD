@@ -101,6 +101,9 @@ bool MainWindow::selftest_language() {
         check(QStringLiteral("a message takes its values along, and an unknown one stays"),
               message.contains(QStringLiteral("/tmp/My plan.dxf")) && !message.startsWith(QStringLiteral("Cannot")) &&
                   shown("Qwerty 12 asdf") == QStringLiteral("Qwerty 12 asdf"));
+        check(QStringLiteral("a value a command wrote with printf is found too"),
+              !shown("Specify maximum length of arc <0.5000>: ").startsWith(QStringLiteral("Specify")) &&
+                  shown("Specify maximum length of arc <0.5000>: ").contains(QStringLiteral("<0.5000>")));
         check(QStringLiteral("numbers keep the point"), QString::number(2.5) == QStringLiteral("2.5") &&
                                                            QStringLiteral("%L1").arg(2.5) == QStringLiteral("2.5"));
     }
