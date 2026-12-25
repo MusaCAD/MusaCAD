@@ -144,6 +144,7 @@ installation method.
 ## Contributing and community
 
 Bug reports, documentation fixes, testing, and code contributions are welcome.
+You can also [translate Musa CAD on Weblate](https://hosted.weblate.org/projects/musacad/musacad/), in your browser.
 Start with the [contribution guide](CONTRIBUTING.md) or
 [open an issue](https://github.com/MusaCAD/MusaCAD/issues/new/choose).
 

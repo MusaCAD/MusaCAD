@@ -26,8 +26,9 @@ Questions about using Musa CAD can go in the issue tracker; the
 
 ## Translate
 
-Musa CAD is translated in the files in [translations](translations/README.md). The guide there
-says how to add or correct a language. No programming is needed.
+Translate Musa CAD in your browser [on Weblate](https://hosted.weblate.org/projects/musacad/musacad/).
+No programming is needed. The [translation guide](translations/README.md) has the rules, and says
+how to work on the files instead.
 
 ## Make a change
 
