@@ -13,6 +13,7 @@ ribbon and the windows (`Commands` and `Text`) are the best place to begin.
 ## Start or correct a language
 
 The easiest way is [on Weblate](https://hosted.weblate.org/projects/musacad/musacad/), in your browser.
+Weblate sends the translations to this repository in a pull request, so there is nothing else to do.
 To work on the files instead:
 
 1. Copy `musacad_es.ts` to `musacad_<code>.ts`, with the code of your language: `fr`, `de`,
