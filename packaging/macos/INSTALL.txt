@@ -2,6 +2,10 @@ Musa CAD for macOS (Apple Silicon, macOS 12 or later)
 
 Drag MusaCAD.app to Applications, then open it from there.
 
+The first time you open it from Applications, it offers to add the musacad command
+to Terminal. Your Mac asks for your password for this. Options (OP) can add it later
+or remove it.
+
 Builds without Apple Developer ID credentials are ad-hoc signed to verify bundle
 integrity, but are not notarized or trusted by Gatekeeper. After verifying the
 release checksum and source, use macOS Privacy & Security's Open Anyway option

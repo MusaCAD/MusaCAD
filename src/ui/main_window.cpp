@@ -3,6 +3,7 @@
 
 #include "musacad/ui/about_dialog.hpp"
 #include "musacad/ui/file_types.hpp"
+#include "musacad/ui/terminal_command.hpp"
 #include "musacad/ui/open_requests.hpp"
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/mtext_editor.hpp"
@@ -13739,6 +13740,52 @@ bool MainWindow::restart_with_software_gl() {
 #endif
 }
 
+namespace {
+QString terminal_command_added() {
+    return terminal_command::on_path()
+               ? Text::tr("The musacad command now works in a new terminal. Try: musacad --help")
+               : Text::tr("The musacad command was added in ~/.local/bin. Most systems find it there after you log in again.");
+}
+} // namespace
+
+void MainWindow::start_terminal_command() {
+    namespace tc = terminal_command;
+    const QString off = QStringLiteral("terminal/off"); // removed in Options, or declined here
+    if (tc::offer() != tc::Offer::Write || QSettings().value(off).toBool()) {
+        return;
+    }
+    QString error;
+    const QString path = tc::file();
+    if (tc::is_ours(path)) {
+        (void)tc::add(tc::program(), path, false, error); // follows an AppImage that was moved or replaced
+        return;
+    }
+    if (QFileInfo::exists(path) || !QStandardPaths::findExecutable(QStringLiteral("musacad")).isEmpty()) {
+        return; // another package, or the user's own
+    }
+    if (!tc::add(tc::program(), path, false, error)) {
+#if defined(Q_OS_MACOS)
+        if (QMessageBox::question(this, Text::tr("Musa CAD"),
+                                  Text::tr("Use the musacad command in Terminal?\n\nIt checks, plots and converts "
+                                           "drawings without a window. Your Mac asks for your password once to add it. "
+                                           "You can also do this later in Options (OP).")) != QMessageBox::Yes) {
+            QSettings().setValue(off, true);
+            return;
+        }
+        if (!tc::add(tc::program(), path, true, error)) {
+            QSettings().setValue(off, true);
+            if (!error.isEmpty()) {
+                QMessageBox::warning(this, Text::tr("Musa CAD"), error);
+            }
+            return;
+        }
+#else
+        return;
+#endif
+    }
+    command_widget_->append_line(terminal_command_added().toStdString());
+}
+
 void MainWindow::start_update_checks() {
     // An update found by an earlier check shows again at once, without asking the network.
     QSettings st;
@@ -13996,6 +14043,48 @@ void MainWindow::open_options_dialog() {
             }
         });
         lay->addWidget(files);
+    }
+
+    if (const terminal_command::Offer offer = terminal_command::offer(); offer != terminal_command::Offer::Nothing) {
+        namespace tc = terminal_command;
+        const bool line = offer == tc::Offer::ShowLine;
+        auto* terminal = new QGroupBox(Text::tr("Terminal"), &dlg);
+        auto* tl = new QVBoxLayout(terminal);
+        auto* row = new QHBoxLayout;
+        auto* button = new QPushButton(terminal);
+        const auto name_button = [button, line] {
+            button->setText(line                      ? Text::tr("Copy Command")
+                            : tc::is_ours(tc::file()) ? Text::tr("Remove the musacad Command")
+                                                      : Text::tr("Add the musacad Command"));
+        };
+        name_button();
+        row->addWidget(button);
+        row->addStretch(1);
+        tl->addLayout(row);
+        auto* about = hint(line ? Text::tr("Copies a line to run once in a terminal. After it, musacad checks, plots and "
+                                           "converts drawings from there, and can read and write your files.")
+                                : Text::tr("With it, musacad works in a terminal: it checks, plots and converts drawings "
+                                           "without a window."));
+        tl->addWidget(about);
+        connect(button, &QPushButton::clicked, &dlg, [line, button, name_button, about, &dlg] {
+            if (line) {
+                QGuiApplication::clipboard()->setText(tc::flatpak_line());
+                button->setText(Text::tr("Copied"));
+                return;
+            }
+            QString error;
+            const bool there = tc::is_ours(tc::file());
+            if (there ? tc::remove(tc::file(), true, error) : tc::add(tc::program(), tc::file(), true, error)) {
+                QSettings().setValue(QStringLiteral("terminal/off"), there);
+                if (!there) {
+                    about->setText(terminal_command_added());
+                }
+            } else if (!error.isEmpty()) {
+                QMessageBox::warning(&dlg, Text::tr("Options"), error);
+            }
+            name_button();
+        });
+        lay->addWidget(terminal);
     }
 
     auto* saving = new QGroupBox(Text::tr("Automatic Save"), &dlg);

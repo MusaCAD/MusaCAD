@@ -145,6 +145,11 @@ jobs:
           grep -q 'packaged SVG icon decode: PASS' gui-check.log
           if grep -E 'shader compile failed|program link failed|viewport disabled' gui-check.log; then exit 1; fi
 
+      - name: Verify the terminal command
+        run: |
+          set -euo pipefail
+          MUSACAD_SELFTEST=terminal MusaCAD.app/Contents/MacOS/musacad_app
+
       - name: Collect native GUI crash diagnostics
         if: failure() && steps.gui.outcome == 'failure'
         timeout-minutes: 2

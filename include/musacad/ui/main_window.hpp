@@ -232,6 +232,7 @@ public:
     /// discovery, off-thread convert, fail-safe load, gap catalog, export round-trip.
     bool selftest_dwg();
     bool selftest_open_files(); // open_tests.cpp
+    bool selftest_terminal_command(); // open_tests.cpp
     bool selftest_language();   // translate_tests.cpp
     /// Headless plot of a real file through the EXACT app path (engine load -> prepare_plot
     /// -> paint_plot to PDF), bypassing the file dialogs. `area`: 0 Display, 1 Extents,
@@ -258,6 +259,9 @@ public:
     /// restore an update found earlier. main() calls this for an interactive session only
     /// -- never under the self-test and capture harnesses.
     void start_update_checks();
+
+    /// AppImage and macOS app: make `musacad` work in a terminal, or point it at this copy.
+    void start_terminal_command();
     /// Where crash reports are kept, and the lines that open every report (version,
     /// installation, system, Qt, display).
     [[nodiscard]] static QString crash_report_dir();

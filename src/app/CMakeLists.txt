@@ -56,7 +56,9 @@ if(WIN32)
     add_executable(musacad_launcher win_launcher.cpp)
     set_target_properties(musacad_launcher PROPERTIES
         OUTPUT_NAME musacad
+        MSVC_RUNTIME_LIBRARY "MultiThreaded" # it carries no DLLs, not even the compiler's
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    target_link_libraries(musacad_launcher PRIVATE advapi32 user32) # the installer's PATH options
     musacad_set_warnings(musacad_launcher)
 endif()
 

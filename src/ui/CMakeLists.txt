@@ -22,6 +22,7 @@ add_library(musacad_ui STATIC
     open_tests.cpp
     about_dialog.cpp
     file_types.cpp
+    terminal_command.cpp
     translate.cpp
     message_catalog.cpp
     translate_tests.cpp

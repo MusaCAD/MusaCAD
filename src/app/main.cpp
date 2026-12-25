@@ -279,6 +279,7 @@ int main(int argc, char* argv[]) {
         QTimer::singleShot(600, &window, [&window, crash_reports, drawings] {
             window.offer_recovered_drawings();
             window.offer_crash_reports(crash_reports);
+            window.start_terminal_command();
             for (const QString& path : drawings) {
                 if (needs_converter(path)) {
                     window.open_drawing(path); // may ask for the converter: after the questions above
@@ -326,6 +327,10 @@ int main(int argc, char* argv[]) {
             }
             if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("language")) {
                 app.exit(window.selftest_language() ? 0 : 1);
+                return;
+            }
+            if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("terminal")) {
+                app.exit(window.selftest_terminal_command() ? 0 : 1);
                 return;
             }
             if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("open")) {

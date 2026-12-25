@@ -39,7 +39,7 @@ without opening a window. It runs on Linux, Windows and macOS on Apple silicon.
 
 [flange_set.py](tools/examples/flange_set.py) is the kind of script an AI tool or a person
 writes: a table of parts at the top, one drawing sheet per row. It uses only Python's
-standard library. Run it from the repository with `musacad` on your PATH:
+standard library. Run it from the repository (see [`musacad` in a terminal](#musacad-in-a-terminal)):
 
 ```sh
 python3 tools/examples/flange_set.py sheets
@@ -150,6 +150,24 @@ flatpak run org.musacad.MusaCAD
 [latest release](https://github.com/MusaCAD/MusaCAD/releases/latest).
 See the [Mac installation guide](https://wiki.musacad.org/get-started/install-macos/)
 for setup instructions.
+
+### `musacad` in a terminal
+
+After installing, open a new terminal and try `musacad --help`. This works in versions after
+0.11.0:
+
+- **Windows:** the installer adds `musacad` to PATH.
+- **macOS:** Musa CAD asks to add it the first time you open it from Applications.
+- **AppImage:** open it once. It adds `musacad` to `~/.local/bin`.
+- **Flatpak:** apps in a sandbox cannot add commands, so run this line once. It works with
+  0.11.0 too, and lets `musacad` read and write your files:
+
+```sh
+mkdir -p ~/.local/bin && printf '%s\n' '#!/bin/sh' 'exec flatpak run --filesystem=host org.musacad.MusaCAD "$@"' > ~/.local/bin/musacad && chmod +x ~/.local/bin/musacad
+```
+
+If the terminal does not find `musacad` on Linux, log out and in again, so that `~/.local/bin`
+is on your PATH.
 
 Musa CAD can check for updates once a day. Options (`OP`) turns the check off.
 See [Updating Musa CAD](https://wiki.musacad.org/get-started/updating/) for each

@@ -11,6 +11,7 @@
 #include <QFileInfo>
 #include <QFileOpenEvent>
 #include <QMimeData>
+#include <QProcess>
 #include <QPushButton>
 #include <QMenu>
 #include <QSettings>
@@ -27,9 +28,55 @@
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/open_requests.hpp"
 #include "musacad/ui/ribbon_bar.hpp"
+#include "musacad/ui/terminal_command.hpp"
 #include "musacad/ui/viewport_window.hpp"
 
 namespace musacad::ui {
+
+bool MainWindow::selftest_terminal_command() {
+    bool all = true;
+#if defined(Q_OS_UNIX)
+    namespace tc = terminal_command;
+    const auto check = [&all](const char* what, bool ok) {
+        std::printf("[selftest] %s: %s\n", what, ok ? "PASS" : "FAIL");
+        all = all && ok;
+    };
+    QTemporaryDir folder;
+    const auto put = [](const QString& path, const QByteArray& text) {
+        QFile f(path);
+        (void)f.open(QIODevice::WriteOnly);
+        f.write(text);
+        f.close();
+        f.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+    };
+    const auto run = [](const QString& program, const QStringList& arguments) {
+        QProcess p;
+        p.start(program, arguments);
+        p.waitForFinished(20000);
+        return std::pair{p.exitCode(), p.readAllStandardOutput()};
+    };
+    const QString app = folder.filePath(QStringLiteral("Pranay's $CAD \"1\".AppImage"));
+    const QString moved = folder.filePath(QStringLiteral("moved.AppImage"));
+    const QString command = folder.filePath(QStringLiteral("new bin/musacad"));
+    put(app, "#!/bin/sh\nprintf '<%s>' \"$@\"\nexit 4\n");
+    QString error;
+    const bool added = tc::add(app, command, false, error);
+    check("the terminal command passes its arguments and the exit code on",
+          added && tc::is_ours(command) &&
+              run(command, {QStringLiteral("--check"), QStringLiteral("my $x 'part'.musa")}) ==
+                  std::pair{4, QByteArray("<--check><my $x 'part'.musa>")});
+    QFile::rename(app, moved);
+    const bool gone = run(command, {}).first == 127;
+    check("after the program moved, the command says so, and the next start repairs it",
+          gone && tc::add(moved, command, false, error) && run(command, {}).first == 4);
+    check("the terminal command can be removed", tc::remove(command, false, error) && !QFileInfo::exists(command));
+    put(command, "#!/bin/sh\necho mine\n");
+    check("another program called musacad is left alone",
+          !tc::add(moved, command, false, error) && !error.isEmpty() && tc::remove(command, false, error) &&
+              run(command, {}).second == "mine\n");
+#endif
+    return all;
+}
 
 bool MainWindow::selftest_open_files() {
     bool all = true;
@@ -133,6 +180,7 @@ bool MainWindow::selftest_open_files() {
                   QFileInfo::exists(data + QStringLiteral("/mime/packages/org.musacad.MusaCAD.xml")) &&
                   QFileInfo::exists(data + QStringLiteral("/icons/hicolor/scalable/apps/org.musacad.MusaCAD.svg")));
     }
+    all = selftest_terminal_command() && all;
 #endif
 
     const QPushButton* file = ribbon_->app_button();
