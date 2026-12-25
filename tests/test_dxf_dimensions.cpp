@@ -358,6 +358,22 @@ TEST_CASE("#93 a reversed extrusion turns arcs, circles, polylines and reference
     CHECK(doc.inserts[0].rotation == Approx(to_radians(-30.0)));
 }
 
+TEST_CASE("a whole ellipse whose end was rounded up is still whole") {
+    const auto ellipse = [](const std::string& end, const std::string& z) {
+        return "0\nELLIPSE\n8\n0\n10\n10.0\n20\n5.0\n11\n4.0\n21\n0.0\n40\n0.5\n41\n0.0\n42\n" + end + "\n" + z;
+    };
+    for (const std::string z : {"", "210\n0.0\n220\n0.0\n230\n-1.0\n"}) {
+        for (const std::string end : {"6.283185307179586", "6.2832", "6.283186"}) {
+            const Document doc = parsed(dxf_of(ellipse(end, z)));
+            REQUIRE(doc.ellipses.size() == 1);
+            CHECK(doc.ellipses[0].end - doc.ellipses[0].start == Approx(kTwoPi).epsilon(1e-12));
+            CHECK(doc.ellipses[0].end - doc.ellipses[0].start <= kTwoPi);
+        }
+    }
+    const Document part = parsed(dxf_of(ellipse("1.5", "")));
+    CHECK(part.ellipses[0].end == Approx(1.5));
+}
+
 TEST_CASE("#93 a bent LEADER keeps every vertex, and one vertex draws nothing") {
     const std::string two = "0\nLEADER\n8\n0\n76\n2\n10\n5.0\n20\n6.0\n30\n0\n10\n8.0\n20\n9.0\n30\n0\n";
     const std::string three = "0\nLEADER\n8\n0\n3\nStandard\n76\n3\n10\n1.0\n20\n2.0\n30\n0\n10\n3.0\n20\n4.0\n30\n0\n"

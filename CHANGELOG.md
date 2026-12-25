@@ -77,6 +77,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   the program was started in (#177).
 - Fields of the drawing's properties, such as Title and Author, are filled in by
   `musacad --plot` and `musacad --check` too.
+- A whole ellipse in a DXF file whose end angle was rounded, such as `6.2832`, is drawn. It
+  opened as a dot.
 
 ## 0.11.0 - 2026-12-21
 
