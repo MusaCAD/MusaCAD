@@ -79,6 +79,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   `musacad --plot` and `musacad --check` too.
 - A whole ellipse in a DXF file whose end angle was rounded, such as `6.2832`, is drawn. It
   opened as a dot.
+- A text style in a DXF file that names a font file, such as `roboto.ttf`, uses that font
+  when it is installed. Only a few common names were found before.
+- The diameter sign (`%%c`) in text with a font that has none, such as Arial, is drawn as
+  `Ø`. It was an empty box.
 
 ## 0.11.0 - 2026-12-21
 

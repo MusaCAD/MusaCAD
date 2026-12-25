@@ -9,6 +9,7 @@
 #include <QTemporaryDir>
 #include <QToolBar>
 #include <QFontDatabase>
+#include <QRawFont>
 #include <QKeyEvent>
 #include <QTextCursor>
 #include <QTextEdit>
@@ -176,6 +177,14 @@ int main(int argc, char** argv) {
     musacad::ui::QtFontEngine fonts;
     const auto family = QFontDatabase::systemFont(QFontDatabase::GeneralFont).family().toStdString();
     check(fonts.is_outline_font(family + "|b1|i1"), "bold italic face resolves");
+    check(fonts.is_outline_font(family + ".ttf"), "a font file named after an installed family resolves");
+    if (const std::string arial = fonts.substitute("arial.ttf"); !arial.empty()) {
+        std::vector<musacad::core::Vec2> diameter, slashed_o;
+        fonts.glyph_fills(arial, "\u2300", {}, 2.5, 0, diameter);
+        fonts.glyph_fills(arial, "\u00D8", {}, 2.5, 0, slashed_o);
+        const bool own = QRawFont::fromFont(QFont(QString::fromStdString(arial))).supportsCharacter(QChar(0x2300));
+        check(!diameter.empty() && (own || diameter == slashed_o), "a font without a diameter sign draws a slashed O");
+    }
     std::vector<musacad::core::Vec2> regular, bold;
     fonts.glyph_fills(family, "Text", {}, 2.5, 0, regular);
     fonts.glyph_fills(family + "|b1", "Text", {}, 2.5, 0, bold);
@@ -185,7 +194,7 @@ int main(int argc, char** argv) {
     drawing.layers.emplace_back(); drawing.layers.back().name = "0";
     for (const auto& content : {symbols_encoded, literal_encoded, changed_source}) {
         io::DocMText note;
-        note.block.pos = {10, 100 - 20.0 * drawing.mtexts.size()};
+        note.block.pos = {10, 100.0 - 20.0 * static_cast<double>(drawing.mtexts.size())};
         note.block.height = 4;
         note.content = content.toStdString();
         drawing.mtexts.push_back(note);

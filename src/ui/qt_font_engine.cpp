@@ -181,10 +181,13 @@ const QtFontEngine::Glyph& QtFontEngine::glyph_for(Face& f, char32_t cp) const {
         return it->second;
     }
     Glyph g;
-    const QString s = QString::fromUcs4(reinterpret_cast<const char32_t*>(&cp), 1);
+    const QRawFont raw = QRawFont::fromFont(f.font);
+    // Most fonts, Arial among them, have no diameter sign; a slashed O stands in for it, as
+    // in other CAD programs, instead of the box drawn for a missing character.
+    const char32_t drawn = cp == 0x2300 && !raw.supportsCharacter(cp) ? char32_t{0x00D8} : cp;
+    const QString s = QString::fromUcs4(&drawn, 1);
     const QFontMetricsF fm(f.font);
     g.advance = fm.horizontalAdvance(s) / f.cap; // unit advance (cap height = 1)
-    const QRawFont raw = QRawFont::fromFont(f.font);
     const QList<quint32> idx = raw.glyphIndexesForString(s);
     if (!idx.isEmpty()) {
         const QPainterPath path = raw.pathForGlyph(idx.front());
@@ -308,10 +311,10 @@ std::string QtFontEngine::substitute(std::string_view requested) const {
             break;
         }
     }
-    // A TTF family that exists by name resolves to itself.
-    const QString fam = QString::fromUtf8(requested.data(), static_cast<int>(requested.size()));
+    // A family that exists by name resolves to itself, with or without the extension.
+    const QString fam = QString::fromStdString(key);
     if (QFontDatabase::families().contains(fam, Qt::CaseInsensitive)) {
-        return std::string(requested);
+        return key;
     }
     if (const auto it = subst_.find(key); it != subst_.end()) {
         return it->second;
