@@ -120,6 +120,8 @@ endif()
 if(UNIX AND NOT APPLE)
     include(GNUInstallDirs)
     install(TARGETS musacad_app RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    # `musacad`, the name to type in a terminal.
+    install(CODE "file(CREATE_LINK musacad_app \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/musacad\" SYMBOLIC)")
     install(FILES assets/branding/org.musacad.MusaCAD.desktop
             DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
     install(FILES assets/branding/org.musacad.MusaCAD.xml

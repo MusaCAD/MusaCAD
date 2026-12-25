@@ -20393,6 +20393,26 @@ flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD<
         <translation type="unfinished">Informe de errores</translation>
     </message>
     <message>
+        <source>The musacad command now works in a new terminal. Try: musacad --help</source>
+        <translation type="unfinished">El comando musacad ya funciona en un terminal nuevo. Pruebe: musacad --help</translation>
+    </message>
+    <message>
+        <source>The musacad command was added in ~/.local/bin. Most systems find it there after you log in again.</source>
+        <translation type="unfinished">El comando musacad se añadió en ~/.local/bin. La mayoría de los sistemas lo encuentran ahí tras volver a iniciar sesión.</translation>
+    </message>
+    <message>
+        <source>Musa CAD</source>
+        <translation type="unfinished">Musa CAD</translation>
+    </message>
+    <message>
+        <source>Use the musacad command in Terminal?
+
+It checks, plots and converts drawings without a window. Your Mac asks for your password once to add it. You can also do this later in Options (OP).</source>
+        <translation type="unfinished">¿Usar el comando musacad en Terminal?
+
+Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña una vez para añadirlo. También puede hacerlo más tarde en Opciones (OP).</translation>
+    </message>
+    <message>
         <source>Check for Updates</source>
         <translation type="unfinished">Buscar actualizaciones</translation>
     </message>
@@ -20475,6 +20495,26 @@ flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD<
     <message>
         <source>Added</source>
         <translation type="unfinished">Añadido</translation>
+    </message>
+    <message>
+        <source>Terminal</source>
+        <translation type="unfinished">Terminal</translation>
+    </message>
+    <message>
+        <source>Remove the musacad Command</source>
+        <translation type="unfinished">Quitar el comando musacad</translation>
+    </message>
+    <message>
+        <source>Add the musacad Command</source>
+        <translation type="unfinished">Añadir el comando musacad</translation>
+    </message>
+    <message>
+        <source>Copies a line to run once in a terminal. After it, musacad checks, plots and converts drawings from there, and can read and write your files.</source>
+        <translation type="unfinished">Copia una línea para ejecutar una vez en un terminal. Después, musacad revisa, traza y convierte dibujos desde ahí, y puede leer y escribir sus archivos.</translation>
+    </message>
+    <message>
+        <source>With it, musacad works in a terminal: it checks, plots and converts drawings without a window.</source>
+        <translation type="unfinished">Con él, musacad funciona en un terminal: revisa, traza y convierte dibujos sin una ventana.</translation>
     </message>
     <message>
         <source>Automatic Save</source>
@@ -21767,6 +21807,10 @@ Musa CAD se cerrará ahora.</translation>
     <message>
         <source>Type a value</source>
         <translation type="unfinished">Escriba un valor</translation>
+    </message>
+    <message>
+        <source>%1 is another program, so it was left as it is.</source>
+        <translation type="unfinished">%1 es otro programa, así que se dejó como está.</translation>
     </message>
 </context>
 </TS>

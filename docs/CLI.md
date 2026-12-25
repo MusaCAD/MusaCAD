@@ -32,6 +32,9 @@ musacad --help                   every option
 error, `2` the drawing could not be read, `3` the output could not be written, `4`
 `--check` found text problems and `5` a line of the `--script` file failed. Options with one dash (`-platform offscreen`) go to Qt.
 
+The installers make `musacad` work in a terminal; [the README](../README.md#musacad-in-a-terminal)
+says how for each system. In a build tree the program is `build/release/bin/musacad_app`.
+
 On Windows, run `musacad.exe` from scripts, not `musacad_app.exe`, so the script waits for
 it and sees its exit code.
 

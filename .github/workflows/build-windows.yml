@@ -95,6 +95,9 @@ jobs:
           rem musacad.exe: the console front-end (waits for the app + returns its exit code,
           rem so --check / --plot work from cmd, PowerShell and scripts).
           copy build\bin\musacad.exe staging\
+          rem bin\musacad.exe: the same, in a folder of its own that the installer puts on PATH.
+          mkdir staging\bin
+          copy build\bin\musacad.exe staging\bin\
           windeployqt.exe --release --no-translations --compiler-runtime --include-plugins qoffscreen staging\musacad_app.exe
           rem windeployqt pulls in Qt DLLs + plugins (platforms\qwindows, imageformats\qsvg+qico,
           rem styles, iconengines). --compiler-runtime adds the MSVC redistributable DLLs.
@@ -135,6 +138,46 @@ jobs:
         run: |
           & $env:NSIS_EXE /NOCD "/DVERSION=$env:PACKAGE_VERSION" /DSTAGING=staging packaging\windows\musacad.nsi
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Install, use musacad from PATH, update and uninstall
+        shell: pwsh
+        timeout-minutes: 10
+        env:
+          PACKAGE_VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          $setup = "packaging\windows\MusaCAD-$env:PACKAGE_VERSION-x86_64-setup.exe"
+          $key = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Environment'
+          $raw = { (Get-Item $key).GetValue('Path', '', 'DoNotExpandEnvironmentNames') }
+          $kind = { (Get-Item $key).GetValueKind('Path') }
+          $before = & $raw; $kindBefore = & $kind
+          $dir = "$env:ProgramFiles\Musa CAD"
+          function Install {
+            $p = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "Setup failed: $($p.ExitCode)" }
+          }
+          function Entries { @((& $raw) -split ';' | Where-Object { $_ -eq "$dir\bin" }).Count }
+          Install
+          if ((& $raw) -ne ($before.TrimEnd(';') + ";$dir\bin") -or (& $kind) -ne $kindBefore) { throw "PATH is wrong: $(& $raw)" }
+          # A new terminal: the machine's PATH as it is now, without Qt's build-time folders.
+          $env:PATH = [Environment]::ExpandEnvironmentVariables((& $raw))
+          Remove-Item Env:QT_PLUGIN_PATH, Env:QT_QPA_PLATFORM_PLUGIN_PATH -ErrorAction SilentlyContinue
+          cmd /c "musacad --version"
+          if ($LASTEXITCODE -ne 0) { throw 'musacad does not start from cmd.' }
+          musacad --check tests\fixtures\cli_demo.musa
+          if ($LASTEXITCODE -ne 0) { throw 'musacad --check failed from PATH.' }
+          musacad --check no-such-file.musa
+          if ($LASTEXITCODE -ne 2) { throw "The exit code is $LASTEXITCODE, not 2." }
+          Install
+          if ((Entries) -ne 1) { throw "After an update PATH has it $(Entries) times." }
+          # Without the command, an update leaves it out.
+          & "$dir\bin\musacad.exe" --remove-from-path
+          Set-ItemProperty 'HKLM:\Software\WOW6432Node\Musa CAD' TerminalCommand '0'
+          Install
+          if ((Entries) -ne 0) { throw 'An update added the command that was turned off.' }
+          & "$dir\bin\musacad.exe" --add-to-path
+          Start-Process "$dir\uninstall.exe" -ArgumentList '/S', "_?=$dir" -Wait
+          if ((& $raw).TrimEnd(';') -ne $before.TrimEnd(';')) { throw "PATH after uninstalling: $(& $raw)" }
+          exit 0
 
       - name: Checksum
         shell: bash

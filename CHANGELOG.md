@@ -60,6 +60,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Double-click a `.musa`, `.dxf` or `.dwg` file to open it in Musa CAD, on Linux, Windows and
   macOS. The drawing opens as a tab of the running window. The AppImage has **Add to
   Desktop** in Options, which sets this up. Files dropped on the window open too.
+- `musacad` works in a terminal after installing. The Windows installer adds it to PATH (you
+  can untick this), the AppImage adds it to `~/.local/bin` the first time you open it, and the
+  macOS app offers to add it. For the Flatpak, Options has a line to copy and run once. Options
+  can also remove the command.
 
 ### Changed
 - The menu at the top left says **File** and has an arrow, and `Alt+F` opens it. It was only

@@ -131,6 +131,8 @@ Function WaitForAppExit
   Call WaitForFileFree
   StrCpy $R7 "musacad.exe"
   Call WaitForFileFree
+  StrCpy $R7 "bin\musacad.exe"
+  Call WaitForFileFree
 FunctionEnd
 
 ; ---------------------------------------------------------------------------
@@ -160,6 +162,7 @@ Section "Musa CAD (required)" SecCore
     Delete "$INSTDIR\vc_redist.x64.exe"
 
   WriteRegStr HKLM "Software\${APPNAME}" "InstallDir" "$INSTDIR"
+  WriteRegStr HKLM "Software\${APPNAME}" "TerminalCommand" "0"   ; SecPath makes it 1
   ; Earlier installers (v0.1.0) put the shortcut in the installing user's own menu; take
   ; that one away so an upgrade does not leave two entries.
   SetShellVarContext current
@@ -208,6 +211,19 @@ Section "Open drawings with Musa CAD (recommended)" SecAssoc
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, i 0, i 0)'  ; SHCNE_ASSOCCHANGED
 SectionEnd
 
+; Ticked by default, like the file types. Only the bin folder goes on PATH: it holds musacad.exe
+; alone, so other programs do not find Musa CAD's Qt DLLs. musacad.exe edits PATH itself, since
+; an NSIS string would cut a long one (src/app/win_launcher.cpp).
+Section "Use musacad in a terminal (recommended)" SecPath
+  nsExec::ExecToLog '"$INSTDIR\bin\musacad.exe" --add-to-path'
+  Pop $R0
+  ${If} $R0 == 0
+    WriteRegStr HKLM "Software\${APPNAME}" "TerminalCommand" "1"
+  ${Else}
+    DetailPrint "musacad was not added to PATH. Musa CAD itself is installed."
+  ${EndIf}
+SectionEnd
+
 ; Last, after everything else in this section ran: an update started by the program
 ; brings the new version back up, as the user.
 Section "-Relaunch"
@@ -218,9 +234,11 @@ SectionEnd
 
 LangString DESC_Core  ${LANG_ENGLISH} "The Musa CAD application and its Qt runtime."
 LangString DESC_Assoc ${LANG_ENGLISH} "Double-clicking a .musa drawing opens it in Musa CAD. For .dxf and .dwg files Musa CAD is added to Open With and to the Default apps settings."
+LangString DESC_Path  ${LANG_ENGLISH} "Adds the musacad command to PATH, so it works in every new Command Prompt and PowerShell window. It checks, plots and converts drawings without a window."
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${SecCore}  $(DESC_Core)
   !insertmacro MUI_DESCRIPTION_TEXT ${SecAssoc} $(DESC_Assoc)
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecPath}  $(DESC_Path)
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 ; The install is machine-wide (Program Files, HKLM, admin), so the Start-menu entry must be
@@ -242,6 +260,11 @@ Function .onInit
   ; given on the command line. When Musa CAD is installed there, this is an update.
   ${If} ${FileExists} "$INSTDIR\${EXENAME}"
     StrCpy $ExistingDir $INSTDIR
+    ; An update keeps the choice made before. (Read here: the old uninstaller removes it.)
+    ReadRegStr $R2 HKLM "Software\${APPNAME}" "TerminalCommand"
+    ${If} $R2 == "0"
+      SectionSetFlags ${SecPath} 0
+    ${EndIf}
     ReadRegStr $R2 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}" "DisplayVersion"
     ${If} $R2 == ""
       StrCpy $R2 "an earlier version"
@@ -259,6 +282,8 @@ FunctionEnd
 
 ; ---------------------------------------------------------------------------
 Section "Uninstall"
+  nsExec::Exec '"$INSTDIR\bin\musacad.exe" --remove-from-path'
+  Pop $R0
   Delete "$INSTDIR\uninstall.exe"
   RMDir /r "$INSTDIR"
   Delete "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk"

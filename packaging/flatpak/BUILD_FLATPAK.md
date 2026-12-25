@@ -45,6 +45,9 @@ flatpak run --filesystem=home org.musacad.MusaCAD --check "$HOME/drawing.musa" -
 flatpak run --filesystem=home org.musacad.MusaCAD --plot "$HOME/drawing.musa" "$HOME/out.pdf" --paper A4
 ```
 
+To type `musacad` instead, run the line from
+[the README](../../README.md#musacad-in-a-terminal) once.
+
 ## What is bundled / what is not
 
 - The KDE runtime supplies Qt 6 + the platform/imageformats plugins (incl. **qsvg**); nothing
