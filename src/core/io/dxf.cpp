@@ -4745,7 +4745,12 @@ IoResult parse_dxf(const std::string& text, Document& out) {
             // polyline (one path, no phantom connectors) as before.
             // Its points are in world coordinates; turned over, only the sweep reverses.
             const double e41 = mirrored ? 6.283185307179586 - getd(body, 42, 6.283185307179586) : getd(body, 41, 0.0);
-            const double e42 = mirrored ? 6.283185307179586 - getd(body, 41, 0.0) : getd(body, 42, 6.283185307179586);
+            double e42 = mirrored ? 6.283185307179586 - getd(body, 41, 0.0) : getd(body, 42, 6.283185307179586);
+            // A whole ellipse whose end was rounded on the way out (6.2832) goes a hair past a
+            // full turn. Taken as it stands, that wraps round to a sweep of nearly nothing.
+            if (e42 - e41 > 6.283185307179586) {
+                e42 = e41 + 6.283185307179586;
+            }
             if (sink.ellipses != nullptr) {
                 sink.ellipses->push_back(DocEllipse{{getd(body, 10), getd(body, 20)},
                                                     {getd(body, 11), getd(body, 21)},
