@@ -9579,10 +9579,10 @@ bool MainWindow::hatch_shot(int kind, const std::string& out_png) {
 // The listing screenshots. The picture is made from the window's own widgets and the
 // viewport's own GL frame -- never grabbed from the screen -- so nothing the desktop draws
 // over or around the window (a volume or brightness OSD, a notification, the pointer) can
-// end up in it. The window is 1000 x 700, the size Flathub's guidelines ask for, in the
+// end up in it. The window has the size asked for (capture.sh says which and why), in the
 // state a fresh install starts in (Dynamic Input on, so the command line is on the
 // canvas); the saved Dynamic Input preference is put back afterwards.
-bool MainWindow::listing_shot(int kind, const std::string& dir, const std::string& out_png) {
+bool MainWindow::listing_shot(int kind, const std::string& dir, const std::string& out_png, QSize size) {
     const auto pump = [](int ms) {
         for (int i = 0; i < ms / 5; ++i) {
             QCoreApplication::processEvents();
@@ -9613,12 +9613,13 @@ bool MainWindow::listing_shot(int kind, const std::string& dir, const std::strin
         dyn_action_->setChecked(true);
     }
     // A fixed size: a tiling desktop floats such a window rather than resizing it.
-    setFixedSize(1000, 700);
+    setFixedSize(size);
     show();
     raise();
     pump(600);
-    if (width() != 1000 || height() != 700) {
-        std::fprintf(stderr, "listing_shot: the desktop gave the window %dx%d, not 1000x700\n", width(), height());
+    if (this->size() != size) {
+        std::fprintf(stderr, "listing_shot: the desktop gave the window %dx%d, not %dx%d\n", width(), height(),
+                     size.width(), size.height());
         return false;
     }
 
@@ -9627,8 +9628,8 @@ bool MainWindow::listing_shot(int kind, const std::string& dir, const std::strin
     for (const core::DocumentInfo& d : viewport_->documents()) {
         initial.push_back(d.id);
     }
-    const QStringList files = {QStringLiteral("residence.dxf"), QStringLiteral("flange.dxf"),
-                               QStringLiteral("footing-detail.dxf")};
+    const QStringList files = {QStringLiteral("house.dxf"), QStringLiteral("bearing-housing.dxf"),
+                               QStringLiteral("wall-section.dxf")};
     for (const QString& f : files) {
         const QString path = QDir(QString::fromStdString(dir)).filePath(f);
         if (!QFileInfo::exists(path)) {
@@ -9649,7 +9650,7 @@ bool MainWindow::listing_shot(int kind, const std::string& dir, const std::strin
     }
     wait_for([&] { return viewport_->documents().size() == static_cast<std::size_t>(files.size()); }, 4000);
 
-    const std::string active = kind == 2 ? "flange.dxf" : kind == 3 ? "footing-detail.dxf" : "residence.dxf";
+    const std::string active = kind == 2 ? "bearing-housing.dxf" : kind == 3 ? "wall-section.dxf" : "house.dxf";
     const std::uint64_t active_id = id_of(active);
     if (active_id == 0) {
         std::fprintf(stderr, "listing_shot: no tab named %s\n", active.c_str());
@@ -9660,24 +9661,38 @@ bool MainWindow::listing_shot(int kind, const std::string& dir, const std::strin
     engine_->submit(core::ClearSelectionCommand{});
     pump(400);
 
-    // The house plan framed a little wider than the plan itself (dims, grid bubbles, the
-    // room to its right) for the scenes that work on it.
-    const auto frame_plan = [&](double right) {
-        const double vw = std::max(1, viewport_container_->width());
-        const double vh = std::max(1, viewport_container_->height());
-        const double left = -3700.0;
-        const double bottom = -3800.0;
-        const double top = 11600.0;
-        const double scale = std::min(vw / (right - left), vh / (top - bottom));
-        // Centred on the plan (grid bubbles to the north point); the elevation stands far
-        // enough to the east to stay out of the frame.
-        viewport_->set_view({(left + 16600.0) / 2.0, (bottom + top) / 2.0}, scale);
+    // Clear canvases read better at the size these pictures are shown: no grid, and the axis
+    // icon in the corner instead of on the drawing.
+    const bool grid_was = grid_action_ != nullptr && grid_action_->isChecked();
+    if (grid_was) {
+        grid_action_->setChecked(false);
+    }
+    viewport_->set_selection_setting("UCSICON", 1);
+    // Shows w x h around the centre, in the units of the drawing.
+    const auto show_area = [&](core::Vec2 centre, double w, double h) {
+        int vw = 1;
+        int vh = 1;
+        viewport_->viewport_size(vw, vh); // device pixels, as the view's scale is
+        viewport_->set_view(centre, std::min(vw / w, vh / h));
         pump(400);
+    };
+    // The plan and its dimensions, without the title block, and whatever stands beside them.
+    // The sheet's frame is off: only its sides would show, as two stray lines.
+    const auto frame_plan = [&](double x) {
+        const std::vector<core::Layer> layers = viewport_->layers();
+        for (std::size_t i = 0; i < layers.size(); ++i) {
+            if (layers[i].name == "A-TTLB") {
+                core::Layer sheet = layers[i];
+                sheet.on = false;
+                engine_->submit(core::SetLayerCommand{static_cast<std::uint16_t>(i), sheet});
+            }
+        }
+        show_area({x, 4170.0}, 15600.0, 11040.0);
     };
     if (kind == 4) {
         // REC typed at the cursor: the canvas command line and the commands it matches.
-        frame_plan(18500.0);
-        viewport_->set_presentation_cursor({2300.0, 1500.0});
+        frame_plan(6000.0);
+        viewport_->set_presentation_cursor({2600.0, 4700.0});
         pump(300);
         for (const char c : std::string("rec")) {
             viewport_->cmd_entry_handle_key(Qt::Key_A + (c - 'a'), QString(QChar(c)));
@@ -9686,7 +9701,7 @@ bool MainWindow::listing_shot(int kind, const std::string& dir, const std::strin
         // A 150-wide garden wall drawn out from the house with PLINE: the length and angle
         // fields at the cursor, POLAR (45-degree increments) holding it to its path, with
         // the tracking line and tooltip.
-        frame_plan(18500.0);
+        frame_plan(7600.0);
         const bool polar_was = polar_action_ != nullptr && polar_action_->isChecked();
         if (polar_action_ != nullptr) {
             polar_action_->setChecked(true);
@@ -9697,12 +9712,12 @@ bool MainWindow::listing_shot(int kind, const std::string& dir, const std::strin
         t.polar_increment = std::numbers::pi / 4.0;
         processor_->set_tracking_settings(t);
         processor_->start_command("PL");
-        for (const char* line : {"14150,1000", "W", "150", "", "16100,1000"}) {
+        for (const char* line : {"13300,1000", "W", "150", "", "14700,1000"}) {
             processor_->submit_line(line);
         }
-        viewport_->set_presentation_cursor({17580.0, 2530.0});
+        viewport_->set_presentation_cursor({16100.0, 2400.0});
         pump(400);
-        viewport_->set_presentation_cursor({17580.0, 2530.0}); // again, with the snap settled
+        viewport_->set_presentation_cursor({16100.0, 2400.0}); // again, with the snap settled
         pump(300);
         if (polar_action_ != nullptr && !polar_was) {
             polar_restore_ = true;
@@ -9715,21 +9730,23 @@ bool MainWindow::listing_shot(int kind, const std::string& dir, const std::strin
             properties_dock_->raise();
         }
         pump(400);
-        const double vw = std::max(1, viewport_container_->width());
-        const double vh = std::max(1, viewport_container_->height());
-        viewport_->set_view({5600.0, 3600.0}, std::min(vw / 19800.0, vh / 15400.0));
-        pump(300);
+        frame_plan(6000.0);
         core::SelectPickCommand pick;
-        pick.world = {100.0, 6500.0}; // on the wall's band, clear of grid line A on its centre line
+        pick.world = {0.0, 4600.0}; // the outline of the west wall between its windows
         pick.radius = 60.0;
         engine_->submit(pick);
     } else {
-        viewport_->zoom_extents();
-        pump(300);
+        if (kind == 1) {
+            show_area({6000.0, 3000.0}, 19900.0, 14000.0);
+        } else if (kind == 2) {
+            show_area({210.0, 148.5}, 410.0, 286.0);
+        } else {
+            show_area({400.0, -175.0}, 3400.0, 2380.0);
+        }
         if (kind == 3) {
-            // The footing's concrete, picked inside: the Hatch Editor tab comes up for it.
+            // The blockwork, picked inside: the Hatch Editor tab comes up for it.
             core::SelectPickCommand pick;
-            pick.world = {50.0, -800.0};
+            pick.world = {-40.0, 480.0};
             pick.radius = 10.0;
             engine_->submit(pick);
         }
@@ -9761,6 +9778,9 @@ bool MainWindow::listing_shot(int kind, const std::string& dir, const std::strin
     std::printf("[listing_shot] kind %d -> %s: %s (%dx%d)\n", kind, out_png.c_str(), ok ? "saved" : "FAILED",
                 shot.width(), shot.height());
 
+    if (grid_was) {
+        grid_action_->setChecked(true);
+    }
     if (polar_restore_ && polar_action_ != nullptr) {
         polar_action_->setChecked(false);
         polar_restore_ = false;

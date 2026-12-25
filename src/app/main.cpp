@@ -552,14 +552,16 @@ int main(int argc, char* argv[]) {
         });
     }
 
-    // Listing screenshots: MUSACAD_LISTING_SHOT="kind|drawings_dir|out.png" (see
+    // Listing screenshots: MUSACAD_LISTING_SHOT="kind|drawings_dir|out.png|1000x700" (see
     // tools/screenshots/capture.sh). Composed from the window's own widgets and GL frame.
     if (qEnvironmentVariableIsSet("MUSACAD_LISTING_SHOT")) {
         QTimer::singleShot(900, &window, [&window, &app] {
             const QStringList a = qEnvironmentVariable("MUSACAD_LISTING_SHOT").split(QLatin1Char('|'));
             const int kind = a.value(0, QStringLiteral("0")).toInt();
+            const QStringList size = a.value(3, QStringLiteral("1000x700")).split(QLatin1Char('x'));
             const bool ok = window.listing_shot(kind, a.value(1).toStdString(),
-                                                a.value(2, QStringLiteral("listing.png")).toStdString());
+                                                a.value(2, QStringLiteral("listing.png")).toStdString(),
+                                                {size.value(0).toInt(), size.value(1).toInt()});
             app.exit(ok ? 0 : 1);
         });
     }
