@@ -25,15 +25,17 @@ Open Design Alliance handle it under their own privacy policies. I don't receive
 - **Settings**: your options, shortcuts and workspaces.
 - **Automatic saves**: copies of drawings with unsaved changes, removed when you save or close
   the drawing.
-- **Crash reports**: the version, your system, the last commands and the file name of the
-  drawing, but nothing drawn in it. They are not sent anywhere. You choose whether to attach one
-  to an issue.
+- **Crash reports**: the version, your system and graphics driver, the file name of the drawing,
+  where in the program it stopped, and the last lines of the command line. Those lines can hold
+  text you typed, points you picked and the names of files and folders. The drawing itself is not
+  in the report. Musa CAD never sends it. Read it before you attach it to an issue.
 
 ## What people you share files with can see
 
 - While a drawing is open, a small hidden file beside it holds your user name and the name of
   your computer, so that others in a shared folder can see who has it open. It is removed when
-  you close the drawing.
+  you close the drawing. After a crash it can stay until the drawing is opened again. The Flatpak
+  does not write it, unless you gave it access to the folder.
 - A drawing holds what you put in it, with its properties, the paths of its references, and your
   login name if you added it as a field.
 

@@ -20333,8 +20333,12 @@ flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD<
         <translation type="unfinished">una incidencia nueva</translation>
     </message>
     <message>
-        <source>Musa CAD stopped unexpectedly the last time it ran. A report of what happened was saved: the version and system, the last commands, and where in the program it stopped. It holds no drawing contents, only the drawing&apos;s file name. Attaching it to %1 helps find and fix the cause.</source>
-        <translation type="unfinished">Musa CAD se detuvo inesperadamente la última vez que se ejecutó. Se guardó un informe de lo ocurrido: la versión y el sistema, los últimos comandos y en qué parte del programa se detuvo. No contiene nada del dibujo, solo el nombre de su archivo. Adjuntarlo a %1 ayuda a encontrar y corregir la causa.</translation>
+        <source>Musa CAD stopped unexpectedly the last time it ran. A report of what happened was saved: the version and system, the last lines of the command line, and where in the program it stopped. The drawing itself is not in it, only its file name. Read it before you share it: it can hold text you typed. Attaching it to %1 helps find and fix the cause.</source>
+        <translation type="unfinished">Musa CAD se cerró inesperadamente la última vez que se ejecutó. Se guardó un informe de lo ocurrido: la versión y el sistema, las últimas líneas de la línea de comandos y el punto del programa en que se detuvo. No incluye el dibujo, solo el nombre de su archivo. Léalo antes de compartirlo: puede contener texto que usted escribió. Adjuntarlo a %1 ayuda a encontrar y corregir la causa.</translation>
+    </message>
+    <message>
+        <source>The version and system and the last lines of the command line, to attach to %1 with a few words on what went wrong. The drawing itself is not in it. Read it before you share it: it can hold text you typed.</source>
+        <translation type="unfinished">La versión, el sistema y las últimas líneas de la línea de comandos, para adjuntarlos a %1 con unas palabras sobre lo que falló. No incluye el dibujo. Léalo antes de compartirlo: puede contener texto que usted escribió.</translation>
     </message>
     <message>
         <source> (%1 reports in all; the others are in the same folder.)</source>
@@ -20387,10 +20391,6 @@ flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD<
     <message>
         <source>Bug Report</source>
         <translation type="unfinished">Informe de errores</translation>
-    </message>
-    <message>
-        <source>The version and system and the last commands, to attach to %1 with a few words on what went wrong. It holds no drawing contents.</source>
-        <translation type="unfinished">La versión, el sistema y los últimos comandos, para adjuntarlos en %1 con unas palabras sobre lo que ha fallado. No incluye contenido de dibujos.</translation>
     </message>
     <message>
         <source>Check for Updates</source>
