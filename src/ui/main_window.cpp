@@ -13489,8 +13489,8 @@ void MainWindow::offer_crash_reports(const QStringList& paths) {
     const QString text = QString::fromUtf8(f.readAll());
     QString lead = Text::tr(
         "Musa CAD stopped unexpectedly the last time it ran. A report of what happened was saved: the "
-        "version and system, the last commands, and where in the program it stopped. It holds no drawing "
-        "contents, only the drawing's file name. Attaching it to %1 helps find and fix the cause.").arg(issue_link());
+        "version and system, the last lines of the command line, and where in the program it stopped. The drawing "
+        "itself is not in it, only its file name. Read it before you share it: it can hold text you typed. Attaching it to %1 helps find and fix the cause.").arg(issue_link());
     if (paths.size() > 1) {
         lead += Text::tr(" (%1 reports in all; the others are in the same folder.)").arg(paths.size());
     }
@@ -13623,8 +13623,9 @@ void MainWindow::save_bug_report() {
         f.write(QByteArray::fromStdString(text));
     }
     show_report_dialog(this, Text::tr("Bug Report"),
-                       Text::tr("The version and system and the last commands, to attach to %1 with a few "
-                                      "words on what went wrong. It holds no drawing contents.").arg(issue_link()),
+                       Text::tr("The version and system and the last lines of the command line, to attach to %1 "
+                                "with a few words on what went wrong. The drawing itself is not in it. Read it "
+                                "before you share it: it can hold text you typed.").arg(issue_link()),
                        path, QString::fromStdString(text));
 }
 
