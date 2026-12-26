@@ -547,7 +547,13 @@ void MainWindow::build_ribbon() {
         QWidget* c3 = draw->add_column_to(out);
         small(draw, c3, QStringLiteral("Construction Line"), "XL");
         small(draw, c3, QStringLiteral("Ray"), "RAY");
-        todo_small(draw, c3, QStringLiteral("Region"), "region");
+        bind(draw->add_small_dropdown(c3, asset("region"), QStringLiteral("Region"),
+                                      menu_of({action("REGION", QStringLiteral("Region"), "region"),
+                                               action("UNION", QStringLiteral("Union"), "region"),
+                                               action("SUBTRACT", QStringLiteral("Subtract"), "region"),
+                                               action("INTERSECT", QStringLiteral("Intersect"), "region")}),
+                                      true),
+             "REGION");
     }
 
     // --- Modify: AutoCAD's three columns of three, then the icon-only Erase / Explode /

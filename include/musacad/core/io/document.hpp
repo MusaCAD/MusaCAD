@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "musacad/core/center_object.hpp"
 #include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/drawing_props.hpp"
 #include "musacad/core/entity_handle.hpp"
@@ -368,6 +369,8 @@ struct DocBlockDef {
     DynamicBlock dynamic{};         ///< v52: a dynamic block's parameters and actions
     std::string dynamic_of{};       ///< v52: the dynamic block this one shows with other values
     ParameterValues dynamic_values{};
+    bool region = false; ///< v52: a region's boundary
+    CenterObject center{}; ///< v52: a centre mark or centre line
     std::uint8_t xref_flags = 0; ///< v52: BlockDef::kXrefOverlay | kXrefUnloaded
     friend bool operator==(const DocBlockDef&, const DocBlockDef&) = default;
 };

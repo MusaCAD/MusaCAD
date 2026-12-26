@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -208,6 +209,7 @@ struct BoundaryCommand {
     Vec2 point{};
     bool islands = true;
     std::uint64_t group = 0;
+    bool region = false; ///< one region, less its islands, in place of polylines
 };
 /// CENTERLINE: a centre line between the lines at `pick1` and `pick2`, from the midpoint
 /// of their starts to the midpoint of their ends (the second taken the way the first
@@ -217,6 +219,17 @@ struct CenterlineCommand {
     Vec2 pick2{};
     double radius = 0.0;
     double extension = 3.5;
+    std::uint64_t group = 0;
+    bool associative = false; ///< one object that follows the two lines
+};
+/// CENTERDISASSOCIATE and CENTERRESET (the size of now) for the selected centre marks and
+/// centre lines; CENTERREASSOCIATE for the one at the first pick, with the circle or arc at the
+/// second, or the lines at the second and third.
+struct CenterObjectCommand {
+    enum class Op : std::uint8_t { Disassociate, Reset, Reassociate };
+    Op op = Op::Disassociate;
+    std::array<Vec2, 3> picks{};
+    double radius = 0.0;
     std::uint64_t group = 0;
 };
 
@@ -891,6 +904,7 @@ struct AddCenterMarkCommand {
     bool lines = false;
     std::uint64_t group = 0;
     bool center_linetype = false; ///< CENTERMARK: the centre lines in the Center linetype
+    bool associative = false;     ///< CENTERMARK: one object that follows the circle or arc
 };
 
 /// Inquiry (issue #30). Read-only queries resolved on the geometry thread and reported
@@ -929,6 +943,14 @@ struct MeasureQueryCommand {
 };
 /// MASSPROP: the area properties of the selection's closed shapes.
 struct MassPropQueryCommand {};
+/// REGION makes the closed shapes and joined ends of the selection regions; UNION and INTERSECT
+/// make the selected regions one. SUBTRACT: SubtractFrom keeps the selection as what is
+/// subtracted from, and Subtract takes the regions selected next away from it.
+struct RegionCommand {
+    enum class Op : std::uint8_t { Create, Union, Intersect, SubtractFrom, Subtract };
+    Op op = Op::Create;
+    std::uint64_t group = 0;
+};
 /// TIME: 0 display, 1 timer on, 2 timer off, 3 reset the timer.
 struct TimeCommand {
     std::uint8_t op = 0;
@@ -2623,9 +2645,11 @@ struct ChangeCommand {
     std::optional<double> block_rotation{}; ///< radians
     std::uint64_t group = 0;
 };
-/// HATCHEDIT recreate Boundary: a closed polyline round each loop of the selected hatches.
+/// HATCHEDIT recreate Boundary: a closed polyline round each loop of the selected hatches, or
+/// a region for each hatch.
 struct HatchBoundaryCommand {
     std::uint64_t group = 0;
+    bool region = false;
 };
 /// MLEADERALIGN: the selected multileaders' text (with its landing) moved onto the line
 /// through the text of the multileader at `base_pick`, toward `toward`; each keeps its place
@@ -2858,7 +2882,7 @@ using Command =
                  PastePreviewCommand, TrimPathCommand, SetTrimEdgesCommand, TrimPreviewCommand, FilletPreviewCommand, DimArrangeCommand, SetDimLayerCommand, LayerToolCommand,
                  DimEditCommand, SetDimOverrideCommand, AddCenterMarkCommand,
                  ReverseSelectionCommand, CopyToLayerCommand, ChangePropsCommand, OverkillCommand,
-                 BlendCommand, BoundaryCommand, CenterlineCommand, LayerEditCommand, QuickDimCommand,
+                 BlendCommand, BoundaryCommand, CenterlineCommand, CenterObjectCommand, LayerEditCommand, QuickDimCommand,
                  SetPointDisplayCommand, SetLimitsCommand, SetInsBaseCommand, LoadBlockFileCommand,
                  SetDataLinkCommand, InsertLinkedTableCommand, DataLinkUpdateCommand, TableExportCommand, MLeaderEditCommand, LoadLinetypesCommand, HatchDrawnCommand, HatchRemoveBoundaryCommand, DimBreakCommand, MLeaderStyleCommand, SetLayoutPageCommand, BlockEditCommand, LayerMergeCommand,
                  SetUnitsDefaultsCommand, AttOutCommand, AttInCommand, VpSyncCommand, ExtrimCommand,
@@ -2874,7 +2898,7 @@ using Command =
                  SelectFilterCommand, IsolateObjectsCommand, OopsCommand, GroupEditCommand,
                  ListGroupsCommand, SetLtscaleModesCommand, MatchPropApplySelectionCommand,
                  SetCeltscaleCommand, SetFillModeCommand, OffsetPreviewCommand, JustifyTextCommand,
-                 ScaleTextCommand, TextToMTextCommand, MeasureQueryCommand, MassPropQueryCommand, TimeCommand,
+                 ScaleTextCommand, TextToMTextCommand, MeasureQueryCommand, MassPropQueryCommand, RegionCommand, TimeCommand,
                  StatusQueryCommand, SetDrawingPropsCommand,
                  ChainDimensionCommand>;
 

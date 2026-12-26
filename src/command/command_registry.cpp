@@ -1012,6 +1012,20 @@ CommandRegistry CommandRegistry::make_default() {
         "Mark the centres of circles and arcs, with centre lines.");
     reg({"CL", "CENTERLINE"}, [] { return std::make_unique<CenterBoundaryCommand>(CenterBoundaryCommand::Tool::CenterLine); }, "",
         "Draw the centre line between two lines.");
+    reg({"CENTERDISASSOCIATE"}, [] { return std::make_unique<CenterObjectUiCommand>(core::CenterObjectCommand::Op::Disassociate); }, "",
+        "Center marks and centerlines no longer follow the objects they are of.");
+    reg({"CENTERREASSOCIATE"}, [] { return std::make_unique<CenterObjectUiCommand>(core::CenterObjectCommand::Op::Reassociate); }, "",
+        "Make a center mark or centerline follow a circle, an arc or two lines.");
+    reg({"CENTERRESET"}, [] { return std::make_unique<CenterObjectUiCommand>(core::CenterObjectCommand::Op::Reset); }, "",
+        "Give center marks and centerlines their usual size again.");
+    reg({"REG", "REGION"}, [] { return std::make_unique<RegionUiCommand>(RegionUiCommand::Tool::Region); }, "",
+        "Make regions of closed shapes, or of objects whose ends meet.");
+    reg({"UNI", "UNION"}, [] { return std::make_unique<RegionUiCommand>(RegionUiCommand::Tool::Union); }, "",
+        "Join regions into one.");
+    reg({"SU", "SUBTRACT"}, [] { return std::make_unique<RegionUiCommand>(RegionUiCommand::Tool::Subtract); }, "",
+        "Take regions away from others.");
+    reg({"IN", "INTERSECT"}, [] { return std::make_unique<RegionUiCommand>(RegionUiCommand::Tool::Intersect); }, "",
+        "Keep only the area regions share.");
     reg({"BO", "-BOUNDARY", "BOUNDARY"}, [] { return std::make_unique<CenterBoundaryCommand>(CenterBoundaryCommand::Tool::Boundary); }, "",
         "Closed polylines round the area enclosing a point, and its islands.");
     reg({"DBA", "DIMBASELINE"}, [] { return std::make_unique<ChainDimCommand>(true); },

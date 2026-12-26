@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "musacad/core/drawing_props.hpp"
+#include "musacad/core/center_object.hpp"
 #include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/entity_handle.hpp"
 #include "musacad/core/generational_arena.hpp"
@@ -632,6 +633,9 @@ struct BlockDef {
     /// dynamic block's name, and the values.
     std::string dynamic_of{};
     ParameterValues dynamic_values{};
+    /// A region (REGION): an anonymous block of the closed polylines that bound it.
+    bool region = false;
+    CenterObject center{}; ///< a centre mark or centre line
 };
 
 /// Structure-of-Arrays geometry storage. Each primitive kind lives in its own

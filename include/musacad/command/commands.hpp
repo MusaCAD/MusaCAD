@@ -264,6 +264,31 @@ private:
     bool done_ = false;
 };
 
+/// REGION, UNION and INTERSECT: `Select objects:`, then the regions. SUBTRACT asks twice: what
+/// to subtract from, and what to subtract.
+class RegionUiCommand final : public ICommand {
+public:
+    enum class Tool { Region, Union, Subtract, Intersect };
+    explicit RegionUiCommand(Tool tool) : tool_(tool) {}
+    std::string name() const override {
+        return tool_ == Tool::Region ? "REGION" : tool_ == Tool::Union ? "UNION" : tool_ == Tool::Subtract ? "SUBTRACT" : "INTERSECT";
+    }
+    void start(CommandContext& ctx) override;
+    void input(CommandContext& ctx, const std::string& text) override;
+    void cancel(CommandContext& ctx) override;
+    bool done() const override { return done_; }
+    bool in_selection_phase() const override { return !done_ && select_.active(); }
+    bool selection_removing() const override { return select_.removing(); }
+    void selection_gesture(CommandContext& ctx) override;
+
+private:
+    void finish(CommandContext& ctx);
+    Tool tool_;
+    bool second_ = false; ///< SUBTRACT: at what is subtracted
+    SelectObjectsPhase select_;
+    bool done_ = false;
+};
+
 /// OOPS: the objects the last ERASE removed come back.
 class OopsCommand final : public ICommand {
 public:
@@ -1015,6 +1040,32 @@ private:
     std::optional<core::Vec2> first_;
     double radius_ = 0.0;
     int made_ = 0;
+    bool type_ = false;   ///< BOUNDARY asks for the type of object
+    bool region_ = false; ///< BOUNDARY makes regions
+    bool done_ = false;
+};
+
+/// CENTERDISASSOCIATE, CENTERREASSOCIATE and CENTERRESET.
+class CenterObjectUiCommand final : public ICommand {
+public:
+    explicit CenterObjectUiCommand(core::CenterObjectCommand::Op op) : op_(op) {}
+    std::string name() const override {
+        using Op = core::CenterObjectCommand::Op;
+        return op_ == Op::Disassociate ? "CENTERDISASSOCIATE" : op_ == Op::Reset ? "CENTERRESET" : "CENTERREASSOCIATE";
+    }
+    void start(CommandContext& ctx) override;
+    void input(CommandContext& ctx, const std::string& text) override;
+    void cancel(CommandContext& ctx) override;
+    bool done() const override { return done_; }
+    bool in_selection_phase() const override { return !done_ && select_.active(); }
+    bool selection_removing() const override { return select_.removing(); }
+    void selection_gesture(CommandContext& ctx) override;
+
+private:
+    void finish(CommandContext& ctx);
+    core::CenterObjectCommand::Op op_;
+    SelectObjectsPhase select_;
+    std::vector<core::Vec2> picks_;
     bool done_ = false;
 };
 
@@ -1990,6 +2041,7 @@ private:
     double user_spacing_ = 1.0; ///< and the distance between them
     void options(CommandContext& ctx);
     Step step_ = Step::Pick;
+    bool region_ = false;
     bool done_ = false;
 };
 

@@ -24,6 +24,11 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Associative arrays. `ARRAY` makes one object whose rows, items and spacing can be changed
   later in Properties, with its grips or with `ARRAYEDIT`. The source objects are edited once
   for every item. `ARRAYASSOCIATIVITY` 0 makes separate copies as before (#51).
+- `REGION`, `UNION`, `SUBTRACT` and `INTERSECT`. Regions are areas with holes that can be
+  joined, cut out of each other and measured with `AREA` and `MASSPROP`. Lines and arcs stay
+  exact (#45).
+- Centre marks and centre lines follow the circle, arc or lines they belong to.
+  `CENTERDISASSOCIATE`, `CENTERREASSOCIATE` and `CENTERRESET` change that (#45).
 - `ETRANSMIT` packs a drawing with its external references, images and data link files in
   one ZIP file or folder, ready to send. The paths in the copies are changed so everything
   opens from the new place. It lists missing files and the fonts used, and can bind the

@@ -232,6 +232,12 @@ changed, its anonymous ones are made again. Native **v52** stores all of this in
 `DYNPARAMETER`, `DYNSTATE`, `DYNACTION` and `DYNVALUES` records inside the `BLOCKDEF`. An
 associative array is a block like that too, with a `DYNARRAY` record.
 
+Regions and centre marks are references of anonymous blocks as well. A region's block holds
+its boundary as closed polylines (`BLOCKREGION`); the exact booleans of lines and arcs are in
+`region.cpp`, apart from the drawing. A centre mark's block holds its lines and what it was
+drawn from (`BLOCKCENTER`), and `follow_center_objects` makes it again after a command that
+changed that circle, arc or pair of lines.
+
 ### Text: two render paths behind one layout (Phase 29)
 
 Text has **two coexisting geometry sources**, selected per entity by a font reference:

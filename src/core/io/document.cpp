@@ -491,6 +491,8 @@ Document document_from_store(const GeometryStore& store) {
         bd.dynamic = b->dynamic;
         bd.dynamic_of = b->dynamic_of;
         bd.dynamic_values = b->dynamic_values;
+        bd.region = b->region;
+        bd.center = b->center;
         for (const LineData& l : b->content.lines) {
             bd.lines.push_back(DocLine{l.a, l.b, l.props});
         }
@@ -629,6 +631,8 @@ void populate_store(GeometryStore& store, const Document& doc) {
             cb.dynamic = bd.dynamic;
             cb.dynamic_of = bd.dynamic_of;
             cb.dynamic_values = bd.dynamic_values;
+            cb.region = bd.region;
+            cb.center = bd.center;
             for (const DocLine& l : bd.lines) {
                 cb.content.lines.push_back(LineData{l.a, l.b, l.props});
             }
