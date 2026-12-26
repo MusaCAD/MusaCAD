@@ -183,3 +183,56 @@ TEST_CASE("A sync tells that everything before it is done, and leaves the drawin
     REQUIRE(wait_for(3));
     CHECK(engine.snapshot().file_errors == 1);
 }
+
+TEST_CASE("A command with a file asks for its name in a script, and opens no window") {
+    struct Window : ViewControl, ScriptHost {
+        int windows = 0;
+        bool typing = true;
+        void zoom_extents() override {}
+        void zoom_scale(double) override {}
+        ScriptHost* script_host() override { return this; }
+        std::string open_file_dialog(const std::string&) override {
+            ++windows;
+            return {};
+        }
+        std::string save_file_dialog(const std::string&, const std::string&) override {
+            ++windows;
+            return {};
+        }
+        bool scripted() const override { return typing; }
+        std::string script_path(const std::string& path) const override { return "/scripts/" + path; }
+        bool drawing_changed() const override { return false; }
+        std::string script_action(const std::string&, const std::string&) override { return {}; }
+        std::string start_script(const std::string&) override { return {}; }
+        std::string delay_script(int) override { return {}; }
+        std::string plot_to_file(const std::string&, const std::string&, const std::string&) override { return {}; }
+    } window;
+    ScriptRunner runner;
+    Output out;
+    std::vector<core::Command> sent;
+    CommandProcessor proc([&](core::Command c) { sent.push_back(std::move(c)); }, &window, Bench::with(out, runner));
+    const auto run = [&](const std::string& text) {
+        runner.start("test.scr", text);
+        while (runner.step(proc)) {
+        }
+    };
+    run("TABLEEXPORT 1,1 parts.csv\n");
+    run("ATTIN values.txt\n");
+    run("-LINETYPE Load GAS_LINE\n\n\n"); // Enter: Musa CAD's own linetypes
+    CHECK(window.windows == 0);
+    std::string table;
+    std::string values;
+    bool loaded = false;
+    for (const core::Command& c : sent) {
+        if (const auto* t = std::get_if<core::TableExportCommand>(&c)) table = t->path;
+        if (const auto* a = std::get_if<core::AttInCommand>(&c)) values = a->path;
+        loaded = loaded || std::holds_alternative<core::LoadLinetypesCommand>(c);
+    }
+    CHECK(table == "/scripts/parts.csv");
+    CHECK(values == "/scripts/values.txt");
+    CHECK(loaded);
+
+    window.typing = false; // typed by hand: the window
+    run("TABLEEXPORT 1,1\n");
+    CHECK(window.windows == 1);
+}

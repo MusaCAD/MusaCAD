@@ -250,6 +250,8 @@ public:
     virtual ~ScriptHost() = default;
     /// A script is typing now.
     [[nodiscard]] virtual bool scripted() const = 0;
+    /// A path typed in the script: it starts at the script's folder.
+    [[nodiscard]] virtual std::string script_path(const std::string& path) const { return path; }
     [[nodiscard]] virtual bool drawing_changed() const = 0; ///< it has unsaved changes
     virtual std::string script_action(const std::string& action, const std::string& path) = 0;
     virtual std::string start_script(const std::string& path) = 0;

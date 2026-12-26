@@ -8592,6 +8592,17 @@ bool names_match(const std::string& list, const std::string& name) {
     }
     return false;
 }
+/// Can the command open a file window? A script types the name at the prompt instead.
+bool has_file_window(CommandContext& ctx) {
+    ScriptHost* host = ctx.view() != nullptr ? ctx.view()->script_host() : nullptr;
+    return ctx.view() != nullptr && (host == nullptr || !host->scripted());
+}
+/// A file name typed at a prompt.
+std::string typed_file(CommandContext& ctx, const std::string& name) {
+    ScriptHost* host = ctx.view() != nullptr ? ctx.view()->script_host() : nullptr;
+    return host != nullptr && host->scripted() ? host->script_path(name) : name;
+}
+
 /// The linetypes of a .lin file: a path, or a name found in the drawing's folder or the
 /// support folder. Empty when there is none.
 std::vector<core::LinetypeDef> read_lin_file(const CommandContext& ctx, const std::string& name) {
@@ -8914,7 +8925,7 @@ void CurrentPropCommand::input(CommandContext& ctx, const std::string& text) {
             return;
         }
         names_ = t;
-        if (ctx.view() != nullptr) {
+        if (has_file_window(ctx)) {
             // The Select Linetype File window; without a file, Musa CAD's own linetypes at the
             // drawing's MEASUREMENT (acad.lin's sizes, or acadiso.lin's).
             const std::string path = ctx.view()->open_file_dialog("Linetype files (*.lin);;All files (*)");
@@ -8929,7 +8940,10 @@ void CurrentPropCommand::input(CommandContext& ctx, const std::string& text) {
             load_from(ctx, core::linetype_library(ctx.units().measurement == 1));
             return;
         }
-        const std::vector<core::LinetypeDef> defs = read_lin_file(ctx, t);
+        std::vector<core::LinetypeDef> defs = read_lin_file(ctx, typed_file(ctx, t));
+        if (defs.empty()) {
+            defs = read_lin_file(ctx, t); // by name, in the drawing's folder or the support folder
+        }
         if (defs.empty() && (u == "ACAD.LIN" || u == "ACADISO.LIN")) {
             load_from(ctx, core::linetype_library(u == "ACADISO.LIN")); // the same linetypes at that size
             return;
@@ -9351,7 +9365,7 @@ void DataExtractionCommand::input(CommandContext& ctx, const std::string& text) 
             return;
         }
         step_ = Step::File;
-        if (ctx.view() != nullptr) {
+        if (has_file_window(ctx)) {
             const std::string path = ctx.view()->save_file_dialog("CSV (comma delimited) (*.csv)", "extraction.csv");
             if (!path.empty()) {
                 c_.path = path;
@@ -9366,7 +9380,7 @@ void DataExtractionCommand::input(CommandContext& ctx, const std::string& text) 
             done_ = true;
             return;
         }
-        c_.path = t.size() >= 4 && upper(t.substr(t.size() - 4)) == ".CSV" ? t : t + ".csv";
+        c_.path = typed_file(ctx, t.size() >= 4 && upper(t.substr(t.size() - 4)) == ".CSV" ? t : t + ".csv");
         after_file(ctx);
         return;
     case Step::Place:
@@ -9860,7 +9874,7 @@ void DimStyleFileCommand::start(CommandContext& ctx) {
 
 void DimStyleFileCommand::ask_file(CommandContext& ctx) {
     step_ = Step::File;
-    if (ctx.view() != nullptr) {
+    if (has_file_window(ctx)) {
         const std::string filter = "Dimension styles (*.dim);;All files (*)";
         const std::string path =
             import_ ? ctx.view()->open_file_dialog(filter) : ctx.view()->save_file_dialog(filter, "styles.dim");
@@ -9899,7 +9913,7 @@ void DimStyleFileCommand::input(CommandContext& ctx, const std::string& text) {
             done_ = true; // no file: nothing done
             return;
         }
-        got_file(ctx, t);
+        got_file(ctx, typed_file(ctx, t));
         return;
     case Step::Overwrite:
         if (!t.empty() && u != "K" && u != "KEEP" && u != "O" && u != "OVERWRITE") {
@@ -10190,7 +10204,7 @@ void AttFileCommand::ask_file(CommandContext& ctx) {
         done_ = true;
         return;
     }
-    if (ctx.view() != nullptr) {
+    if (has_file_window(ctx)) {
         const std::string filter = "Text files (*.txt);;All files (*)";
         const std::string path =
             in_ ? ctx.view()->open_file_dialog(filter) : ctx.view()->save_file_dialog(filter, "attributes.txt");
@@ -10263,7 +10277,7 @@ void TableExportUiCommand::input(CommandContext& ctx, const std::string& text) {
             return;
         }
         pick_ = *p;
-        if (ctx.view() != nullptr) {
+        if (has_file_window(ctx)) {
             const std::string path = ctx.view()->save_file_dialog("Comma delimited (*.csv)", "table.csv");
             if (!path.empty()) {
                 ctx.submit(core::TableExportCommand{*pick_, ctx.pick_radius(), path});
@@ -10276,7 +10290,7 @@ void TableExportUiCommand::input(CommandContext& ctx, const std::string& text) {
     }
     const std::string t = trimmed(text);
     if (!t.empty()) {
-        ctx.submit(core::TableExportCommand{*pick_, ctx.pick_radius(), t});
+        ctx.submit(core::TableExportCommand{*pick_, ctx.pick_radius(), typed_file(ctx, t)});
     }
     done_ = true;
 }
@@ -10293,7 +10307,7 @@ void AttFileCommand::input(CommandContext& ctx, const std::string& text) {
     if (asking_name_) {
         const std::string t = trimmed(text);
         if (!t.empty()) {
-            finish(ctx, t);
+            finish(ctx, typed_file(ctx, t));
         }
         done_ = true;
         return;
