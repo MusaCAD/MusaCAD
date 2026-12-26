@@ -12713,6 +12713,54 @@ void MleditCommand::cancel(CommandContext& ctx) {
 // ---------------------------------------------------------------------------
 // EXPLODE
 // ---------------------------------------------------------------------------
+void RegionUiCommand::start(CommandContext& ctx) {
+    ctx.clear_last_point();
+    if (tool_ == Tool::Subtract) {
+        // A selection made before cannot say which regions are which.
+        ctx.submit(core::ClearSelectionCommand{});
+        select_.begin(ctx, "Select regions to subtract from: ");
+        return;
+    }
+    if (ctx.has_selection()) {
+        finish(ctx);
+        return;
+    }
+    select_.begin(ctx);
+}
+
+void RegionUiCommand::finish(CommandContext& ctx) {
+    using Op = core::RegionCommand::Op;
+    if (tool_ == Tool::Subtract && !second_) {
+        ctx.submit(core::RegionCommand{Op::SubtractFrom, ctx.group_id()});
+        second_ = true;
+        select_.begin(ctx, "Select regions to subtract: ");
+        return;
+    }
+    ctx.submit(core::RegionCommand{tool_ == Tool::Region  ? Op::Create
+                                   : tool_ == Tool::Union ? Op::Union
+                                   : second_              ? Op::Subtract
+                                                          : Op::Intersect,
+                                   ctx.group_id()});
+    done_ = true;
+}
+
+void RegionUiCommand::selection_gesture(CommandContext& ctx) {
+    if (select_.gesture(ctx) == SelectObjectsPhase::Result::Done) {
+        finish(ctx);
+    }
+}
+
+void RegionUiCommand::input(CommandContext& ctx, const std::string& text) {
+    if (select_.input(ctx, text) == SelectObjectsPhase::Result::Done) {
+        finish(ctx);
+    }
+}
+
+void RegionUiCommand::cancel(CommandContext& ctx) {
+    ctx.echo("*Cancel*");
+    done_ = true;
+}
+
 void ExplodeCommand::start(CommandContext& ctx) {
     ctx.clear_last_point();
     if (ctx.has_selection()) {
@@ -20042,13 +20090,32 @@ void CenterBoundaryCommand::start(CommandContext& ctx) {
         ctx.set_prompt(first_ ? "Select second line: " : "Select first line: ");
         return;
     case Tool::Boundary:
-        ctx.set_prompt("Pick internal point: ");
+        ctx.set_prompt(type_ ? "Enter type of boundary object [Region/Polyline] <Polyline>: "
+                             : "Pick internal point or [Object type]: ");
         return;
     }
 }
 
 void CenterBoundaryCommand::input(CommandContext& ctx, const std::string& text) {
     const std::string t = trimmed(text);
+    if (tool_ == Tool::Boundary) {
+        const std::string u = upper(t);
+        if (type_) {
+            if (!t.empty() && u != "R" && u != "REGION" && u != "P" && u != "POLYLINE") {
+                ctx.echo("Enter Region or Polyline.");
+                return;
+            }
+            region_ = u == "R" || u == "REGION";
+            type_ = false;
+            start(ctx);
+            return;
+        }
+        if (u == "O" || u == "OBJECT TYPE") {
+            type_ = true;
+            start(ctx);
+            return;
+        }
+    }
     if (t.empty()) {
         done_ = true;
         return;
@@ -20066,6 +20133,7 @@ void CenterBoundaryCommand::input(CommandContext& ctx, const std::string& text) 
             c.radius = ctx.pick_radius();
             c.lines = true;
             c.center_linetype = true;
+            c.associative = true;
             c.group = made_ > 0 ? ctx.new_group() : ctx.group_id();
             ctx.submit(c);
             ++made_;
@@ -20089,18 +20157,81 @@ void CenterBoundaryCommand::input(CommandContext& ctx, const std::string& text) 
             c.pick2 = *p;
             c.radius = std::max(radius_, ctx.pick_radius());
             c.group = ctx.group_id();
+            c.associative = true;
             ctx.submit(c);
             done_ = true;
         }
         return;
     case Tool::Boundary:
         if (const auto p = read_point(ctx, text)) {
-            ctx.submit(core::BoundaryCommand{*p, true, made_ > 0 ? ctx.new_group() : ctx.group_id()});
+            ctx.submit(core::BoundaryCommand{*p, true, made_ > 0 ? ctx.new_group() : ctx.group_id(), region_});
             ++made_;
             start(ctx);
         }
         return;
     }
+}
+
+void CenterObjectUiCommand::start(CommandContext& ctx) {
+    if (op_ == core::CenterObjectCommand::Op::Reassociate) {
+        ctx.set_prompt("Select center mark or centerline to reassociate: ");
+        return;
+    }
+    if (ctx.has_selection()) {
+        finish(ctx);
+        return;
+    }
+    select_.begin(ctx, op_ == core::CenterObjectCommand::Op::Reset ? "Select center marks or centerlines to reset: "
+                                                                   : "Select center marks or centerlines to disassociate: ");
+}
+
+void CenterObjectUiCommand::finish(CommandContext& ctx) {
+    core::CenterObjectCommand c;
+    c.op = op_;
+    std::copy(picks_.begin(), picks_.end(), c.picks.begin());
+    c.radius = ctx.pick_radius();
+    c.group = ctx.group_id();
+    ctx.submit(c);
+    done_ = true;
+}
+
+void CenterObjectUiCommand::selection_gesture(CommandContext& ctx) {
+    if (select_.gesture(ctx) == SelectObjectsPhase::Result::Done) {
+        finish(ctx);
+    }
+}
+
+void CenterObjectUiCommand::input(CommandContext& ctx, const std::string& text) {
+    if (select_.active()) {
+        if (select_.input(ctx, text) == SelectObjectsPhase::Result::Done) {
+            finish(ctx);
+        }
+        return;
+    }
+    if (trimmed(text).empty()) {
+        if (picks_.size() == 2) {
+            finish(ctx);
+        }
+        done_ = true;
+        return;
+    }
+    const auto p = read_point(ctx, text);
+    if (!p) {
+        return;
+    }
+    picks_.push_back(*p);
+    if (picks_.size() == 1) {
+        ctx.set_prompt("Select circle or arc, or the first line: ");
+    } else if (picks_.size() == 2 && ctx.hovered_kind() == core::EntityKind::Line) {
+        ctx.set_prompt("Select second line: ");
+    } else {
+        finish(ctx);
+    }
+}
+
+void CenterObjectUiCommand::cancel(CommandContext& ctx) {
+    ctx.echo("*Cancel*");
+    done_ = true;
 }
 
 void CenterBoundaryCommand::cancel(CommandContext& ctx) {
@@ -23188,7 +23319,7 @@ void HatchEditUiCommand::input(CommandContext& ctx, const std::string& text) {
     }
     case Step::BoundaryType:
         if (u == "R" || u == "REGION") {
-            ctx.echo("Regions are not available; the boundary is a polyline.");
+            region_ = true;
         } else if (!t.empty() && u != "P" && u != "POLYLINE") {
             ctx.echo("Enter Region or Polyline.");
             return;
@@ -23203,7 +23334,7 @@ void HatchEditUiCommand::input(CommandContext& ctx, const std::string& text) {
             ctx.echo("Enter Yes or No.");
             return;
         }
-        ctx.submit(core::HatchBoundaryCommand{ctx.group_id()});
+        ctx.submit(core::HatchBoundaryCommand{ctx.group_id(), region_});
         ctx.submit(core::HatchEditCommand{yes ? core::HatchEditCommand::Op::Associate : core::HatchEditCommand::Op::Disassociate,
                                           {}, true, {}, ctx.group_id()});
         done_ = true;

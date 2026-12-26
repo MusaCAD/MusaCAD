@@ -22,6 +22,7 @@
 #include "musacad/core/command.hpp"
 #include "musacad/core/image_decoder.hpp"
 #include "musacad/core/geometry_store.hpp"
+#include "musacad/core/region.hpp"
 #include "musacad/core/native_kernel_2d.hpp"
 #include "musacad/core/render_snapshot.hpp"
 #include "musacad/core/spatial_grid.hpp"
@@ -640,6 +641,23 @@ private:
     void join_close(EntityHandle h, std::uint64_t group);
     void apply_rotate(Vec2 base, double angle, std::uint64_t group, bool copy = false);
     void apply_scale(Vec2 base, double factor, std::uint64_t group, bool copy = false);
+    void apply_center_object(const CenterObjectCommand& c);
+    /// What the centre mark or centre line `h` is of, where it is in the drawing.
+    [[nodiscard]] std::optional<CenterObject> center_object_of(EntityHandle h) const;
+    EntityHandle make_center_object(const CenterObject& c, const EntityProps& props, std::uint64_t group);
+    EntityHandle remake_center_object(EntityHandle h, const CenterObject& c, std::uint64_t group);
+    [[nodiscard]] double center_mark_size() const;
+    /// After a command: the associative ones go with what it replaced. The undo list as the
+    /// command found it says which changes are its own.
+    void follow_center_objects(std::size_t groups, std::uint64_t group, std::size_t items);
+    void apply_region(const RegionCommand& c);
+    /// The boundary of the region `h` is, where it is in the drawing.
+    [[nodiscard]] std::optional<region::Loops> region_of(EntityHandle h) const;
+    EntityHandle make_region(const region::Loops& loops, const EntityProps& props, std::uint64_t group);
+    [[nodiscard]] std::string unique_block_name() const;
+    /// "Line", "Wipeout", "Array (Polar)", "Region": what the user calls it.
+    [[nodiscard]] std::string object_name(EntityHandle h) const;
+    std::vector<EntityHandle> subtract_from_; ///< SUBTRACT's first selection
     /// The selection made one associative array object. False, with nothing changed, when some
     /// of it cannot be in a block: the array is separate copies then.
     bool make_array_object(BlockArray array, ParameterValues values, Vec2 from, double turn, std::uint64_t group);

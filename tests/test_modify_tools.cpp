@@ -422,10 +422,10 @@ TEST_CASE("The modify and draw tools' prompts") {
     REQUIRE(h.last<CenterlineCommand>()->pick2 == Vec2{0, 10});
 
     h.proc.submit_line("BO");
-    REQUIRE(h.out.prompt == "Pick internal point: ");
+    REQUIRE(h.out.prompt == "Pick internal point or [Object type]: ");
     h.proc.submit_line("5,5");
     REQUIRE(h.last<BoundaryCommand>()->point == Vec2{5, 5});
-    REQUIRE(h.out.prompt == "Pick internal point: ");
+    REQUIRE(h.out.prompt == "Pick internal point or [Object type]: ");
     h.proc.submit_line("");
     REQUIRE_FALSE(h.proc.has_active_command());
 }

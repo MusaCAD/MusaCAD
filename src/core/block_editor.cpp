@@ -622,13 +622,35 @@ void GeometryEngine::append_dynamic_fields(SelectionSummary& summary) const {
     if (selection_.size() != 1) {
         return;
     }
+    if (const std::optional<region::Loops> loops = region_of(selection_.front())) {
+        summary.type_label = object_name(selection_.front());
+        for (const auto& [label, value] : {std::pair{"Area", region::area(*loops)}, std::pair{"Perimeter", region::perimeter(*loops)}}) {
+            PropertyField f;
+            f.id = dynamic_property(0, label[0] == 'A' ? 0 : 1);
+            f.group = "Geometry";
+            f.label = label;
+            f.value.num = value;
+            summary.fields.push_back(std::move(f));
+        }
+        return;
+    }
+    if (const std::optional<CenterObject> center = center_object_of(selection_.front())) {
+        summary.type_label = object_name(selection_.front());
+        PropertyField f;
+        f.id = dynamic_property(0, 0);
+        f.group = "Geometry";
+        f.label = "Associative";
+        f.value.text = center->follows ? "Yes" : "No";
+        summary.fields.push_back(std::move(f));
+        return;
+    }
     const std::optional<DynamicReference> ref = dynamic_reference(selection_.front());
     if (!ref) {
         return;
     }
     const DynamicBlock& dyn = store_.block(ref->source)->dynamic;
     if (dyn.array.kind != BlockArray::Kind::None) {
-        summary.type_label = array_kind_name(dyn.array.kind);
+        summary.type_label = object_name(selection_.front());
     }
     for (std::size_t i = 0; i < dyn.parameters.size() && i < ref->values.size(); ++i) {
         const BlockParameter& p = dyn.parameters[i];

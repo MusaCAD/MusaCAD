@@ -30,11 +30,11 @@
 #include <map>
 #include <span>
 #include <optional>
-#include <random>
 #include <unordered_set>
 #include <utility>
 #include <variant>
 
+#include "musacad/core/block_content.hpp"
 #include "musacad/core/block_resolve.hpp"
 #include "musacad/core/entity_bounds.hpp"
 #include "musacad/core/grips.hpp"
@@ -4143,6 +4143,18 @@ void GeometryEngine::apply_center_mark(const AddCenterMarkCommand& c) {
     }
     const DimStyle* st = store_.dimstyle(store_.current_dimstyle());
     const double m = c.size > 0.0 ? c.size : (st != nullptr ? st->arrow_size : 2.5) * 0.5;
+    if (c.associative) {
+        CenterObject mark;
+        mark.kind = CenterObject::Kind::Mark;
+        mark.size = m;
+        mark.center = ctr;
+        mark.radius = r;
+        (void)make_center_object(mark, fresh_props(), c.group);
+        redo_.clear();
+        geom_dirty_ = true;
+        report("Center mark added.");
+        return;
+    }
     std::vector<std::pair<Vec2, Vec2>> segs{{ctr - Vec2{m, 0.0}, ctr + Vec2{m, 0.0}},
                                             {ctr - Vec2{0.0, m}, ctr + Vec2{0.0, m}}};
     if (c.lines && r + m > 2.0 * m) {
@@ -4779,10 +4791,31 @@ void GeometryEngine::apply_blend(const BlendCommand& c) {
     report("Blend created.");
 }
 
+namespace {
+region::Loop loop_of_points(std::vector<Vec2> points) {
+    if (points.size() > 3 && distance(points.front(), points.back()) < 1e-9) {
+        points.pop_back();
+    }
+    std::vector<double> bulges(points.size(), 0.0);
+    return {std::move(points), std::move(bulges)};
+}
+} // namespace
+
 void GeometryEngine::apply_boundary(const BoundaryCommand& c) {
     const auto loops = boundary_loops(c.point);
     if (!loops) {
         report("No closed boundary found round that point.");
+        return;
+    }
+    if (c.region) {
+        region::Loops area;
+        for (std::size_t i = 0; i < loops->size() && (i == 0 || c.islands); ++i) {
+            area.push_back(loop_of_points((*loops)[i]));
+        }
+        (void)make_region(area, fresh_props(), c.group);
+        redo_.clear();
+        geom_dirty_ = true;
+        report("BOUNDARY created 1 region.");
         return;
     }
     std::size_t made = 0;
@@ -4821,6 +4854,20 @@ void GeometryEngine::apply_centerline(const CenterlineCommand& c) {
     Vec2 e = (l1->b + b2) * 0.5;
     if (distance(s, e) < 1e-9) {
         report("Those lines leave no centre line between them.");
+        return;
+    }
+    if (c.associative) {
+        CenterObject line;
+        line.kind = CenterObject::Kind::Line;
+        line.size = c.extension;
+        line.a1 = l1->a;
+        line.b1 = l1->b;
+        line.a2 = a2;
+        line.b2 = b2;
+        (void)make_center_object(line, fresh_props(), c.group);
+        redo_.clear();
+        geom_dirty_ = true;
+        report("Center line created.");
         return;
     }
     const Vec2 u = normalized(e - s);
@@ -5258,7 +5305,10 @@ void GeometryEngine::apply_area_query(const AreaQueryCommand& c) {
         }
         // Circles have an exact closed form; everything else is measured from the SAME
         // tessellation the renderer draws, so the reported area matches what is on screen.
-        if (h.kind == EntityKind::Circle) {
+        if (const std::optional<region::Loops> loops = region_of(h)) {
+            area = region::area(*loops);
+            length = region::perimeter(*loops);
+        } else if (h.kind == EntityKind::Circle) {
             const double r = store_.circle(h)->radius;
             area = kPi * r * r;
             length = kTwoPi * r;
@@ -5438,12 +5488,7 @@ std::string GeometryEngine::list_block(EntityHandle h) const {
     const EntityProps* pr = store_.props(h);
     const std::string layer =
         pr != nullptr && pr->layer < store_.layers().size() ? store_.layers()[pr->layer].name : "?";
-    std::string kind = store_.is_wipeout(h) ? "Wipeout" : kind_name(h.kind);
-    if (const std::optional<DynamicReference> ref = dynamic_reference(h)) {
-        if (const BlockArray::Kind array = store_.block(ref->source)->dynamic.array.kind; array != BlockArray::Kind::None) {
-            kind = array_kind_name(array);
-        }
-    }
+    std::string kind = object_name(h);
     for (char& ch : kind) {
         ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
     }
@@ -5476,6 +5521,11 @@ std::string GeometryEngine::list_block(EntityHandle h) const {
         if (pr->hidden()) {
             out += "    (hidden)";
         }
+    }
+    if (const std::optional<region::Loops> loops = region_of(h)) {
+        out += "\n                              Area: " + fmt_len(region::area(*loops));
+        out += "\n                         Perimeter: " + fmt_len(region::perimeter(*loops));
+        return out;
     }
     // The geometry, one item per line.
     const std::string geom = list_geometry(h);
@@ -5655,22 +5705,20 @@ void GeometryEngine::apply_massprop() {
     Vec2 hi{-1e300, -1e300};
     int shapes = 0;
     std::vector<Vec2> pts;
-    for (const EntityHandle h : selection_) {
+    // As fine as the size of the shape asks for: the figures are read, not looked at.
+    const auto finely = [&](const GeometryStore& st, EntityHandle h) {
         pts.clear();
-        kernel_.tessellate(store_, h, kDefaultTessTolerance * 0.25, pts);
-        if (pts.size() < 3) {
-            continue;
+        kernel_.tessellate(st, h, kDefaultTessTolerance * 0.25, pts);
+        double size = 0.0;
+        for (const Vec2 p : pts) {
+            size = std::max(size, distance(p, pts.front()));
         }
-        bool closed = distance(pts.front(), pts.back()) < 1e-9 || h.kind == EntityKind::Circle;
-        if (h.kind == EntityKind::Polyline) {
-            closed = closed || store_.polyline(h)->closed;
+        if (size * 1e-7 < kDefaultTessTolerance * 0.25) {
+            pts.clear();
+            kernel_.tessellate(st, h, size * 1e-7, pts);
         }
-        if (!closed) {
-            continue;
-        }
-        if (distance(pts.front(), pts.back()) < 1e-9) {
-            pts.pop_back();
-        }
+    };
+    const auto add = [&](double part) { // -1 for a hole
         double a = 0.0;
         double mx = 0.0;
         double my = 0.0;
@@ -5692,7 +5740,7 @@ void GeometryEngine::apply_massprop() {
             hi.x = std::max(hi.x, p.x);
             hi.y = std::max(hi.y, p.y);
         }
-        const double sign = a < 0.0 ? -1.0 : 1.0; // orientation-free
+        const double sign = a < 0.0 ? -part : part; // orientation-free
         A += sign * a / 2.0;
         Mx += sign * mx / 6.0;
         My += sign * my / 6.0;
@@ -5701,9 +5749,43 @@ void GeometryEngine::apply_massprop() {
         Ixy += sign * ixy / 24.0;
         per += path_length(pts, true);
         ++shapes;
+    };
+    for (const EntityHandle h : selection_) {
+        if (const std::optional<region::Loops> loops = region_of(h)) {
+            for (std::size_t i = 0; i < loops->size(); ++i) {
+                GeometryStore one;
+                const region::Loop& loop = (*loops)[i];
+                finely(one, one.add_polyline(loop.points, loop.bulges, true));
+                if (pts.size() < 3) {
+                    continue;
+                }
+                if (distance(pts.front(), pts.back()) < 1e-9) {
+                    pts.pop_back();
+                }
+                region::Loops others = *loops;
+                others.erase(others.begin() + static_cast<std::ptrdiff_t>(i));
+                add(region::contains(others, (pts[0] + pts[1]) * 0.5) ? -1.0 : 1.0);
+            }
+            continue;
+        }
+        finely(store_, h);
+        if (pts.size() < 3) {
+            continue;
+        }
+        bool closed = distance(pts.front(), pts.back()) < 1e-9 || h.kind == EntityKind::Circle;
+        if (h.kind == EntityKind::Polyline) {
+            closed = closed || store_.polyline(h)->closed;
+        }
+        if (!closed) {
+            continue;
+        }
+        if (distance(pts.front(), pts.back()) < 1e-9) {
+            pts.pop_back();
+        }
+        add(1.0);
     }
     if (shapes == 0 || A < 1e-12) {
-        report("MASSPROP: select closed objects (circles, closed polylines, ellipses or closed splines).");
+        report("MASSPROP: select regions or closed objects (circles, closed polylines, ellipses or closed splines).");
         return;
     }
     const double cx = Mx / A;
@@ -6644,19 +6726,7 @@ bool GeometryEngine::make_array_object(BlockArray array, ParameterValues values,
             props.layer = store_.current_layer();
         }
     }
-    const auto used = [&](const std::string& name) {
-        for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
-            if (same_table_name(store_.block(i)->name, name)) {
-                return true;
-            }
-        }
-        return false;
-    };
-    // A number of its own, so an array pasted into another drawing does not meet a namesake.
-    std::random_device random;
-    do {
-        def.name = "*U" + std::to_string(random());
-    } while (used(def.name));
+    def.name = unique_block_name();
     const Vec2 at = def.base;
     const std::uint16_t source = store_.add_block(def);
     const std::uint16_t block = dynamic_instance(source, std::move(values));
@@ -9257,7 +9327,6 @@ void GeometryEngine::apply_purge(const PurgeCommand& c) {
 // coordinates with the picked base point as the definition's base, so replacing the
 // originals with one insert AT that base (scale 1, rotation 0) leaves every stroke where
 // it was -- the insert transform is world = pos + R(S(local - base)). One undo group.
-namespace {
 void collect_block_content_from(const GeometryStore& st, const std::vector<EntityHandle>& handles,
                                 BlockContent& content, std::vector<EntityHandle>& taken,
                                 int& skipped) {
@@ -9341,6 +9410,7 @@ void collect_block_content_from(const GeometryStore& st, const std::vector<Entit
     }
 }
 
+namespace {
 /// Every live model-space entity of the kinds a block can hold, in arena order.
 std::vector<EntityHandle> block_material(const GeometryStore& st) {
     std::vector<EntityHandle> out;
@@ -19247,6 +19317,20 @@ void GeometryEngine::apply_hatch_from_selection(const std::string& pattern, doub
             continue;
         }
         std::vector<Vec2> loop;
+        if (const std::optional<region::Loops> bounds = region_of(h)) {
+            for (const region::Loop& l : *bounds) {
+                GeometryStore one;
+                loop.clear();
+                kernel_.tessellate(one, one.add_polyline(l.points, l.bulges, true), tol, loop);
+                if (loop.size() > 1 && distance(loop.front(), loop.back()) < 1e-9) {
+                    loop.pop_back();
+                }
+                if (loop.size() >= 3) {
+                    loops.push_back(loop);
+                }
+            }
+            continue;
+        }
         if (h.kind == EntityKind::Polyline) {
             const PolylineData* p = store_.polyline(h);
             if (p == nullptr || !p->closed) {
@@ -20118,10 +20202,17 @@ void GeometryEngine::apply(const Command& command) {
                          std::holds_alternative<LayerStateCommand>(command))) {
         layerp_before = LayerpState{store_.layers(), store_.layers()[store_.current_layer()].name};
     }
+    const std::size_t undo_groups = undo_.size();
+    const std::uint64_t undo_id = undo_.empty() ? 0 : undo_.back().id;
+    const std::size_t undo_items = undo_.empty() ? 0 : undo_.back().items.size();
     apply_one(command);
-    if (dimassoc_ == 0 && !std::holds_alternative<UndoLastGroupCommand>(command) &&
-        !std::holds_alternative<RedoLastGroupCommand>(command)) {
+    const bool edits = !std::holds_alternative<UndoLastGroupCommand>(command) &&
+                       !std::holds_alternative<RedoLastGroupCommand>(command);
+    if (dimassoc_ == 0 && edits) {
         explode_new_dimensions(); // DIMASSOC 0: dimensions are drawn exploded
+    }
+    if (edits) {
+        follow_center_objects(undo_groups, undo_id, undo_items);
     }
     if (layerp_before && (layerp_before->layers != store_.layers() ||
                           layerp_before->current != store_.layers()[store_.current_layer()].name)) {
@@ -20323,7 +20414,7 @@ void GeometryEngine::apply_one(const Command& command) {
                         const std::string layer =
                             p != nullptr && p->layer < store_.layers().size() ? store_.layers()[p->layer].name : "";
                         pick_candidates_.push_back(
-                            {h, std::string(store_.is_wipeout(h) ? "Wipeout" : kind_name(h.kind)) + " (" + layer + ")"});
+                            {h, object_name(h) + " (" + layer + ")"});
                     }
                     if (pick_candidates_.size() < 2) {
                         pick_candidates_.clear(); // one object is no choice
@@ -20515,6 +20606,12 @@ void GeometryEngine::apply_one(const Command& command) {
             }
             if constexpr (std::is_same_v<T, MeasureQueryCommand>) {
                 apply_measure_query(c);
+            }
+            if constexpr (std::is_same_v<T, CenterObjectCommand>) {
+                apply_center_object(c);
+            }
+            if constexpr (std::is_same_v<T, RegionCommand>) {
+                apply_region(c);
             }
             if constexpr (std::is_same_v<T, MassPropQueryCommand>) {
                 apply_massprop();
@@ -22249,6 +22346,20 @@ void GeometryEngine::apply_one(const Command& command) {
                         continue;
                     }
                     const HatchData* hd = store_.hatch(h);
+                    if (c.region) {
+                        region::Loops area;
+                        for (const std::vector<Vec2>& loop : store_.hatch_loops(*hd)) {
+                            if (loop.size() >= 3) {
+                                area.push_back(loop_of_points(loop));
+                            }
+                        }
+                        if (!area.empty()) {
+                            const EntityProps look = hd->props; // the store may move it
+                            (void)make_region(area, look, c.group);
+                            ++made;
+                        }
+                        continue;
+                    }
                     for (const std::vector<Vec2>& loop : store_.hatch_loops(*hd)) {
                         if (loop.size() < 3) {
                             continue;

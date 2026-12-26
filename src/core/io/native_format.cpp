@@ -1531,6 +1531,20 @@ std::string serialize_native(const Document& doc) {
             s += ' ';
             append_uint(s, v);
         };
+        if (b.region) {
+            s += "BLOCKREGION\n"; // v52
+        }
+        if (b.center.kind != CenterObject::Kind::None) {
+            const CenterObject& c = b.center;
+            s += "BLOCKCENTER"; // v52
+            count(static_cast<std::uint64_t>(c.kind));
+            count(c.follows ? 1 : 0);
+            for (const double v : {c.size, c.center.x, c.center.y, c.radius, c.a1.x, c.a1.y, c.b1.x, c.b1.y, c.a2.x, c.a2.y,
+                                   c.b2.x, c.b2.y}) {
+                number(v);
+            }
+            s += '\n';
+        }
         if (b.dynamic.array.kind != BlockArray::Kind::None) {
             const BlockArray& a = b.dynamic.array;
             s += "DYNARRAY";
@@ -4119,6 +4133,27 @@ IoResult parse_native(std::string_view text, Document& out) {
                 return fail("malformed XREFFLAGS");
             }
             cur_block.xref_flags = static_cast<std::uint8_t>(flags);
+        } else if (key == "BLOCKCENTER") {
+            std::uint64_t kind = 0;
+            std::uint64_t follows = 0;
+            if (!in_block || tok.size() != 15 || !to_uint(tok[1], kind) || kind < 1 || kind > 2 || !to_uint(tok[2], follows)) {
+                return fail("malformed BLOCKCENTER");
+            }
+            CenterObject& c = cur_block.center;
+            c.kind = static_cast<CenterObject::Kind>(kind);
+            c.follows = follows != 0;
+            std::size_t at = 3;
+            for (double* v : {&c.size, &c.center.x, &c.center.y, &c.radius, &c.a1.x, &c.a1.y, &c.b1.x, &c.b1.y, &c.a2.x, &c.a2.y,
+                              &c.b2.x, &c.b2.y}) {
+                if (!to_double(tok[at++], *v)) {
+                    return fail("malformed BLOCKCENTER");
+                }
+            }
+        } else if (key == "BLOCKREGION") {
+            if (!in_block) {
+                return fail("BLOCKREGION outside a block");
+            }
+            cur_block.region = true;
         } else if (key == "DYNARRAY" || key == "DYNPARAMETER" || key == "DYNSTATE" || key == "DYNACTION" || key == "DYNVALUES") {
             if (!in_block) {
                 return fail(std::string(key) + " outside a block");
