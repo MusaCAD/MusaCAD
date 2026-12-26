@@ -8,6 +8,7 @@
 #include "musacad/core/text/parse_double.hpp"
 
 #include <charconv>
+#include <cmath>
 #include <cstdio>
 
 namespace musacad::command {
@@ -33,10 +34,16 @@ bool to_double(std::string_view s, double& out) {
     return core::parse_double_all(s, out);
 }
 
+// To four decimals, without the rounding noise of a turned UCS or an exponent for a large one.
 std::string fmt_point(core::Vec2 p) {
-    char buf[64];
-    std::snprintf(buf, sizeof(buf), "%.4g, %.4g", p.x, p.y);
-    return std::string(buf);
+    const auto number = [](double v) {
+        const double shown = std::round(v * 1e4) / 1e4;
+        if (shown == 0.0) {
+            return std::abs(v) < 1e-9 ? std::string("0") : core::format_double_g(v, 4);
+        }
+        return core::format_double_g(shown, 12);
+    };
+    return number(p.x) + ", " + number(p.y);
 }
 
 } // namespace
