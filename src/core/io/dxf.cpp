@@ -542,6 +542,23 @@ void emit_header(std::string& s, const Document& doc, std::uint64_t handseed) {
     code_d(s, 10, doc.insbase.x);
     code_d(s, 20, doc.insbase.y);
     code_d(s, 30, 0.0);
+    if (!doc.ucs.is_world()) {
+        std::string name; // the named one it is, if it is one
+        for (const NamedUcs& u : doc.named_ucs) {
+            name = u.ucs == doc.ucs ? u.name : name;
+        }
+        code(s, 9, "$UCSNAME");
+        code(s, 2, name);
+        const Vec2 x = doc.ucs.x_axis();
+        const std::pair<const char*, Vec2> parts[] = {
+            {"$UCSORG", doc.ucs.origin}, {"$UCSXDIR", x}, {"$UCSYDIR", {-x.y, x.x}}};
+        for (const auto& [var, v] : parts) {
+            code(s, 9, var);
+            code_d(s, 10, v.x);
+            code_d(s, 20, v.y);
+            code_d(s, 30, 0.0);
+        }
+    }
     code(s, 9, "$LIMMIN");
     code_d(s, 10, doc.limits_min.x);
     code_d(s, 20, doc.limits_min.y);
@@ -747,6 +764,16 @@ std::uint64_t emit_table_head(std::string& s, const char* name, long count) {
     return h;
 }
 thread_local std::uint64_t g_table = 0; // the table whose records are being written
+/// A UCS record's origin and axes: the points `code10`, + 1 and + 2.
+void emit_ucs(std::string& s, const Ucs& u, int code10) {
+    const Vec2 x = u.x_axis();
+    const Vec2 parts[] = {u.origin, x, {-x.y, x.x}};
+    for (int i = 0; i < 3; ++i) {
+        code_d(s, code10 + i, parts[i].x);
+        code_d(s, code10 + 10 + i, parts[i].y);
+        code_d(s, code10 + 20 + i, 0.0);
+    }
+}
 std::uint64_t emit_record_head(std::string& s, const char* type, const char* subclass, std::uint64_t given = 0) {
     code(s, 0, type);
     std::uint64_t h = given;
@@ -931,7 +958,13 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
     // transparency).
     g_table = emit_table_head(s, "VIEW", 0);
     code(s, 0, "ENDTAB");
-    g_table = emit_table_head(s, "UCS", 0);
+    g_table = emit_table_head(s, "UCS", static_cast<long>(doc.named_ucs.size()));
+    for (const NamedUcs& u : doc.named_ucs) {
+        emit_record_head(s, "UCS", "AcDbUCSTableRecord");
+        code(s, 2, u.name);
+        code_i(s, 70, 0);
+        emit_ucs(s, u.ucs, 10);
+    }
     code(s, 0, "ENDTAB");
     {
         const char* apps[] = {"ACAD", "AcAecLayerStandard", "AcCmTransparency"};
@@ -1737,6 +1770,9 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
         }
         if (d.oblique != 0.0 && !radial && kind != DimType::Angular && kind != DimType::Ordinate) {
             code_d(s, 52, to_degrees(d.oblique)); // the extension lines' angle
+        }
+        if (d.oblique != 0.0 && kind == DimType::Ordinate) {
+            code_d(s, 51, -to_degrees(d.oblique)); // the way back to the axes it measures along
         }
         if (kind == DimType::Linear) {
             code(s, 100, "AcDbRotatedDimension");
@@ -4178,6 +4214,7 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 // 10 is the origin it measures from, 14 the leader's end. (Files written by
                 // Musa CAD before had the leader's end in 10 as well: those measure from 0,0.)
                 d.origin = length(p10 - d.b) < 1e-9 ? Vec2{} : p10;
+                d.oblique = std::remainder(-to_radians(getd(body, 51, 0.0)), kTwoPi);
                 d.line_pt = d.b;
                 break;
             }
@@ -5260,6 +5297,15 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 doc.insbase = Vec2{to_d(q.value), to_d(pairs[i + 2].value)};
                 i += 3;
                 continue;
+            } else if ((var == "$UCSORG" || var == "$UCSXDIR") && q.code == 10 && i + 2 < n && pairs[i + 2].code == 20) {
+                const Vec2 v{to_d(q.value), to_d(pairs[i + 2].value)};
+                if (var == "$UCSORG") {
+                    doc.ucs.origin = v;
+                } else if (length(v) > 1e-9) { // seen from the side, it has no X axis in the plane
+                    doc.ucs.angle = std::atan2(v.y, v.x);
+                }
+                i += 3;
+                continue;
             } else if ((var == "$LIMMIN" || var == "$LIMMAX") && q.code == 10 && i + 2 < n && pairs[i + 2].code == 20) {
                 (var == "$LIMMIN" ? doc.limits_min : doc.limits_max) = Vec2{to_d(q.value), to_d(pairs[i + 2].value)};
                 i += 3;
@@ -5309,6 +5355,21 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 t.center = {getd(body, 12), getd(body, 22)};
                 t.height = getd(body, 40, 0.0);
                 doc.vports.push_back(t);
+            }
+            continue;
+        }
+        if (section == "TABLES" && p.value == "UCS") {
+            std::vector<Pair> body;
+            ++i;
+            while (i < n && pairs[i].code != 0) {
+                body.push_back(pairs[i]);
+                ++i;
+            }
+            const std::string* name = find(body, 2);
+            const Vec2 x{getd(body, 11, 1.0), getd(body, 21, 0.0)};
+            const Vec2 y{getd(body, 12, 0.0), getd(body, 22, 1.0)};
+            if (name != nullptr && !name->empty() && cross(x, y) > 1e-9) { // one seen from above
+                doc.named_ucs.push_back({*name, {{getd(body, 10), getd(body, 20)}, std::atan2(x.y, x.x)}});
             }
             continue;
         }

@@ -320,6 +320,8 @@ CommandRegistry CommandRegistry::make_default() {
     file_cmd({"TOOLPALETTES", "TP"}, "TOOLPALETTES", "assets/ribbon/settings.svg",
              "Open the Tool Palettes: commands, hatches and the drawing's blocks a click away (Ctrl+3).");
     file_cmd({"TOOLPALETTESCLOSE"}, "TOOLPALETTESCLOSE", "", "Close the Tool Palettes.");
+    reg({"UCS"}, [] { return std::make_unique<UcsUiCommand>(); }, "assets/ribbon/ucs.svg",
+        "Move or turn the coordinate system you draw in.");
     reg({"UCSICON"}, [] { return std::make_unique<UcsIconCommand>(); }, "assets/ribbon/view.svg",
         "Show or hide the UCS icon, at the origin or in the lower-left corner.");
     reg({"WORKSPACE"}, [] { return std::make_unique<WorkspaceCommand>(); }, "",

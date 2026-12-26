@@ -58,7 +58,8 @@ CoordParse parse_coordinate(std::string_view text, std::optional<core::Vec2> las
 }
 
 CoordParse parse_coordinate(std::string_view text, std::optional<core::Vec2> last,
-                            std::optional<double> cursor_bearing) {
+                            std::optional<double> cursor_bearing, const core::Ucs& ucs) {
+    const auto shown = [&](core::Vec2 p) { return fmt_point(ucs.to_ucs(p)); };
     CoordParse r;
     const std::string_view t = trim(text);
     if (t.empty()) {
@@ -72,7 +73,7 @@ CoordParse parse_coordinate(std::string_view text, std::optional<core::Vec2> las
         }
         r.point = *last;
         r.ok = true;
-        r.interpretation = fmt_point(r.point) + "  (the last point)";
+        r.interpretation = shown(r.point) + "  (the last point)";
         return r;
     }
     if (double dist = 0.0; t.front() != '@' && t.find(',') == std::string_view::npos &&
@@ -84,7 +85,7 @@ CoordParse parse_coordinate(std::string_view text, std::optional<core::Vec2> las
         }
         r.point = *last + core::Vec2{dist * std::cos(*cursor_bearing), dist * std::sin(*cursor_bearing)};
         r.ok = true;
-        r.interpretation = fmt_point(r.point) + "  (direct distance " + std::to_string(dist) + ")";
+        r.interpretation = shown(r.point) + "  (direct distance " + std::to_string(dist) + ")";
         return r;
     }
 
@@ -104,11 +105,11 @@ CoordParse parse_coordinate(std::string_view text, std::optional<core::Vec2> las
             r.error = "Malformed polar coordinate (expected @dist<angle).";
             return r;
         }
-        const double a = core::to_radians(angle_deg);
-        const core::Vec2 from = relative ? *last : core::Vec2{0.0, 0.0};
+        const double a = core::to_radians(angle_deg) + ucs.angle;
+        const core::Vec2 from = relative ? *last : ucs.origin;
         r.point = from + core::Vec2{dist * std::cos(a), dist * std::sin(a)};
         r.ok = true;
-        r.interpretation = fmt_point(r.point) + (relative ? "  (polar @" : "  (polar ") + std::to_string(dist) + "<" +
+        r.interpretation = shown(r.point) + (relative ? "  (polar @" : "  (polar ") + std::to_string(dist) + "<" +
                            std::to_string(angle_deg) + ")";
         return r;
     }
@@ -130,11 +131,11 @@ CoordParse parse_coordinate(std::string_view text, std::optional<core::Vec2> las
             r.error = "No previous point for a relative coordinate.";
             return r;
         }
-        r.point = *last + core::Vec2{a, b};
-        r.interpretation = fmt_point(r.point) + "  (relative @" + fmt_point({a, b}) + ")";
+        r.point = *last + ucs.turn_to_world({a, b});
+        r.interpretation = shown(r.point) + "  (relative @" + fmt_point({a, b}) + ")";
     } else {
-        r.point = core::Vec2{a, b};
-        r.interpretation = fmt_point(r.point);
+        r.point = ucs.to_world({a, b});
+        r.interpretation = shown(r.point);
     }
     r.ok = true;
     return r;

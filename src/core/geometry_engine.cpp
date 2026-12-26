@@ -1739,7 +1739,7 @@ void mirror_cmd(Command& c, Vec2 A, Vec2 B, bool mirrtext = false) {
                     }
                     x.text_angle = turned_dim_angle(t, kTwoPi);
                 }
-                if (x.oblique != 0.0) {
+                if (x.oblique != 0.0 && x.type != static_cast<std::uint8_t>(DimType::Ordinate)) {
                     x.oblique = turned_dim_angle(refl_ang(x.oblique), kPi);
                 }
             } else if constexpr (std::is_same_v<T, AddLeaderCommand>) {
@@ -1867,7 +1867,9 @@ void rotate_cmd(Command& c, Vec2 base, double ang) {
                 if (x.text_angle != 0.0) {
                     x.text_angle = turned_dim_angle(x.text_angle + ang, kTwoPi);
                 }
-                if (x.oblique != 0.0) {
+                if (x.type == static_cast<std::uint8_t>(DimType::Ordinate)) {
+                    x.oblique = std::remainder(x.oblique + ang, kTwoPi); // the axes it measures along
+                } else if (x.oblique != 0.0) {
                     x.oblique = turned_dim_angle(x.oblique + ang, kPi);
                 }
             } else if constexpr (std::is_same_v<T, AddLeaderCommand>) {
@@ -4800,6 +4802,111 @@ region::Loop loop_of_points(std::vector<Vec2> points) {
     return {std::move(points), std::move(bulges)};
 }
 } // namespace
+
+void GeometryEngine::apply_ucs(const UcsCommand& c) {
+    using Op = UcsCommand::Op;
+    const auto same = [](std::string_view a, std::string_view b) {
+        return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](char x, char y) {
+                   return std::toupper(static_cast<unsigned char>(x)) == std::toupper(static_cast<unsigned char>(y));
+               });
+    };
+    std::vector<Ucs>& before = ucs_before_[active_idx_ < doc_metas_.size() ? doc_metas_[active_idx_].id : 0];
+    const auto set = [&](const Ucs& u, bool remember) {
+        if (u == store_.ucs()) {
+            return;
+        }
+        if (remember) {
+            before.push_back(store_.ucs());
+            if (before.size() > 10) { // as many as AutoCAD keeps
+                before.erase(before.begin());
+            }
+        }
+        store_.set_ucs(u);
+        dirty_ = true;
+        geom_dirty_ = true;
+    };
+    std::vector<NamedUcs> named = store_.named_ucs();
+    switch (c.op) {
+    case Op::Set:
+        set(c.ucs, true);
+        return;
+    case Op::Previous:
+        if (before.empty()) {
+            report("No previous coordinate system saved.");
+            return;
+        }
+        set(before.back(), false);
+        before.pop_back();
+        return;
+    case Op::Save: {
+        const auto at = std::find_if(named.begin(), named.end(), [&](const NamedUcs& u) { return same(u.name, c.name); });
+        if (at != named.end()) {
+            at->ucs = store_.ucs();
+        } else {
+            named.push_back({c.name, store_.ucs()});
+        }
+        store_.set_named_ucs(std::move(named));
+        dirty_ = true;
+        geom_dirty_ = true;
+        return;
+    }
+    case Op::Delete:
+        if (std::erase_if(named, [&](const NamedUcs& u) { return same(u.name, c.name); }) == 0) {
+            report("Cannot find UCS \"" + c.name + "\".");
+            return;
+        }
+        store_.set_named_ucs(std::move(named));
+        dirty_ = true;
+        geom_dirty_ = true;
+        return;
+    case Op::FromObject:
+        break;
+    }
+    const EntityHandle h = pick_nearest(c.pick, c.radius);
+    if (h.is_null()) {
+        report("No object found there.");
+        return;
+    }
+    Ucs u = store_.ucs();
+    const auto along = [&](Vec2 from, Vec2 to) {
+        u.origin = from;
+        if (distance(from, to) > 1e-12) {
+            u.angle = std::atan2(to.y - from.y, to.x - from.x);
+        }
+    };
+    const auto nearer = [&](Vec2 a, Vec2 b) { return distance(c.pick, a) <= distance(c.pick, b); };
+    if (const LineData* l = store_.line(h)) {
+        nearer(l->a, l->b) ? along(l->a, l->b) : along(l->b, l->a);
+    } else if (const CircleData* k = store_.circle(h)) {
+        along(k->center, c.pick);
+    } else if (const ArcData* a = store_.arc(h)) {
+        const Vec2 s = a->center + Vec2{std::cos(a->start_angle), std::sin(a->start_angle)} * a->radius;
+        const Vec2 e = a->center + Vec2{std::cos(a->end_angle), std::sin(a->end_angle)} * a->radius;
+        along(a->center, nearer(s, e) ? s : e);
+    } else if (const PolylineData* p = store_.polyline(h)) {
+        const auto v = store_.vertices_of(*p);
+        along(v[0], v[1]);
+    } else if (const EllipseData* el = store_.ellipse(h)) {
+        along(el->center, el->center + el->major);
+    } else if (const PointData* pt = store_.point(h)) {
+        u.origin = pt->p;
+    } else if (const XlineData* x = store_.xline(h)) {
+        along(x->base, x->base + x->dir);
+    } else if (const TextData* t = store_.text_like(h)) {
+        u = {t->pos, t->rotation};
+    } else if (const InsertData* in = store_.insert(h)) {
+        u = {in->pos, in->rotation};
+    } else if (const DimData* d = store_.dimension(h); d != nullptr && distance(d->a, d->b) > 1e-12) {
+        along(d->a, d->b);
+        if (d->type == DimType::Linear) {
+            u.angle = d->aux >= kPi - 1e-9 ? 0.0 : d->aux; // the direction it measures along
+        }
+    } else {
+        report("That object has no coordinate system. Select a line, a curve, a text, a dimension or a block.");
+        return;
+    }
+    set(u, true);
+}
 
 void GeometryEngine::apply_boundary(const BoundaryCommand& c) {
     const auto loops = boundary_loops(c.point);
@@ -13983,7 +14090,7 @@ void GeometryEngine::apply_object_dimension(const AddObjectDimensionCommand& c) 
     if (static_cast<DimType>(c.type) == DimType::Linear) {
         const bool circle = d.aux < 0.0;
         d.aux = 0.0;
-        orient_linear_dim(d, c.line_angle, circle);
+        orient_linear_dim(d, c.line_angle, circle, c.axis);
     }
     if (static_cast<DimType>(c.type) == DimType::Angular) {
         const AngularFrom from = d.aux == -1.0 ? AngularFrom::Arc : d.aux == -2.0 ? AngularFrom::Points : AngularFrom::Lines;
@@ -22860,6 +22967,9 @@ void GeometryEngine::apply_one(const Command& command) {
                 std::snprintf(buf, sizeof(buf), "PDMODE=%u  PDSIZE=%.4f", static_cast<unsigned>(c.mode), c.size);
                 report(buf);
             }
+            if constexpr (std::is_same_v<T, UcsCommand>) {
+                apply_ucs(c);
+            }
             if constexpr (std::is_same_v<T, SetInsBaseCommand>) {
                 store_.set_insbase(c.base);
                 geom_dirty_ = true; // the snapshot carries it
@@ -23815,6 +23925,8 @@ void GeometryEngine::rebuild_and_publish() {
     buf.mline = MLineSettings{store_.mline_styles(), store_.current_mline_style(), store_.cmljust(), store_.cmlscale()};
     buf.current_mleader_style = store_.current_mleader_style();
     buf.insbase = store_.insbase();       // BASE
+    buf.ucs = store_.ucs();
+    buf.named_ucs = store_.named_ucs();
     buf.block_test = block_test_editor_ != nullptr;
     buf.block_editor = buf.block_test || (refedit_.active && refedit_.bedit);
     buf.edited_block = {refedit_.active && refedit_.bedit && !buf.block_test, refedit_.dynamic, refedit_.state};

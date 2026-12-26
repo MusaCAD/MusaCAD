@@ -105,6 +105,7 @@ public:
     /// UCSICON: 0 not drawn; bit 1 drawn; bit 2 at the origin when it is on screen, in the
     /// lower-left corner otherwise. `paper`: the paper-space triangle. Off until set, so the
     /// renderer's own tests and harnesses draw only what they ask for.
+    void set_ucs(const core::Ucs& u) { ucs_ = u; }
     void set_ucs_icon(int mode, bool paper) {
         ucs_icon_ = mode;
         ucs_paper_ = paper;
@@ -187,6 +188,7 @@ private:
     float device_pixel_ratio_ = 1.0f;        // Qt devicePixelRatio (HiDPI scaling)
     double grip_half_px_ = 5.0;              // GRIPSIZE; 0 = GRIPS off
     bool transparency_display_ = true;       // TRANSPARENCYDISPLAY
+    core::Ucs ucs_{};                        // the axes of the grid, the crosshairs and the icon
     int ucs_icon_ = 0;                       // UCSICON (bits: 1 on, 2 at the origin)
     bool ucs_paper_ = false;
     [[nodiscard]] float batch_alpha(const core::ColorBatch& b) const noexcept {

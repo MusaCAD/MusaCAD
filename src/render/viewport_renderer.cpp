@@ -612,7 +612,7 @@ void ViewportRenderer::render_view(const core::RenderSnapshot& snapshot, const C
             break;
         }
     }
-    const GridResult g = build_grid(camera, grid_settings_, snapshot.limits_min, snapshot.limits_max);
+    const GridResult g = build_grid(camera, grid_settings_, snapshot.limits_min, snapshot.limits_max, 4096, ucs_);
     const std::size_t minor_count = pack_segments(g.minor, scratch_);
     grid_minor_->upload(scratch_.data(), scratch_.size() * sizeof(float));
     std::size_t grid_bytes = scratch_.size() * sizeof(float);
@@ -809,11 +809,13 @@ void ViewportRenderer::draw_ucs_icon(GpuCommandBuffer& cmd, int width, int heigh
     const double len = 34.0 * k;
     const double margin = 12.0 * k;
     const double reach = len + 12.0 * k; // the axis and its letter
-    core::Vec2 o{margin + 2.0 * k, static_cast<double>(height) - margin - 2.0 * k};
+    const double in = ucs_paper_ || ucs_.angle == 0.0 ? 0.0 : reach;
+    core::Vec2 o{margin + 2.0 * k + in, static_cast<double>(height) - margin - 2.0 * k - in};
     if ((ucs_icon_ & 2) != 0 && !ucs_paper_) {
-        const core::Vec2 w0 = camera.world_to_screen({0.0, 0.0});
-        if (w0.x >= margin && w0.x + reach <= static_cast<double>(width) - margin && w0.y - reach >= margin &&
-            w0.y <= static_cast<double>(height) - margin) {
+        const core::Vec2 w0 = camera.world_to_screen(ucs_.origin);
+        const double left = ucs_.angle == 0.0 ? 0.0 : reach; // turned, it reaches out all round
+        if (w0.x - left >= margin && w0.x + reach <= static_cast<double>(width) - margin && w0.y - reach >= margin &&
+            w0.y + left <= static_cast<double>(height) - margin) {
             o = w0; // the whole icon fits there
         }
     }
@@ -833,9 +835,11 @@ void ViewportRenderer::draw_ucs_icon(GpuCommandBuffer& cmd, int width, int heigh
         edge(xs, xe, {xe.x - ah, xe.y + aw});
         edge(ys, ye, {ye.x - aw, ye.y + ah});
         edge(ys, ye, {ye.x + aw, ye.y + ah});
-        const double b = 6.0 * k; // the world's square
-        edge(xs, {o.x, o.y - b}, {o.x + b, o.y - b});
-        edge(xs, {o.x + b, o.y - b}, {o.x + b, o.y});
+        if (ucs_.is_world()) {
+            const double b = 6.0 * k; // the world's square
+            edge(xs, {o.x, o.y - b}, {o.x + b, o.y - b});
+            edge(xs, {o.x + b, o.y - b}, {o.x + b, o.y});
+        }
     }
     const core::Vec2 xl{xe.x + 2.0 * k + s, xe.y + s + 3.0 * k}; // "X" just past the tip, below
     edge(xs, {xl.x - s, xl.y - s}, {xl.x + s, xl.y + s});
@@ -844,6 +848,15 @@ void ViewportRenderer::draw_ucs_icon(GpuCommandBuffer& cmd, int width, int heigh
     edge(ys, {yl.x - s, yl.y - s}, yl);
     edge(ys, {yl.x + s, yl.y - s}, yl);
     edge(ys, yl, {yl.x, yl.y + s});
+    if (!ucs_paper_ && ucs_.angle != 0.0) {
+        const core::Vec2 x = ucs_.x_axis();
+        for (std::vector<core::Vec2>* part : {&xs, &ys}) {
+            for (core::Vec2& p : *part) {
+                const core::Vec2 d = p - o;
+                p = {o.x + d.x * x.x + d.y * x.y, o.y - d.x * x.y + d.y * x.x}; // y runs down
+            }
+        }
+    }
     cmd.bind_pipeline(*line_pipeline_);
     cmd.set_uniform_mat3("u_transform", screen_to_ndc(width, height));
     const auto draw = [&](const std::vector<core::Vec2>& seg, float r, float g, float bl) {
@@ -1180,10 +1193,15 @@ void ViewportRenderer::draw_crosshair_and_snap(GpuCommandBuffer& cmd, int width,
             static constexpr double kAxes[3][2] = {{90.0, 150.0}, {30.0, 150.0}, {90.0, 30.0}};
             const double reach = static_cast<double>(width + height);
             for (const double deg : kAxes[std::min<int>(grid_settings_.isoplane, 2)]) {
-                const double a = deg * 3.141592653589793 / 180.0;
+                const double a = deg * 3.141592653589793 / 180.0 + ucs_.angle;
                 const core::Vec2 d{std::cos(a) * reach, -std::sin(a) * reach};
                 edge(seg, {cx - d.x, cy - d.y}, {cx + d.x, cy + d.y});
             }
+        } else if (ucs_.angle != 0.0) { // along the axes of the UCS (screen y runs down)
+            const double reach = static_cast<double>(width + height);
+            const core::Vec2 d = ucs_.x_axis() * reach;
+            edge(seg, {cx - d.x, cy + d.y}, {cx + d.x, cy - d.y});
+            edge(seg, {cx - d.y, cy - d.x}, {cx + d.y, cy + d.x});
         } else {
             edge(seg, {0.0, cy}, {static_cast<double>(width), cy});  // horizontal
             edge(seg, {cx, 0.0}, {cx, static_cast<double>(height)}); // vertical

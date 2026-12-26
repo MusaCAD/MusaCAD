@@ -253,6 +253,11 @@ std::tuple<core::Vec2, core::Vec2, bool> ViewportWindow::limits() {
     return {limits_min_, limits_max_, limits_on_};
 }
 
+std::pair<core::Ucs, std::vector<core::NamedUcs>> ViewportWindow::coordinate_systems() {
+    std::scoped_lock lock(layers_mutex_);
+    return {ucs_, named_ucs_};
+}
+
 core::Vec2 ViewportWindow::insbase() {
     std::scoped_lock lock(layers_mutex_);
     return insbase_;
@@ -1791,6 +1796,8 @@ void ViewportWindow::publish_state(const core::RenderSnapshot& snap) {
         limits_max_ = snap.limits_max;
         limits_on_ = snap.limits_on;
         insbase_ = snap.insbase;
+        ucs_ = snap.ucs;
+        named_ucs_ = snap.named_ucs;
         data_links_ = snap.data_links;
         layer_used_ = snap.layer_used;
         text_styles_ = snap.text_styles;
@@ -2030,6 +2037,7 @@ bool ViewportWindow::render_frame(RenderSession& state) {
                                 rgb_of(gripcolor_.load()), rgb_of(griphot_.load()), rgb_of(griphover_.load()));
         renderer.set_transparency_display(transparencydisplay_.load() != 0);
         renderer.set_ucs_icon(ucsicon_.load(), snap.active_space != 0);
+        renderer.set_ucs(snap.active_space == 0 ? snap.ucs : core::Ucs{});
     }
     // VPORTS: in model space with more than one tile, every tile draws through its own
     // camera (a tile never framed yet is fitted to the drawing first).
@@ -3251,9 +3259,7 @@ void ViewportWindow::rebuild_overlay() {
             }
         }
         // A hot grip's stretch measured from the object: its length, angle and their changes.
-        const core::Vec2 cur_eff = command::dyn_grip_measured(pv)
-                                       ? command::grip_dyn_point(pv, cur, dyn_typed)
-                                       : command::apply_dyn_lock(pv, cur, dyn_typed[0], dyn_typed[1]);
+        const core::Vec2 cur_eff = command::dyn_point(pv, cur, dyn_typed, processor_->ucs());
         // Live STRETCH: stream the (ortho/snap/DYN-resolved) cursor delta to the geometry
         // thread, which previews the whole selection stretched by it. Only on change, so
         // a redraw that did not move the cursor does not resubmit the same preview.
@@ -3377,9 +3383,10 @@ void ViewportWindow::rebuild_overlay() {
                 if (pv.fixed_w > 0.0 && pv.fixed_h > 0.0) {
                     // RECTANGLE Dimensions/Area: fixed size; the cursor's quadrant relative
                     // to `a` flips which way the rectangle extends (NE/NW/SE/SW).
-                    const double sx = (cur.x >= a.x) ? 1.0 : -1.0;
-                    const double sy = (cur.y >= a.y) ? 1.0 : -1.0;
-                    b = {a.x + sx * pv.fixed_w, a.y + sy * pv.fixed_h};
+                    const core::Vec2 d = core::Ucs{a, pv.rect_rotation}.to_ucs(cur);
+                    b = {a.x + (d.x >= 0.0 ? pv.fixed_w : -pv.fixed_w), a.y + (d.y >= 0.0 ? pv.fixed_h : -pv.fixed_h)};
+                } else if (pv.rect_rotation != 0.0) {
+                    b = a + core::Ucs{a, pv.rect_rotation}.to_ucs(cur_eff); // its far corner is at the cursor
                 }
                 // The outline the commit will make: rotated about `a`, corners rounded or
                 // chamfered as RECTANG's [Fillet] / [Chamfer] are set.
@@ -3760,7 +3767,8 @@ void ViewportWindow::rebuild_overlay() {
                     // Horizontal or vertical as the cursor goes round the points, unless
                     // the author fixed the angle.
                     core::orient_linear_dim(d, pv.dim_angle_fixed ? std::optional<double>(pv.dim_angle)
-                                                                  : std::nullopt);
+                                                                  : std::nullopt,
+                                            false, pv.dim_axis);
                 }
                 ok = true;
             } else {
@@ -3811,7 +3819,7 @@ void ViewportWindow::rebuild_overlay() {
                             core::orient_linear_dim(d,
                                                     pv.dim_angle_fixed ? std::optional<double>(pv.dim_angle)
                                                                        : std::nullopt,
-                                                    pdim_aux_ < 0.0);
+                                                    pdim_aux_ < 0.0, pv.dim_axis);
                         }
                     }
                     ok = true;
@@ -3884,7 +3892,7 @@ void ViewportWindow::rebuild_overlay() {
                 return l > 1e-9 ? core::Vec2{v.x / l, v.y / l} : core::Vec2{0, 0};
             };
             const core::Vec2 rcenter = (a + b) * 0.5;
-            const std::vector<command::DynField> fields = command::dyn_fields(pv, cur_eff);
+            const std::vector<command::DynField> fields = command::dyn_fields(pv, cur_eff, processor_->ucs());
             for (const command::DynField& f : fields) {
                 render::DynLabel label;
                 label.anchor = f.anchor;
@@ -4148,8 +4156,8 @@ bool ViewportWindow::dyn_commit() {
     }
     const command::PreviewSpec& pv = processor_->preview();
     const std::string line = command::dyn_grip_measured(pv)
-                                 ? command::compose_grip_submit(pv, dyn_cursor_, typed)
-                                 : command::compose_dyn_submit(pv, dyn_cursor_, typed[0], typed[1]);
+                                 ? command::compose_grip_submit(pv, dyn_cursor_, typed, processor_->ucs())
+                                 : command::compose_dyn_submit(pv, dyn_cursor_, typed[0], typed[1], processor_->ucs());
     if (line.empty()) {
         return false;
     }
@@ -4643,13 +4651,14 @@ void ViewportWindow::build_sub_prompt_ui(render::CanvasCommandUI& ui) {
         const command::PreviewSpec& pv = processor_->preview();
         if (pv.kind != command::PreviewKind::None && !pv.points.empty()) {
             const core::Vec2 from = pv.kind == command::PreviewKind::Polyline ? pv.points.back() : pv.points[0];
-            const core::Vec2 d = at - from;
+            const core::Vec2 d = processor_->ucs().turn_to_ucs(at - from);
             value = dynpiformat_.load() == 1
                         ? core::units::format_length(d.x, u) + "," + core::units::format_length(d.y, u)
                         : core::units::format_length(core::length(d), u) + "<" +
                               core::units::format_angle(std::atan2(d.y, d.x), u);
         } else {
-            value = core::units::format_length(at.x, u) + "," + core::units::format_length(at.y, u);
+            const core::Vec2 there = processor_->ucs().to_ucs(at);
+            value = core::units::format_length(there.x, u) + "," + core::units::format_length(there.y, u);
         }
     }
     const bool dimensions = dyn_capturing();

@@ -36,6 +36,15 @@ struct DynField {
 /// same discipline as the properties and grips registries. Returns the positioned
 /// fields for the active rubber-band (empty when the command has no dimensional drag).
 [[nodiscard]] std::vector<DynField> dyn_fields(const PreviewSpec& pv, core::Vec2 cursor);
+/// These four with lengths, angles and coordinates in a UCS; `pv`, the cursor and the points
+/// given back are in the world's.
+[[nodiscard]] std::vector<DynField> dyn_fields(const PreviewSpec& pv, core::Vec2 cursor, const core::Ucs& ucs);
+[[nodiscard]] std::string compose_dyn_submit(const PreviewSpec& pv, core::Vec2 cursor, std::optional<double> primary,
+                                             std::optional<double> secondary, const core::Ucs& ucs);
+[[nodiscard]] core::Vec2 dyn_point(const PreviewSpec& pv, core::Vec2 cursor,
+                                   std::span<const std::optional<double>> typed, const core::Ucs& ucs);
+[[nodiscard]] std::string compose_grip_submit(const PreviewSpec& pv, core::Vec2 cursor,
+                                              std::span<const std::optional<double>> typed, const core::Ucs& ucs);
 
 /// Compose the coordinate string a typed field submits, EXACTLY as the cursor click
 /// would (`@w,h` rectangle, `@len<ang` line, `@rad<ang` circle). A typed value

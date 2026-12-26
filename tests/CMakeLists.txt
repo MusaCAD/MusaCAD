@@ -133,6 +133,7 @@ set(_musacad_test_files
     test_stretch.cpp
     test_array.cpp
     test_region.cpp
+    test_ucs.cpp
     test_divide.cpp
     test_polygon.cpp
     test_polyline_ops.cpp

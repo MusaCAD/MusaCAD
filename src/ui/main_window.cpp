@@ -605,6 +605,10 @@ void MainWindow::sync_from_engine() {
         const auto [lo, hi, on] = viewport_->limits();
         processor_->set_limits(lo, hi, on);
         processor_->set_insbase(viewport_->insbase());
+        {
+            auto [ucs, named] = viewport_->coordinate_systems();
+            processor_->drawing_ucs(ucs, std::move(named));
+        }
         std::vector<std::string> links;
         for (const core::DataLink& dl : viewport_->data_links()) {
             if (!dl.name.empty()) {
@@ -2535,7 +2539,7 @@ void MainWindow::cursor_tick() {
         // Only repaint the readout when the text actually changed.
         // In the drawing's display units (UNITS), like the inquiry commands.
         const QString t =
-            QString::fromStdString(core::units::format_point(tick_world_, viewport_->units()));
+            QString::fromStdString(core::units::format_point(processor_->ucs().to_ucs(tick_world_), viewport_->units()));
         if (t != coord_text_shown_ && coord_label_ != nullptr) {
             coord_text_shown_ = t;
             coord_label_->setText(t);

@@ -1221,6 +1221,25 @@ void MainWindow::build_ribbon() {
         vtools->add_placeholder(asset("view"), QStringLiteral("View\nCube"), RibbonTier::Secondary);
     }
 
+    RibbonPanel* coordinates = ribbon_->add_panel(view, QStringLiteral("Coordinates"), 48);
+    coordinates->set_representative_icon(asset("ucs"));
+    large(coordinates, QStringLiteral("UCS"), "UCS", "ucs");
+    {
+        QWidget* col = coordinates->add_column();
+        const auto option = [&](const QString& label, const char* key, const QString& tip) {
+            QToolButton* b = coordinates->add_small(col, asset("ucs"), label);
+            tag(b, "UCS");
+            b->setToolTip(tip);
+            connect(b, &QToolButton::clicked, this, [this, key] {
+                command_widget_->focus_input();
+                processor_->start_macro("UCS", {key});
+            });
+        };
+        option(QStringLiteral("World"), "W", Text::tr("<b>UCS World</b><br>Back to the drawing's own coordinate system."));
+        option(QStringLiteral("Object"), "OB", Text::tr("<b>UCS Object</b><br>Along a line, polyline, text or block."));
+        option(QStringLiteral("Named"), "NA", Text::tr("<b>UCS Named</b><br>Save, restore, list or delete coordinate systems."));
+    }
+
     RibbonPanel* named = ribbon_->add_panel(view, QStringLiteral("Named Views"), 50);
     named->set_representative_icon(asset("view"));
     large_split(named, QStringLiteral("Named\nViews"), "V",

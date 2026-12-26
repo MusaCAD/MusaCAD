@@ -113,7 +113,8 @@ struct DimLabel {
 /// horizontal); one placed to its left or right measures up it (pi/2, vertical). Off a
 /// corner, the side `line_pt` stands further out on decides; inside the box, its longer
 /// side is measured.
-[[nodiscard]] double linear_dim_auto_angle(Vec2 a, Vec2 b, Vec2 line_pt);
+/// `axis`: what counts as horizontal (the UCS's X axis).
+[[nodiscard]] double linear_dim_auto_angle(Vec2 a, Vec2 b, Vec2 line_pt, double axis = 0.0);
 
 /// The DimData::aux a linear dimension whose line runs at `angle` (radians) keeps: the
 /// angle taken into (0, pi], so a horizontal dimension is pi (0 means "from before v38").
@@ -140,7 +141,7 @@ void place_angular_dim(DimData& d, Vec2 at, AngularFrom from, std::optional<Vec2
 /// when the author chose one (Horizontal, Vertical, Rotated), else the automatic one.
 /// `circle`: `a` and `b` are the ends of a circle's horizontal diameter (DIMLINEAR of a
 /// circle) -- the box is the circle's, and they turn to the diameter the angle measures.
-void orient_linear_dim(DimData& d, std::optional<double> fixed, bool circle = false);
+void orient_linear_dim(DimData& d, std::optional<double> fixed, bool circle = false, double axis = 0.0);
 
 /// Formats a measurement with `precision` decimal places.
 [[nodiscard]] std::string format_measurement(double value, std::uint8_t precision);

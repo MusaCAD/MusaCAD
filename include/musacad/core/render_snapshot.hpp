@@ -21,6 +21,7 @@
 #include "musacad/core/named_view.hpp"
 #include "musacad/core/tiled_viewport.hpp"
 #include "musacad/core/text_style.hpp"
+#include "musacad/core/ucs.hpp"
 #include "musacad/core/units.hpp"
 #include "musacad/core/mline.hpp"
 #include "musacad/core/page_setup.hpp"
@@ -304,6 +305,8 @@ struct RenderSnapshot {
     Vec2 limits_max{420.0, 297.0};
     bool limits_on = false;             // LIMCHECK
     Vec2 insbase{0.0, 0.0};             // INSBASE (BASE)
+    Ucs ucs{};                          // UCS
+    std::vector<NamedUcs> named_ucs;
     bool block_editor = false;          // BEDIT is open
     bool block_test = false;            // temporary BTESTBLOCK session
     EditedBlock edited_block;           // BPARAMETER, BACTION, BVSTATE

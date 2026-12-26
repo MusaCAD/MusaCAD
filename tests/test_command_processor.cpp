@@ -204,10 +204,11 @@ TEST_CASE("RECTANGLE Rotation: fixed-size rectangle is rotated about the first c
     back.proc.cancel();
     const auto* pl = only_polyline(h);
     REQUIRE(pl != nullptr);
-    // (50,0) rotated +90 about origin -> (0,50); (50,30) -> (-30,50).
+    // (50,0) rotated +90 about origin -> (0,50). The pick at 10,10 is on the right of that
+    // side, and so is the rectangle: its far corner is at (30,50).
     REQUIRE(pl->points[1].x == Approx(0.0).margin(1e-9));
     REQUIRE(pl->points[1].y == Approx(50.0));
-    REQUIRE(pl->points[2].x == Approx(-30.0));
+    REQUIRE(pl->points[2].x == Approx(30.0));
     REQUIRE(pl->points[2].y == Approx(50.0));
 }
 

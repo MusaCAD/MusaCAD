@@ -216,9 +216,11 @@ TEST_CASE("#36: RECTANG wording, remembered defaults, and Rotation by picked poi
     REQUIRE(h.out.prompts.back() == "Specify second point: ");
     h.proc.submit_line("110,110");
     REQUIRE(h.out.prompts.back() == "Specify other corner point or [Area/Dimensions/Rotation]: ");
-    h.proc.submit_line("10,0"); // a corner 10 along x, turned 45 degrees: (7.07, 7.07)
+    h.proc.submit_line("10,0"); // the far corner is where it is picked, whatever the turn
     const auto& rot = std::get<AddPolylineCommand>(h.cmds.at(2));
-    REQUIRE(has_pt(rot.points, {10.0 / std::sqrt(2.0), 10.0 / std::sqrt(2.0)}));
+    REQUIRE(has_pt(rot.points, {10.0, 0.0}));
+    REQUIRE(has_pt(rot.points, {5.0, 5.0}));
+    REQUIRE(has_pt(rot.points, {5.0, -5.0}));
     h.proc.submit_line("REC");
     h.proc.submit_line("0,0");
     h.proc.submit_line("R");

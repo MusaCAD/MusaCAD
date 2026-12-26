@@ -385,4 +385,51 @@ bool prompt_asks_point(std::string_view prompt) {
     return false;
 }
 
+namespace {
+/// What the fields are worked out from, in the UCS's coordinates.
+PreviewSpec in_ucs(const PreviewSpec& pv, const core::Ucs& ucs) {
+    PreviewSpec out = pv;
+    for (core::Vec2& p : out.points) {
+        p = ucs.to_ucs(p);
+    }
+    if (out.grip_anchor) {
+        out.grip_anchor = ucs.to_ucs(*out.grip_anchor);
+    }
+    return out;
+}
+} // namespace
+
+std::vector<DynField> dyn_fields(const PreviewSpec& pv, core::Vec2 cursor, const core::Ucs& ucs) {
+    if (ucs.is_world()) {
+        return dyn_fields(pv, cursor);
+    }
+    std::vector<DynField> out = dyn_fields(in_ucs(pv, ucs), ucs.to_ucs(cursor));
+    for (DynField& f : out) {
+        f.anchor = ucs.to_world(f.anchor);
+    }
+    return out;
+}
+
+std::string compose_dyn_submit(const PreviewSpec& pv, core::Vec2 cursor, std::optional<double> primary,
+                               std::optional<double> secondary, const core::Ucs& ucs) {
+    return ucs.is_world() ? compose_dyn_submit(pv, cursor, primary, secondary)
+                          : compose_dyn_submit(in_ucs(pv, ucs), ucs.to_ucs(cursor), primary, secondary);
+}
+
+core::Vec2 dyn_point(const PreviewSpec& pv, core::Vec2 cursor, std::span<const std::optional<double>> typed,
+                     const core::Ucs& ucs) {
+    const auto at = [&](const PreviewSpec& spec, core::Vec2 cur) {
+        return dyn_grip_measured(spec) ? grip_dyn_point(spec, cur, typed)
+                                       : apply_dyn_lock(spec, cur, typed.empty() ? std::nullopt : typed[0],
+                                                        typed.size() > 1 ? typed[1] : std::nullopt);
+    };
+    return ucs.is_world() ? at(pv, cursor) : ucs.to_world(at(in_ucs(pv, ucs), ucs.to_ucs(cursor)));
+}
+
+std::string compose_grip_submit(const PreviewSpec& pv, core::Vec2 cursor, std::span<const std::optional<double>> typed,
+                                const core::Ucs& ucs) {
+    return ucs.is_world() ? compose_grip_submit(pv, cursor, typed)
+                          : compose_grip_submit(in_ucs(pv, ucs), ucs.to_ucs(cursor), typed);
+}
+
 } // namespace musacad::command

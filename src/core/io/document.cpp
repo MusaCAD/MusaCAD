@@ -218,6 +218,8 @@ Document document_from_store(const GeometryStore& store) {
     doc.limits_max = store.limits_max();
     doc.limits_on = store.limits_on();
     doc.insbase = store.insbase();
+    doc.ucs = store.ucs();
+    doc.named_ucs = store.named_ucs();
     doc.attdisp = store.attdisp();
     doc.image_frame = store.image_frame();
     doc.layouts = store.layouts();
@@ -570,6 +572,8 @@ void populate_store(GeometryStore& store, const Document& doc) {
     store.set_point_display(doc.pdmode, doc.pdsize);
     store.set_limits(doc.limits_min, doc.limits_max, doc.limits_on);
     store.set_insbase(doc.insbase);
+    store.set_ucs(doc.ucs);
+    store.set_named_ucs(doc.named_ucs);
     store.set_attdisp(doc.attdisp);
     store.set_image_frame(doc.image_frame);
     if (!doc.layouts.empty()) {
