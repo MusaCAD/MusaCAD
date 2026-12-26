@@ -37,6 +37,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(ENABLE_SANITIZERS "Enable ASan+UBSan (Debug builds)" OFF)
 option(ENABLE_TSAN "Enable ThreadSanitizer (mutually exclusive with ENABLE_SANITIZERS)" OFF)
 option(MUSACAD_BUILD_TESTS "Build unit tests" OFF)
+option(MUSACAD_BUILD_LIBRARY "Build the shared library with the C API (include/musacad.h)" OFF)
+option(MUSACAD_BUILD_APP "Build Musa CAD itself; the library alone does not need Qt" ON)
 # The developer executables in tests/ (insertion benchmark, command demo, offscreen render and
 # plot checks, the SVG->PNG branding rasterizer). None of them ships, so a packaging build
 # (the Flatpak) turns them off and builds only what it installs.
@@ -84,6 +86,7 @@ include(EmbedShaders)
 # math uses our own types (Phase 2); the Catch2 test framework is fetched via
 # FetchContent and wired starting in Phase 2 when the first tests exist.
 # ---------------------------------------------------------------------------
+if(MUSACAD_BUILD_APP)
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets OpenGL OpenGLWidgets PrintSupport Network)
 # Vulkan headers/loader are located so the GPU-backend seam can be validated WHEN PRESENT, but
 # the active backend is OpenGL 4.1 Core and Vulkan is NOT linked into the binary (see
@@ -93,20 +96,27 @@ find_package(Vulkan)
 
 # Qt: automatic moc/uic/rcc handling for QObject-derived types.
 qt_standard_project_setup()
+endif()
 
 # ---------------------------------------------------------------------------
 # Targets.
 # ---------------------------------------------------------------------------
 add_subdirectory(src/core)
-add_subdirectory(src/render)
-add_subdirectory(src/command)
-add_subdirectory(src/ui)
-add_subdirectory(src/app)
+if(MUSACAD_BUILD_APP)
+    add_subdirectory(src/render)
+    add_subdirectory(src/command)
+    add_subdirectory(src/ui)
+    add_subdirectory(src/app)
+endif()
+if(MUSACAD_BUILD_LIBRARY)
+    enable_testing()
+    add_subdirectory(src/capi)
+endif()
 
 # tests/ holds the Catch2 unit tests (MUSACAD_BUILD_TESTS) and the developer tools
 # (MUSACAD_BUILD_DEV_TOOLS, on by default so the benchmark can be timed under the release
 # preset). The subdirectory gates each set internally.
-if((MUSACAD_BUILD_TESTS OR MUSACAD_BUILD_DEV_TOOLS) AND
+if(MUSACAD_BUILD_APP AND (MUSACAD_BUILD_TESTS OR MUSACAD_BUILD_DEV_TOOLS) AND
    EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests/CMakeLists.txt")
     enable_testing()
     add_subdirectory(tests)
@@ -117,7 +127,7 @@ endif()
 # metadata under CMAKE_INSTALL_PREFIX. The Flatpak builds from this (`cmake --install`);
 # Windows and macOS package through packaging/ instead.
 # ---------------------------------------------------------------------------
-if(UNIX AND NOT APPLE)
+if(MUSACAD_BUILD_APP AND UNIX AND NOT APPLE)
     include(GNUInstallDirs)
     install(TARGETS musacad_app RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
     # `musacad`, the name to type in a terminal.
