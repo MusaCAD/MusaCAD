@@ -271,8 +271,10 @@ TEST_CASE("parse_cli: --convert takes a drawing, an output and the DXF version")
     REQUIRE(o.mode == CliOptions::Mode::Convert);
     REQUIRE(o.input == "plan.musa");
     REQUIRE(o.output == "plan.dxf");
-    REQUIRE(o.r12);
-    REQUIRE_FALSE(parse({"musacad", "--convert", "a.musa", "a.dxf"}).r12);
+    REQUIRE(o.dxf_version == core::io::DxfVersion::R12);
+    REQUIRE(parse({"musacad", "--convert", "a.musa", "a.dxf", "--dxf-version", "2018"}).dxf_version ==
+            core::io::DxfVersion::R2018);
+    REQUIRE(parse({"musacad", "--convert", "a.musa", "a.dxf"}).dxf_version == core::io::DxfVersion::R2000);
     REQUIRE(parse({"musacad", "--convert", "a.dxf", "a.musa"}).error.empty());
     REQUIRE_FALSE(parse({"musacad", "--convert", "a.musa"}).error.empty());
     REQUIRE_FALSE(parse({"musacad", "--convert", "a.musa", "a.dwg"}).error.empty());

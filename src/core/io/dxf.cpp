@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Pranay Kiran
 
 #include "musacad/core/io/dxf.hpp"
+#include "musacad/core/io/dxf_encoding.hpp"
 #include "musacad/core/io/file_writer.hpp"
 #include "musacad/core/text/mtext.hpp"
 #include "musacad/core/text/text_frame.hpp"
@@ -122,10 +123,18 @@ std::vector<Vec2> tessellate_bspline(const std::vector<Vec2>& ctrl, int degree,
 
 // --- writing ---------------------------------------------------------------
 
+// The version being written, set for the length of serialize_dxf.
+thread_local DxfVersion g_version = DxfVersion::R2000;
+
 void code(std::string& s, int c, std::string_view value) {
     s += std::to_string(c);
     s += '\n';
-    s += value;
+    if (g_version < DxfVersion::R2007 &&
+        std::any_of(value.begin(), value.end(), [](char ch) { return static_cast<unsigned char>(ch) >= 0x80; })) {
+        s += dxf_escape_unicode(value);
+    } else {
+        s += value;
+    }
     s += '\n';
 }
 void code_d(std::string& s, int c, double v) {
@@ -421,6 +430,15 @@ constexpr std::uint64_t kMlineStyleDictHandle = 0x12;
 constexpr std::uint64_t kWipeoutVarsHandle = 0x13;
 constexpr std::uint64_t kGroupDictHandle = 0x14;
 
+// A dimension as drawn, in an anonymous block of its own (*D1, *D2 ...): AutoCAD draws a
+// dimension from its points, but other programs show what this block holds.
+struct DimBlock {
+    std::string name;
+    DimGeometry drawing;
+    std::uint64_t record = 0; ///< its BLOCK_RECORD
+};
+thread_local std::vector<DimBlock> g_dim_blocks; // each DocDim's, in order
+
 // Owners (330), as an AutoCAD 2000 file has them: a table's records belong to the table, an
 // entity to its block record -- *Model_Space's, *Paper_Space's or, inside a BLOCK, that
 // block's (`g_owner`, 0 outside one). The records' handles are given with the BLOCK_RECORD
@@ -457,11 +475,33 @@ std::uint64_t emit_handle(std::string& s) {
     return h;
 }
 
+const char* acadver(DxfVersion v) {
+    switch (v) {
+    case DxfVersion::R12:
+        return "AC1009";
+    case DxfVersion::R2000:
+        return "AC1015";
+    case DxfVersion::R2004:
+        return "AC1018";
+    case DxfVersion::R2007:
+        return "AC1021";
+    case DxfVersion::R2010:
+        return "AC1024";
+    case DxfVersion::R2013:
+        return "AC1027";
+    case DxfVersion::R2018:
+        return "AC1032";
+    }
+    return "AC1015";
+}
+
 void emit_header(std::string& s, const Document& doc, std::uint64_t handseed) {
     code(s, 0, "SECTION");
     code(s, 2, "HEADER");
     code(s, 9, "$ACADVER");
-    code(s, 1, "AC1015"); // AutoCAD R2000 -- widely compatible
+    code(s, 1, acadver(g_version));
+    code(s, 9, "$DWGCODEPAGE");
+    code(s, 3, "ANSI_1252");
     code(s, 9, "$HANDSEED");
     code(s, 5, handle_hex(handseed));
     code(s, 9, "$LTSCALE");
@@ -511,6 +551,134 @@ void emit_header(std::string& s, const Document& doc, std::uint64_t handseed) {
     code_i("$LIMCHECK", doc.limits_on ? 1 : 0);
     code_i("$FILLMODE", doc.fillmode ? 1 : 0);
     code(s, 0, "ENDSEC");
+}
+
+struct VersionScope {
+    explicit VersionScope(DxfVersion v) { g_version = v; }
+    ~VersionScope() { g_version = DxfVersion::R2000; }
+    VersionScope(const VersionScope&) = delete;
+    VersionScope& operator=(const VersionScope&) = delete;
+};
+
+/// What a dimension's parts without a colour of their own are drawn with: told apart by being
+/// no colour anyone picks, and written ByBlock, so they take the dimension's.
+constexpr Rgb kDimOwnColor{1, 2, 3};
+
+/// Draws the dimensions into g_dim_blocks while the file is written.
+struct DimDrawings {
+    explicit DimDrawings(const Document& doc) {
+        g_dim_blocks.clear();
+        if (doc.dims.empty()) {
+            return;
+        }
+        std::set<std::string> taken;
+        for (const DocBlockDef& b : doc.block_defs) {
+            taken.insert(b.name);
+        }
+        Document part;
+        part.layers = doc.layers;
+        part.dimstyles = doc.dimstyles;
+        part.text_styles = doc.text_styles;
+        part.display_units = doc.display_units;
+        part.dims = doc.dims;
+        GeometryStore store;
+        populate_store(store, part);
+        const auto& dims = store.dimensions();
+        int number = 0;
+        for (std::uint32_t i = 0; i < dims.slot_count(); ++i) {
+            const DimData& d = dims.data()[i];
+            const DimStyle* st = store.dimstyle(d.style);
+            DimBlock b;
+            do {
+                b.name = "*D" + std::to_string(++number);
+            } while (taken.contains(b.name));
+            b.drawing = compute_dim_geometry(d, st != nullptr ? *st : DimStyle{}, kDimOwnColor, store.dim_text_parts(d));
+            g_dim_blocks.push_back(std::move(b));
+        }
+    }
+    ~DimDrawings() { g_dim_blocks.clear(); }
+    DimDrawings(const DimDrawings&) = delete;
+    DimDrawings& operator=(const DimDrawings&) = delete;
+};
+
+std::uint64_t emit_props(std::string& s, const Document& doc, const EntityProps& p);
+
+void emit_dim_drawing(std::string& s, const Document& doc, const DimGeometry& g) {
+    const auto head = [&](const char* type, Rgb color) {
+        code(s, 0, type);
+        EntityProps p;
+        p.set_color_by_layer(false);
+        p.color = color;
+        if (color == kDimOwnColor) {
+            p.set_color_by_block(true);
+        }
+        p.set_linetype_by_block(true);
+        p.set_lineweight_by_block(true);
+        emit_props(s, doc, p);
+    };
+    const auto lines = [&](const std::vector<Vec2>& pairs, Rgb color) {
+        for (std::size_t i = 0; i + 1 < pairs.size(); i += 2) {
+            head("LINE", color);
+            code(s, 100, "AcDbLine");
+            code_d(s, 10, pairs[i].x);
+            code_d(s, 20, pairs[i].y);
+            code_d(s, 30, 0.0);
+            code_d(s, 11, pairs[i + 1].x);
+            code_d(s, 21, pairs[i + 1].y);
+            code_d(s, 31, 0.0);
+        }
+    };
+    lines(g.ext_lines, g.ext_color);
+    lines(g.dim_lines, g.dim_color);
+    lines(g.arrow_lines, g.arrow_color);
+    for (std::size_t i = 0; i + 2 < g.arrow_fills.size(); i += 3) {
+        head("SOLID", g.arrow_color);
+        code(s, 100, "AcDbTrace");
+        for (std::size_t k = 0; k < 4; ++k) {
+            const Vec2 p = g.arrow_fills[i + std::min<std::size_t>(k, 2)];
+            code_d(s, 10 + static_cast<int>(k), p.x);
+            code_d(s, 20 + static_cast<int>(k), p.y);
+            code_d(s, 30 + static_cast<int>(k), 0.0);
+        }
+    }
+    const auto text = [&](const std::string& content, Vec2 at, double height, text::Justify justify) {
+        if (content.empty()) {
+            return;
+        }
+        DocText t;
+        t.pos = at;
+        t.height = height;
+        t.rotation = g.text_rotation;
+        t.justify = static_cast<std::uint8_t>(justify);
+        // The signs AutoCAD's own fonts have under a code.
+        for (std::size_t i = 0; i < content.size();) {
+            const std::string_view rest = std::string_view(content).substr(i);
+            const auto sign = [&](std::string_view from, std::string_view to) {
+                if (!rest.starts_with(from)) {
+                    return false;
+                }
+                t.content += to;
+                i += from.size();
+                return true;
+            };
+            if (!sign("\xE2\x8C\x80", "%%c") && !sign("\xC2\xB0", "%%d") && !sign("\xC2\xB1", "%%p")) {
+                t.content += content[i++];
+            }
+        }
+        head("TEXT", g.text_color);
+        code(s, 100, "AcDbText");
+        const int vertical = emit_text_place(s, doc, t, t.content);
+        code(s, 1, t.content);
+        emit_text_end(s, vertical);
+    };
+    if (!g.runs.empty()) {
+        for (const DimGeometry::TextRun& r : g.runs) {
+            text(r.text, r.pos, r.height, text::Justify::Left);
+        }
+        return;
+    }
+    text(g.label, g.text_pos, g.text_height, g.text_justify);
+    text(g.label2, g.label2_pos, g.text_height, g.text_justify);
 }
 
 bool has_wipeouts(const Document& doc) {
@@ -837,7 +1005,7 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
     const auto space_blocks = std::count_if(doc.block_defs.begin(), doc.block_defs.end(),
                                             [](const DocBlockDef& b) { return is_space_block(b.name); });
     g_table = emit_table_head(s, "BLOCK_RECORD",
-                              static_cast<long>(doc.block_defs.size()) + 2 - static_cast<long>(space_blocks));
+                              static_cast<long>(doc.block_defs.size() + g_dim_blocks.size()) + 2 - static_cast<long>(space_blocks));
     const auto block_record = [&](const std::string& name, std::uint8_t units) {
         const std::uint64_t h = emit_record_head(s, "BLOCK_RECORD", "AcDbBlockTableRecord");
         code(s, 2, name);
@@ -849,6 +1017,9 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
     g_block_records.clear();
     for (const DocBlockDef& b : doc.block_defs) {
         g_block_records.push_back(is_space_block(b.name) ? 0 : block_record(b.name, b.units));
+    }
+    for (DimBlock& b : g_dim_blocks) {
+        b.record = block_record(b.name, 0);
     }
     code(s, 0, "ENDTAB");
     code(s, 0, "ENDSEC");
@@ -1419,7 +1590,9 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
         code(s, 0, "DIMENSION");
         emit_props_at(EntityKind::Dimension, static_cast<std::size_t>(&d - doc.dims.data()), d.props);
         code(s, 100, "AcDbDimension");
-        code(s, 2, "*D0"); // anonymous block name (graphics regenerated by readers)
+        // The block that holds it as drawn, for the programs that do not draw one themselves.
+        const auto drawn = static_cast<std::size_t>(&d - doc.dims.data());
+        code(s, 2, drawn < g_dim_blocks.size() ? g_dim_blocks[drawn].name : "*D0");
         const auto kind = static_cast<DimType>(d.type);
         const bool radial = kind == DimType::Radius || kind == DimType::Diameter || kind == DimType::Jogged;
         // The groups by type, as AutoCAD lays them out. Linear and aligned: 10 on the
@@ -1667,7 +1840,23 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
                 enc += c;
             }
         }
-        code(s, 1, enc);
+        // At most 250 characters a line: the rest before it, in 3s. No code is cut in two.
+        if (g_version < DxfVersion::R2007) {
+            enc = dxf_escape_unicode(enc);
+        }
+        std::string_view rest = enc;
+        while (rest.size() > 250) {
+            std::size_t cut = 250;
+            while (cut > 200 && (rest[cut - 1] == '\\' || (static_cast<unsigned char>(rest[cut]) & 0xC0) == 0x80)) {
+                --cut;
+            }
+            if (const std::size_t at = rest.rfind("\\U+", cut - 1); at != std::string_view::npos && at + 7 > cut) {
+                cut = at;
+            }
+            code(s, 3, rest.substr(0, cut));
+            rest.remove_prefix(cut);
+        }
+        code(s, 1, rest);
     };
     for (const DocMText& m : doc.mtexts) {
         emit_mtext(m.block, m.content, m.props, m.font);
@@ -2307,6 +2496,18 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
             g_owner = 0;
             block_end(record, false);
         }
+        for (const DimBlock& b : g_dim_blocks) {
+            block_begin(b.record, b.name, false);
+            code_i(s, 70, 1);
+            code_d(s, 10, 0.0);
+            code_d(s, 20, 0.0);
+            code_d(s, 30, 0.0);
+            code(s, 3, b.name);
+            g_owner = b.record;
+            emit_dim_drawing(s, doc, b.drawing);
+            g_owner = 0;
+            block_end(b.record, false);
+        }
         code(s, 0, "ENDSEC");
     }
     refs.blocks_end = s.size();
@@ -2699,8 +2900,26 @@ bool parse_las(std::string_view text, LayerState& out, std::string& error) {
     return true;
 }
 
-std::string serialize_dxf(const Document& doc) {
+std::string dxf_version_name(DxfVersion version) {
+    return (version == DxfVersion::R12 ? "R" : "") + std::to_string(static_cast<int>(version));
+}
+
+std::optional<DxfVersion> dxf_version_named(std::string_view name) {
+    if (!name.empty() && (name.front() == 'R' || name.front() == 'r')) {
+        name.remove_prefix(1);
+    }
+    for (const DxfVersion v : kDxfVersions) {
+        if (name == std::to_string(static_cast<int>(v))) {
+            return v;
+        }
+    }
+    return std::nullopt;
+}
+
+std::string serialize_dxf(const Document& doc, DxfVersion version) {
     const LinetypeScope ltypes_scope(&doc.linetypes);
+    const VersionScope version_scope(version);
+    const DimDrawings drawn(doc);
     g_handle = 0x20;
     WriterRefs refs;
     std::string body;
@@ -2883,6 +3102,26 @@ IoResult parse_dxf(const std::string& text, Document& out) {
     }
     if (pairs.empty()) {
         return IoResult::failure("Empty or invalid DXF file.");
+    }
+    // Text that is not UTF-8 is in the code page the header names; \U+ codes are characters.
+    const bool utf8 = is_utf8(text);
+    std::string page = "ANSI_1252";
+    for (std::size_t k = 0; !utf8 && k + 1 < pairs.size(); ++k) {
+        if (pairs[k].code == 9 && pairs[k].value == "$DWGCODEPAGE") {
+            page = pairs[k + 1].value;
+            break;
+        }
+        if (pairs[k].code == 0 && pairs[k].value == "ENDSEC") {
+            break;
+        }
+    }
+    for (Pair& p : pairs) {
+        if (!utf8 && !is_utf8(p.value)) {
+            p.value = from_code_page(p.value, page);
+        }
+        if (p.value.find("\\U+") != std::string::npos) {
+            p.value = dxf_unescape_unicode(p.value);
+        }
     }
 
     Document doc;
@@ -5607,10 +5846,11 @@ IoResult save_dxf(const Document& doc, const std::string& path, DxfVersion versi
         d.source = name;
         d.bytes.clear();
     }
-    if (const IoResult written = write_file(path, serialize_dxf(copy)); !written.ok) {
+    if (const IoResult written = write_file(path, serialize_dxf(copy, version)); !written.ok) {
         return written;
     }
-    std::string msg = "Exported " + std::to_string(doc.entity_count()) + " entities to DXF";
+    std::string msg = "Exported " + std::to_string(doc.entity_count()) + " entities to " +
+                      (version == DxfVersion::R2000 ? std::string() : dxf_version_name(version) + " ") + "DXF";
     if (!doc.tables.empty()) {
         msg += "; " + std::to_string(doc.tables.size()) +
                (doc.tables.size() == 1 ? " table converted" : " tables converted") +

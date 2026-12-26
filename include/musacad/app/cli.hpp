@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "musacad/core/io/dxf.hpp"
+
 // The shipped binary's command line. Parsed BEFORE any Qt application object
 // exists, so `--help`, `--version` and `--check` work with no display and no
 // windowing system. Qt-free (core only) and its own target, so the parser is
@@ -60,7 +62,7 @@ struct CliOptions {
     bool check_json = false;   ///< --check --json: the report as JSON on stdout
     bool check_lines = false;  ///< --check --lines: lines through letters are problems too
     std::string output;        ///< --convert: the .dxf or .musa file to write
-    bool r12 = false;          ///< --convert --dxf-version R12
+    core::io::DxfVersion dxf_version = core::io::DxfVersion::R2000; ///< --convert --dxf-version
     std::string script; ///< --script: the .scr file to run
     std::string dump_path;     ///< --dump-wiki-data: where the JSON goes ("-" = stdout)
     std::string error;         ///< non-empty => usage error
@@ -79,7 +81,7 @@ struct CliOptions {
 ///   musacad --plot <file> <out.pdf> [--paper A4] [--portrait|--landscape]
 ///           [--scale 1:5 | --fit] [--window x0,y0,x1,y1 | --extents] [--monochrome]
 ///           (out.svg, out.png or out.jpg: [--dpi N] [--size WxH] [--background dark])
-///   musacad --convert <file> <out.dxf> [--dxf-version R12]   save as DXF or .musa
+///   musacad --convert <file> <out.dxf> [--dxf-version 2018]   save as DXF or .musa
 ///   musacad --script <file.scr> [<drawing>]   run a script without a window
 ///   musacad --dump-wiki-data <out.json>   the documentation's data (commands, ribbon, keys)
 ///   musacad --help | -h

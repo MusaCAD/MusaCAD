@@ -166,11 +166,12 @@ CliOptions parse_cli(int argc, const char* const* argv) {
             if (!need_value(i, a, v)) {
                 return o;
             }
-            if (v != "R12" && v != "r12" && v != "2000") {
-                o.error = "--dxf-version is R12 or 2000 (got \"" + std::string(v) + "\")";
+            const auto version = core::io::dxf_version_named(v);
+            if (!version) {
+                o.error = "--dxf-version is R12, 2000, 2004, 2007, 2010, 2013 or 2018 (got \"" + std::string(v) + "\")";
                 return o;
             }
-            o.r12 = v != "2000";
+            o.dxf_version = *version;
             have_version = true;
             continue;
         }
@@ -408,8 +409,9 @@ std::string help_text() {
            "  musacad --plot <drawing> <output> [plot options]\n"
            "                                   plot without a window (no display needed) to a\n"
            "                                   .pdf, .svg, .png or .jpg file\n"
-           "  musacad --convert <drawing> <output> [--dxf-version R12|2000]\n"
-           "                                   save a drawing as .dxf (2000 unless given) or .musa\n"
+           "  musacad --convert <drawing> <output> [--dxf-version VERSION]\n"
+           "                                   save a drawing as .dxf or .musa; the DXF version is\n"
+           "                                   R12, 2000 (unless given), 2004, 2007, 2010, 2013 or 2018\n"
            "  musacad --script <file.scr> [<drawing>]\n"
            "                                   run a script of commands without a window, on the\n"
            "                                   drawing or on a new one\n"
@@ -470,7 +472,7 @@ int convert_drawing(const CliOptions& o, std::string& message) {
     }
     const core::io::IoResult r =
         path_is_dxf(o.output)
-            ? core::io::save_dxf(doc, o.output, o.r12 ? core::io::DxfVersion::R12 : core::io::DxfVersion::R2000)
+            ? core::io::save_dxf(doc, o.output, o.dxf_version)
             : core::io::save_native(doc, o.output);
     message = o.output + ": " + r.message;
     return r.ok ? kExitOk : kExitOutput;

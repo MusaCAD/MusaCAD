@@ -16,14 +16,15 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Script files. `SCRIPT` runs the commands in a `.scr` file, with `RESUME`, `RSCRIPT` and
   `DELAY` as in AutoCAD. A line that fails stops the script and is named. `-PLOT` plots to a
   file from a script, and `musacad --script` runs one without a window (#172).
-- DXF export to R12, for CNC, laser and older programs that read nothing newer. Choose it in
-  the Export DXF window. What R12 has no object for is converted to lines, polylines, solids
-  and text, and the result says what was converted. `musacad --convert` saves a drawing as
-  DXF of either version from the command line (#171).
+- DXF export in the version you choose: R12, 2000, 2004, 2007, 2010, 2013 or 2018. The
+  Export DXF window lists them and remembers your choice, and `musacad --convert` writes them
+  from the command line. R12 is for CNC, laser and older programs that read nothing newer.
+  What R12 has no object for is converted to lines, polylines, solids and text, and the
+  result says what was converted (#171).
 - `ETRANSMIT` packs a drawing with its external references, images and data link files in
   one ZIP file or folder, ready to send. The paths in the copies are changed so everything
   opens from the new place. It lists missing files and the fonts used, and can bind the
-  references or add a DXF copy (#177).
+  references, add a DXF copy or include the font files whose license allows it (#177).
 - `XREF` **Bind** makes a reference part of the drawing, and **Path** points it at another
   file. Both can be undone (#174).
 - Opening a drawing that another Musa CAD has open says who has it, and offers to open it
@@ -75,6 +76,11 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 ### Fixed
 - Plotting, printing, plot preview and pictures copied to the clipboard from the program's
   window include attached images. Only `musacad --plot` had them before.
+- Dimensions in exported DXF files show in programs that do not draw them on their own. They
+  were missing there, because the file did not have them as drawn (#171).
+- Accented and other non-English letters in DXF files. Exported texts and layer names came out
+  garbled in some programs, and older files in Western, Central European, Cyrillic, Greek,
+  Turkish and Baltic code pages opened with wrong letters (#171).
 - Attribute values of blocks inside other blocks, and of blocks in an attached drawing, are
   kept. They showed the defaults, or wrong text, after opening the drawing again.
 - Data links with a relative path are found from the drawing's folder, not from the folder

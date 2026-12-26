@@ -9,6 +9,7 @@
 
 #include "musacad/command/command.hpp"
 #include "musacad/command/commands.hpp"
+#include "musacad/core/io/dxf.hpp"
 
 namespace musacad::command {
 
@@ -77,17 +78,17 @@ void WindowActionCommand::input(CommandContext& ctx, const std::string& text) {
     if (action_ == "EXPORT") {
         if (!file_) {
             file_ = t;
-            ctx.set_prompt("Enter DXF version [R12/2000] <2000>: ");
+            ctx.set_prompt("Enter DXF version [R12/2000/2004/2007/2010/2013/2018] <2000>: ");
             done_ = false;
             return;
         }
-        const bool r12 = t == "R12" || t == "r12" || t == "12";
-        if (!r12 && !t.empty() && t != "2000" && t != "R2000" && t != "r2000") {
+        const auto version = t.empty() ? core::io::DxfVersion::R2000 : core::io::dxf_version_named(t);
+        if (!version) {
             ctx.echo("Invalid option keyword.");
             done_ = false;
             return;
         }
-        report(ctx, host->script_action(r12 ? "EXPORT R12" : action_, *file_));
+        report(ctx, host->script_action("EXPORT " + core::io::dxf_version_name(*version), *file_));
         return;
     }
     if (confirm_) {
