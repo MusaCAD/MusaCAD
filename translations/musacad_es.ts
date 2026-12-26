@@ -12,6 +12,14 @@
         <translation type="unfinished">3 puntos</translation>
     </message>
     <message>
+        <source>A dimension that drives what it measures, by a number or an expression.</source>
+        <translation type="unfinished">Una cota que controla lo que mide, con un número o una expresión.</translation>
+    </message>
+    <message>
+        <source>A geometric relation that objects keep: parallel, tangent, equal and others.</source>
+        <translation type="unfinished">Una relación geométrica que los objetos conservan: paralelo, tangente, igual y otras.</translation>
+    </message>
+    <message>
         <source>A spline joining the ends of two objects, tangent (or smooth) to both.</source>
         <translation type="unfinished">Una spline que une los extremos de dos objetos, tangente (o suave) a ambos.</translation>
     </message>
@@ -142,6 +150,12 @@
     <message>
         <source>AutoSnap and AutoTrack: 8 polar tracking, 16 object snap tracking.</source>
         <translation type="unfinished">AutoSnap y AutoTrack: 8 rastreo polar, 16 rastreo de referencia a objetos.</translation>
+    </message>
+    <message>
+        <source>Auto
+Constrain</source>
+        <translation type="unfinished">Restringir
+automáticamente</translation>
     </message>
     <message>
         <source>Axis, End</source>
@@ -276,6 +290,10 @@
         <translation type="unfinished">Marca de centro</translation>
     </message>
     <message>
+        <source>Center marks and centerlines no longer follow the objects they are of.</source>
+        <translation type="unfinished">Las marcas de centro y las líneas de centro dejan de seguir a sus objetos.</translation>
+    </message>
+    <message>
         <source>Center, Diameter</source>
         <translation type="unfinished">Centro, diámetro</translation>
     </message>
@@ -330,6 +348,10 @@
     <message>
         <source>Change the case of the selected text: Sentence, lower, UPPER, Title or tOGGLE.</source>
         <translation type="unfinished">Cambia mayúsculas y minúsculas del texto designado: Oración, minúsculas, MAYÚSCULAS, Título o iNVERTIR.</translation>
+    </message>
+    <message>
+        <source>Change the items, rows, spacing or source objects of an associative array.</source>
+        <translation type="unfinished">Cambia los elementos, las filas, el espaciado o los objetos de origen de una matriz asociativa.</translation>
     </message>
     <message>
         <source>Change the justification of the selected text without moving it.</source>
@@ -460,6 +482,10 @@ de bloque</translation>
         <translation type="unfinished">Restringe el movimiento del cursor a horizontal y vertical.</translation>
     </message>
     <message>
+        <source>Constrain the selected objects the way they are drawn now.</source>
+        <translation type="unfinished">Restringe los objetos seleccionados tal como están dibujados ahora.</translation>
+    </message>
+    <message>
         <source>Construction Line</source>
         <translation type="unfinished">Línea auxiliar</translation>
     </message>
@@ -474,6 +500,10 @@ de bloque</translation>
     <message>
         <source>Convert the selected single-line text to one multiline text.</source>
         <translation type="unfinished">Convierte el texto de una línea designado en un solo texto de líneas múltiples.</translation>
+    </message>
+    <message>
+        <source>Coordinates</source>
+        <translation type="unfinished">Coordenadas</translation>
     </message>
     <message>
         <source>Copy</source>
@@ -512,8 +542,8 @@ de bloque</translation>
         <translation type="unfinished">Copiar con punto base</translation>
     </message>
     <message>
-        <source>Count the block references by name and attribute values into a table or a CSV file.</source>
-        <translation type="unfinished">Cuenta las referencias a bloques por nombre y valores de atributo en una tabla o un archivo CSV.</translation>
+        <source>Count blocks by their attributes, or objects by their properties, into a table or a CSV file.</source>
+        <translation type="unfinished">Cuenta bloques por sus atributos, u objetos por sus propiedades, en una tabla o un archivo CSV.</translation>
     </message>
     <message>
         <source>Create</source>
@@ -646,6 +676,10 @@ de bloque</translation>
     <message>
         <source>Data Link</source>
         <translation type="unfinished">Vínculo de datos</translation>
+    </message>
+    <message>
+        <source>Data extraction on the command line.</source>
+        <translation type="unfinished">Extracción de datos en la línea de comandos.</translation>
     </message>
     <message>
         <source>Datum</source>
@@ -864,6 +898,34 @@ restricciones</translation>
         <translation type="unfinished">Dibuja segmentos de línea anchos (una polilínea con grosor).</translation>
     </message>
     <message>
+        <source>Drive the angle between two lines.</source>
+        <translation type="unfinished">Controla el ángulo entre dos líneas.</translation>
+    </message>
+    <message>
+        <source>Drive the diameter of a circle or an arc.</source>
+        <translation type="unfinished">Controla el diámetro de un círculo o un arco.</translation>
+    </message>
+    <message>
+        <source>Drive the distance between two points, or the length of a line.</source>
+        <translation type="unfinished">Controla la distancia entre dos puntos, o la longitud de una línea.</translation>
+    </message>
+    <message>
+        <source>Drive the horizontal distance between two points.</source>
+        <translation type="unfinished">Controla la distancia horizontal entre dos puntos.</translation>
+    </message>
+    <message>
+        <source>Drive the horizontal or vertical distance between two points.</source>
+        <translation type="unfinished">Controla la distancia horizontal o vertical entre dos puntos.</translation>
+    </message>
+    <message>
+        <source>Drive the radius of a circle or an arc.</source>
+        <translation type="unfinished">Controla el radio de un círculo o un arco.</translation>
+    </message>
+    <message>
+        <source>Drive the vertical distance between two points.</source>
+        <translation type="unfinished">Controla la distancia vertical entre dos puntos.</translation>
+    </message>
+    <message>
         <source>Duplicate selected objects at a specified offset.</source>
         <translation type="unfinished">Duplica los objetos designados con un desfase precisado.</translation>
     </message>
@@ -890,6 +952,10 @@ restricciones</translation>
     <message>
         <source>Edit Aliases</source>
         <translation type="unfinished">Editar alias</translation>
+    </message>
+    <message>
+        <source>Edit Array</source>
+        <translation type="unfinished">Editar matriz</translation>
     </message>
     <message>
         <source>Edit Attribute</source>
@@ -1068,6 +1134,10 @@ texto</translation>
         <translation type="unfinished">Busca texto en el dibujo y lo reemplaza.</translation>
     </message>
     <message>
+        <source>Finish editing the source objects of an array, saving the changes or not.</source>
+        <translation type="unfinished">Termina de editar los objetos de origen de una matriz, guardando los cambios o no.</translation>
+    </message>
+    <message>
         <source>Format</source>
         <translation type="unfinished">Formato</translation>
     </message>
@@ -1102,6 +1172,10 @@ texto</translation>
     <message>
         <source>Give a block&apos;s references its attributes as they are now; the values they have are kept.</source>
         <translation type="unfinished">Da a las referencias de un bloque sus atributos actuales; se conservan los valores que tienen.</translation>
+    </message>
+    <message>
+        <source>Give center marks and centerlines their usual size again.</source>
+        <translation type="unfinished">Devuelve a las marcas de centro y las líneas de centro su tamaño habitual.</translation>
     </message>
     <message>
         <source>Give dimensions settings of their own (DIMTXT, DIMASZ ...), or clear theirs.</source>
@@ -1232,6 +1306,10 @@ texto</translation>
         <translation type="unfinished">Interfaz</translation>
     </message>
     <message>
+        <source>Intersect</source>
+        <translation type="unfinished">Intersecar</translation>
+    </message>
+    <message>
         <source>Isolate</source>
         <translation type="unfinished">Aislar</translation>
     </message>
@@ -1258,6 +1336,58 @@ texto</translation>
     <message>
         <source>Join collinear or connected objects into a single object.</source>
         <translation type="unfinished">Junta objetos colineales o conectados en un solo objeto.</translation>
+    </message>
+    <message>
+        <source>Join regions into one.</source>
+        <translation type="unfinished">Une regiones en una sola.</translation>
+    </message>
+    <message>
+        <source>Keep a circle or an arc tangent to a line, a circle or an arc.</source>
+        <translation type="unfinished">Mantiene un círculo o un arco tangente a una línea, un círculo o un arco.</translation>
+    </message>
+    <message>
+        <source>Keep a line, or two points, horizontal.</source>
+        <translation type="unfinished">Mantiene horizontal una línea o dos puntos.</translation>
+    </message>
+    <message>
+        <source>Keep a line, or two points, vertical.</source>
+        <translation type="unfinished">Mantiene vertical una línea o dos puntos.</translation>
+    </message>
+    <message>
+        <source>Keep a point or an object where it is.</source>
+        <translation type="unfinished">Mantiene un punto o un objeto donde está.</translation>
+    </message>
+    <message>
+        <source>Keep circles and arcs on one center.</source>
+        <translation type="unfinished">Mantiene círculos y arcos con el mismo centro.</translation>
+    </message>
+    <message>
+        <source>Keep lines the same length, or circles and arcs the same radius.</source>
+        <translation type="unfinished">Mantiene líneas con la misma longitud, o círculos y arcos con el mismo radio.</translation>
+    </message>
+    <message>
+        <source>Keep only the area regions share.</source>
+        <translation type="unfinished">Conserva solo el área que las regiones comparten.</translation>
+    </message>
+    <message>
+        <source>Keep two lines at a right angle.</source>
+        <translation type="unfinished">Mantiene dos líneas en ángulo recto.</translation>
+    </message>
+    <message>
+        <source>Keep two lines on one straight line.</source>
+        <translation type="unfinished">Mantiene dos líneas sobre una misma recta.</translation>
+    </message>
+    <message>
+        <source>Keep two lines parallel.</source>
+        <translation type="unfinished">Mantiene dos líneas paralelas.</translation>
+    </message>
+    <message>
+        <source>Keep two objects or points symmetric about a line.</source>
+        <translation type="unfinished">Mantiene dos objetos o puntos simétricos respecto a una línea.</translation>
+    </message>
+    <message>
+        <source>Keep two points together, or a point on an object.</source>
+        <translation type="unfinished">Mantiene dos puntos juntos, o un punto sobre un objeto.</translation>
     </message>
     <message>
         <source>Layer States</source>
@@ -1382,12 +1512,20 @@ de capa</translation>
         <translation type="unfinished">Hacer actual</translation>
     </message>
     <message>
+        <source>Make a center mark or centerline follow a circle, an arc or two lines.</source>
+        <translation type="unfinished">Hace que una marca de centro o una línea de centro siga a un círculo, un arco o dos líneas.</translation>
+    </message>
+    <message>
         <source>Make a workspace current, or save, rename, delete or list them.</source>
         <translation type="unfinished">Hace actual un espacio de trabajo, o los guarda, renombra, suprime o enumera.</translation>
     </message>
     <message>
         <source>Make lines, polylines and splines run the other way.</source>
         <translation type="unfinished">Invierte el sentido de líneas, polilíneas y splines.</translation>
+    </message>
+    <message>
+        <source>Make regions of closed shapes, or of objects whose ends meet.</source>
+        <translation type="unfinished">Crea regiones a partir de formas cerradas, o de objetos cuyos extremos se tocan.</translation>
     </message>
     <message>
         <source>Make the layer of the object picked the current layer.</source>
@@ -1404,6 +1542,14 @@ de capa</translation>
     <message>
         <source>Make the selection a block definition (replaced by an insert).</source>
         <translation type="unfinished">Convierte la selección en una definición de bloque (sustituida por una inserción).</translation>
+    </message>
+    <message>
+        <source>Make, edit and import plot style tables (.ctb), which say how each color plots.</source>
+        <translation type="unfinished">Crea, edita e importa tablas de estilos de trazado (.ctb), que indican cómo se traza cada color.</translation>
+    </message>
+    <message>
+        <source>Make, edit, rename, delete and list parameters at the command line.</source>
+        <translation type="unfinished">Crea, edita, cambia de nombre, elimina y lista parámetros en la línea de comandos.</translation>
     </message>
     <message>
         <source>Make
@@ -1446,6 +1592,10 @@ atributos</translation>
     <message>
         <source>Mark the centres of circles and arcs, with centre lines.</source>
         <translation type="unfinished">Marca los centros de círculos y arcos, con líneas de eje.</translation>
+    </message>
+    <message>
+        <source>Marks</source>
+        <translation type="unfinished">Marcas</translation>
     </message>
     <message>
         <source>Markup</source>
@@ -1508,6 +1658,10 @@ propiedades</translation>
     <message>
         <source>Move or rotate a dimension&apos;s text, or slide it Left, Right or to the Center.</source>
         <translation type="unfinished">Desplaza o gira el texto de una cota, o lo desliza a la izquierda, a la derecha o al centro.</translation>
+    </message>
+    <message>
+        <source>Move or turn the coordinate system you draw in.</source>
+        <translation type="unfinished">Desplaza o gira el sistema de coordenadas en el que se dibuja.</translation>
     </message>
     <message>
         <source>Move selected objects a specified distance and direction.</source>
@@ -1804,6 +1958,10 @@ puntos</translation>
         <translation type="unfinished">Trazar</translation>
     </message>
     <message>
+        <source>Plot Style Manager</source>
+        <translation type="unfinished">Administrador de estilos de trazado</translation>
+    </message>
+    <message>
         <source>Plot or print the drawing to paper or PDF.</source>
         <translation type="unfinished">Traza o imprime el dibujo en papel o PDF.</translation>
     </message>
@@ -1974,6 +2132,10 @@ puntos</translation>
     <message>
         <source>Remove Leader: take a leader away from a multileader.</source>
         <translation type="unfinished">Eliminar directriz: quita una directriz de una directriz múltiple.</translation>
+    </message>
+    <message>
+        <source>Remove every constraint of the selected objects.</source>
+        <translation type="unfinished">Quita todas las restricciones de los objetos seleccionados.</translation>
     </message>
     <message>
         <source>Remove unused layers from the drawing.</source>
@@ -2238,6 +2400,10 @@ bloque</translation>
         <translation type="unfinished">Mostrar u ocultar la rejilla (F7).</translation>
     </message>
     <message>
+        <source>Show or hide the marks of the geometric constraints.</source>
+        <translation type="unfinished">Muestra u oculta las marcas de las restricciones geométricas.</translation>
+    </message>
+    <message>
         <source>Show or hide the navigation bar: Pan and the Zoom tools at the drawing&apos;s right edge.</source>
         <translation type="unfinished">Mostrar u ocultar la barra de navegación: las herramientas Encuadre y Zoom en el borde derecho del dibujo.</translation>
     </message>
@@ -2348,6 +2514,10 @@ sólido</translation>
         <translation type="unfinished">Estirar o comprimir un texto entre dos puntos mediante su factor de anchura.</translation>
     </message>
     <message>
+        <source>Subtract</source>
+        <translation type="unfinished">Diferencia</translation>
+    </message>
+    <message>
         <source>Switch to model space.</source>
         <translation type="unfinished">Cambiar al espacio modelo.</translation>
     </message>
@@ -2382,6 +2552,10 @@ sólido</translation>
     <message>
         <source>Take in the dimension styles of a file DIMEX wrote.</source>
         <translation type="unfinished">Incorporar los estilos de cota de un archivo escrito por DIMEX.</translation>
+    </message>
+    <message>
+        <source>Take regions away from others.</source>
+        <translation type="unfinished">Quita unas regiones de otras.</translation>
     </message>
     <message>
         <source>Take the drawing to another unit, scaling its objects to match.</source>
@@ -2442,8 +2616,16 @@ bloque</translation>
         <translation type="unfinished">El Administrador de tipos de línea: los tipos de línea, el actual, las escalas de tipo de línea y Cargar... desde un archivo .lin.</translation>
     </message>
     <message>
+        <source>The Parameters Manager: named values and expressions behind the dimensional constraints.</source>
+        <translation type="unfinished">El Administrador de parámetros: los valores con nombre y las expresiones de las restricciones por cota.</translation>
+    </message>
+    <message>
         <source>The PolarSnap distance.</source>
         <translation type="unfinished">La distancia de PolarSnap.</translation>
+    </message>
+    <message>
+        <source>The annotation scale: annotative text, dimensions and symbols are sized for it.</source>
+        <translation type="unfinished">La escala de anotación: los textos, cotas y símbolos anotativos toman su tamaño de ella.</translation>
     </message>
     <message>
         <source>The area and perimeter of an object or of picked points (Arc, Length, Undo), with Add and Subtract running totals.</source>
@@ -2720,6 +2902,10 @@ herramientas</translation>
         <translation type="unfinished">Dos: vertical</translation>
     </message>
     <message>
+        <source>UCS</source>
+        <translation type="unfinished">SCP</translation>
+    </message>
+    <message>
         <source>UCS
 Icon</source>
         <translation type="unfinished">Icono
@@ -2728,6 +2914,10 @@ SCP</translation>
     <message>
         <source>Ungroup</source>
         <translation type="unfinished">Desagrupar</translation>
+    </message>
+    <message>
+        <source>Union</source>
+        <translation type="unfinished">Unión</translation>
     </message>
     <message>
         <source>Unisolate</source>
@@ -2800,6 +2990,10 @@ visibilidad</translation>
     <message>
         <source>What joins a polyline&apos;s segments where an offset has parted them: 0 extend, 1 arc, 2 bevel.</source>
         <translation type="unfinished">Qué une los segmentos de una polilínea donde un desfase los ha separado: 0 alargar, 1 arco, 2 chaflán.</translation>
+    </message>
+    <message>
+        <source>Whether ARRAY makes one associative array (1) or separate copies (0).</source>
+        <translation type="unfinished">Si ARRAY crea una matriz asociativa (1) o copias independientes (0).</translation>
     </message>
     <message>
         <source>Whether FILLET and CHAMFER trim the objects to the corner (1) or leave them as they are (0).</source>
@@ -2981,8 +3175,16 @@ visibilidad</translation>
         <translation type="unfinished">  1. Científico  2. Decimal  3. Pies y pulgadas  4. Arquitectónico  5. Fraccionario</translation>
     </message>
     <message>
+        <source>  None</source>
+        <translation type="unfinished">  Ninguno</translation>
+    </message>
+    <message>
         <source>  Standard</source>
         <translation type="unfinished">  Standard</translation>
+    </message>
+    <message>
+        <source>  &quot;%1&quot;  Origin = %2,%3  X Axis = %4</source>
+        <translation type="unfinished">&quot;%1&quot;  Origen = %2,%3  Eje X = %4</translation>
     </message>
     <message>
         <source>#,##0 ;[Red](#,##0)</source>
@@ -3071,6 +3273,14 @@ visibilidad</translation>
     <message>
         <source>%1 boundary created.</source>
         <translation type="unfinished">%1 contorno creado.</translation>
+    </message>
+    <message>
+        <source>%1 constraint removed.</source>
+        <translation type="unfinished">%1 restricción eliminada.</translation>
+    </message>
+    <message>
+        <source>%1 constraints removed.</source>
+        <translation type="unfinished">%1 restricciones eliminadas.</translation>
     </message>
     <message>
         <source>%1 copied to clipboard.</source>
@@ -3429,6 +3639,10 @@ visibilidad</translation>
         <translation type="unfinished">%1 objeto suprimido de %2. La capa vacía permanece hasta usar PURGE (para que UNDO pueda recuperar los objetos).</translation>
     </message>
     <message>
+        <source>%1 object disassociated.</source>
+        <translation type="unfinished">%1 objeto desasociado.</translation>
+    </message>
+    <message>
         <source>%1 object flattened.</source>
         <translation type="unfinished">%1 objeto aplanado.</translation>
     </message>
@@ -3451,6 +3665,10 @@ visibilidad</translation>
     <message>
         <source>%1 object on the clipboard.</source>
         <translation type="unfinished">%1 objeto en el portapapeles.</translation>
+    </message>
+    <message>
+        <source>%1 object reset.</source>
+        <translation type="unfinished">%1 objeto restablecido.</translation>
     </message>
     <message>
         <source>%1 object reversed.</source>
@@ -3517,6 +3735,10 @@ visibilidad</translation>
         <translation type="unfinished">%1 objetos suprimidos de %2. La capa vacía permanece hasta usar PURGE (para que UNDO pueda recuperar los objetos).</translation>
     </message>
     <message>
+        <source>%1 objects disassociated.</source>
+        <translation type="unfinished">%1 objetos desasociados.</translation>
+    </message>
+    <message>
         <source>%1 objects flattened.</source>
         <translation type="unfinished">%1 objetos aplanados.</translation>
     </message>
@@ -3539,6 +3761,10 @@ visibilidad</translation>
     <message>
         <source>%1 objects on the clipboard.</source>
         <translation type="unfinished">%1 objetos en el portapapeles.</translation>
+    </message>
+    <message>
+        <source>%1 objects reset.</source>
+        <translation type="unfinished">%1 objetos restablecidos.</translation>
     </message>
     <message>
         <source>%1 objects reversed.</source>
@@ -3833,6 +4059,10 @@ visibilidad</translation>
         <translation type="unfinished">1 objeto copiado de la referencia a bloque.</translation>
     </message>
     <message>
+        <source>1 object reassociated.</source>
+        <translation type="unfinished">1 objeto reasociado.</translation>
+    </message>
+    <message>
         <source>1.  Decimal degrees          45.0000</source>
         <translation type="unfinished">1.  Grados decimales         45.0000</translation>
     </message>
@@ -3937,6 +4167,10 @@ visibilidad</translation>
         <translation type="unfinished">Un vínculo de datos necesita un nombre.</translation>
     </message>
     <message>
+        <source>A dimension that drives what it measures, by a number or an expression.</source>
+        <translation type="unfinished">Una cota que controla lo que mide, con un número o una expresión.</translation>
+    </message>
+    <message>
         <source>A drawing is required.</source>
         <translation type="unfinished">Se necesita un dibujo.</translation>
     </message>
@@ -3959,6 +4193,10 @@ visibilidad</translation>
     <message>
         <source>A file name is required.</source>
         <translation type="unfinished">Se necesita un nombre de archivo.</translation>
+    </message>
+    <message>
+        <source>A geometric relation that objects keep: parallel, tangent, equal and others.</source>
+        <translation type="unfinished">Una relación geométrica que los objetos conservan: paralelo, tangente, igual y otras.</translation>
     </message>
     <message>
         <source>A group name is needed.</source>
@@ -4011,6 +4249,14 @@ visibilidad</translation>
     <message>
         <source>A name is required.</source>
         <translation type="unfinished">Se necesita un nombre.</translation>
+    </message>
+    <message>
+        <source>A name starts with a letter and has letters, digits and _ only.</source>
+        <translation type="unfinished">Un nombre empieza por una letra y solo tiene letras, dígitos y _.</translation>
+    </message>
+    <message>
+        <source>A number or an expression is required.</source>
+        <translation type="unfinished">Se necesita un número o una expresión.</translation>
     </message>
     <message>
         <source>A page setup is given to a layout: make a layout current first.</source>
@@ -4193,6 +4439,10 @@ visibilidad</translation>
         <translation type="unfinished">Ángulos de rastreo polar adicionales, separados por punto y coma.</translation>
     </message>
     <message>
+        <source>Align arrayed items to the path? [Yes/No] &lt;</source>
+        <translation type="unfinished">¿Alinear los elementos de la matriz con el camino? [Sí/No] &lt;</translation>
+    </message>
+    <message>
         <source>Align block with object? [Yes/No] &lt;Y&gt;: </source>
         <translation type="unfinished">¿Alinear bloque con objeto? [Sí/No] &lt;S&gt;: </translation>
     </message>
@@ -4301,10 +4551,6 @@ visibilidad</translation>
         <translation type="unfinished">Cota angular colocada.</translation>
     </message>
     <message>
-        <source>Annotative hatches come with annotation scaling (#76), which Musa CAD does not have yet.</source>
-        <translation type="unfinished">Los sombreados anotativos requieren la escala de anotación (#76), que Musa CAD aún no tiene.</translation>
-    </message>
-    <message>
         <source>Another boundary for a layout viewport: a closed object or a polygon; Delete for a rectangle.</source>
         <translation type="unfinished">Otro contorno para una ventana gráfica de presentación: un objeto cerrado o un polígono; Suprimir para un rectángulo.</translation>
     </message>
@@ -4371,10 +4617,6 @@ visibilidad</translation>
     <message>
         <source>Associate hatch with new boundary? [Yes/No] &lt;N&gt;: </source>
         <translation type="unfinished">¿Asociar sombreado al nuevo contorno? [Sí/No] &lt;N&gt;: </translation>
-    </message>
-    <message>
-        <source>Associative arrays are not made yet: the items are separate copies.</source>
-        <translation type="unfinished">Aún no se crean matrices asociativas: los elementos son copias independientes.</translation>
     </message>
     <message>
         <source>Associative dimension priority [Endpoint/Intersection] &lt;</source>
@@ -5049,10 +5291,6 @@ visibilidad</translation>
         <translation type="unfinished">Color definido como ByLayer.</translation>
     </message>
     <message>
-        <source>Columns are not available yet; the text is one column.</source>
-        <translation type="unfinished">Las columnas aún no están disponibles; el texto tiene una columna.</translation>
-    </message>
-    <message>
         <source>Comma delimited (*.csv)</source>
         <translation type="unfinished">Delimitado por comas (*.csv)</translation>
     </message>
@@ -5189,10 +5427,6 @@ visibilidad</translation>
         <translation type="unfinished">No se ha podido escribir %1.</translation>
     </message>
     <message>
-        <source>Count the block references by name and attribute values into a table or a CSV file.</source>
-        <translation type="unfinished">Cuenta las referencias a bloques por nombre y valores de atributo en una tabla o un archivo CSV.</translation>
-    </message>
-    <message>
         <source>Create a circular pattern of copies about a centre point.</source>
         <translation type="unfinished">Crea una matriz circular de copias alrededor de un punto central.</translation>
     </message>
@@ -5271,10 +5505,6 @@ visibilidad</translation>
     <message>
         <source>Create and change dimension styles: text, arrows, units and colours, and the current style.</source>
         <translation type="unfinished">Crea y modifica estilos de cota: texto, flechas, unidades y colores, y el estilo actual.</translation>
-    </message>
-    <message>
-        <source>Create associative array [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">Crear matriz asociativa [Sí/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Create or change a named text style and make it current.</source>
@@ -5465,6 +5695,102 @@ visibilidad</translation>
         <translation type="unfinished">Tamaño de la imagen base: Anchura: %1, Altura: %2, %3</translation>
     </message>
     <message>
+        <source>Annotation scale %1: %2 object updated.</source>
+        <translation type="unfinished">Escala de anotación %1: %2 objeto actualizado.</translation>
+    </message>
+    <message>
+        <source>Annotation scale %1: %2 objects updated.</source>
+        <translation type="unfinished">Escala de anotación %1: %2 objetos actualizados.</translation>
+    </message>
+    <message>
+        <source>Applied %1 constraint to %2 object.</source>
+        <translation type="unfinished">%1 restricción aplicada a %2 objeto.</translation>
+    </message>
+    <message>
+        <source>Applied %1 constraint to %2 objects.</source>
+        <translation type="unfinished">%1 restricción aplicada a %2 objetos.</translation>
+    </message>
+    <message>
+        <source>Applied %1 constraints to %2 object.</source>
+        <translation type="unfinished">%1 restricciones aplicadas a %2 objeto.</translation>
+    </message>
+    <message>
+        <source>Applied %1 constraints to %2 objects.</source>
+        <translation type="unfinished">%1 restricciones aplicadas a %2 objetos.</translation>
+    </message>
+    <message>
+        <source>Array (Path)</source>
+        <translation type="unfinished">Matriz (camino)</translation>
+    </message>
+    <message>
+        <source>Array (Polar)</source>
+        <translation type="unfinished">Matriz (polar)</translation>
+    </message>
+    <message>
+        <source>Array (Rectangular)</source>
+        <translation type="unfinished">Matriz (rectangular)</translation>
+    </message>
+    <message>
+        <source>Array created: %1 column, %2 row.</source>
+        <translation type="unfinished">Matriz creada: %1 columna, %2 fila.</translation>
+    </message>
+    <message>
+        <source>Array created: %1 column, %2 rows.</source>
+        <translation type="unfinished">Matriz creada: %1 columna, %2 filas.</translation>
+    </message>
+    <message>
+        <source>Array created: %1 columns, %2 row.</source>
+        <translation type="unfinished">Matriz creada: %1 columnas, %2 fila.</translation>
+    </message>
+    <message>
+        <source>Array created: %1 columns, %2 rows.</source>
+        <translation type="unfinished">Matriz creada: %1 columnas, %2 filas.</translation>
+    </message>
+    <message>
+        <source>Array created: %1 copies.%2</source>
+        <translation type="unfinished">Matriz creada: %1 copias.%2</translation>
+    </message>
+    <message>
+        <source>At least 2 regions must be selected. REGION makes them from closed shapes.</source>
+        <translation type="unfinished">Se deben seleccionar al menos 2 regiones. REGION las crea a partir de formas cerradas.</translation>
+    </message>
+    <message>
+        <source>BLOCKREGION outside a block</source>
+        <translation type="unfinished">BLOCKREGION fuera de un bloque</translation>
+    </message>
+    <message>
+        <source>BOUNDARY created 1 region.</source>
+        <translation type="unfinished">BOUNDARY ha creado 1 región.</translation>
+    </message>
+    <message>
+        <source>Cannot find UCS &quot;%1&quot;.</source>
+        <translation type="unfinished">No se encuentra el SCP &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>Center Mark</source>
+        <translation type="unfinished">Marca de centro</translation>
+    </message>
+    <message>
+        <source>Center marks and centerlines no longer follow the objects they are of.</source>
+        <translation type="unfinished">Las marcas de centro y las líneas de centro dejan de seguir a sus objetos.</translation>
+    </message>
+    <message>
+        <source>Change the items, rows, spacing or source objects of an associative array.</source>
+        <translation type="unfinished">Cambia los elementos, las filas, el espaciado o los objetos de origen de una matriz asociativa.</translation>
+    </message>
+    <message>
+        <source>Constrain the selected objects the way they are drawn now.</source>
+        <translation type="unfinished">Restringe los objetos seleccionados tal como están dibujados ahora.</translation>
+    </message>
+    <message>
+        <source>Constraints are for the drawing itself: close the block being edited first.</source>
+        <translation type="unfinished">Las restricciones son para el propio dibujo: cierre primero el bloque que se está editando.</translation>
+    </message>
+    <message>
+        <source>Count blocks by their attributes, or objects by their properties, into a table or a CSV file.</source>
+        <translation type="unfinished">Cuenta bloques por sus atributos, u objetos por sus propiedades, en una tabla o un archivo CSV.</translation>
+    </message>
+    <message>
         <source>Current point modes:  PDMODE=%1  PDSIZE=%2</source>
         <translation type="unfinished">Modos de punto actuales:  PDMODE=%1  PDSIZE=%2</translation>
     </message>
@@ -5481,6 +5807,10 @@ visibilidad</translation>
         <translation type="unfinished">Estilo de texto actual:  &quot;%1&quot;  Altura del texto:  %2  Anotativo:  No</translation>
     </message>
     <message>
+        <source>Current text style:  &quot;%1&quot;  Text height:  %2  Annotative:  Yes</source>
+        <translation type="unfinished">Estilo de texto actual:  &quot;%1&quot;  Altura del texto:  %2  Anotativo:  Sí</translation>
+    </message>
+    <message>
         <source>Current text style: &quot;%1&quot;</source>
         <translation type="unfinished">Estilo de texto actual: &quot;%1&quot;</translation>
     </message>
@@ -5489,8 +5819,20 @@ visibilidad</translation>
         <translation type="unfinished">Estilo de texto actual: &quot;%1&quot;  Altura del texto: %2  Anotativo: No  Justificar: %3</translation>
     </message>
     <message>
+        <source>Current text style: &quot;%1&quot;  Text height: %2  Annotative: Yes  Justify: %3</source>
+        <translation type="unfinished">Estilo de texto actual: &quot;%1&quot;  Altura del texto: %2  Anotativo: Sí  Justificar: %3</translation>
+    </message>
+    <message>
         <source>Current text style: &quot;Standard&quot;  Text height: %1  Annotative: No  Justify: %2</source>
         <translation type="unfinished">Estilo de texto actual: &quot;Standard&quot;  Altura del texto: %1  Anotativo: No  Justificar: %2</translation>
+    </message>
+    <message>
+        <source>Current text style: &quot;Standard&quot;  Text height: %1  Annotative: Yes  Justify: %2</source>
+        <translation type="unfinished">Estilo de texto actual: &quot;Standard&quot;  Altura del texto: %1  Anotativo: Sí  Justificar: %2</translation>
+    </message>
+    <message>
+        <source>Current ucs name:  %1</source>
+        <translation type="unfinished">Nombre del SCP actual:  %1</translation>
     </message>
     <message>
         <source>Customize the user interface: keyboard shortcuts of your own for any command, and command aliases.</source>
@@ -5627,6 +5969,10 @@ visibilidad</translation>
     <message>
         <source>Dashed __ __ __ __</source>
         <translation type="unfinished">A trazos __ __ __ __</translation>
+    </message>
+    <message>
+        <source>Data extraction on the command line.</source>
+        <translation type="unfinished">Extracción de datos en la línea de comandos.</translation>
     </message>
     <message>
         <source>Data link &quot;%1&quot; deleted.</source>
@@ -6015,6 +6361,34 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Dibujos (*.musa *.dxf);;Todos los archivos (*)</translation>
     </message>
     <message>
+        <source>Drive the angle between two lines.</source>
+        <translation type="unfinished">Controla el ángulo entre dos líneas.</translation>
+    </message>
+    <message>
+        <source>Drive the diameter of a circle or an arc.</source>
+        <translation type="unfinished">Controla el diámetro de un círculo o un arco.</translation>
+    </message>
+    <message>
+        <source>Drive the distance between two points, or the length of a line.</source>
+        <translation type="unfinished">Controla la distancia entre dos puntos, o la longitud de una línea.</translation>
+    </message>
+    <message>
+        <source>Drive the horizontal distance between two points.</source>
+        <translation type="unfinished">Controla la distancia horizontal entre dos puntos.</translation>
+    </message>
+    <message>
+        <source>Drive the horizontal or vertical distance between two points.</source>
+        <translation type="unfinished">Controla la distancia horizontal o vertical entre dos puntos.</translation>
+    </message>
+    <message>
+        <source>Drive the radius of a circle or an arc.</source>
+        <translation type="unfinished">Controla el radio de un círculo o un arco.</translation>
+    </message>
+    <message>
+        <source>Drive the vertical distance between two points.</source>
+        <translation type="unfinished">Controla la distancia vertical entre dos puntos.</translation>
+    </message>
+    <message>
         <source>Duplicate selected objects at a specified offset.</source>
         <translation type="unfinished">Duplica los objetos designados con un desfase precisado.</translation>
     </message>
@@ -6077,6 +6451,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Edit the contents of an existing text object.</source>
         <translation type="unfinished">Edita el contenido de un objeto de texto existente.</translation>
+    </message>
+    <message>
+        <source>Edit the objects of the first item. ARRAYCLOSE saves them to every item.</source>
+        <translation type="unfinished">Edite los objetos del primer elemento. ARRAYCLOSE los guarda en todos los elementos.</translation>
     </message>
     <message>
         <source>Edit the text of a table cell.</source>
@@ -6199,10 +6577,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Indique Actual u Origen.</translation>
     </message>
     <message>
-        <source>Enter DXF version [R12/2000] &lt;2000&gt;: </source>
-        <translation type="unfinished">Indique la versión de DXF [R12/2000] &lt;2000&gt;: </translation>
-    </message>
-    <message>
         <source>Enter Date, Time, Filename or Login.</source>
         <translation type="unfinished">Indique Fecha, Hora, Nombre de archivo o Inicio de sesión.</translation>
     </message>
@@ -6217,6 +6591,14 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Enter Distance, Radius, Angle, ARea, Volume, Quick, Mode or eXit.</source>
         <translation type="unfinished">Indique Distancia, Radio, aNgulo, ARea, Volumen, raPido, Modo o Salir.</translation>
+    </message>
+    <message>
+        <source>Enter Divide or Measure.</source>
+        <translation type="unfinished">Escriba Dividir o Medir.</translation>
+    </message>
+    <message>
+        <source>Enter Dynamic, Static or No columns.</source>
+        <translation type="unfinished">Escriba Dinámico, Estático o No.</translation>
     </message>
     <message>
         <source>Enter F (frozen) or T (thawed).</source>
@@ -6467,6 +6849,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Indique una opción de estilo de cota [Guardar/Restaurar/ESTado/?] &lt;Restaurar&gt;: </translation>
     </message>
     <message>
+        <source>Enter a dimensional constraint option [LInear/Horizontal/Vertical/Aligned/ANgular/Radius/Diameter] &lt;Aligned&gt;: </source>
+        <translation type="unfinished">Indique una opción de restricción por cota [LIneal/Horizontal/Vertical/Alineada/aNgular/Radio/Diámetro] &lt;Alineada&gt;: </translation>
+    </message>
+    <message>
         <source>Enter a distance greater than 0.</source>
         <translation type="unfinished">Indique una distancia mayor que 0.</translation>
     </message>
@@ -6551,6 +6937,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Indique un nombre de configuración de página &lt;ninguno&gt;: </translation>
     </message>
     <message>
+        <source>Enter a parameter option [New/Edit/Rename/Delete/?] &lt;New&gt;: </source>
+        <translation type="unfinished">Indique una opción de parámetro [Nuevo/Editar/Cambiar nombre/Suprimir/?] &lt;Nuevo&gt;: </translation>
+    </message>
+    <message>
         <source>Enter a pattern name or [?/Solid/User defined/Gradient] &lt;%1&gt;: </source>
         <translation type="unfinished">Indique un nombre de patrón o [?/Sólido/definido por el Usuario/Degradado] &lt;%1&gt;: </translation>
     </message>
@@ -6617,6 +7007,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Enter a scale greater than 0.</source>
         <translation type="unfinished">Indique una escala mayor que 0.</translation>
+    </message>
+    <message>
+        <source>Enter a scale such as 1:50, 2:1 or 1/4&quot;=1&apos;-0&quot;.</source>
+        <translation type="unfinished">Escriba una escala como 1:50, 2:1 o 1/4&quot;=1&apos;-0&quot;.</translation>
     </message>
     <message>
         <source>Enter a table style name or [?] &lt;%1&gt;: </source>
@@ -6871,8 +7265,28 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Indique una opción [ACT/DES/Sin origen/ORigen] &lt;ACT&gt;: </translation>
     </message>
     <message>
+        <source>Enter an option [Restore/Save/Delete/?]: </source>
+        <translation type="unfinished">Indique una opción [Restituir/Guardar/Suprimir/?]: </translation>
+    </message>
+    <message>
         <source>Enter an option [Save/Restore/Delete/Join/SIngle/?/2/3/4] &lt;3&gt;: </source>
         <translation type="unfinished">Indique una opción [Guardar/Restaurar/Suprimir/Juntar/SEncillo/?/2/3/4] &lt;3&gt;: </translation>
+    </message>
+    <message>
+        <source>Enter an option [Show/Hide] &lt;Show&gt;: </source>
+        <translation type="unfinished">Indique una opción [Mostrar/Ocultar] &lt;Mostrar&gt;: </translation>
+    </message>
+    <message>
+        <source>Enter an option [Source/Items/Angle between/Fill angle/Rows/ROTate items/eXit] &lt;eXit&gt;: </source>
+        <translation type="unfinished">Indique una opción [Origen/Elementos/Ángulo entre/ángulo de Relleno/Filas/GIrar elementos/Salir] &lt;Salir&gt;: </translation>
+    </message>
+    <message>
+        <source>Enter an option [Source/Method/Items/Rows/Align items/eXit] &lt;eXit&gt;: </source>
+        <translation type="unfinished">Indique una opción [Origen/Método/Elementos/Filas/Alinear elementos/Salir] &lt;Salir&gt;: </translation>
+    </message>
+    <message>
+        <source>Enter an option [Source/Rows/Columns/eXit] &lt;eXit&gt;: </source>
+        <translation type="unfinished">Indique una opción [Origen/Filas/Columnas/Salir] &lt;Salir&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Style/Height/Rotation/File/Diesel] &lt;File&gt;: </source>
@@ -6991,6 +7405,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Indique el nombre del comando que repetir: </translation>
     </message>
     <message>
+        <source>Enter constraint type [Horizontal/Vertical/Perpendicular/PArallel/Tangent/COLlinear/Coincident/CONcentric/Equal/Symmetric/Fix] &lt;Coincident&gt;: </source>
+        <translation type="unfinished">Indique el tipo de restricción [Horizontal/Vertical/Perpendicular/PAralelo/Tangente/COLineal/Coincidente/CONcéntrico/Igual/Simétrico/Fijo] &lt;Coincidente&gt;: </translation>
+    </message>
+    <message>
         <source>Enter continuity [Tangent/Smooth] &lt;</source>
         <translation type="unfinished">Indique la continuidad [Tangente/Suave] &lt;</translation>
     </message>
@@ -7089,6 +7507,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Enter drawing to compare with (~ for the file dialog): </source>
         <translation type="unfinished">Indique el dibujo con el que comparar (~ para el cuadro de diálogo de archivos): </translation>
+    </message>
+    <message>
+        <source>Enter expression: </source>
+        <translation type="unfinished">Escriba la expresión: </translation>
     </message>
     <message>
         <source>Enter field name [Date/Time/Filename/Login]: </source>
@@ -7455,6 +7877,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Indique el nombre del archivo SVG &lt;mismo nombre que el dibujo&gt;: </translation>
     </message>
     <message>
+        <source>Enter name of UCS to restore: </source>
+        <translation type="unfinished">Nombre del SCP que se va a restituir: </translation>
+    </message>
+    <message>
         <source>Enter name of ZIP file, or of a folder &lt;same name as the drawing, .zip&gt;: </source>
         <translation type="unfinished">Indique el nombre del archivo ZIP, o de una carpeta &lt;mismo nombre que el dibujo, .zip&gt;: </translation>
     </message>
@@ -7563,6 +7989,14 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Indique el nombre del espacio de trabajo que guardar [?] &lt;%1&gt;: </translation>
     </message>
     <message>
+        <source>Enter name to save current UCS: </source>
+        <translation type="unfinished">Nombre para guardar el SCP actual: </translation>
+    </message>
+    <message>
+        <source>Enter name(s) of UCS to delete &lt;none&gt;: </source>
+        <translation type="unfinished">Nombre(s) de los SCP que se van a suprimir &lt;ninguno&gt;: </translation>
+    </message>
+    <message>
         <source>Enter name(s) of new layers frozen in all viewports: </source>
         <translation type="unfinished">Indique los nombres de las nuevas capas inutilizadas en todas las ventanas gráficas: </translation>
     </message>
@@ -7653,6 +8087,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Enter new value for %1, or . for none &lt;%2&gt;: </source>
         <translation type="unfinished">Indique el nuevo valor de %1, o . para ninguno &lt;%2&gt;: </translation>
+    </message>
+    <message>
+        <source>Enter new value for CANNOSCALE &lt;&quot;%1&quot;&gt;: </source>
+        <translation type="unfinished">Nuevo valor para CANNOSCALE &lt;&quot;%1&quot;&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for CECOLOR &lt;&quot;%1&quot;&gt;: </source>
@@ -7843,6 +8281,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Indique el número de acciones o [Todas/Final]: </translation>
     </message>
     <message>
+        <source>Enter number of columns &lt;%1&gt;: </source>
+        <translation type="unfinished">Indique el número de columnas &lt;%1&gt;: </translation>
+    </message>
+    <message>
         <source>Enter number of columns or [Auto] &lt;%1&gt;: </source>
         <translation type="unfinished">Indique el número de columnas o [Auto] &lt;%1&gt;: </translation>
     </message>
@@ -7905,6 +8347,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Enter parameter name &lt;%1&gt;: </source>
         <translation type="unfinished">Indique el nombre del parámetro &lt;%1&gt;: </translation>
+    </message>
+    <message>
+        <source>Enter parameter name: </source>
+        <translation type="unfinished">Nombre del parámetro: </translation>
     </message>
     <message>
         <source>Enter parameter type [pOint/Linear/Rotation/Flip/Visibility/Delete]: </source>
@@ -8111,6 +8557,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Indique el número de segmentos: </translation>
     </message>
     <message>
+        <source>Enter the properties of the objects, with commas between them, or [?/Blocks] &lt;Layer,Length,Area&gt;: </source>
+        <translation type="unfinished">Escriba las propiedades de los objetos, separadas por comas, o [?/Bloques] &lt;Layer,Length,Area&gt;: </translation>
+    </message>
+    <message>
         <source>Enter the replacement text, or Enter to find only: </source>
         <translation type="unfinished">Escriba el texto de sustitución, o pulse Intro solo para buscar: </translation>
     </message>
@@ -8177,6 +8627,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Enter value or [Auto] &lt;Auto&gt;: </source>
         <translation type="unfinished">Indique un valor o [Auto] &lt;Auto&gt;: </translation>
+    </message>
+    <message>
+        <source>Enter value, expression or name=value &lt;as measured&gt;: </source>
+        <translation type="unfinished">Escriba un valor, una expresión o nombre=valor &lt;lo medido&gt;: </translation>
     </message>
     <message>
         <source>Enter view name to delete: </source>
@@ -8351,10 +8805,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Referencias externas: enlaza o superpone un dibujo como un bloque que sigue a su archivo; unir, desenlazar, ruta, recargar, descargar, ?.</translation>
     </message>
     <message>
-        <source>Extract from [Drawing/Selection] &lt;Drawing&gt;: </source>
-        <translation type="unfinished">Extraer de [Dibujo/Selección] &lt;Dibujo&gt;: </translation>
-    </message>
-    <message>
         <source>FCF missing cell line</source>
         <translation type="unfinished">Falta la línea de celda de FCF</translation>
     </message>
@@ -8401,6 +8851,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Fill an enclosed area with a pattern or solid color.</source>
         <translation type="unfinished">Rellena un área cerrada con un patrón o un color sólido.</translation>
+    </message>
+    <message>
+        <source>Fill angle</source>
+        <translation type="unfinished">Ángulo de relleno</translation>
     </message>
     <message>
         <source>Fill entire path</source>
@@ -8515,6 +8969,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">¿Buscar solo palabras completas? [Sí/No] &lt;No&gt;: </translation>
     </message>
     <message>
+        <source>Finish editing the source objects of an array, saving the changes or not.</source>
+        <translation type="unfinished">Termina de editar los objetos de origen de una matriz, guardando los cambios o no.</translation>
+    </message>
+    <message>
         <source>First polygon point or pick/drag cursor: </source>
         <translation type="unfinished">Primer punto del polígono o designe/arrastre el cursor: </translation>
     </message>
@@ -8565,6 +9023,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Give a block&apos;s references its attributes as they are now; the values they have are kept.</source>
         <translation type="unfinished">Da a las referencias de un bloque sus atributos actuales; se conservan los valores que tienen.</translation>
+    </message>
+    <message>
+        <source>Give center marks and centerlines their usual size again.</source>
+        <translation type="unfinished">Devuelve a las marcas de centro y las líneas de centro su tamaño habitual.</translation>
     </message>
     <message>
         <source>Give dimensions settings of their own (DIMTXT, DIMASZ ...), or clear theirs.</source>
@@ -8673,6 +9135,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Hide the selected objects until UNISOLATEOBJECTS.</source>
         <translation type="unfinished">Oculta los objetos designados hasta UNISOLATEOBJECTS.</translation>
+    </message>
+    <message>
+        <source>Horizontal distance</source>
+        <translation type="unfinished">Distancia horizontal</translation>
     </message>
     <message>
         <source>How a selection box is drawn: 0 click and click, 1 press and drag, 2 both (press-and-drag is a lasso).</source>
@@ -8899,6 +9365,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Nombre de tipo de línea no válido.</translation>
     </message>
     <message>
+        <source>Invalid name.</source>
+        <translation type="unfinished">Nombre no válido.</translation>
+    </message>
+    <message>
         <source>Invalid object snap mode &quot;%1&quot;. Use END, MID, CEN, GCEN, NOD, QUA, INT, EXT, INS, PER, TAN, NEA, APP, PAR, NONE or ALL.</source>
         <translation type="unfinished">Modo de referencia a objetos &quot;%1&quot; no válido. Use END, MID, CEN, GCEN, NOD, QUA, INT, EXT, INS, PER, TAN, NEA, APP, PAR, NONE o ALL.</translation>
     </message>
@@ -8959,12 +9429,64 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Junta objetos colineales o conectados en un solo objeto.</translation>
     </message>
     <message>
+        <source>Join regions into one.</source>
+        <translation type="unfinished">Une regiones en una sola.</translation>
+    </message>
+    <message>
         <source>Joined %1 %2.</source>
         <translation type="unfinished">Juntados: %1 %2.</translation>
     </message>
     <message>
+        <source>Keep a circle or an arc tangent to a line, a circle or an arc.</source>
+        <translation type="unfinished">Mantiene un círculo o un arco tangente a una línea, un círculo o un arco.</translation>
+    </message>
+    <message>
         <source>Keep a copy of the image inside the drawing? [Yes/No] &lt;No&gt;: </source>
         <translation type="unfinished">¿Conservar una copia de la imagen dentro del dibujo? [Sí/No] &lt;No&gt;: </translation>
+    </message>
+    <message>
+        <source>Keep a line, or two points, horizontal.</source>
+        <translation type="unfinished">Mantiene horizontal una línea o dos puntos.</translation>
+    </message>
+    <message>
+        <source>Keep a line, or two points, vertical.</source>
+        <translation type="unfinished">Mantiene vertical una línea o dos puntos.</translation>
+    </message>
+    <message>
+        <source>Keep a point or an object where it is.</source>
+        <translation type="unfinished">Mantiene un punto o un objeto donde está.</translation>
+    </message>
+    <message>
+        <source>Keep circles and arcs on one center.</source>
+        <translation type="unfinished">Mantiene círculos y arcos con el mismo centro.</translation>
+    </message>
+    <message>
+        <source>Keep lines the same length, or circles and arcs the same radius.</source>
+        <translation type="unfinished">Mantiene líneas con la misma longitud, o círculos y arcos con el mismo radio.</translation>
+    </message>
+    <message>
+        <source>Keep only the area regions share.</source>
+        <translation type="unfinished">Conserva solo el área que las regiones comparten.</translation>
+    </message>
+    <message>
+        <source>Keep two lines at a right angle.</source>
+        <translation type="unfinished">Mantiene dos líneas en ángulo recto.</translation>
+    </message>
+    <message>
+        <source>Keep two lines on one straight line.</source>
+        <translation type="unfinished">Mantiene dos líneas sobre una misma recta.</translation>
+    </message>
+    <message>
+        <source>Keep two lines parallel.</source>
+        <translation type="unfinished">Mantiene dos líneas paralelas.</translation>
+    </message>
+    <message>
+        <source>Keep two objects or points symmetric about a line.</source>
+        <translation type="unfinished">Mantiene dos objetos o puntos simétricos respecto a una línea.</translation>
+    </message>
+    <message>
+        <source>Keep two points together, or a point on an object.</source>
+        <translation type="unfinished">Mantiene dos puntos juntos, o un punto sobre un objeto.</translation>
     </message>
     <message>
         <source>Known tag names for block: (none)</source>
@@ -9435,10 +9957,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Bloquea la capa del objeto designado.</translation>
     </message>
     <message>
-        <source>MASSPROP: select closed objects (circles, closed polylines, ellipses or closed splines).</source>
-        <translation type="unfinished">MASSPROP: designe objetos cerrados (círculos, polilíneas cerradas, elipses o splines cerradas).</translation>
-    </message>
-    <message>
         <source>MATCHPROP: no source object found.</source>
         <translation type="unfinished">MATCHPROP: no se ha encontrado ningún objeto de origen.</translation>
     </message>
@@ -9727,6 +10245,30 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">PDMODE=%1  PDSIZE=%2</translation>
     </message>
     <message>
+        <source>Polar array created: %1 copies.%2</source>
+        <translation type="unfinished">Matriz polar creada: %1 copias.%2</translation>
+    </message>
+    <message>
+        <source>Polar array created: %1 items, %2 rows.</source>
+        <translation type="unfinished">Matriz polar creada: %1 elementos, %2 filas.</translation>
+    </message>
+    <message>
+        <source>Polar array created: %1 items.</source>
+        <translation type="unfinished">Matriz polar creada: %1 elementos.</translation>
+    </message>
+    <message>
+        <source>Region created. Area = %1,  Perimeter = %2</source>
+        <translation type="unfinished">Región creada. Área = %1,  Perímetro = %2</translation>
+    </message>
+    <message>
+        <source>Specify height of text or [Annotative] &lt;</source>
+        <translation type="unfinished">Precise la altura del texto o [Anotativo] &lt;</translation>
+    </message>
+    <message>
+        <source>Specify height of text or [Annotative] &lt;%1&gt;: </source>
+        <translation type="unfinished">Precise la altura del texto o [Anotativo] &lt;%1&gt;: </translation>
+    </message>
+    <message>
         <source>Specify maximum length of arc &lt;%1&gt;: </source>
         <translation type="unfinished">Precise longitud máxima de arco &lt;%1&gt;: </translation>
     </message>
@@ -9741,6 +10283,34 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Mirrored (source erased).</source>
         <translation type="unfinished">Simetría aplicada (original borrado).</translation>
+    </message>
+    <message>
+        <source>Enter DXF version [R12/2000/2004/2007/2010/2013/2018] &lt;2000&gt;: </source>
+        <translation type="unfinished">Indique la versión de DXF [R12/2000/2004/2007/2010/2013/2018] &lt;2000&gt;: </translation>
+    </message>
+    <message>
+        <source>Extract from [Drawing/Selection/Properties] &lt;Drawing&gt;: </source>
+        <translation type="unfinished">Extraer de [Dibujo/Selección/Propiedades] &lt;Dibujo&gt;: </translation>
+    </message>
+    <message>
+        <source>MASSPROP: select regions or closed objects (circles, closed polylines, ellipses or closed splines).</source>
+        <translation type="unfinished">MASSPROP: seleccione regiones u objetos cerrados (círculos, polilíneas, elipses o splines cerradas).</translation>
+    </message>
+    <message>
+        <source>Make a center mark or centerline follow a circle, an arc or two lines.</source>
+        <translation type="unfinished">Hace que una marca de centro o una línea de centro siga a un círculo, un arco o dos líneas.</translation>
+    </message>
+    <message>
+        <source>Make regions of closed shapes, or of objects whose ends meet.</source>
+        <translation type="unfinished">Crea regiones a partir de formas cerradas, o de objetos cuyos extremos se tocan.</translation>
+    </message>
+    <message>
+        <source>Make, edit and import plot style tables (.ctb), which say how each color plots.</source>
+        <translation type="unfinished">Crea, edita e importa tablas de estilos de trazado (.ctb), que indican cómo se traza cada color.</translation>
+    </message>
+    <message>
+        <source>Make, edit, rename, delete and list parameters at the command line.</source>
+        <translation type="unfinished">Crea, edita, cambia de nombre, elimina y lista parámetros en la línea de comandos.</translation>
     </message>
     <message>
         <source>Mirrored.</source>
@@ -9761,6 +10331,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Move or rotate a dimension&apos;s text, or slide it Left, Right or to the Center.</source>
         <translation type="unfinished">Desplaza o gira el texto de una cota, o lo desliza a la izquierda, a la derecha o al centro.</translation>
+    </message>
+    <message>
+        <source>Move or turn the coordinate system you draw in.</source>
+        <translation type="unfinished">Desplaza o gira el sistema de coordenadas en el que se dibuja.</translation>
     </message>
     <message>
         <source>Move selected objects a specified distance and direction.</source>
@@ -10135,6 +10709,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">No hay ningún objeto en el punto designado. El círculo no existe.</translation>
     </message>
     <message>
+        <source>No object found there.</source>
+        <translation type="unfinished">No se ha encontrado ningún objeto ahí.</translation>
+    </message>
+    <message>
         <source>No object found.</source>
         <translation type="unfinished">No se ha encontrado ningún objeto.</translation>
     </message>
@@ -10143,8 +10721,16 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Ahí no hay ningún objeto dentro de la referencia a bloque.</translation>
     </message>
     <message>
+        <source>No object there that can be constrained.</source>
+        <translation type="unfinished">Ahí no hay ningún objeto que se pueda restringir.</translation>
+    </message>
+    <message>
         <source>No object under the pick.</source>
         <translation type="unfinished">No hay ningún objeto en el punto designado.</translation>
+    </message>
+    <message>
+        <source>No objects to extract.</source>
+        <translation type="unfinished">No hay objetos que extraer.</translation>
     </message>
     <message>
         <source>No objects to move: select them first.</source>
@@ -10163,6 +10749,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">No hay ningún parámetro llamado &quot;%1&quot;.</translation>
     </message>
     <message>
+        <source>No previous coordinate system saved.</source>
+        <translation type="unfinished">No hay ningún sistema de coordenadas anterior guardado.</translation>
+    </message>
+    <message>
         <source>No previous point for a relative coordinate.</source>
         <translation type="unfinished">No hay punto anterior para una coordenada relativa.</translation>
     </message>
@@ -10177,6 +10767,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>No reference objects selected.</source>
         <translation type="unfinished">No se han designado objetos de referencia.</translation>
+    </message>
+    <message>
+        <source>No regions selected. REGION makes them from closed shapes.</source>
+        <translation type="unfinished">No se han seleccionado regiones. REGION las crea a partir de formas cerradas.</translation>
     </message>
     <message>
         <source>No room in the draw order there.</source>
@@ -10355,6 +10949,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Ahora es una superposición: %1.</translation>
     </message>
     <message>
+        <source>Null region created: no area is left, and the regions are erased.</source>
+        <translation type="unfinished">Región nula: no queda ningún área y las regiones se han borrado.</translation>
+    </message>
+    <message>
         <source>Number texts in order: the number before, after or instead of the text, or in place of a search string.</source>
         <translation type="unfinished">Numera textos en orden: el número antes, después o en lugar del texto, o en lugar de una cadena buscada.</translation>
     </message>
@@ -10437,10 +11035,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Only one viewport: nothing to join.</source>
         <translation type="unfinished">Solo hay una ventana gráfica: nada que juntar.</translation>
-    </message>
-    <message>
-        <source>Only the World UCS is there; it is shown.</source>
-        <translation type="unfinished">Solo existe el SCP universal; se muestra.</translation>
     </message>
     <message>
         <source>Only the standard break symbol is drawn here.</source>
@@ -10759,6 +11353,18 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Matriz de camino creada: %1 copias a lo largo del camino.</translation>
     </message>
     <message>
+        <source>Path array created: %1 copies along the path.%2</source>
+        <translation type="unfinished">Matriz de camino creada: %1 copias a lo largo del camino.%2</translation>
+    </message>
+    <message>
+        <source>Path array created: %1 items along the path, %2 rows.</source>
+        <translation type="unfinished">Matriz de camino creada: %1 elementos a lo largo del camino, %2 filas.</translation>
+    </message>
+    <message>
+        <source>Path array created: %1 items along the path.</source>
+        <translation type="unfinished">Matriz de camino creada: %1 elementos a lo largo del camino.</translation>
+    </message>
+    <message>
         <source>Path array: need at least two items.</source>
         <translation type="unfinished">Matriz de camino: se necesitan al menos dos elementos.</translation>
     </message>
@@ -10823,6 +11429,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Designe una celda de tabla: </translation>
     </message>
     <message>
+        <source>Pick an option, or Enter to finish.</source>
+        <translation type="unfinished">Elija una opción, o pulse Intro para terminar.</translation>
+    </message>
+    <message>
         <source>Pick an option, or Enter to make the array.</source>
         <translation type="unfinished">Elija una opción o pulse Intro para crear la matriz.</translation>
     </message>
@@ -10831,16 +11441,16 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Designe dentro de una celda para editarla.</translation>
     </message>
     <message>
+        <source>Pick internal point or [Object type]: </source>
+        <translation type="unfinished">Designe un punto interno o [Tipo de objeto]: </translation>
+    </message>
+    <message>
         <source>Pick internal point or [Select objects/Undo/seTtings]: </source>
         <translation type="unfinished">Designe un punto interno o [Designar objetos/desHacer/Parámetros]: </translation>
     </message>
     <message>
         <source>Pick internal point or [Select objects/remove Boundaries]: </source>
         <translation type="unfinished">Designe un punto interno o [Designar objetos/quitar Contornos]: </translation>
-    </message>
-    <message>
-        <source>Pick internal point: </source>
-        <translation type="unfinished">Designe un punto interno: </translation>
     </message>
     <message>
         <source>Pick objects, type ALL, or press Enter to finish.</source>
@@ -11145,16 +11755,16 @@ Diámetro = %2</translation>
         <translation type="unfinished">Regenerando modelo.</translation>
     </message>
     <message>
-        <source>Regions are not available; the boundary is a polyline.</source>
-        <translation type="unfinished">Las regiones no están disponibles; el contorno es una polilínea.</translation>
-    </message>
-    <message>
         <source>Relative Polar</source>
         <translation type="unfinished">Polar relativo</translation>
     </message>
     <message>
         <source>Remove Leader: take a leader away from a multileader.</source>
         <translation type="unfinished">Eliminar directriz: quita una directriz de una directriz múltiple.</translation>
+    </message>
+    <message>
+        <source>Remove every constraint of the selected objects.</source>
+        <translation type="unfinished">Quita todas las restricciones de los objetos seleccionados.</translation>
     </message>
     <message>
         <source>Remove hidden lines? &lt;No&gt;: </source>
@@ -11401,6 +12011,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Requiere un número entero de 2 a 99.</translation>
     </message>
     <message>
+        <source>Requires a whole number.</source>
+        <translation type="unfinished">Se necesita un número entero.</translation>
+    </message>
+    <message>
         <source>Requires a width of 0 or more.</source>
         <translation type="unfinished">Requiere una anchura de 0 o más.</translation>
     </message>
@@ -11601,6 +12215,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Resaltado al pasar el cursor y en la ventana de selección: 0 desactivado, 1 sin ningún comando activo, 2 cuando un comando lo pide, 3 ambos.</translation>
     </message>
     <message>
+        <source>Rotate arrayed items? [Yes/No] &lt;</source>
+        <translation type="unfinished">¿Girar los elementos de la matriz? [Sí/No] &lt;</translation>
+    </message>
+    <message>
         <source>Rotate arrayed objects? [Yes/No] &lt;Y&gt;: </source>
         <translation type="unfinished">¿Girar los objetos de la matriz? [Sí/No] &lt;S&gt;: </translation>
     </message>
@@ -11773,6 +12391,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Guardar, restablecer, renombrar y eliminar estados de capas con nombre.</translation>
     </message>
     <message>
+        <source>Saved coordinate systems:</source>
+        <translation type="unfinished">Sistemas de coordenadas guardados:</translation>
+    </message>
+    <message>
         <source>Saved viewport configurations: %1.</source>
         <translation type="unfinished">Configuraciones de ventanas gráficas guardadas: %1.</translation>
     </message>
@@ -11883,6 +12505,10 @@ Diámetro = %2</translation>
     <message>
         <source>Select a block: </source>
         <translation type="unfinished">Designe un bloque: </translation>
+    </message>
+    <message>
+        <source>Select a center mark or a centerline.</source>
+        <translation type="unfinished">Seleccione una marca de centro o una línea de centro.</translation>
     </message>
     <message>
         <source>Select a circle or an arc.</source>
@@ -12037,6 +12663,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Designe un objeto de la capa que se va a desbloquear: </translation>
     </message>
     <message>
+        <source>Select an object or [2Points] &lt;2Points&gt;: </source>
+        <translation type="unfinished">Seleccione un objeto o [2Puntos] &lt;2Puntos&gt;: </translation>
+    </message>
+    <message>
         <source>Select an object that crosses the dimension.</source>
         <translation type="unfinished">Designe un objeto que cruce la cota.</translation>
     </message>
@@ -12105,6 +12735,14 @@ Diámetro = %2</translation>
         <translation type="unfinished">Designe los arcos que juntar al original o [Cerrar]: </translation>
     </message>
     <message>
+        <source>Select array: </source>
+        <translation type="unfinished">Seleccione una matriz: </translation>
+    </message>
+    <message>
+        <source>Select at least one region to subtract from and one to subtract.</source>
+        <translation type="unfinished">Seleccione al menos una región de la que quitar y otra que quitar.</translation>
+    </message>
+    <message>
         <source>Select attribute or type attribute name: </source>
         <translation type="unfinished">Designe un atributo o escriba su nombre: </translation>
     </message>
@@ -12133,8 +12771,24 @@ Diámetro = %2</translation>
         <translation type="unfinished">Designar mediante varias condiciones de tipo y propiedades a la vez.</translation>
     </message>
     <message>
+        <source>Select center mark or centerline to reassociate: </source>
+        <translation type="unfinished">Seleccione la marca de centro o línea de centro que se va a reasociar: </translation>
+    </message>
+    <message>
+        <source>Select center marks or centerlines to disassociate: </source>
+        <translation type="unfinished">Seleccione las marcas de centro o líneas de centro que se van a desasociar: </translation>
+    </message>
+    <message>
+        <source>Select center marks or centerlines to reset: </source>
+        <translation type="unfinished">Seleccione las marcas de centro o líneas de centro que se van a restablecer: </translation>
+    </message>
+    <message>
         <source>Select circle or arc to add centermark: </source>
         <translation type="unfinished">Designe un círculo o arco para añadir la marca de centro: </translation>
+    </message>
+    <message>
+        <source>Select circle or arc, or the first line: </source>
+        <translation type="unfinished">Seleccione un círculo o un arco, o la primera línea: </translation>
     </message>
     <message>
         <source>Select clipping object or [Polygonal/Delete] &lt;Polygonal&gt;: </source>
@@ -12217,12 +12871,20 @@ Diámetro = %2</translation>
         <translation type="unfinished">Designe la primera línea múltiple: </translation>
     </message>
     <message>
+        <source>Select first object or [2Points] &lt;2Points&gt;: </source>
+        <translation type="unfinished">Seleccione el primer objeto o [2Puntos] &lt;2Puntos&gt;: </translation>
+    </message>
+    <message>
         <source>Select first object or [CONtinuity]: </source>
         <translation type="unfinished">Designe el primer objeto o [CONtinuidad]: </translation>
     </message>
     <message>
         <source>Select first object or [Undo/Polyline/Radius/Trim/Multiple]: </source>
         <translation type="unfinished">Designe el primer objeto o [desHacer/Polilínea/Radio/reCortar/Múltiple]: </translation>
+    </message>
+    <message>
+        <source>Select first object: </source>
+        <translation type="unfinished">Seleccione el primer objeto: </translation>
     </message>
     <message>
         <source>Select geometry to dimension: </source>
@@ -12319,6 +12981,10 @@ Diámetro = %2</translation>
     <message>
         <source>Select object on target layer or [Name]: </source>
         <translation type="unfinished">Designe un objeto de la capa de destino o [Nombre]: </translation>
+    </message>
+    <message>
+        <source>Select object to align UCS: </source>
+        <translation type="unfinished">Seleccione el objeto con el que alinear el SCP: </translation>
     </message>
     <message>
         <source>Select object to break dimension or [Auto/Manual/Remove] &lt;Auto&gt;: </source>
@@ -12469,6 +13135,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Designe objetos: </translation>
     </message>
     <message>
+        <source>Select one associative array. ARRAY makes them; -ARRAY and older arrays are separate objects.</source>
+        <translation type="unfinished">Seleccione una matriz asociativa. ARRAY las crea; las de -ARRAY y las antiguas son objetos independientes.</translation>
+    </message>
+    <message>
         <source>Select parameter (or enter its name): </source>
         <translation type="unfinished">Designe parámetro (o escriba su nombre): </translation>
     </message>
@@ -12491,6 +13161,14 @@ Diámetro = %2</translation>
     <message>
         <source>Select reference: </source>
         <translation type="unfinished">Designe referencia: </translation>
+    </message>
+    <message>
+        <source>Select regions to subtract from: </source>
+        <translation type="unfinished">Seleccione las regiones de las que quitar: </translation>
+    </message>
+    <message>
+        <source>Select regions to subtract: </source>
+        <translation type="unfinished">Seleccione las regiones que se van a quitar: </translation>
     </message>
     <message>
         <source>Select second line or shift-select to apply corner or [Distance/Angle/Method]: </source>
@@ -12533,8 +13211,16 @@ Diámetro = %2</translation>
         <translation type="unfinished">Designe spline: </translation>
     </message>
     <message>
+        <source>Select symmetry line: </source>
+        <translation type="unfinished">Seleccione la línea de simetría: </translation>
+    </message>
+    <message>
         <source>Select text objects to mask or [Masktype/Offset]: </source>
         <translation type="unfinished">Designe objetos de texto para enmascarar o [Tipo de máscara/Desfase]: </translation>
+    </message>
+    <message>
+        <source>Select the hatch and set Annotative in Properties to keep its pattern one size on paper.</source>
+        <translation type="unfinished">Seleccione el sombreado y active Anotativo en Propiedades para que su patrón tenga un solo tamaño en el papel.</translation>
     </message>
     <message>
         <source>Select the viewport to list the scale: </source>
@@ -12639,6 +13325,10 @@ Diámetro = %2</translation>
     <message>
         <source>Show or hide the grid (F7).</source>
         <translation type="unfinished">Mostrar u ocultar la rejilla (F7).</translation>
+    </message>
+    <message>
+        <source>Show or hide the marks of the geometric constraints.</source>
+        <translation type="unfinished">Muestra u oculta las marcas de las restricciones geométricas.</translation>
     </message>
     <message>
         <source>Show or hide the navigation bar: Pan and the Zoom tools at the drawing&apos;s right edge.</source>
@@ -12977,6 +13667,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Precise posición de la directriz múltiple recopilada o [Vertical/Horizontal/Ajuste] &lt;Ajuste&gt;: </translation>
     </message>
     <message>
+        <source>Specify column height &lt;%1&gt;: </source>
+        <translation type="unfinished">Precise la altura de la columna &lt;%1&gt;: </translation>
+    </message>
+    <message>
         <source>Specify column width &lt;%1&gt;: </source>
         <translation type="unfinished">Precise anchura de columna &lt;%1&gt;: </translation>
     </message>
@@ -13027,6 +13721,10 @@ Diámetro = %2</translation>
     <message>
         <source>Specify dimension line location or second line for angle [Mtext/Text/Angle]: </source>
         <translation type="unfinished">Precise posición de la línea de cota o segunda línea para el ángulo [textoM/Texto/áNgulo]: </translation>
+    </message>
+    <message>
+        <source>Specify dimension line location: </source>
+        <translation type="unfinished">Precise la posición de la línea de cota: </translation>
     </message>
     <message>
         <source>Specify dimension line position, or [Continuous/Staggered/Baseline/Ordinate/Radius/Diameter/datumPoint/Edit/seTtings] &lt;</source>
@@ -13197,6 +13895,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Precise primera distancia de chaflán para rectángulos &lt;%1&gt;: </translation>
     </message>
     <message>
+        <source>Specify first constraint point or [Object] &lt;Object&gt;: </source>
+        <translation type="unfinished">Precise el primer punto de restricción o [Objeto] &lt;Objeto&gt;: </translation>
+    </message>
+    <message>
         <source>Specify first corner of stretch frame: </source>
         <translation type="unfinished">Precise primera esquina del marco de estiramiento: </translation>
     </message>
@@ -13305,6 +14007,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Precise primer punto o [Múltiples puntos]: </translation>
     </message>
     <message>
+        <source>Specify first point or [Object] &lt;Object&gt;: </source>
+        <translation type="unfinished">Precise el primer punto o [Objeto] &lt;Objeto&gt;: </translation>
+    </message>
+    <message>
         <source>Specify first point or [Options]: </source>
         <translation type="unfinished">Precise primer punto o [Opciones]: </translation>
     </message>
@@ -13341,12 +14047,16 @@ Diámetro = %2</translation>
         <translation type="unfinished">Precise intervalo de rejilla(X) o [ACT/DES/Forzcursor/Principal/aDaptativa/Límites/Seguir/Aspecto] &lt;%1&gt;: </translation>
     </message>
     <message>
-        <source>Specify height &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise altura &lt;%1&gt;: </translation>
+        <source>Specify gutter width &lt;%1&gt;: </source>
+        <translation type="unfinished">Precise la separación entre columnas &lt;%1&gt;: </translation>
     </message>
     <message>
-        <source>Specify height of text &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise altura del texto &lt;%1&gt;: </translation>
+        <source>Specify height &lt;</source>
+        <translation type="unfinished">Precise la altura &lt;</translation>
+    </message>
+    <message>
+        <source>Specify height &lt;%1&gt;: </source>
+        <translation type="unfinished">Precise altura &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify height: </source>
@@ -13693,6 +14403,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Precise esquina opuesta: </translation>
     </message>
     <message>
+        <source>Specify origin of UCS or [NAmed/OBject/Previous/World/Z] &lt;World&gt;: </source>
+        <translation type="unfinished">Precise el origen del SCP o [Nombre/OBjeto/Previo/Universal/Z] &lt;Universal&gt;: </translation>
+    </message>
+    <message>
         <source>Specify origin point: </source>
         <translation type="unfinished">Precise punto de origen: </translation>
     </message>
@@ -13717,8 +14431,28 @@ Diámetro = %2</translation>
         <translation type="unfinished">Precise diámetro exterior de la arandela &lt;%1&gt;: </translation>
     </message>
     <message>
+        <source>Specify paper height &lt;</source>
+        <translation type="unfinished">Precise la altura en el papel &lt;</translation>
+    </message>
+    <message>
+        <source>Specify paper height &lt;%1&gt;: </source>
+        <translation type="unfinished">Precise la altura en el papel &lt;%1&gt;: </translation>
+    </message>
+    <message>
+        <source>Specify paper text height or [Annotative] &lt;</source>
+        <translation type="unfinished">Precise la altura del texto en el papel o [Anotativo] &lt;</translation>
+    </message>
+    <message>
+        <source>Specify paper text height or [Annotative] &lt;%1&gt;: </source>
+        <translation type="unfinished">Precise la altura del texto en el papel o [Anotativo] &lt;%1&gt;: </translation>
+    </message>
+    <message>
         <source>Specify parameter location or [Name]: </source>
         <translation type="unfinished">Precise posición del parámetro o [Nombre]: </translation>
+    </message>
+    <message>
+        <source>Specify point on X-axis or &lt;accept&gt;: </source>
+        <translation type="unfinished">Precise un punto del eje X o &lt;aceptar&gt;: </translation>
     </message>
     <message>
         <source>Specify point on object for first tangent of circle: </source>
@@ -13743,6 +14477,10 @@ Diámetro = %2</translation>
     <message>
         <source>Specify point on the feature: </source>
         <translation type="unfinished">Precise punto en el elemento: </translation>
+    </message>
+    <message>
+        <source>Specify point or [Object] &lt;Object&gt;: </source>
+        <translation type="unfinished">Precise un punto o [Objeto] &lt;Objeto&gt;: </translation>
     </message>
     <message>
         <source>Specify point: </source>
@@ -13811,6 +14549,10 @@ Diámetro = %2</translation>
     <message>
         <source>Specify rotation angle &lt;0&gt;: </source>
         <translation type="unfinished">Precise ángulo de rotación &lt;0&gt;: </translation>
+    </message>
+    <message>
+        <source>Specify rotation angle about Z axis &lt;90&gt;: </source>
+        <translation type="unfinished">Precise el ángulo de rotación alrededor del eje Z &lt;90&gt;: </translation>
     </message>
     <message>
         <source>Specify rotation angle of text &lt;%1&gt;: </source>
@@ -13899,6 +14641,10 @@ Diámetro = %2</translation>
     <message>
         <source>Specify second colour as r,g,b &lt;%1,%2,%3&gt;: </source>
         <translation type="unfinished">Precise segundo color como r,g,b &lt;%1,%2,%3&gt;: </translation>
+    </message>
+    <message>
+        <source>Specify second constraint point: </source>
+        <translation type="unfinished">Precise el segundo punto de restricción: </translation>
     </message>
     <message>
         <source>Specify second corner: </source>
@@ -13999,6 +14745,10 @@ Diámetro = %2</translation>
     <message>
         <source>Specify second point or [Multiple points]: </source>
         <translation type="unfinished">Precise segundo punto o [Múltiples puntos]: </translation>
+    </message>
+    <message>
+        <source>Specify second point or [Object] &lt;Object&gt;: </source>
+        <translation type="unfinished">Precise el segundo punto o [Objeto] &lt;Objeto&gt;: </translation>
     </message>
     <message>
         <source>Specify second point: </source>
@@ -14433,6 +15183,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Incorporar los estilos de cota de un archivo escrito por DIMEX.</translation>
     </message>
     <message>
+        <source>Take regions away from others.</source>
+        <translation type="unfinished">Quita unas regiones de otras.</translation>
+    </message>
+    <message>
         <source>Take the drawing to another unit, scaling its objects to match.</source>
         <translation type="unfinished">Pasar el dibujo a otra unidad, cambiando la escala de sus objetos en consecuencia.</translation>
     </message>
@@ -14525,6 +15279,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Ese bloque no tiene atributos.</translation>
     </message>
     <message>
+        <source>That constraint cannot be between those objects: %1.</source>
+        <translation type="unfinished">Esa restricción no es posible entre esos objetos: %1.</translation>
+    </message>
+    <message>
         <source>That dimension has no jog.</source>
         <translation type="unfinished">Esa cota no tiene recodo.</translation>
     </message>
@@ -14549,12 +15307,20 @@ Diámetro = %2</translation>
         <translation type="unfinished">Ese nombre no está libre.</translation>
     </message>
     <message>
+        <source>That object has no coordinate system. Select a line, a curve, a text, a dimension or a block.</source>
+        <translation type="unfinished">Ese objeto no tiene sistema de coordenadas. Seleccione una línea, una curva, un texto, una cota o un bloque.</translation>
+    </message>
+    <message>
         <source>That object is not in a group.</source>
         <translation type="unfinished">Ese objeto no está en ningún grupo.</translation>
     </message>
     <message>
         <source>That object is not one of the hatch&apos;s islands.</source>
         <translation type="unfinished">Ese objeto no es una de las islas del sombreado.</translation>
+    </message>
+    <message>
+        <source>That option is for 3D drawings.</source>
+        <translation type="unfinished">Esa opción es para dibujos 3D.</translation>
     </message>
     <message>
         <source>That option is not available yet.</source>
@@ -14605,8 +15371,20 @@ Diámetro = %2</translation>
         <translation type="unfinished">El Administrador de tipos de línea: los tipos de línea, el actual, las escalas de tipo de línea y Cargar... desde un archivo .lin.</translation>
     </message>
     <message>
+        <source>The Parameters Manager: named values and expressions behind the dimensional constraints.</source>
+        <translation type="unfinished">El Administrador de parámetros: los valores con nombre y las expresiones de las restricciones por cota.</translation>
+    </message>
+    <message>
         <source>The PolarSnap distance.</source>
         <translation type="unfinished">La distancia de PolarSnap.</translation>
+    </message>
+    <message>
+        <source>The angle &quot;%1&quot; must be less than 180.</source>
+        <translation type="unfinished">El ángulo &quot;%1&quot; debe ser menor que 180.</translation>
+    </message>
+    <message>
+        <source>The annotation scale: annotative text, dimensions and symbols are sized for it.</source>
+        <translation type="unfinished">La escala de anotación: los textos, cotas y símbolos anotativos toman su tamaño de ella.</translation>
     </message>
     <message>
         <source>The area and perimeter of an object or of picked points (Arc, Length, Undo), with Add and Subtract running totals.</source>
@@ -14615,6 +15393,10 @@ Diámetro = %2</translation>
     <message>
         <source>The area, perimeter, bounding box, centroid, moments of inertia and radii of gyration of closed shapes.</source>
         <translation type="unfinished">El área, el perímetro, el rectángulo delimitador, el centroide, los momentos de inercia y los radios de giro de formas cerradas.</translation>
+    </message>
+    <message>
+        <source>The array would have more than %1 objects.</source>
+        <translation type="unfinished">La matriz tendría más de %1 objetos.</translation>
     </message>
     <message>
         <source>The block already has a visibility parameter.</source>
@@ -14701,6 +15483,22 @@ Diámetro = %2</translation>
         <translation type="unfinished">Referencia de comandos: https://github.com/MusaCAD/MusaCAD/blob/main/docs/COMMANDS.md</translation>
     </message>
     <message>
+        <source>The constraint was not added: it cannot be satisfied together with the others.</source>
+        <translation type="unfinished">No se ha añadido la restricción: no puede cumplirse junto con las demás.</translation>
+    </message>
+    <message>
+        <source>The constraints could not be kept in this edit.</source>
+        <translation type="unfinished">No se han podido conservar las restricciones en esta edición.</translation>
+    </message>
+    <message>
+        <source>The constraints were not added: they cannot be satisfied together with the others.</source>
+        <translation type="unfinished">No se han añadido las restricciones: no pueden cumplirse junto con las demás.</translation>
+    </message>
+    <message>
+        <source>The constraints were not deleted: %1</source>
+        <translation type="unfinished">No se han eliminado las restricciones: %1</translation>
+    </message>
+    <message>
         <source>The corner is in line with the insertion point: a scale of 0.</source>
         <translation type="unfinished">La esquina está alineada con el punto de inserción: escala 0.</translation>
     </message>
@@ -14747,6 +15545,10 @@ Diámetro = %2</translation>
     <message>
         <source>The drawing has no hidden lines to remove; everything stays.</source>
         <translation type="unfinished">El dibujo no tiene líneas ocultas que eliminar; todo se conserva.</translation>
+    </message>
+    <message>
+        <source>The drawing has no object numbers left.</source>
+        <translation type="unfinished">Al dibujo no le quedan números de objeto.</translation>
     </message>
     <message>
         <source>The drawing is open read-only. Save it under another name.</source>
@@ -14821,6 +15623,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">El plano isométrico: Izquierdo, Superior o Derecho (F5 alterna entre ellos).</translation>
     </message>
     <message>
+        <source>The items would go more than once around.</source>
+        <translation type="unfinished">Los elementos darían más de una vuelta.</translation>
+    </message>
+    <message>
         <source>The layer new dimensions go on; . for the current layer.</source>
         <translation type="unfinished">La capa en la que se crean las cotas nuevas; . para la capa actual.</translation>
     </message>
@@ -14873,6 +15679,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Las líneas múltiples se encuentran en la esquina (se dibujan de forma distinta: no se han unido en una).</translation>
     </message>
     <message>
+        <source>The name &quot;%1&quot; is used already.</source>
+        <translation type="unfinished">El nombre &quot;%1&quot; ya se está usando.</translation>
+    </message>
+    <message>
         <source>The object must be a line, circle, arc, construction line or polyline. Circle does not exist.</source>
         <translation type="unfinished">El objeto debe ser una línea, un círculo, un arco, una línea auxiliar o una polilínea. El círculo no existe.</translation>
     </message>
@@ -14901,8 +15711,20 @@ Diámetro = %2</translation>
         <translation type="unfinished">La abertura de designación en píxeles (de 0 a 50).</translation>
     </message>
     <message>
+        <source>The plot style table %1 is missing or cannot be read. The colors plot as they are.</source>
+        <translation type="unfinished">La tabla de estilos de trazado %1 falta o no se puede leer. Los colores se trazan tal como son.</translation>
+    </message>
+    <message>
+        <source>The plot style table is damaged.</source>
+        <translation type="unfinished">La tabla de estilos de trazado está dañada.</translation>
+    </message>
+    <message>
         <source>The point display mode and size (PDMODE and PDSIZE).</source>
         <translation type="unfinished">El modo de visualización y el tamaño de los puntos (PDMODE y PDSIZE).</translation>
+    </message>
+    <message>
+        <source>The point is the origin. Specify another one.</source>
+        <translation type="unfinished">El punto es el origen. Precise otro.</translation>
     </message>
     <message>
         <source>The polar tracking increment angle, in degrees.</source>
@@ -14947,6 +15769,14 @@ Diámetro = %2</translation>
     <message>
         <source>The straight pieces a segment of a spline-fit polyline is drawn with (PEDIT Spline).</source>
         <translation type="unfinished">Los tramos rectos con los que se dibuja cada segmento de una polilínea ajustada a spline (PEDIT Spline).</translation>
+    </message>
+    <message>
+        <source>The style is annotative.</source>
+        <translation type="unfinished">El estilo es anotativo.</translation>
+    </message>
+    <message>
+        <source>The style is not annotative.</source>
+        <translation type="unfinished">El estilo no es anotativo.</translation>
     </message>
     <message>
         <source>The tangent needs a point away from the spline&apos;s end.</source>
@@ -15009,6 +15839,18 @@ Diámetro = %2</translation>
         <translation type="unfinished">La esquina superior derecha debe estar arriba y a la derecha de la inferior izquierda.</translation>
     </message>
     <message>
+        <source>The value of &quot;%1&quot; must be more than 0.</source>
+        <translation type="unfinished">El valor de &quot;%1&quot; debe ser mayor que 0.</translation>
+    </message>
+    <message>
+        <source>The value was not changed: the constraints cannot be satisfied with it.</source>
+        <translation type="unfinished">No se ha cambiado el valor: las restricciones no pueden cumplirse con él.</translation>
+    </message>
+    <message>
+        <source>The view stays level: it does not turn to a turned UCS.</source>
+        <translation type="unfinished">La vista sigue derecha: no gira con un SCP girado.</translation>
+    </message>
+    <message>
         <source>The viewport is a rectangle again.</source>
         <translation type="unfinished">La ventana gráfica vuelve a ser un rectángulo.</translation>
     </message>
@@ -15025,6 +15867,14 @@ Diámetro = %2</translation>
         <translation type="unfinished">No hay cambios a los que ir. COMPARE los muestra.</translation>
     </message>
     <message>
+        <source>There are no parameters.</source>
+        <translation type="unfinished">No hay parámetros.</translation>
+    </message>
+    <message>
+        <source>There is a parameter of that name already.</source>
+        <translation type="unfinished">Ya hay un parámetro con ese nombre.</translation>
+    </message>
+    <message>
         <source>There is already a dimension style called &quot;%1&quot;.</source>
         <translation type="unfinished">Ya existe un estilo de cota llamado &quot;%1&quot;.</translation>
     </message>
@@ -15037,8 +15887,24 @@ Diámetro = %2</translation>
         <translation type="unfinished">Aquí no hay SCP dinámico; la rejilla permanece en los ejes universales.</translation>
     </message>
     <message>
+        <source>There is no parameter named &quot;%1&quot;.</source>
+        <translation type="unfinished">No hay ningún parámetro llamado &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <source>There is no property &quot;%1&quot;; ? lists them.</source>
+        <translation type="unfinished">No hay ninguna propiedad &quot;%1&quot;; ? las muestra.</translation>
+    </message>
+    <message>
         <source>This group is selectable. Do you want to change it? [Yes/No] &lt;N&gt;: </source>
         <translation type="unfinished">Este grupo es seleccionable. ¿Desea cambiarlo? [Sí/No] &lt;N&gt;: </translation>
+    </message>
+    <message>
+        <source>This is not a plot style table (.ctb or .stb).</source>
+        <translation type="unfinished">Esto no es una tabla de estilos de trazado (.ctb o .stb).</translation>
+    </message>
+    <message>
+        <source>This is the source of an array: ARRAYEDIT changes its numbers, and it takes no parameters of its own.</source>
+        <translation type="unfinished">Este es el origen de una matriz: ARRAYEDIT cambia sus números, y no admite parámetros propios.</translation>
     </message>
     <message>
         <source>Those have no names to change here: the drawing has none of its own.</source>
@@ -15047,6 +15913,10 @@ Diámetro = %2</translation>
     <message>
         <source>Those lines leave no centre line between them.</source>
         <translation type="unfinished">Esas líneas no dejan una línea de eje entre ellas.</translation>
+    </message>
+    <message>
+        <source>Those objects have that constraint already.</source>
+        <translation type="unfinished">Esos objetos ya tienen esa restricción.</translation>
     </message>
     <message>
         <source>Tiled model-space viewports: split the current one in 2, 3 or 4; SIngle; Join; Save, Restore, Delete and ? for named configurations.</source>
@@ -15207,12 +16077,28 @@ Base de hipervínculo: %6</translation>
         <translation type="unfinished">Tipo = Camino  Asociativa = No</translation>
     </message>
     <message>
+        <source>Type = Path  Associative = Yes</source>
+        <translation type="unfinished">Tipo = Camino  Asociativa = Sí</translation>
+    </message>
+    <message>
         <source>Type = Polar  Associative = No</source>
         <translation type="unfinished">Tipo = Polar  Asociativa = No</translation>
     </message>
     <message>
+        <source>Type = Polar  Associative = Yes</source>
+        <translation type="unfinished">Tipo = Polar  Asociativa = Sí</translation>
+    </message>
+    <message>
         <source>Type = Rectangular  Associative = No</source>
         <translation type="unfinished">Tipo = Rectangular  Asociativa = No</translation>
+    </message>
+    <message>
+        <source>Type = Rectangular  Associative = Yes</source>
+        <translation type="unfinished">Tipo = Rectangular  Asociativa = Sí</translation>
+    </message>
+    <message>
+        <source>UCS works in model space.</source>
+        <translation type="unfinished">SCP funciona en el espacio modelo.</translation>
     </message>
     <message>
         <source>UCSICON needs the drawing window.</source>
@@ -15475,6 +16361,10 @@ Base de hipervínculo: %6</translation>
         <translation type="unfinished">Vértice eliminado.</translation>
     </message>
     <message>
+        <source>Vertical distance</source>
+        <translation type="unfinished">Distancia vertical</translation>
+    </message>
+    <message>
         <source>Vertical? [Yes/No] &lt;N&gt;: </source>
         <translation type="unfinished">¿Vertical? [Sí/No] &lt;N&gt;: </translation>
     </message>
@@ -15565,6 +16455,10 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>What joins a polyline&apos;s segments where an offset has parted them: 0 extend, 1 arc, 2 bevel.</source>
         <translation type="unfinished">Qué une los segmentos de una polilínea donde un desfase los ha separado: 0 alargar, 1 arco, 2 chaflán.</translation>
+    </message>
+    <message>
+        <source>Whether ARRAY makes one associative array (1) or separate copies (0).</source>
+        <translation type="unfinished">Si ARRAY crea una matriz asociativa (1) o copias independientes (0).</translation>
     </message>
     <message>
         <source>Whether FILLET and CHAMFER trim the objects to the corner (1) or leave them as they are (0).</source>
@@ -15867,6 +16761,22 @@ Base de hipervínculo: %6</translation>
         <translation type="unfinished">[archivo no encontrado: %1]</translation>
     </message>
     <message>
+        <source>&quot;%1&quot; belongs to a dimension: erase the dimension to delete it.</source>
+        <translation type="unfinished">&quot;%1&quot; pertenece a una cota: borre la cota para eliminarlo.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; cannot be a parameter&apos;s name, or is used already.</source>
+        <translation type="unfinished">&quot;%1&quot; no puede ser el nombre de un parámetro, o ya se está usando.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; cannot be a parameter&apos;s name.</source>
+        <translation type="unfinished">&quot;%1&quot; no puede ser el nombre de un parámetro.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; depends on itself.</source>
+        <translation type="unfinished">&quot;%1&quot; depende de sí mismo.</translation>
+    </message>
+    <message>
         <source>&quot;%1&quot; is an xref: edit its drawing, then XREF Reload.</source>
         <translation type="unfinished">&quot;%1&quot; es una refX: edite su dibujo y luego use XREF Recargar.</translation>
     </message>
@@ -16054,6 +16964,10 @@ Base de hipervínculo: %6</translation>
         <translation type="unfinished">Angularidad</translation>
     </message>
     <message>
+        <source>Annotative</source>
+        <translation type="unfinished">Anotativo</translation>
+    </message>
+    <message>
         <source>Apparent Intersect</source>
         <translation type="unfinished">Intersección ficticia</translation>
     </message>
@@ -16076,6 +16990,14 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>Attachment</source>
         <translation type="unfinished">Enlace</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation type="unfinished">Fondo</translation>
+    </message>
+    <message>
+        <source>Background mask</source>
+        <translation type="unfinished">Máscara de fondo</translation>
     </message>
     <message>
         <source>Base X</source>
@@ -16128,6 +17050,18 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>Color</source>
         <translation type="unfinished">Color</translation>
+    </message>
+    <message>
+        <source>Column count</source>
+        <translation type="unfinished">Número de columnas</translation>
+    </message>
+    <message>
+        <source>Column gutter</source>
+        <translation type="unfinished">Separación entre columnas</translation>
+    </message>
+    <message>
+        <source>Column height</source>
+        <translation type="unfinished">Altura de columna</translation>
     </message>
     <message>
         <source>Column spacing (X)</source>
@@ -16228,6 +17162,10 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>Dot</source>
         <translation type="unfinished">Punto</translation>
+    </message>
+    <message>
+        <source>Dynamic</source>
+        <translation type="unfinished">Dinámico</translation>
     </message>
     <message>
         <source>Elevation</source>
@@ -16436,6 +17374,14 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>Magenta</source>
         <translation type="unfinished">Magenta</translation>
+    </message>
+    <message>
+        <source>Mask color</source>
+        <translation type="unfinished">Color de la máscara</translation>
+    </message>
+    <message>
+        <source>Mask offset</source>
+        <translation type="unfinished">Margen de la máscara</translation>
     </message>
     <message>
         <source>Maximum material condition (M)</source>
@@ -16660,6 +17606,10 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>Start Y</source>
         <translation type="unfinished">Y inicial</translation>
+    </message>
+    <message>
+        <source>Static</source>
+        <translation type="unfinished">Estático</translation>
     </message>
     <message>
         <source>Straightness</source>
@@ -17173,6 +18123,14 @@ Valores como %5 y %6
     <message>
         <source>Over the dimension line, without a leader</source>
         <translation type="unfinished">Sobre la línea de cota, sin directriz</translation>
+    </message>
+    <message>
+        <source>Annotative</source>
+        <translation type="unfinished">Anotativo</translation>
+    </message>
+    <message>
+        <source>New dimensions and leaders of the style have its sizes on paper, at every annotation scale.</source>
+        <translation type="unfinished">Las cotas y directrices nuevas del estilo tienen sus tamaños en el papel, con cualquier escala de anotación.</translation>
     </message>
     <message>
         <source>Fit options</source>
@@ -18003,8 +18961,103 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
         <translation type="unfinished">Musa CAD no puede dibujar en este sistema</translation>
     </message>
     <message>
+        <source>Data Extraction</source>
+        <translation type="unfinished">Extracción de datos</translation>
+    </message>
+    <message>
+        <source>The whole drawing</source>
+        <translation type="unfinished">Todo el dibujo</translation>
+    </message>
+    <message>
+        <source>The selected objects</source>
+        <translation type="unfinished">Los objetos seleccionados</translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation type="unfinished">Desde</translation>
+    </message>
+    <message>
+        <source>All objects</source>
+        <translation type="unfinished">Todos los objetos</translation>
+    </message>
+    <message>
         <source>Properties</source>
         <translation type="unfinished">Propiedades</translation>
+    </message>
+    <message>
+        <source>Block attributes</source>
+        <translation type="unfinished">Atributos de bloque</translation>
+    </message>
+    <message>
+        <source>Count equal rows as one</source>
+        <translation type="unfinished">Contar las filas iguales como una</translation>
+    </message>
+    <message>
+        <source>Lengths and areas are added up.</source>
+        <translation type="unfinished">Las longitudes y las áreas se suman.</translation>
+    </message>
+    <message>
+        <source>Place a table in the drawing</source>
+        <translation type="unfinished">Insertar una tabla en el dibujo</translation>
+    </message>
+    <message>
+        <source>Write a CSV file</source>
+        <translation type="unfinished">Escribir un archivo CSV</translation>
+    </message>
+    <message>
+        <source>Browse...</source>
+        <translation type="unfinished">Examinar...</translation>
+    </message>
+    <message>
+        <source>CSV (comma delimited) (*.csv)</source>
+        <translation type="unfinished">CSV (delimitado por comas) (*.csv)</translation>
+    </message>
+    <message>
+        <source>Nothing to extract.</source>
+        <translation type="unfinished">No hay nada que extraer.</translation>
+    </message>
+    <message>
+        <source>%1 rows. The first %2 are shown.</source>
+        <translation type="unfinished">%1 filas. Se muestran las primeras %2.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n row(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n fila</numerusform>
+            <numerusform>%n filas</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Save Settings...</source>
+        <translation type="unfinished">Guardar configuración...</translation>
+    </message>
+    <message>
+        <source>Load Settings...</source>
+        <translation type="unfinished">Cargar configuración...</translation>
+    </message>
+    <message>
+        <source>Data extraction settings (*.json)</source>
+        <translation type="unfinished">Configuración de extracción de datos (*.json)</translation>
+    </message>
+    <message>
+        <source>Save Settings</source>
+        <translation type="unfinished">Guardar configuración</translation>
+    </message>
+    <message>
+        <source>The file cannot be written.</source>
+        <translation type="unfinished">No se puede escribir el archivo.</translation>
+    </message>
+    <message>
+        <source>Load Settings</source>
+        <translation type="unfinished">Cargar configuración</translation>
+    </message>
+    <message>
+        <source>This file has no data extraction settings.</source>
+        <translation type="unfinished">Este archivo no tiene una configuración de extracción de datos.</translation>
+    </message>
+    <message>
+        <source>Choose a table, a CSV file, or both.</source>
+        <translation type="unfinished">Elija una tabla, un archivo CSV o ambos.</translation>
     </message>
     <message>
         <source>New drawing (Ctrl+N)</source>
@@ -18049,6 +19102,14 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     <message>
         <source>Next isoplane</source>
         <translation type="unfinished">Isoplano siguiente</translation>
+    </message>
+    <message>
+        <source>Annotation Scale: the scale annotative text, dimensions and symbols are sized for (CANNOSCALE).</source>
+        <translation type="unfinished">Escala de anotación: la escala para la que se dimensionan los textos, cotas y símbolos anotativos (CANNOSCALE).</translation>
+    </message>
+    <message>
+        <source>Custom...</source>
+        <translation type="unfinished">Personalizar...</translation>
     </message>
     <message>
         <source>Settings…</source>
@@ -19565,6 +20626,10 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
         <translation type="unfinished">Nombre del tipo de letra:</translation>
     </message>
     <message>
+        <source>New text of the style has its height on paper, at every annotation scale.</source>
+        <translation type="unfinished">El texto nuevo del estilo tiene su altura en el papel, con cualquier escala de anotación.</translation>
+    </message>
+    <message>
         <source>Width factor:</source>
         <translation type="unfinished">Factor de anchura:</translation>
     </message>
@@ -20113,10 +21178,6 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
         <translation type="unfinished">Importar DXF</translation>
     </message>
     <message>
-        <source>AutoCAD 2000 DXF (*.dxf)</source>
-        <translation type="unfinished">DXF de AutoCAD 2000 (*.dxf)</translation>
-    </message>
-    <message>
         <source>AutoCAD R12 DXF, for CNC, laser and older programs (*.dxf)</source>
         <translation type="unfinished">DXF de AutoCAD R12, para CNC, láser y programas antiguos (*.dxf)</translation>
     </message>
@@ -20343,6 +21404,10 @@ flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD<
     <message>
         <source> (%1 reports in all; the others are in the same folder.)</source>
         <translation type="unfinished"> (%1 informes en total; los demás están en la misma carpeta.)</translation>
+    </message>
+    <message>
+        <source>AutoCAD %1 DXF (*.dxf)</source>
+        <translation type="unfinished">DXF de AutoCAD %1 (*.dxf)</translation>
     </message>
     <message>
         <source>Musa CAD closed unexpectedly</source>
@@ -20737,6 +21802,50 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
         <translation type="unfinished">Más/menos  ±</translation>
     </message>
     <message>
+        <source>Stack</source>
+        <translation type="unfinished">Apilar</translation>
+    </message>
+    <message>
+        <source>Stack the selected text: 1/2 with a bar, 1#2 with a slash, +0.1^-0.1 as a tolerance. Press again to undo it.</source>
+        <translation type="unfinished">Apila el texto seleccionado: 1/2 con una barra, 1#2 con una diagonal, +0.1^-0.1 como tolerancia. Púlselo de nuevo para deshacerlo.</translation>
+    </message>
+    <message>
+        <source>Field...</source>
+        <translation type="unfinished">Campo...</translation>
+    </message>
+    <message>
+        <source>Paragraph</source>
+        <translation type="unfinished">Párrafo</translation>
+    </message>
+    <message>
+        <source>Align as the text</source>
+        <translation type="unfinished">Alinear como el texto</translation>
+    </message>
+    <message>
+        <source>Justified</source>
+        <translation type="unfinished">Justificado</translation>
+    </message>
+    <message>
+        <source>Bullets</source>
+        <translation type="unfinished">Viñetas</translation>
+    </message>
+    <message>
+        <source>Numbers</source>
+        <translation type="unfinished">Números</translation>
+    </message>
+    <message>
+        <source>No list</source>
+        <translation type="unfinished">Sin lista</translation>
+    </message>
+    <message>
+        <source>Column break</source>
+        <translation type="unfinished">Salto de columna</translation>
+    </message>
+    <message>
+        <source>Indents...</source>
+        <translation type="unfinished">Sangrías...</translation>
+    </message>
+    <message>
         <source>Undo</source>
         <translation type="unfinished">Deshacer</translation>
     </message>
@@ -20751,6 +21860,26 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     <message>
         <source>Close Text Editor</source>
         <translation type="unfinished">Cerrar editor de texto</translation>
+    </message>
+    <message>
+        <source>Select a text such as 1/2, 1#2 or +0.1^-0.1 to stack it.</source>
+        <translation type="unfinished">Seleccione un texto como 1/2, 1#2 o +0.1^-0.1 para apilarlo.</translation>
+    </message>
+    <message>
+        <source>Left indent</source>
+        <translation type="unfinished">Sangría izquierda</translation>
+    </message>
+    <message>
+        <source>First line, from there</source>
+        <translation type="unfinished">Primera línea, desde ahí</translation>
+    </message>
+    <message>
+        <source>Right indent</source>
+        <translation type="unfinished">Sangría derecha</translation>
+    </message>
+    <message>
+        <source>In drawing units, for the selected paragraphs.</source>
+        <translation type="unfinished">En unidades de dibujo, para los párrafos seleccionados.</translation>
     </message>
     <message>
         <source>Edit formatting codes here. Clear Source to return to visual editing.</source>
@@ -20797,12 +21926,24 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
         <translation type="unfinished">Trazar grosores de línea de objetos</translation>
     </message>
     <message>
+        <source>Edit...</source>
+        <translation type="unfinished">Editar...</translation>
+    </message>
+    <message>
+        <source>Edit the plot style table, or open the Plot Style Manager to make one.</source>
+        <translation type="unfinished">Edita la tabla de estilos de trazado, o abre el Administrador de estilos de trazado para crear una.</translation>
+    </message>
+    <message>
         <source>Monochrome (all black)</source>
         <translation type="unfinished">Monocromo (todo negro)</translation>
     </message>
     <message>
         <source>Grayscale</source>
         <translation type="unfinished">Escala de grises</translation>
+    </message>
+    <message>
+        <source>%1 (missing)</source>
+        <translation type="unfinished">%1 (falta)</translation>
     </message>
     <message>
         <source>Plot style (CTB)</source>
@@ -21001,8 +22142,24 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
         <translation type="unfinished">Nuevo, Abrir, Guardar, Importar, Exportar, Trazar y Opciones (Alt+F)</translation>
     </message>
     <message>
+        <source>Parameters Manager</source>
+        <translation type="unfinished">Administrador de parámetros</translation>
+    </message>
+    <message>
+        <source>The values behind the dimensional constraints. An expression can use other names: width/2 + 10.</source>
+        <translation type="unfinished">Los valores de las restricciones por cota. Una expresión puede usar otros nombres: width/2 + 10.</translation>
+    </message>
+    <message>
+        <source>Expression</source>
+        <translation type="unfinished">Expresión</translation>
+    </message>
+    <message>
         <source>New</source>
         <translation type="unfinished">Nuevo</translation>
+    </message>
+    <message>
+        <source>Belongs to a dimension in the drawing.</source>
+        <translation type="unfinished">Pertenece a una cota del dibujo.</translation>
     </message>
     <message>
         <source>Open…</source>
@@ -21167,6 +22324,18 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     <message>
         <source>&lt;b&gt;UCSICON&lt;/b&gt;&lt;br&gt;Show or hide the UCS icon.</source>
         <translation type="unfinished">&lt;b&gt;UCSICON&lt;/b&gt;&lt;br&gt;Muestra u oculta el icono del SCP.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;UCS World&lt;/b&gt;&lt;br&gt;Back to the drawing&apos;s own coordinate system.</source>
+        <translation type="unfinished">&lt;b&gt;SCP universal&lt;/b&gt;&lt;br&gt;Vuelve al sistema de coordenadas propio del dibujo.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;UCS Object&lt;/b&gt;&lt;br&gt;Along a line, polyline, text or block.</source>
+        <translation type="unfinished">&lt;b&gt;SCP por objeto&lt;/b&gt;&lt;br&gt;A lo largo de una línea, polilínea, texto o bloque.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;UCS Named&lt;/b&gt;&lt;br&gt;Save, restore, list or delete coordinate systems.</source>
+        <translation type="unfinished">&lt;b&gt;SCP guardados&lt;/b&gt;&lt;br&gt;Guarda, restituye, lista o elimina sistemas de coordenadas.</translation>
     </message>
     <message>
         <source>Split the model window into tiled viewports, each with its own view (VPORTS). Click a viewport to make it current.</source>
@@ -21381,6 +22550,14 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
         <translation type="unfinished">Añadir una copia DXF del dibujo:</translation>
     </message>
     <message>
+        <source>Include the font files</source>
+        <translation type="unfinished">Incluir los archivos de fuentes</translation>
+    </message>
+    <message>
+        <source>Only the fonts whose license lets them be passed on</source>
+        <translation type="unfinished">Solo las fuentes cuya licencia permite distribuirlas</translation>
+    </message>
+    <message>
         <source>Save as ZIP…</source>
         <translation type="unfinished">Guardar como ZIP…</translation>
     </message>
@@ -21403,6 +22580,22 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     <message>
         <source>Fonts used (not packed): %1</source>
         <translation type="unfinished">Tipos de letra usados (no incluidos): %1</translation>
+    </message>
+    <message>
+        <source>%1 (not installed)</source>
+        <translation type="unfinished">%1 (no instalada)</translation>
+    </message>
+    <message>
+        <source>%1 (its license does not allow it)</source>
+        <translation type="unfinished">%1 (su licencia no lo permite)</translation>
+    </message>
+    <message>
+        <source>Fonts used: %1</source>
+        <translation type="unfinished">Fuentes usadas: %1</translation>
+    </message>
+    <message>
+        <source>Not packed: %1</source>
+        <translation type="unfinished">No incluidas: %1</translation>
     </message>
     <message>
         <source>Save Package As</source>
@@ -21811,6 +23004,130 @@ Musa CAD se cerrará ahora.</translation>
     <message>
         <source>%1 is another program, so it was left as it is.</source>
         <translation type="unfinished">%1 es otro programa, así que se dejó como está.</translation>
+    </message>
+    <message>
+        <source>Plot Style Table Editor</source>
+        <translation type="unfinished">Editor de tablas de estilos de trazado</translation>
+    </message>
+    <message>
+        <source>Plot Style Table Editor - %1</source>
+        <translation type="unfinished">Editor de tablas de estilos de trazado - %1</translation>
+    </message>
+    <message>
+        <source>Color %1</source>
+        <translation type="unfinished">Color %1</translation>
+    </message>
+    <message>
+        <source>Use object color</source>
+        <translation type="unfinished">Usar el color del objeto</translation>
+    </message>
+    <message>
+        <source>Black</source>
+        <translation type="unfinished">Negro</translation>
+    </message>
+    <message>
+        <source>Select Color...</source>
+        <translation type="unfinished">Seleccionar color...</translation>
+    </message>
+    <message>
+        <source>Convert to grayscale</source>
+        <translation type="unfinished">Convertir a escala de grises</translation>
+    </message>
+    <message>
+        <source>How strong the color is printed. 100 % is the full color, 0 % is white.</source>
+        <translation type="unfinished">Con qué intensidad se imprime el color. 100 % es el color completo, 0 % es blanco.</translation>
+    </message>
+    <message>
+        <source>Screening</source>
+        <translation type="unfinished">Tramado</translation>
+    </message>
+    <message>
+        <source>Use object lineweight</source>
+        <translation type="unfinished">Usar el grosor de línea del objeto</translation>
+    </message>
+    <message>
+        <source>Use object end style</source>
+        <translation type="unfinished">Usar el extremo del objeto</translation>
+    </message>
+    <message>
+        <source>Butt</source>
+        <translation type="unfinished">Plano</translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation type="unfinished">Cuadrado</translation>
+    </message>
+    <message>
+        <source>Line end style</source>
+        <translation type="unfinished">Extremo de línea</translation>
+    </message>
+    <message>
+        <source>The settings are for all the colors selected in the list.</source>
+        <translation type="unfinished">Los valores son para todos los colores seleccionados en la lista.</translation>
+    </message>
+    <message>
+        <source>Select Color... (%1, %2, %3)</source>
+        <translation type="unfinished">Seleccionar color... (%1, %2, %3)</translation>
+    </message>
+    <message>
+        <source>Plot Style Manager</source>
+        <translation type="unfinished">Administrador de estilos de trazado</translation>
+    </message>
+    <message>
+        <source>A plot style table says how each color plots: in which color, how strong and how wide. Choose one in the Plot window. AutoCAD&apos;s .ctb files can be used here too.</source>
+        <translation type="unfinished">Una tabla de estilos de trazado indica cómo se traza cada color: en qué color, con qué intensidad y con qué grosor. Elija una en la ventana Trazar. Aquí también se pueden usar los archivos .ctb de AutoCAD.</translation>
+    </message>
+    <message>
+        <source>Name of the plot style table:</source>
+        <translation type="unfinished">Nombre de la tabla de estilos de trazado:</translation>
+    </message>
+    <message>
+        <source>The name cannot have / \ or : in it.</source>
+        <translation type="unfinished">El nombre no puede tener /, \ ni :.</translation>
+    </message>
+    <message>
+        <source>There is already a plot style table named %1.</source>
+        <translation type="unfinished">Ya hay una tabla de estilos de trazado llamada %1.</translation>
+    </message>
+    <message>
+        <source>Copy...</source>
+        <translation type="unfinished">Copiar...</translation>
+    </message>
+    <message>
+        <source>New Plot Style Table</source>
+        <translation type="unfinished">Nueva tabla de estilos de trazado</translation>
+    </message>
+    <message>
+        <source>My plot styles</source>
+        <translation type="unfinished">Mis estilos de trazado</translation>
+    </message>
+    <message>
+        <source>Copy Plot Style Table</source>
+        <translation type="unfinished">Copiar tabla de estilos de trazado</translation>
+    </message>
+    <message>
+        <source>%1 copy</source>
+        <translation type="unfinished">Copia de %1</translation>
+    </message>
+    <message>
+        <source>Import Plot Style Table</source>
+        <translation type="unfinished">Importar tabla de estilos de trazado</translation>
+    </message>
+    <message>
+        <source>Plot style tables (*.ctb)</source>
+        <translation type="unfinished">Tablas de estilos de trazado (*.ctb)</translation>
+    </message>
+    <message>
+        <source>This table has named plot styles (.stb). Only tables by color (.ctb) can be used.</source>
+        <translation type="unfinished">Esta tabla tiene estilos de trazado con nombre (.stb). Solo se pueden usar tablas por color (.ctb).</translation>
+    </message>
+    <message>
+        <source>%1 is already there. Replace it?</source>
+        <translation type="unfinished">%1 ya está ahí. ¿Reemplazarla?</translation>
+    </message>
+    <message>
+        <source>Delete %1?</source>
+        <translation type="unfinished">¿Eliminar %1?</translation>
     </message>
 </context>
 </TS>
