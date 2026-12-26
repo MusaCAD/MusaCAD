@@ -1039,6 +1039,18 @@ void GeometryStore::clear() noexcept {
     ++blocks_serial_;
     linetypes_.clear();
     fonts_.assign(1, std::string{}); // reset to just the stroke font
+    annotation_scale_ = "1:1";
+    annotation_factor_ = 1.0;
+    constraints_ = ConstraintSet{};
+    ucs_ = Ucs{};
+    named_ucs_.clear();
+    insbase_ = {0.0, 0.0};
+    layer_filters_.clear();
+    mleader_styles_.assign(1, MLeaderStyle{});
+    current_mleader_style_ = 0;
+    custom_patterns_.clear();
+    data_links_.clear();
+    dim_break_pool_.clear();
 }
 
 const EllipseData* GeometryStore::ellipse(EntityHandle h) const noexcept {

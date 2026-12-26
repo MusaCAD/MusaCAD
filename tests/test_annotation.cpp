@@ -16,6 +16,7 @@
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/native_kernel_2d.hpp"
 #include "musacad/core/scene_snapshot.hpp"
+#include "musacad/core/ucs.hpp"
 
 using namespace musacad::core;
 using Catch::Approx;
@@ -173,4 +174,38 @@ TEST_CASE("Annotative in Properties, and styles that make annotative objects") {
     CHECK(back.dimstyles[1].annotative);
     REQUIRE(back.text_styles.size() == 2);
     CHECK(back.text_styles[1].annotative);
+}
+
+TEST_CASE("A new drawing beside another starts with nothing of it") {
+    GeometryStore first;
+    first.set_annotation_scale("1:10", 10.0);
+    first.set_ucs(Ucs{{5, 6}, 0.5});
+    first.set_named_ucs({NamedUcs{"Part", Ucs{{5, 6}, 0.5}}});
+    first.set_insbase({7, 8});
+    first.set_mleader_styles({MLeaderStyle{}, MLeaderStyle{}});
+    first.set_current_mleader_style(1);
+    ConstraintSet set;
+    set.bars = false;
+    set.parameters.push_back(Parameter{"width", "10", 10.0});
+    first.set_constraints(set);
+
+    // The engine puts a drawing aside this way when another tab is opened.
+    const GeometryStore aside = std::move(first);
+    CHECK(aside.annotation_scale() == "1:10");
+    first.clear();
+    const GeometryStore fresh;
+    CHECK(first.annotation_scale() == "1:1");
+    CHECK(first.annotation_factor() == 1.0);
+    CHECK(first.ucs().angle == 0.0);
+    CHECK(distance(first.ucs().origin, Vec2{}) == 0.0);
+    CHECK(first.named_ucs().empty());
+    CHECK(distance(first.insbase(), Vec2{}) == 0.0);
+    CHECK(first.mleader_styles().size() == fresh.mleader_styles().size());
+    CHECK(first.current_mleader_style() == 0);
+    CHECK(first.constraints().bars);
+    CHECK(first.constraints().parameters.empty());
+
+    io::Document doc;
+    REQUIRE(io::parse_native("MUSACAD 52\nCANNOSCALE 10\nEND\n", doc).ok); // a scale without its name
+    CHECK(doc.annotation_scale == "1:10");
 }
