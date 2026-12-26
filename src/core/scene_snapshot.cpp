@@ -2,6 +2,10 @@
 // Copyright (C) 2026 Pranay Kiran
 
 #include "musacad/core/scene_snapshot.hpp"
+
+#include <memory>
+
+#include "musacad/core/annotation.hpp"
 #include "musacad/core/text/text_frame.hpp"
 #include "musacad/core/polyline_width.hpp"
 
@@ -306,7 +310,10 @@ void build_render_snapshot(const GeometryStore& store, const IGeometryKernel& ke
         }
     }
     t_vp_frozen = frozen;
-    build_render_snapshot_in(store, kernel, out, tolerance, ltscale, store.active_space(), true);
+    // MSLTSCALE: model space's dashes follow the annotation scale too.
+    const bool follow = store.active_space() == 0 && store.msltscale();
+    build_render_snapshot_in(store, kernel, out, tolerance, follow ? ltscale * store.annotation_factor() : ltscale,
+                             store.active_space(), true);
     t_vp_frozen = nullptr;
 }
 
@@ -341,6 +348,8 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
     out.layers.assign(store.layers().begin(), store.layers().end());
     out.current_layer = store.current_layer();
     out.page_setups = store.page_setups();
+    out.annotation_scale = store.annotation_scale();
+    out.annotation_factor = store.annotation_factor();
     out.wipeout_frames = store.wipeout_frames();
     out.fillmode = store.fillmode();
     out.pdmode = store.pdmode();
@@ -1330,6 +1339,11 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         if (!vps.empty()) {
             RenderSnapshot model;
             build_render_snapshot_in(store, kernel, model, tolerance, ltscale, 0, false);
+            // Annotative objects have one size on the sheet: a viewport of another scale than
+            // the annotation scale is built from a copy with them sized for it. Viewports of
+            // the same scale share the copy.
+            const bool annotative = has_annotative_objects(store);
+            std::vector<std::pair<double, std::unique_ptr<GeometryStore>>> sized;
             t_build_space = space; // the model build switched it
             t_orders = &orders;
             t_depth_scale = depth_scale;
@@ -1344,9 +1358,21 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
                 const RenderSnapshot* model_src = &model;
                 const bool ps_scaled = store.psltscale() && v->scale > 0.0 &&
                                        std::abs(v->scale - 1.0) > 1e-9;
-                if (!v->frozen_layers.empty() || ps_scaled) {
+                const GeometryStore* source = &store;
+                if (annotative && v->on && v->scale > 0.0 &&
+                    std::abs(v->scale * store.annotation_factor() - 1.0) > 1e-9) {
+                    const auto at = std::find_if(sized.begin(), sized.end(), [&](const auto& s) { return s.first == v->scale; });
+                    if (at != sized.end()) {
+                        source = at->second.get();
+                    } else {
+                        auto copy = std::make_unique<GeometryStore>(store);
+                        scale_annotative_objects(*copy, 1.0 / (v->scale * store.annotation_factor()));
+                        source = sized.emplace_back(v->scale, std::move(copy)).second.get();
+                    }
+                }
+                if (!v->frozen_layers.empty() || ps_scaled || source != &store) {
                     t_vp_frozen = v->frozen_layers.empty() ? nullptr : &v->frozen_layers;
-                    build_render_snapshot_in(store, kernel, own, tolerance,
+                    build_render_snapshot_in(*source, kernel, own, tolerance,
                                              ps_scaled ? ltscale / v->scale : ltscale, 0, false);
                     t_vp_frozen = nullptr;
                     t_build_space = space;

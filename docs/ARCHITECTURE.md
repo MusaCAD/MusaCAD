@@ -2584,7 +2584,7 @@ AutoCAD measured from, or QDIM's datumPoint), which takes `DimData` to **256 B**
 rotating, scaling and mirroring carry the origin with the other definition points, so the
 value stays; a stretch moves it when it is in the window. A `DIMORIGIN x y` record follows
 the `DIM` record when the origin is not 0,0. A DXF ordinate whose 10 is its 14 (as Musa CAD
-wrote them before) measures from 0,0. (With the 16-byte `EntityProps`, `DimData` is **264 B**.)
+wrote them before) measures from 0,0. (With the 16-byte `EntityProps`, `DimData` is **272 B**.)
 
 TABLESTYLE: the store keeps `current_table_style_` beside the table-style table (PURGE and
 delete leave the current one alone; clearing the store resets both), saved as the native

@@ -1117,6 +1117,8 @@ CommandRegistry CommandRegistry::make_default() {
         "assets/ribbon/ltscale.svg", "The linetype scale new objects are created with.");
     reg({"PSLTSCALE"}, [] { return std::make_unique<LtscaleVarCommand>("PSLTSCALE"); },
         "assets/ribbon/ltscale.svg", "1: linetypes seen through layout viewports are scaled by the viewport scale.");
+    reg({"CANNOSCALE"}, [] { return std::make_unique<AnnotationScaleCommand>(); },
+        "assets/ribbon/ltscale.svg", "The annotation scale: annotative text, dimensions and symbols are sized for it.");
     reg({"MSLTSCALE"}, [] { return std::make_unique<LtscaleVarCommand>("MSLTSCALE"); },
         "assets/ribbon/ltscale.svg", "1: model-space linetypes follow the annotation scale.");
     return r;

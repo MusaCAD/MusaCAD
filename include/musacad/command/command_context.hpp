@@ -735,6 +735,11 @@ public:
     /// FILLMODE of the drawing in hand.
     [[nodiscard]] virtual bool fillmode() const { return true; }
     [[nodiscard]] virtual double current_celtscale() const { return 1.0; }
+    /// CANNOSCALE and its factor (drawing units for one on paper).
+    [[nodiscard]] virtual std::string annotation_scale() const { return "1:1"; }
+    [[nodiscard]] virtual double annotation_factor() const { return 1.0; }
+    /// What a height on paper is multiplied by here: the factor in model space, 1 on a layout.
+    [[nodiscard]] double paper_factor() const { return active_space() == 0 ? annotation_factor() : 1.0; }
     [[nodiscard]] virtual bool psltscale() const { return true; }
     [[nodiscard]] virtual bool msltscale() const { return true; }
     [[nodiscard]] virtual std::uint8_t pickstyle() const { return 1; }

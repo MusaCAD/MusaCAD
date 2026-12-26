@@ -325,7 +325,7 @@ TEST_CASE("#41 HATCHEDIT's prompts for Style, DRaw order, ASsociative, Transpare
     REQUIRE(h.last<HatchEditCommand>()->op == HatchEditCommand::Op::Transparency);
     REQUIRE(h.last<HatchEditCommand>()->transparency == 35);
     h.run({"HATCHEDIT", "5,5", "AN"});
-    REQUIRE(h.out.lines.back().find("#76") != std::string::npos);
+    REQUIRE(h.out.lines.back().find("Annotative in Properties") != std::string::npos);
     REQUIRE(h.proc.has_active_command()); // the options again
     h.proc.cancel();
 }

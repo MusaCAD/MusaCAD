@@ -3,6 +3,8 @@
 
 #include "musacad/core/io/dxf.hpp"
 #include "musacad/core/properties_registry.hpp"
+
+#include "musacad/core/annotation.hpp"
 #include "musacad/core/text/text_frame.hpp"
 
 #include <algorithm>
@@ -470,6 +472,7 @@ bool is_centered(EntityKind k) { return is_circular(k) || k == EntityKind::Ellip
 bool is_fcf(EntityKind k) { return k == EntityKind::Fcf; }
 bool is_datum(EntityKind k) { return k == EntityKind::Datum; }
 bool is_text(EntityKind k) { return k == EntityKind::Text || k == EntityKind::MText; }
+bool is_annotation(EntityKind k) { return can_be_annotative(k); }
 bool is_text_only(EntityKind k) { return k == EntityKind::Text; }
 bool is_mtext_only(EntityKind k) { return k == EntityKind::MText; }
 // The whole Text family -- single-line TEXT, paragraph MTEXT, and the Leader/MLeader
@@ -912,6 +915,13 @@ const Desc kDescs[] = {
              },
              c);
      }},
+    {PropertyId::Annotative, "General", "Annotative", PropEditor::Bool, is_annotation,
+     [](const Command& c) {
+         PropertyValue v;
+         v.flag = is_annotative(c);
+         return v;
+     },
+     [](Command&, const PropertyValue&) {}}, // the engine writes it: it knows the annotation scale
     {PropertyId::MtMask, "Text", "Background mask", PropEditor::Bool, is_mtext_only,
      [](const Command& c) {
          PropertyValue v;

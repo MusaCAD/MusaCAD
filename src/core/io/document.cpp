@@ -185,6 +185,8 @@ Document document_from_store(const GeometryStore& store) {
     doc.layers.assign(store.layers().begin(), store.layers().end());
     doc.current_layer = store.current_layer();
     doc.ltscale = store.ltscale();
+    doc.annotation_scale = store.annotation_scale();
+    doc.annotation_factor = store.annotation_factor();
     doc.psltscale = store.psltscale();
     doc.msltscale = store.msltscale();
     doc.props = store.drawing_props();
@@ -584,6 +586,7 @@ void populate_store(GeometryStore& store, const Document& doc) {
     store.set_dimstyle_table(doc.dimstyles);
     store.set_current_dimstyle(doc.current_dimstyle);
     store.set_ltscale(doc.ltscale);
+    store.set_annotation_scale(doc.annotation_scale, doc.annotation_factor);
     store.set_psltscale(doc.psltscale);
     store.set_msltscale(doc.msltscale);
     store.set_drawing_props(doc.props);

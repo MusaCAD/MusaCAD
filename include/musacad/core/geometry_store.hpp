@@ -1300,6 +1300,15 @@ public:
     /// PSLTSCALE: linetypes seen through a layout viewport are scaled by its scale, so a
     /// dash is LTSCALE long on the sheet whatever the zoom. MSLTSCALE: model-space
     /// linetypes follow the annotation scale (recorded; there is no annotation scale yet).
+    /// CANNOSCALE: the annotation scale and its factor, drawing units for one on paper.
+    [[nodiscard]] const std::string& annotation_scale() const noexcept { return annotation_scale_; }
+    [[nodiscard]] double annotation_factor() const noexcept { return annotation_factor_; }
+    void set_annotation_scale(std::string name, double factor) {
+        if (factor > 0.0) {
+            annotation_scale_ = std::move(name);
+            annotation_factor_ = factor;
+        }
+    }
     [[nodiscard]] bool psltscale() const noexcept { return psltscale_; }
     void set_psltscale(bool on) noexcept { psltscale_ = on; }
     [[nodiscard]] bool msltscale() const noexcept { return msltscale_; }
@@ -1645,6 +1654,8 @@ private:
     std::vector<DimStyle> dimstyles_{DimStyle{"Standard"}}; // index 0 always present
     double ltscale_ = 1.0;                                  // global linetype scale
     BuiltinLinetypes builtin_linetypes_ = legacy_builtin_linetypes(); // Dashed, Center, Hidden
+    std::string annotation_scale_ = "1:1";                  // CANNOSCALE
+    double annotation_factor_ = 1.0;
     bool psltscale_ = true;                                 // PSLTSCALE
     bool msltscale_ = true;                                 // MSLTSCALE
     DrawingProps drawing_props_;                            // DWGPROPS

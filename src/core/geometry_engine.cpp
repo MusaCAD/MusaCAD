@@ -4,6 +4,8 @@
 #include "musacad/core/command_edits.hpp"
 #include "musacad/core/object_fields.hpp"
 #include "musacad/core/geometry_engine.hpp"
+
+#include "musacad/core/annotation.hpp"
 #include "musacad/core/image.hpp"
 
 #include "musacad/core/math/tangent_circle.hpp"
@@ -183,6 +185,13 @@ EntityHandle GeometryEngine::create_entity(const Command& add_command) {
             return add_command_to_store(store_, Command{std::move(with)}, fresh);
         }
     }
+    if (std::optional<Command> with = annotative_as_styled(add_command, fresh)) {
+        const EntityHandle made = add_command_to_store(store_, *with, fresh);
+        if (made.kind == EntityKind::Dimension && dimassoc_ < 2) {
+            store_.set_dim_unassoc(made, true);
+        }
+        return made;
+    }
     const EntityHandle h = add_command_to_store(store_, add_command, fresh);
     if (const auto* dc = std::get_if<AddDimensionCommand>(&add_command);
         dc != nullptr && !dc->props && dimassoc_ < 2) {
@@ -196,6 +205,102 @@ EntityHandle GeometryEngine::create_entity(const Command& add_command) {
         store_.set_hatch_iso(h, true); // MEASUREMENT 1: the standard pattern as acadiso.pat has it
     }
     return h;
+}
+
+// A new text, dimension or leader of an annotative style is annotative: the same with its
+// properties and its scale written out. nullopt for anything else.
+std::optional<Command> GeometryEngine::annotative_as_styled(const Command& fresh, const EntityProps& props) const {
+    return std::visit(
+        [&](const auto& c) -> std::optional<Command> {
+            using T = std::decay_t<decltype(c)>;
+            bool on = false;
+            if constexpr (std::is_same_v<T, AddTextCommand> || std::is_same_v<T, AddMTextCommand>) {
+                const auto& styles = store_.text_styles();
+                std::size_t at = store_.current_text_style();
+                if constexpr (std::is_same_v<T, AddTextCommand>) {
+                    at = 0;
+                    for (std::size_t i = 0; i < styles.size(); ++i) {
+                        at = !c.style.empty() && styles[i].name == c.style ? i : at;
+                    }
+                }
+                on = at < styles.size() && styles[at].annotative;
+            } else if constexpr (std::is_same_v<T, AddDimensionCommand> || std::is_same_v<T, AddLeaderCommand> ||
+                                 std::is_same_v<T, AddMLeaderCommand> || std::is_same_v<T, AddFcfCommand> ||
+                                 std::is_same_v<T, AddDatumCommand>) {
+                const DimStyle* style = store_.dimstyle(c.style);
+                on = style != nullptr && style->annotative;
+            }
+            if constexpr (requires { c.props.has_value(); }) {
+                if (on && !c.props) {
+                    T with = c;
+                    with.props = props;
+                    Command made{std::move(with)};
+                    set_annotative(made, true, annotation_factor_here());
+                    // A leader's label has the height the style gives on paper.
+                    if constexpr (std::is_same_v<T, AddLeaderCommand>) {
+                        std::get<T>(made).text_height *= annotation_factor_here();
+                    } else if constexpr (std::is_same_v<T, AddMLeaderCommand>) {
+                        std::get<T>(made).block.height *= annotation_factor_here();
+                    }
+                    return made;
+                }
+            }
+            return std::nullopt;
+        },
+        fresh);
+}
+
+double GeometryEngine::annotation_factor_here() const {
+    return store_.active_space() == 0 ? store_.annotation_factor() : 1.0; // a layout is the paper
+}
+
+void GeometryEngine::apply_annotation_scale(const SetAnnotationScaleCommand& c) {
+    if (!(c.factor > 0.0) || (c.factor == store_.annotation_factor() && c.name == store_.annotation_scale())) {
+        return;
+    }
+    SetAnnotationScaleCommand step = c;
+    step.was_name = store_.annotation_scale();
+    step.was_factor = store_.annotation_factor();
+    const double ratio = step.factor / step.was_factor;
+    std::size_t n = 0;
+    const std::vector<EntityHandle> picked = selection_;
+    selection_.clear();
+    const auto was_picked = [&](EntityHandle h) { return std::find(picked.begin(), picked.end(), h) != picked.end(); };
+    if (ratio != 1.0) {
+        for (const EntityHandle h : all_live_in(store_)) {
+            const EntityProps* p = store_.props(h);
+            if (p == nullptr || !p->annotative() || p->space() != 0 || !can_be_annotative(h.kind)) {
+                if (was_picked(h)) {
+                    selection_.push_back(h);
+                }
+                continue;
+            }
+            const Command original = capture_entity(h);
+            Command sized = original;
+            scale_annotation(sized, ratio);
+            remove_indexed(h);
+            push_erase_item(c.group, h, original);
+            const EntityHandle nh = create_indexed(sized);
+            push_create_item(c.group, nh, sized);
+            if (was_picked(h)) {
+                selection_.push_back(nh);
+            }
+            ++n;
+        }
+    } else {
+        selection_ = picked;
+    }
+    if (undo_.empty() || undo_.back().id != c.group) {
+        undo_.push_back(Group{c.group, {}});
+    }
+    undo_.back().items.push_back(Item{Command{step}, EntityHandle::null(), true});
+    redo_.clear();
+    store_.set_annotation_scale(step.name, step.factor);
+    geom_dirty_ = true;
+    dirty_ = true;
+    if (n != 0) {
+        report("Annotation scale " + step.name + ": " + std::to_string(n) + (n == 1 ? " object" : " objects") + " updated.");
+    }
 }
 
 void GeometryEngine::inherit_polyline(const Command& original) {
@@ -396,6 +501,10 @@ void GeometryEngine::do_undo_group() {
     // old one is rewritten to it (see remap_history_handle). Handles are never nulled:
     // a dead handle stays as the identity token the next remap keys on.
     for (auto it = g.items.rbegin(); it != g.items.rend(); ++it) {
+        if (const auto* scale = std::get_if<SetAnnotationScaleCommand>(&it->data)) {
+            store_.set_annotation_scale(scale->was_name, scale->was_factor);
+            continue;
+        }
         if (const auto* xrefs = std::get_if<XrefChangeCommand>(&it->data)) {
             change_xrefs(*xrefs, true);
             continue;
@@ -423,6 +532,10 @@ void GeometryEngine::do_redo_group() {
     Group g = std::move(redo_.back());
     redo_.pop_back();
     for (Item& it : g.items) {
+        if (const auto* scale = std::get_if<SetAnnotationScaleCommand>(&it.data)) {
+            store_.set_annotation_scale(scale->name, scale->factor);
+            continue;
+        }
         if (const auto* xrefs = std::get_if<XrefChangeCommand>(&it.data)) {
             change_xrefs(*xrefs, false);
             continue;
@@ -6318,6 +6431,7 @@ void GeometryEngine::apply_copy_clipboard(std::optional<Vec2> base) {
     cb.base = base ? *base : (any_bounds ? lo : Vec2{0.0, 0.0});
     cb.has = true;
     cb.src_insunits = store_.units().insunits;
+    cb.src_annotation = annotation_factor_here();
     clipboard_ = std::move(cb);
     report(std::to_string(clipboard_.items.size()) + " copied to clipboard.");
     if (clipboard_listener_) {
@@ -6371,6 +6485,15 @@ void GeometryEngine::apply_paste_clipboard(Vec2 at, std::uint64_t group, bool at
     if (!clipboard_.has || clipboard_.items.empty()) {
         report("Clipboard is empty.");
         return;
+    }
+    // Annotative objects from a drawing or a space of another annotation scale.
+    if (const double here = annotation_factor_here(); clipboard_.src_annotation != here) {
+        for (Command& item : clipboard_.items) {
+            if (is_annotative(item)) {
+                scale_annotation(item, here / clipboard_.src_annotation);
+            }
+        }
+        clipboard_.src_annotation = here;
     }
     // Paste-at-cursor lands the clip's reference point at `at`; otherwise keep the
     // original world coordinates (tab-to-tab drag).
@@ -6582,6 +6705,7 @@ void GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
     cb.base = c.base ? *c.base : (any ? lo : Vec2{});
     cb.has = true;
     cb.src_insunits = doc.display_units.insunits;
+    cb.src_annotation = doc.annotation_factor;
     clipboard_ = std::move(cb);
     if (c.load_only) {
         const std::size_t n = clipboard_.items.size();
@@ -16751,6 +16875,9 @@ void GeometryEngine::apply_set_property(PropertyId id, const PropertyValue& valu
         } else {
             write_property(modified, id, value);
         }
+        if (id == PropertyId::Annotative) {
+            set_annotative(modified, value.flag, annotation_factor_here());
+        }
         if (auto* hc = std::get_if<AddHatchCommand>(&modified);
             hc != nullptr && (id == PropertyId::HatchPattern || id == PropertyId::HatchScale || id == PropertyId::HatchAngle)) {
             hc->iso = store_.units().measurement == 1; // the pattern read again, as MEASUREMENT has it now
@@ -20658,6 +20785,9 @@ void GeometryEngine::apply_one(const Command& command) {
             if constexpr (std::is_same_v<T, SetCeltscaleCommand>) {
                 current_celtscale_ = c.scale > 0.0 ? c.scale : current_celtscale_;
             }
+            if constexpr (std::is_same_v<T, SetAnnotationScaleCommand>) {
+                apply_annotation_scale(c);
+            }
             if constexpr (std::is_same_v<T, SetLtscaleModesCommand>) {
                 store_.set_psltscale(c.psltscale);
                 store_.set_msltscale(c.msltscale);
@@ -22775,7 +22905,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 if (c.preview != 0) {
                     extract_rows_ = std::make_shared<const std::vector<std::vector<std::string>>>(grid);
                     extract_id_ = c.preview;
-                    dirty_ = true;
+                    geom_dirty_ = true; // sent with the next snapshot; the drawing is as it was
                 } else if (found == 0) {
                     report(c.what.all_objects ? "No objects to extract." : "No block references to extract.");
                 } else {
@@ -23911,6 +24041,8 @@ void GeometryEngine::rebuild_and_publish() {
     buf.psltscale = store_.psltscale();
     buf.msltscale = store_.msltscale();
     buf.ltscale = store_.ltscale();
+    buf.annotation_scale = store_.annotation_scale();
+    buf.annotation_factor = store_.annotation_factor();
     buf.current_celtscale = current_celtscale_;
     buf.drawing_props = store_.drawing_props();
     buf.times = current_times();

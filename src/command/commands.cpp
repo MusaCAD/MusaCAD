@@ -3,6 +3,8 @@
 
 #include "musacad/command/commands.hpp"
 
+#include "musacad/core/annotation.hpp"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -11684,9 +11686,17 @@ void StyleCommand::input(CommandContext& ctx, const std::string& text) {
             ts_.font = (u == "TXT" || u == "TXT.SHX") ? std::string{} : t;
         }
         state_ = State::Height;
-        ctx.set_prompt("Specify height of text <" + fmt4(ts_.height) + ">: ");
+        ctx.set_prompt((ts_.annotative ? "Specify paper text height or [Annotative] <" : "Specify height of text or [Annotative] <") +
+                       fmt4(ts_.height) + ">: ");
         return;
     case State::Height:
+        if (u == "A" || u == "ANNOTATIVE") {
+            ts_.annotative = !ts_.annotative;
+            ctx.echo(ts_.annotative ? "The style is annotative." : "The style is not annotative.");
+            ctx.set_prompt((ts_.annotative ? "Specify paper text height or [Annotative] <" : "Specify height of text or [Annotative] <") +
+                           fmt4(ts_.height) + ">: ");
+            return;
+        }
         if (!t.empty()) {
             if (!parse_number(t, v) || v < 0.0) {
                 ctx.echo("Enter a height of 0 (not fixed) or more.");
@@ -14852,12 +14862,14 @@ void TextCommand::read_style(CommandContext& ctx) {
     style_factor_ = 1.0;
     fixed_height_ = false;
     vertical_ = false;
+    annotative_ = cur < styles.size() && styles[cur].annotative;
+    height_ = s_height_ * (annotative_ ? ctx.paper_factor() : 1.0); // the last one, on paper
     if (cur > 0 && cur < styles.size()) {
         style_ = styles[cur].name;
         style_factor_ = styles[cur].width_factor;
         vertical_ = styles[cur].vertical;
         if (styles[cur].height > 0.0) {
-            height_ = styles[cur].height; // a style with a height fixes it: no prompt
+            height_ = styles[cur].height * (annotative_ ? ctx.paper_factor() : 1.0); // a style with a height fixes it: no prompt
             fixed_height_ = true;
         }
     }
@@ -14875,7 +14887,7 @@ void TextCommand::start(CommandContext& ctx) {
     read_style(ctx);
     ctx.echo("Current text style: \"" + (style_.empty() ? std::string("Standard") : style_) +
              "\"  Text height: " + core::units::format_length(height_, ctx.units()) +
-             "  Annotative: No  Justify: " + core::text::kJustifyInfo[justify_].name);
+             (annotative_ ? "  Annotative: Yes  Justify: " : "  Annotative: No  Justify: ") + core::text::kJustifyInfo[justify_].name);
     // The remembered justification is said, but each run starts at the start point
     // prompt, as AutoCAD's does.
     ctx.set_prompt("Specify start point of text or [Justify/Style]: ");
@@ -14884,7 +14896,8 @@ void TextCommand::start(CommandContext& ctx) {
 void TextCommand::prompt_height(CommandContext& ctx) {
     state_ = State::Height;
     ctx.set_preview({PreviewKind::Segment, {pos_}});
-    ctx.set_prompt("Specify height <" + core::units::format_length(height_, ctx.units()) + ">: ");
+    ctx.set_prompt((annotative_ ? "Specify paper height <" : "Specify height <") +
+                   core::units::format_length(height_ / (annotative_ ? ctx.paper_factor() : 1.0), ctx.units()) + ">: ");
 }
 
 void TextCommand::prompt_rotation(CommandContext& ctx) {
@@ -14913,7 +14926,7 @@ void TextCommand::show_line(CommandContext& ctx) {
 
 void TextCommand::begin_content(CommandContext& ctx) {
     state_ = State::Content;
-    s_height_ = height_;
+    s_height_ = height_ / (annotative_ ? ctx.paper_factor() : 1.0);
     s_rotation_ = vertical_ ? s_rotation_ : rotation_ - ctx.ucs().angle;
     s_justify_ = justify_;
     show_line(ctx);
@@ -15003,6 +15016,7 @@ void TextCommand::input(CommandContext& ctx, const std::string& text) {
             double factor = 1.0;
             double fixed = 0.0;
             bool upright = false;
+            bool annotative = !styles.empty() && styles[0].annotative;
             for (std::size_t i = 1; i < styles.size() && !found; ++i) {
                 if (upper(styles[i].name) == u) {
                     found = true;
@@ -15010,6 +15024,7 @@ void TextCommand::input(CommandContext& ctx, const std::string& text) {
                     factor = styles[i].width_factor;
                     fixed = styles[i].height;
                     upright = styles[i].vertical;
+                    annotative = styles[i].annotative;
                 }
             }
             if (!found) {
@@ -15020,9 +15035,8 @@ void TextCommand::input(CommandContext& ctx, const std::string& text) {
             style_factor_ = factor;
             vertical_ = upright;
             fixed_height_ = fixed > 0.0;
-            if (fixed_height_) {
-                height_ = fixed;
-            }
+            annotative_ = annotative;
+            height_ = (fixed_height_ ? fixed : s_height_) * (annotative_ ? ctx.paper_factor() : 1.0);
             ctx.submit(core::SetCurrentTextStyleCommand{name.empty() ? std::string("Standard") : name});
         }
         prompt_point(ctx);
@@ -15043,7 +15057,7 @@ void TextCommand::input(CommandContext& ctx, const std::string& text) {
         if (!t.empty()) {
             double h = 0.0;
             if (parse_number(t, h)) {
-                // typed
+                h *= annotative_ ? ctx.paper_factor() : 1.0; // typed
             } else if (const auto p = read_point(ctx, text)) {
                 h = core::distance(pos_, *p);
             } else {
@@ -18235,6 +18249,7 @@ void MTextCommand::start(CommandContext& ctx) {
     const std::vector<core::TextStyle> styles = ctx.text_styles();
     const std::uint16_t cur = ctx.current_text_style();
     height_ = 2.5;
+    bool annotative = false;
     std::string style_name = "Standard";
     if (cur < styles.size()) {
         style_name = styles[cur].name;
@@ -18242,8 +18257,12 @@ void MTextCommand::start(CommandContext& ctx) {
         if (styles[cur].height > 0.0) {
             height_ = styles[cur].height;
         }
+        if (styles[cur].annotative) {
+            annotative = true;
+            height_ *= ctx.paper_factor();
+        }
     }
-    ctx.echo("Current text style:  \"" + style_name + "\"  Text height:  " + fmt4(height_) + "  Annotative:  No");
+    ctx.echo("Current text style:  \"" + style_name + "\"  Text height:  " + fmt4(height_) + (annotative ? "  Annotative:  Yes" : "  Annotative:  No"));
     ctx.set_prompt("Specify first corner: ");
 }
 
@@ -18482,7 +18501,7 @@ void MTextCommand::input(CommandContext& ctx, const std::string& text) {
             }
             font_ = it->font;
             if (it->height > 0.0) {
-                height_ = it->height;
+                height_ = it->height * (it->annotative ? ctx.paper_factor() : 1.0);
             }
         }
         corner_prompt(ctx);
@@ -19203,6 +19222,33 @@ void SelectionSettingCommand::input(CommandContext& ctx, const std::string& text
 }
 
 void SelectionSettingCommand::cancel(CommandContext& ctx) {
+    ctx.echo("*Cancel*");
+    done_ = true;
+}
+
+void AnnotationScaleCommand::start(CommandContext& ctx) {
+    ctx.set_prompt("Enter new value for CANNOSCALE <\"" + ctx.annotation_scale() + "\">: ");
+}
+
+void AnnotationScaleCommand::input(CommandContext& ctx, const std::string& text) {
+    std::string t = trimmed(text);
+    if (t.size() > 1 && t.front() == '"' && t.back() == '"' && t.find('=') == std::string::npos) {
+        t = t.substr(1, t.size() - 2);
+    }
+    if (t.empty()) {
+        done_ = true;
+        return;
+    }
+    const std::optional<core::AnnotationScale> scale = core::parse_annotation_scale(t);
+    if (!scale) {
+        ctx.echo("Enter a scale such as 1:50, 2:1 or 1/4\"=1'-0\".");
+        return;
+    }
+    ctx.submit(core::SetAnnotationScaleCommand{scale->name, scale->factor, ctx.group_id(), {}, 1.0});
+    done_ = true;
+}
+
+void AnnotationScaleCommand::cancel(CommandContext& ctx) {
     ctx.echo("*Cancel*");
     done_ = true;
 }
@@ -23350,7 +23396,7 @@ void HatchEditUiCommand::input(CommandContext& ctx, const std::string& text) {
             step_ = Step::Transparency;
             ctx.set_prompt("Enter transparency value [ByLayer/ByBlock] <ByLayer>: ");
         } else if (u == "AN" || u == "ANNOTATIVE") {
-            ctx.echo("Annotative hatches come with annotation scaling (#76), which Musa CAD does not have yet.");
+            ctx.echo("Select the hatch and set Annotative in Properties to keep its pattern one size on paper.");
             options(ctx);
         } else {
             ctx.echo("Invalid option keyword.");

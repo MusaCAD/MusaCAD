@@ -354,6 +354,12 @@ public:
         psltscale_ = ps;
         msltscale_ = ms;
     }
+    void set_annotation_scale(std::string name, double factor) {
+        annotation_scale_ = std::move(name);
+        annotation_factor_ = factor;
+    }
+    [[nodiscard]] std::string annotation_scale() const override { return annotation_scale_; }
+    [[nodiscard]] double annotation_factor() const override { return annotation_factor_; }
     [[nodiscard]] double ltscale() const override { return ltscale_; }
     void set_fillmode(bool on) noexcept { fillmode_ = on; }
     [[nodiscard]] bool fillmode() const override { return fillmode_; }
@@ -601,6 +607,8 @@ private:
     core::RenderSnapshot::PurgeCandidates purge_;
     double ltscale_ = 1.0;
     double celtscale_ = 1.0;
+    std::string annotation_scale_ = "1:1";
+    double annotation_factor_ = 1.0;
     bool psltscale_ = true;
     bool fillmode_ = true;
     bool msltscale_ = true;

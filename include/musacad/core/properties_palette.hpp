@@ -27,6 +27,7 @@ enum class PropertyId : std::uint16_t {
     Linetype,
     Celtscale, ///< per-entity linetype scale (AutoCAD CELTSCALE); shown for dashing kinds
     Lineweight,
+    Annotative, ///< text, dimensions, leaders, hatches, blocks: one size on paper
     // Geometry (read-only display; editable is staged).
     GeomLength,
     GeomStart,

@@ -1832,6 +1832,8 @@ void ViewportWindow::publish_state(const core::RenderSnapshot& snap) {
         purge_ = snap.purge;
         ltscale_ = snap.ltscale;
         celtscale_ = snap.current_celtscale;
+        annotation_scale_ = snap.annotation_scale;
+        annotation_factor_ = snap.annotation_factor;
         psltscale_ = snap.psltscale;
         msltscale_ = snap.msltscale;
         fillmode_ = snap.fillmode;

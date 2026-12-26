@@ -686,6 +686,7 @@ private:
     QAction* otrack_action_ = nullptr;
     QAction* selcycle_action_ = nullptr; ///< SC: SELECTIONCYCLING, in step with Ctrl+W and the command
     QAction* tpy_action_ = nullptr;      ///< TPY: TRANSPARENCYDISPLAY
+    QToolButton* annotation_button_ = nullptr; ///< the status bar's Annotation Scale
     QAction* iso_action_ = nullptr;      ///< ISODRAFT: isometric drafting on or off
     void cycle_isoplane();               ///< F5 / Ctrl+E: Left, Top, Right
     QToolBar* navbar_ = nullptr;          ///< the navigation bar (NAVBAR): Pan and the Zoom tools

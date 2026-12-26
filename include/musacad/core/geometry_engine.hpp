@@ -347,6 +347,7 @@ private:
         Vec2 base{};                       // reference point (selection AABB min, or COPYBASE's)
         bool has = false;
         std::uint8_t src_insunits = 0;     // the source drawing's INSUNITS (a paste scales by it)
+        double src_annotation = 1.0;       // and its annotation scale's factor
     };
     Clipboard clipboard_;
     /// The clip's objects in a scratch store of their own, on their source tables, moved by
@@ -806,6 +807,9 @@ private:
     // ResolveDimObjectCommand preview query, so there is one resolution path.
     [[nodiscard]] bool resolve_dim_defs(std::uint8_t type, Vec2 pick1, Vec2 pick2, double radius,
                           DimData& out, Vec2 pick3 = {}, Vec2 pick4 = {}) const;
+    [[nodiscard]] std::optional<Command> annotative_as_styled(const Command& fresh, const EntityProps& props) const;
+    [[nodiscard]] double annotation_factor_here() const; ///< the annotation scale's in model space, 1 on a layout
+    void apply_annotation_scale(const SetAnnotationScaleCommand& c);
     // Property changes on the selection (erase+recreate so they're undoable).
     void apply_props_change(const std::function<void(EntityProps&)>& modify, std::uint64_t group);
     void apply_entity_layer(std::uint16_t layer, std::uint64_t group);

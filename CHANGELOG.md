@@ -31,6 +31,11 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   **Stack**, **Field...** and **Paragraph** (alignment, bullets, numbers and indents). Indents,
   tabs and line spacing of AutoCAD's paragraphs are drawn. A text can have a background mask
   (#43).
+- Annotation scaling. Annotative text, dimensions, leaders, tolerances, hatches and blocks have
+  one size on paper: `CANNOSCALE`, or the scale on the status bar, sizes them in model space,
+  and each layout viewport shows them for its own scale. Turn **Annotative** on in Properties,
+  or in a text or dimension style for everything new (#76).
+- Changes of a single dimension, such as its text height or colors, are now kept in DXF.
 - Plot style tables. `STYLESMANAGER` makes, edits and imports AutoCAD's `.ctb` files, which say
   how each color plots: in which color, how strong and how wide. Choose one in the Plot window
   or a page setup, or with `musacad --plot --plot-style` (#74).

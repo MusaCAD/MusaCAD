@@ -369,8 +369,8 @@ TEST_CASE("GD&T struct sizes are asserted; the hot structs are untouched") {
     // The GD&T entities live in their own COLD arenas, so their size is free -- but it
     // is pinned so a future field is a deliberate change, not a silent one.
     static_assert(sizeof(FcfCell) == 8, "FcfCell is an (offset,len) pair -- keep it small");
-    static_assert(sizeof(FcfData) == 96, "FcfData size changed -- update the docs too");
-    static_assert(sizeof(DatumData) == 112, "DatumData size changed -- update the docs too");
+    static_assert(sizeof(FcfData) == 104, "FcfData size changed -- update the docs too");
+    static_assert(sizeof(DatumData) == 120, "DatumData size changed -- update the docs too");
     // The whole point of separate arenas: nothing on the hot path moved. EntityProps grew to
     // 16 B once, deliberately, for the draw order, an object's own transparency and ByBlock.
     static_assert(sizeof(LineData) == 48, "hot struct: LineData must stay 48 B");

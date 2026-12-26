@@ -504,6 +504,8 @@ struct Document {
     std::uint16_t current_layer = 0;
     std::vector<DimStyle> dimstyles{DimStyle{"Standard"}}; // index 0 always present
     double ltscale = 1.0;                                  // global linetype scale (LTSCALE)
+    std::string annotation_scale = "1:1";                  // CANNOSCALE (v52)
+    double annotation_factor = 1.0;
     bool psltscale = true;                                 // PSLTSCALE (v36)
     bool msltscale = true;                                 // MSLTSCALE (v36)
     DrawingProps props;                                    // DWGPROPS (v36)
