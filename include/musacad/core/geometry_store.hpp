@@ -33,6 +33,7 @@
 #include "musacad/core/mline.hpp"
 #include "musacad/core/page_setup.hpp"
 #include "musacad/core/text_style.hpp"
+#include "musacad/core/ucs.hpp"
 #include "musacad/core/units.hpp"
 #include "musacad/core/properties.hpp"
 #include "musacad/core/spline_fit.hpp"
@@ -235,6 +236,7 @@ struct DimData {
     /// this point -- the UCS origin AutoCAD measured from, or QDIM's datum point. (0,0) for
     /// one from before.
     Vec2 origin{};
+    /// (Its `oblique` is the angle of the UCS it was drawn in: the axes it measures along.)
 
     /// Grip index of the label. Deliberately outside the contiguous def-point/foot range
     /// so adding grips to any dimension type can never collide with it.
@@ -756,6 +758,11 @@ public:
     /// when it is inserted into another drawing as a block or attached as an xref.
     [[nodiscard]] Vec2 insbase() const noexcept { return insbase_; }
     void set_insbase(Vec2 p) noexcept { insbase_ = p; }
+    /// The current user coordinate system, and the ones saved by name (UCS).
+    [[nodiscard]] const Ucs& ucs() const noexcept { return ucs_; }
+    void set_ucs(const Ucs& u) noexcept { ucs_ = u; }
+    [[nodiscard]] const std::vector<NamedUcs>& named_ucs() const noexcept { return named_ucs_; }
+    void set_named_ucs(std::vector<NamedUcs> v) { named_ucs_ = std::move(v); }
     [[nodiscard]] std::uint8_t attdisp() const noexcept { return attdisp_; }
     [[nodiscard]] std::uint8_t image_frame() const noexcept { return image_frame_; }
 
@@ -1664,6 +1671,8 @@ private:
     Vec2 limits_max_{420.0, 297.0}; // an A3 sheet: AutoCAD's metric template
     bool limits_on_ = false;
     Vec2 insbase_{0.0, 0.0}; // INSBASE
+    Ucs ucs_{};
+    std::vector<NamedUcs> named_ucs_;
     std::uint8_t attdisp_ = 0; ///< ATTDISP: 0 Normal (per attribute), 1 all ON, 2 all OFF
     std::uint8_t image_frame_ = 1; ///< IMAGEFRAME: 0 hidden, 1 shown and plotted, 2 shown only
     std::vector<Layout> layouts_{Layout{1, "Layout1", {}}, Layout{2, "Layout2", {}}};

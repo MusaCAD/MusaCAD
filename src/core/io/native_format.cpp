@@ -1707,6 +1707,24 @@ std::string serialize_native(const Document& doc) {
     s += '\n';
     // v24: VIEW cx cy scale name  and  GROUP selectable n k1 i1 ... kn in name description
     // (names/descriptions space-escaped like PAGESETUP's strings; "-" = empty).
+    // v52: UCS x y angle [name] -- the current one has no name.
+    const auto ucs_line = [&](const Ucs& u, const std::string* name) {
+        s += "UCS ";
+        append_vec(s, u.origin);
+        s += ' ';
+        append_double(s, u.angle);
+        if (name != nullptr) {
+            s += ' ';
+            s += enc(*name);
+        }
+        s += '\n';
+    };
+    if (!doc.ucs.is_world()) {
+        ucs_line(doc.ucs, nullptr);
+    }
+    for (const NamedUcs& u : doc.named_ucs) {
+        ucs_line(u.ucs, &u.name);
+    }
     for (const NamedView& v : doc.views) {
         s += "VIEW ";
         append_vec(s, v.center);
@@ -2520,6 +2538,19 @@ IoResult parse_native(std::string_view text, Document& out) {
                 v.category = dec(tok[6]);
             }
             doc.views.push_back(std::move(v));
+        } else if (key == "UCS") {
+            Ucs u;
+            if ((tok.size() != 4 && tok.size() != 5) || !to_double(tok[1], u.origin.x) ||
+                !to_double(tok[2], u.origin.y) || !to_double(tok[3], u.angle)) {
+                return fail("malformed UCS");
+            }
+            if (tok.size() == 4) {
+                doc.ucs = u;
+            } else {
+                std::string name(tok[4]);
+                std::replace(name.begin(), name.end(), '\x1f', ' ');
+                doc.named_ucs.push_back({std::move(name), u});
+            }
         } else if (key == "GROUP") {
             std::uint64_t sel = 0;
             std::uint64_t n = 0;

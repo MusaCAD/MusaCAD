@@ -345,6 +345,8 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
     out.limits_max = store.limits_max();
     out.limits_on = store.limits_on();
     out.insbase = store.insbase();
+    out.ucs = store.ucs();
+    out.named_ucs = store.named_ucs();
     out.data_links = store.data_links();
     out.active_space = store.active_space();
     out.layouts.clear();

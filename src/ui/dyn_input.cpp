@@ -281,7 +281,7 @@ void DynInput::submit() {
             (!p.isEmpty() && okp) ? std::optional<double>(vp) : std::nullopt;
         const std::optional<double> sec =
             (!s.isEmpty() && oks) ? std::optional<double>(vs) : std::nullopt;
-        line = command::compose_dyn_submit(pv, cur, prim, sec);
+        line = command::compose_dyn_submit(pv, cur, prim, sec, processor_->ucs());
         if (line.empty()) {
             return; // nothing typed where a value is required
         }

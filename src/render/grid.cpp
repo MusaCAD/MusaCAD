@@ -124,7 +124,40 @@ void iso_grid(double s, int major, Vec2 lo, Vec2 hi, int max_lines, GridResult& 
 } // namespace
 
 GridResult build_grid(const Camera2D& camera, const core::GridSettings& settings, Vec2 lim_lo, Vec2 lim_hi,
-                      int max_lines_per_axis) {
+                      int max_lines_per_axis, const core::Ucs& ucs) {
+    if (!ucs.is_world()) {
+        // The grid of a view that covers the window whichever way it is turned, laid out in the
+        // UCS's coordinates and brought back, cut off at the window (and the limits).
+        Vec2 lo = camera.visible_min();
+        Vec2 hi = camera.visible_max();
+        Camera2D over = camera;
+        const Vec2 size = hi - lo;
+        const int side = static_cast<int>(std::ceil(std::hypot(size.x, size.y) * camera.scale())) + 2;
+        over.set_viewport(side, side);
+        over.set_center(ucs.to_ucs((lo + hi) * 0.5));
+        core::GridSettings everywhere = settings;
+        everywhere.beyond_limits = true;
+        GridResult result = build_grid(over, everywhere, {}, {}, max_lines_per_axis);
+        if (!settings.beyond_limits) {
+            lo = {std::max(lo.x, lim_lo.x), std::max(lo.y, lim_lo.y)};
+            hi = {std::min(hi.x, lim_hi.x), std::min(hi.y, lim_hi.y)};
+        }
+        for (std::vector<Vec2>* lines : {&result.minor, &result.major}) {
+            std::vector<Vec2> cut;
+            cut.reserve(lines->size());
+            for (std::size_t i = 0; i + 1 < lines->size() && lo.x < hi.x && lo.y < hi.y; i += 2) {
+                const Vec2 a = ucs.to_world((*lines)[i]);
+                const Vec2 d = ucs.to_world((*lines)[i + 1]) - a;
+                const double len = std::hypot(d.x, d.y);
+                if (len > 0.0) {
+                    const Vec2 n{-d.y / len, d.x / len};
+                    clip_line(n, a.x * n.x + a.y * n.y, lo, hi, cut);
+                }
+            }
+            *lines = std::move(cut);
+        }
+        return result;
+    }
     if (settings.isometric) {
         GridResult result;
         const double scale = camera.scale();

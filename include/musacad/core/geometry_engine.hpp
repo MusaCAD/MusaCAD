@@ -6,6 +6,7 @@
 #include <array>
 #include <atomic>
 #include <functional>
+#include <map>
 #include <memory>
 #include <chrono>
 #include <cstdint>
@@ -471,6 +472,8 @@ private:
     void apply_overkill(const OverkillCommand& c);
     void apply_blend(const BlendCommand& c);
     void apply_boundary(const BoundaryCommand& c);
+    void apply_ucs(const UcsCommand& c);
+    std::map<std::uint64_t, std::vector<Ucs>> ucs_before_; ///< UCS Previous, for each drawing open
     void apply_centerline(const CenterlineCommand& c);
     /// The area round `p` as HATCH's pick point and BOUNDARY find it: the outer loop, then
     /// the islands inside it; nothing when no closed boundary encloses `p`.

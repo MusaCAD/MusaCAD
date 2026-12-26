@@ -27,6 +27,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `REGION`, `UNION`, `SUBTRACT` and `INTERSECT`. Regions are areas with holes that can be
   joined, cut out of each other and measured with `AREA` and `MASSPROP`. Lines and arcs stay
   exact (#45).
+- `UCS`: draw in a coordinate system of your own, moved and turned to fit a part that sits at
+  an angle. Typed points, ORTHO, SNAP, the grid, rectangles, texts and dimensions follow it.
+  Systems can be saved by name, and are kept in DXF (#173).
 - Centre marks and centre lines follow the circle, arc or lines they belong to.
   `CENTERDISASSOCIATE`, `CENTERREASSOCIATE` and `CENTERRESET` change that (#45).
 - A library for other programs: read, make, change and check `.musa` and DXF drawings from C,
@@ -85,6 +88,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   DWG files need a converter, as before; Musa CAD helps you to set one up.
 
 ### Fixed
+- `RECTANG` with a rotation puts the far corner at the point picked. The rectangle was turned
+  away from it before.
 - Plotting, printing, plot preview and pictures copied to the clipboard from the program's
   window include attached images. Only `musacad --plot` had them before.
 - Dimensions in exported DXF files show in programs that do not draw them on their own. They

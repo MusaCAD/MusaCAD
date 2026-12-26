@@ -1719,6 +1719,25 @@ private:
     bool done_ = false;
 };
 
+/// UCS: `Specify origin of UCS or [NAmed/OBject/Previous/World/Z] <World>:`, then
+/// `Specify point on X-axis or <accept>:`. Points and angles typed from then on are in it.
+class UcsUiCommand final : public ICommand {
+public:
+    std::string name() const override { return "UCS"; }
+    void start(CommandContext& ctx) override;
+    void input(CommandContext& ctx, const std::string& text) override;
+    void cancel(CommandContext& ctx) override;
+    bool done() const override { return done_; }
+
+private:
+    enum class Step : std::uint8_t { Origin, XAxis, Angle, Object, Named, SaveName, RestoreName, DeleteName };
+    void set(CommandContext& ctx, const core::Ucs& ucs);
+    Step step_ = Step::Origin;
+    core::Ucs made_{};
+    std::optional<core::Vec2> first_;
+    bool done_ = false;
+};
+
 /// PLAN: `Enter an option [Current ucs/Ucs/World] <Current>:` -- the drawing seen from
 /// above, its extents filling the view (every view here is the plan view of the WCS).
 class PlanCommand final : public ICommand {
@@ -5041,6 +5060,7 @@ private:
     std::uint8_t justify_ = s_justify_;
     double height_ = s_height_;
     double rotation_ = s_rotation_;
+    bool turned_ = false; ///< `rotation_` has the UCS's angle in it
     std::string style_;         ///< the text style's name ("" = Standard)
     double style_factor_ = 1.0; ///< its width factor, for the line shown while typed
     bool vertical_ = false;     ///< its letters go downwards: the angle offered is 270

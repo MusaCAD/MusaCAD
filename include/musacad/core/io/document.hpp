@@ -28,6 +28,7 @@
 #include "musacad/core/properties.hpp"
 #include "musacad/core/spline_fit.hpp"
 #include "musacad/core/table_types.hpp"
+#include "musacad/core/ucs.hpp"
 
 namespace musacad::core {
 class GeometryStore;
@@ -509,6 +510,8 @@ struct Document {
     DrawingTimes times;                                    // TIME (v36)
     std::vector<PageSetup> page_setups;                    // saved PLOT configurations (v11)
     std::vector<NamedView> views;
+    Ucs ucs{};                                             ///< the current one (v52)
+    std::vector<NamedUcs> named_ucs;                       ///< UCS Named (v52)
     std::vector<TiledViewport> vports;     ///< VPORTS: the model window's tiles (fewer than two = one)
     int vports_active = 0;
     std::vector<VportConfig> saved_vports; ///< VPORTS Save         ///< named views (v24; not in entity_count)

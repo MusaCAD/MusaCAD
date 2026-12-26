@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "musacad/core/grid_settings.hpp"
+#include "musacad/core/ucs.hpp"
 #include "musacad/render/camera.hpp"
 
 namespace musacad::render {
@@ -33,8 +34,8 @@ struct GridResult {
 /// zoom-following grid above), a major one every `settings.major`; adaptive, a spacing
 /// too fine on screen is multiplied by `major` until it is not, and with `subdivide` one
 /// far apart is divided by it. Without `beyond_limits` the grid stops at `lim_lo` /
-/// `lim_hi`. Too fine and not adaptive: no grid.
+/// `lim_hi`. Too fine and not adaptive: no grid. Its lines run along the axes of `ucs`.
 [[nodiscard]] GridResult build_grid(const Camera2D& camera, const core::GridSettings& settings, Vec2 lim_lo,
-                                    Vec2 lim_hi, int max_lines_per_axis = 4096);
+                                    Vec2 lim_hi, int max_lines_per_axis = 4096, const core::Ucs& ucs = {});
 
 } // namespace musacad::render

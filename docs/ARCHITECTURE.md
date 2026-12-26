@@ -2598,6 +2598,20 @@ hands it to the command processor with the selection count (`selection_kinds()`;
 when not known). FLATTEN, CHANGE and HATCHEDIT's recreate Boundary are engine commands over
 the selection, one undo group each.
 
+## UCS (issue #173)
+
+A `Ucs` is an origin and an angle in the plane (`core/ucs.hpp`). The store keeps the current
+one and the named ones; the drawing itself stays in world coordinates. The command layer
+turns what is typed: `parse_coordinate` takes the UCS, and `CommandProcessor::constrain`
+snaps, tracks and holds ORTHO in its axes. Everything a command gets from a pick, an object
+snap or another command's answer is a world point already (`input_in_world`). Commands that
+stand something up (RECTANG, TEXT, DIMLINEAR) add `ctx.ucs().angle`.
+
+A horizontal or vertical dimension in a turned UCS is a linear dimension with that direction.
+An ordinate dimension keeps the UCS origin and, in `oblique`, its angle (DXF 51).
+Native records: `UCS x y angle [name]`, without a name for the current one. In DXF: `$UCSORG`,
+`$UCSXDIR`, `$UCSYDIR`, `$UCSNAME` and the UCS table.
+
 ## Languages of the interface (issue #179)
 
 - `translations/musacad_<code>.ts` holds a language. `cmake/Translations.cmake` compiles the

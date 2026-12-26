@@ -206,6 +206,7 @@ struct PreviewSpec {
     /// Rotated); otherwise it turns with the cursor (core::orient_linear_dim).
     bool dim_angle_fixed = false;
     double dim_angle = 0.0;
+    double dim_axis = 0.0; ///< else, what counts as horizontal (the UCS's X axis)
     /// DIMANGULAR's Quadrant point: the angle it stands in is dimensioned, wherever the
     /// arc is then placed. (Three points: `points` holds the vertex and both endpoints.)
     bool dim_has_quadrant = false;
@@ -693,6 +694,14 @@ public:
         bool on = false;
     };
     [[nodiscard]] virtual Limits limits() const { return {}; }
+    /// The current user coordinate system (UCS): what typed points and angles are in, and what
+    /// horizontal is. The world's in a layout.
+    [[nodiscard]] virtual core::Ucs ucs() const { return {}; }
+    virtual void set_ucs(const core::Ucs& u) { (void)u; }
+    [[nodiscard]] virtual std::vector<core::NamedUcs> named_ucs() const { return {}; }
+    /// True while the input being handled is a point of the program's own, in world
+    /// coordinates: a click, or what a point filter worked out.
+    [[nodiscard]] virtual bool input_in_world() const { return input_is_pick(); }
     /// The drawing's insertion base point (INSBASE, BASE).
     [[nodiscard]] virtual core::Vec2 insbase() const { return {}; }
     /// The names of the drawing's data links (DATALINK).

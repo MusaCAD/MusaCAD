@@ -22,6 +22,7 @@
 #include "musacad/core/named_view.hpp"
 #include "musacad/core/tiled_viewport.hpp"
 #include "musacad/core/text_style.hpp"
+#include "musacad/core/ucs.hpp"
 #include "musacad/core/units.hpp"
 #include "musacad/core/page_setup.hpp"
 #include "musacad/core/properties.hpp"
@@ -529,6 +530,15 @@ struct SetUnitsDefaultsCommand {
     std::uint8_t target = 4;
 };
 /// BASE: the drawing's insertion base point (INSBASE).
+/// UCS: the current user coordinate system, and the named ones.
+struct UcsCommand {
+    enum class Op : std::uint8_t { Set, FromObject, Previous, Save, Delete };
+    Op op = Op::Set;
+    Ucs ucs{};             ///< Set
+    std::string name{};    ///< Save (the current one, under this name), Delete
+    Vec2 pick{};           ///< FromObject: the object at this point
+    double radius = 0.0;
+};
 struct SetInsBaseCommand {
     Vec2 base{};
 };
@@ -1617,6 +1627,7 @@ struct AddObjectDimensionCommand {
     /// (Not `rotation`: the Properties visitors read any member of that name as an
     /// entity's rotation.)
     std::optional<double> line_angle{};
+    double axis = 0.0; ///< what counts as horizontal when `line_angle` is unset (the UCS)
     /// The text typed at the Text / Mtext option (raw; `<>` = the measurement).
     std::string text_override{};
     /// DIMANGULAR: where the dimension arc goes, and the Quadrant point when one was given
@@ -2883,7 +2894,7 @@ using Command =
                  DimEditCommand, SetDimOverrideCommand, AddCenterMarkCommand,
                  ReverseSelectionCommand, CopyToLayerCommand, ChangePropsCommand, OverkillCommand,
                  BlendCommand, BoundaryCommand, CenterlineCommand, CenterObjectCommand, LayerEditCommand, QuickDimCommand,
-                 SetPointDisplayCommand, SetLimitsCommand, SetInsBaseCommand, LoadBlockFileCommand,
+                 SetPointDisplayCommand, SetLimitsCommand, SetInsBaseCommand, UcsCommand, LoadBlockFileCommand,
                  SetDataLinkCommand, InsertLinkedTableCommand, DataLinkUpdateCommand, TableExportCommand, MLeaderEditCommand, LoadLinetypesCommand, HatchDrawnCommand, HatchRemoveBoundaryCommand, DimBreakCommand, MLeaderStyleCommand, SetLayoutPageCommand, BlockEditCommand, LayerMergeCommand,
                  SetUnitsDefaultsCommand, AttOutCommand, AttInCommand, VpSyncCommand, ExtrimCommand,
                  PasteClipboardCommand, MatchPropPickSourceCommand,

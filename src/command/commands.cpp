@@ -120,6 +120,11 @@ std::string hatch_pattern_list(const CommandContext& ctx) {
     return line;
 }
 
+/// A direction typed in degrees, from the X axis of the UCS.
+double typed_direction(const CommandContext& ctx, double degrees) {
+    return core::to_radians(degrees) + ctx.ucs().angle;
+}
+
 /// Parses a point, echoing the interpretation on success or the error on
 /// failure. Returns nullopt (after echoing the error) when invalid -- the caller
 /// re-prompts rather than aborting.
@@ -139,7 +144,7 @@ std::optional<core::Vec2> read_point(CommandContext& ctx, const std::string& tex
     if (const auto cur = ctx.cursor_world(); last && cur && core::distance(*last, *cur) > 1e-12) {
         bearing = std::atan2(cur->y - last->y, cur->x - last->x);
     }
-    const CoordParse p = parse_coordinate(text, last, bearing);
+    const CoordParse p = parse_coordinate(text, last, bearing, ctx.input_in_world() ? core::Ucs{} : ctx.ucs());
     if (!p.ok) {
         ctx.echo(p.error);
         return std::nullopt;
@@ -865,7 +870,7 @@ void PolylineCommand::input(CommandContext& ctx, const std::string& text) {
         if (t.empty()) {
             // the default direction
         } else if (parse_number(t, v)) {
-            dir = core::to_radians(v);
+            dir = typed_direction(ctx, v);
         } else if (const auto p = read_point(ctx, text)) {
             dir = std::atan2(p->y - last.y, p->x - last.x);
         } else {
@@ -918,7 +923,7 @@ void PolylineCommand::input(CommandContext& ctx, const std::string& text) {
 
     case State::ArcDirection:
         if (parse_number(t, v)) {
-            direction_ = core::to_radians(v);
+            direction_ = typed_direction(ctx, v);
         } else if (const auto p = read_point(ctx, text)) {
             direction_ = std::atan2(p->y - last.y, p->x - last.x);
         } else {
@@ -1195,7 +1200,7 @@ void ArcCommand::input(CommandContext& ctx, const std::string& text) {
         // Ctrl: the other arc of the same circle, which leaves the start the other way.
         const double flip = ctrl ? core::kPi : 0.0;
         if (parse_number(t, v)) {
-            commit(ctx, core::arc_start_end_direction(s_, e_, core::to_radians(v) + flip));
+            commit(ctx, core::arc_start_end_direction(s_, e_, typed_direction(ctx, v) + flip));
         } else if (const auto p = read_point(ctx, text)) {
             commit(ctx, core::arc_start_end_direction(s_, e_, bearing_of(s_, *p) + flip));
         }
@@ -1272,6 +1277,7 @@ void RectangleCommand::start(CommandContext& ctx) {
 void RectangleCommand::input(CommandContext& ctx, const std::string& text) {
     constexpr const char* kCornerPrompt = "Specify other corner point or [Area/Dimensions/Rotation]: ";
     const std::string up = upper(trimmed(text));
+    const double axis = ctx.ucs().angle; // `rotation_` is from the UCS's X axis
     const auto fmt = [&](double v) { return core::units::format_length(v, ctx.units()); };
 
     // Push the cursor preview for the current state: corner-to-corner by default, or a
@@ -1282,7 +1288,7 @@ void RectangleCommand::input(CommandContext& ctx, const std::string& text) {
             pv.fixed_w = length_;
             pv.fixed_h = width_;
         }
-        pv.rect_rotation = rotation_;
+        pv.rect_rotation = rotation_ + axis;
         pv.rect_fillet = fillet_r_;
         pv.rect_chamfer_d1 = chamfer_d1_;
         pv.rect_chamfer_d2 = chamfer_d2_;
@@ -1298,7 +1304,7 @@ void RectangleCommand::input(CommandContext& ctx, const std::string& text) {
     const auto commit = [&](core::Vec2 other) {
         std::vector<core::Vec2> c;
         std::vector<double> bulges;
-        if (!core::polyline_ops::rectangle_outline(first_, other, rotation_, fillet_r_, chamfer_d1_,
+        if (!core::polyline_ops::rectangle_outline(first_, other, rotation_ + axis, fillet_r_, chamfer_d1_,
                                                    chamfer_d2_, c, bulges)) {
             ctx.echo(fillet_r_ > 0.0
                          ? "Fillet radius too large for this rectangle: drawn with square corners."
@@ -1480,12 +1486,13 @@ void RectangleCommand::input(CommandContext& ctx, const std::string& text) {
         if (!p) {
             return; // read_point echoed the error; stay put
         }
-        core::Vec2 other = *p;
+        // The corner before the rectangle is turned about the first one: the pick is where it
+        // ends up.
+        const core::Vec2 d = core::Ucs{first_, rotation_ + axis}.to_ucs(*p);
+        core::Vec2 other = rotation_ + axis == 0.0 ? *p : first_ + d;
         if (has_dims_) {
             // Fixed size; the pick's quadrant relative to first_ flips the direction.
-            const double sx = (p->x >= first_.x) ? 1.0 : -1.0;
-            const double sy = (p->y >= first_.y) ? 1.0 : -1.0;
-            other = {first_.x + sx * length_, first_.y + sy * width_};
+            other = first_ + core::Vec2{d.x >= 0.0 ? length_ : -length_, d.y >= 0.0 ? width_ : -width_};
         }
         commit(other);
         return;
@@ -1573,7 +1580,7 @@ void RectangleCommand::input(CommandContext& ctx, const std::string& text) {
         } else if (parse_number(text, deg)) {
             rotation_ = core::to_radians(deg);
         } else if (const auto p = read_point(ctx, text)) {
-            rotation_ = std::atan2(p->y - first_.y, p->x - first_.x); // the bearing from the corner
+            rotation_ = std::atan2(p->y - first_.y, p->x - first_.x) - axis; // the bearing from the corner
         }
         s_rotation_ = rotation_;
         revert_to_corner(); // anything else leaves the rotation unchanged
@@ -1590,7 +1597,7 @@ void RectangleCommand::input(CommandContext& ctx, const std::string& text) {
         return;
     case State::RotPick2:
         if (const auto p = read_point(ctx, text)) {
-            rotation_ = std::atan2(p->y - rot_p1_.y, p->x - rot_p1_.x);
+            rotation_ = std::atan2(p->y - rot_p1_.y, p->x - rot_p1_.x) - axis;
             s_rotation_ = rotation_;
             ctx.set_last_point(first_);
             revert_to_corner();
@@ -4484,7 +4491,7 @@ void RotateCommand::input(CommandContext& ctx, const std::string& text) {
     const core::DrawingUnits units = ctx.units();
     const double sense = units.clockwise ? -1.0 : 1.0;
     const auto typed_turn = [&](double d) { return sense * core::to_radians(d); };
-    const auto typed_dir = [&](double d) { return units.base_angle + sense * core::to_radians(d); };
+    const auto typed_dir = [&](double d) { return ctx.ucs().angle + units.base_angle + sense * core::to_radians(d); };
     switch (state_) {
     case State::Select:
         if (select_.active() && select_.input(ctx, text) == SelectObjectsPhase::Result::Continue) {
@@ -7560,6 +7567,9 @@ void InsertCommand::cancel(CommandContext& ctx) {
 
 void InsertCommand::point_prompt(CommandContext& ctx) {
     state_ = State::Point;
+    if (!preset_rot_) {
+        rot_ = ctx.ucs().angle; // along the UCS until it is turned
+    }
     ghost(ctx);
     ctx.set_prompt("Specify insertion point or [Scale/X/Y/Z/Rotate]: ");
 }
@@ -7751,7 +7761,7 @@ void InsertCommand::input(CommandContext& ctx, const std::string& text) {
             ctx.echo("Enter an angle in degrees.");
             return;
         }
-        rot_ = core::to_radians(deg);
+        rot_ = typed_direction(ctx, deg);
         preset_rot_ = true;
         point_prompt(ctx);
         return;
@@ -7847,7 +7857,7 @@ void InsertCommand::input(CommandContext& ctx, const std::string& text) {
             }
             return;
         }
-        rot_ = core::to_radians(deg);
+        rot_ = typed_direction(ctx, deg);
         preset_rot_ = true;
         rotation_prompt(ctx);
         return;
@@ -7982,7 +7992,7 @@ void AttdefCommand::input(CommandContext& ctx, const std::string& text) {
         core::AddAttDefCommand c;
         c.text.pos = pos_;
         c.text.height = height_;
-        c.text.rotation = core::to_radians(deg);
+        c.text.rotation = typed_direction(ctx, deg);
         c.text.content = tag_;
         c.text.style = style_name;
         c.prompt = prompt_;
@@ -8213,11 +8223,11 @@ void ImageAttachCommand::input(CommandContext& ctx, const std::string& text) {
         return;
     }
     case State::Rotation: {
-        double rad = 0.0;
+        double rad = ctx.ucs().angle;
         if (!t.empty()) {
             double deg = 0.0;
             if (parse_number(t, deg)) {
-                rad = core::to_radians(deg);
+                rad = typed_direction(ctx, deg);
             } else if (const auto p = read_point(ctx, text)) {
                 rad = std::atan2(p->y - pos_.y, p->x - pos_.x); // the angle shown
             } else {
@@ -9315,6 +9325,205 @@ void DataExtractionCommand::input(CommandContext& ctx, const std::string& text) 
     }
 }
 
+namespace {
+constexpr const char* kUcsPrompt = "Specify origin of UCS or [NAmed/OBject/Previous/World/Z] <World>: ";
+
+std::optional<core::NamedUcs> ucs_named(const CommandContext& ctx, const std::string& name) {
+    for (const core::NamedUcs& u : ctx.named_ucs()) {
+        if (upper(u.name) == upper(name)) {
+            return u;
+        }
+    }
+    return std::nullopt;
+}
+} // namespace
+
+void UcsUiCommand::start(CommandContext& ctx) {
+    ctx.clear_last_point();
+    const core::Ucs now = ctx.ucs();
+    std::string name = now.is_world() ? "*WORLD*" : "*NO NAME*";
+    for (const core::NamedUcs& u : ctx.named_ucs()) {
+        name = !now.is_world() && u.ucs == now ? u.name : name;
+    }
+    ctx.echo("Current ucs name:  " + name);
+    if (ctx.active_space() != 0 && !ctx.mspace_active()) {
+        ctx.echo("UCS works in model space.");
+        done_ = true;
+        return;
+    }
+    ctx.set_prompt(kUcsPrompt);
+}
+
+void UcsUiCommand::set(CommandContext& ctx, const core::Ucs& ucs) {
+    core::UcsCommand c;
+    c.ucs = ucs;
+    c.ucs.angle = std::remainder(ucs.angle, 2.0 * core::kPi);
+    ctx.set_ucs(c.ucs); // what is typed next is in it already
+    ctx.submit(std::move(c));
+    ctx.clear_last_point();
+    ctx.set_preview({});
+    done_ = true;
+}
+
+void UcsUiCommand::input(CommandContext& ctx, const std::string& text) {
+    using Op = core::UcsCommand::Op;
+    const std::string t = trimmed(text);
+    const std::string u = upper(t);
+    const auto submit = [&](Op op, std::string name) {
+        core::UcsCommand c;
+        c.op = op;
+        c.name = std::move(name);
+        ctx.submit(std::move(c));
+        done_ = true;
+    };
+    switch (step_) {
+    case Step::Origin:
+        if (t.empty() || u == "W" || u == "WORLD") {
+            set(ctx, {});
+        } else if (u == "NA" || u == "NAMED" || u == "N") {
+            step_ = Step::Named;
+            ctx.set_prompt("Enter an option [Restore/Save/Delete/?]: ");
+        } else if (u == "S" || u == "SAVE" || u == "R" || u == "RESTORE" || u == "D" || u == "DELETE" || u == "?") {
+            step_ = Step::Named; // the older form without NAmed
+            input(ctx, text);
+        } else if (u == "P" || u == "PREVIOUS") {
+            submit(Op::Previous, {});
+        } else if (u == "OB" || u == "OBJECT" || u == "E" || u == "ENTITY") {
+            step_ = Step::Object;
+            ctx.set_prompt("Select object to align UCS: ");
+        } else if (u == "Z") {
+            step_ = Step::Angle;
+            ctx.set_prompt("Specify rotation angle about Z axis <90>: ");
+        } else if (u == "X" || u == "Y" || u == "ZA" || u == "ZAXIS" || u == "F" || u == "FACE" || u == "V" || u == "VIEW") {
+            ctx.echo("That option is for 3D drawings.");
+        } else if (const auto p = read_point(ctx, text)) {
+            made_ = {*p, ctx.ucs().angle};
+            ctx.set_last_point(*p);
+            ctx.set_preview({PreviewKind::Segment, {*p}});
+            step_ = Step::XAxis;
+            ctx.set_prompt("Specify point on X-axis or <accept>: ");
+        }
+        return;
+    case Step::XAxis:
+        if (t.empty()) {
+            set(ctx, made_);
+        } else if (const auto p = read_point(ctx, text)) {
+            if (core::distance(made_.origin, *p) < 1e-12) {
+                ctx.echo("The point is the origin. Specify another one.");
+                return;
+            }
+            made_.angle = std::atan2(p->y - made_.origin.y, p->x - made_.origin.x);
+            set(ctx, made_);
+        }
+        return;
+    case Step::Angle: {
+        double degrees = 90.0;
+        if (!t.empty() && !parse_number(t, degrees)) {
+            if (const auto p = read_point(ctx, text)) { // two points show the angle
+                if (!first_) {
+                    first_ = *p;
+                    ctx.set_last_point(*p);
+                    ctx.set_preview({PreviewKind::Segment, {*p}});
+                    ctx.set_prompt("Specify second point: ");
+                    return;
+                }
+                degrees = core::to_degrees(std::atan2(p->y - first_->y, p->x - first_->x) - ctx.ucs().angle);
+            } else {
+                return;
+            }
+        }
+        core::Ucs turned = ctx.ucs();
+        turned.angle += core::to_radians(degrees);
+        set(ctx, turned);
+        return;
+    }
+    case Step::Object:
+        if (t.empty()) {
+            done_ = true;
+        } else if (const auto p = read_point(ctx, text)) {
+            core::UcsCommand c;
+            c.op = Op::FromObject;
+            c.pick = *p;
+            c.radius = ctx.pick_radius();
+            ctx.submit(std::move(c));
+            done_ = true;
+        }
+        return;
+    case Step::Named:
+        if (t.empty()) {
+            done_ = true;
+        } else if (u == "?") {
+            const core::DrawingUnits units = ctx.units();
+            const core::Ucs now = ctx.ucs();
+            ctx.echo("Saved coordinate systems:");
+            for (const core::NamedUcs& n : ctx.named_ucs()) {
+                const core::Vec2 at = now.to_ucs(n.ucs.origin);
+                ctx.echo("  \"" + n.name + "\"  Origin = " + core::units::format_length(at.x, units) + "," +
+                         core::units::format_length(at.y, units) +
+                         "  X Axis = " + core::units::format_angle(n.ucs.angle - now.angle, units));
+            }
+            if (ctx.named_ucs().empty()) {
+                ctx.echo("  None");
+            }
+            done_ = true;
+        } else if (u == "S" || u == "SAVE") {
+            step_ = Step::SaveName;
+            ctx.set_prompt("Enter name to save current UCS: ");
+        } else if (u == "R" || u == "RESTORE") {
+            step_ = Step::RestoreName;
+            ctx.set_prompt("Enter name of UCS to restore: ");
+        } else if (u == "D" || u == "DELETE") {
+            step_ = Step::DeleteName;
+            ctx.set_prompt("Enter name(s) of UCS to delete <none>: ");
+        } else {
+            ctx.echo("Invalid option keyword.");
+        }
+        return;
+    case Step::SaveName:
+        if (t.empty()) {
+            done_ = true;
+            return;
+        }
+        if (t.find_first_of("<>/\\\":;?*|,=`") != std::string::npos) {
+            ctx.echo("Invalid name.");
+            return;
+        }
+        submit(Op::Save, t);
+        return;
+    case Step::RestoreName:
+        if (t.empty()) {
+            done_ = true;
+        } else if (const auto n = ucs_named(ctx, t)) {
+            set(ctx, n->ucs);
+        } else {
+            ctx.echo("Cannot find UCS \"" + t + "\".");
+        }
+        return;
+    case Step::DeleteName: {
+        std::string name;
+        for (const char c : t + ",") {
+            if (c != ',') {
+                name += c;
+            } else if (!trimmed(name).empty()) {
+                core::UcsCommand d;
+                d.op = Op::Delete;
+                d.name = trimmed(name);
+                ctx.submit(std::move(d));
+                name.clear();
+            }
+        }
+        done_ = true;
+        return;
+    }
+    }
+}
+
+void UcsUiCommand::cancel(CommandContext& ctx) {
+    ctx.set_preview({});
+    ctx.echo("*Cancel*");
+    done_ = true;
+}
+
 void PlanCommand::input(CommandContext& ctx, const std::string& text) {
     const std::string u = upper(trimmed(text));
     const bool ucs = u == "U" || u == "UCS";
@@ -9323,7 +9532,7 @@ void PlanCommand::input(CommandContext& ctx, const std::string& text) {
         return;
     }
     if (ucs) {
-        ctx.echo("Only the World UCS is there; it is shown.");
+        ctx.echo("The view stays level: it does not turn to a turned UCS.");
     }
     if (ctx.view() != nullptr) {
         ctx.view()->zoom_extents();
@@ -11180,7 +11389,7 @@ void XrefCommand::input(CommandContext& ctx, const std::string& text) {
             ctx.echo("Enter an angle in degrees.");
             return;
         }
-        ctx.submit(core::XrefAttachCommand{path_, pos_, scale_, core::to_radians(deg), ctx.group_id(), overlay_});
+        ctx.submit(core::XrefAttachCommand{path_, pos_, scale_, typed_direction(ctx, deg), ctx.group_id(), overlay_});
         done_ = true;
         return;
     }
@@ -11712,6 +11921,10 @@ void XlineCommand::preview(CommandContext& ctx, int mode) {
     pv.xline_mode = mode;
     pv.xline_ray = ray_;
     pv.xline_angle = angle_;
+    if (const double axis = ctx.ucs().angle; axis != 0.0 && (mode == 1 || mode == 2)) {
+        pv.xline_mode = 3; // horizontal and vertical are the UCS's
+        pv.xline_angle = axis + (mode == 2 ? core::kHalfPi : 0.0);
+    }
     if (mode == 0) {
         pv.points = {root_};
     } else if (mode == 4) {
@@ -11790,7 +12003,7 @@ void XlineCommand::input(CommandContext& ctx, const std::string& text) {
             ctx.echo("Enter an angle in degrees.");
             return;
         }
-        angle_ = core::to_radians(deg);
+        angle_ = typed_direction(ctx, deg);
         mode_ = 3;
         state_ = State::Through;
         preview(ctx, 3);
@@ -11834,9 +12047,9 @@ void XlineCommand::input(CommandContext& ctx, const std::string& text) {
         core::Vec2 base = *p;
         core::Vec2 dir;
         if (mode_ == 1) {
-            dir = {1.0, 0.0};
+            dir = ctx.ucs().turn_to_world({1.0, 0.0});
         } else if (mode_ == 2) {
-            dir = {0.0, 1.0};
+            dir = ctx.ucs().turn_to_world({0.0, 1.0});
         } else if (mode_ == 3) {
             dir = {std::cos(angle_), std::sin(angle_)};
         } else {
@@ -12863,7 +13076,7 @@ void PolygonCommand::input(CommandContext& ctx, const std::string& text) {
             // inscribed, a vertex sits half a step past straight down; circumscribed, the
             // bottom edge's midpoint is straight down.
             dist = typed;
-            angle = inscribed_ ? -core::kHalfPi - core::kPi / static_cast<double>(sides_) : -core::kHalfPi;
+            angle = ctx.ucs().angle + (inscribed_ ? -core::kHalfPi - core::kPi / static_cast<double>(sides_) : -core::kHalfPi);
         } else {
             const auto p = read_point(ctx, text);
             if (!p) {
@@ -14624,10 +14837,13 @@ void TextCommand::prompt_height(CommandContext& ctx) {
 void TextCommand::prompt_rotation(CommandContext& ctx) {
     state_ = State::Rotation;
     if (vertical_) {
-        rotation_ = core::to_radians(270.0); // straight down
+        rotation_ = typed_direction(ctx, 270.0); // straight down
+    } else if (!turned_) {
+        rotation_ += ctx.ucs().angle; // the angle kept is from the UCS's X axis
+        turned_ = true;
     }
     ctx.set_preview({PreviewKind::Segment, {pos_}});
-    ctx.set_prompt("Specify rotation angle of text <" + core::units::format_angle(rotation_, ctx.units()) +
+    ctx.set_prompt("Specify rotation angle of text <" + core::units::format_angle(rotation_ - ctx.ucs().angle, ctx.units()) +
                    ">: ");
 }
 
@@ -14645,7 +14861,7 @@ void TextCommand::show_line(CommandContext& ctx) {
 void TextCommand::begin_content(CommandContext& ctx) {
     state_ = State::Content;
     s_height_ = height_;
-    s_rotation_ = vertical_ ? s_rotation_ : rotation_;
+    s_rotation_ = vertical_ ? s_rotation_ : rotation_ - ctx.ucs().angle;
     s_justify_ = justify_;
     show_line(ctx);
     ctx.set_prompt("Enter text: ");
@@ -14797,7 +15013,7 @@ void TextCommand::input(CommandContext& ctx, const std::string& text) {
         if (!t.empty()) {
             double deg = 0.0;
             if (parse_number(t, deg)) {
-                rotation_ = core::to_radians(deg);
+                rotation_ = typed_direction(ctx, deg);
             } else if (const auto p = read_point(ctx, text)) {
                 if (core::distance(pos_, *p) > 1e-12) {
                     rotation_ = std::atan2(p->y - pos_.y, p->x - pos_.x);
@@ -15100,6 +15316,7 @@ void LinearDimensionCommand::show_preview(CommandContext& ctx) const {
     }
     s.dim_angle_fixed = angle_fixed_;
     s.dim_angle = angle_;
+    s.dim_axis = ctx.ucs().angle;
     ctx.set_preview(std::move(s));
 }
 
@@ -15127,6 +15344,7 @@ void LinearDimensionCommand::place(CommandContext& ctx, core::Vec2 at) {
         c.group = ctx.group_id();
         if (type_ == core::DimType::Linear) {
             c.line_angle = fixed;
+            c.axis = ctx.ucs().angle;
         }
         c.text_override = text_;
         c.text_angle = text_angle_;
@@ -15138,7 +15356,7 @@ void LinearDimensionCommand::place(CommandContext& ctx, core::Vec2 at) {
         d.b = b_;
         d.line_pt = at;
         if (type_ == core::DimType::Linear) {
-            core::orient_linear_dim(d, fixed);
+            core::orient_linear_dim(d, fixed, false, ctx.ucs().angle);
         }
         ctx.submit(core::AddDimensionCommand{.type = static_cast<std::uint8_t>(type_),
                                              .a = a_,
@@ -15186,9 +15404,9 @@ void LinearDimensionCommand::input(CommandContext& ctx, const std::string& text)
         return;
     case State::Rotation:
         if (t.empty()) {
-            angle_ = 0.0;
+            angle_ = ctx.ucs().angle;
         } else if (const std::optional<double> deg = parse_number(t)) {
-            angle_ = core::to_radians(*deg);
+            angle_ = typed_direction(ctx, *deg);
         } else if (const auto p = read_point(ctx, text)) {
             angle_from_ = *p;
             state_ = State::Rotation2;
@@ -15227,7 +15445,8 @@ void LinearDimensionCommand::input(CommandContext& ctx, const std::string& text)
                 d.b = b_;
                 d.line_pt = ctx.cursor_world().value_or((a_ + b_) * 0.5);
                 if (type_ == core::DimType::Linear) {
-                    core::orient_linear_dim(d, angle_fixed_ ? std::optional<double>(angle_) : std::nullopt);
+                    core::orient_linear_dim(d, angle_fixed_ ? std::optional<double>(angle_) : std::nullopt, false,
+                                            ctx.ucs().angle);
                 }
                 keep = core::units::format_length(core::dim_measure(d), ctx.units());
             }
@@ -15243,7 +15462,7 @@ void LinearDimensionCommand::input(CommandContext& ctx, const std::string& text)
         if (type_ == core::DimType::Linear && !angle_fixed_) {
             if (u == "H" || u == "HORIZONTAL" || u == "V" || u == "VERTICAL") {
                 angle_fixed_ = true;
-                angle_ = u[0] == 'H' ? 0.0 : core::kHalfPi;
+                angle_ = ctx.ucs().angle + (u[0] == 'H' ? 0.0 : core::kHalfPi);
                 show_preview(ctx);
                 place_prompt(ctx);
                 return;
@@ -15409,7 +15628,7 @@ void OrdinateDimensionCommand::input(CommandContext& ctx, const std::string& tex
     }
     if (const auto p = read_point(ctx, text)) {
         // AutoCAD's automatic choice: a mostly vertical leader measures X.
-        const core::Vec2 d = *p - feature_;
+        const core::Vec2 d = ctx.ucs().turn_to_ucs(*p - feature_);
         const double aux = forced_ >= 0 ? static_cast<double>(forced_)
                                         : (std::abs(d.y) >= std::abs(d.x) ? 0.0 : 1.0);
         core::AddDimensionCommand dim;
@@ -15421,6 +15640,8 @@ void OrdinateDimensionCommand::input(CommandContext& ctx, const std::string& tex
         dim.style = ctx.current_dim_style();
         dim.text_override = text_;
         dim.aux = aux;
+        dim.origin = ctx.ucs().origin;
+        dim.oblique = ctx.ucs().angle;
         dim.text_angle = text_angle_;
         ctx.submit(std::move(dim));
         ctx.set_preview({});
@@ -16308,7 +16529,8 @@ void IdCommand::start(CommandContext& ctx) {
 void IdCommand::input(CommandContext& ctx, const std::string& text) {
     if (const auto p = read_point(ctx, text)) {
         const core::DrawingUnits u = ctx.units();
-        ctx.echo("X = " + core::units::format_length(p->x, u) + "     Y = " + core::units::format_length(p->y, u) +
+        const core::Vec2 at = ctx.ucs().to_ucs(*p);
+        ctx.echo("X = " + core::units::format_length(at.x, u) + "     Y = " + core::units::format_length(at.y, u) +
                  "     Z = " + core::units::format_length(0.0, u));
         ctx.set_last_point(*p);
         done_ = true;
@@ -17975,21 +18197,27 @@ void MTextCommand::start(CommandContext& ctx) {
 void MTextCommand::corner_prompt(CommandContext& ctx) {
     state_ = State::Second;
     PreviewSpec pv{PreviewKind::Rectangle, {c1_}};
+    pv.rect_rotation = ctx.ucs().angle;
     pv.mtext_attach = attach_; // the box shows the way the text will flow
     ctx.set_preview(std::move(pv));
     ctx.set_prompt("Specify opposite corner or [Height/Justify/Line spacing/Rotation/Style/Width/Columns]: ");
 }
 
 void MTextCommand::place(CommandContext& ctx, core::Vec2 other) {
-    // The justification picks the point of the box the text hangs from.
-    const double x0 = std::min(c1_.x, other.x);
-    const double x1 = std::max(c1_.x, other.x);
-    const double y0 = std::min(c1_.y, other.y);
-    const double y1 = std::max(c1_.y, other.y);
+    // The justification picks the point of the box the text hangs from. The box stands along
+    // the axes of the UCS.
+    const core::Ucs ucs = ctx.ucs();
+    const core::Vec2 a = ucs.to_ucs(c1_);
+    const core::Vec2 b = ucs.to_ucs(other);
+    const double x0 = std::min(a.x, b.x);
+    const double x1 = std::max(a.x, b.x);
+    const double y0 = std::min(a.y, b.y);
+    const double y1 = std::max(a.y, b.y);
     const auto hang = [&] {
         const int col = attach_ % 3;
         const int row = attach_ / 3;
-        pos_ = {col == 0 ? x0 : col == 1 ? (x0 + x1) * 0.5 : x1, row == 0 ? y1 : row == 1 ? (y0 + y1) * 0.5 : y0};
+        pos_ = ucs.to_world(
+            {col == 0 ? x0 : col == 1 ? (x0 + x1) * 0.5 : x1, row == 0 ? y1 : row == 1 ? (y0 + y1) * 0.5 : y0});
     };
     hang();
     width_ = x1 - x0;
@@ -18049,7 +18277,7 @@ void MTextCommand::input(CommandContext& ctx, const std::string& text) {
         b.width = width_;
         b.height = height_;
         b.attach = attach_;
-        b.rotation = rotation_;
+        b.rotation = rotation_ + ctx.ucs().angle;
         b.line_spacing = spacing_;
         core::AddMTextCommand m{b, content, ctx.group_id()};
         m.font = font_;
@@ -21625,7 +21853,7 @@ void RTextCommand::input(CommandContext& ctx, const std::string& text) {
             core::MTextBlock b;
             b.pos = *p;
             b.height = s_height_;
-            b.rotation = s_rotation_;
+            b.rotation = s_rotation_ + ctx.ucs().angle;
             ctx.submit(core::AddMTextCommand{b, field_, ctx.group_id()});
             done_ = true;
         }

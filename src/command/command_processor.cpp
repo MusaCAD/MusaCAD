@@ -293,7 +293,9 @@ void CommandProcessor::deliver_point(core::Vec2 p) {
     end_filter();
     char buf[64];
     std::snprintf(buf, sizeof(buf), "%.10g,%.10g", p.x, p.y);
+    feeding_world_ = true;
     active_->input(*this, buf);
+    feeding_world_ = false;
     finalize_if_done();
     if (macro_waiting_ && active_) {
         macro_waiting_ = false;
@@ -324,7 +326,7 @@ void CommandProcessor::feed_filter(const std::string& text) {
     if (last_point_ && cursor_world_ && core::distance(*last_point_, *cursor_world_) > 1e-12) {
         bearing = std::atan2(cursor_world_->y - last_point_->y, cursor_world_->x - last_point_->x);
     }
-    const CoordParse parsed = parse_coordinate(t, last_point_, bearing);
+    const CoordParse parsed = parse_coordinate(t, last_point_, bearing, feeding_pick_ ? core::Ucs{} : ucs());
     if (!parsed.ok) {
         output_.append_line(parsed.error);
         return;
@@ -363,9 +365,8 @@ void CommandProcessor::feed_filter(const std::string& text) {
             filter_.a = p;
         } else {
             // Each move runs along one axis from the point before it.
-            const core::Vec2 d = p - filter_.a;
-            filter_.a = std::abs(d.x) >= std::abs(d.y) ? core::Vec2{p.x, filter_.a.y}
-                                                       : core::Vec2{filter_.a.x, p.y};
+            const core::Vec2 d = ucs().turn_to_ucs(p - filter_.a);
+            filter_.a += ucs().turn_to_world(std::abs(d.x) >= std::abs(d.y) ? core::Vec2{d.x, 0.0} : core::Vec2{0.0, d.y});
         }
         filter_.stage = 1;
         last_point_ = filter_.a;
@@ -490,7 +491,7 @@ std::string CommandProcessor::tracking_tooltip() const {
         if (with_length) {
             text += core::units::format_length(h.length, units_) + " ";
         }
-        std::string angle = core::units::format_angle(h.angle, units_);
+        std::string angle = core::units::format_angle(h.angle - ucs().angle, units_);
         if (units_.angular == core::AngleFormat::DecimalDegrees) {
             angle += "\xC2\xB0"; // the degree sign, UTF-8
         }
@@ -503,7 +504,24 @@ std::string CommandProcessor::tracking_tooltip() const {
 }
 
 core::Vec2 CommandProcessor::resolve_constraints(core::Vec2 world) const {
-    core::Vec2 p = world;
+    // Snap, ORTHO and tracking run along the axes of the UCS: worked out in its coordinates.
+    const core::Ucs u = ucs();
+    if (u.is_world()) {
+        return constrain(world, u);
+    }
+    const core::Vec2 p = u.to_world(constrain(u.to_ucs(world), u));
+    tracked_.point = p;
+    for (TrackHit& h : tracked_.hits) {
+        h.from = u.to_world(h.from);
+        h.angle += u.angle;
+    }
+    return p;
+}
+
+core::Vec2 CommandProcessor::constrain(core::Vec2 at, const core::Ucs& u) const {
+    const std::optional<core::Vec2> last =
+        last_point_ ? std::optional<core::Vec2>(u.to_ucs(*last_point_)) : std::nullopt;
+    core::Vec2 p = at;
     tracked_ = TrackResult{};
     tracked_.point = p;
     if (override_held(Override::DisableAll)) {
@@ -548,24 +566,26 @@ core::Vec2 CommandProcessor::resolve_constraints(core::Vec2 world) const {
     // ones while OTRACK is on.
     std::vector<TrackPoint> points;
     for (const core::Vec2& tp : track_points_) {
-        points.push_back(TrackPoint{tp, "Temporary track point"});
+        points.push_back(TrackPoint{u.to_ucs(tp), "Temporary track point"});
     }
     if (otrack) {
-        points.insert(points.end(), acquired_.begin(), acquired_.end());
+        for (const TrackPoint& tp : acquired_) {
+            points.push_back(TrackPoint{u.to_ucs(tp.at), tp.label});
+        }
     }
     // TK moves along one axis at a time, whatever ORTHO says.
     const bool tracking = filter_.kind == PointFilter::Kind::Track && filter_.stage >= 1;
-    if (last_point_ && ortho && !tracking && grid_settings_.isometric) {
+    if (last && ortho && !tracking && grid_settings_.isometric) {
         // ORTHO in isometric drafting: along whichever of the isoplane's two axes is
         // nearer the cursor -- Left 90 and 150 degrees, Top 30 and 150, Right 90 and 30.
         static constexpr double kAxes[3][2] = {{90.0, 150.0}, {30.0, 150.0}, {90.0, 30.0}};
-        const core::Vec2 d = p - *last_point_;
-        core::Vec2 best = *last_point_;
+        const core::Vec2 d = p - *last;
+        core::Vec2 best = *last;
         double best_d2 = -1.0;
         for (const double deg : kAxes[std::min<int>(grid_settings_.isoplane, 2)]) {
             const double a = core::to_radians(deg);
             const core::Vec2 u{std::cos(a), std::sin(a)};
-            const core::Vec2 q = *last_point_ + u * core::dot(d, u);
+            const core::Vec2 q = *last + u * core::dot(d, u);
             const double d2 = core::length_squared(q - p);
             if (best_d2 < 0.0 || d2 < best_d2) {
                 best_d2 = d2;
@@ -575,10 +595,10 @@ core::Vec2 CommandProcessor::resolve_constraints(core::Vec2 world) const {
         tracked_.point = best;
         return best;
     }
-    if (last_point_ && (ortho || tracking)) {
-        const core::Vec2 d = p - *last_point_;
+    if (last && (ortho || tracking)) {
+        const core::Vec2 d = p - *last;
         const bool y_held = std::abs(d.x) >= std::abs(d.y); // running along x
-        p = y_held ? core::Vec2{p.x, last_point_->y} : core::Vec2{last_point_->x, p.y};
+        p = y_held ? core::Vec2{p.x, last->y} : core::Vec2{last->x, p.y};
         // The ortho direction stops where it crosses a tracking path.
         if (pick_radius_ > 0.0) {
             for (const TrackPoint& tp : points) {
@@ -595,7 +615,7 @@ core::Vec2 CommandProcessor::resolve_constraints(core::Vec2 world) const {
         tracked_.point = p;
         return p;
     }
-    tracked_ = track(settings, polar, !points.empty(), p, last_point_, last_direction_, points,
+    tracked_ = track(settings, polar, !points.empty(), p, last, last_direction_ - u.angle, points,
                      pick_radius_);
     return tracked_.point;
 }

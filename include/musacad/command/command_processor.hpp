@@ -228,6 +228,21 @@ public:
     }
     void set_limits(core::Vec2 lo, core::Vec2 hi, bool on) { limits_ = Limits{lo, hi, on}; }
     void set_insbase(core::Vec2 p) { insbase_ = p; }
+    /// The drawing's coordinate systems as the engine published them. The current one is
+    /// taken only when the drawing's has changed, so the one a command has just set is not
+    /// put back by a snapshot from before it.
+    void drawing_ucs(const core::Ucs& u, std::vector<core::NamedUcs> named) {
+        named_ucs_ = std::move(named);
+        if (!published_ucs_ || !(*published_ucs_ == u)) {
+            published_ucs_ = u;
+            ucs_ = u;
+        }
+    }
+    [[nodiscard]] core::Ucs ucs() const override {
+        return active_space_ == 0 || mspace_active_ ? ucs_ : core::Ucs{};
+    }
+    void set_ucs(const core::Ucs& u) override { ucs_ = u; }
+    [[nodiscard]] std::vector<core::NamedUcs> named_ucs() const override { return named_ucs_; }
     void set_data_link_names(std::vector<std::string> names) { data_link_names_ = std::move(names); }
     [[nodiscard]] std::vector<std::string> data_link_names() const override { return data_link_names_; }
     /// TEXTSIZE: the height TEXT offers (Annotate's text-height field).
@@ -388,6 +403,7 @@ public:
     [[nodiscard]] bool wants_freehand() const { return active_ != nullptr && active_->wants_freehand(); }
     void submit_freehand(const std::vector<core::Vec2>& path);
     [[nodiscard]] bool input_is_pick() const override { return feeding_pick_; }
+    [[nodiscard]] bool input_in_world() const override { return feeding_pick_ || feeding_world_; }
     /// True while the running command is taking text as typed (see ICommand::free_text).
     [[nodiscard]] bool wants_free_text() const { return active_ != nullptr && active_->free_text(); }
 
@@ -535,6 +551,8 @@ private:
     CommandRegistry registry_;
 
     [[nodiscard]] core::Vec2 resolve_constraints(core::Vec2 world) const;
+    /// The same in the coordinates of `u`, where its axes are the axes.
+    [[nodiscard]] core::Vec2 constrain(core::Vec2 at, const core::Ucs& u) const;
 
     std::unique_ptr<ICommand> active_;
     std::optional<core::Vec2> last_point_;
@@ -564,6 +582,10 @@ private:
     double pdsize_ = 0.0;
     Limits limits_{};
     core::Vec2 insbase_{};
+    core::Ucs ucs_{};
+    std::optional<core::Ucs> published_ucs_;
+    std::vector<core::NamedUcs> named_ucs_;
+    bool feeding_world_ = false; ///< a point filter's result is being handed over
     std::vector<std::string> data_link_names_;
     double pick_radius_ = 0.0;
     int selection_count_ = 0;

@@ -3,6 +3,8 @@
 
 #include "musacad/core/dimension.hpp"
 
+#include "musacad/core/ucs.hpp"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -145,7 +147,11 @@ void place_angular_dim(DimData& d, Vec2 at, AngularFrom from, std::optional<Vec2
     }
 }
 
-double linear_dim_auto_angle(Vec2 a, Vec2 b, Vec2 line_pt) {
+double linear_dim_auto_angle(Vec2 a, Vec2 b, Vec2 line_pt, double axis) {
+    if (axis != 0.0) {
+        const Ucs turned{a, axis};
+        return axis + linear_dim_auto_angle({}, turned.to_ucs(b), turned.to_ucs(line_pt));
+    }
     const Vec2 lo{std::min(a.x, b.x), std::min(a.y, b.y)};
     const Vec2 hi{std::max(a.x, b.x), std::max(a.y, b.y)};
     const double out_x = line_pt.x < lo.x ? lo.x - line_pt.x : (line_pt.x > hi.x ? line_pt.x - hi.x : 0.0);
@@ -167,18 +173,20 @@ double linear_dim_aux(double angle) {
     return a > kPi ? a - kPi : a;
 }
 
-void orient_linear_dim(DimData& d, std::optional<double> fixed, bool circle) {
+void orient_linear_dim(DimData& d, std::optional<double> fixed, bool circle, double axis) {
     if (circle) {
         const Vec2 c = (d.a + d.b) * 0.5;
         const double r = distance(d.a, d.b) * 0.5;
-        const double angle = fixed ? *fixed : linear_dim_auto_angle(c - Vec2{r, r}, c + Vec2{r, r}, d.line_pt);
+        const double angle = fixed ? *fixed : linear_dim_auto_angle(c - Ucs{{}, axis}.turn_to_world({r, r}),
+                                                                            c + Ucs{{}, axis}.turn_to_world({r, r}),
+                                                                            d.line_pt, axis);
         const Vec2 u{std::cos(angle), std::sin(angle)};
         d.a = c - u * r;
         d.b = c + u * r;
         d.aux = linear_dim_aux(angle);
         return;
     }
-    d.aux = linear_dim_aux(fixed ? *fixed : linear_dim_auto_angle(d.a, d.b, d.line_pt));
+    d.aux = linear_dim_aux(fixed ? *fixed : linear_dim_auto_angle(d.a, d.b, d.line_pt, axis));
 }
 
 double dim_measure(const DimData& d) {
@@ -200,7 +208,10 @@ double dim_measure(const DimData& d) {
         return to_degrees(std::acos(c));
     }
     case DimType::Ordinate:
-        return d.aux < 0.5 ? d.a.x - d.origin.x : d.a.y - d.origin.y; // the feature's coordinate from its origin
+        { // the feature's coordinate from its origin, along the axes it was drawn with
+            const Vec2 at = Ucs{d.origin, d.oblique}.to_ucs(d.a);
+            return d.aux < 0.5 ? at.x : at.y;
+        }
     case DimType::Jogged:
         return distance(d.a, d.b); // the TRUE radius (a = true centre), never the override
     case DimType::ArcLength: {
@@ -877,6 +888,32 @@ static void cut_dim_breaks(std::vector<Vec2>& lines, std::span<const Vec2> break
 
 DimGeometry compute_dim_geometry(const DimData& d, const DimStyle& style, Rgb base_color,
                                  DimTextParts parts) {
+    if (d.type == DimType::Ordinate && d.oblique != 0.0) {
+        // Drawn in a turned UCS: laid out along its axes, and turned to where it stands.
+        const Ucs axes{d.a, d.oblique};
+        DimData turned = d;
+        for (Vec2* p : {&turned.a, &turned.b, &turned.line_pt, &turned.origin}) {
+            *p = d.a + axes.to_ucs(*p);
+        }
+        turned.oblique = 0.0;
+        if (d.text_angle != 0.0) {
+            turned.text_angle = d.text_angle - d.oblique;
+        }
+        DimGeometry g = compute_dim_geometry(turned, style, base_color, parts);
+        const auto back = [&](Vec2& p) { p = axes.to_world(p - d.a); };
+        for (std::vector<Vec2>* points : {&g.ext_lines, &g.dim_lines, &g.arrow_lines, &g.arrow_fills}) {
+            std::for_each(points->begin(), points->end(), back);
+        }
+        back(g.text_pos);
+        back(g.label2_pos);
+        back(g.derived_text_pos);
+        for (DimGeometry::TextRun& run : g.runs) {
+            back(run.pos);
+        }
+        g.text_rotation += d.oblique;
+        g.layout_rotation += d.oblique;
+        return g;
+    }
     // The single resolution point: per-dimension overrides win over the style
     // (the Ph12 ByLayer/override shape), then the body reads the effective style.
     const DimStyle eff = apply_dim_overrides(style, d.overrides);
