@@ -621,6 +621,14 @@ bool ViewportWindow::set_navbar(bool on) {
     return true;
 }
 
+bool ViewportWindow::plot_style_manager() {
+    if (!plot_style_callback_) {
+        return false;
+    }
+    plot_style_callback_();
+    return true;
+}
+
 bool ViewportWindow::page_setup_manager() {
     if (!page_setup_callback_) {
         return false;

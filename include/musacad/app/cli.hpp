@@ -44,6 +44,7 @@ struct PlotRequest {
     double scale_num = 1.0;         ///< plotted mm ...
     double scale_den = 1.0;         ///< ... per this many drawing units
     bool monochrome = false;        ///< --monochrome: the built-in mono CTB style
+    std::string style_table;        ///< --plot-style: a .ctb file, or a name in the plot styles folder
     double dpi = 300.0;             ///< --dpi: a bitmap's resolution
     int pixels[2] = {0, 0};         ///< --size: a bitmap's size instead of the sheet's (0 = not given)
     Background background = Background::White; ///< --background, for the image formats

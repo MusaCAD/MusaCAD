@@ -18,6 +18,10 @@ class QPaintDevice;
 class QPainter;
 class QPdfWriter;
 
+namespace musacad::core::io {
+struct PlotStyleTable;
+}
+
 namespace musacad::core {
 struct RenderSnapshot;
 class GeometryStore;
@@ -54,6 +58,7 @@ struct PlotSpec {
 
     bool plot_lineweights = true; // plot object lineweights (else hairline)
     Style style = Style::None;    // CTB plot style
+    std::string style_table;      // a .ctb file in the plot styles folder, in place of `style`
     /// What is behind the drawing: paper, the drawing window's dark, or nothing (PNG and SVG).
     enum class Background : std::uint8_t { White, Dark, Transparent };
     Background background = Background::White;
@@ -69,6 +74,11 @@ struct PlotSpec {
 [[nodiscard]] /// `computed_color`: the batch colour was computed (a gradient band) and is kept as is,
 /// exempt from the near-white-plots-black screen convention.
 core::Rgb plot_color(core::Rgb resolved, PlotSpec::Style style, bool computed_color = false,
+                     PlotSpec::Background background = PlotSpec::Background::White);
+
+/// The same with a plot style table: the object's colour picks the style, which says the
+/// colour it plots in. A colour computed (a gradient band) or not one of the 255 is as above.
+core::Rgb plot_color(core::Rgb resolved, const core::io::PlotStyleTable& table, bool computed_color = false,
                      PlotSpec::Background background = PlotSpec::Background::White);
 
 /// THE shared plot renderer: paint `snap`'s geometry onto `device` for the world rectangle

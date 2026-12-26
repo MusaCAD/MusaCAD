@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Pranay Kiran
 
 #include "musacad/ui/plot.hpp"
+#include "musacad/ui/plot_styles.hpp"
 
 #include "musacad/ui/qt_image_decoder.hpp"
 
@@ -244,6 +245,13 @@ core::Rgb plot_color(core::Rgb resolved, PlotSpec::Style style, bool computed_co
     return c;
 }
 
+core::Rgb plot_color(core::Rgb resolved, const core::io::PlotStyleTable& table, bool computed_color,
+                     PlotSpec::Background background) {
+    const core::io::PlotStyle* style = computed_color ? nullptr : table.for_color(resolved);
+    const core::Rgb seen = plot_color(resolved, PlotSpec::Style::None, computed_color, background);
+    return style == nullptr ? seen : core::io::plot_style_color(*style, seen);
+}
+
 namespace {
 /// paint_plot's body, on a painter already open on `device`.
 void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSnapshot& snap, const PlotSpec& spec,
@@ -430,15 +438,26 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
     };
     // Line segments: one pen per (colour, lineweight) batch. Pen width is the entity's
     // real lineweight in paper millimetres -- independent of the drawing scale.
+    const std::shared_ptr<const core::io::PlotStyleTable> styles = find_plot_style(spec.style_table);
+    const auto color_for = [&](core::Rgb color, bool computed) {
+        return styles != nullptr ? plot_color(color, *styles, computed, spec.background)
+                                 : plot_color(color, spec.style, computed, spec.background);
+    };
     const auto pen_for = [&](const core::ColorBatch& b) {
-        const core::Rgb c = plot_color(b.color, spec.style, false, spec.background);
+        const core::Rgb c = color_for(b.color, false);
+        const core::io::PlotStyle* style = styles != nullptr ? styles->for_color(b.color) : nullptr;
         double width_px = 0.0; // 0 = a cosmetic 1px hairline
         if (spec.plot_lineweights && snap.lineweight_display && b.lineweight > 0) {
             width_px = (static_cast<double>(b.lineweight) / 100.0) * dpx / kMmPerInch;
         }
+        if (spec.plot_lineweights && style != nullptr && style->lineweight > 0.0) {
+            width_px = style->lineweight * dpx / kMmPerInch; // the style's, whatever the object has
+        }
         QPen pen(QColor(c.r, c.g, c.b));
         pen.setWidthF(width_px);
-        pen.setCapStyle(Qt::RoundCap);
+        pen.setCapStyle(style != nullptr && style->end_style == 0   ? Qt::FlatCap
+                        : style != nullptr && style->end_style == 1 ? Qt::SquareCap
+                                                                    : Qt::RoundCap);
         pen.setJoinStyle(Qt::RoundJoin);
         return pen;
     };
@@ -464,7 +483,7 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
                     path_color = page;
                 } else {
                     const core::ColorBatch& b = snap.fill_batches[pr.batch];
-                    const core::Rgb c = plot_color(b.color, spec.style, b.computed_color, spec.background);
+                    const core::Rgb c = color_for(b.color, b.computed_color);
                     path_color = QColor(c.r, c.g, c.b);
                 }
             }
@@ -483,7 +502,7 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
         }
         case Kind::Point: {
             // Standalone points: small filled dots.
-            const core::Rgb c = plot_color(snap.point_batches[pr.batch].color, spec.style, false, spec.background);
+            const core::Rgb c = color_for(snap.point_batches[pr.batch].color, false);
             p.setPen(Qt::NoPen);
             p.setBrush(QBrush(QColor(c.r, c.g, c.b)));
             pen_batch = -1;
@@ -566,6 +585,7 @@ core::PageSetup to_page_setup(const PlotSpec& s, const std::string& name) {
     ps.off_y_mm = s.off_y_mm;
     ps.plot_lineweights = s.plot_lineweights;
     ps.style = static_cast<std::uint8_t>(s.style);
+    ps.style_table = s.style_table;
     return ps;
 }
 
@@ -587,6 +607,7 @@ PlotSpec from_page_setup(const core::PageSetup& ps) {
     s.off_y_mm = ps.off_y_mm;
     s.plot_lineweights = ps.plot_lineweights;
     s.style = static_cast<PlotSpec::Style>(std::min<std::uint8_t>(ps.style, 2));
+    s.style_table = ps.style_table;
     return s;
 }
 

@@ -33,6 +33,7 @@ struct PageSetup {
     double off_y_mm = 0.0;
     bool plot_lineweights = true;
     std::uint8_t style = 0; ///< 0 None, 1 Monochrome, 2 Grayscale
+    std::string style_table{}; ///< a plot style table's file name ("acad.ctb"), used in place of `style`
     friend bool operator==(const PageSetup&, const PageSetup&) = default;
 };
 

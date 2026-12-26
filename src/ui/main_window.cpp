@@ -165,6 +165,7 @@
 #include "musacad/ui/plot.hpp"
 #include "musacad/core/crash_report.hpp"
 #include "musacad/ui/plot_dialog.hpp"
+#include "musacad/ui/plot_styles.hpp"
 #include "musacad/ui/properties_panel.hpp"
 #include "musacad/ui/qt_font_engine.hpp"
 #include "musacad/ui/ribbon_bar.hpp"
@@ -326,6 +327,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         [this] { QTimer::singleShot(0, this, [this] { export_pdf(); }); },
         [this] { QTimer::singleShot(0, this, [this] { publish(); }); },
         [this] { open_page_setup_manager(); });
+    viewport_->set_plot_style_callback([this] {
+        open_plot_style_manager(this, [this](QWidget* parent, core::Rgb& c) { return pick_plot_color(parent, c); });
+    });
     viewport_->set_navbar_callback([this](bool on) { show_navbar(on); });
     // The file commands typed at the command line: queued, so the command has ended first.
     viewport_->set_window_action_callback([this](const std::string& action) {
@@ -6401,6 +6405,29 @@ void MainWindow::show_navbar(bool on) {
     }
 }
 
+bool MainWindow::pick_plot_color(QWidget* /*parent*/, core::Rgb& color) {
+    bool by_layer = false;
+    core::Rgb c = color;
+    if (open_select_color(by_layer, c) != 1 || by_layer) {
+        return false;
+    }
+    color = c;
+    return true;
+}
+
+void MainWindow::edit_plot_style_of(PlotDialog* dialog, const QString& file) {
+    const ColorPicker pick = [this](QWidget* parent, core::Rgb& c) { return pick_plot_color(parent, c); };
+    if (file.isEmpty()) {
+        open_plot_style_manager(dialog, pick);
+        if (auto* manager = dialog->findChild<QDialog*>(QStringLiteral("PlotStyleManager"))) {
+            connect(manager, &QObject::destroyed, dialog, [dialog] { dialog->refresh_styles(); });
+        }
+        return;
+    }
+    (void)edit_plot_style(dialog, QDir(plot_styles_folder()).filePath(file), pick);
+    dialog->refresh_styles();
+}
+
 void MainWindow::open_page_setup_manager() {
     const NamedListDialog d = make_named_list_dialog(this, Text::tr("Page Setup Manager"));
     d.dlg->setObjectName(QStringLiteral("PageSetupManager"));
@@ -6431,6 +6458,7 @@ void MainWindow::open_page_setup_manager() {
             box->button(QDialogButtonBox::Ok)->setText(Text::tr("OK"));
         }
         connect(&dlg, &PlotDialog::previewRequested, this, [this, &dlg] { plot_preview(dlg.spec()); });
+        connect(&dlg, &PlotDialog::editStyleRequested, this, [this, &dlg](const QString& f) { edit_plot_style_of(&dlg, f); });
         if (dlg.exec() == QDialog::Accepted) {
             engine_->submit(core::AddPageSetupCommand{to_page_setup(dlg.spec(), name)});
             later();
@@ -14187,6 +14215,11 @@ void MainWindow::sheet_of(const core::LayoutInfo& layout, PlotSpec& spec) {
     spec.fit = false;
     spec.scale_num = 1.0;
     spec.scale_den = 1.0;
+    if (layout.has_setup) {
+        spec.plot_lineweights = layout.plot_lineweights;
+        spec.style = static_cast<PlotSpec::Style>(std::min<std::uint8_t>(layout.style, 2));
+        spec.style_table = layout.style_table;
+    }
 }
 
 PlotSpec MainWindow::current_plot_seed() {
@@ -14333,6 +14366,7 @@ void MainWindow::open_plot_dialog_seeded(const PlotSpec& seed) {
         });
     });
     connect(dlg, &PlotDialog::previewRequested, this, [this, dlg] { plot_preview(dlg->spec()); });
+    connect(dlg, &PlotDialog::editStyleRequested, this, [this, dlg](const QString& f) { edit_plot_style_of(dlg, f); });
     connect(dlg, &PlotDialog::saveSetupRequested, this, [this, dlg] { save_page_setup(dlg->spec()); });
     connect(dlg, &PlotDialog::recallSetupRequested, this, [this, dlg](const QString& name) {
         PlotSpec s;
@@ -14350,6 +14384,10 @@ void MainWindow::open_plot_dialog_seeded(const PlotSpec& seed) {
 }
 
 bool MainWindow::prepare_plot(const PlotSpec& spec, core::Vec2& amin, core::Vec2& amax) {
+    if (!spec.style_table.empty() && find_plot_style(spec.style_table) == nullptr) {
+        command_widget_->append_line("The plot style table " + spec.style_table +
+                                     " is missing or cannot be read. The colors plot as they are.");
+    }
     // The live snapshot supplies the extents (same geometry) + a size to scale tolerance by.
     engine_->consume_snapshot();
     const core::RenderSnapshot& live = engine_->snapshot();

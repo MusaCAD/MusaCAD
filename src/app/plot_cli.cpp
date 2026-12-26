@@ -21,6 +21,7 @@
 #include "musacad/core/text/text_codes.hpp"
 #include "musacad/ui/image_export.hpp"
 #include "musacad/ui/plot.hpp"
+#include "musacad/ui/plot_styles.hpp"
 #include "musacad/ui/qt_font_engine.hpp"
 #include "musacad/ui/qt_image_decoder.hpp"
 
@@ -83,6 +84,11 @@ int run_plot(const CliOptions& o, std::string& error) {
     spec.scale_den = o.plot.scale_den;
     spec.center = true;
     spec.style = o.plot.monochrome ? ui::PlotSpec::Style::Monochrome : ui::PlotSpec::Style::None;
+    spec.style_table = o.plot.style_table;
+    if (!spec.style_table.empty() && ui::find_plot_style(spec.style_table) == nullptr) {
+        error = "the plot style table cannot be read: " + spec.style_table;
+        return kExitLoad;
+    }
     spec.target = "PDF";
 
     // 4. The plot area. Extents comes from a probe snapshot's bounds -- the same

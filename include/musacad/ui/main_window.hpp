@@ -56,6 +56,8 @@ struct QLeaderSettings;
 
 namespace musacad::ui {
 
+class PlotDialog;
+
 class ViewportWindow;
 class CommandLineWidget;
 class RibbonBar;
@@ -538,6 +540,9 @@ private:
     [[nodiscard]] bool picture_area(const PlotSpec& spec, core::Vec2& amin, core::Vec2& amax);
     void publish();    ///< PUBLISH: the sheets chosen, one PDF page each
     void open_page_setup_manager(); ///< PAGESETUP
+    /// The Plot window's Edit: that table's editor, or the Plot Style Manager.
+    void edit_plot_style_of(PlotDialog* dialog, const QString& file);
+    [[nodiscard]] bool pick_plot_color(QWidget* parent, core::Rgb& color);
     void import_page_setups(QWidget* parent, const QString& source = {});
     void show_navbar(bool on);      ///< NAVBAR
     // Workspaces (WORKSPACE, WSCURRENT, WSSAVE, the status bar's Workspace Switching): the

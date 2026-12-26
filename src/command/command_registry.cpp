@@ -354,6 +354,8 @@ CommandRegistry CommandRegistry::make_default() {
         "Plot to a file at the command line: the layout, a page setup and the file name.");
     reg({"PAGESETUP"}, [] { return std::make_unique<WindowCommand>("PAGESETUP", &ViewControl::page_setup_manager); },
         "assets/ribbon/settings.svg", "Name, change and delete page setups, and choose the one PLOT starts from.");
+    reg({"STYLESMANAGER"}, [] { return std::make_unique<WindowCommand>("STYLESMANAGER", &ViewControl::plot_style_manager); },
+        "assets/ribbon/settings.svg", "Make, edit and import plot style tables (.ctb), which say how each color plots.");
     reg({"PUBLISH"}, [] { return std::make_unique<WindowCommand>("PUBLISH", &ViewControl::publish); },
         "assets/ribbon/plot.svg", "Plot the model and the layouts chosen into one PDF, a page each.");
     reg({"PREVIEW", "PRE"}, [] { return std::make_unique<PlotPreviewCommand>(); }, "assets/ribbon/preview.svg",
