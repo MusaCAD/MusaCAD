@@ -308,8 +308,9 @@ TEST_CASE("DXF writes the decorated label into the DIMENSION text override (code
     a.dims.push_back(d);
 
     const std::string dxf = serialize_dxf(a);
-    // The composed, code-EXPANDED string, so another CAD shows what Musa CAD draws.
-    REQUIRE(dxf.find("\n1\n\xE2\x8C\x80" "50.00 H7\n") != std::string::npos);
+    // The composed string, so another CAD shows what Musa CAD draws; the sign as its code,
+    // which every version of DXF can hold.
+    REQUIRE(dxf.find("\n1\n%%c50.00 H7\n") != std::string::npos);
 
     // An undecorated dimension writes NO override, so a reader measures it itself --
     // the correct default, and what every pre-#7 file already relied on. (Checked by
@@ -318,5 +319,7 @@ TEST_CASE("DXF writes the decorated label into the DIMENSION text override (code
     plain.dims[0].prefix.clear();
     plain.dims[0].suffix.clear();
     const std::string dxf2 = serialize_dxf(plain);
-    REQUIRE(dxf2.find("50.00") == std::string::npos);
+    const std::size_t entity = dxf2.find("\nDIMENSION\n"); // its block before it has the drawn label
+    REQUIRE(entity != std::string::npos);
+    REQUIRE(dxf2.find("50.00", entity) == std::string::npos);
 }

@@ -19,7 +19,7 @@ musacad --check <drawing> [--window x0,y0,x1,y1] [--lines] [--json]
 musacad --plot <drawing> <output> [--paper A3] [--portrait] [--scale 1:5] ...
                                  plot to a .pdf, .svg, .png or .jpg file, no display needed
                                  (images: [--dpi 300] [--size 1920x1080] [--background dark])
-musacad --convert <drawing> <output> [--dxf-version R12]
+musacad --convert <drawing> <output> [--dxf-version R12|2000|2004|2007|2010|2013|2018]
                                  save as .dxf or .musa
 musacad --script <file.scr> [<drawing>]
                                  run a script of commands on a drawing, or on a new one

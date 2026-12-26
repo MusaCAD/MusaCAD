@@ -196,6 +196,7 @@ set(_musacad_test_files
     test_persistence_engine.cpp
     test_dxf.cpp
     test_dxf_r12.cpp
+    test_dxf_versions.cpp
     test_transmit.cpp
     test_spell_fields.cpp
     test_dynamic_blocks.cpp

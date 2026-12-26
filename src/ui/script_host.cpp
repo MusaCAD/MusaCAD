@@ -184,12 +184,15 @@ std::string MainWindow::ScriptControl::script_action(const std::string& action, 
         return {};
     }
     const auto target = [&](const QString& ext) { return path.isEmpty() ? beside_drawing(ext) : with_extension(path, ext); };
-    if (action == "EXPORT" || action == "EXPORT R12") {
+    if (action == "EXPORT" || action.starts_with("EXPORT ")) {
         const QString file = target(QStringLiteral(".dxf"));
         if (file.isEmpty()) {
             return "a file name is required: the drawing has none yet.";
         }
-        w_.save_to(file, true, action == "EXPORT R12");
+        const std::size_t space = action.find(' ');
+        const auto version = space == std::string::npos ? core::io::DxfVersion::R2000
+                                                        : core::io::dxf_version_named(action.substr(space + 1));
+        w_.save_to(file, true, version.value_or(core::io::DxfVersion::R2000));
         return {};
     }
     if (action == "ETRANSMIT") {

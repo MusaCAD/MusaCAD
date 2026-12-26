@@ -201,6 +201,7 @@ TEST_CASE("Edited Unicode stacks keep their source and geometry through native a
     REQUIRE(layout_mtext(native.mtexts[0].block, native.mtexts[0].content).segments == before.segments);
     io::Document dxf;
     REQUIRE(io::parse_dxf(io::serialize_dxf(doc), dxf).ok);
-    REQUIRE(dxf.mtexts.at(0).content == note.content);
+    // The degree sign itself comes back; the codes that keep / and ; out of the stack stay.
+    REQUIRE(dxf.mtexts.at(0).content == R"({\C1;\Sa\U+002Fb\U+003Bc/°;})");
     REQUIRE(layout_mtext(dxf.mtexts[0].block, dxf.mtexts[0].content).segments == before.segments);
 }

@@ -8,6 +8,7 @@
 #include "musacad/core/ellipse.hpp"
 #include "musacad/core/geometry_store.hpp"
 #include "musacad/core/io/dxf.hpp"
+#include "musacad/core/io/dxf_encoding.hpp"
 #include "musacad/core/native_kernel_2d.hpp"
 #include "musacad/core/scene_snapshot.hpp"
 #include "musacad/core/spline_eval.hpp"
@@ -76,31 +77,9 @@ std::string upper(std::string_view in) {
 /// Text on one line of the file in ASCII: anything else as \U+XXXX, which readers show as
 /// the character whatever code page the file is in.
 std::string ascii(std::string_view in) {
-    std::string out;
-    for (std::size_t i = 0; i < in.size();) {
-        const auto c = static_cast<unsigned char>(in[i]);
-        if (c < 0x80) {
-            out += c < 0x20 ? ' ' : in[i];
-            ++i;
-            continue;
-        }
-        const std::size_t n = c >= 0xF0 ? 4 : c >= 0xE0 ? 3 : 2;
-        std::uint32_t cp = c & (n == 4 ? 0x07u : n == 3 ? 0x0Fu : 0x1Fu);
-        bool ok = c >= 0xC2 && i + n <= in.size();
-        for (std::size_t k = 1; ok && k < n; ++k) {
-            const auto t = static_cast<unsigned char>(in[i + k]);
-            ok = (t & 0xC0) == 0x80;
-            cp = (cp << 6) | (t & 0x3Fu);
-        }
-        if (!ok || cp > 0xFFFF) {
-            out += '?'; // not UTF-8, or a character \U+ has no four digits for
-            i += ok ? n : 1;
-            continue;
-        }
-        char buf[12];
-        std::snprintf(buf, sizeof(buf), "\\U+%04X", cp);
-        out += buf;
-        i += n;
+    std::string out = dxf_escape_unicode(in);
+    for (char& c : out) {
+        c = static_cast<unsigned char>(c) < 0x20 ? ' ' : c;
     }
     return out;
 }

@@ -12052,7 +12052,7 @@ bool MainWindow::confirm_discard_if_dirty() {
     return true;
 }
 
-void MainWindow::save_to(const QString& path, bool dxf, bool r12) {
+void MainWindow::save_to(const QString& path, bool dxf, core::io::DxfVersion version) {
     if (path.isEmpty()) {
         return;
     }
@@ -12063,12 +12063,12 @@ void MainWindow::save_to(const QString& path, bool dxf, bool r12) {
     sync.active = viewport_->active_tile();
     engine_->submit(sync);
     // The engine binds the active document's path/tab-name on a successful native save.
-    submit_save(path, dxf, r12);
+    submit_save(path, dxf, version);
 }
 
-void MainWindow::submit_save(const QString& path, bool dxf, bool r12) {
+void MainWindow::submit_save(const QString& path, bool dxf, core::io::DxfVersion version) {
     ++saves_submitted_;
-    engine_->submit(core::SaveDocumentCommand{path.toStdString(), dxf, r12});
+    engine_->submit(core::SaveDocumentCommand{path.toStdString(), dxf, static_cast<int>(version)});
 }
 
 QString MainWindow::confirm_unchanged_on_disk(std::uint64_t id, const QString& path) {
@@ -12906,25 +12906,34 @@ void MainWindow::file_import_dxf() {
 }
 
 void MainWindow::file_export_dxf() {
-    const QString r2000 = Text::tr("AutoCAD 2000 DXF (*.dxf)");
-    const QString r12 = Text::tr("AutoCAD R12 DXF, for CNC, laser and older programs (*.dxf)");
     QSettings settings;
-    QString chosen =
-        settings.value(QStringLiteral("export/dxf_version")).toString() == QStringLiteral("R12") ? r12 : r2000;
+    const auto last = core::io::dxf_version_named(
+        settings.value(QStringLiteral("export/dxf_version"), QStringLiteral("2000")).toString().toStdString());
+    QStringList filters;
+    QString chosen;
+    for (const core::io::DxfVersion v : core::io::kDxfVersions) {
+        filters << (v == core::io::DxfVersion::R12
+                        ? Text::tr("AutoCAD R12 DXF, for CNC, laser and older programs (*.dxf)")
+                        : Text::tr("AutoCAD %1 DXF (*.dxf)").arg(static_cast<int>(v)));
+        if (v == last.value_or(core::io::DxfVersion::R2000)) {
+            chosen = filters.back();
+        }
+    }
     const QString path = QFileDialog::getSaveFileName(this, Text::tr("Export DXF"),
                                                       suggested_save_name(QStringLiteral(".dxf")),
-                                                      r2000 + QStringLiteral(";;") + r12, &chosen);
+                                                      filters.join(QStringLiteral(";;")), &chosen);
     if (path.isEmpty()) {
         return;
     }
-    settings.setValue(QStringLiteral("export/dxf_version"),
-                      chosen == r12 ? QStringLiteral("R12") : QStringLiteral("2000"));
+    const auto at = static_cast<std::size_t>(std::max<qsizetype>(0, filters.indexOf(chosen)));
+    const core::io::DxfVersion version = core::io::kDxfVersions[at];
+    settings.setValue(QStringLiteral("export/dxf_version"), QString::fromStdString(core::io::dxf_version_name(version)));
     const QString file = save_path_with_extension(path, QStringLiteral(".dxf"));
-    if (chosen == r12) {
-        save_to(file, true, true); // R12 has no images to write beside it
+    if (version == core::io::DxfVersion::R12) {
+        save_to(file, true, version); // R12 has no images to write beside it
         return;
     }
-    save_to(export_path_with_images(file), true);
+    save_to(export_path_with_images(file), true, version);
 }
 
 bool MainWindow::offer_dwg_setup(const QString& title) {

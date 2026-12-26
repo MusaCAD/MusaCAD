@@ -195,7 +195,7 @@ const std::map<std::string, std::string> kSubclass = {
     {"ATTDEF", "AcDbText"},        {"ATTRIB", "AcDbText"},            {"DIMENSION", "AcDbDimension"},
     {"LEADER", "AcDbLeader"},      {"MTEXT", "AcDbMText"},            {"HATCH", "AcDbHatch"},
     {"WIPEOUT", "AcDbWipeout"},    {"TOLERANCE", "AcDbFcf"},          {"INSERT", "AcDbBlockReference"},
-    {"VIEWPORT", "AcDbViewport"},  {"BLOCK", "AcDbBlockBegin"},       {"ENDBLK", "AcDbBlockEnd"},
+    {"SOLID", "AcDbTrace"},        {"VIEWPORT", "AcDbViewport"},  {"BLOCK", "AcDbBlockBegin"},       {"ENDBLK", "AcDbBlockEnd"},
 };
 } // namespace
 
@@ -256,6 +256,7 @@ TEST_CASE("#95 a DXF from Musa CAD has AutoCAD 2000's structure: owners, subclas
     for (const auto& [h, n] : record_name) {
         names.insert(n);
     }
+    REQUIRE(std::erase_if(names, [](const std::string& n) { return n.starts_with("*D"); }) == 8); // the dimensions, as drawn
     REQUIRE(names == std::set<std::string>{"*Model_Space", "*Paper_Space", "PART", "ASSEMBLY"});
 
     // Entities (and BLOCK / ENDBLK): owned by a block record, then AcDbEntity, then their own
@@ -305,6 +306,7 @@ TEST_CASE("#95 a DXF from Musa CAD has AutoCAD 2000's structure: owners, subclas
             REQUIRE(record_name.at(owner) == (paper ? "*Paper_Space" : "*Model_Space"));
         }
     }
+    std::erase_if(blocks, [](const std::string& n) { return n.starts_with("*D"); });
     REQUIRE(blocks == std::set<std::string>{"*Model_Space", "*Paper_Space", "PART", "ASSEMBLY"});
     for (const auto& [type, sub] : kSubclass) {
         INFO(type);

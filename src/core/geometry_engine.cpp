@@ -20680,7 +20680,7 @@ void GeometryEngine::apply_one(const Command& command) {
                                      doc_metas_[active_idx_].path == c.path;
                 const io::IoResult r =
                     refused ? io::IoResult::failure("The drawing is open read-only. Save it under another name.")
-                    : c.dxf ? io::save_dxf(doc, c.path, c.r12 ? io::DxfVersion::R12 : io::DxfVersion::R2000,
+                    : c.dxf ? io::save_dxf(doc, c.path, static_cast<io::DxfVersion>(c.dxf_version),
                                          store_.font_engine())
                           : io::save_native(doc, c.path);
                 if (r.ok) {
