@@ -79,6 +79,7 @@ struct ProbeView : command::ViewControl {
     bool export_pdf() override { return ask("Export to PDF"); }
     bool publish() override { return ask("Publish (batch plot)"); }
     bool page_setup_manager() override { return ask("Page Setup Manager"); }
+    bool plot_style_manager() override { return ask("Plot Style Manager"); }
     bool window_action(const std::string& action) override { return ask("window:" + action); }
     int field_dialog(std::string& /*code*/) override { return ask_int("Field"); }
     int tolerance_dialog(std::vector<std::string>& /*cells*/) override { return ask_int("Geometric Tolerance"); }

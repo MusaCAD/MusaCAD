@@ -28,7 +28,7 @@ bool is_ours(std::string_view a) {
     return a == "--help" || a == "-h" || a == "--version" || a == "-v" || a == "--check" ||
            a == "--plot" || a == "--paper" || a == "--portrait" || a == "--landscape" ||
            a == "--scale" || a == "--fit" || a == "--window" || a == "--extents" ||
-           a == "--monochrome" || a == "--dpi" || a == "--size" || a == "--background" || a == "--json" || a == "--lines" || a == "--script" || a == "--dump-wiki-data";
+           a == "--monochrome" || a == "--plot-style" || a == "--dpi" || a == "--size" || a == "--background" || a == "--json" || a == "--lines" || a == "--script" || a == "--dump-wiki-data";
 }
 
 /// Parses "1:5" (or "1/5", or a bare "0.2") into plotted-mm per drawing-unit.
@@ -235,6 +235,14 @@ CliOptions parse_cli(int argc, const char* const* argv) {
             o.plot.fit = false; // an explicit ratio means "not fit-to-paper"
             continue;
         }
+        if (a == "--plot-style") {
+            std::string_view v;
+            if (!need_value(i, a, v)) {
+                return o;
+            }
+            o.plot.style_table = std::string(v);
+            continue;
+        }
         if (a == "--dpi") {
             std::string_view v;
             if (!need_value(i, a, v)) {
@@ -433,6 +441,8 @@ std::string help_text() {
            "  --fit             scale the area to fill the sheet       (default)\n"
            "  --scale <n:m>     plot n mm per m drawing units, e.g. 1:5\n"
            "  --monochrome      plot everything black (the mono CTB style)\n"
+           "  --plot-style <f>  plot by a plot style table: a .ctb file, or the name of one\n"
+           "                    in the Plot Style Manager\n"
            "  --dpi <n>         PNG and JPEG: pixels per inch of the sheet  (default 300)\n"
            "  --size <WxH>      PNG and JPEG: the size in pixels, instead of a sheet\n"
            "  --background <b>  PNG, JPEG and SVG: white, dark or transparent (default white)\n"

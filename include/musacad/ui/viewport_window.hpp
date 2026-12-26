@@ -144,6 +144,7 @@ public:
     bool export_pdf() override;
     bool publish() override;
     bool page_setup_manager() override;
+    bool plot_style_manager() override;
     bool set_navbar(bool on) override;
     bool window_action(const std::string& action) override;
     command::ScriptHost* script_host() override { return script_host_; }
@@ -215,6 +216,7 @@ public:
         publish_callback_ = std::move(publish);
         page_setup_callback_ = std::move(page_setups);
     }
+    void set_plot_style_callback(std::function<void()> cb) { plot_style_callback_ = std::move(cb); }
     bool view_manager() override;
     bool layer_states_manager() override;
     int dim_inspect_dialog(core::DimInspectCommand& io) override;
@@ -973,6 +975,7 @@ private:
     std::function<void()> export_pdf_callback_;
     std::function<void()> publish_callback_;
     std::function<void()> page_setup_callback_;
+    std::function<void()> plot_style_callback_;
     std::function<void(bool)> navbar_callback_;
     std::function<bool(const std::string&)> window_action_callback_;
     command::ScriptHost* script_host_ = nullptr;

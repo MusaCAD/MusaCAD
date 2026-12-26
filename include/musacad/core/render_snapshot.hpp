@@ -50,6 +50,11 @@ struct LayoutInfo {
     double paper_w_mm = 297.0;
     double paper_h_mm = 210.0;
     bool landscape = true;
+    /// How the page setup it was given plots; not `has_setup`, the sheet plots as PLOT is set.
+    bool has_setup = false;
+    bool plot_lineweights = true;
+    std::uint8_t style = 0;
+    std::string style_table{};
     /// The sheet in paper-space units (millimetres): its corner is the origin.
     [[nodiscard]] double sheet_w() const noexcept { return landscape ? std::max(paper_w_mm, paper_h_mm) : std::min(paper_w_mm, paper_h_mm); }
     [[nodiscard]] double sheet_h() const noexcept { return landscape ? std::min(paper_w_mm, paper_h_mm) : std::max(paper_w_mm, paper_h_mm); }

@@ -28,6 +28,8 @@ class PlotDialog : public QDialog {
     Q_OBJECT
 
 public:
+    /// The tables again, after one was edited or made.
+    void refresh_styles();
     PlotDialog(const PlotSpec& initial, std::vector<std::string> printer_names,
                std::vector<std::string> setup_names, QWidget* parent = nullptr);
 
@@ -41,9 +43,12 @@ Q_SIGNALS:
     void previewRequested();
     void saveSetupRequested(const QString& name);
     void recallSetupRequested(const QString& name);
+    /// Edit was pressed: the table to edit, or empty for the Plot Style Manager.
+    void editStyleRequested(const QString& file);
 
 private:
     void sync_enabled();
+    void fill_styles(const std::string& chosen); ///< None, Monochrome, Grayscale and the tables
 
     QComboBox* target_ = nullptr;
     QComboBox* paper_ = nullptr;

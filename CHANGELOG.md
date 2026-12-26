@@ -27,6 +27,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `REGION`, `UNION`, `SUBTRACT` and `INTERSECT`. Regions are areas with holes that can be
   joined, cut out of each other and measured with `AREA` and `MASSPROP`. Lines and arcs stay
   exact (#45).
+- Plot style tables. `STYLESMANAGER` makes, edits and imports AutoCAD's `.ctb` files, which say
+  how each color plots: in which color, how strong and how wide. Choose one in the Plot window
+  or a page setup, or with `musacad --plot --plot-style` (#74).
 - `DATAEXTRACTION` opens a window and lists more than blocks: count any objects by layer,
   color, linetype and other properties, with their lengths and areas added up. The choices can
   be saved to a file and loaded in another drawing (#71).

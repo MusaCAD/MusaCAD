@@ -754,9 +754,13 @@ std::string serialize_native(const Document& doc) {
         append_uint(s, ps.plot_lineweights ? 1 : 0);
         s += ' ';
         append_uint(s, ps.style);
-        if (!ps.name.empty()) {
+        if (!ps.name.empty() || !ps.style_table.empty()) {
             s += ' ';
             s += enc(ps.name); // v40: the page setup the layout was given
+        }
+        if (!ps.style_table.empty()) {
+            s += ' ';
+            s += enc(ps.style_table); // v52: the plot style table
         }
         s += '\n';
     }
@@ -802,6 +806,10 @@ std::string serialize_native(const Document& doc) {
         append_uint(s, ps.plot_lineweights ? 1 : 0);
         s += ' ';
         append_uint(s, ps.style);
+        if (!ps.style_table.empty()) {
+            s += ' ';
+            s += enc(ps.style_table); // v52: the plot style table
+        }
         s += '\n';
     }
 
@@ -2583,7 +2591,7 @@ IoResult parse_native(std::string_view text, Document& out) {
         } else if (key == "LAYOUT") {
             // LAYOUT id name paper target pw ph land area wminx wminy wmaxx wmaxy fit snum sden
             //        center offx offy plw style   (the PAGESETUP fields after the id)
-            if (tok.size() != 21 && tok.size() != 22) {
+            if (tok.size() < 21 || tok.size() > 23) {
                 return fail("malformed LAYOUT");
             }
             const auto dec = [](std::string_view t) -> std::string {
@@ -2627,8 +2635,11 @@ IoResult parse_native(std::string_view text, Document& out) {
             l.page.fit = u[2] != 0;
             l.page.scale_num = d[4];
             l.page.scale_den = d[5];
-            if (tok.size() == 22) {
+            if (tok.size() >= 22) {
                 l.page.name = dec(tok[21]);
+            }
+            if (tok.size() == 23) {
+                l.page.style_table = dec(tok[22]);
             }
             doc.layouts.push_back(std::move(l));
         } else if (key == "ACTIVESPACE") {
@@ -2640,7 +2651,7 @@ IoResult parse_native(std::string_view text, Document& out) {
         } else if (key == "PAGESETUP") {
             // PAGESETUP name paper target pw ph land area wminx wminy wmaxx wmaxy fit
             //           snum sden center offx offy plw style  (3 strings space-escaped)
-            if (tok.size() != 20) {
+            if (tok.size() != 20 && tok.size() != 21) {
                 return fail("malformed PAGESETUP");
             }
             const auto dec = [](std::string_view t) -> std::string {
@@ -2681,6 +2692,9 @@ IoResult parse_native(std::string_view text, Document& out) {
             ps.off_y_mm = d[7];
             ps.plot_lineweights = u[4] != 0;
             ps.style = static_cast<std::uint8_t>(u[5]);
+            if (tok.size() == 21) {
+                ps.style_table = dec(tok[20]);
+            }
             if (!valid_page_setup(ps)) {
                 return fail("invalid PAGESETUP settings");
             }

@@ -30,6 +30,7 @@ add_library(musacad_ui STATIC
     spell_dialog.cpp
     block_states_dialog.cpp
     plot_dialog.cpp
+    plot_styles.cpp
     data_extraction_dialog.cpp
     ribbon_bar.cpp
     ribbon_layout.cpp

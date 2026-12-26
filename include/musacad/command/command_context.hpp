@@ -370,6 +370,8 @@ public:
     virtual bool publish() { return false; }
     /// PAGESETUP: the Page Setup Manager.
     virtual bool page_setup_manager() { return false; }
+    /// STYLESMANAGER: the Plot Style Manager.
+    virtual bool plot_style_manager() { return false; }
     /// The file commands the window carries out: NEW, OPEN, QSAVE, SAVEAS, CLOSE, CLOSEALL,
     /// QUIT, IMPORT (DXFIN) and EXPORT (DXFOUT). False where there is no window.
     [[nodiscard]] virtual ScriptHost* script_host() { return nullptr; }

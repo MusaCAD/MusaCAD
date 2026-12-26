@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Pranay Kiran
 
 #include "musacad/ui/plot_dialog.hpp"
+#include "musacad/ui/plot_styles.hpp"
 #include "musacad/ui/translate.hpp"
 
 #include <array>
@@ -107,9 +108,14 @@ PlotDialog::PlotDialog(const PlotSpec& initial, std::vector<std::string> printer
     form->addRow(QString(), lineweights_);
 
     style_ = new QComboBox(this);
-    style_->addItems({Text::tr("None"), Text::tr("Monochrome (all black)"),
-                      Text::tr("Grayscale")});
-    form->addRow(Text::tr("Plot style (CTB)"), style_);
+    auto* style_row = new QHBoxLayout;
+    style_row->addWidget(style_, 1);
+    auto* edit_style = new QPushButton(Text::tr("Edit..."), this);
+    edit_style->setToolTip(Text::tr("Edit the plot style table, or open the Plot Style Manager to make one."));
+    style_row->addWidget(edit_style);
+    form->addRow(Text::tr("Plot style (CTB)"), style_row);
+    connect(edit_style, &QPushButton::clicked, this,
+            [this] { Q_EMIT editStyleRequested(style_->currentData().toString()); });
 
     copies_ = new QSpinBox(this);
     copies_->setRange(1, 999);
@@ -179,6 +185,33 @@ void PlotDialog::sync_enabled() {
     off_y_->setEnabled(off);
 }
 
+void PlotDialog::fill_styles(const std::string& chosen) {
+    style_->clear();
+    style_->addItems({Text::tr("None"), Text::tr("Monochrome (all black)"), Text::tr("Grayscale")});
+    for (const std::string& file : plot_style_files()) {
+        style_->addItem(QString::fromStdString(file), QString::fromStdString(file));
+    }
+    const QString want = QString::fromStdString(chosen);
+    if (want.isEmpty()) {
+        return;
+    }
+    int at = style_->findData(want, Qt::UserRole, Qt::MatchFixedString);
+    if (at < 0) { // the drawing names one that is not here: it is kept, and plots as drawn
+        style_->addItem(Text::tr("%1 (missing)").arg(want), want);
+        at = style_->count() - 1;
+    }
+    style_->setCurrentIndex(at);
+}
+
+void PlotDialog::refresh_styles() {
+    const int at = style_->currentIndex();
+    const QString file = style_->currentData().toString();
+    fill_styles(file.toStdString());
+    if (file.isEmpty()) {
+        style_->setCurrentIndex(at);
+    }
+}
+
 void PlotDialog::set_spec(const PlotSpec& s) {
     spec_ = s;
     if (const int i = target_->findData(QString::fromStdString(s.target)); i >= 0) {
@@ -207,7 +240,10 @@ void PlotDialog::set_spec(const PlotSpec& s) {
     off_x_->setValue(s.off_x_mm * f);
     off_y_->setValue(s.off_y_mm * f);
     lineweights_->setChecked(s.plot_lineweights);
-    style_->setCurrentIndex(static_cast<int>(s.style));
+    fill_styles(s.style_table);
+    if (s.style_table.empty()) {
+        style_->setCurrentIndex(static_cast<int>(s.style));
+    }
     copies_->setValue(s.copies);
     sync_enabled();
 }
@@ -229,7 +265,8 @@ PlotSpec PlotDialog::spec() const {
     s.off_x_mm = off_x_->value() * to_mm;
     s.off_y_mm = off_y_->value() * to_mm;
     s.plot_lineweights = lineweights_->isChecked();
-    s.style = static_cast<PlotSpec::Style>(style_->currentIndex());
+    s.style_table = style_->currentData().toString().toStdString();
+    s.style = s.style_table.empty() ? static_cast<PlotSpec::Style>(style_->currentIndex()) : PlotSpec::Style::None;
     s.copies = copies_->value();
     return s;
 }

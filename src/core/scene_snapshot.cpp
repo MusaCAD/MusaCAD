@@ -352,7 +352,8 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
     out.layouts.clear();
     for (const Layout& l : store.layouts()) {
         out.layouts.push_back(LayoutInfo{l.id, l.name, l.page.paper_w_mm, l.page.paper_h_mm,
-                                         l.page.landscape});
+                                         l.page.landscape, !l.page.name.empty(), l.page.plot_lineweights,
+                                         l.page.style, l.page.style_table});
     }
 
     // Lines group by (colour, lineweight); points and fills by colour. Each keeps the depth

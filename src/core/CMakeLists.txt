@@ -23,6 +23,8 @@ add_library(musacad_core STATIC
     io/font_files.cpp
     io/transmit.cpp
     io/xlsx.cpp
+    io/inflate.cpp
+    io/plot_style.cpp
     data_extract.cpp
     io/external_files.cpp
     text/stroke_font.cpp
