@@ -34,7 +34,7 @@ constexpr auto kLoaded = static_cast<Linetype>(kFirstLoadedLinetype);
 
 } // namespace
 
-TEST_CASE("A .lin file's text elements are read; its shapes are left out, their gaps kept") {
+TEST_CASE("A .lin file's text elements are read; and its shapes") {
     const LinetypeDef& gas = gas_line();
     REQUIRE(gas.name == "GAS_LINE");
     REQUIRE(gas.pattern == std::vector<double>{0.5, -0.2, -0.25});
@@ -55,7 +55,11 @@ TEST_CASE("A .lin file's text elements are read; its shapes are left out, their 
                   "A,.0001,-.2,[ZIG,ltypeshp.shx,x=-.2,s=.2],-.4,[ZIG,ltypeshp.shx,r=180,x=.2,s=.2],-.2\n");
     REQUIRE(zig.size() == 1);
     REQUIRE(zig[0].pattern == std::vector<double>{0.0001, -0.2, -0.4, -0.2});
-    REQUIRE(zig[0].texts.empty());
+    REQUIRE(zig[0].texts.size() == 2);
+    REQUIRE(zig[0].texts[0].shape);
+    REQUIRE(zig[0].texts[0].text == "ZIG");
+    REQUIRE(zig[0].texts[0].style == "ltypeshp.shx");
+    REQUIRE(zig[0].texts[1].rotation == Approx(kPi));
 
     // Angles in degrees, or r radians, g grads; A absolute; a comma inside the quotes is text.
     const std::vector<LinetypeDef> angles = parse_lin("*A,a\nA,1,[\"X\",S,S=1,R=90],-1,[\"Y,Z\",S,A=100g],-1,[\"W\",S,R=1.5r],-1\n");
@@ -223,4 +227,70 @@ TEST_CASE("A linetype's text is kept in the drawing and in DXF") {
     REQUIRE(h != std::string::npos);
     const std::string handle = dxf.substr(h + 4, dxf.find('\n', h + 4) - h - 4);
     REQUIRE(dxf.find("STYLE\n5\n" + handle + "\n") != std::string::npos);
+}
+
+TEST_CASE("A linetype's shapes are drawn along the line, and are kept in both files") {
+    const std::vector<LinetypeDef>& library = linetype_library(false);
+    const auto named = [&](const char* name) {
+        const auto it = std::find_if(library.begin(), library.end(), [&](const LinetypeDef& d) { return d.name == name; });
+        REQUIRE(it != library.end());
+        return *it;
+    };
+    const std::vector<Vec2> line{{0, 0}, {8, 0}};
+    std::vector<Vec2> out;
+    // A zigzag: up and down between 0.2 and -0.2, with no break between its strokes.
+    dash_polyline(line, kLoaded, std::vector<LinetypeDef>{named("ZIGZAG")}, 1.0, out);
+    double top = 0.0;
+    double bottom = 0.0;
+    for (const Vec2 p : out) {
+        top = std::max(top, p.y);
+        bottom = std::min(bottom, p.y);
+    }
+    REQUIRE(top == Approx(0.2));
+    REQUIRE(bottom == Approx(-0.2));
+    // The fence's circles sit in the middle of its gaps: centres 0.35 and 1.8 along.
+    out.clear();
+    dash_polyline(line, kLoaded, std::vector<LinetypeDef>{named("FENCELINE1")}, 1.0, out);
+    REQUIRE(std::any_of(out.begin(), out.end(), [](Vec2 p) { return distance(p, {0.35, 0.1}) < 1e-9; }));
+    REQUIRE(std::any_of(out.begin(), out.end(), [](Vec2 p) { return distance(p, {0.35, -0.1}) < 1e-9; }));
+    REQUIRE(std::none_of(out.begin(), out.end(), [](Vec2 p) { return std::abs(p.y) > 0.1 + 1e-9; }));
+    // The ties of a track cross the rail at right angles, 0.25 each side, on any line.
+    out.clear();
+    const std::vector<Vec2> up{{0, 0}, {0, 1}};
+    dash_polyline(up, kLoaded, std::vector<LinetypeDef>{named("TRACKS")}, 1.0, out);
+    REQUIRE(std::any_of(out.begin(), out.end(), [](Vec2 p) { return distance(p, {0.25, 0.15}) < 1e-9; }));
+    REQUIRE(std::any_of(out.begin(), out.end(), [](Vec2 p) { return distance(p, {-0.25, 0.15}) < 1e-9; }));
+
+    io::Document doc;
+    for (const char* name : {"TRACKS", "BATTING", "GAS_LINE"}) {
+        doc.linetypes.push_back(named(name));
+    }
+    LinetypeDef other = named("ZIGZAG"); // a shape of somebody else's file
+    other.name = "OTHER";
+    other.texts[0].text = "#212";
+    other.texts[0].style = "mine.shx";
+    doc.linetypes.push_back(other);
+    io::Document native;
+    REQUIRE(io::parse_native(io::serialize_native(doc), native).ok);
+    REQUIRE(native.linetypes == doc.linetypes);
+    io::Document dxf;
+    REQUIRE(io::parse_dxf(io::serialize_dxf(doc), dxf).ok);
+    REQUIRE(dxf.linetypes.size() == doc.linetypes.size());
+    for (std::size_t i = 0; i < doc.linetypes.size(); ++i) {
+        INFO(doc.linetypes[i].name);
+        REQUIRE(dxf.linetypes[i].texts.size() == doc.linetypes[i].texts.size());
+        for (std::size_t k = 0; k < doc.linetypes[i].texts.size(); ++k) {
+            const LinetypeText& a = doc.linetypes[i].texts[k];
+            const LinetypeText& b = dxf.linetypes[i].texts[k];
+            REQUIRE(a.shape == b.shape);
+            REQUIRE(a.text == b.text);
+            REQUIRE((!a.shape || a.style == b.style));
+            REQUIRE(a.after == b.after);
+            REQUIRE(a.scale == Approx(b.scale));
+            REQUIRE(a.x == Approx(b.x));
+        }
+    }
+    REQUIRE(dxf.text_styles.size() <= 1); // the shape files are not text styles
+    REQUIRE(linetype_shape_number("circ1") == 133);
+    REQUIRE(linetype_shape_number("NOBODY") == 0);
 }

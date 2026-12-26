@@ -48,8 +48,8 @@ void dash_polyline(std::span<const Vec2> pts, Linetype lt, std::span<const Linet
 [[nodiscard]] const char* builtin_linetype_name(Linetype lt, bool dxf = false) noexcept;
 
 /// The linetypes of a .lin file: each `*NAME,description` with its `A,` pattern line, and the
-/// text elements in it (`["GAS",STANDARD,S=.1,U=0.0,X=-0.1,Y=-.05]`). Shape elements
-/// (`[ZIG,ltypeshp.shx,...]`) are left out, the gaps around them kept.
+/// text elements in it (`["GAS",STANDARD,S=.1,U=0.0,X=-0.1,Y=-.05]`), and its shapes
+/// (`[ZIG,ltypeshp.shx,...]`).
 [[nodiscard]] std::vector<LinetypeDef> parse_lin(std::string_view text);
 
 /// The built-in Dashed, Center and Hidden as a drawing defines them, in .lin form (a dash
@@ -75,7 +75,13 @@ void dash_polyline(std::span<const Vec2> pts, Linetype lt, const BuiltinLinetype
 /// PHANTOM, each with its 2 and X2 sizes, as acad.lin has them (inches) or, `metric`, as
 /// acadiso.lin has them (millimetres, 25.4 times as long), then the ISO linetypes
 /// ACAD_ISO02W100 to ACAD_ISO15W100 (millimetres in both), then the two with text,
-/// GAS_LINE and HOT_WATER_SUPPLY.
+/// GAS_LINE and HOT_WATER_SUPPLY, and the five with shapes, FENCELINE1, FENCELINE2, TRACKS,
+/// BATTING and ZIGZAG.
 [[nodiscard]] const std::vector<LinetypeDef>& linetype_library(bool metric);
+
+/// The number a shape has in ltypeshp.shx, as DXF names it, or the one after '#'; 0 when it
+/// is not known. And back: the name of a number ("#135" for one that is not known).
+[[nodiscard]] long linetype_shape_number(std::string_view name);
+[[nodiscard]] std::string linetype_shape_name(long number);
 
 } // namespace musacad::core

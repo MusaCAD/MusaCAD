@@ -456,7 +456,7 @@ std::string serialize_native(const Document& doc) {
         }
         s += '\n';
         // v48: LTTEXT after scale rotation flags x y style text -- the text the linetype just
-        // defined draws (flags: 1 absolute, 2 upright).
+        // defined draws (flags: 1 absolute, 2 upright, 4 a shape: v52).
         for (const LinetypeText& t : d.texts) {
             s += "LTTEXT ";
             append_uint(s, t.after);
@@ -465,7 +465,7 @@ std::string serialize_native(const Document& doc) {
                 append_double(s, v);
             }
             s += ' ';
-            append_uint(s, (t.absolute ? 1U : 0U) | (t.upright ? 2U : 0U));
+            append_uint(s, (t.absolute ? 1U : 0U) | (t.upright ? 2U : 0U) | (t.shape ? 4U : 0U));
             for (const double v : {t.x, t.y}) {
                 s += ' ';
                 append_double(s, v);
@@ -3387,6 +3387,7 @@ IoResult parse_native(std::string_view text, Document& out) {
             t.after = static_cast<std::uint32_t>(after);
             t.absolute = (flags & 1U) != 0;
             t.upright = (flags & 2U) != 0;
+            t.shape = (flags & 4U) != 0;
             t.style = word(tok[7]);
             t.text = word(tok[8]);
             doc.linetypes.back().texts.push_back(std::move(t));

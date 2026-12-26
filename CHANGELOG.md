@@ -27,6 +27,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `REGION`, `UNION`, `SUBTRACT` and `INTERSECT`. Regions are areas with holes that can be
   joined, cut out of each other and measured with `AREA` and `MASSPROP`. Lines and arcs stay
   exact (#45).
+- Linetypes with shapes: `FENCELINE1`, `FENCELINE2`, `TRACKS`, `BATTING` and `ZIGZAG` are drawn
+  as in AutoCAD, and are kept in DXF (#68).
 - `UCS`: draw in a coordinate system of your own, moved and turned to fit a part that sits at
   an angle. Typed points, ORTHO, SNAP, the grid, rectangles, texts and dimensions follow it.
   Systems can be saved by name, and are kept in DXF (#173).

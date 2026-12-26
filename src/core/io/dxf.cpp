@@ -822,6 +822,21 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
         }
         return style_handles.front(); // Standard
     };
+    // The shape files its linetypes draw shapes from, each a STYLE record of its own.
+    std::vector<std::pair<std::string, std::uint64_t>> shape_files;
+    for (const LinetypeDef& d : doc.linetypes) {
+        for (const LinetypeText& t : d.texts) {
+            if (t.shape && std::none_of(shape_files.begin(), shape_files.end(),
+                                        [&](const auto& f) { return same_table_name(f.first, t.style); })) {
+                shape_files.emplace_back(t.style, g_handle++);
+            }
+        }
+    }
+    const auto shape_file_handle = [&](const std::string& file) {
+        const auto it = std::find_if(shape_files.begin(), shape_files.end(),
+                                     [&](const auto& f) { return same_table_name(f.first, file); });
+        return it == shape_files.end() ? style_handles.front() : it->second;
+    };
     // LTYPE table first -- layers/entities reference these patterns by name. The
     // element lengths mirror core/linetype.cpp (Dashed/Hidden/Center).
     g_table = emit_table_head(s, "LTYPE", 4);
@@ -869,14 +884,17 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
                 code_i(s, 74, 0); // a plain dash, gap or dot
                 continue;
             }
-            code_i(s, 74, 2 | (text->absolute ? 1 : 0)); // text; its rotation absolute or not
-            code_i(s, 75, 0);
-            code(s, 340, handle_hex(style_handle(text->style)));
+            // Text or a shape (by its number); its rotation absolute or not.
+            code_i(s, 74, (text->shape ? 4 : 2) | (text->absolute ? 1 : 0));
+            code_i(s, 75, text->shape ? linetype_shape_number(text->text) : 0);
+            code(s, 340, handle_hex(text->shape ? shape_file_handle(text->style) : style_handle(text->style)));
             code_d(s, 46, text->scale);
             code_d(s, 50, text->rotation); // radians, in LTYPE
             code_d(s, 44, text->x);
             code_d(s, 45, text->y);
-            code(s, 9, text->text);
+            if (!text->shape) {
+                code(s, 9, text->text);
+            }
         }
     }
     code(s, 0, "ENDTAB");
@@ -931,7 +949,7 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
     code(s, 0, "ENDTAB");
     // STYLE table (v26): Standard first, then the drawing's text styles -- name, font
     // file (txt for the stroke font), fixed height, width factor, obliquing angle.
-    g_table = emit_table_head(s, "STYLE", static_cast<long>(std::max<std::size_t>(doc.text_styles.size(), 1)));
+    g_table = emit_table_head(s, "STYLE", static_cast<long>(std::max<std::size_t>(doc.text_styles.size(), 1) + shape_files.size()));
     if (doc.text_styles.empty()) {
         emit_record_head(s, "STYLE", "AcDbTextStyleTableRecord", style_handles.front());
         code(s, 2, "Standard");
@@ -951,6 +969,16 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
         code_d(s, 50, to_degrees(ts.oblique));
         code_i(s, 71, (ts.backwards ? 2 : 0) | (ts.upside_down ? 4 : 0)); // generation flags
         code(s, 3, ts.font.empty() ? "txt" : ts.font);
+    }
+    for (const auto& [file, handle] : shape_files) {
+        emit_record_head(s, "STYLE", "AcDbTextStyleTableRecord", handle);
+        code(s, 2, ""); // a shape file has no name, and flag 1
+        code_i(s, 70, 1);
+        code_d(s, 40, 0.0);
+        code_d(s, 41, 1.0);
+        code_d(s, 50, 0.0);
+        code_i(s, 71, 0);
+        code(s, 3, file);
     }
     code(s, 0, "ENDTAB");
     // VIEW and UCS: none written, but AutoCAD expects the tables. APPID: the applications
@@ -3176,14 +3204,18 @@ IoResult parse_dxf(const std::string& text, Document& out) {
     doc.builtin_linetypes = standard_builtin_linetypes(doc.display_units.measurement == 1);
     // The text styles by handle: a complex linetype's text names its style so (340).
     std::map<std::string, std::string> style_by_handle;
+    std::map<std::string, std::string> shape_file_by_handle;
     for (std::size_t k = 0; k + 1 < pairs.size(); ++k) {
         if (pairs[k].code != 0 || pairs[k].value != "STYLE") {
             continue;
         }
         std::string handle;
         std::string name;
+        std::string file;
         for (std::size_t j = k + 1; j < pairs.size() && pairs[j].code != 0; ++j) {
-            if (pairs[j].code == 5) {
+            if (pairs[j].code == 3) {
+                file = pairs[j].value;
+            } else if (pairs[j].code == 5) {
                 handle = pairs[j].value;
             } else if (pairs[j].code == 2) {
                 name = pairs[j].value;
@@ -3191,6 +3223,8 @@ IoResult parse_dxf(const std::string& text, Document& out) {
         }
         if (!handle.empty() && !name.empty()) {
             style_by_handle[handle] = name;
+        } else if (!handle.empty()) {
+            shape_file_by_handle[handle] = file;
         }
     }
     const auto style_name_of = [&](const std::string& handle) {
@@ -3206,7 +3240,7 @@ IoResult parse_dxf(const std::string& text, Document& out) {
         }
         LinetypeDef d;
         std::size_t j = k + 1;
-        bool has_text = false; // the element just read carries text: the codes after it are its
+        bool has_text = false; // the element just read carries text or a shape: the codes after it are its
         for (; j < pairs.size() && pairs[j].code != 0; ++j) {
             const int c = pairs[j].code;
             if (c == 2) {
@@ -3218,16 +3252,22 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 has_text = false;
             } else if (c == 74) {
                 const long flags = std::lround(to_d(pairs[j].value));
-                has_text = (flags & 2) != 0; // a shape (4) is left out
+                has_text = (flags & 6) != 0; // text 2, a shape 4
                 if (has_text) {
                     LinetypeText t;
                     t.after = static_cast<std::uint32_t>(d.pattern.size());
                     t.absolute = (flags & 1) != 0;
+                    t.shape = (flags & 4) != 0;
                     t.scale = 1.0;
                     d.texts.push_back(std::move(t));
                 }
+            } else if (has_text && c == 75 && d.texts.back().shape) {
+                d.texts.back().text = linetype_shape_name(to_l(pairs[j].value));
             } else if (has_text && c == 340) {
-                d.texts.back().style = style_name_of(pairs[j].value);
+                const auto file = shape_file_by_handle.find(pairs[j].value);
+                d.texts.back().style = !d.texts.back().shape          ? style_name_of(pairs[j].value)
+                                       : file != shape_file_by_handle.end() ? file->second
+                                                                            : std::string("ltypeshp.shx");
             } else if (has_text && c == 46) {
                 d.texts.back().scale = to_d(pairs[j].value);
             } else if (has_text && c == 50) {

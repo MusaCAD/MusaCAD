@@ -82,6 +82,41 @@ void dash_polyline(std::span<const Vec2> pts, Linetype lt, double ltscale,
 }
 
 namespace {
+// The shapes of AutoCAD's ltypeshp.shx: the strokes of each, from where the pen starts.
+struct Shape {
+    long number;
+    const char* name;
+    std::vector<Vec2> points;
+};
+const std::vector<Shape>& shapes() {
+    static const std::vector<Shape> kShapes = [] {
+        std::vector<Vec2> circle;
+        for (int i = 0; i <= 24; ++i) { // clockwise from its left
+            const double a = kPi - kTwoPi * i / 24.0;
+            circle.push_back({1.0 + std::cos(a), std::sin(a)});
+        }
+        std::vector<Vec2> batting{{0.0, 0.0}}; // up, over a half circle and back down to 2,0
+        for (int i = 0; i <= 12; ++i) {
+            const double a = kPi - kPi * i / 12.0;
+            batting.push_back({1.0 + 2.0 * std::cos(a), 2.0 + 2.0 * std::sin(a)});
+        }
+        batting.push_back({2.0, 0.0});
+        return std::vector<Shape>{
+            {130, "TRACK1", {{0.0, -1.0}, {0.0, 1.0}}},
+            {131, "ZIG", {{0.0, 0.0}, {1.0, 1.0}, {2.0, 0.0}}},
+            {132, "BOX", {{0.0, 0.0}, {0.0, 1.0}, {2.0, 1.0}, {2.0, -1.0}, {0.0, -1.0}, {0.0, 0.0}}},
+            {133, "CIRC1", circle},
+            {134, "BAT", batting},
+        };
+    }();
+    return kShapes;
+}
+const Shape* shape_named(std::string_view name) {
+    const long n = linetype_shape_number(name);
+    const auto it = std::find_if(shapes().begin(), shapes().end(), [n](const Shape& s) { return s.number == n; });
+    return it == shapes().end() ? nullptr : &*it;
+}
+
 // A complex linetype's text where the walk is at `at`, the line running `dir` there.
 void emit_linetype_text(const LinetypeText& t, Vec2 at, Vec2 dir, double ltscale, std::vector<Vec2>& out) {
     const double h = t.scale * ltscale;
@@ -91,6 +126,17 @@ void emit_linetype_text(const LinetypeText& t, Vec2 at, Vec2 dir, double ltscale
     const Vec2 across{-dir.y, dir.x};
     Vec2 origin = at + dir * (t.x * ltscale) + across * (t.y * ltscale);
     double rot = t.absolute ? t.rotation : std::atan2(dir.y, dir.x) + t.rotation;
+    if (t.shape) {
+        if (const Shape* s = shape_named(t.text)) {
+            const Vec2 u{std::cos(rot) * h, std::sin(rot) * h};
+            const auto placed = [&](Vec2 p) { return origin + u * p.x + Vec2{-u.y, u.x} * p.y; };
+            for (std::size_t i = 1; i < s->points.size(); ++i) {
+                out.push_back(placed(s->points[i - 1]));
+                out.push_back(placed(s->points[i]));
+            }
+        }
+        return;
+    }
     if (t.upright) {
         const Vec2 u{std::cos(rot), std::sin(rot)};
         if (u.x < -1e-9 || (std::abs(u.x) <= 1e-9 && u.y < 0.0)) {
@@ -227,8 +273,8 @@ const char* builtin_linetype_name(Linetype lt, bool dxf) noexcept {
 }
 
 namespace {
-// A .lin text element's insides -- `"GAS",STANDARD,S=.1,U=0.0,X=-0.1,Y=-.05` -- or nothing for
-// a shape's (`ZIG,ltypeshp.shx,...`). Angles are in degrees unless they end in r (radians) or
+// A .lin text element's insides -- `"GAS",STANDARD,S=.1,U=0.0,X=-0.1,Y=-.05` -- or a shape's
+// (`ZIG,ltypeshp.shx,...`). Angles are in degrees unless they end in r (radians) or
 // g (grads).
 std::optional<LinetypeText> parse_lin_text(std::string_view in) {
     std::vector<std::string> fields;
@@ -251,11 +297,15 @@ std::optional<LinetypeText> parse_lin_text(std::string_view in) {
         const std::size_t e = s.find_last_not_of(" \t");
         s = b == std::string::npos ? std::string() : s.substr(b, e - b + 1);
     }
-    if (fields.size() < 2 || fields[0].size() < 2 || fields[0].front() != '"' || fields[0].back() != '"') {
+    if (fields.size() < 2 || fields[0].empty() || fields[1].empty()) {
         return std::nullopt;
     }
     LinetypeText t;
-    t.text = fields[0].substr(1, fields[0].size() - 2);
+    t.shape = fields[0].front() != '"';
+    if (!t.shape && (fields[0].size() < 2 || fields[0].back() != '"')) {
+        return std::nullopt;
+    }
+    t.text = t.shape ? fields[0] : fields[0].substr(1, fields[0].size() - 2);
     t.style = fields[1];
     for (std::size_t k = 2; k < fields.size(); ++k) {
         const std::string& s = fields[k];
@@ -336,8 +386,8 @@ std::vector<LinetypeDef> parse_lin(std::string_view text) {
             continue;
         }
         want_pattern = false;
-        // A,.5,-.25,["GAS",STANDARD,S=.1,...],-.25: the numbers, and the text a [...] element
-        // draws (a shape's left out).
+        // A,.5,-.25,["GAS",STANDARD,S=.1,...],-.25: the numbers, and the text
+        // or the shape a [...] element draws.
         std::size_t i = line.find(',');
         int depth = 0;
         bool quoted = false;
@@ -384,6 +434,36 @@ std::vector<LinetypeDef> parse_lin(std::string_view text) {
     }
     out.erase(std::remove_if(out.begin(), out.end(), [](const LinetypeDef& d) { return d.name.empty(); }), out.end());
     return out;
+}
+
+long linetype_shape_number(std::string_view name) {
+    if (name.starts_with('#')) {
+        long n = 0;
+        for (const char c : name.substr(1)) {
+            if (c < '0' || c > '9' || n > 65535) {
+                return 0;
+            }
+            n = n * 10 + (c - '0');
+        }
+        return n;
+    }
+    for (const Shape& s : shapes()) {
+        const std::string_view known = s.name;
+        if (std::equal(known.begin(), known.end(), name.begin(), name.end(),
+                       [](char a, char b) { return a == std::toupper(static_cast<unsigned char>(b)); })) {
+            return s.number;
+        }
+    }
+    return 0;
+}
+
+std::string linetype_shape_name(long number) {
+    for (const Shape& s : shapes()) {
+        if (s.number == number) {
+            return s.name;
+        }
+    }
+    return "#" + std::to_string(number);
 }
 
 const std::vector<LinetypeDef>& linetype_library(bool metric) {
@@ -471,6 +551,27 @@ const std::vector<LinetypeDef>& linetype_library(bool metric) {
         };
         with_text("GAS_LINE", "Gas line ----GAS----GAS----GAS----GAS----GAS----GAS--", "GAS", -0.25);
         with_text("HOT_WATER_SUPPLY", "Hot water supply ---- HW ---- HW ---- HW ----", "HW", -0.2);
+        // Those with shapes, from the same files (acadiso.lin's are 25.4 times as big too).
+        for (LinetypeDef& d : parse_lin("*FENCELINE1,Fenceline circle ----0-----0----0-----0----0-----0--\n"
+                                        "A,.25,-.1,[CIRC1,ltypeshp.shx,x=-.1,s=.1],-.1,1\n"
+                                        "*FENCELINE2,Fenceline square ----[]-----[]----[]-----[]----[]---\n"
+                                        "A,.25,-.1,[BOX,ltypeshp.shx,x=-.1,s=.1],-.1,1\n"
+                                        "*TRACKS,Tracks -|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-|-\n"
+                                        "A,.15,[TRACK1,ltypeshp.shx,s=.25],.15\n"
+                                        "*BATTING,Batting SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS\n"
+                                        "A,.0001,-.1,[BAT,ltypeshp.shx,x=-.1,s=.1],-.2,[BAT,ltypeshp.shx,r=180,x=.1,s=.1],-.1\n"
+                                        "*ZIGZAG,Zig zag /\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\n"
+                                        "A,.0001,-.2,[ZIG,ltypeshp.shx,x=-.2,s=.2],-.4,[ZIG,ltypeshp.shx,r=180,x=.2,s=.2],-.2\n")) {
+            for (double& e : d.pattern) {
+                e *= unit;
+            }
+            for (LinetypeText& t : d.texts) {
+                t.scale *= unit;
+                t.x *= unit;
+                t.y *= unit;
+            }
+            all.push_back(std::move(d));
+        }
         return all;
     };
     static const std::vector<LinetypeDef> kInch = build(1.0);
