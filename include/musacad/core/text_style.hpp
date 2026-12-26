@@ -20,6 +20,7 @@ struct TextStyle {
     bool backwards = false;     ///< mirrored left to right about the insertion point (DXF 71 bit 2)
     bool upside_down = false;   ///< mirrored about the baseline (DXF 71 bit 4)
     bool vertical = false;      ///< letters one below the other, with the stroke font (DXF 70 bit 4)
+    bool annotative = false;    ///< new text of the style is annotative, its height the one on paper
     friend bool operator==(const TextStyle&, const TextStyle&) = default;
 };
 

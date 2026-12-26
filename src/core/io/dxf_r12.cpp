@@ -824,6 +824,8 @@ private:
 
 } // namespace
 
+int dxf_nearest_aci(Rgb c) { return nearest_aci(c); }
+
 std::string R12Conversions::summary() const {
     std::string turned;
     std::string left;

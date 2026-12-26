@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Pranay Kiran
 
 #include "musacad/core/io/dxf.hpp"
+
+#include "musacad/core/annotation.hpp"
 #include "musacad/core/io/dxf_encoding.hpp"
 #include "musacad/core/io/file_writer.hpp"
 #include "musacad/core/text/mtext.hpp"
@@ -126,7 +128,15 @@ std::vector<Vec2> tessellate_bspline(const std::vector<Vec2>& ctrl, int degree,
 // The version being written, set for the length of serialize_dxf.
 thread_local DxfVersion g_version = DxfVersion::R2000;
 
+// XDATA of the entity being written: it comes after everything else of the entity, so it waits
+// for the next one to begin.
+thread_local std::string g_xdata;
+
 void code(std::string& s, int c, std::string_view value) {
+    if (c == 0 && !g_xdata.empty()) {
+        s += g_xdata;
+        g_xdata.clear();
+    }
     s += std::to_string(c);
     s += '\n';
     if (g_version < DxfVersion::R2007 &&
@@ -995,8 +1005,8 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
     }
     code(s, 0, "ENDTAB");
     {
-        const char* apps[] = {"ACAD", "AcAecLayerStandard", "AcCmTransparency"};
-        g_table = emit_table_head(s, "APPID", 3);
+        const char* apps[] = {"ACAD", "AcAecLayerStandard", "AcCmTransparency", "MUSACAD"};
+        g_table = emit_table_head(s, "APPID", 4);
         for (const char* app : apps) {
             emit_record_head(s, "APPID", "AcDbRegAppTableRecord");
             code(s, 2, app);
@@ -1129,6 +1139,46 @@ void emit_props_body(std::string& s, const Document& doc, const EntityProps& p) 
     } else if (p.transparency <= 90) {
         code_i(s, 440, 0x02000000L | std::lround(255.0 * (100.0 - p.transparency) / 100.0));
     }
+    if (p.annotative()) {
+        // Annotative, and the scale its size is for.
+        g_xdata.clear();
+        code(g_xdata, 1001, "MUSACAD");
+        code(g_xdata, 1000, "ANNOTATIVE");
+        code_d(g_xdata, 1040, p.space() == 0 ? doc.annotation_factor : 1.0);
+    }
+}
+
+/// A dimension's own overrides of its style, as the ACAD DSTYLE xdata AutoCAD keeps them in.
+void emit_dim_overrides(const DimOverrides& o) {
+    constexpr unsigned kWritten = DimOverrides::kTextHeight | DimOverrides::kArrowSize | DimOverrides::kPrecision |
+                                  DimOverrides::kTextAbove | DimOverrides::kDimColor | DimOverrides::kExtColor |
+                                  DimOverrides::kTextColor | DimOverrides::kScale | DimOverrides::kTextMove;
+    if ((o.mask & kWritten) == 0) {
+        return;
+    }
+    std::string x;
+    code(x, 1001, "ACAD");
+    code(x, 1000, "DSTYLE");
+    code(x, 1002, "{");
+    const auto real = [&](int var, double v) {
+        code_i(x, 1070, var);
+        code_d(x, 1040, v);
+    };
+    const auto whole = [&](int var, long v) {
+        code_i(x, 1070, var);
+        code_i(x, 1070, v);
+    };
+    if (o.has(DimOverrides::kScale)) real(40, o.scale);
+    if (o.has(DimOverrides::kTextHeight)) real(140, o.text_height);
+    if (o.has(DimOverrides::kArrowSize)) real(41, o.arrow_size);
+    if (o.has(DimOverrides::kPrecision)) whole(271, o.precision);
+    if (o.has(DimOverrides::kTextAbove)) whole(77, o.text_above ? 1 : 0);
+    if (o.has(DimOverrides::kDimColor)) whole(176, dxf_nearest_aci(o.dim_color));
+    if (o.has(DimOverrides::kExtColor)) whole(177, dxf_nearest_aci(o.ext_color));
+    if (o.has(DimOverrides::kTextColor)) whole(178, dxf_nearest_aci(o.text_color));
+    if (o.has(DimOverrides::kTextMove)) whole(279, o.text_move);
+    code(x, 1002, "}");
+    g_xdata = x + g_xdata;
 }
 
 } // namespace
@@ -1650,6 +1700,7 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
             d.style < doc.dimstyles.size() ? doc.dimstyles[d.style].name : std::string("Standard");
         code(s, 0, "DIMENSION");
         emit_props_at(EntityKind::Dimension, static_cast<std::size_t>(&d - doc.dims.data()), d.props);
+        emit_dim_overrides(d.overrides);
         code(s, 100, "AcDbDimension");
         // The block that holds it as drawn, for the programs that do not draw one themselves.
         const auto drawn = static_cast<std::size_t>(&d - doc.dims.data());
@@ -3535,6 +3586,15 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 p.transparency = static_cast<std::uint8_t>(std::clamp(std::lround(100.0 * (1.0 - opacity)), 0L, 90L));
             }
         }
+        for (std::size_t k = 0; k + 2 < body.size(); ++k) {
+            if (body[k].code == 1001 && body[k].value == "MUSACAD" && body[k + 1].value == "ANNOTATIVE") {
+                p.set_annotative(true);
+                if (const double f = to_d(body[k + 2].value); f > 0.0 && p.space() == 0) {
+                    doc.annotation_factor = f;
+                    doc.annotation_scale = annotation_scale_name(f);
+                }
+            }
+        }
         // The file's order is the draw order (the first drawn first), as AutoCAD draws a
         // drawing without a sort table.
         dxf_order += EntityProps::kOrderStep;
@@ -3715,6 +3775,12 @@ IoResult parse_dxf(const std::string& text, Document& out) {
             if (var == 40 && to_d(value) > 0.0) {
                 scale = to_d(value);
             }
+        }
+        if (d.props.annotative()) {
+            // The style's sizes times the annotation scale, kept as that.
+            d.overrides.scale = scale;
+            d.overrides.set(DimOverrides::kScale, true);
+            scale = 1.0;
         }
         double tol_plus = ds.tol_upper;
         double tol_minus = ds.tol_lower;
@@ -5937,6 +6003,20 @@ IoResult parse_dxf(const std::string& text, Document& out) {
         msg += "; skipped " + std::to_string(total) + " unsupported (" + names + ")";
     }
     msg += ".";
+    // An annotative leader's or tolerance's sizes are its style's times the scale.
+    const auto sized = [&](auto& list) {
+        for (auto& x : list) {
+            if (x.props.annotative()) {
+                x.overrides.scale = x.props.space() == 0 ? doc.annotation_factor : 1.0;
+                x.overrides.set(DimOverrides::kScale, true);
+                x.overrides.arrow_size /= x.overrides.scale;
+            }
+        }
+    };
+    sized(doc.leaders);
+    sized(doc.mleaders);
+    sized(doc.fcfs);
+    sized(doc.datums);
     out = std::move(doc);
     return IoResult::success(msg);
 }

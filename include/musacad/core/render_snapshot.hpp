@@ -445,6 +445,8 @@ struct RenderSnapshot {
     PurgeCandidates purge;
     std::vector<std::string> group_descriptions; ///< parallel to group_names
     std::vector<int> group_sizes;                ///< parallel to group_names
+    std::string annotation_scale = "1:1";        ///< CANNOSCALE
+    double annotation_factor = 1.0;
     bool psltscale = true;                       ///< PSLTSCALE
     bool msltscale = true;                       ///< MSLTSCALE
     std::uint8_t pickstyle = 1;                  ///< PICKSTYLE 0..3

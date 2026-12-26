@@ -262,6 +262,10 @@ public:
         std::scoped_lock lock(layers_mutex_);
         return celtscale_;
     }
+    [[nodiscard]] std::pair<std::string, double> annotation_scale() const {
+        std::scoped_lock lock(layers_mutex_);
+        return {annotation_scale_, annotation_factor_};
+    }
     [[nodiscard]] bool psltscale() const {
         std::scoped_lock lock(layers_mutex_);
         return psltscale_;
@@ -961,6 +965,8 @@ private:
     core::RenderSnapshot::PurgeCandidates purge_;                      ///< under layers_mutex_
     double ltscale_ = 1.0;
     double celtscale_ = 1.0;
+    std::string annotation_scale_ = "1:1";
+    double annotation_factor_ = 1.0;
     bool psltscale_ = true;
     bool fillmode_ = true;
     bool msltscale_ = true;

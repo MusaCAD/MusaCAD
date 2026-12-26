@@ -21,6 +21,8 @@ namespace musacad::core::io {
 
 /// The AutoCAD Color Index palette: the colour of ACI 1..255 (white outside it).
 [[nodiscard]] Rgb dxf_aci_to_rgb(long aci);
+/// The colour of AutoCAD's 255 nearest to `c`.
+[[nodiscard]] int dxf_nearest_aci(Rgb c);
 
 // ASCII DXF (AutoCAD 2000 to 2018, and R12) import/export, scoped to the
 // entity families Musa CAD models: LINE, LWPOLYLINE/POLYLINE, CIRCLE, ARC,

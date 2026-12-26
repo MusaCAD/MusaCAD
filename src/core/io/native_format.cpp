@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Pranay Kiran
 
+#include "musacad/core/annotation.hpp"
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/io/file_writer.hpp"
 
@@ -331,6 +332,12 @@ std::string serialize_native(const Document& doc) {
     s += "LTSCALE ";
     append_double(s, doc.ltscale);
     s += '\n';
+    // v52: CANNOSCALE factor name -- the annotation scale, when it is not 1:1.
+    if (doc.annotation_factor != 1.0 || doc.annotation_scale != "1:1") {
+        s += "CANNOSCALE ";
+        append_double(s, doc.annotation_factor);
+        s += ' ' + doc.annotation_scale + '\n';
+    }
     // v36: LTSCALEMODE psltscale msltscale
     s += "LTSCALEMODE ";
     append_uint(s, doc.psltscale ? 1 : 0);
@@ -613,6 +620,14 @@ std::string serialize_native(const Document& doc) {
     for (std::size_t i = 0; i < doc.dimstyles.size(); ++i) {
         if (doc.dimstyles[i].text_rtl) {
             s += "DIMTXTDIR ";
+            append_uint(s, i);
+            s += '\n';
+        }
+    }
+    // v52: DIMANNO idx -- an annotative style.
+    for (std::size_t i = 0; i < doc.dimstyles.size(); ++i) {
+        if (doc.dimstyles[i].annotative) {
+            s += "DIMANNO ";
             append_uint(s, i);
             s += '\n';
         }
@@ -1671,7 +1686,7 @@ std::string serialize_native(const Document& doc) {
         s += ' ';
         s += enc(ts.font);
         s += ' '; // v40: the generation flags, 2 backwards, 4 upside down; 8 vertical
-        append_uint(s, (ts.backwards ? 2u : 0u) | (ts.upside_down ? 4u : 0u) | (ts.vertical ? 8u : 0u));
+        append_uint(s, (ts.backwards ? 2u : 0u) | (ts.upside_down ? 4u : 0u) | (ts.vertical ? 8u : 0u) | (ts.annotative ? 16u : 0u));
         s += '\n';
     }
     s += "CURTEXTSTYLE ";
@@ -2104,6 +2119,23 @@ std::string serialize_native(const Document& doc) {
     return s;
 }
 
+// An annotative dimension's or leader's sizes are its style's times the annotation scale's
+// factor in model space, and as they are on a layout: not written with each of them.
+static void set_annotation_overrides(Document& doc) {
+    const auto each = [&](auto& list) {
+        for (auto& d : list) {
+            const bool on = d.props.annotative();
+            d.overrides.set(DimOverrides::kScale, on);
+            d.overrides.scale = on && d.props.space() == 0 ? doc.annotation_factor : 1.0;
+        }
+    };
+    each(doc.dims);
+    each(doc.leaders);
+    each(doc.mleaders);
+    each(doc.fcfs);
+    each(doc.datums);
+}
+
 IoResult parse_native(std::string_view text, Document& out) {
     Document doc;
     struct XProps {
@@ -2301,6 +2333,16 @@ IoResult parse_native(std::string_view text, Document& out) {
             } else {
                 return fail("malformed DWGPROP key");
             }
+        } else if (key == "CANNOSCALE") {
+            double factor = 1.0;
+            if (tok.size() < 2 || !to_double(tok[1], factor) || !(factor > 0.0) || !std::isfinite(factor)) {
+                return fail("malformed CANNOSCALE");
+            }
+            doc.annotation_factor = factor;
+            doc.annotation_scale = tok.size() > 2 ? std::string(tok[2]) : annotation_scale_name(factor);
+            for (std::size_t k = 3; k < tok.size(); ++k) {
+                doc.annotation_scale += ' ' + std::string(tok[k]);
+            }
         } else if (key == "LTSCALEMODE") {
             std::uint64_t ps = 1;
             std::uint64_t ms = 1;
@@ -2337,6 +2379,7 @@ IoResult parse_native(std::string_view text, Document& out) {
                 ts.backwards = (gen & 2u) != 0;
                 ts.upside_down = (gen & 4u) != 0;
                 ts.vertical = (gen & 8u) != 0;
+                ts.annotative = (gen & 16u) != 0;
             }
             doc.text_styles.push_back(std::move(ts));
         } else if (key == "IMAGEFRAME") {
@@ -3066,7 +3109,7 @@ IoResult parse_native(std::string_view text, Document& out) {
             std::uint64_t bb = 0;
             std::uint64_t id = 0;
             if ((tok.size() != 6 && tok.size() != 7) || (tok.size() == 7 && (!to_uint(tok[6], id) || id > 0xFFFFu)) || !to_uint(tok[3], idx) || !to_uint(tok[4], tr) || !to_uint(tok[5], bb) || tr > 255 ||
-                bb > 7) {
+                bb > 15) {
                 return fail("malformed XPROPS");
             }
             xprops.push_back(XProps{std::string(tok[1]), std::string(tok[2]), static_cast<std::size_t>(idx),
@@ -3512,6 +3555,12 @@ IoResult parse_native(std::string_view text, Document& out) {
                 return fail("malformed DIMTXTDIR");
             }
             doc.dimstyles[idx].text_rtl = true;
+        } else if (key == "DIMANNO") {
+            std::uint64_t idx = 0;
+            if (tok.size() != 2 || !to_uint(tok[1], idx) || idx >= doc.dimstyles.size()) {
+                return fail("malformed DIMANNO");
+            }
+            doc.dimstyles[idx].annotative = true;
         } else if (key == "DIMJUST") {
             std::uint64_t idx = 0;
             std::uint64_t v = 0;
@@ -4387,6 +4436,7 @@ IoResult parse_native(std::string_view text, Document& out) {
             apply(doc.block_defs[b]);
         }
     }
+    set_annotation_overrides(doc);
     if (!drawn.empty()) {
         std::unordered_map<std::string, std::vector<EntityProps*>> lists;
         for_each_entity_props(doc, [&](const char* list, std::size_t, EntityProps& p) { lists[list].push_back(&p); });

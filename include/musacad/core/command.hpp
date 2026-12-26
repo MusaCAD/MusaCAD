@@ -469,6 +469,15 @@ struct GroupEditCommand {
     Vec2 pick{};
     double pick_radius = 0.0;
 };
+/// CANNOSCALE: the annotation scale of model space. The annotative objects take their size for
+/// it, in one undo step.
+struct SetAnnotationScaleCommand {
+    std::string name = "1:1";
+    double factor = 1.0;
+    std::uint64_t group = 0;
+    std::string was_name{}; ///< filled by the engine, for undo
+    double was_factor = 1.0;
+};
 /// CELTSCALE: the linetype scale new objects are created with.
 struct SetCeltscaleCommand {
     double scale = 1.0;
@@ -2911,7 +2920,7 @@ using Command =
                  SelectHandleCommand, SelectPreviewCommand, SelectSimilarCommand,
                  SelectFilterCommand, IsolateObjectsCommand, OopsCommand, GroupEditCommand,
                  ListGroupsCommand, SetLtscaleModesCommand, MatchPropApplySelectionCommand,
-                 SetCeltscaleCommand, SetFillModeCommand, OffsetPreviewCommand, JustifyTextCommand,
+                 SetCeltscaleCommand, SetAnnotationScaleCommand, SetFillModeCommand, OffsetPreviewCommand, JustifyTextCommand,
                  ScaleTextCommand, TextToMTextCommand, MeasureQueryCommand, MassPropQueryCommand, RegionCommand, TimeCommand,
                  StatusQueryCommand, SetDrawingPropsCommand,
                  ChainDimensionCommand>;

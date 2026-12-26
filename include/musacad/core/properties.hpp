@@ -267,6 +267,7 @@ struct DimStyle {
     /// The Text tab's View Direction (DIMTXTDIRECTION): the text read right to left (true),
     /// its characters in the other order, or left to right.
     bool text_rtl = false;
+    bool annotative = false; ///< new dimensions and leaders of the style are annotative
 
     friend bool operator==(const DimStyle&, const DimStyle&) = default;
 };
@@ -317,6 +318,7 @@ struct DimOverrides {
         kTextColor = 1u << 7,
         kTextFit = 1u << 8,
         kTextMove = 1u << 9, ///< DIMTMOVE (the text grip's Move with Dim Line / Text Only / with Leader)
+        kScale = 1u << 10,   ///< an annotative object's: its style's sizes times `scale`
     };
     std::uint16_t mask = 0;
     std::uint8_t arrow_type = 0;
@@ -326,6 +328,7 @@ struct DimOverrides {
     std::uint8_t text_move = 0; ///< DimStyle::text_move
     double text_height = 2.5;
     double arrow_size = 2.5;
+    double scale = 1.0;
     Rgb dim_color{};
     Rgb ext_color{};
     Rgb text_color{};
@@ -386,6 +389,12 @@ struct LeaderForm {
     if (o.has(DimOverrides::kTextMove)) {
         s.text_move = o.text_move;
     }
+    if (o.has(DimOverrides::kScale) && o.scale > 0.0) {
+        s.text_height *= o.scale;
+        s.arrow_size *= o.scale;
+        s.ext_offset *= o.scale;
+        s.ext_extension *= o.scale;
+    }
     return s;
 }
 
@@ -422,6 +431,8 @@ struct EntityProps {
     static constexpr std::uint8_t kColorByBlock = 1u << 0;
     static constexpr std::uint8_t kLinetypeByBlock = 1u << 1;
     static constexpr std::uint8_t kLineweightByBlock = 1u << 2;
+    /// Annotative: one size on paper at every annotation scale (annotation.hpp).
+    static constexpr std::uint8_t kAnnotative = 1u << 3;
     std::uint8_t by_block = 0;
     /// Not 0: fields show this object's properties and name it by this number (`\\_ObjId`).
     /// It stays with the object through edits; a copy starts without one. 16 bits, in what was
@@ -458,6 +469,8 @@ struct EntityProps {
     [[nodiscard]] bool linetype_by_block() const noexcept { return (by_block & kLinetypeByBlock) != 0; }
     [[nodiscard]] bool lineweight_by_block() const noexcept { return (by_block & kLineweightByBlock) != 0; }
     /// ByBlock (true), or back to ByLayer (false).
+    [[nodiscard]] bool annotative() const noexcept { return (by_block & kAnnotative) != 0; }
+    void set_annotative(bool v) noexcept { set_by_block(kAnnotative, v); }
     void set_color_by_block(bool v) noexcept {
         set_flag(kColorByLayer, !v);
         set_by_block(kColorByBlock, v);

@@ -522,8 +522,15 @@ DimStyleEditor::DimStyleEditor(const core::DimStyle& style, const QString& title
     if (QAbstractButton* b = moves->button(style.text_move < 3 ? style.text_move : 0)) {
         b->setChecked(true);
     }
+    auto* scale_box = new QVBoxLayout;
+    scale_box->setContentsMargins(12, 12, 12, 12);
+    auto* annotative = new QCheckBox(Text::tr("Annotative"), this);
+    annotative->setToolTip(Text::tr("New dimensions and leaders of the style have its sizes on paper, at every annotation scale."));
+    annotative->setChecked(style.annotative);
+    scale_box->addWidget(annotative);
     tabs->addTab(page(tabs, {group(Text::tr("Fit options"), fit_box, this),
-                             group(Text::tr("Text placement"), move_box, this)}),
+                             group(Text::tr("Text placement"), move_box, this),
+                             group(Text::tr("Scale"), scale_box, this)}),
                  Text::tr("Fit"));
 
     // Primary units.
@@ -697,6 +704,7 @@ DimStyleEditor::DimStyleEditor(const core::DimStyle& style, const QString& title
                                                     : std::uint8_t{0};
         s.text_just = static_cast<std::uint8_t>(std::max(horizontal->currentIndex(), 0));
         s.text_rtl = direction->currentIndex() == 1;
+        s.annotative = annotative->isChecked();
         s.text_fit = static_cast<std::uint8_t>(std::max(0, fits->checkedId()));
         s.text_move = static_cast<std::uint8_t>(std::max(0, moves->checkedId()));
         s.precision = static_cast<std::uint8_t>(std::max(0, precision->currentIndex()));

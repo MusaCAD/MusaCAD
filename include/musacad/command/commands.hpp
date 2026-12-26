@@ -4302,6 +4302,19 @@ private:
     bool done_ = false;
 };
 
+/// CANNOSCALE: `Enter new value for CANNOSCALE <"1:1">:`, a scale such as 1:50.
+class AnnotationScaleCommand final : public ICommand {
+public:
+    std::string name() const override { return "CANNOSCALE"; }
+    void start(CommandContext& ctx) override;
+    void input(CommandContext& ctx, const std::string& text) override;
+    void cancel(CommandContext& ctx) override;
+    bool done() const override { return done_; }
+
+private:
+    bool done_ = false;
+};
+
 /// AUDIT: "Fix any errors detected? [Yes/No] <N>:" then the engine's report.
 class AuditDrawingCommand final : public ICommand {
 public:
@@ -5069,6 +5082,7 @@ private:
     double style_factor_ = 1.0; ///< its width factor, for the line shown while typed
     bool vertical_ = false;     ///< its letters go downwards: the angle offered is 270
     bool fixed_height_ = false; ///< the style fixes the height: no height prompt
+    bool annotative_ = false;   ///< the style is annotative: the height asked is the one on paper
     int lines_ = 0;
     bool done_ = false;
     void read_style(CommandContext& ctx);

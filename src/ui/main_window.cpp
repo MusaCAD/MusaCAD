@@ -6,6 +6,8 @@
 #include "musacad/ui/terminal_command.hpp"
 #include "musacad/ui/open_requests.hpp"
 #include "musacad/ui/main_window.hpp"
+
+#include "musacad/core/annotation.hpp"
 #include "musacad/ui/mtext_editor.hpp"
 #include "musacad/core/io/drawing_kind.hpp"
 #include "musacad/core/text/mtext.hpp"
@@ -655,6 +657,13 @@ void MainWindow::sync_from_engine() {
     }
     processor_->set_block_attdefs(viewport_->block_attdefs());
     processor_->set_purge_candidates(viewport_->purge_candidates());
+    {
+        auto [name, factor] = viewport_->annotation_scale();
+        if (annotation_button_ != nullptr && annotation_button_->text() != QString::fromStdString(name)) {
+            annotation_button_->setText(QString::fromStdString(name));
+        }
+        processor_->set_annotation_scale(std::move(name), factor);
+    }
     processor_->set_ltscales(viewport_->ltscale(), viewport_->current_celtscale(), viewport_->psltscale(),
                              viewport_->msltscale());
     processor_->set_pickstyle(viewport_->pickstyle());
@@ -1397,6 +1406,32 @@ void MainWindow::build_status_bar() {
     });
     add_toggle(selcycle_action_);
     add_toggle(dyn_action_);
+    // The annotation scale (CANNOSCALE), its list a click away.
+    annotation_button_ = new QToolButton(this);
+    annotation_button_->setObjectName(QStringLiteral("status.annoscale"));
+    annotation_button_->setText(QStringLiteral("1:1"));
+    annotation_button_->setToolTip(Text::tr("Annotation Scale: the scale annotative text, dimensions and symbols are sized for (CANNOSCALE)."));
+    annotation_button_->setAutoRaise(true);
+    annotation_button_->setFocusPolicy(Qt::NoFocus);
+    annotation_button_->setPopupMode(QToolButton::InstantPopup);
+    auto* scales = new QMenu(annotation_button_);
+    connect(scales, &QMenu::aboutToShow, this, [this, scales] {
+        scales->clear();
+        const std::string now = viewport_->annotation_scale().first;
+        for (const core::AnnotationScale& s : core::annotation_scales()) {
+            QAction* a = scales->addAction(QString::fromStdString(s.name));
+            a->setCheckable(true);
+            a->setChecked(s.name == now);
+            connect(a, &QAction::triggered, this, [this, s] { processor_->start_macro("CANNOSCALE", {s.name}); });
+        }
+        scales->addSeparator();
+        connect(scales->addAction(Text::tr("Custom...")), &QAction::triggered, this, [this] {
+            command_widget_->focus_input();
+            processor_->start_command("CANNOSCALE");
+        });
+    });
+    annotation_button_->setMenu(scales);
+    statusBar()->addWidget(annotation_button_);
     // The POLAR dropdown: AutoCAD's increment angles, the one in force ticked.
     auto* polar_menu = new QMenu(this);
     auto* increments = new QActionGroup(polar_menu);
@@ -6796,6 +6831,9 @@ void MainWindow::open_text_style_dialog() {
     auto* form = new QFormLayout;
     form->addRow(Text::tr("Font name:"), font);
     form->addRow(Text::tr("Height:"), height);
+    auto* annotative = new QCheckBox(Text::tr("Annotative"), dlg);
+    annotative->setToolTip(Text::tr("New text of the style has its height on paper, at every annotation scale."));
+    form->addRow(QString(), annotative);
     form->addRow(Text::tr("Width factor:"), width);
     form->addRow(Text::tr("Oblique angle:"), oblique);
     auto* upside = new QCheckBox(Text::tr("Upside down"), dlg);
@@ -6848,6 +6886,7 @@ void MainWindow::open_text_style_dialog() {
         const core::TextStyle& s = (*styles)[static_cast<std::size_t>(row)];
         font->setCurrentText(s.font.empty() ? QStringLiteral("Standard (stroke)") : QString::fromStdString(s.font));
         height->setValue(s.height);
+        annotative->setChecked(s.annotative);
         width->setValue(s.width_factor);
         oblique->setValue(core::to_degrees(s.oblique));
         upside->setChecked(s.upside_down);
@@ -6881,6 +6920,7 @@ void MainWindow::open_text_style_dialog() {
         const QString f = font->currentText().trimmed();
         s.font = f == QStringLiteral("Standard (stroke)") || f.isEmpty() ? std::string() : f.toStdString();
         s.height = height->value();
+        s.annotative = annotative->isChecked();
         s.width_factor = width->value();
         s.oblique = core::to_radians(oblique->value());
         s.upside_down = upside->isChecked();
