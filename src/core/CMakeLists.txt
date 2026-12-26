@@ -11,6 +11,10 @@ add_library(musacad_core STATIC
     geometry_engine.cpp
     geometry_engine_submit.cpp
     command.cpp
+    command_make_1.cpp
+    command_make_2.cpp
+    command_make_3.cpp
+    command_make_4.cpp
     io/document.cpp
     io/csv.cpp
     io/file_writer.cpp
@@ -99,3 +103,9 @@ add_custom_target(musacad_build_info
     VERBATIM)
 add_dependencies(musacad_core musacad_build_info)
 target_include_directories(musacad_core PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
+
+# std::variant builds these through hundreds of nested constructors. Written down as debug
+# information, that takes GCC many gigabytes of memory for functions nobody steps through.
+set_source_files_properties(
+    command_make_1.cpp command_make_2.cpp command_make_3.cpp command_make_4.cpp
+    PROPERTIES COMPILE_OPTIONS "$<$<CXX_COMPILER_ID:GNU>:-g0>")
