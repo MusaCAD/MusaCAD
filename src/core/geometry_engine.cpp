@@ -19674,8 +19674,8 @@ void GeometryEngine::apply_hatch_pick_point(Vec2 p, const std::string& pattern, 
         report("Valid hatch boundary not found.");
         return;
     }
-    if (hatch_extras_.island_style == 2) {
-        loops->resize(1); // Ignore: through the islands
+    if (hatch_extras_.island_style == 2 && !loops->empty()) {
+        loops->erase(loops->begin() + 1, loops->end()); // Ignore: through the islands
     } else if (hatch_extras_.island_style == 1 && loops->size() > 2) {
         // Outer: only the islands no other island holds.
         std::vector<std::vector<Vec2>> kept{loops->front()};

@@ -8,6 +8,8 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <type_traits>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -2888,7 +2890,7 @@ struct MatchPropApplySelectionCommand {
     std::uint64_t group = 0;
 };
 
-using Command =
+using CommandVariant =
     std::variant<AddLineCommand, AddPolylineCommand, AddCircleCommand, AddArcCommand, EraseCommand,
                  ErasePickCommand, UndoLastGroupCommand, RedoLastGroupCommand, UndoLastOpCommand,
                  SetCursorCommand, SelectPickCommand, SelectWindowCommand, SelectAllCommand,
@@ -2960,5 +2962,28 @@ using Command =
                  StatusQueryCommand, SetDrawingPropsCommand,
                  AddConstraintCommand, ConstraintToolCommand, SetParameterCommand, ChangeConstraintsCommand,
                  ChainDimensionCommand>;
+
+template <class T, class Variant> struct IsAlternative : std::false_type {};
+template <class T, class... Ts>
+struct IsAlternative<T, std::variant<Ts...>> : std::bool_constant<(std::is_same_v<T, Ts> || ...)> {};
+
+/// One edit for the engine: any of the above. Used as the variant it is (std::visit, std::get_if).
+///
+/// A class of its own so that the code that copies, moves and destroys any of some 270 kinds
+/// exists once, in command.cpp. As a plain variant it was repeated wherever a command is held,
+/// which MSVC ran out of memory on.
+class Command : public CommandVariant {
+public:
+    Command();
+    Command(const Command&);
+    Command(Command&&) noexcept;
+    Command& operator=(const Command&);
+    Command& operator=(Command&&) noexcept;
+    ~Command();
+
+    template <class T>
+        requires IsAlternative<std::remove_cvref_t<T>, CommandVariant>::value
+    Command(T&& edit) : CommandVariant(std::in_place_type<std::remove_cvref_t<T>>, std::forward<T>(edit)) {}
+};
 
 } // namespace musacad::core
