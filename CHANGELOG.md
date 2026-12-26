@@ -112,6 +112,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   DWG files need a converter, as before; Musa CAD helps you to set one up.
 
 ### Fixed
+- A new drawing opened beside another one starts with its own insertion base point (`INSBASE`)
+  and multileader styles. It took over the other drawing's before.
 - An empty check box can be seen on the dark theme: its frame was darker than the window.
 - `RECTANG` with a rotation puts the far corner at the point picked. The rectangle was turned
   away from it before.
