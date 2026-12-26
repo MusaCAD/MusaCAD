@@ -106,6 +106,9 @@ TEST_CASE("Coordinates are read in the UCS", "[ucs]") {
     CHECK(near(at("10<90"), {90, 50}));
     CHECK(near(at("5"), {5, 0})); // a distance goes where the cursor points, whatever the UCS
     CHECK(command::parse_coordinate("10,0", std::nullopt, std::nullopt, u).interpretation.starts_with("10"));
+    CHECK(command::parse_coordinate("100,0", std::nullopt, std::nullopt, Ucs{{50, 50}, 0.7853981633974483}).interpretation == "100, 0");
+    CHECK(command::parse_coordinate("12345.5,0.0625", std::nullopt).interpretation == "12345.5, 0.0625");
+    CHECK(command::parse_coordinate("0.00001,-3", std::nullopt).interpretation == "1e-05, -3");
 }
 
 TEST_CASE("A part turned by 30 degrees is drawn and dimensioned with plain X and Y", "[ucs]") {

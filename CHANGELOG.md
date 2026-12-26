@@ -112,6 +112,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   DWG files need a converter, as before; Musa CAD helps you to set one up.
 
 ### Fixed
+- The command line shows large coordinates in full, `12345, 200` and not `1.234e+04, 200`.
 - `-LINETYPE` Load, `-DATAEXTRACTION`, `TABLEEXPORT`, `ATTOUT`, `ATTIN`, `DIMEX` and
   `DIMIM` work in scripts: the file name is asked at the prompt. They tried to open a window.
 - A new drawing opened beside another one starts with its own insertion base point (`INSBASE`)
