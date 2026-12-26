@@ -10,6 +10,7 @@ add_library(musacad_core STATIC
     tiled_viewport.cpp
     geometry_engine.cpp
     geometry_engine_submit.cpp
+    command.cpp
     io/document.cpp
     io/csv.cpp
     io/file_writer.cpp
