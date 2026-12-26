@@ -243,6 +243,8 @@ public:
     }
     void set_ucs(const core::Ucs& u) override { ucs_ = u; }
     [[nodiscard]] std::vector<core::NamedUcs> named_ucs() const override { return named_ucs_; }
+    void set_parameters(std::vector<core::ParameterInfo> p) { parameters_ = std::move(p); }
+    [[nodiscard]] std::vector<core::ParameterInfo> parameters() const override { return parameters_; }
     void set_data_link_names(std::vector<std::string> names) { data_link_names_ = std::move(names); }
     [[nodiscard]] std::vector<std::string> data_link_names() const override { return data_link_names_; }
     /// TEXTSIZE: the height TEXT offers (Annotate's text-height field).
@@ -591,6 +593,7 @@ private:
     core::Ucs ucs_{};
     std::optional<core::Ucs> published_ucs_;
     std::vector<core::NamedUcs> named_ucs_;
+    std::vector<core::ParameterInfo> parameters_;
     bool feeding_world_ = false; ///< a point filter's result is being handed over
     std::vector<std::string> data_link_names_;
     double pick_radius_ = 0.0;

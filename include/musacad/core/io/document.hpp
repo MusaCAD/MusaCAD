@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "musacad/core/constraints.hpp"
 #include "musacad/core/center_object.hpp"
 #include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/drawing_props.hpp"
@@ -506,6 +507,7 @@ struct Document {
     double ltscale = 1.0;                                  // global linetype scale (LTSCALE)
     std::string annotation_scale = "1:1";                  // CANNOSCALE (v52)
     double annotation_factor = 1.0;
+    ConstraintSet constraints;                             // PARAMETERS, GEOMCONSTRAINT (v52)
     bool psltscale = true;                                 // PSLTSCALE (v36)
     bool msltscale = true;                                 // MSLTSCALE (v36)
     DrawingProps props;                                    // DWGPROPS (v36)

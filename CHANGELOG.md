@@ -35,6 +35,13 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   one size on paper: `CANNOSCALE`, or the scale on the status bar, sizes them in model space,
   and each layout viewport shows them for its own scale. Turn **Annotative** on in Properties,
   or in a text or dimension style for everything new (#76).
+- Parametric constraints. Keep lines parallel, perpendicular, horizontal, vertical, collinear or
+  equal, circles tangent or concentric, points together, objects symmetric or fixed, with
+  `GEOMCONSTRAINT` or the Parametric tab. `AUTOCONSTRAIN` finds what holds already. Everything
+  constrained follows when one object is changed (#70).
+- Dimensions that drive the drawing: `DIMCONSTRAINT` gives a distance, radius, diameter or angle
+  a value or an expression such as `width/2`. `PARAMETERS` lists the names and values, and a
+  new value changes the drawing (#70).
 - Changes of a single dimension, such as its text height or colors, are now kept in DXF.
 - Plot style tables. `STYLESMANAGER` makes, edits and imports AutoCAD's `.ctb` files, which say
   how each color plots: in which color, how strong and how wide. Choose one in the Plot window

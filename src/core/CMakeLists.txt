@@ -36,6 +36,8 @@ add_library(musacad_core STATIC
     object_fields.cpp
     dynamic_block.cpp
     center_objects.cpp
+    constraints.cpp
+    constraint_engine.cpp
     region.cpp
     region_objects.cpp
     block_editor.cpp

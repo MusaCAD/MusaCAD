@@ -11,6 +11,7 @@ add_library(musacad_command STATIC
     script_commands.cpp
     block_commands.cpp
     compare_commands.cpp
+    constraint_commands.cpp
     calc.cpp)
 
 add_library(musacad::command ALIAS musacad_command)

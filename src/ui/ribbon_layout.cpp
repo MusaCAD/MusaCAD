@@ -1107,38 +1107,62 @@ void MainWindow::build_ribbon() {
     large(markup, QStringLiteral("Wipeout"), "WIPEOUT", "wipeout", RibbonTier::Secondary);
 
     // ================================================================== Parametric
-    // AutoCAD's constraint panels, in place; the constraints themselves are #70.
     const int parametric = ribbon_->add_tab(QStringLiteral("Parametric"));
     RibbonPanel* geometric = ribbon_->add_panel(parametric, QStringLiteral("Geometric"), 50);
     geometric->set_representative_icon(asset("c-coincident"));
+    large(geometric, QStringLiteral("Auto\nConstrain"), "AUTOCONSTRAIN", "c-coincident");
     {
-        const char* names[12][2] = {{"Coincident", "c-coincident"}, {"Collinear", "c-collinear"}, {"Concentric", "c-concentric"},
-                                    {"Fix", "c-fix"},               {"Parallel", "c-parallel"},   {"Perpendicular", "c-perpendicular"},
-                                    {"Horizontal", "c-horizontal"}, {"Vertical", "c-vertical"},   {"Tangent", "c-tangent"},
-                                    {"Smooth", "c-smooth"},         {"Symmetric", "c-symmetric"}, {"Equal", "c-equal"}};
+        const char* names[12][3] = {{"Coincident", "GCCOINCIDENT", "c-coincident"},
+                                    {"Collinear", "GCCOLLINEAR", "c-collinear"},
+                                    {"Concentric", "GCCONCENTRIC", "c-concentric"},
+                                    {"Fix", "GCFIX", "c-fix"},
+                                    {"Parallel", "GCPARALLEL", "c-parallel"},
+                                    {"Perpendicular", "GCPERPENDICULAR", "c-perpendicular"},
+                                    {"Horizontal", "GCHORIZONTAL", "c-horizontal"},
+                                    {"Vertical", "GCVERTICAL", "c-vertical"},
+                                    {"Tangent", "GCTANGENT", "c-tangent"},
+                                    {"Smooth", "", "c-smooth"},
+                                    {"Symmetric", "GCSYMMETRIC", "c-symmetric"},
+                                    {"Equal", "GCEQUAL", "c-equal"}};
         QWidget* col = nullptr;
         for (int i = 0; i < 12; ++i) {
             if (i % 3 == 0) {
                 col = geometric->add_column();
             }
-            todo_small(geometric, col, QString::fromUtf8(names[i][0]), names[i][1]);
+            if (*names[i][1] == '\0') {
+                todo_small(geometric, col, QString::fromUtf8(names[i][0]), names[i][2]);
+            } else {
+                small(geometric, col, QString::fromUtf8(names[i][0]), names[i][1], names[i][2]);
+            }
         }
+    }
+    {
+        auto* marks = new QMenu(this);
+        for (const auto& [label, key] : {std::pair{"Show All", "S"}, std::pair{"Hide All", "H"}}) {
+            QAction* a = marks->addAction(shown(QString::fromUtf8(label)));
+            tag(a, "CONSTRAINTBAR", {key});
+            connect(a, &QAction::triggered, this, [this, key = QString::fromUtf8(key)] {
+                command_widget_->focus_input();
+                processor_->start_macro("CONSTRAINTBAR", {key.toStdString()});
+            });
+        }
+        geometric->add_small_dropdown(geometric->add_column(), asset("c-equal"), QStringLiteral("Marks"), marks, /*split=*/false);
     }
     RibbonPanel* dimensional = ribbon_->add_panel(parametric, QStringLiteral("Dimensional"), 40);
     dimensional->set_representative_icon(asset("dim-linear"));
     {
         QWidget* c1 = dimensional->add_column();
-        todo_small(dimensional, c1, QStringLiteral("Linear"), "dim-linear");
-        todo_small(dimensional, c1, QStringLiteral("Aligned"), "dim-aligned");
-        todo_small(dimensional, c1, QStringLiteral("Radius"), "dim-radius");
+        small(dimensional, c1, QStringLiteral("Linear"), "DCLINEAR", "dim-linear");
+        small(dimensional, c1, QStringLiteral("Aligned"), "DCALIGNED", "dim-aligned");
+        small(dimensional, c1, QStringLiteral("Angular"), "DCANGULAR", "dim-angular");
         QWidget* c2 = dimensional->add_column();
-        todo_small(dimensional, c2, QStringLiteral("Diameter"), "dim-diameter");
-        todo_small(dimensional, c2, QStringLiteral("Angular"), "dim-angular");
+        small(dimensional, c2, QStringLiteral("Radius"), "DCRADIUS", "dim-radius");
+        small(dimensional, c2, QStringLiteral("Diameter"), "DCDIAMETER", "dim-diameter");
     }
     RibbonPanel* pmanage = ribbon_->add_panel(parametric, QStringLiteral("Manage"), 30);
     pmanage->set_representative_icon(asset("parameters"));
-    pmanage->add_placeholder(asset("delconstraint"), QStringLiteral("Delete\nConstraints"), RibbonTier::Primary);
-    pmanage->add_placeholder(asset("parameters"), QStringLiteral("Parameters\nManager"), RibbonTier::Primary);
+    large(pmanage, QStringLiteral("Delete\nConstraints"), "DELCONSTRAINT", "delconstraint");
+    large(pmanage, QStringLiteral("Parameters\nManager"), "PARAMETERS", "parameters");
 
     // ================================================================== View
     const int view = ribbon_->add_tab(QStringLiteral("View"));

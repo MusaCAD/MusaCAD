@@ -693,6 +693,13 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
 
     // Dimensions: per-element colours (ext/dim/arrow/text), filled arrowheads, and
     // the measured label -- all computed from def points + style.
+    // The dimensions of dimensional constraints: a double-click edits their value.
+    std::map<std::uint16_t, const Constraint*> driving;
+    for (const Constraint& c : store.constraints().constraints) {
+        if (c.dimension != 0) {
+            driving.emplace(c.dimension, &c);
+        }
+    }
     for_each_live(store.dimensions(), EntityKind::Dimension, [&](EntityHandle h) {
         const DimData* d = store.dimension(h);
         if (!visible(store, d->props)) {
@@ -709,6 +716,16 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         tseg.clear();
         append_dim_label_segments(g, tseg); // the label (a Limits second line; a DIMTFAC tolerance)
         add_lines(g.text_color, g.lineweight, tseg, /*is_text=*/true, g.text_height);
+        if (const auto at = driving.find(d->props.field_id); at != driving.end() && !tseg.empty() && editable(store, d->props)) {
+            Vec2 lo = tseg.front();
+            Vec2 hi = lo;
+            for (const Vec2& p : tseg) {
+                lo = {std::min(lo.x, p.x), std::min(lo.y, p.y)};
+                hi = {std::max(hi.x, p.x), std::max(hi.y, p.y)};
+            }
+            out.text_edit_targets.push_back(TextEditTarget{h, lo, lo, hi, g.text_height, 0.0, false,
+                                                           at->second->name + "=" + at->second->expression, {}});
+        }
     });
 
     // TABLE: borders/grid into the line batches, cell text through the same stroke-font

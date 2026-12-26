@@ -167,6 +167,7 @@
 #include "musacad/ui/plot.hpp"
 #include "musacad/core/crash_report.hpp"
 #include "musacad/ui/plot_dialog.hpp"
+#include "musacad/ui/parameters_dialog.hpp"
 #include "musacad/ui/plot_styles.hpp"
 #include "musacad/ui/properties_panel.hpp"
 #include "musacad/ui/qt_font_engine.hpp"
@@ -329,6 +330,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         [this] { QTimer::singleShot(0, this, [this] { export_pdf(); }); },
         [this] { QTimer::singleShot(0, this, [this] { publish(); }); },
         [this] { open_page_setup_manager(); });
+    viewport_->set_parameters_callback([this] {
+        open_parameters_manager(
+            this, [this] { return viewport_->parameters(); },
+            [this](core::SetParameterCommand c) {
+                c.group = processor_->new_group();
+                engine_->submit(std::move(c));
+            });
+    });
     viewport_->set_plot_style_callback([this] {
         open_plot_style_manager(this, [this](QWidget* parent, core::Rgb& c) { return pick_plot_color(parent, c); });
     });
@@ -615,6 +624,7 @@ void MainWindow::sync_from_engine() {
         {
             auto [ucs, named] = viewport_->coordinate_systems();
             processor_->drawing_ucs(ucs, std::move(named));
+            processor_->set_parameters(viewport_->parameters());
         }
         std::vector<std::string> links;
         for (const core::DataLink& dl : viewport_->data_links()) {

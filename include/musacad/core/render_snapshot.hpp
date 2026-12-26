@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "musacad/core/constraints.hpp"
 #include "musacad/core/viewport_shape.hpp"
 #include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/block_attdef_info.hpp"
@@ -446,6 +447,9 @@ struct RenderSnapshot {
     std::vector<std::string> group_descriptions; ///< parallel to group_names
     std::vector<int> group_sizes;                ///< parallel to group_names
     std::string annotation_scale = "1:1";        ///< CANNOSCALE
+    std::vector<ConstraintMark> constraint_marks{}; ///< the constraint bars, when shown
+    bool constraint_bars = true;                    ///< CONSTRAINTBAR
+    std::vector<ParameterInfo> parameters{};        ///< PARAMETERS
     double annotation_factor = 1.0;
     bool psltscale = true;                       ///< PSLTSCALE
     bool msltscale = true;                       ///< MSLTSCALE

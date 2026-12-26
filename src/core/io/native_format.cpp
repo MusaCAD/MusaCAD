@@ -338,6 +338,46 @@ std::string serialize_native(const Document& doc) {
         append_double(s, doc.annotation_factor);
         s += ' ' + doc.annotation_scale + '\n';
     }
+    // v52: CONSTRAINTBAR 0 -- the constraints' marks are hidden. PARAMETER name value expression.
+    // CONSTRAINT kind mode dimension value name expression n (object part point)*n m fixed*m.
+    // Spaces in an expression as 0x1f, "-" for none.
+    const auto expression = [](std::string e) {
+        std::replace_if(e.begin(), e.end(), [](char ch) { return static_cast<unsigned char>(ch) <= ' '; }, '\x1f');
+        return e.empty() ? std::string("-") : e;
+    };
+    if (!doc.constraints.bars) {
+        s += "CONSTRAINTBAR 0\n";
+    }
+    for (const Parameter& p : doc.constraints.parameters) {
+        s += "PARAMETER " + p.name + ' ';
+        append_double(s, p.value);
+        s += ' ' + expression(p.expression) + '\n';
+    }
+    for (const Constraint& c : doc.constraints.constraints) {
+        s += "CONSTRAINT ";
+        append_uint(s, static_cast<std::uint64_t>(c.kind));
+        s += ' ';
+        append_uint(s, c.mode);
+        s += ' ';
+        append_uint(s, c.dimension);
+        s += ' ';
+        append_double(s, c.value);
+        s += ' ' + (c.name.empty() ? std::string("-") : c.name) + ' ' + expression(c.expression) + ' ';
+        append_uint(s, c.refs.size());
+        for (const ConstraintRef& r : c.refs) {
+            for (const std::uint64_t v : {std::uint64_t{r.object}, std::uint64_t{r.part}, std::uint64_t{r.point ? 1u : 0u}}) {
+                s += ' ';
+                append_uint(s, v);
+            }
+        }
+        s += ' ';
+        append_uint(s, c.fixed.size());
+        for (const double v : c.fixed) {
+            s += ' ';
+            append_double(s, v);
+        }
+        s += '\n';
+    }
     // v36: LTSCALEMODE psltscale msltscale
     s += "LTSCALEMODE ";
     append_uint(s, doc.psltscale ? 1 : 0);
@@ -2343,6 +2383,66 @@ IoResult parse_native(std::string_view text, Document& out) {
             for (std::size_t k = 3; k < tok.size(); ++k) {
                 doc.annotation_scale += ' ' + std::string(tok[k]);
             }
+        } else if (key == "CONSTRAINTBAR") {
+            doc.constraints.bars = tok.size() < 2 || tok[1] != "0";
+        } else if (key == "PARAMETER" || key == "CONSTRAINT") {
+            const auto text_of = [](std::string_view t) {
+                std::string r(t == "-" ? std::string_view{} : t);
+                std::replace(r.begin(), r.end(), '\x1f', ' ');
+                return r;
+            };
+            if (key == "PARAMETER") {
+                Parameter p;
+                if (tok.size() != 4 || !parameter_name_ok(tok[1]) || !to_double(tok[2], p.value) || !std::isfinite(p.value)) {
+                    return fail("malformed PARAMETER");
+                }
+                p.name = std::string(tok[1]);
+                p.expression = text_of(tok[3]);
+                doc.constraints.parameters.push_back(std::move(p));
+                continue;
+            }
+            Constraint c;
+            std::uint64_t kind = 0;
+            std::uint64_t mode = 0;
+            std::uint64_t dimension = 0;
+            std::uint64_t n = 0;
+            if (tok.size() < 9 || !to_uint(tok[1], kind) || kind > static_cast<std::uint64_t>(ConstraintKind::Angle) ||
+                !to_uint(tok[2], mode) || mode > 255 || !to_uint(tok[3], dimension) || dimension > 0xFFFF ||
+                !to_double(tok[4], c.value) || !std::isfinite(c.value) || !to_uint(tok[7], n) || n == 0 || n > 3 ||
+                tok.size() < 9 + 3 * n) {
+                return fail("malformed CONSTRAINT");
+            }
+            c.kind = static_cast<ConstraintKind>(kind);
+            c.mode = static_cast<std::uint8_t>(mode);
+            c.dimension = static_cast<std::uint16_t>(dimension);
+            c.name = text_of(tok[5]);
+            c.expression = text_of(tok[6]);
+            if (is_dimensional(c.kind) && !parameter_name_ok(c.name)) {
+                return fail("malformed CONSTRAINT");
+            }
+            for (std::size_t i = 0; i < n; ++i) {
+                std::uint64_t object = 0;
+                std::uint64_t part = 0;
+                std::uint64_t point = 0;
+                if (!to_uint(tok[8 + 3 * i], object) || object == 0 || object > 0xFFFF || !to_uint(tok[9 + 3 * i], part) ||
+                    part > 0xFFFF || !to_uint(tok[10 + 3 * i], point) || point > 1) {
+                    return fail("malformed CONSTRAINT");
+                }
+                c.refs.push_back({static_cast<std::uint16_t>(object), static_cast<std::uint16_t>(part), point != 0});
+            }
+            std::uint64_t m = 0;
+            const std::size_t at = 8 + 3 * n;
+            if (!to_uint(tok[at], m) || tok.size() != at + 1 + m) {
+                return fail("malformed CONSTRAINT");
+            }
+            for (std::size_t i = 0; i < m; ++i) {
+                double v = 0.0;
+                if (!to_double(tok[at + 1 + i], v) || !std::isfinite(v)) {
+                    return fail("malformed CONSTRAINT");
+                }
+                c.fixed.push_back(v);
+            }
+            doc.constraints.constraints.push_back(std::move(c));
         } else if (key == "LTSCALEMODE") {
             std::uint64_t ps = 1;
             std::uint64_t ms = 1;

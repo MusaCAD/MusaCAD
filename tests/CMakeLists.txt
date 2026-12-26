@@ -133,6 +133,7 @@ set(_musacad_test_files
     test_stretch.cpp
     test_array.cpp
     test_region.cpp
+    test_constraints.cpp
     test_ucs.cpp
     test_plot_style.cpp
     test_annotation.cpp

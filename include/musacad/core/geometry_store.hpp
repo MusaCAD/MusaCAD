@@ -33,6 +33,7 @@
 #include "musacad/core/mline.hpp"
 #include "musacad/core/page_setup.hpp"
 #include "musacad/core/text_style.hpp"
+#include "musacad/core/constraints.hpp"
 #include "musacad/core/ucs.hpp"
 #include "musacad/core/units.hpp"
 #include "musacad/core/properties.hpp"
@@ -758,6 +759,9 @@ public:
     /// when it is inserted into another drawing as a block or attached as an xref.
     [[nodiscard]] Vec2 insbase() const noexcept { return insbase_; }
     void set_insbase(Vec2 p) noexcept { insbase_ = p; }
+    /// The parametric constraints and the parameters.
+    [[nodiscard]] const ConstraintSet& constraints() const noexcept { return constraints_; }
+    void set_constraints(ConstraintSet c) { constraints_ = std::move(c); }
     /// The current user coordinate system, and the ones saved by name (UCS).
     [[nodiscard]] const Ucs& ucs() const noexcept { return ucs_; }
     void set_ucs(const Ucs& u) noexcept { ucs_ = u; }
@@ -1682,6 +1686,7 @@ private:
     Vec2 limits_max_{420.0, 297.0}; // an A3 sheet: AutoCAD's metric template
     bool limits_on_ = false;
     Vec2 insbase_{0.0, 0.0}; // INSBASE
+    ConstraintSet constraints_{};
     Ucs ucs_{};
     std::vector<NamedUcs> named_ucs_;
     std::uint8_t attdisp_ = 0; ///< ATTDISP: 0 Normal (per attribute), 1 all ON, 2 all OFF

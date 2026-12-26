@@ -656,6 +656,25 @@ private:
     /// After a command: the associative ones go with what it replaced. The undo list as the
     /// command found it says which changes are its own.
     void follow_center_objects(std::size_t groups, std::uint64_t group, std::size_t items);
+    // Parametric constraints (constraint_engine.cpp). Objects go by EntityProps::field_id.
+    void apply_add_constraint(const AddConstraintCommand& c);
+    void apply_constraint_tool(const ConstraintToolCommand& c);
+    void apply_set_parameter(const SetParameterCommand& c);
+    bool take_parameters(ConstraintSet now, std::uint64_t group);
+    /// After a command: the objects it changed bring those constrained to them along.
+    void keep_constraints(std::size_t groups, std::uint64_t group, std::size_t items);
+    void publish_constraints(RenderSnapshot& out) const;
+    [[nodiscard]] std::map<std::uint16_t, EntityHandle> constrained_objects(const ConstraintSet& set) const;
+    [[nodiscard]] ConstrainedShapes constrained_shapes(const std::map<std::uint16_t, EntityHandle>& objects) const;
+    EntityHandle replace_object(EntityHandle h, const Command& with, std::uint64_t group);
+    void change_constraints(ConstraintSet now, std::uint64_t group);
+    /// Moves what hangs together with `seeds` the least way that satisfies `set`; the parts in
+    /// `held` stay as far as they can. False, and nothing moved, when that cannot be.
+    bool satisfy_constraints(const ConstraintSet& set, const std::set<std::uint16_t>& seeds,
+                             const std::vector<ConstraintRef>& held, std::uint64_t group);
+    /// The dimensions of the dimensional constraints put where what they measure is.
+    void draw_constraint_dimensions(const ConstraintSet& set, std::uint64_t group);
+    static void place_constraint_dimension(const Constraint& c, const ConstrainedShapes& shapes, AddDimensionCommand& d);
     void apply_region(const RegionCommand& c);
     /// The boundary of the region `h` is, where it is in the drawing.
     [[nodiscard]] std::optional<region::Loops> region_of(EntityHandle h) const;
