@@ -31,6 +31,9 @@ add_library(musacad_core STATIC
     text/spell.cpp
     object_fields.cpp
     dynamic_block.cpp
+    center_objects.cpp
+    region.cpp
+    region_objects.cpp
     block_editor.cpp
     compare.cpp
     insert_clip.cpp
@@ -58,6 +61,10 @@ target_include_directories(musacad_core PUBLIC
 
 target_compile_definitions(musacad_core PRIVATE
     MUSACAD_VERSION="${PROJECT_VERSION}")
+
+if(MUSACAD_BUILD_LIBRARY) # it goes into a shared library too
+    set_target_properties(musacad_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+endif()
 
 # std::jthread / std::condition_variable_any need the platform thread library.
 find_package(Threads REQUIRED)

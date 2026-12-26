@@ -29,6 +29,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   exact (#45).
 - Centre marks and centre lines follow the circle, arc or lines they belong to.
   `CENTERDISASSOCIATE`, `CENTERREASSOCIATE` and `CENTERRESET` change that (#45).
+- A library for other programs: read, make, change and check `.musa` and DXF drawings from C,
+  or any language that can call C, without a window or Qt. A Python module comes with it. See
+  [the guide](docs/C-API.md) (#112).
 - `ETRANSMIT` packs a drawing with its external references, images and data link files in
   one ZIP file or folder, ready to send. The paths in the copies are changed so everything
   opens from the new place. It lists missing files and the fonts used, and can bind the
