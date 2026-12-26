@@ -55,6 +55,9 @@ enum class PropertyId : std::uint16_t {
     MtLineSpacing,
     MtAttach, ///< 0..8 = TL,TC,TR,ML,MC,MR,BL,BC,BR
     MtWidth,  ///< MTEXT defined wrap width
+    MtMask,      ///< MTEXT: its background mask, on or off
+    MtMaskColor, ///< the mask's colour: "Background", an index or r,g,b
+    MtMaskOffset, ///< how far it reaches, 1 to 5
     // Dimension per-dimension overrides (ByStyle unless overridden). The effective
     // value (override or the dim's DimStyle) is shown; editing sets an override.
     DimArrowType,

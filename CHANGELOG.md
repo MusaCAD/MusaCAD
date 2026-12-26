@@ -27,6 +27,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `REGION`, `UNION`, `SUBTRACT` and `INTERSECT`. Regions are areas with holes that can be
   joined, cut out of each other and measured with `AREA` and `MASSPROP`. Lines and arcs stay
   exact (#45).
+- MTEXT editor: fractions, tolerances and fields are shown and edited in place, with buttons for
+  **Stack**, **Field...** and **Paragraph** (alignment, bullets, numbers and indents). Indents,
+  tabs and line spacing of AutoCAD's paragraphs are drawn. A text can have a background mask
+  (#43).
 - Plot style tables. `STYLESMANAGER` makes, edits and imports AutoCAD's `.ctb` files, which say
   how each color plots: in which color, how strong and how wide. Choose one in the Plot window
   or a page setup, or with `musacad --plot --plot-style` (#74).

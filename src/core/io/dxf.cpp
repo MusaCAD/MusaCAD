@@ -1921,6 +1921,18 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
             rest.remove_prefix(cut);
         }
         code(s, 1, rest);
+        if (b.line_spacing > 0.0 && b.line_spacing != 1.0) {
+            code_i(s, 73, 1); // at least: a taller line takes more
+            code_d(s, 44, b.line_spacing);
+        }
+        if (b.mask > 0.0 && g_version >= DxfVersion::R2004) {
+            code_i(s, 90, b.mask_colored ? 1 : 3); // filled; 2: in the drawing's background colour
+            code_i(s, 63, 7);
+            if (b.mask_colored) {
+                code_i(s, 421, true_color(b.mask_color));
+            }
+            code_d(s, 45, b.mask);
+        }
     };
     for (const DocMText& m : doc.mtexts) {
         emit_mtext(m.block, m.content, m.props, m.font);
@@ -3997,6 +4009,19 @@ IoResult parse_dxf(const std::string& text, Document& out) {
             if (const std::string* ls = find(body, 44)) { // line-spacing factor
                 if (const double f = to_d(*ls); f > 0.0) {
                     m.block.line_spacing = f;
+                }
+            }
+            if (const std::string* fill = find(body, 90); fill != nullptr && (to_l(*fill) & 3) != 0) {
+                m.block.mask = std::clamp(getd(body, 45, 1.5), 1.0, 5.0);
+                if ((to_l(*fill) & 2) == 0) {
+                    m.block.mask_colored = true;
+                    if (const std::string* own = find(body, 421)) {
+                        const long v = to_l(*own);
+                        m.block.mask_color = Rgb{static_cast<std::uint8_t>((v >> 16) & 0xFF), static_cast<std::uint8_t>((v >> 8) & 0xFF),
+                                                 static_cast<std::uint8_t>(v & 0xFF)};
+                    } else if (const std::string* aci = find(body, 63)) {
+                        m.block.mask_color = dxf_aci_to_rgb(to_l(*aci));
+                    }
                 }
             }
             // Long MTEXT splits into 250-char group-3 chunks followed by a final group 1;

@@ -1221,6 +1221,19 @@ std::string serialize_native(const Document& doc) {
         s += ' ';
         append_uint(s, b.attach);
     };
+    // v52: MTMASK factor colored r g b -- the background mask of the MTEXT just written.
+    const auto append_mask = [&](const MTextBlock& b) {
+        if (!(b.mask > 0.0)) {
+            return;
+        }
+        s += "MTMASK ";
+        append_double(s, b.mask);
+        for (const unsigned v : {b.mask_colored ? 1U : 0U, unsigned{b.mask_color.r}, unsigned{b.mask_color.g}, unsigned{b.mask_color.b}}) {
+            s += ' ';
+            append_uint(s, v);
+        }
+        s += '\n';
+    };
     for (const DocMText& m : doc.mtexts) {
         s += "MTEXT ";
         append_block(m.block);
@@ -1230,6 +1243,7 @@ std::string serialize_native(const Document& doc) {
         s += '\n';
         s += m.font; // v10
         s += '\n';
+        append_mask(m.block);
     }
     for (const DocMLeader& m : doc.mleaders) {
         s += "MLEADER ";
@@ -1496,6 +1510,7 @@ std::string serialize_native(const Document& doc) {
             s += '\n';
             s += m.font; // v10
             s += '\n';
+            append_mask(m.block);
         }
         for (const DocInsert& ni : b.inserts) {
             emit_insert_rec(ni);
@@ -3723,6 +3738,17 @@ IoResult parse_native(std::string_view text, Document& out) {
                 return fail("MTEXT missing font line");
             }
             t_mtexts->push_back(DocMText{b, unescape(content), props, std::move(mfont)});
+        } else if (key == "MTMASK") {
+            double factor = 0.0;
+            std::uint64_t v[4];
+            if (t_mtexts->empty() || tok.size() != 6 || !to_double(tok[1], factor) || !to_uint(tok[2], v[0]) ||
+                !to_uint(tok[3], v[1]) || !to_uint(tok[4], v[2]) || !to_uint(tok[5], v[3]) || v[1] > 255 || v[2] > 255 || v[3] > 255) {
+                return fail("malformed MTMASK");
+            }
+            MTextBlock& masked = t_mtexts->back().block;
+            masked.mask = std::clamp(factor, 0.0, 5.0);
+            masked.mask_colored = v[0] != 0;
+            masked.mask_color = Rgb{static_cast<std::uint8_t>(v[1]), static_cast<std::uint8_t>(v[2]), static_cast<std::uint8_t>(v[3])};
         } else if (key == "MLEADER") {
             // MLEADER style nverts <x y...> px py width height rot wf ls attach <props7>.
             std::uint64_t style = 0;
