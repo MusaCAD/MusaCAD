@@ -90,11 +90,19 @@ void MainWindow::open_transmit() {
     dxf->setChecked(settings.value(QStringLiteral("dxf"), false).toBool());
     row->addWidget(dxf);
     auto* version = new QComboBox(&dlg);
-    version->addItems({QStringLiteral("AutoCAD 2000"), QStringLiteral("AutoCAD R12")});
-    version->setCurrentIndex(settings.value(QStringLiteral("r12"), false).toBool() ? 1 : 0);
+    for (const io::DxfVersion v : io::kDxfVersions) {
+        version->addItem(QStringLiteral("AutoCAD ") + QString::fromStdString(io::dxf_version_name(v)), static_cast<int>(v));
+    }
+    version->setCurrentIndex(
+        std::max(0, version->findData(settings.value(QStringLiteral("dxf_version"), 2000).toInt())));
     row->addWidget(version);
     row->addStretch(1);
     outer->addLayout(row);
+    auto* with_fonts = new QCheckBox(Text::tr("Include the font files"), &dlg);
+    with_fonts->setObjectName(QStringLiteral("transmitFonts"));
+    with_fonts->setToolTip(Text::tr("Only the fonts whose license lets them be passed on"));
+    with_fonts->setChecked(settings.value(QStringLiteral("fonts"), false).toBool());
+    outer->addWidget(with_fonts);
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dlg);
     QPushButton* zip = buttons->addButton(Text::tr("Save as ZIP…"), QDialogButtonBox::ActionRole);
@@ -107,7 +115,8 @@ void MainWindow::open_transmit() {
         io::TransmitOptions o;
         o.bind = bind->isChecked();
         o.dxf = dxf->isChecked();
-        o.dxf_version = version->currentIndex() == 1 ? io::DxfVersion::R12 : io::DxfVersion::R2000;
+        o.dxf_version = static_cast<io::DxfVersion>(version->currentData().toInt());
+        o.fonts = with_fonts->isChecked();
         return o;
     };
     const auto refresh = [&] {
@@ -125,6 +134,7 @@ void MainWindow::open_transmit() {
             const char* kind = f.kind == io::TransmitFile::Kind::Drawing     ? "Drawing"
                                : f.kind == io::TransmitFile::Kind::Reference ? "Reference"
                                : f.kind == io::TransmitFile::Kind::Image     ? "Image"
+                               : f.kind == io::TransmitFile::Kind::Font      ? "Font"
                                                                              : "Data link";
             const QString where = QString::fromStdString(f.path);
             auto* item = new QTreeWidgetItem(tree, {QString::fromStdString(f.name), QString::fromLatin1(kind),
@@ -150,10 +160,26 @@ void MainWindow::open_transmit() {
             names << QString::fromStdString(f);
         }
         fonts->setVisible(!names.isEmpty());
-        fonts->setText(Text::tr("Fonts used (not packed): %1").arg(names.join(QStringLiteral(", "))));
+        if (!with_fonts->isChecked()) {
+            fonts->setText(Text::tr("Fonts used (not packed): %1").arg(names.join(QStringLiteral(", "))));
+            return;
+        }
+        QStringList left_out;
+        for (const std::string& f : package.fonts_absent) {
+            left_out << Text::tr("%1 (not installed)").arg(QString::fromStdString(f));
+        }
+        for (const std::string& f : package.fonts_restricted) {
+            left_out << Text::tr("%1 (its license does not allow it)").arg(QString::fromStdString(f));
+        }
+        QString said = Text::tr("Fonts used: %1").arg(names.join(QStringLiteral(", ")));
+        if (!left_out.isEmpty()) {
+            said += QLatin1Char('\n') + Text::tr("Not packed: %1").arg(left_out.join(QStringLiteral(", ")));
+        }
+        fonts->setText(said);
     };
     connect(bind, &QCheckBox::toggled, &dlg, refresh);
     connect(dxf, &QCheckBox::toggled, &dlg, refresh);
+    connect(with_fonts, &QCheckBox::toggled, &dlg, refresh);
     refresh();
 
     const auto pack = [&](const QString& to, bool overwrite) {
@@ -166,7 +192,8 @@ void MainWindow::open_transmit() {
         }
         settings.setValue(QStringLiteral("bind"), o.bind);
         settings.setValue(QStringLiteral("dxf"), o.dxf);
-        settings.setValue(QStringLiteral("r12"), o.dxf_version == io::DxfVersion::R12);
+        settings.setValue(QStringLiteral("dxf_version"), static_cast<int>(o.dxf_version));
+        settings.setValue(QStringLiteral("fonts"), o.fonts);
         command_widget_->append_line(r.message);
         dlg.accept();
     };

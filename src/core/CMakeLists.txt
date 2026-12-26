@@ -20,6 +20,7 @@ add_library(musacad_core STATIC
     io/dxf.cpp
     io/dxf_r12.cpp
     io/dxf_encoding.cpp
+    io/font_files.cpp
     io/transmit.cpp
     io/xlsx.cpp
     io/external_files.cpp

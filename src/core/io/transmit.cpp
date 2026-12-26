@@ -4,7 +4,9 @@
 #include "musacad/core/io/transmit.hpp"
 
 #include "musacad/core/image.hpp"
+#include "musacad/core/io/dxf_encoding.hpp"
 #include "musacad/core/io/file_writer.hpp"
+#include "musacad/core/io/font_files.hpp"
 #include "musacad/core/io/native_format.hpp"
 
 #include <algorithm>
@@ -58,6 +60,8 @@ bool allowed(Kind kind, const fs::path& p) {
         return in({".musa", ".dxf"});
     case Kind::Image:
         return in({".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff", ".webp"});
+    case Kind::Font:
+        return in({".ttf", ".otf", ".ttc"});
     case Kind::Data:
         return in({".csv", ".txt", ".tsv", ".xlsx", ".xlsm"});
     }
@@ -208,13 +212,45 @@ public:
                 entries[i].file.missing = true; // there, and not a drawing that opens
             }
         }
+        if (options_.fonts && !fonts.empty()) {
+            pack_fonts();
+        }
         return IoResult::success({});
     }
 
     std::vector<Entry> entries;
     std::set<std::string> fonts;
+    std::vector<std::string> fonts_absent;
+    std::vector<std::string> fonts_restricted;
 
 private:
+    void pack_fonts() {
+        const std::vector<FontFile> have =
+            installed_fonts(options_.font_folders.empty() ? font_folders() : options_.font_folders);
+        for (const std::string& named : fonts) {
+            bool packed = false;
+            bool kept = false;
+            for (const FontFile& f : have) { // a family's regular, bold and italic are files of their own
+                if (!font_file_is(f, named)) {
+                    continue;
+                }
+                if (f.restricted) {
+                    kept = true;
+                    continue;
+                }
+                packed = true;
+                if (seen_.try_emplace(f.path, entries.size()).second) {
+                    Entry e;
+                    e.file = {Kind::Font, f.path, unique(fs::path(f.path).filename().string()), entries[0].file.name, false};
+                    entries.push_back(std::move(e));
+                }
+            }
+            if (!packed) {
+                (kept ? fonts_restricted : fonts_absent).push_back(named);
+            }
+        }
+    }
+
     std::string unique(const std::string& name) {
         const fs::path p(name);
         std::string out = name;
@@ -224,10 +260,12 @@ private:
         return out;
     }
 
-    void need(std::size_t by, Kind kind, const std::string& named) {
-        if (named.empty() || entries[by].names.contains({kind, named})) {
+    /// `as_written` is the name as the drawing's file has it; a DXF may write it in codes.
+    void need(std::size_t by, Kind kind, const std::string& as_written) {
+        if (as_written.empty() || entries[by].names.contains({kind, as_written})) {
             return;
         }
+        const std::string named = entries[by].doc ? as_written : dxf_unescape_unicode(as_written);
         const std::string dir = fs::path(entries[by].file.path).parent_path().string();
         std::string full;
         // An image of a .musa drawing is inside the drawing's folder, or it is not drawn.
@@ -250,7 +288,7 @@ private:
                       unique(fs::path(full.empty() ? plain : full).filename().string()), entries[by].file.name, full.empty()};
             entries.push_back(std::move(e));
         }
-        entries[by].names[{kind, named}] = entries[it->second].file.name;
+        entries[by].names[{kind, as_written}] = entries[it->second].file.name;
     }
 
     IoResult open(std::size_t i) {
@@ -313,7 +351,7 @@ std::string packed(const Entry& e) {
         std::size_t at = 0;
         for (const DxfName& n : dxf_names(e.text)) {
             out.append(e.text, at, n.begin - at);
-            out += name(n.kind, e.text.substr(n.begin, n.end - n.begin));
+            out += dxf_escape_unicode(name(n.kind, e.text.substr(n.begin, n.end - n.begin)));
             at = n.end;
         }
         out.append(e.text, at);
@@ -342,6 +380,8 @@ const char* kind_name(Kind k) {
         return "reference";
     case Kind::Image:
         return "image";
+    case Kind::Font:
+        return "font";
     case Kind::Data:
         return "data link";
     }
@@ -479,6 +519,8 @@ IoResult transmit_files(const std::string& path, const TransmitOptions& options,
         out.files.push_back(e.file);
     }
     out.fonts.assign(c.fonts.begin(), c.fonts.end());
+    out.fonts_absent = std::move(c.fonts_absent);
+    out.fonts_restricted = std::move(c.fonts_restricted);
     return r;
 }
 
@@ -532,14 +574,24 @@ IoResult transmit(const std::string& path, const std::string& destination, const
         }
         R12Conversions done;
         files.emplace_back(stem + ".dxf",
-                           options.dxf_version == DxfVersion::R12 ? serialize_dxf_r12(doc, done) : serialize_dxf(doc));
+                           options.dxf_version == DxfVersion::R12 ? serialize_dxf_r12(doc, done)
+                                                                      : serialize_dxf(doc, options.dxf_version));
         list += stem + ".dxf  (DXF copy)\r\n";
     }
-    if (!c.fonts.empty()) {
-        list += "\r\nFonts used, not included:\r\n";
-        for (const std::string& f : c.fonts) {
-            list += f + "\r\n";
+    const auto fonts = [&](const char* title, const auto& names) {
+        if (!names.empty()) {
+            list += std::string("\r\n") + title + "\r\n";
+            for (const std::string& f : names) {
+                list += f + "\r\n";
+            }
         }
+    };
+    if (options.fonts) {
+        fonts("Fonts used (install the font files to see the texts as they were drawn):", c.fonts);
+        fonts("Fonts not included, not installed here:", c.fonts_absent);
+        fonts("Fonts not included, their license does not allow it:", c.fonts_restricted);
+    } else {
+        fonts("Fonts used, not included:", c.fonts);
     }
     files.emplace_back(stem + "-files.txt", list);
 
