@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Pranay Kiran
 
+#include "musacad/core/io/dxf.hpp"
 #include "musacad/core/properties_registry.hpp"
 #include "musacad/core/text/text_frame.hpp"
 
@@ -911,6 +912,64 @@ const Desc kDescs[] = {
              },
              c);
      }},
+    {PropertyId::MtMask, "Text", "Background mask", PropEditor::Bool, is_mtext_only,
+     [](const Command& c) {
+         PropertyValue v;
+         v.flag = block_double(c, [](const auto& b) { return b.mask; }) > 0.0;
+         return v;
+     },
+     [](Command& c, const PropertyValue& v) {
+         if (auto* m = std::get_if<AddMTextCommand>(&c); m != nullptr && v.flag != (m->block.mask > 0.0)) {
+             m->block.mask = v.flag ? 1.5 : 0.0;
+         }
+     }},
+    {PropertyId::MtMaskColor, "Text", "Mask color", PropEditor::Text, is_mtext_only,
+     [](const Command& c) {
+         PropertyValue v;
+         if (const auto* m = std::get_if<AddMTextCommand>(&c)) {
+             const Rgb k = m->block.mask_color;
+             v.text = !m->block.mask_colored
+                          ? std::string("Background")
+                          : std::to_string(k.r) + "," + std::to_string(k.g) + "," + std::to_string(k.b);
+         }
+         return v;
+     },
+     [](Command& c, const PropertyValue& v) {
+         auto* m = std::get_if<AddMTextCommand>(&c);
+         if (m == nullptr) {
+             return;
+         }
+         int n[3] = {0, 0, 0};
+         char extra = 0;
+         const int read = std::sscanf(v.text.c_str(), "%d , %d , %d %c", &n[0], &n[1], &n[2], &extra);
+         const auto byte = [](int i) { return i >= 0 && i <= 255; };
+         if (read == 3 && byte(n[0]) && byte(n[1]) && byte(n[2])) {
+             m->block.mask_color = Rgb{static_cast<std::uint8_t>(n[0]), static_cast<std::uint8_t>(n[1]), static_cast<std::uint8_t>(n[2])};
+             m->block.mask_colored = true;
+         } else if (read == 1 && n[0] >= 1 && byte(n[0])) { // a colour by its number
+             m->block.mask_color = io::dxf_aci_to_rgb(n[0]);
+             m->block.mask_colored = true;
+         } else if (v.text.empty() || v.text[0] == 'B' || v.text[0] == 'b') {
+             m->block.mask_colored = false;
+         } else {
+             return; // not a colour: as it was
+         }
+         if (!(m->block.mask > 0.0)) {
+             m->block.mask = 1.5;
+         }
+     }},
+    {PropertyId::MtMaskOffset, "Text", "Mask offset", PropEditor::Number, is_mtext_only,
+     [](const Command& c) {
+         PropertyValue v;
+         const double mask = block_double(c, [](const auto& b) { return b.mask; });
+         v.num = mask > 0.0 ? mask : 1.5;
+         return v;
+     },
+     [](Command& c, const PropertyValue& v) {
+         if (auto* m = std::get_if<AddMTextCommand>(&c)) {
+             m->block.mask = std::clamp(v.num, 1.0, 5.0);
+         }
+     }},
     {PropertyId::MtAttach, "Text", "Attachment", PropEditor::AttachCombo, is_paragraph,
      [](const Command& c) {
          PropertyValue v;
@@ -1460,6 +1519,9 @@ MatchSlot match_slot_for(PropertyId id) noexcept {
     case PropertyId::MtWidthFactor:
     case PropertyId::MtLineSpacing:
     case PropertyId::MtAttach:
+    case PropertyId::MtMask:
+    case PropertyId::MtMaskColor:
+    case PropertyId::MtMaskOffset:
     case PropertyId::LeaderArrowType: // leader arrow + label colour ride the text family
     case PropertyId::LeaderArrowSize:
     case PropertyId::LeaderTextColor:

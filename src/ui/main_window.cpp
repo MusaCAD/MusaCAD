@@ -11269,6 +11269,10 @@ bool MainWindow::selftest_dwg() {
 int MainWindow::edit_mtext(core::Vec2 at, std::string& content, double height, const std::string& font,
                            int& attach) {
     MTextEditor editor(QString::fromStdString(content), height, QString::fromStdString(font), this, attach);
+    editor.set_field_picker([this] {
+        std::string code;
+        return open_field_dialog(code) == 1 ? QString::fromStdString(code) : QString();
+    });
     QPoint pos = viewport_->world_to_global(at);
     const QRect available = screen()->availableGeometry();
     pos.setX(std::clamp(pos.x(), available.left(), std::max(available.left(), available.right() - editor.width())));

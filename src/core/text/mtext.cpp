@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <optional>
 #include <cstdlib>
 #include <functional>
 #include <string>
@@ -65,10 +66,11 @@ std::vector<std::string> wrap_lines(std::string_view content, double max_w,
 // \T tracking, \Q obliquing, \C colour (ACI) and \c (true colour), \f / \F font, \L \O
 // \K under-, over- and strike-through on (lower case: off), \S stacking (`1/2;` with a
 // bar, `1#2;` diagonal, `+0.1^-0.1;` a tolerance), \~ a space no line breaks at, \\ \{
-// \} literals, { } to group, ^I a tab. \A and \p (alignment, paragraph settings) are read
-// and passed over.
+// \} literals, { } to group, ^I a tab, \p the paragraph's indents, tabs, alignment and line
+// spacing. \A (the alignment of a stack) is read and passed over.
 
 constexpr char kNbsp = '\x1F'; // \~ inside a run: a space where no line breaks
+constexpr char kTab = '\t';    // ^I
 
 struct RunStyle {
     double height = 1.0;
@@ -91,6 +93,7 @@ struct Item {
     std::string top;
     std::string bottom;
     char stack = '/';
+    ParagraphStyle para{}; ///< its paragraph's settings so far
 };
 
 bool code_letter(char c) {
@@ -99,18 +102,19 @@ bool code_letter(char c) {
 
 std::vector<Item> parse_codes(std::string_view raw, double base_height) {
     std::vector<Item> items;
+    ParagraphStyle para; // from one paragraph to the next, whatever the groups
     std::vector<RunStyle> styles{RunStyle{}};
     styles.back().height = base_height;
     std::string buf;
     const auto flush = [&] {
         if (!buf.empty()) {
-            items.push_back(Item{Item::Kind::Text, styles.back(), buf, {}, {}, '/'});
+            items.push_back(Item{Item::Kind::Text, styles.back(), buf, {}, {}, '/', para});
             buf.clear();
         }
     };
     const auto brk = [&] {
         flush();
-        items.push_back(Item{Item::Kind::Break, styles.back(), {}, {}, {}, '/'});
+        items.push_back(Item{Item::Kind::Break, styles.back(), {}, {}, {}, '/', para});
     };
     // The argument after a code letter at raw[i], up to its ';' (i left on the ';').
     const auto arg = [&](std::size_t& i) {
@@ -159,7 +163,7 @@ std::vector<Item> parse_codes(std::string_view raw, double base_height) {
         if (c == '^' && i + 1 < raw.size() && (raw[i + 1] == 'I' || raw[i + 1] == 'J' || raw[i + 1] == 'M')) {
             const char n = raw[++i];
             if (n == 'I') {
-                buf += "    "; // a tab
+                buf += kTab;
             } else if (n == 'J') {
                 brk();
             }
@@ -219,7 +223,7 @@ std::vector<Item> parse_codes(std::string_view raw, double base_height) {
                     at = k;
                 }
             }
-            Item st{Item::Kind::Stack, s, {}, {}, {}, '/'};
+            Item st{Item::Kind::Stack, s, {}, {}, {}, '/', para};
             st.top = at == std::string::npos ? a : a.substr(0, at);
             st.bottom = at == std::string::npos ? std::string() : a.substr(at + 1);
             st.stack = at == std::string::npos ? '/' : a[at];
@@ -229,7 +233,7 @@ std::vector<Item> parse_codes(std::string_view raw, double base_height) {
         default: {
             flush();
             std::string a = arg(i);
-            const bool rel = !a.empty() && (a.back() == 'x' || a.back() == 'X');
+            const bool rel = n != 'p' && !a.empty() && (a.back() == 'x' || a.back() == 'X');
             if (rel) {
                 a.pop_back();
             }
@@ -273,7 +277,9 @@ std::vector<Item> parse_codes(std::string_view raw, double base_height) {
                 if (a.find("|b1") != std::string::npos) name += "|b1";
                 if (a.find("|i1") != std::string::npos) name += "|i1";
                 s.font = name;
-            } // \A, \p: read and passed over
+            } else if (n == 'p') {
+                read_paragraph_code(a, para);
+            } // \A: read and passed over
             break;
         }
         }
@@ -283,6 +289,86 @@ std::vector<Item> parse_codes(std::string_view raw, double base_height) {
 }
 
 } // namespace
+
+void read_paragraph_code(std::string_view argument, ParagraphStyle& style) {
+    // "xqc,i-2,l2,t2,4": items between commas; a bare number is another tab stop, and the x
+    // in front says only that the settings are meant.
+    bool in_tabs = false;
+    std::size_t at = 0;
+    while (at <= argument.size()) {
+        const std::size_t comma = std::min(argument.find(',', at), argument.size());
+        std::string_view item = argument.substr(at, comma - at);
+        at = comma + 1;
+        while (!item.empty() && (item.front() == 'x' || item.front() == ' ')) {
+            item.remove_prefix(1);
+        }
+        if (item.empty()) {
+            continue;
+        }
+        const std::string rest(item.substr(1));
+        const auto value = [&rest](std::size_t skip, double usual) {
+            char* end = nullptr;
+            const double v = rest.size() > skip ? std::strtod(rest.c_str() + skip, &end) : usual;
+            return rest.size() > skip && end != rest.c_str() + skip && std::isfinite(v) ? v : usual;
+        };
+        const auto tab = [&](std::string_view t) {
+            while (!t.empty() && (t.front() == 'c' || t.front() == 'r' || t.front() == 'd')) {
+                t.remove_prefix(1); // a centred, right or decimal tab stands as a left one
+            }
+            const std::string number(t);
+            char* end = nullptr;
+            const double v = std::strtod(number.c_str(), &end);
+            if (end != number.c_str() && v > 0.0 && std::isfinite(v)) {
+                style.tabs.push_back(v);
+            }
+        };
+        const char key = item.front();
+        if (in_tabs && ((key >= '0' && key <= '9') || key == 'c' || key == 'r' || key == 'd' || key == '.')) {
+            if (key != 'r' || (item.size() > 1 && style.tabs.size() > 0)) {
+                tab(item);
+                continue;
+            }
+        }
+        in_tabs = false;
+        switch (key) {
+        case 'i':
+            style.first = value(0, 0.0);
+            break;
+        case 'l':
+            style.left = value(0, 0.0);
+            break;
+        case 'r':
+            style.right = value(0, 0.0);
+            break;
+        case 'q':
+            style.align = !rest.empty() && std::string_view("lcrjd").find(rest[0]) != std::string_view::npos ? rest[0] : '\0';
+            break;
+        case 's': // sm1.5 a multiple; se, sa a distance, which the text's own spacing stands for
+            style.line_spacing = !rest.empty() && rest[0] == 'm' ? std::max(value(1, 0.0), 0.0) : 0.0;
+            break;
+        case 't':
+            style.tabs.clear();
+            tab(rest);
+            in_tabs = true;
+            break;
+        default:
+            break;
+        }
+    }
+    std::sort(style.tabs.begin(), style.tabs.end());
+}
+
+std::array<Vec2, 4> mtext_mask(const MTextBlock& block, const MTextLayout& layout) {
+    const double margin = std::max(block.mask - 1.0, 0.0) * block.height;
+    const double x0 = -(block.attach % 3) * 0.5 * layout.box_w - margin;
+    const double y1 = (block.attach / 3) * 0.5 * layout.box_h + margin;
+    const double x1 = x0 + layout.box_w + 2.0 * margin;
+    const double y0 = y1 - layout.box_h - 2.0 * margin;
+    const double cs = std::cos(block.rotation);
+    const double sn = std::sin(block.rotation);
+    const auto at = [&](double x, double y) { return Vec2{block.pos.x + x * cs - y * sn, block.pos.y + x * sn + y * cs}; };
+    return {at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)};
+}
 
 // Formatted when it has a code with its argument and ';' (\H2.5; \C1; \fArial; \S1/2;) or
 // a toggle turned on and off again (\L..\l): a backslash a user typed (C:\Program Files)
@@ -310,7 +396,7 @@ std::string mtext_plain(std::string_view content, bool all_codes) {
             out += it.top + (it.bottom.empty() ? "" : "/" + it.bottom);
         } else {
             for (const char ch : it.text) {
-                out += ch == kNbsp ? ' ' : ch;
+                out += ch == kTab ? std::string("    ") : std::string(1, ch == kNbsp ? ' ' : ch);
             }
         }
     }
@@ -343,6 +429,9 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
     const auto visible = [](std::string_view t) {
         std::string v = substitute_text(t);
         std::replace(v.begin(), v.end(), kNbsp, ' ');
+        for (std::size_t i = v.find(kTab); i != std::string::npos; i = v.find(kTab, i)) {
+            v.replace(i, 1, "    ");
+        }
         return v;
     };
     const auto measure = [&](const RunStyle& s, double h, std::string_view t) {
@@ -354,7 +443,7 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
         const Item* item = nullptr;
         std::string text;
         bool space = false;
-        double w = 0.0;
+        mutable double w = 0.0; // a tab's is known once its line is
     };
     const auto tok_width = [&](const Item& it, const std::string& t) {
         if (it.kind == Item::Kind::Stack) {
@@ -369,6 +458,7 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
     struct Para {
         std::vector<std::vector<Tok>> words; // a space is a word of one space token
         double h = 1.0;                      // its first run's height (an empty paragraph's)
+        ParagraphStyle style;
     };
     std::vector<Para> paras(1);
     paras.back().h = height;
@@ -387,6 +477,7 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
         joining = !p.words.back().back().space;
     };
     for (const Item& it : items) {
+        paras.back().style = it.para;
         if (it.kind == Item::Kind::Break) {
             if (!para_started) {
                 paras.back().h = it.style.height;
@@ -409,9 +500,10 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
             }
         };
         for (const char ch : it.text) {
-            if (ch == ' ') {
+            if (ch == ' ' || ch == kTab) {
                 end_word();
-                push_tok(Tok{&it, " ", true, tok_width(it, " ")});
+                const std::string space(1, ch);
+                push_tok(Tok{&it, space, true, tok_width(it, space)});
             } else {
                 word += ch;
             }
@@ -424,17 +516,44 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
         std::vector<const Tok*> toks;
         double w = 0.0;
         double h = 0.0;
+        double left = 0.0;    // its indent
+        double right = 0.0;
+        double spacing = 0.0; // its paragraph's own; 0 the text's
+        char align = 0;
+        bool last = false;    // of its paragraph
     };
     std::vector<Line> lines;
     for (const Para& p : paras) {
         Line cur;
         cur.h = p.h;
+        const auto indent = [&](Line& l, bool first_line) {
+            l.left = std::max(p.style.left + (first_line ? p.style.first : 0.0), 0.0) * height;
+            l.right = std::max(p.style.right, 0.0) * height;
+            l.spacing = p.style.line_spacing;
+            l.align = p.style.align;
+        };
+        indent(cur, true);
+        // Where the next tab stop is from `x` along the line, or nothing past the last.
+        const auto stop_after = [&](double x) -> std::optional<double> {
+            for (const double t : p.style.tabs) {
+                if (t * height > x + 1e-9) {
+                    return t * height;
+                }
+            }
+            return p.style.left * height > x + 1e-9 && !p.style.tabs.empty() ? std::optional(p.style.left * height) : std::nullopt;
+        };
         std::vector<const Tok*> spaces;
         double spaces_w = 0.0;
         for (const std::vector<Tok>& word : p.words) {
             if (word.size() == 1 && word.front().space) {
-                spaces.push_back(&word.front());
-                spaces_w += word.front().w;
+                const Tok& sp = word.front();
+                if (sp.text[0] == kTab) {
+                    if (const auto stop = stop_after(cur.left + cur.w + spaces_w)) {
+                        sp.w = *stop - (cur.left + cur.w + spaces_w);
+                    }
+                }
+                spaces.push_back(&sp);
+                spaces_w += sp.w;
                 continue;
             }
             double ww = 0.0;
@@ -443,10 +562,11 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
                 ww += t.w;
                 wh = std::max(wh, t.item->style.height);
             }
-            if (block.width > 0.0 && !cur.toks.empty() && cur.w + spaces_w + ww > block.width) {
+            if (block.width > 0.0 && !cur.toks.empty() && cur.left + cur.w + spaces_w + ww + cur.right > block.width) {
                 lines.push_back(std::move(cur));
                 cur = Line{};
                 cur.h = wh;
+                indent(cur, false);
                 spaces.clear();
                 spaces_w = 0.0;
             }
@@ -465,6 +585,7 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
             cur.toks.push_back(sp);
             cur.w += sp->w;
         }
+        cur.last = true;
         lines.push_back(std::move(cur));
     }
     constexpr double kSingleSpacing = 5.0 / 3.0;
@@ -474,8 +595,9 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
     // plain path below), for the middle and bottom attachments.
     double total_h = 0.0;
     for (std::size_t i = 0; i < lines.size(); ++i) {
-        maxw = std::max(maxw, lines[i].w);
-        total_h += i + 1 < lines.size() ? lines[i].h * kSingleSpacing * spacing : lines[i].h;
+        maxw = std::max(maxw, lines[i].left + lines[i].w + lines[i].right);
+        total_h += i + 1 < lines.size() ? lines[i].h * kSingleSpacing * (lines[i].spacing > 0.0 ? lines[i].spacing : spacing)
+                                        : lines[i].h;
     }
     out.line_count = static_cast<int>(lines.size());
     const double box_w = block.width > 0.0 ? block.width : maxw;
@@ -554,9 +676,16 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
     };
     double top = 0.0;
     for (const Line& l : lines) {
-        const double lh = l.h * kSingleSpacing * spacing;
+        const double lh = l.h * kSingleSpacing * (l.spacing > 0.0 ? l.spacing : spacing);
         const double baseline = top - l.h;
-        const double line_x = (col == 1) ? (box_w - l.w) * 0.5 : (col == 2 ? box_w - l.w : 0.0);
+        // Between its indents: as the paragraph is aligned, or else as the text is.
+        const double room = box_w - l.left - l.right - l.w;
+        const char align = l.align != 0 ? l.align : (col == 1 ? 'c' : col == 2 ? 'r' : 'l');
+        const double line_x = l.left + (align == 'c' ? room * 0.5 : align == 'r' ? room : 0.0);
+        // Justified: what is left over goes between the words, but not on the last line.
+        const auto gaps = static_cast<double>(std::count_if(l.toks.begin(), l.toks.end(), [](const Tok* t) { return t->space; }));
+        const bool justify = block.width > 0.0 && gaps > 0.0 && room > 0.0 && ((align == 'j' && !l.last) || align == 'd');
+        const double gap = justify ? room / gaps : 0.0;
         std::string plain;
         double x = line_x;
         for (const Tok* t : l.toks) {
@@ -588,7 +717,7 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
                 if (!t->space) {
                     draw_text(s, t->text, x, baseline, h);
                 }
-                plain += t->space ? std::string(" ") : visible(t->text);
+                plain += visible(t->text);
             }
             if (s.underline) {
                 line_seg(x, baseline - 0.2 * h, x + t->w, baseline - 0.2 * h);
@@ -602,7 +731,7 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
             if (s.colored && (out.segments.size() > seg0 || out.fills.size() > fill0)) {
                 out.colors.push_back(MTextColorSpan{seg0, out.segments.size(), fill0, out.fills.size(), s.color});
             }
-            x += t->w;
+            x += t->w + (t->space ? gap : 0.0);
         }
         out.lines.push_back(MTextLine{plain, to_world(line_x, baseline)});
         top -= lh;

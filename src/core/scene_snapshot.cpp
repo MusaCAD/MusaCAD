@@ -101,6 +101,8 @@ thread_local std::uint8_t t_alpha = 255;
 thread_local float t_depth = 0.5f;
 thread_local const std::vector<std::uint32_t>* t_orders = nullptr;
 thread_local float t_depth_scale = 1.0f;
+/// Half the way to the next object behind: where a text's background mask lies.
+thread_local float t_depth_behind = 0.0f;
 /// Bits 49-56 of a line key, bits 24-31 of a colour key: the transparency (255 - alpha),
 /// so an opaque batch keeps the key it always had.
 std::uint64_t line_key(Rgb c, std::uint8_t lw, bool is_text, std::uint64_t height_bucket) {
@@ -138,6 +140,7 @@ bool visible(const GeometryStore& store, const EntityProps& p) {
         const double rank = static_cast<double>(at - t_orders->begin());
         const double n = static_cast<double>(t_orders->size());
         t_depth = static_cast<float>(static_cast<double>(t_depth_scale) * (1.0 - (rank + 1.0) / (n + 1.0)));
+        t_depth_behind = static_cast<float>(0.5 * static_cast<double>(t_depth_scale) / (n + 1.0));
     }
     if (l != nullptr) {
         // Its own (0 to 90 percent), or ByLayer the layer's; ByBlock outside a reference: none.
@@ -318,6 +321,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
     t_orders = &orders;
     t_depth_scale = depth_scale;
     t_depth = 0.5f;
+    t_depth_behind = 0.0f;
     const IFontEngine* fonts = store.font_engine();
     out.points.clear();
     out.line_vertices.clear();
@@ -419,6 +423,23 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
             fill = span.fill_end;
         }
         emit(c, seg, lay.segments.size(), fill, lay.fills.size());
+    };
+    // A text's background mask: behind the text and in front of what lies beneath it.
+    const auto add_mask = [&](const MTextBlock& b, const text::MTextLayout& lay) {
+        if (!(b.mask > 0.0) || lay.lines.empty()) {
+            return;
+        }
+        const std::array<Vec2, 4> q = text::mtext_mask(b, lay);
+        const std::vector<Vec2> tris{q[0], q[1], q[2], q[0], q[2], q[3]};
+        const float depth = t_depth;
+        t_depth += t_depth_behind;
+        if (b.mask_colored) {
+            add_fills(b.mask_color, tris);
+        } else {
+            out.wipeout_vertices.insert(out.wipeout_vertices.end(), tris.begin(), tris.end());
+            out.wipeout_depth.insert(out.wipeout_depth.end(), tris.size(), t_depth);
+        }
+        t_depth = depth;
     };
     const auto add_gradient_fills = [&](Rgb c, const std::vector<Vec2>& tris) {
         Group& g = gradient_groups[color_key(c)];
@@ -891,6 +912,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         const ResolvedProps r = entity_resolved(store, m->props);
         const text::MTextLayout lay = text::layout_mtext(m->text, store.string_of(m->text), fonts,
                                                          store.font_name(m->text.font));
+        add_mask(m->text, lay);
         add_mtext(lay, r.color, r.lineweight, m->text.height);
         if (editable(store, m->props)) {
             out.text_edit_targets.push_back(TextEditTarget{h, m->text.pos, lay.min, lay.max,
@@ -972,6 +994,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         }
         const text::MTextLayout lay = text::layout_mtext(m->text, store.string_of(m->text), fonts,
                                                          store.font_name(m->text.font));
+        add_mask(m->text, lay);
         add_mtext(lay, text_c, r.lineweight, m->text.height);
         if (editable(store, m->props)) {
             out.text_edit_targets.push_back(TextEditTarget{h, m->text.pos, lay.min, lay.max,

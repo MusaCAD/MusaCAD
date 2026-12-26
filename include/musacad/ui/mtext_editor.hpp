@@ -2,10 +2,13 @@
 // Copyright (C) 2026 Pranay Kiran
 #pragma once
 
+#include <functional>
+
 #include <QDialog>
 #include <QString>
 class QTextEdit;
 class QKeyEvent;
+class QAction;
 class QCheckBox;
 class QComboBox;
 class QLabel;
@@ -23,6 +26,8 @@ public:
     MTextEditor(const QString& source, double height, const QString& font, QWidget* parent, int attach = -1);
     int attachment() const;
     QString text() const;
+    /// Where a field comes from (the Field window); the Field button is there once it is set.
+    void set_field_picker(std::function<QString()> pick);
     bool source_mode() const { return source_mode_; }
     QTextEdit* editor() const { return editor_; }
 protected:
@@ -31,6 +36,9 @@ private:
     bool load_formatted(QTextDocument* document, const QString& source, double height);
     void set_source_mode(bool source);
     void update_mode_controls();
+    void toggle_stack();
+    void set_list(int kind); ///< 0 none, 1 bullets, 2 numbers
+    void edit_paragraph();
     QString original_;
     QString synced_source_;
     QString source_original_;
@@ -41,6 +49,8 @@ private:
     QLabel* source_notice_ = nullptr;
     QToolBar* format_tools_ = nullptr;
     QToolBar* style_tools_ = nullptr;
+    QAction* field_ = nullptr;
+    std::function<QString()> pick_field_;
     int visual_position_ = 0;
     int visual_anchor_ = 0;
     int source_position_ = 0;

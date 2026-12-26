@@ -60,9 +60,8 @@ int main(int argc, char** argv) {
     check(justify && justify->count() == 9 && justified.attachment() == 0, "Justify opens on the text's justification");
     if (justify) justify->setCurrentIndex(justify->findText(QStringLiteral("Middle Center")));
     check(justified.attachment() == 4 && justified.text() == raw, "Middle Center leaves the content alone");
-    for (const auto& value : {QStringLiteral("{\\S1/2;}"), QStringLiteral("\\W0.8;Narrow"),
-                              QStringLiteral("%<\\AcVar Date>%"), QStringLiteral("\\pxt2;Paragraph"),
-                              QStringLiteral("\\fArial|c0;Text"), QStringLiteral("%%uUnder%%u"),
+    for (const auto& value : {QStringLiteral("{\\S1\\/2;}"), QStringLiteral("\\ptc5;Centred tab"),
+                              QStringLiteral("%<never closed"), QStringLiteral("%%uUnder%%u"),
                               QStringLiteral("\\U+000A"), QStringLiteral("\\U+D800"), QStringLiteral("\\U+WXYZ"),
                               QStringLiteral("{\\H1x;\\\\U+0041}")}) {
         MTextEditor source(value, 2.5, {}, nullptr);
@@ -70,6 +69,62 @@ int main(int argc, char** argv) {
         source.editor()->moveCursor(QTextCursor::End);
         source.editor()->insertPlainText(QStringLiteral("!"));
         check(source.text() == value + QLatin1Char('!'), "source edits keep codes");
+    }
+    // Stacks, fields, paragraph settings and the codes AutoCAD writes open visually and are kept.
+    const auto shows = [&](const QString& value, const QString& visible, const QString& kept, const char* label) {
+        MTextEditor e(value, 2.5, {}, nullptr);
+        const bool opened = !e.source_mode() && e.editor()->toPlainText() == visible && e.text() == value;
+        e.editor()->moveCursor(QTextCursor::End);
+        e.editor()->insertPlainText(QStringLiteral("!"));
+        const QString out = e.text();
+        MTextEditor again(out, 2.5, {}, nullptr);
+        const bool good = opened && out.contains(kept) && out.contains(QLatin1Char('!')) && !again.source_mode() &&
+                          again.editor()->toPlainText() == visible + QLatin1Char('!');
+        if (!good) std::printf("  %s -> %s\n", qPrintable(value), qPrintable(out));
+        check(good, label);
+    };
+    shows(QStringLiteral("Gap {\\S1/2;}"), QStringLiteral("Gap 1/2"), QStringLiteral("\\S1/2;"), "a stack is kept");
+    shows(QStringLiteral("\\S+0.1^ -0.2; mm"), QStringLiteral("+0.1^ -0.2 mm"), QStringLiteral("\\S+0.1^ -0.2;"), "a tolerance is kept");
+    shows(QStringLiteral("\\W0.8;Narrow"), QStringLiteral("Narrow"), QStringLiteral("\\W0.8;"), "a width is kept");
+    shows(QStringLiteral("\\fArial|b0|i0|c0|p34;Text"), QStringLiteral("Text"), QStringLiteral("|c0|p34;"), "a charset is kept");
+    shows(QStringLiteral("\\Fromans.shx;Text"), QStringLiteral("Text"), QStringLiteral("\\Fromans.shx;"), "an SHX font is kept");
+    shows(QStringLiteral("\\pxi-2,l2,t2;1.^IFirst\\P2.^ISecond"), QStringLiteral("1.\tFirst\n2.\tSecond"), QStringLiteral("i-2,l2,t2;"),
+          "indents and tabs are kept");
+    shows(QStringLiteral("\\pqc,sm1.5;Middle\\P\\pql;Left"), QStringLiteral("Middle\nLeft"), QStringLiteral("qc,sm1.5;"),
+          "paragraph alignment and spacing are kept");
+    {
+        MTextEditor e({}, 2.5, {}, nullptr);
+        e.editor()->insertPlainText(QStringLiteral("3/4 x"));
+        auto pick = e.editor()->textCursor();
+        pick.setPosition(0); pick.setPosition(3, QTextCursor::KeepAnchor);
+        e.editor()->setTextCursor(pick);
+        auto* stack = e.findChild<QAction*>(QStringLiteral("MTextStack"));
+        check(stack != nullptr, "Stack is there");
+        if (!stack) return 1;
+        stack->trigger();
+        check(e.text().contains(QStringLiteral("\\S3/4;")) && e.editor()->toPlainText() == QStringLiteral("3/4 x"), "Stack stacks the selection");
+        pick.setPosition(1); e.editor()->setTextCursor(pick);
+        stack->trigger();
+        check(!e.text().contains(QStringLiteral("\\S")) && e.editor()->toPlainText() == QStringLiteral("3/4 x"), "Stack again unstacks it");
+
+        MTextEditor field({}, 2.5, {}, nullptr);
+        field.set_field_picker([] { return QStringLiteral("%<\\AcVar Date>%"); });
+        field.findChild<QAction*>(QStringLiteral("MTextField"))->trigger();
+        check(field.text().contains(QStringLiteral("%<\\AcVar Date>%")) && !field.editor()->toPlainText().contains(QLatin1Char('%')),
+              "a field shows its value and keeps its code");
+
+        MTextEditor list({}, 2.5, {}, nullptr);
+        list.editor()->insertPlainText(QStringLiteral("One\nTwo"));
+        list.editor()->selectAll();
+        for (auto* a : list.findChildren<QAction*>())
+            if (a->text() == QStringLiteral("Numbers")) a->trigger();
+        check(list.editor()->toPlainText() == QStringLiteral("1.\tOne\n2.\tTwo") && list.text().contains(QStringLiteral("^I")) &&
+                  list.text().startsWith(QStringLiteral("\\pi-2,l2,t2;")), "Numbers makes a list");
+        list.editor()->selectAll();
+        for (auto* a : list.findChildren<QAction*>())
+            if (a->text() == QStringLiteral("No list")) a->trigger();
+        check(list.editor()->toPlainText() == QStringLiteral("One\nTwo") && !list.text().contains(QStringLiteral("\\pi")) &&
+                  !list.text().contains(QStringLiteral("^I")), "No list takes it away");
     }
     MTextEditor plain(QStringLiteral("Path {A} C:\\temp"), 2.5, {}, nullptr);
     plain.editor()->moveCursor(QTextCursor::End);
@@ -145,7 +200,7 @@ int main(int argc, char** argv) {
     symbols_editor.editor()->moveCursor(QTextCursor::End);
     cursor = symbols_editor.editor()->textCursor();
     cursor.beginEditBlock();
-    cursor.insertText(QStringLiteral("\\S1/2;"));
+    cursor.insertText(QStringLiteral("\\ptc5;"));
     cursor.endEditBlock();
     symbols_editor.editor()->setTextCursor(cursor);
     const QString stacked = symbols_editor.text();
@@ -157,7 +212,7 @@ int main(int argc, char** argv) {
     source_box->setChecked(false);
     check(!symbols_editor.source_mode() && symbols_editor.text() == changed_source,
           "removing unsupported codes allows visual editing");
-    const QString unusual_source = QStringLiteral("\\S1/2;\r\nA\u00a0B");
+    const QString unusual_source = QStringLiteral("\\ptc5;\r\nA\u00a0B");
     MTextEditor source_whitespace(unusual_source, 2.5, {}, nullptr);
     check(source_whitespace.source_mode() && source_whitespace.text() == unusual_source,
           "unchanged Source preserves line endings and nonbreaking spaces");
@@ -204,7 +259,12 @@ int main(int argc, char** argv) {
     io::Document native, dxf;
     check(temporary.isValid() && io::save_native(drawing, path).ok && io::load_native(path, native).ok &&
               native.mtexts == drawing.mtexts, "visual and Source edits survive native save and reopen");
-    check(io::parse_dxf(io::serialize_dxf(drawing), dxf).ok && dxf.mtexts == drawing.mtexts,
+    // DXF gives a letter written as its code (\\U+03A9) back as the letter.
+    auto in_letters = drawing.mtexts;
+    for (auto& note : in_letters) {
+        note.content = QString::fromStdString(note.content).replace(QStringLiteral("\\U+03A9"), QStringLiteral("\u03A9")).toStdString();
+    }
+    check(io::parse_dxf(io::serialize_dxf(drawing), dxf).ok && dxf.mtexts == in_letters,
           "visual and Source edits survive DXF round trip");
     bool geometry_matches = native.mtexts.size() == drawing.mtexts.size() && dxf.mtexts.size() == drawing.mtexts.size();
     for (std::size_t i = 0; geometry_matches && i < drawing.mtexts.size(); ++i) {

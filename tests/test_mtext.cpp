@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <tuple>
 #include <utility>
 #include <thread>
@@ -327,4 +328,73 @@ TEST_CASE("MTEXT takes a new justification inside its box, which stays where it 
     }
     CHECK((lo + hi) * 0.5 == Catch::Approx(70.0).margin(b.height * 0.2)); // the last letter's side gap
     CHECK(centred.lines[0].origin.x > centred.lines[1].origin.x);
+}
+
+TEST_CASE("MTEXT paragraph codes: indents, tabs, alignment and line spacing") {
+    MTextBlock b;
+    b.height = 2.0;
+    b.width = 60.0;
+    const auto left_of = [](const text::MTextLine& l) { return l.origin.x; };
+    const auto plain = text::layout_mtext(b, "First\nSecond");
+    REQUIRE(plain.lines.size() == 2);
+
+    // Left indent 2 text heights, the first line back out of it.
+    const auto hung = text::layout_mtext(b, "\\pi-2,l2,t2;1.^IFirst one that goes on and on to wrap");
+    REQUIRE(hung.lines.size() >= 2);
+    CHECK(left_of(hung.lines[1]) - left_of(hung.lines[0]) == Approx(4.0));
+
+    // The setting goes on into the next paragraph until `*` puts the usual back.
+    const auto on = text::layout_mtext(b, "\\pl3;A\\PB\\P\\pl*;C");
+    REQUIRE(on.lines.size() == 3);
+    CHECK(left_of(on.lines[1]) == Approx(left_of(on.lines[0])));
+    CHECK(left_of(on.lines[0]) - left_of(on.lines[2]) == Approx(6.0));
+
+    const auto aligned = text::layout_mtext(b, "\\pqr;Right\\P\\pql;Left\\P\\pqc;Mid");
+    REQUIRE(aligned.lines.size() == 3);
+    CHECK(left_of(aligned.lines[0]) > left_of(aligned.lines[2]));
+    CHECK(left_of(aligned.lines[2]) > left_of(aligned.lines[1]));
+
+    const auto spaced = text::layout_mtext(b, "\\psm2;A\\PB");
+    REQUIRE(spaced.lines.size() == 2);
+    CHECK(std::abs(spaced.lines[0].origin.y - spaced.lines[1].origin.y) ==
+          Approx(2.0 * std::abs(plain.lines[0].origin.y - plain.lines[1].origin.y)));
+}
+
+TEST_CASE("MTEXT background mask: drawn behind the text, kept in both formats") {
+    using namespace musacad::core::io;
+    Document doc;
+    MTextBlock b;
+    b.pos = {10, 20};
+    b.height = 2.0;
+    b.attach = 0;
+    b.mask = 1.5;
+    b.mask_colored = true;
+    b.mask_color = Rgb{10, 200, 30};
+    doc.mtexts.push_back(DocMText{b, "MASKED", {}});
+    b.mask_colored = false;
+    b.mask_color = MTextBlock{}.mask_color;
+    b.mask = 2.0;
+    doc.mtexts.push_back(DocMText{b, "BACKGROUND", {}});
+
+    for (const bool dxf : {false, true}) {
+        CAPTURE(dxf);
+        Document back;
+        REQUIRE((dxf ? parse_dxf(serialize_dxf(doc, DxfVersion::R2004), back).ok : parse_native(serialize_native(doc), back).ok));
+        REQUIRE(back.mtexts.size() == 2);
+        CHECK(back.mtexts[0].block.mask == Approx(1.5));
+        CHECK(back.mtexts[0].block.mask_colored);
+        CHECK(back.mtexts[0].block.mask_color == Rgb{10, 200, 30});
+        CHECK(back.mtexts[1].block.mask == Approx(2.0));
+        CHECK_FALSE(back.mtexts[1].block.mask_colored);
+    }
+
+    const auto layout = text::layout_mtext(doc.mtexts[0].block, "MASKED");
+    const auto corners = text::mtext_mask(doc.mtexts[0].block, layout);
+    double lo = 1e9, hi = -1e9;
+    for (const Vec2& c : corners) {
+        lo = std::min(lo, c.x);
+        hi = std::max(hi, c.x);
+    }
+    CHECK(lo == Approx(10.0 - 1.0)); // half a text height past the text
+    CHECK(hi > 10.0 + 2.0);
 }

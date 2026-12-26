@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <array>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -74,6 +75,22 @@ struct MTextLayout {
 /// goes to the new attachment's place on the box and the lines line up inside it, as
 /// AutoCAD justifies existing MTEXT. `layout` is the block's layout before the change.
 void reattach_in_box(MTextBlock& block, std::uint8_t attach, const MTextLayout& layout);
+
+/// The corners of the block's background mask around `layout`, in order round it.
+[[nodiscard]] std::array<Vec2, 4> mtext_mask(const MTextBlock& block, const MTextLayout& layout);
+
+/// The paragraph settings a \p code gives (\pi-2,l2,t2;): what it does not name stays as it
+/// was, and `*` puts the usual back. In text heights.
+struct ParagraphStyle {
+    double first = 0.0;       ///< the first line's indent, from the left one
+    double left = 0.0;
+    double right = 0.0;
+    char align = 0;           ///< l, c, r, j or d; 0 as the text's justification has it
+    double line_spacing = 0.0; ///< a multiple for its lines; 0 the text's own
+    std::vector<double> tabs{};
+    friend bool operator==(const ParagraphStyle&, const ParagraphStyle&) = default;
+};
+void read_paragraph_code(std::string_view argument, ParagraphStyle& style);
 
 /// World advance width of single-line `text` at cap `height` in the named font: the
 /// outline face's advance when `fonts` resolves `font_name`, else the stroke-font width.
