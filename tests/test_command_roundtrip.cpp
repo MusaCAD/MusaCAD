@@ -5,6 +5,8 @@
 #include <chrono>
 #include <string>
 #include <thread>
+#include <utility>
+#include <variant>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -204,4 +206,57 @@ TEST_CASE("Round-trip: snapshot carries world bounds for ZOOM extents") {
     REQUIRE(s.bounds_max == musacad::core::Vec2{100.0, 50.0});
 
     engine.stop();
+}
+
+namespace {
+
+/// Kind `I` keeps its kind through a copy, a move and both assignments.
+template <std::size_t I> void check_kind() {
+    using musacad::core::Command;
+    using Kind = std::variant_alternative_t<I, musacad::core::CommandVariant>;
+    INFO("kind " << I);
+    const Command first{Kind{}};
+    REQUIRE(first.index() == I);
+    Command copied(first);
+    CHECK(copied.index() == I);
+    Command moved(std::move(copied));
+    CHECK(moved.index() == I);
+    Command assigned{musacad::core::AddCircleCommand{}};
+    assigned = first;
+    CHECK(assigned.index() == I);
+    Command taken{musacad::core::AddCircleCommand{}};
+    taken = std::move(moved);
+    CHECK(taken.index() == I);
+}
+
+template <std::size_t... Step> void check_kinds(std::index_sequence<Step...> /*steps*/) {
+    constexpr std::size_t last = std::variant_size_v<musacad::core::CommandVariant> - 1;
+    (check_kind<last * Step / (sizeof...(Step) - 1)>(), ...);
+}
+
+} // namespace
+
+TEST_CASE("A command keeps its kind and its contents when it is copied and moved") {
+    using musacad::core::Command;
+    using musacad::core::SetParameterCommand;
+
+    check_kinds(std::make_index_sequence<24>{}); // from the first kind to the last
+
+    SetParameterCommand edit;
+    edit.name = "a name longer than fits inside the string itself";
+    edit.text = "width / 2";
+    const Command first{edit};
+    Command second;
+    second = first;
+    REQUIRE(std::holds_alternative<SetParameterCommand>(second));
+    CHECK(std::get<SetParameterCommand>(second).name == edit.name);
+    CHECK(std::get<SetParameterCommand>(first).name == edit.name);
+    const Command third(std::move(second));
+    CHECK(std::get<SetParameterCommand>(third).name == edit.name);
+    CHECK(std::get<SetParameterCommand>(third).text == edit.text);
+
+    Command same{edit};
+    const Command& alias = same;
+    same = alias;
+    CHECK(std::get<SetParameterCommand>(same).name == edit.name);
 }
