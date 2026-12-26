@@ -169,6 +169,9 @@ mkdir -p ~/.local/bin && printf '%s\n' '#!/bin/sh' 'exec flatpak run --filesyste
 If the terminal does not find `musacad` on Linux, log out and in again, so that `~/.local/bin`
 is on your PATH.
 
+The Flatpak has a private `/tmp`, so there `musacad` cannot open or save files in your `/tmp`.
+Use a folder in your home instead.
+
 Musa CAD can check for updates once a day. Options (`OP`) turns the check off.
 See [Updating Musa CAD](https://wiki.musacad.org/get-started/updating/) for each
 installation method.
