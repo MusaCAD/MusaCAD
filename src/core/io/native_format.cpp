@@ -1278,6 +1278,17 @@ std::string serialize_native(const Document& doc) {
     };
     // v52: MTMASK factor colored r g b -- the background mask of the MTEXT just written.
     const auto append_mask = [&](const MTextBlock& b) {
+        if (b.columns != MTextBlock::Columns::None) { // MTCOLUMNS type count gutter height
+            s += "MTCOLUMNS ";
+            append_uint(s, static_cast<std::uint64_t>(b.columns));
+            s += ' ';
+            append_uint(s, b.column_count);
+            s += ' ';
+            append_double(s, b.column_gutter);
+            s += ' ';
+            append_double(s, b.column_height);
+            s += '\n';
+        }
         if (!(b.mask > 0.0)) {
             return;
         }
@@ -3887,6 +3898,20 @@ IoResult parse_native(std::string_view text, Document& out) {
                 return fail("MTEXT missing font line");
             }
             t_mtexts->push_back(DocMText{b, unescape(content), props, std::move(mfont)});
+        } else if (key == "MTCOLUMNS") {
+            std::uint64_t type = 0;
+            std::uint64_t count = 0;
+            double gutter = 0.0;
+            double height = 0.0;
+            if (t_mtexts->empty() || tok.size() != 5 || !to_uint(tok[1], type) || type > 2 || !to_uint(tok[2], count) || count == 0 ||
+                count > 1000 || !to_double(tok[3], gutter) || !to_double(tok[4], height) || !std::isfinite(gutter) || !std::isfinite(height)) {
+                return fail("malformed MTCOLUMNS");
+            }
+            MTextBlock& b = t_mtexts->back().block;
+            b.columns = static_cast<MTextBlock::Columns>(type);
+            b.column_count = static_cast<std::uint16_t>(count);
+            b.column_gutter = std::max(gutter, 0.0);
+            b.column_height = std::max(height, 0.0);
         } else if (key == "MTMASK") {
             double factor = 0.0;
             std::uint64_t v[4];

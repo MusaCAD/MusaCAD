@@ -2181,6 +2181,8 @@ void scale_cmd(Command& c, Vec2 base, double f) {
                 x.block.pos = scl(x.block.pos);
                 x.block.height *= f;
                 x.block.width *= f;
+                x.block.column_gutter *= f;
+                x.block.column_height *= f;
             } else if constexpr (std::is_same_v<T, AddMLeaderCommand>) {
                 for (Vec2& v : x.vertices) {
                     v = scl(v);

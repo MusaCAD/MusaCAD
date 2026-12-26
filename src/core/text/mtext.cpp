@@ -94,6 +94,7 @@ struct Item {
     std::string bottom;
     char stack = '/';
     ParagraphStyle para{}; ///< its paragraph's settings so far
+    bool column = false;   ///< a Break to the next column (\N)
 };
 
 bool code_letter(char c) {
@@ -114,7 +115,7 @@ std::vector<Item> parse_codes(std::string_view raw, double base_height) {
     };
     const auto brk = [&] {
         flush();
-        items.push_back(Item{Item::Kind::Break, styles.back(), {}, {}, {}, '/', para});
+        items.push_back(Item{Item::Kind::Break, styles.back(), {}, {}, {}, '/', para, false});
     };
     // The argument after a code letter at raw[i], up to its ';' (i left on the ';').
     const auto arg = [&](std::size_t& i) {
@@ -187,9 +188,12 @@ std::vector<Item> parse_codes(std::string_view raw, double base_height) {
         RunStyle& s = styles.back();
         switch (n) {
         case 'P':
-        case 'N':
         case 'X':
             brk();
+            break;
+        case 'N':
+            brk();
+            items.back().column = true;
             break;
         case '~':
             buf += kNbsp;
@@ -391,7 +395,7 @@ std::string mtext_plain(std::string_view content, bool all_codes) {
     std::string out;
     for (const Item& it : parse_codes(content, 1.0)) {
         if (it.kind == Item::Kind::Break) {
-            out += '\n';
+            out += it.column && all_codes ? "\\N" : "\n"; // a column break only where codes are read
         } else if (it.kind == Item::Kind::Stack) {
             out += it.top + (it.bottom.empty() ? "" : "/" + it.bottom);
         } else {
@@ -416,10 +420,76 @@ double text_advance(const IFontEngine* fonts, std::string_view font_name, std::s
 
 namespace {
 
+/// `text` as MTEXT writes it: a backslash and braces of its own escaped.
+std::string escaped_text(std::string_view text) {
+    std::string out;
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        const char c = text[i];
+        if (c == kNbsp) {
+            out += "\\~";
+        } else if (c == kTab) {
+            out += "^I";
+        } else {
+            if (c == '{' || c == '}' || (c == '\\' && !(i + 2 < text.size() && (text[i + 1] == 'U' || text[i + 1] == 'u') && text[i + 2] == '+'))) {
+                out += '\\';
+            }
+            out += c;
+        }
+    }
+    return out;
+}
+
+/// The codes that give a run its style, for text that is `height` tall otherwise.
+std::string style_codes(const RunStyle& s, double height) {
+    std::string out;
+    const auto real = [&](char code, double v) {
+        char buf[48];
+        std::snprintf(buf, sizeof buf, "\\%c%.10g;", code, v);
+        out += buf;
+    };
+    if (s.height != height) real('H', s.height);
+    if (s.width != 1.0) real('W', s.width);
+    if (s.tracking != 1.0) real('T', s.tracking);
+    if (s.oblique != 0.0) real('Q', to_degrees(s.oblique));
+    if (s.colored) out += "\\c" + std::to_string((s.color.r << 16) | (s.color.g << 8) | s.color.b) + ";";
+    if (!s.font.empty()) out += "\\f" + s.font + ";";
+    if (s.underline) out += "\\L";
+    if (s.overline) out += "\\O";
+    if (s.strike) out += "\\K";
+    return out;
+}
+
+/// `usual`: the alignment of a paragraph that has none of its own ('*': the text's).
+std::string paragraph_codes(const ParagraphStyle& p, bool first_line, char usual) {
+    std::string out;
+    const auto real = [&](const char* key, double v) {
+        char buf[48];
+        std::snprintf(buf, sizeof buf, "%s%s%.10g", out.empty() ? "" : ",", key, v);
+        out += buf;
+    };
+    real("i", first_line ? p.first : 0.0);
+    real("l", p.left);
+    real("r", p.right);
+    out += std::string(",q") + (p.align != 0 ? p.align : usual);
+    if (p.line_spacing > 0.0) {
+        real("sm", p.line_spacing);
+    } else {
+        out += ",s*";
+    }
+    out += ",t";
+    for (std::size_t i = 0; i < p.tabs.size(); ++i) {
+        char buf[48];
+        std::snprintf(buf, sizeof buf, "%s%.10g", i == 0 ? "" : ",", p.tabs[i]);
+        out += buf;
+    }
+    return "\\p" + out + ";";
+}
+
 // MTEXT with format codes: the text in runs of their own height, width, slant, colour and
 // font, wrapped as words across the runs, each line as tall as its tallest run.
+// `contents`, when given, gets the content of each column.
 MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, const IFontEngine* fonts,
-                             std::string_view font_name) {
+                             std::string_view font_name, std::vector<MTextColumn>* contents = nullptr) {
     MTextLayout out;
     const double height = block.height > 0.0 ? block.height : 1.0;
     const double wf = block.width_factor > 0.0 ? block.width_factor : 1.0;
@@ -459,6 +529,7 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
         std::vector<std::vector<Tok>> words; // a space is a word of one space token
         double h = 1.0;                      // its first run's height (an empty paragraph's)
         ParagraphStyle style;
+        bool column = false;                 // starts the next column
     };
     std::vector<Para> paras(1);
     paras.back().h = height;
@@ -484,6 +555,7 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
             }
             paras.push_back(Para{});
             paras.back().h = it.style.height;
+            paras.back().column = it.column;
             para_started = false;
             joining = false;
             continue;
@@ -521,16 +593,22 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
         double spacing = 0.0; // its paragraph's own; 0 the text's
         char align = 0;
         bool last = false;    // of its paragraph
+        const Para* para = nullptr;
+        bool first = false;   // of its paragraph
+        std::size_t column = 0;
+        double top = 0.0;     // the way down to it from the column's top
     };
     std::vector<Line> lines;
     for (const Para& p : paras) {
         Line cur;
         cur.h = p.h;
+        cur.first = true;
         const auto indent = [&](Line& l, bool first_line) {
             l.left = std::max(p.style.left + (first_line ? p.style.first : 0.0), 0.0) * height;
             l.right = std::max(p.style.right, 0.0) * height;
             l.spacing = p.style.line_spacing;
             l.align = p.style.align;
+            l.para = &p;
         };
         indent(cur, true);
         // Where the next tab stop is from `x` along the line, or nothing past the last.
@@ -594,13 +672,65 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
     // The text's height: the cap top of the first line to the baseline of the last (see the
     // plain path below), for the middle and bottom attachments.
     double total_h = 0.0;
+    // Down the column, and on to the next when it is full.
+    const bool flow = block.in_columns();
+    const std::size_t most = block.columns == MTextBlock::Columns::Static ? std::max<std::size_t>(block.column_count, 1) : lines.size();
+    std::size_t column = 0;
+    double top = 0.0;
     for (std::size_t i = 0; i < lines.size(); ++i) {
-        maxw = std::max(maxw, lines[i].left + lines[i].w + lines[i].right);
-        total_h += i + 1 < lines.size() ? lines[i].h * kSingleSpacing * (lines[i].spacing > 0.0 ? lines[i].spacing : spacing)
-                                        : lines[i].h;
+        Line& l = lines[i];
+        const bool full = block.column_height > 0.0 && top > 0.0 && top + l.h > block.column_height * (1.0 + 1e-9);
+        if (flow && i > 0 && column + 1 < most && (full || (l.first && l.para->column))) {
+            ++column;
+            top = 0.0;
+        }
+        l.column = column;
+        l.top = top;
+        maxw = std::max(maxw, l.left + l.w + l.right);
+        total_h = std::max(total_h, top + l.h);
+        top += l.h * kSingleSpacing * (l.spacing > 0.0 ? l.spacing : spacing);
     }
     out.line_count = static_cast<int>(lines.size());
-    const double box_w = block.width > 0.0 ? block.width : maxw;
+    const std::size_t columns = !flow ? 1 : block.columns == MTextBlock::Columns::Static ? most : column + 1;
+    if (flow && block.columns == MTextBlock::Columns::Static) {
+        total_h = std::max(total_h, block.column_height);
+    }
+    const double column_w = block.width > 0.0 ? block.width : maxw;
+    const double column_step = column_w + block.column_gutter;
+    const double box_w = column_w + static_cast<double>(columns - 1) * column_step;
+    if (contents != nullptr) {
+        contents->assign(columns, {});
+        const auto escaped_stack = [](const std::string& t) {
+            std::string r;
+            for (std::size_t i = 0; i < t.size(); ++i) {
+                if (std::string_view(";/#^").find(t[i]) != std::string_view::npos) {
+                    r += '\\';
+                }
+                r += t[i];
+            }
+            return r;
+        };
+        for (std::size_t i = 0; i < lines.size(); ++i) {
+            const Line& l = lines[i];
+            std::string& o = (*contents)[l.column].content;
+            const bool top_line = i == 0 || lines[i - 1].column != l.column;
+            const ParagraphStyle usual;
+            if ((l.first || top_line) && !(l.para->style == (top_line || i == 0 ? usual : lines[i - 1].para->style))) {
+                o += paragraph_codes(l.para->style, l.first, block.attach % 3 == 1 ? 'c' : block.attach % 3 == 2 ? 'r' : '*');
+            }
+            for (const Tok* t : l.toks) {
+                const std::string codes = style_codes(t->item->style, height);
+                const std::string body = t->item->kind == Item::Kind::Stack
+                                             ? "\\S" + escaped_stack(t->item->top) + t->item->stack + escaped_stack(t->item->bottom) + ";"
+                                             : escaped_text(t->text);
+                o += codes.empty() ? body : "{" + codes + body + "}";
+            }
+            if (i + 1 < lines.size()) {
+                const char* join = !l.last ? " " : lines[i + 1].para->column ? "\\N" : "\\P";
+                (lines[i + 1].column == l.column ? o : (*contents)[l.column].next) += join;
+            }
+        }
+    }
     out.box_w = box_w;
     out.box_h = total_h;
     const int col = block.attach % 3;
@@ -674,14 +804,12 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
             i += n;
         }
     };
-    double top = 0.0;
     for (const Line& l : lines) {
-        const double lh = l.h * kSingleSpacing * (l.spacing > 0.0 ? l.spacing : spacing);
-        const double baseline = top - l.h;
+        const double baseline = -l.top - l.h;
         // Between its indents: as the paragraph is aligned, or else as the text is.
-        const double room = box_w - l.left - l.right - l.w;
+        const double room = column_w - l.left - l.right - l.w;
         const char align = l.align != 0 ? l.align : (col == 1 ? 'c' : col == 2 ? 'r' : 'l');
-        const double line_x = l.left + (align == 'c' ? room * 0.5 : align == 'r' ? room : 0.0);
+        const double line_x = static_cast<double>(l.column) * column_step + l.left + (align == 'c' ? room * 0.5 : align == 'r' ? room : 0.0);
         // Justified: what is left over goes between the words, but not on the last line.
         const auto gaps = static_cast<double>(std::count_if(l.toks.begin(), l.toks.end(), [](const Tok* t) { return t->space; }));
         const bool justify = block.width > 0.0 && gaps > 0.0 && room > 0.0 && ((align == 'j' && !l.last) || align == 'd');
@@ -734,7 +862,6 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
             x += t->w + (t->space ? gap : 0.0);
         }
         out.lines.push_back(MTextLine{plain, to_world(line_x, baseline)});
-        top -= lh;
     }
     if (first) {
         out.min = out.max = block.pos;
@@ -742,7 +869,42 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
     return out;
 }
 
+/// Text with no codes as the formatted layout reads it: only \N is one.
+std::string plain_as_codes(std::string_view content) {
+    std::string out;
+    for (std::size_t at = 0;;) {
+        const std::size_t end = content.find("\\N", at);
+        out += escaped_text(content.substr(at, end == std::string_view::npos ? end : end - at));
+        if (end == std::string_view::npos) {
+            return out;
+        }
+        out += "\\N";
+        at = end + 2;
+    }
+}
+
 } // namespace
+
+std::vector<MTextColumn> mtext_columns(const MTextBlock& block, std::string_view content, const IFontEngine* fonts,
+                                       std::string_view font_name) {
+    std::vector<MTextColumn> out;
+    const std::string codes = has_mtext_codes(content) ? std::string(content) : plain_as_codes(content);
+    const MTextLayout lay = layout_formatted(block, codes, fonts, font_name, &out);
+    MTextBlock one = block;
+    reattach_in_box(one, 0, lay); // each from its top left corner
+    one.columns = MTextBlock::Columns::None;
+    const Vec2 step = Vec2{std::cos(block.rotation), std::sin(block.rotation)} * (block.width + block.column_gutter);
+    // The lines keep the alignment the attachment gave them.
+    const char align = block.attach % 3 == 1 ? 'c' : block.attach % 3 == 2 ? 'r' : 0;
+    for (MTextColumn& c : out) {
+        if (align != 0 && !c.content.empty() && !c.content.starts_with("\\p")) {
+            c.content = std::string("\\pq") + align + ";" + c.content;
+        }
+        c.block = one;
+        one.pos = one.pos + step;
+    }
+    return out;
+}
 
 void reattach_in_box(MTextBlock& block, std::uint8_t attach, const MTextLayout& layout) {
     // From the attachment in force to the new one, in the box's own frame (y down the lines).
@@ -763,6 +925,9 @@ MTextLayout layout_mtext(const MTextBlock& block, std::string_view raw_content,
         if (has_mtext_codes(expanded)) {
             return layout_formatted(block, expanded, fonts, font_name);
         }
+    }
+    if (block.in_columns()) {
+        return layout_formatted(block, plain_as_codes(expand_fields(raw_content)), fonts, font_name);
     }
     MTextLayout out;
     // Expand control codes (%%c, %%d, %%p, %%b, %%h, %%v, %%nnn, and the \U+XXXX escape) to

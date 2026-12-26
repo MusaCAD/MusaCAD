@@ -76,6 +76,17 @@ struct MTextLayout {
 /// AutoCAD justifies existing MTEXT. `layout` is the block's layout before the change.
 void reattach_in_box(MTextBlock& block, std::uint8_t attach, const MTextLayout& layout);
 
+/// The columns of a text in columns, each as a text of its own that looks the same: for
+/// formats without them. Every text and what joins it to the next, one after the other, are
+/// the whole content.
+struct MTextColumn {
+    MTextBlock block;
+    std::string content; ///< in MTEXT's codes: \\ for a backslash, \P between paragraphs
+    std::string next;    ///< " ", "\P" or "\N"; "" after the last
+};
+[[nodiscard]] std::vector<MTextColumn> mtext_columns(const MTextBlock& block, std::string_view content,
+                                                     const IFontEngine* fonts = nullptr, std::string_view font_name = {});
+
 /// The corners of the block's background mask around `layout`, in order round it.
 [[nodiscard]] std::array<Vec2, 4> mtext_mask(const MTextBlock& block, const MTextLayout& layout);
 

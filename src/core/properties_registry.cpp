@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Pranay Kiran
 
 #include "musacad/core/io/dxf.hpp"
+#include "musacad/core/text/mtext.hpp"
 #include "musacad/core/properties_registry.hpp"
 
 #include "musacad/core/annotation.hpp"
@@ -922,6 +923,69 @@ const Desc kDescs[] = {
          return v;
      },
      [](Command&, const PropertyValue&) {}}, // the engine writes it: it knows the annotation scale
+    {PropertyId::MtColumns, "Text", "Columns", PropEditor::Text, is_mtext_only,
+     [](const Command& c) {
+         PropertyValue v;
+         const auto* m = std::get_if<AddMTextCommand>(&c);
+         v.text = m == nullptr || m->block.columns == MTextBlock::Columns::None ? "None"
+                  : m->block.columns == MTextBlock::Columns::Static             ? "Static"
+                                                                                : "Dynamic";
+         return v;
+     },
+     [](Command& c, const PropertyValue& v) {
+         auto* m = std::get_if<AddMTextCommand>(&c);
+         const char first = v.text.empty() ? '\0' : static_cast<char>(std::toupper(static_cast<unsigned char>(v.text[0])));
+         if (m == nullptr || (first != 'N' && first != 'S' && first != 'D')) {
+             return;
+         }
+         MTextBlock& b = m->block;
+         const bool was = b.columns != MTextBlock::Columns::None;
+         b.columns = first == 'N' ? MTextBlock::Columns::None : first == 'S' ? MTextBlock::Columns::Static : MTextBlock::Columns::Dynamic;
+         if (!was && first != 'N') { // two columns where the one was
+             b.column_count = std::max<std::uint16_t>(b.column_count, 2);
+             b.column_gutter = b.column_gutter > 0.0 ? b.column_gutter : 5.0 * b.height;
+             const text::MTextLayout one = text::layout_mtext(m->block, m->content);
+             b.width = b.width > 0.0 ? b.width : one.box_w;
+             if (!(b.column_height > 0.0)) {
+                 b.columns = MTextBlock::Columns::None;
+                 b.column_height = text::layout_mtext(b, m->content).box_h * 0.5 + b.height;
+                 b.columns = first == 'S' ? MTextBlock::Columns::Static : MTextBlock::Columns::Dynamic;
+             }
+         }
+     }},
+    {PropertyId::MtColumnCount, "Text", "Column count", PropEditor::Number, is_mtext_only,
+     [](const Command& c) {
+         PropertyValue v;
+         v.num = block_double(c, [](const auto& b) { return static_cast<double>(b.column_count); });
+         return v;
+     },
+     [](Command& c, const PropertyValue& v) {
+         if (auto* m = std::get_if<AddMTextCommand>(&c)) {
+             m->block.column_count = static_cast<std::uint16_t>(std::clamp(std::round(v.num), 1.0, 1000.0));
+         }
+     }},
+    {PropertyId::MtColumnGutter, "Text", "Column gutter", PropEditor::Number, is_mtext_only,
+     [](const Command& c) {
+         PropertyValue v;
+         v.num = block_double(c, [](const auto& b) { return static_cast<double>(b.column_gutter); });
+         return v;
+     },
+     [](Command& c, const PropertyValue& v) {
+         if (auto* m = std::get_if<AddMTextCommand>(&c)) {
+             m->block.column_gutter = std::max(v.num, 0.0);
+         }
+     }},
+    {PropertyId::MtColumnHeight, "Text", "Column height", PropEditor::Number, is_mtext_only,
+     [](const Command& c) {
+         PropertyValue v;
+         v.num = block_double(c, [](const auto& b) { return static_cast<double>(b.column_height); });
+         return v;
+     },
+     [](Command& c, const PropertyValue& v) {
+         if (auto* m = std::get_if<AddMTextCommand>(&c)) {
+             m->block.column_height = std::max(v.num, 0.0);
+         }
+     }},
     {PropertyId::MtMask, "Text", "Background mask", PropEditor::Bool, is_mtext_only,
      [](const Command& c) {
          PropertyValue v;
@@ -1529,6 +1593,10 @@ MatchSlot match_slot_for(PropertyId id) noexcept {
     case PropertyId::MtWidthFactor:
     case PropertyId::MtLineSpacing:
     case PropertyId::MtAttach:
+    case PropertyId::MtColumns:
+    case PropertyId::MtColumnCount:
+    case PropertyId::MtColumnGutter:
+    case PropertyId::MtColumnHeight:
     case PropertyId::MtMask:
     case PropertyId::MtMaskColor:
     case PropertyId::MtMaskOffset:

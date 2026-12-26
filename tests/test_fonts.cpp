@@ -67,9 +67,9 @@ TEST_CASE("text entity + font field stay compact") {
     // TextData grew by its second point and width factor (#42: Align / Fit, 24 B) -- a
     // text is one per string, not a per-vertex struct.
     REQUIRE(sizeof(TextData) <= 88); // and 8 B more for the draw order, transparency and ByBlock
-    REQUIRE(sizeof(MTextBlock) <= 72);
-    REQUIRE(sizeof(LeaderData) <= 112);
-    REQUIRE(sizeof(MLeaderData) <= 152);
+    REQUIRE(sizeof(MTextBlock) <= 120);
+    REQUIRE(sizeof(LeaderData) <= 120);
+    REQUIRE(sizeof(MLeaderData) <= 192);
 }
 
 TEST_CASE("stroke text emits lines; outline text emits filled triangles (one path each)") {

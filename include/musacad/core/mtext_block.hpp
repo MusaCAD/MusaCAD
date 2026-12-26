@@ -32,6 +32,13 @@ struct MTextBlock {
     double mask = 0.0;
     bool mask_colored = false;
     Rgb mask_color{255, 255, 0};
+    /// Columns, each `width` wide: how many there are is given (Static) or follows from the
+    /// text (Dynamic). A column is full at `column_height`; 0: only \N starts the next.
+    enum class Columns : std::uint8_t { None, Static, Dynamic } columns = Columns::None;
+    std::uint16_t column_count = 1; ///< Static
+    double column_gutter = 0.0;
+    double column_height = 0.0;
+    [[nodiscard]] bool in_columns() const noexcept { return columns != Columns::None && width > 0.0; }
     friend bool operator==(const MTextBlock&, const MTextBlock&) = default;
 };
 
