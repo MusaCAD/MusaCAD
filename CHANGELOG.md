@@ -112,6 +112,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   DWG files need a converter, as before; Musa CAD helps you to set one up.
 
 ### Fixed
+- An empty check box can be seen on the dark theme: its frame was darker than the window.
 - `RECTANG` with a rotation puts the far corner at the point picked. The rectangle was turned
   away from it before.
 - Plotting, printing, plot preview and pictures copied to the clipboard from the program's
