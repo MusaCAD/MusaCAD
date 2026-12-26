@@ -18351,6 +18351,13 @@ void MTextCommand::input(CommandContext& ctx, const std::string& text) {
         b.attach = attach_;
         b.rotation = rotation_ + ctx.ucs().angle;
         b.line_spacing = spacing_;
+        if (columns_.columns != core::MTextBlock::Columns::None) {
+            b.columns = columns_.columns;
+            b.width = columns_.width;
+            b.column_gutter = columns_.column_gutter;
+            b.column_count = columns_.column_count;
+            b.column_height = columns_.column_height;
+        }
         core::AddMTextCommand m{b, content, ctx.group_id()};
         m.font = font_;
         ctx.submit(std::move(m));
@@ -18508,11 +18515,59 @@ void MTextCommand::input(CommandContext& ctx, const std::string& text) {
         return;
     }
     case State::Columns:
-        if (!t.empty() && u != "N" && u != "NO COLUMNS") {
-            ctx.echo("Columns are not available yet; the text is one column.");
+        if (u == "N" || u == "NO COLUMNS") {
+            columns_.columns = core::MTextBlock::Columns::None;
+            corner_prompt(ctx);
+            return;
         }
-        corner_prompt(ctx);
+        if (!t.empty() && u != "D" && u != "DYNAMIC" && u != "S" && u != "STATIC") {
+            ctx.echo("Enter Dynamic, Static or No columns.");
+            return;
+        }
+        columns_.columns = u.empty() || u[0] == 'D' ? core::MTextBlock::Columns::Dynamic : core::MTextBlock::Columns::Static;
+        columns_.width = columns_.width > 0.0 ? columns_.width : 30.0 * height_;
+        columns_.column_gutter = columns_.column_gutter > 0.0 ? columns_.column_gutter : 5.0 * height_;
+        columns_.column_count = std::max<std::uint16_t>(columns_.column_count, 2);
+        columns_.column_height = columns_.column_height > 0.0 ? columns_.column_height : 50.0 * height_;
+        state_ = State::ColumnWidth;
+        ctx.set_prompt("Specify column width <" + fmt4(columns_.width) + ">: ");
         return;
+    case State::ColumnWidth:
+    case State::ColumnGutter:
+    case State::ColumnCount:
+    case State::ColumnHeight: {
+        const std::optional<double> v = t.empty() ? std::optional<double>{} : parse_number(t);
+        const bool gutter = state_ == State::ColumnGutter;
+        const bool count = state_ == State::ColumnCount;
+        if (!t.empty() && (!v || (gutter ? *v < 0.0 : *v <= 0.0) || (count && (*v < 1.0 || *v > 1000.0 || *v != std::floor(*v))))) {
+            ctx.echo(count ? "Requires a whole number." : "Requires a positive value.");
+            return;
+        }
+        const auto ask_height = [&] {
+            state_ = State::ColumnHeight;
+            ctx.set_prompt("Specify column height <" + fmt4(columns_.column_height) + ">: ");
+        };
+        if (state_ == State::ColumnWidth) {
+            columns_.width = v.value_or(columns_.width);
+            state_ = State::ColumnGutter;
+            ctx.set_prompt("Specify gutter width <" + fmt4(columns_.column_gutter) + ">: ");
+        } else if (gutter) {
+            columns_.column_gutter = v.value_or(columns_.column_gutter);
+            if (columns_.columns == core::MTextBlock::Columns::Static) {
+                state_ = State::ColumnCount;
+                ctx.set_prompt("Enter number of columns <" + std::to_string(columns_.column_count) + ">: ");
+            } else {
+                ask_height();
+            }
+        } else if (count) {
+            columns_.column_count = static_cast<std::uint16_t>(v.value_or(columns_.column_count));
+            ask_height();
+        } else {
+            columns_.column_height = v.value_or(columns_.column_height);
+            corner_prompt(ctx);
+        }
+        return;
+    }
     }
 }
 

@@ -339,7 +339,7 @@ TEST_CASE("MTEXT paragraph codes: indents, tabs, alignment and line spacing") {
     REQUIRE(plain.lines.size() == 2);
 
     // Left indent 2 text heights, the first line back out of it.
-    const auto hung = text::layout_mtext(b, "\\pi-2,l2,t2;1.^IFirst one that goes on and on to wrap");
+    const auto hung = text::layout_mtext(b, "\\pi-2,l2,t2;1.^IFirst one that goes on and on and on until it has to wrap to the next line");
     REQUIRE(hung.lines.size() >= 2);
     CHECK(left_of(hung.lines[1]) - left_of(hung.lines[0]) == Approx(4.0));
 
@@ -397,4 +397,98 @@ TEST_CASE("MTEXT background mask: drawn behind the text, kept in both formats") 
     }
     CHECK(lo == Approx(10.0 - 1.0)); // half a text height past the text
     CHECK(hi > 10.0 + 2.0);
+}
+
+namespace {
+MTextBlock in_columns(MTextBlock::Columns kind) {
+    MTextBlock b;
+    b.pos = {100, 200};
+    b.height = 2.0;
+    b.width = 40.0;
+    b.columns = kind;
+    b.column_count = 3;
+    b.column_gutter = 8.0;
+    b.column_height = 12.0; // lines are 2 * 5/3 apart: four of them
+    return b;
+}
+const char* const kTenLines = "L1\nL2\nL3\nL4\nL5\nL6\nL7\nL8\nL9\nL10";
+} // namespace
+
+TEST_CASE("MTEXT columns: full ones go on in the next, and \\N starts one") {
+    const MTextBlock dynamic = in_columns(MTextBlock::Columns::Dynamic);
+    const auto lay = text::layout_mtext(dynamic, kTenLines);
+    REQUIRE(lay.lines.size() == 10);
+    CHECK(lay.lines[3].origin.x == Approx(100.0));
+    CHECK(lay.lines[4].origin.x == Approx(148.0)); // L5: the second column's first
+    CHECK(lay.lines[4].origin.y == Approx(lay.lines[0].origin.y));
+    CHECK(lay.lines[8].origin.x == Approx(196.0));
+    CHECK(lay.box_w == Approx(3 * 40.0 + 2 * 8.0));
+
+    MTextBlock two = in_columns(MTextBlock::Columns::Static);
+    two.column_count = 2; // the last column takes what is left
+    const auto rest = text::layout_mtext(two, kTenLines);
+    CHECK(rest.lines[9].origin.x == Approx(148.0));
+    CHECK(rest.box_w == Approx(88.0));
+    CHECK(rest.box_h > 12.0);
+
+    const auto broken = text::layout_mtext(dynamic, "A\\NB\nC:\\Temp {1}");
+    REQUIRE(broken.lines.size() == 3);
+    CHECK(broken.lines[1].origin.x == Approx(148.0));
+    CHECK(broken.lines[2].text == "C:\\Temp {1}"); // no codes: what looks like one is text
+    const auto coded = text::layout_mtext(dynamic, "{\\H3;A}\\NB");
+    REQUIRE(coded.lines.size() == 2);
+    CHECK(coded.lines[1].origin.x == Approx(148.0));
+}
+
+TEST_CASE("MTEXT columns: as texts of their own they look the same") {
+    for (const std::uint8_t attach : {std::uint8_t{0}, std::uint8_t{4}, std::uint8_t{8}}) {
+        CAPTURE(int{attach});
+        MTextBlock b = in_columns(MTextBlock::Columns::Dynamic);
+        b.attach = attach;
+        b.rotation = 0.3;
+        const std::string content = "\\pl2;One {\\H3;big} word and \\S1/2; more words to wrap around\\P\\pi0,l0;Two {\\C1;red \\{x\\}}\\NThree\\PFour";
+        const auto whole = text::layout_mtext(b, content);
+        const auto parts = text::mtext_columns(b, content);
+        REQUIRE(parts.size() >= 2);
+        std::vector<Vec2> segments;
+        for (const text::MTextColumn& part : parts) {
+            CHECK(part.next.empty() == (&part == &parts.back()));
+            const bool codes = text::has_mtext_codes(part.content);
+            const auto one = text::layout_mtext(part.block, codes ? part.content : text::mtext_plain(part.content, true));
+            segments.insert(segments.end(), one.segments.begin(), one.segments.end());
+        }
+        REQUIRE(segments.size() == whole.segments.size());
+        double off = 0.0;
+        for (std::size_t i = 0; i < segments.size(); ++i) {
+            off = std::max(off, distance(segments[i], whole.segments[i]));
+        }
+        CHECK(off < 1e-6);
+    }
+}
+
+TEST_CASE("MTEXT columns are kept in the drawing file and in every version of DXF") {
+    using namespace musacad::core::io;
+    for (const auto kind : {MTextBlock::Columns::Static, MTextBlock::Columns::Dynamic}) {
+        Document doc;
+        doc.mtexts.push_back(DocMText{in_columns(kind), kTenLines, {}});
+        doc.mtexts.push_back(DocMText{MTextBlock{}, "after", {}});
+        const auto drawn = text::layout_mtext(doc.mtexts[0].block, kTenLines);
+        for (const int version : {0, 2000, 2013, 2018}) {
+            CAPTURE(version);
+            Document back;
+            REQUIRE((version == 0 ? parse_native(serialize_native(doc), back).ok
+                                  : parse_dxf(serialize_dxf(doc, static_cast<DxfVersion>(version)), back).ok));
+            REQUIRE(back.mtexts.size() == 2);
+            const MTextBlock& b = back.mtexts[0].block;
+            CHECK(b.columns == kind);
+            CHECK(b.width == Approx(40.0));
+            CHECK(b.column_gutter == Approx(8.0));
+            CHECK(b.column_height == Approx(12.0));
+            CHECK(back.mtexts[0].content == kTenLines);
+            const auto again = text::layout_mtext(b, back.mtexts[0].content);
+            REQUIRE(again.lines.size() == drawn.lines.size());
+            CHECK(distance(again.lines[9].origin, drawn.lines[9].origin) < 1e-6);
+            CHECK(back.mtexts[1].block.columns == MTextBlock::Columns::None);
+        }
+    }
 }

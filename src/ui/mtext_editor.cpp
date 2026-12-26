@@ -85,6 +85,13 @@ QTextCharFormat plain_format(QTextCharFormat f) {
     return f;
 }
 
+/// The next column starts after this paragraph: shown as a line under it.
+void mark_column_break(QTextCursor& cursor) {
+    QTextBlockFormat f = cursor.blockFormat();
+    f.setProperty(QTextFormat::BlockTrailingHorizontalRulerWidth, QTextLength(QTextLength::PercentageLength, 100));
+    cursor.setBlockFormat(f);
+}
+
 // The settings of a paragraph as a \\p code's argument; "" for the usual ones.
 QString paragraph_code(const QTextBlockFormat& f) {
     QStringList items;
@@ -351,6 +358,16 @@ MTextEditor::MTextEditor(const QString& source, double height, const QString& fo
     paragraph_menu->addAction(Text::tr("Numbers"), this, [this] { set_list(2); });
     paragraph_menu->addAction(Text::tr("No list"), this, [this] { set_list(0); });
     paragraph_menu->addSeparator();
+    paragraph_menu->addAction(Text::tr("Column break"), this, [this] {
+        QTextCursor c = editor_->textCursor();
+        c.beginEditBlock();
+        const QTextBlockFormat f = c.blockFormat();
+        mark_column_break(c);
+        c.insertBlock(f);
+        c.endEditBlock();
+        editor_->setTextCursor(c);
+        editor_->setFocus();
+    });
     paragraph_menu->addAction(Text::tr("Indents..."), this, [this] { edit_paragraph(); });
     paragraphs->setMenu(paragraph_menu);
     styles->addWidget(paragraphs);
@@ -662,6 +679,11 @@ bool MTextEditor::load_formatted(QTextDocument* document, const QString& source,
         if (c == QLatin1Char('~')) { run += QChar(0xa0); continue; }
         flush();
         if (c == QLatin1Char('P')) { new_paragraph(); continue; }
+        if (c == QLatin1Char('N')) { // the next column: a line is drawn where this one ends
+            mark_column_break(cursor);
+            new_paragraph();
+            continue;
+        }
         auto& f = stack.back();
         if (QStringLiteral("LlOoKk").contains(c)) {
             if (c.toUpper() == QLatin1Char('L')) f.setFontUnderline(c.isUpper());
@@ -730,7 +752,9 @@ QString MTextEditor::text() const {
     QString result;
     QString settings; // of the paragraph before
     for (auto block = editor_->document()->begin(); block.isValid(); block = block.next()) {
-        if (block != editor_->document()->begin()) result += QStringLiteral("\\P");
+        if (block != editor_->document()->begin()) {
+            result += block.previous().blockFormat().hasProperty(QTextFormat::BlockTrailingHorizontalRulerWidth) ? QStringLiteral("\\N") : QStringLiteral("\\P");
+        }
         if (const QString own = paragraph_code(block.blockFormat()); own != settings) {
             // They go on into the next paragraph, so the usual ones are said first.
             result += QStringLiteral("\\p") + (settings.isEmpty() ? QString() : QStringLiteral("i0,l0,r0,q*,s*,b0,a0,t") + (own.isEmpty() ? QString() : QStringLiteral(","))) + own + QLatin1Char(';');

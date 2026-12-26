@@ -56,6 +56,10 @@ enum class PropertyId : std::uint16_t {
     MtLineSpacing,
     MtAttach, ///< 0..8 = TL,TC,TR,ML,MC,MR,BL,BC,BR
     MtWidth,  ///< MTEXT defined wrap width
+    MtColumns,      ///< MTEXT: "None", "Static" or "Dynamic"
+    MtColumnCount,
+    MtColumnGutter,
+    MtColumnHeight,
     MtMask,      ///< MTEXT: its background mask, on or off
     MtMaskColor, ///< the mask's colour: "Background", an index or r,g,b
     MtMaskOffset, ///< how far it reaches, 1 to 5

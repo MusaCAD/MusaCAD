@@ -1930,8 +1930,9 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
     // MTEXT: standard group codes (read by AutoCAD/LibreCAD).
     const auto emit_mtext = [&](const MTextBlock& b, const std::string& content,
                                 const EntityProps& props, const std::string& font = {}) {
+        std::optional<std::string> columns_2018;
         code(s, 0, "MTEXT");
-        emit_props(s, doc, props);
+        const std::uint64_t handle = emit_props(s, doc, props);
         code(s, 100, "AcDbMText");
         code_d(s, 10, b.pos.x);
         code_d(s, 20, b.pos.y);
@@ -1976,6 +1977,30 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
             code_i(s, 73, 1); // at least: a taller line takes more
             code_d(s, 44, b.line_spacing);
         }
+        if (b.in_columns() && g_version >= DxfVersion::R2018) {
+            const text::MTextLayout lay = text::layout_mtext(b, content);
+            columns_2018 = "";
+            std::string& e = *columns_2018;
+            code(e, 101, "Embedded Object");
+            code_i(e, 70, b.attach + 1);
+            code_d(e, 10, std::cos(b.rotation));
+            code_d(e, 20, std::sin(b.rotation));
+            code_d(e, 30, 0.0);
+            code_d(e, 11, b.pos.x);
+            code_d(e, 21, b.pos.y);
+            code_d(e, 31, 0.0);
+            code_d(e, 40, b.width);
+            code_d(e, 41, b.column_height);
+            code_d(e, 42, lay.box_w);
+            code_d(e, 43, lay.box_h);
+            const bool dynamic = b.columns == MTextBlock::Columns::Dynamic;
+            code_i(e, 71, dynamic ? 2 : 1);
+            code_i(e, 72, dynamic ? 0 : b.column_count); // a dynamic one's follows from the text
+            code_d(e, 44, b.width);
+            code_d(e, 45, b.column_gutter);
+            code_i(e, 73, dynamic ? 1 : 0);
+            code_i(e, 74, 0);
+        }
         if (b.mask > 0.0 && g_version >= DxfVersion::R2004) {
             code_i(s, 90, b.mask_colored ? 1 : 3); // filled; 2: in the drawing's background colour
             code_i(s, 63, 7);
@@ -1984,9 +2009,51 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
             }
             code_d(s, 45, b.mask);
         }
+        if (columns_2018) {
+            s += *columns_2018; // after everything else of its own
+        }
+        return handle;
     };
     for (const DocMText& m : doc.mtexts) {
-        emit_mtext(m.block, m.content, m.props, m.font);
+        if (!m.block.in_columns() || g_version >= DxfVersion::R2018) {
+            emit_mtext(m.block, m.content, m.props, m.font);
+            continue;
+        }
+        // Before 2018 each column is a text, and the first names the others.
+        const auto columns = text::mtext_columns(m.block, m.content, nullptr, m.font);
+        std::vector<std::uint64_t> others;
+        for (std::size_t i = 1; i < columns.size(); ++i) {
+            EntityProps props = m.props;
+            props.set_annotative(false);
+            others.push_back(emit_mtext(columns[i].block, columns[i].content + columns[i].next, props, m.font));
+        }
+        emit_mtext(columns[0].block, columns[0].content + columns[0].next, m.props, m.font);
+        std::string x;
+        code(x, 1001, "ACAD");
+        const bool dynamic = m.block.columns == MTextBlock::Columns::Dynamic;
+        code(x, 1000, "ACAD_MTEXT_COLUMN_INFO_BEGIN");
+        for (const auto& [var, value] : {std::pair<int, long>{75, dynamic ? 2 : 1}, {79, dynamic ? 1 : 0},
+                                         {76, static_cast<long>(columns.size())}, {78, 0}}) {
+            code_i(x, 1070, var);
+            code_i(x, 1070, value);
+        }
+        code_i(x, 1070, 48);
+        code_d(x, 1040, m.block.width);
+        code_i(x, 1070, 49);
+        code_d(x, 1040, m.block.column_gutter);
+        code(x, 1000, "ACAD_MTEXT_COLUMN_INFO_END");
+        code(x, 1000, "ACAD_MTEXT_COLUMNS_BEGIN");
+        code_i(x, 1070, 47);
+        code_i(x, 1070, static_cast<long>(columns.size()));
+        for (const std::uint64_t h : others) {
+            code(x, 1005, handle_hex(h));
+        }
+        code(x, 1000, "ACAD_MTEXT_COLUMNS_END");
+        code(x, 1000, "ACAD_MTEXT_DEFINED_HEIGHT_BEGIN");
+        code_i(x, 1070, 46);
+        code_d(x, 1040, m.block.column_height);
+        code(x, 1000, "ACAD_MTEXT_DEFINED_HEIGHT_END");
+        g_xdata = x + g_xdata;
     }
     // MLEADER: full MLEADER block is heavy; write a readable LEADER (the leader
     // line via vertices) + an MTEXT label. Round-trips through Musa via the native
@@ -3121,7 +3188,7 @@ double getd(const std::vector<Pair>& body, int c, double def = 0.0) {
 // An MTEXT's content as Musa CAD keeps it: its format codes as AutoCAD wrote them (they
 // are drawn: heights, colours, fonts, underlines, stacked fractions), its paragraphs \P as
 // line breaks, a ^I tab as a space and ^J as a line break.
-std::string mtext_from_dxf(const std::string& in) {
+std::string mtext_from_dxf(const std::string& in, bool columns = false) {
     std::string out;
     out.reserve(in.size());
     for (std::size_t i = 0; i < in.size(); ++i) {
@@ -3145,7 +3212,14 @@ std::string mtext_from_dxf(const std::string& in) {
     }
     // Codes the plain layout would show as text (\~, \\, braces, a lone toggle) when no
     // other code makes the text formatted: read, as they were before.
-    return text::has_mtext_codes(out) ? out : text::mtext_plain(out, true);
+    if (text::has_mtext_codes(out)) {
+        return out;
+    }
+    std::string plain = text::mtext_plain(out, true);
+    for (std::size_t at = columns ? std::string::npos : plain.find("\\N"); at != std::string::npos; at = plain.find("\\N", at)) {
+        plain.replace(at, 2, "\n"); // no columns to break
+    }
+    return plain;
 }
 
 /// An angular dimension as the model keeps it: `a` the vertex, the angle the
@@ -3248,6 +3322,35 @@ IoResult parse_dxf(const std::string& text, Document& out) {
         }
         if (p.value.find("\\U+") != std::string::npos) {
             p.value = dxf_unescape_unicode(p.value);
+        }
+    }
+
+    // Before 2018 a text in columns is a text for each, the first naming the others by handle.
+    std::map<std::string, std::string> column_texts;
+    for (std::size_t k = 0; k + 1 < pairs.size(); ++k) {
+        if (pairs[k].code == 1000 && pairs[k].value == "ACAD_MTEXT_COLUMNS_BEGIN") {
+            for (++k; k < pairs.size() && pairs[k].code != 1000; ++k) {
+                if (pairs[k].code == 1005) {
+                    column_texts.emplace(pairs[k].value, std::string());
+                }
+            }
+        }
+    }
+    for (std::size_t k = 0; !column_texts.empty() && k < pairs.size(); ++k) {
+        if (pairs[k].code != 0 || pairs[k].value != "MTEXT") {
+            continue;
+        }
+        std::string handle;
+        std::string raw;
+        for (std::size_t j = k + 1; j < pairs.size() && pairs[j].code != 0 && pairs[j].code != 101; ++j) {
+            if (pairs[j].code == 5) {
+                handle = pairs[j].value;
+            } else if (pairs[j].code == 3 || pairs[j].code == 1) {
+                raw += pairs[j].value;
+            }
+        }
+        if (const auto at = column_texts.find(handle); at != column_texts.end()) {
+            at->second = raw;
         }
     }
 
@@ -4062,8 +4165,70 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 ++skipped[type];
                 return;
             }
+            if (const std::string* own = find(body, 5); own != nullptr && column_texts.contains(*own)) {
+                return; // a column of the text that names it
+            }
             DocMText m;
             m.props = props_of(body);
+            // The columns: an embedded object (2018), whose codes mean other things, or XDATA.
+            std::vector<Pair> embedded;
+            std::vector<std::string> others;
+            const auto own_end = std::find_if(body.begin(), body.end(), [](const Pair& p) { return p.code == 101; });
+            const std::vector<Pair> own_codes(body.begin(), own_end);
+            if (own_end != body.end()) {
+                embedded.assign(own_end, std::find_if(own_end, body.end(), [](const Pair& p) { return p.code >= 1000; }));
+                if (const std::string* kind = find(embedded, 71)) {
+                    const long t = to_l(*kind);
+                    m.block.columns = t == 1 ? MTextBlock::Columns::Static : t == 2 ? MTextBlock::Columns::Dynamic : MTextBlock::Columns::None;
+                }
+                m.block.column_gutter = getd(embedded, 45, 0.0);
+                m.block.column_height = getd(embedded, 41, 0.0);
+                if (m.block.column_height <= 0.0) {
+                    m.block.column_height = getd(embedded, 46, 0.0); // columns of different heights: the first's
+                }
+                if (const std::string* count = find(embedded, 72)) {
+                    m.block.column_count = static_cast<std::uint16_t>(std::clamp(to_l(*count), 1L, 1000L));
+                }
+            }
+            for (std::size_t k = 0; k + 1 < body.size(); ++k) {
+                if (body[k].code != 1000) {
+                    continue;
+                }
+                if (body[k].value == "ACAD_MTEXT_COLUMN_INFO_BEGIN") {
+                    for (std::size_t j = k + 1; j + 1 < body.size() && body[j].code != 1000; j += 2) {
+                        const double v = to_d(body[j + 1].value);
+                        switch (to_l(body[j].value)) {
+                        case 75:
+                            m.block.columns = v == 1.0 ? MTextBlock::Columns::Static : v == 2.0 ? MTextBlock::Columns::Dynamic : MTextBlock::Columns::None;
+                            break;
+                        case 76:
+                            m.block.column_count = static_cast<std::uint16_t>(std::clamp(v, 1.0, 1000.0));
+                            break;
+                        case 49:
+                            m.block.column_gutter = v;
+                            break;
+                        case 50: // so many heights follow
+                            if (j + 2 < body.size() && body[j + 2].code == 1040) {
+                                m.block.column_height = to_d(body[j + 2].value);
+                            }
+                            j = body.size();
+                            break;
+                        default:
+                            break;
+                        }
+                    }
+                } else if (body[k].value == "ACAD_MTEXT_COLUMNS_BEGIN") {
+                    for (std::size_t j = k + 1; j < body.size() && body[j].code != 1000; ++j) {
+                        if (body[j].code == 1005) {
+                            others.push_back(body[j].value);
+                        }
+                    }
+                } else if (body[k].value == "ACAD_MTEXT_DEFINED_HEIGHT_BEGIN" && k + 2 < body.size() && body[k + 2].code == 1040) {
+                    m.block.column_height = to_d(body[k + 2].value);
+                }
+            }
+            m.block.column_gutter = std::max(m.block.column_gutter, 0.0);
+            m.block.column_height = std::max(m.block.column_height, 0.0);
             m.block.pos = {getd(body, 10), getd(body, 20)};
             m.block.height = getd(body, 40, 2.5);
             m.block.width = getd(body, 41, 0.0);
@@ -4072,13 +4237,13 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 const long att = to_l(*a) - 1; // DXF 1..9 -> 0..8
                 m.block.attach = static_cast<std::uint8_t>(att < 0 ? 0 : att);
             }
-            if (const std::string* ls = find(body, 44)) { // line-spacing factor
+            if (const std::string* ls = find(own_codes, 44)) { // line-spacing factor
                 if (const double f = to_d(*ls); f > 0.0) {
                     m.block.line_spacing = f;
                 }
             }
-            if (const std::string* fill = find(body, 90); fill != nullptr && (to_l(*fill) & 3) != 0) {
-                m.block.mask = std::clamp(getd(body, 45, 1.5), 1.0, 5.0);
+            if (const std::string* fill = find(own_codes, 90); fill != nullptr && (to_l(*fill) & 3) != 0) {
+                m.block.mask = std::clamp(getd(own_codes, 45, 1.5), 1.0, 5.0);
                 if ((to_l(*fill) & 2) == 0) {
                     m.block.mask_colored = true;
                     if (const std::string* own = find(body, 421)) {
@@ -4101,7 +4266,18 @@ IoResult parse_dxf(const std::string& text, Document& out) {
             if (const std::string* c = find(body, 1)) {
                 raw += *c;
             }
-            m.content = mtext_from_dxf(raw);
+            for (const std::string& h : others) {
+                const auto at = column_texts.find(h);
+                if (at == column_texts.end() || at->second.empty()) {
+                    continue;
+                }
+                // The next column goes on where this one ends.
+                if (!raw.empty() && raw.back() != ' ' && !raw.ends_with("\\P") && !raw.ends_with("\\N")) {
+                    raw += m.block.column_height > 0.0 ? " " : "\\N";
+                }
+                raw += at->second;
+            }
+            m.content = mtext_from_dxf(raw, m.block.in_columns());
             m.font = font_of_entity(body);
             sink.mtexts->push_back(std::move(m));
             return;

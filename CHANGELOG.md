@@ -29,8 +29,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   exact (#45).
 - MTEXT editor: fractions, tolerances and fields are shown and edited in place, with buttons for
   **Stack**, **Field...** and **Paragraph** (alignment, bullets, numbers and indents). Indents,
-  tabs and line spacing of AutoCAD's paragraphs are drawn. A text can have a background mask
-  (#43).
+  tabs and line spacing of AutoCAD's paragraphs are drawn. A text can have a background mask,
+  and columns: a number of them, or as many as the text needs (#43).
 - Annotation scaling. Annotative text, dimensions, leaders, tolerances, hatches and blocks have
   one size on paper: `CANNOSCALE`, or the scale on the status bar, sizes them in model space,
   and each layout viewport shows them for its own scale. Turn **Annotative** on in Properties,

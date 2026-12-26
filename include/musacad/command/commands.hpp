@@ -5407,7 +5407,7 @@ public:
     bool free_text() const override { return !done_ && state_ == State::Content; }
 
 private:
-    enum class State { First, Second, Content, Height, Justify, SpacingType, Spacing, Rotation, Style, Width, Columns };
+    enum class State { First, Second, Content, Height, Justify, SpacingType, Spacing, Rotation, Style, Width, Columns, ColumnWidth, ColumnGutter, ColumnCount, ColumnHeight };
     void corner_prompt(CommandContext& ctx);
     void place(CommandContext& ctx, core::Vec2 other);
     State state_ = State::First;
@@ -5420,6 +5420,7 @@ private:
     double rotation_ = 0.0;
     double spacing_ = 1.0;
     std::uint8_t attach_ = 0;
+    core::MTextBlock columns_{}; ///< the columns asked for
     std::string font_;
     bool done_ = false;
 };

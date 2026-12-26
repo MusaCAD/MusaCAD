@@ -178,6 +178,8 @@ void scale_annotation(Command& object, double ratio) {
             } else if constexpr (std::is_same_v<T, AddMTextCommand>) {
                 x.block.height *= ratio;
                 x.block.width *= ratio;
+                x.block.column_gutter *= ratio;
+                x.block.column_height *= ratio;
             } else if constexpr (std::is_same_v<T, AddLeaderCommand>) {
                 x.text_height *= ratio;
                 x.overrides.scale *= ratio;
