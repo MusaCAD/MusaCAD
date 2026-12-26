@@ -32,6 +32,11 @@ struct BlockParameter {
         Rotation,   ///< an angle about `a`; `b` is where its grip is
         Flip,       ///< mirrored about the line `a`-`b`, or not
         Visibility, ///< one of `states`; `a` is where its grip is
+        // An array's (BlockArray): not for the Block Editor to give.
+        Count,   ///< how many: a whole number from 1
+        Spacing, ///< a distance either way, from one to the next
+        Sweep,   ///< the angle a polar array fills: up to a full turn either way
+        Switch,  ///< 1 yes, 0 no
     };
     Kind kind = Kind::Linear;
     std::string name; ///< what Properties calls it; no two of a block's are the same
@@ -60,9 +65,28 @@ struct BlockAction {
     friend bool operator==(const BlockAction&, const BlockAction&) = default;
 };
 
+/// An associative array (ARRAYRECT, ARRAYPOLAR, ARRAYPATH): the block holds the objects of one
+/// item, and the array's numbers are its parameters, so a reference has its own, in this order:
+///   Rectangular  Columns, Column spacing, Rows, Row spacing
+///   Polar        Items, Fill angle, Rows, Row spacing, Rotate items
+///   Path         Items, Item spacing (0: spread over the whole path), Rows, Row spacing, Align items
+struct BlockArray {
+    enum class Kind : std::uint8_t { None, Rectangular, Polar, Path };
+    Kind kind = Kind::None;
+    Vec2 base{};        ///< the first item's base point
+    Vec2 center{};      ///< Polar
+    double angle = 0.0; ///< Rectangular: the rows' direction
+    std::vector<Vec2> path; ///< Path: the curve, as points; the first item is at its start
+    friend bool operator==(const BlockArray&, const BlockArray&) = default;
+};
+
+/// The most objects in one array.
+inline constexpr std::size_t kArrayItemLimit = 100000;
+
 struct DynamicBlock {
     std::vector<BlockParameter> parameters;
     std::vector<BlockAction> actions;
+    BlockArray array{};
     [[nodiscard]] bool empty() const noexcept { return parameters.empty(); }
     friend bool operator==(const DynamicBlock&, const DynamicBlock&) = default;
 };
@@ -84,11 +108,31 @@ using ParameterValues = std::vector<Vec2>;
 /// The block as a reference with these values shows it: its content only (no parameters).
 [[nodiscard]] BlockDef evaluate_dynamic(const BlockDef& def, const ParameterValues& values);
 
+/// The parameters of an array of this kind, in their order.
+[[nodiscard]] std::vector<BlockParameter> array_parameters(BlockArray::Kind kind);
+
+/// Where the items are: each turned by `turn` about the array's base point, then moved. The
+/// first is the item itself. At most `most` of them.
+struct ArrayPlace {
+    Vec2 move{};
+    double turn = 0.0;
+};
+[[nodiscard]] std::vector<ArrayPlace> array_places(const BlockArray& array, const ParameterValues& values,
+                                                   std::size_t most);
+/// Whether an array with these values has no more than kArrayItemLimit objects.
+[[nodiscard]] bool array_items_fit(const BlockDef& def, const ParameterValues& values);
+/// "Array (Rectangular)", as AutoCAD's Properties and LIST name it.
+[[nodiscard]] std::string_view array_kind_name(BlockArray::Kind kind);
+
+/// Turns a block's objects about `about`, then moves them.
+void move_block_content(BlockDef& def, Vec2 about, double turn, Vec2 move);
+
 /// The parameters where a reference with these values has them, for their grips.
 struct PlacedParameter {
     Vec2 a{};
     Vec2 b{};              ///< as the parameter's, now
     Vec2 grip{};           ///< the parameter's grip
+    bool no_grip = false;  ///< it has none: Properties sets it
     bool mirrored = false; ///< an odd number of flips took it along: its angle runs the other way
 };
 [[nodiscard]] std::vector<PlacedParameter> placed_parameters(const DynamicBlock& d, const ParameterValues& values);

@@ -4765,8 +4765,11 @@ public:
     bool in_selection_phase() const override { return !done_ && state_ == State::Select; }
     bool selection_removing() const override { return select_.removing(); }
     void selection_gesture(CommandContext& ctx) override;
+    /// ARRAYASSOCIATIVITY: whether ARRAY makes one associative array or separate copies.
+    static bool& associativity() noexcept { return s_associative_; }
 
 private:
+    inline static bool s_associative_ = true;
     enum class State { Select, Type, Center, PathPick, Main, Ask };
     /// The questions an option asks, in turn.
     enum class Q {
@@ -4819,6 +4822,31 @@ private:
     core::Vec2 tangent_from_{};       ///< Tangent direction's first point
     std::optional<double> tangent_{}; ///< ... and the direction to its second; none: Normal
     std::optional<core::Vec2> base_{};
+    bool done_ = false;
+};
+
+/// ARRAYEDIT: the numbers of an associative array, one option at a time, and [Source], which
+/// opens its objects in the Block Editor.
+class ArrayEditCommand final : public ICommand {
+public:
+    std::string name() const override { return "ARRAYEDIT"; }
+    void start(CommandContext& ctx) override;
+    void input(CommandContext& ctx, const std::string& text) override;
+    void cancel(CommandContext& ctx) override;
+    bool done() const override { return done_; }
+    bool wants_selection() const override { return false; }
+    bool in_selection_phase() const override { return !done_ && select_.active(); }
+    bool selection_removing() const override { return select_.removing(); }
+
+private:
+    enum class Q { Main, First, Spacing, Total, Between, Fill, Rows, RowSpacing, RowTotal, Method, Turn };
+    void begin(CommandContext& ctx);
+    void ask(CommandContext& ctx, Q q);
+    void set(CommandContext& ctx, std::size_t parameter, double value);
+    void answer(CommandContext& ctx, const std::string& t);
+    SelectObjectsPhase select_;
+    core::SelectedArray array_;
+    Q q_ = Q::Main;
     bool done_ = false;
 };
 

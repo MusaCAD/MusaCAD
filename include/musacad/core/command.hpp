@@ -1188,6 +1188,9 @@ struct ArrayRectCommand {
     std::uint64_t group = 0;
     /// dx and dy one and a half times the selection's width and height (ARRAYRECT's default).
     bool auto_spacing = false;
+    bool associative = false; ///< one object, an associative array (BlockArray), in place of copies
+    Vec2 base{};              ///< its base point; the centre of the selection's extents without one
+    bool has_base = false;
 };
 
 /// Polar array of the selection: `count` copies around `center` spanning
@@ -1210,6 +1213,7 @@ struct ArrayPolarCommand {
     Vec2 base{};
     bool has_base = false;
     bool own_anchors = false;
+    bool associative = false; ///< as ArrayRectCommand's
 };
 
 /// Path array of the selection (AutoCAD ARRAYPATH): distribute `count` items along the
@@ -1240,6 +1244,7 @@ struct ArrayPathCommand {
     /// Tangent direction (#51): the direction (radians) in the selection that is set along the
     /// path at the first item, every item turned with it. None: the selection as drawn.
     std::optional<double> tangent;
+    bool associative = false; ///< as ArrayRectCommand's
 };
 
 /// -HATCHEDIT on the selected hatches: Disassociate (they no longer follow their

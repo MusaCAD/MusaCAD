@@ -30,6 +30,7 @@
 #include <map>
 #include <span>
 #include <optional>
+#include <random>
 #include <unordered_set>
 #include <utility>
 #include <variant>
@@ -5438,6 +5439,11 @@ std::string GeometryEngine::list_block(EntityHandle h) const {
     const std::string layer =
         pr != nullptr && pr->layer < store_.layers().size() ? store_.layers()[pr->layer].name : "?";
     std::string kind = store_.is_wipeout(h) ? "Wipeout" : kind_name(h.kind);
+    if (const std::optional<DynamicReference> ref = dynamic_reference(h)) {
+        if (const BlockArray::Kind array = store_.block(ref->source)->dynamic.array.kind; array != BlockArray::Kind::None) {
+            kind = array_kind_name(array);
+        }
+    }
     for (char& ch : kind) {
         ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
     }
@@ -6573,8 +6579,9 @@ void GeometryEngine::apply_array_preview(const ArrayPreviewCommand& c) {
     array_sink_ = &array_preview_;
     bool valid = false;
     if (c.type == 1) {
-        const Vec2 sp = c.rect.auto_spacing ? array_default_spacing() : Vec2{c.rect.dx, c.rect.dy};
-        valid = apply_array_rect(c.rect.rows, c.rect.cols, sp.x, sp.y, c.rect.angle, 0);
+        ArrayRectCommand rect = c.rect;
+        rect.group = 0;
+        valid = apply_array_rect(rect);
     } else if (c.type == 2) {
         ArrayPolarCommand polar = c.polar;
         polar.group = 0;
@@ -6589,8 +6596,98 @@ void GeometryEngine::apply_array_preview(const ArrayPreviewCommand& c) {
     }
 }
 
-bool GeometryEngine::apply_array_rect(int rows, int cols, double dx, double dy, double angle,
-                                      std::uint64_t group) {
+std::optional<Vec2> GeometryEngine::selection_centre() const {
+    Vec2 lo{0, 0};
+    Vec2 hi{0, 0};
+    bool any = false;
+    for (const EntityHandle h : selection_) {
+        Vec2 l;
+        Vec2 g;
+        if (store_.is_valid(h) && entity_aabb(store_, h, l, g)) {
+            lo = any ? Vec2{std::min(lo.x, l.x), std::min(lo.y, l.y)} : l;
+            hi = any ? Vec2{std::max(hi.x, g.x), std::max(hi.y, g.y)} : g;
+            any = true;
+        }
+    }
+    return any ? std::optional<Vec2>{(lo + hi) * 0.5} : std::nullopt;
+}
+
+bool GeometryEngine::make_array_object(BlockArray array, ParameterValues values, Vec2 from, double turn,
+                                       std::uint64_t group) {
+    BlockDef def;
+    std::vector<EntityHandle> taken;
+    int skipped = 0;
+    collect_block_content(selection_, def.content, taken, skipped);
+    if (taken.empty() || skipped > 0 || !def.content.attdefs.empty()) {
+        return false;
+    }
+    def.base = array.base;
+    def.units = store_.units().insunits;
+    if (turn != 0.0 || from != array.base) {
+        move_block_content(def, from, turn, array.base - from);
+    }
+    def.dynamic.parameters = array_parameters(array.kind);
+    def.dynamic.array = std::move(array);
+    // Its reference is on the objects' own layer, or on layer 0 when some are on it: an object
+    // on layer 0 takes its reference's layer, and has to look as it did.
+    const EntityProps* first = store_.props(taken.front());
+    EntityProps props{};
+    props.set_space(first->space());
+    props.layer = first->layer;
+    for (const EntityHandle h : taken) {
+        const std::uint16_t layer = store_.props(h)->layer;
+        if (layer == 0) {
+            props.layer = 0;
+            break;
+        }
+        if (layer != props.layer) {
+            props.layer = store_.current_layer();
+        }
+    }
+    const auto used = [&](const std::string& name) {
+        for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
+            if (same_table_name(store_.block(i)->name, name)) {
+                return true;
+            }
+        }
+        return false;
+    };
+    // A number of its own, so an array pasted into another drawing does not meet a namesake.
+    std::random_device random;
+    do {
+        def.name = "*U" + std::to_string(random());
+    } while (used(def.name));
+    const Vec2 at = def.base;
+    const std::uint16_t source = store_.add_block(def);
+    const std::uint16_t block = dynamic_instance(source, std::move(values));
+    for (const EntityHandle h : taken) {
+        const Command original = capture_entity(h);
+        remove_indexed(h);
+        push_erase_item(group, h, original);
+    }
+    const Command made = AddInsertCommand{block, at, 1.0, 1.0, 0.0, 0, props, {}};
+    const EntityHandle nh = create_indexed(made);
+    push_create_item(group, nh, made);
+    selection_ = {nh};
+    redo_.clear();
+    geom_dirty_ = true;
+    dirty_ = true;
+    return true;
+}
+
+namespace {
+constexpr const char* kNoArrayObject =
+    " The items are separate objects: some of the selection cannot be in an associative array.";
+} // namespace
+
+bool GeometryEngine::apply_array_rect(const ArrayRectCommand& c) {
+    const Vec2 spacing = c.auto_spacing ? array_default_spacing() : Vec2{c.dx, c.dy};
+    const int rows = c.rows;
+    const int cols = c.cols;
+    const double dx = spacing.x;
+    const double dy = spacing.y;
+    const double angle = c.angle;
+    const std::uint64_t group = c.group;
     const std::vector<EntityHandle> sel = selection_;
     if (sel.empty()) {
         report("Nothing selected to array.");
@@ -6606,15 +6703,28 @@ bool GeometryEngine::apply_array_rect(int rows, int cols, double dx, double dy, 
     }
     // AutoCAD's axis angle rotates the ROW/COLUMN DIRECTIONS, not the items: a rotated
     // rectangular array is a skewed lattice of upright copies.
+    if (c.associative && array_sink_ == nullptr) {
+        BlockArray array;
+        array.kind = BlockArray::Kind::Rectangular;
+        array.base = c.has_base ? c.base : selection_centre().value_or(Vec2{});
+        array.angle = angle;
+        if (make_array_object(array,
+                              {{static_cast<double>(cols), 0.0}, {dx, 0.0}, {static_cast<double>(rows), 0.0}, {dy, 0.0}},
+                              array.base, 0.0, group)) {
+            report("Array created: " + std::to_string(cols) + (cols == 1 ? " column, " : " columns, ") +
+                   std::to_string(rows) + (rows == 1 ? " row." : " rows."));
+            return true;
+        }
+    }
     const double cs = std::cos(angle);
     const double sn = std::sin(angle);
     int made = 0;
     for (int r = 0; r < rows; ++r) {
-        for (int c = 0; c < cols; ++c) {
-            if (r == 0 && c == 0) {
+        for (int col = 0; col < cols; ++col) {
+            if (r == 0 && col == 0) {
                 continue; // the originals stay in place
             }
-            const double ax = static_cast<double>(c) * dx;
+            const double ax = static_cast<double>(col) * dx;
             const double ay = static_cast<double>(r) * dy;
             const Vec2 d{ax * cs - ay * sn, ax * sn + ay * cs};
             for (const EntityHandle h : sel) {
@@ -6638,7 +6748,7 @@ bool GeometryEngine::apply_array_rect(int rows, int cols, double dx, double dy, 
     redo_.clear();
     geom_dirty_ = true;
     dirty_ = true;
-    report("Array created: " + std::to_string(made) + " copies.");
+    report("Array created: " + std::to_string(made) + " copies." + (c.associative ? kNoArrayObject : ""));
     return true;
 }
 
@@ -6756,6 +6866,23 @@ bool GeometryEngine::apply_array_path(const ArrayPathCommand& c) {
     // item -- every item turned by as much, the first (the selection itself) too.
     const double turn = c.tangent ? ang0 - *c.tangent : 0.0;
     const int rows = std::max(c.rows, 1);
+    if (c.associative && array_sink_ == nullptr) {
+        BlockArray array;
+        array.kind = BlockArray::Kind::Path;
+        array.base = p0;
+        array.path = sampler.pts;
+        if (make_array_object(std::move(array),
+                              {{static_cast<double>(stations.size()), 0.0},
+                               {spacing > 0 ? spacing : 0.0, 0.0},
+                               {static_cast<double>(rows), 0.0},
+                               {c.row_spacing, 0.0},
+                               {c.align ? 1.0 : 0.0, 0.0}},
+                              base, turn, c.group)) {
+            report("Path array created: " + std::to_string(stations.size()) + " items along the path" +
+                   (rows > 1 ? ", " + std::to_string(rows) + " rows." : "."));
+            return true;
+        }
+    }
     int made = 0;
     std::vector<EntityHandle> moved;
     for (int r = 0; r < rows; ++r) {
@@ -6804,7 +6931,8 @@ bool GeometryEngine::apply_array_path(const ArrayPathCommand& c) {
     redo_.clear();
     geom_dirty_ = true;
     dirty_ = true;
-    report("Path array created: " + std::to_string(made) + " copies along the path.");
+    report("Path array created: " + std::to_string(made) + " copies along the path." +
+           (c.associative ? kNoArrayObject : ""));
     return true;
 }
 
@@ -6957,20 +7085,24 @@ bool GeometryEngine::apply_array_polar(const ArrayPolarCommand& c) {
     if (c.has_base) {
         base = c.base;
     } else if (!c.own_anchors) {
-        Vec2 lo{0, 0};
-        Vec2 hi{0, 0};
-        bool any = false;
-        for (const EntityHandle h : sel) {
-            Vec2 l;
-            Vec2 g;
-            if (store_.is_valid(h) && entity_aabb(store_, h, l, g)) {
-                lo = any ? Vec2{std::min(lo.x, l.x), std::min(lo.y, l.y)} : l;
-                hi = any ? Vec2{std::max(hi.x, g.x), std::max(hi.y, g.y)} : g;
-                any = true;
-            }
-        }
-        if (any) {
-            base = (lo + hi) * 0.5;
+        base = selection_centre();
+    }
+    rows = std::max(rows, 1);
+    if (c.associative && array_sink_ == nullptr && base) {
+        BlockArray array;
+        array.kind = BlockArray::Kind::Polar;
+        array.base = *base;
+        array.center = center;
+        if (make_array_object(array,
+                              {{static_cast<double>(count), 0.0},
+                               {total_angle, 0.0},
+                               {static_cast<double>(rows), 0.0},
+                               {row_spacing, 0.0},
+                               {rotate_items ? 1.0 : 0.0, 0.0}},
+                              *base, 0.0, group)) {
+            report("Polar array created: " + std::to_string(count) + " items" +
+                   (rows > 1 ? ", " + std::to_string(rows) + " rows." : "."));
+            return true;
         }
     }
     // Full circle distributes count items evenly; a partial fill spans the angle
@@ -6979,7 +7111,6 @@ bool GeometryEngine::apply_array_polar(const ArrayPolarCommand& c) {
     const double step = full ? total_angle / static_cast<double>(count)
                              : total_angle / static_cast<double>(count - 1);
     int made = 0;
-    rows = std::max(rows, 1);
     for (int k = 0; k < rows * count; ++k) {
         const int row = k / count;
         const int i = k % count;
@@ -7024,7 +7155,7 @@ bool GeometryEngine::apply_array_polar(const ArrayPolarCommand& c) {
     redo_.clear();
     geom_dirty_ = true;
     dirty_ = true;
-    report("Polar array created: " + std::to_string(made) + " copies.");
+    report("Polar array created: " + std::to_string(made) + " copies." + (c.associative ? kNoArrayObject : ""));
     return true;
 }
 
@@ -20502,8 +20633,7 @@ void GeometryEngine::apply_one(const Command& command) {
             }
             if constexpr (std::is_same_v<T, ArrayRectCommand>) {
                 array_preview_.clear();
-                const Vec2 sp = c.auto_spacing ? array_default_spacing() : Vec2{c.dx, c.dy};
-                array_changed = apply_array_rect(c.rows, c.cols, sp.x, sp.y, c.angle, c.group);
+                array_changed = apply_array_rect(c);
             }
             if constexpr (std::is_same_v<T, ArrayPathCommand>) {
                 array_preview_.clear();
@@ -23884,6 +24014,17 @@ void GeometryEngine::rebuild_and_publish() {
                 break;
             }
             buf.selected_dims.push_back(std::move(sd));
+        }
+        buf.selected_array = {};
+        if (selection_.size() == 1) {
+            if (const std::optional<DynamicReference> ref = dynamic_reference(selection_.front());
+                ref && store_.block(ref->source)->dynamic.array.kind != BlockArray::Kind::None) {
+                const BlockDef& def = *store_.block(ref->source);
+                buf.selected_array = {def.dynamic.array.kind, def.name, ref->values, 0.0};
+                for (std::size_t i = 1; i < def.dynamic.array.path.size(); ++i) {
+                    buf.selected_array.path_length += distance(def.dynamic.array.path[i - 1], def.dynamic.array.path[i]);
+                }
+            }
         }
         // The selection's extents' size (the default spacing of a rectangular array).
         buf.selection_size = {};

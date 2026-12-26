@@ -582,6 +582,7 @@ void MainWindow::sync_from_engine() {
     processor_->set_selection_kinds(viewport_->selection_kinds());
     processor_->set_selection_size(viewport_->selection_size());
     processor_->set_selected_dims(viewport_->selected_dims()); // DIMREASSOCIATE
+    processor_->set_selected_array(viewport_->selected_array()); // ARRAYEDIT
     processor_->set_named_views(viewport_->named_views());
     processor_->set_custom_patterns(viewport_->custom_patterns());
     {

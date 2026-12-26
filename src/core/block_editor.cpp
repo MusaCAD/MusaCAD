@@ -187,6 +187,10 @@ void GeometryEngine::apply_block_parameter(const BlockParameterCommand& c) {
         return;
     }
     DynamicBlock& dyn = refedit_.dynamic;
+    if (dyn.array.kind != BlockArray::Kind::None) {
+        report("This is the source of an array: ARRAYEDIT changes its numbers, and it takes no parameters of its own.");
+        return;
+    }
     const auto parameter = [&](const std::string& name) {
         return std::find_if(dyn.parameters.begin(), dyn.parameters.end(),
                             [&](const BlockParameter& p) { return same_table_name(p.name, name); });
@@ -469,6 +473,11 @@ GeometryStore GeometryEngine::with_parameters_drawn() const {
             name(p.name, p.b + Vec2{size * 0.5, size * 0.5});
             break;
         }
+        case BlockParameter::Kind::Count: // an array's have no place in its source
+        case BlockParameter::Kind::Spacing:
+        case BlockParameter::Kind::Sweep:
+        case BlockParameter::Kind::Switch:
+            break;
         }
     }
     return drawn;
@@ -559,6 +568,10 @@ void GeometryEngine::apply_dynamic_value(const DynamicValueCommand& c) {
         } else {
             continue;
         }
+        if (dyn.array.kind != BlockArray::Kind::None && !array_items_fit(*store_.block(ref->source), ref->values)) {
+            report("The array would have more than " + std::to_string(kArrayItemLimit) + " objects.");
+            continue;
+        }
         const Command original = capture_entity(h);
         AddInsertCommand edited = std::get<AddInsertCommand>(original);
         const std::uint16_t block = dynamic_instance(ref->source, ref->values);
@@ -614,12 +627,15 @@ void GeometryEngine::append_dynamic_fields(SelectionSummary& summary) const {
         return;
     }
     const DynamicBlock& dyn = store_.block(ref->source)->dynamic;
+    if (dyn.array.kind != BlockArray::Kind::None) {
+        summary.type_label = array_kind_name(dyn.array.kind);
+    }
     for (std::size_t i = 0; i < dyn.parameters.size() && i < ref->values.size(); ++i) {
         const BlockParameter& p = dyn.parameters[i];
         const auto field = [&](std::size_t part, const std::string& label) -> PropertyField& {
             PropertyField f;
             f.id = dynamic_property(i, part);
-            f.group = "Custom";
+            f.group = dyn.array.kind != BlockArray::Kind::None ? "Array" : "Custom";
             f.label = label;
             f.editor = PropEditor::Number;
             summary.fields.push_back(std::move(f));
@@ -631,9 +647,19 @@ void GeometryEngine::append_dynamic_fields(SelectionSummary& summary) const {
             field(1, p.name + " Y").value.num = ref->values[i].y;
             break;
         case BlockParameter::Kind::Linear:
+        case BlockParameter::Kind::Count:
+        case BlockParameter::Kind::Spacing:
             field(0, p.name).value.num = ref->values[i].x;
             break;
+        case BlockParameter::Kind::Switch: {
+            PropertyField& f = field(0, p.name);
+            f.editor = PropEditor::List;
+            f.choices = {"No", "Yes"};
+            f.value.choice = ref->values[i].x != 0.0 ? 1 : 0;
+            break;
+        }
         case BlockParameter::Kind::Rotation:
+        case BlockParameter::Kind::Sweep:
             field(0, p.name).value.num = ref->values[i].x * 180.0 / kPi;
             break;
         case BlockParameter::Kind::Flip: {
@@ -679,13 +705,17 @@ bool GeometryEngine::set_dynamic_property(PropertyId id, const PropertyValue& va
         (part == 0 ? c.value.x : c.value.y) = value.num;
         break;
     case BlockParameter::Kind::Linear:
+    case BlockParameter::Kind::Count:
+    case BlockParameter::Kind::Spacing:
         c.value.x = value.num;
         break;
     case BlockParameter::Kind::Rotation:
+    case BlockParameter::Kind::Sweep:
         c.value.x = value.num * kPi / 180.0;
         break;
     case BlockParameter::Kind::Flip:
     case BlockParameter::Kind::Visibility:
+    case BlockParameter::Kind::Switch:
         c.value.x = value.choice;
         break;
     }

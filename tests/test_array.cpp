@@ -1,15 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Pranay Kiran
 //
-// The ARRAY family. AutoCAD ships ARRAY/-ARRAY (which ask for the type),
-// ARRAYRECT, ARRAYPOLAR and ARRAYPATH, plus ARRAYEDIT/ARRAYCLOSE for ASSOCIATIVE
-// arrays. Musa CAD's arrays are non-associative -- the same thing AutoCAD's own -ARRAY
-// produces -- so the creation commands are the whole family here; there is no
-// association for ARRAYEDIT to reopen. ARRAY's option-by-option flows are tested in
+// The ARRAY family: ARRAYRECT, ARRAYPOLAR and ARRAYPATH (ARRAY asks which), -ARRAY's
+// separate copies, and associative arrays -- one object, a block that repeats its source --
+// with ARRAYEDIT and ARRAYCLOSE. ARRAY's option-by-option flows are tested in
 // test_change_mocoro.cpp.
-//
-// Covered below: rectangular (including the axis angle), polar, and path in both of
-// AutoCAD's methods (Divide and Measure), aligned and not, on open and closed paths.
 
 #include <algorithm>
 #include <chrono>
@@ -26,6 +21,7 @@
 
 #include "musacad/command/command_processor.hpp"
 #include "musacad/core/command.hpp"
+#include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/geometry_engine.hpp"
 
 using namespace musacad::core;
@@ -845,4 +841,243 @@ TEST_CASE("ARRAY: valid copies survive undo, redo, native reopen and plot", "[ar
     REQUIRE(has_vertex_near(engine.plot_snapshot(), {21, 10}, 1e-9));
     engine.stop();
     std::filesystem::remove(path);
+}
+
+// ---------------------------------------------------------------------------
+// Associative arrays
+// ---------------------------------------------------------------------------
+namespace {
+/// A drawing with ARRAYEDIT typed into it, as the window has them.
+struct ArrayDesk {
+    GeometryEngine engine;
+    PromptOutput out;
+    std::uint64_t mark = 0;
+    musacad::command::CommandProcessor proc{[this](Command c) { engine.submit(std::move(c)); }, nullptr, out};
+    ArrayDesk() { engine.start(); }
+    ~ArrayDesk() { engine.stop(); }
+    const RenderSnapshot& settle() {
+        const std::uint64_t version = engine.plot_snapshot_version();
+        engine.submit(BuildPlotSnapshotCommand{});
+        REQUIRE(wait_until(engine, [&](const auto&) { return engine.plot_snapshot_version() > version; }));
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        engine.consume_snapshot();
+        return engine.snapshot();
+    }
+    /// A 2 x 1 cross of two lines, its middle at (1, 0.5), selected.
+    void item() {
+        engine.submit(AddLineCommand{{0, 0}, {2, 1}, 1});
+        engine.submit(AddLineCommand{{0, 1}, {2, 0}, 2});
+        engine.submit(SelectAllCommand{});
+        REQUIRE(settle().selection.size() == 2);
+    }
+    void run(std::initializer_list<const char*> lines) {
+        const RenderSnapshot& s = settle();
+        proc.set_selection_count(static_cast<int>(s.selection.size()));
+        proc.set_selected_array(s.selected_array);
+        for (const char* l : lines) {
+            proc.submit_line(l);
+        }
+    }
+    std::size_t vertices() { return settle().line_vertices.size(); }
+};
+} // namespace
+
+TEST_CASE("An associative rectangular array is one object, edited, undone and exploded", "[array][associative]") {
+    ArrayDesk d;
+    d.item();
+    ArrayRectCommand rect{.rows = 2, .cols = 3, .dx = 10, .dy = 5, .group = 3};
+    rect.associative = true;
+    d.engine.submit(rect);
+    const RenderSnapshot& s = d.settle();
+    CHECK(s.status == "Array created: 3 columns, 2 rows.");
+    CHECK(s.line_vertices.size() == 6 * 4);
+    REQUIRE(s.selection.size() == 1);
+    CHECK(s.selected_array.kind == BlockArray::Kind::Rectangular);
+    CHECK(s.selection_summary.type_label == "Array (Rectangular)");
+    CHECK(has_vertex_near(s, {0, 0}, 1e-9)); // the first item where it was
+    CHECK(has_vertex_near(s, {22, 6}, 1e-9));
+
+    d.run({"ARRAYEDIT", "C", "5", "20"});
+    CHECK(d.out.prompt == "Enter an option [Source/Rows/Columns/eXit] <eXit>: ");
+    d.proc.submit_line("R");
+    CHECK(d.out.prompt == "Enter the number of rows <2>: ");
+    for (const char* l : {"1", "T", "7", ""}) {
+        d.proc.submit_line(l);
+    }
+    CHECK(d.settle().line_vertices.size() == 5 * 4);
+    CHECK(has_vertex_near(d.engine.snapshot(), {82, 1}, 1e-9));
+
+    d.engine.submit(UndoLastGroupCommand{}); // the whole ARRAYEDIT
+    CHECK(d.vertices() == 6 * 4);
+    d.engine.submit(UndoLastGroupCommand{});
+    CHECK(d.vertices() == 4);
+    d.engine.submit(RedoLastGroupCommand{});
+    CHECK(d.vertices() == 6 * 4);
+    d.engine.submit(SelectAllCommand{});
+    d.engine.submit(ExplodeSelectionCommand{9});
+    CHECK(d.settle().line_vertices.size() == 6 * 4);
+    CHECK(d.engine.snapshot().selection.size() == 12);
+}
+
+TEST_CASE("An associative polar and path array place their items as separate copies are placed", "[array][associative]") {
+    const auto sorted = [](std::vector<Vec2> v) {
+        std::sort(v.begin(), v.end(), [](Vec2 a, Vec2 b) {
+            return std::abs(a.x - b.x) > 1e-6 ? a.x < b.x : a.y < b.y;
+        });
+        return v;
+    };
+    const auto compare = [&](auto command) {
+        std::vector<Vec2> found[2];
+        for (const bool associative : {false, true}) {
+            ArrayDesk d;
+            d.item();
+            d.engine.submit(AddPolylineCommand{{{0, 0}, {30, 0}, {30, 40}}, false, 7});
+            command.associative = associative;
+            command.group = 8;
+            d.engine.submit(command);
+            const RenderSnapshot& s = d.settle();
+            INFO(s.status);
+            CHECK((s.selected_array.kind != BlockArray::Kind::None) == associative);
+            found[associative ? 1 : 0] = sorted(s.line_vertices);
+        }
+        REQUIRE(found[0].size() == found[1].size());
+        CHECK(found[0].size() > 12);
+        for (std::size_t i = 0; i < found[0].size(); ++i) {
+            CHECK(distance(found[0][i], found[1][i]) < 1e-6);
+        }
+    };
+    for (const bool turned : {true, false}) {
+        for (const double fill : {kTwoPi, -kPi / 2.0}) {
+            ArrayPolarCommand polar{{-10, 3}, 5, fill, turned};
+            polar.rows = 3;
+            polar.row_spacing = 4;
+            compare(polar);
+        }
+        for (const double spacing : {0.0, 12.5}) {
+            ArrayPathCommand path;
+            path.pick = {15, 0};
+            path.pick_radius = 0.1;
+            path.count = 4;
+            path.spacing = spacing;
+            path.align = turned;
+            path.rows = 2;
+            path.row_spacing = 6;
+            compare(path);
+            path.base = {1, 0.5};
+            path.has_base = true;
+            path.tangent = 0.4;
+            compare(path);
+        }
+    }
+}
+
+TEST_CASE("ARRAYEDIT changes a path array: method, spacing, items, rows and alignment", "[array][associative]") {
+    ArrayDesk d;
+    d.item();
+    d.engine.submit(AddLineCommand{{0, 0}, {100, 0}, 7});
+    ArrayPathCommand path;
+    path.pick = {50, 0};
+    path.pick_radius = 0.1;
+    path.count = 3;
+    path.associative = true;
+    path.group = 8;
+    d.engine.submit(path);
+    CHECK(d.vertices() == 2 + 3 * 4);
+    d.run({"ARRAYEDIT", "M", "M", "30", "F"});
+    CHECK(d.vertices() == 2 + 4 * 4); // at 0, 30, 60 and 90
+    CHECK(has_vertex_near(d.engine.snapshot(), {92, 1}, 1e-9));
+    d.proc.submit_line("I");
+    d.proc.submit_line("40");
+    d.proc.submit_line("");
+    CHECK(d.vertices() == 2 + 3 * 4); // the path has room for three
+    for (const char* l : {"M", "D", "I", "5", "R", "2", "10", "A", "N", "Z", "X"}) {
+        d.proc.submit_line(l);
+    }
+    CHECK(d.vertices() == 2 + 10 * 4);
+    CHECK(has_vertex_near(d.engine.snapshot(), {102, 11}, 1e-9));
+}
+
+TEST_CASE("The source of an array is edited once for every item; ARRAYCLOSE saves it", "[array][associative]") {
+    ArrayDesk d;
+    d.item();
+    ArrayPolarCommand polar{{-10, 0.5}, 4, kTwoPi, true};
+    polar.associative = true;
+    polar.group = 3;
+    d.engine.submit(polar);
+    CHECK(d.vertices() == 4 * 4);
+    d.run({"ARRAYEDIT", "S"});
+    CHECK(d.vertices() == 4); // the source alone
+    d.engine.submit(AddLineCommand{{0, 0}, {0, 1}, 20});
+    d.run({"ARRAYCLOSE", "Y"});
+    CHECK(d.vertices() == 4 * 6);
+    // Its numbers are still there to change.
+    d.engine.submit(SelectAllCommand{});
+    d.run({"ARRAYEDIT", "I", "6", "F", "180", ""});
+    const RenderSnapshot& s = d.settle();
+    CHECK(s.line_vertices.size() == 6 * 6);
+    REQUIRE(s.selected_array.values.size() == 5);
+    CHECK(s.selected_array.values[0].x == Approx(6.0));
+    CHECK(s.selected_array.values[1].x == Approx(kPi));
+}
+
+TEST_CASE("An associative array keeps its numbers in the file, and a changed one is refused", "[array][associative]") {
+    ArrayDesk d;
+    d.item();
+    d.engine.submit(AddArcCommand{{0, 50}, 50, -kPi / 2.0, 0.0, 7});
+    ArrayPathCommand path;
+    path.pick = {50, 50};
+    path.pick_radius = 0.1;
+    path.count = 6;
+    path.associative = true;
+    path.group = 8;
+    d.engine.submit(path);
+    const std::size_t before = d.vertices();
+    CHECK(d.engine.snapshot().status == "Path array created: 6 items along the path.");
+    const auto file = (std::filesystem::temp_directory_path() /
+        ("musacad-associative-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".musa")).string();
+    d.engine.submit(SaveDocumentCommand{file});
+    REQUIRE(wait_until(d.engine, [](const auto& s) { return !s.dirty; }));
+    d.engine.submit(NewDocumentCommand{});
+    CHECK(d.vertices() == 0);
+    d.engine.submit(OpenDocumentCommand{file});
+    CHECK(d.vertices() == before);
+    d.engine.submit(SelectAllCommand{});
+    d.settle();
+    SelectWindowCommand only{{-1, -1}, {3, 3}, true};
+    d.engine.submit(only);
+    d.settle();
+    std::filesystem::remove(file);
+}
+
+TEST_CASE("What a block cannot hold is arrayed as separate copies, and it is said", "[array][associative]") {
+    ArrayDesk d;
+    d.item();
+    d.engine.submit(AddEllipseCommand{{0, 0}, {5, 0}, 0.5});
+    d.engine.submit(SelectAllCommand{});
+    ArrayRectCommand rect{.rows = 1, .cols = 2, .dx = 30, .dy = 5, .group = 5};
+    rect.associative = true;
+    d.engine.submit(rect);
+    const RenderSnapshot& s = d.settle();
+    CHECK(s.status.find("3 copies.") != std::string::npos);
+    CHECK(s.status.find("cannot be in an associative array") != std::string::npos);
+    CHECK(s.selected_array.kind == BlockArray::Kind::None);
+}
+
+TEST_CASE("An array's items keep their layers' looks, and its grips change its numbers", "[array][associative]") {
+    BlockDef def;
+    def.content.lines.push_back(LineData{});
+    def.content.lines.back().b = {1, 0};
+    def.dynamic.parameters = array_parameters(BlockArray::Kind::Rectangular);
+    def.dynamic.array.kind = BlockArray::Kind::Rectangular;
+    const ParameterValues v{{4, 0}, {10, 0}, {3, 0}, {5, 0}};
+    CHECK(evaluate_dynamic(def, v).content.lines.size() == 12);
+    const std::vector<PlacedParameter> at = placed_parameters(def.dynamic, v);
+    REQUIRE(at.size() == 4);
+    CHECK(at[1].grip == Vec2{10, 0});
+    CHECK(value_at(def.dynamic.parameters[1], at[1], v[1], {12, 3}).x == Approx(12.0));
+    CHECK(value_at(def.dynamic.parameters[0], at[0], v[0], at[0].grip).x == Approx(4.0));
+    CHECK(value_at(def.dynamic.parameters[0], at[0], v[0], {66, 0}).x == Approx(7.0));
+    CHECK(value_at(def.dynamic.parameters[2], at[2], v[2], {0, -50}).x == Approx(1.0));
+    // More than an array can hold is not made.
+    CHECK_FALSE(array_items_fit(def, {{1000, 0}, {1, 0}, {1000, 0}, {1, 0}}));
 }

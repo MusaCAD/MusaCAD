@@ -578,7 +578,8 @@ void MainWindow::build_ribbon() {
         // arrow offers the three kinds.
         auto* array_menu = menu_of({action("ARRAYRECT", QStringLiteral("Rectangular Array")),
                                     action("ARRAYPATH", QStringLiteral("Path Array")),
-                                    action("ARRAYPOLAR", QStringLiteral("Polar Array"))});
+                                    action("ARRAYPOLAR", QStringLiteral("Polar Array")),
+                                    action("ARRAYEDIT", QStringLiteral("Edit Array"))});
         array_btn = modify->add_small_dropdown(c3, icon_of("AR"), QStringLiteral("Array"), array_menu, true);
         array_btn->setObjectName(QStringLiteral("ribbon.cmd.array"));
         if (const command::CommandInfo* info = processor_->registry().find("AR"); info != nullptr) {

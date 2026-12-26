@@ -154,6 +154,14 @@ struct SelectedDim {
     std::vector<Vec2> points;
 };
 
+/// An associative array selected on its own, for ARRAYEDIT: its source block and its numbers.
+struct SelectedArray {
+    BlockArray::Kind kind = BlockArray::Kind::None;
+    std::string source;
+    ParameterValues values;
+    double path_length = 0.0;
+};
+
 /// The Block Editor's block: whether one is open, its parameters, and its visibility state.
 struct EditedBlock {
     bool open = false;
@@ -383,6 +391,7 @@ struct RenderSnapshot {
     // Interaction state, not part of the checksum.
     std::vector<EntityHandle> selection;
     std::vector<SelectedDim> selected_dims; ///< the dimensions among them
+    SelectedArray selected_array;
     Vec2 selection_min{};
     Vec2 selection_max{};
     bool has_selection_bounds = false;
@@ -565,6 +574,7 @@ struct RenderSnapshot {
         snap_type = SnapType::None;
         selection.clear();
         selected_dims.clear();
+        selected_array = {};
         selection_size = {};
         selection_min = {};
         selection_max = {};
