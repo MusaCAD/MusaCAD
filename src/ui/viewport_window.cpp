@@ -258,6 +258,16 @@ std::pair<core::Ucs, std::vector<core::NamedUcs>> ViewportWindow::coordinate_sys
     return {ucs_, named_ucs_};
 }
 
+std::vector<core::ParameterInfo> ViewportWindow::parameters() {
+    std::scoped_lock lock(layers_mutex_);
+    return parameters_;
+}
+
+bool ViewportWindow::constraint_bars() {
+    std::scoped_lock lock(layers_mutex_);
+    return constraint_bars_;
+}
+
 core::Vec2 ViewportWindow::insbase() {
     std::scoped_lock lock(layers_mutex_);
     return insbase_;
@@ -618,6 +628,14 @@ bool ViewportWindow::set_navbar(bool on) {
         return false;
     }
     navbar_callback_(on);
+    return true;
+}
+
+bool ViewportWindow::parameters_manager() {
+    if (!parameters_callback_) {
+        return false;
+    }
+    parameters_callback_();
     return true;
 }
 
@@ -1810,6 +1828,8 @@ void ViewportWindow::publish_state(const core::RenderSnapshot& snap) {
         insbase_ = snap.insbase;
         ucs_ = snap.ucs;
         named_ucs_ = snap.named_ucs;
+        parameters_ = snap.parameters;
+        constraint_bars_ = snap.constraint_bars;
         data_links_ = snap.data_links;
         layer_used_ = snap.layer_used;
         text_styles_ = snap.text_styles;

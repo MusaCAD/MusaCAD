@@ -372,6 +372,8 @@ public:
     virtual bool page_setup_manager() { return false; }
     /// STYLESMANAGER: the Plot Style Manager.
     virtual bool plot_style_manager() { return false; }
+    /// PARAMETERS: the Parameters Manager.
+    virtual bool parameters_manager() { return false; }
     /// The file commands the window carries out: NEW, OPEN, QSAVE, SAVEAS, CLOSE, CLOSEALL,
     /// QUIT, IMPORT (DXFIN) and EXPORT (DXFOUT). False where there is no window.
     [[nodiscard]] virtual ScriptHost* script_host() { return nullptr; }
@@ -719,6 +721,8 @@ public:
     /// True while the input being handled is a point of the program's own, in world
     /// coordinates: a click, or what a point filter worked out.
     [[nodiscard]] virtual bool input_in_world() const { return input_is_pick(); }
+    /// The parameters, the user's and those of dimensional constraints (PARAMETERS).
+    [[nodiscard]] virtual std::vector<core::ParameterInfo> parameters() const { return {}; }
     /// The drawing's insertion base point (INSBASE, BASE).
     [[nodiscard]] virtual core::Vec2 insbase() const { return {}; }
     /// The names of the drawing's data links (DATALINK).

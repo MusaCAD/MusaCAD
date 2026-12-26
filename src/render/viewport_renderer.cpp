@@ -189,6 +189,78 @@ void edge(std::vector<core::Vec2>& seg, core::Vec2 a, core::Vec2 b) {
     seg.push_back(b);
 }
 
+/// The sign of a constraint, as on its ribbon button, about (cx, cy) in screen space. `px` is
+/// one logical pixel.
+void append_constraint_sign(std::vector<core::Vec2>& seg, core::ConstraintKind kind, double cx, double cy, double px) {
+    using core::Vec2;
+    using Kind = core::ConstraintKind;
+    const auto line = [&](double x0, double y0, double x1, double y1) {
+        edge(seg, {cx + x0 * px, cy + y0 * px}, {cx + x1 * px, cy + y1 * px});
+    };
+    const auto circle = [&](double x, double y, double r) {
+        constexpr int n = 12;
+        for (int i = 0; i < n; ++i) {
+            const double a0 = i * core::kTwoPi / n;
+            const double a1 = (i + 1) * core::kTwoPi / n;
+            line(x + r * std::cos(a0), y + r * std::sin(a0), x + r * std::cos(a1), y + r * std::sin(a1));
+        }
+    };
+    line(-7, -7, 7, -7);
+    line(7, -7, 7, 7);
+    line(7, 7, -7, 7);
+    line(-7, 7, -7, -7);
+    switch (kind) {
+    case Kind::Coincident:
+    case Kind::PointOnCurve:
+        line(-5, 4, 0, 0);
+        line(0, 0, 5, 4);
+        circle(0, 0, 1.8);
+        break;
+    case Kind::Collinear:
+        line(-5, 3, -1, -0.2);
+        line(1, -1.8, 5, -5);
+        break;
+    case Kind::Concentric:
+        circle(0, 0, 5);
+        circle(0, 0, 2.5);
+        break;
+    case Kind::Fix:
+        line(0, -5, 0, 2);
+        line(-3, 2, 3, 2);
+        line(-5, 5, 5, 5);
+        break;
+    case Kind::Parallel:
+        line(-5, 3, 1, -5);
+        line(-1, 5, 5, -3);
+        break;
+    case Kind::Perpendicular:
+        line(0, -5, 0, 4);
+        line(-5, 4, 5, 4);
+        break;
+    case Kind::Horizontal:
+        line(-5, 0, 5, 0);
+        break;
+    case Kind::Vertical:
+        line(0, -5, 0, 5);
+        break;
+    case Kind::Tangent:
+        circle(0, 1.5, 3.5);
+        line(-5, -2, 5, -2);
+        break;
+    case Kind::Symmetric:
+        line(0, -5, 0, 5);
+        line(-2, -3, -5, 0);
+        line(-5, 0, -2, 3);
+        line(2, -3, 5, 0);
+        line(5, 0, 2, 3);
+        break;
+    default: // Equal
+        line(-4, -2, 4, -2);
+        line(-4, 2, 4, 2);
+        break;
+    }
+}
+
 /// Appends a snap-marker glyph (screen-space segments) centred at (cx,cy).
 void append_marker(std::vector<core::Vec2>& seg, core::SnapType type, double cx, double cy,
                    double s) {
@@ -1219,6 +1291,23 @@ void ViewportRenderer::draw_crosshair_and_snap(GpuCommandBuffer& cmd, int width,
         cmd.bind_vertex_buffer(0, *aux_buffer_, 0);
         cmd.draw_instanced(2, static_cast<std::uint32_t>(n));
         ++stats_.draw_calls;
+    }
+
+    // Constraint bars: a small sign beside an object for each of its geometric constraints.
+    if (!snapshot.constraint_marks.empty()) {
+        std::vector<core::Vec2> seg;
+        const double px = device_pixel_ratio_;
+        for (const core::ConstraintMark& m : snapshot.constraint_marks) {
+            const core::Vec2 s = camera.world_to_screen(m.at);
+            append_constraint_sign(seg, m.kind, s.x + (14.0 + 17.0 * m.slot) * px, s.y - 14.0 * px, px);
+        }
+        if (const std::size_t n = pack_segments(seg, scratch_); n > 0) {
+            aux_buffer_->upload(scratch_.data(), scratch_.size() * sizeof(float));
+            cmd.set_uniform_vec4("u_color", kPreviewColor[0], kPreviewColor[1], kPreviewColor[2], kPreviewColor[3]);
+            cmd.bind_vertex_buffer(0, *aux_buffer_, 0);
+            cmd.draw_instanced(2, static_cast<std::uint32_t>(n));
+            ++stats_.draw_calls;
+        }
     }
 
     // Snap marker: from the snapshot (computed geometry-side), drawn in screen

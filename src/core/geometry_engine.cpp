@@ -505,6 +505,13 @@ void GeometryEngine::do_undo_group() {
             store_.set_annotation_scale(scale->was_name, scale->was_factor);
             continue;
         }
+        if (const auto* step = std::get_if<ChangeConstraintsCommand>(&it->data)) {
+            const bool bars = store_.constraints().bars;
+            ConstraintSet set = *step->before;
+            set.bars = bars;
+            store_.set_constraints(std::move(set));
+            continue;
+        }
         if (const auto* xrefs = std::get_if<XrefChangeCommand>(&it->data)) {
             change_xrefs(*xrefs, true);
             continue;
@@ -534,6 +541,13 @@ void GeometryEngine::do_redo_group() {
     for (Item& it : g.items) {
         if (const auto* scale = std::get_if<SetAnnotationScaleCommand>(&it.data)) {
             store_.set_annotation_scale(scale->name, scale->factor);
+            continue;
+        }
+        if (const auto* step = std::get_if<ChangeConstraintsCommand>(&it.data)) {
+            const bool bars = store_.constraints().bars;
+            ConstraintSet set = *step->after;
+            set.bars = bars;
+            store_.set_constraints(std::move(set));
             continue;
         }
         if (const auto* xrefs = std::get_if<XrefChangeCommand>(&it.data)) {
@@ -14525,6 +14539,15 @@ void GeometryEngine::apply_text_edit(Vec2 at, double pick_radius, const std::str
     // the same double-click / DDEDIT gesture that edits a text edits a cell. Scanned
     // last so a text sitting on top of a table still wins the pick.
     scan(store_.tables(), EntityKind::Table);
+    if (target.is_null()) { // the dimension of a dimensional constraint: its value
+        for (const Constraint& c : store_.constraints().constraints) {
+            for (const EntityHandle h : c.dimension != 0 ? all_live() : std::vector<EntityHandle>{}) {
+                if (h.kind == EntityKind::Dimension && store_.props(h)->field_id == c.dimension) {
+                    consider(h);
+                }
+            }
+        }
+    }
     if (target.is_null()) {
         report("No editable text there.");
         return;
@@ -14559,6 +14582,8 @@ void GeometryEngine::apply_text_edit(Vec2 at, double pick_radius, const std::str
                           std::is_same_v<T, AddMTextCommand> ||
                           std::is_same_v<T, AddMLeaderCommand>) {
                 x.content = content;
+            } else if constexpr (std::is_same_v<T, AddDimensionCommand>) {
+                x.text_override = content; // keep_constraints() reads it
             } else if constexpr (std::is_same_v<T, AddTableCommand>) {
                 // Only the picked cell changes (and a row it outgrows); every other cell,
                 // the column widths and the style come through capture_entity untouched.
@@ -20447,6 +20472,7 @@ void GeometryEngine::apply(const Command& command) {
     }
     if (edits) {
         follow_center_objects(undo_groups, undo_id, undo_items);
+        keep_constraints(undo_groups, undo_id, undo_items);
     }
     if (layerp_before && (layerp_before->layers != store_.layers() ||
                           layerp_before->current != store_.layers()[store_.current_layer()].name)) {
@@ -20787,6 +20813,15 @@ void GeometryEngine::apply_one(const Command& command) {
             }
             if constexpr (std::is_same_v<T, SetAnnotationScaleCommand>) {
                 apply_annotation_scale(c);
+            }
+            if constexpr (std::is_same_v<T, AddConstraintCommand>) {
+                apply_add_constraint(c);
+            }
+            if constexpr (std::is_same_v<T, ConstraintToolCommand>) {
+                apply_constraint_tool(c);
+            }
+            if constexpr (std::is_same_v<T, SetParameterCommand>) {
+                apply_set_parameter(c);
             }
             if constexpr (std::is_same_v<T, SetLtscaleModesCommand>) {
                 store_.set_psltscale(c.psltscale);
@@ -23409,6 +23444,8 @@ void GeometryEngine::apply_one(const Command& command) {
                 std::is_same_v<T, SetMirrtextCommand> || // a setting, not an edit
                 std::is_same_v<T, SetCurrentPropsCommand> ||
                 std::is_same_v<T, SetCeltscaleCommand> ||
+                std::is_same_v<T, AddConstraintCommand> ||  // these mark an edit when they make one
+                std::is_same_v<T, ConstraintToolCommand> || std::is_same_v<T, SetParameterCommand> ||
                 std::is_same_v<T, SelectFenceCommand> || std::is_same_v<T, SelectPolygonCommand> ||
                 std::is_same_v<T, SelectLastCommand> || std::is_same_v<T, SelectPreviousCommand> ||
                 std::is_same_v<T, SelectGroupCommand> || std::is_same_v<T, SelectUndoCommand> ||
@@ -24016,6 +24053,7 @@ void GeometryEngine::rebuild_and_publish() {
     buf.mline = MLineSettings{store_.mline_styles(), store_.current_mline_style(), store_.cmljust(), store_.cmlscale()};
     buf.current_mleader_style = store_.current_mleader_style();
     buf.insbase = store_.insbase();       // BASE
+    publish_constraints(buf);
     buf.ucs = store_.ucs();
     buf.named_ucs = store_.named_ucs();
     buf.block_test = block_test_editor_ != nullptr;

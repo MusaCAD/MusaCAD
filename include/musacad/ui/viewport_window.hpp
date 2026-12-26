@@ -145,6 +145,9 @@ public:
     bool publish() override;
     bool page_setup_manager() override;
     bool plot_style_manager() override;
+    bool parameters_manager() override;
+    std::vector<core::ParameterInfo> parameters(); ///< PARAMETERS
+    [[nodiscard]] bool constraint_bars();          ///< CONSTRAINTBAR
     bool set_navbar(bool on) override;
     bool window_action(const std::string& action) override;
     command::ScriptHost* script_host() override { return script_host_; }
@@ -216,6 +219,7 @@ public:
         publish_callback_ = std::move(publish);
         page_setup_callback_ = std::move(page_setups);
     }
+    void set_parameters_callback(std::function<void()> cb) { parameters_callback_ = std::move(cb); }
     void set_plot_style_callback(std::function<void()> cb) { plot_style_callback_ = std::move(cb); }
     bool view_manager() override;
     bool layer_states_manager() override;
@@ -982,6 +986,7 @@ private:
     std::function<void()> publish_callback_;
     std::function<void()> page_setup_callback_;
     std::function<void()> plot_style_callback_;
+    std::function<void()> parameters_callback_;
     std::function<void(bool)> navbar_callback_;
     std::function<bool(const std::string&)> window_action_callback_;
     command::ScriptHost* script_host_ = nullptr;
@@ -1148,6 +1153,8 @@ private:
     core::Vec2 insbase_{0.0, 0.0};              ///< INSBASE, under layers_mutex_
     core::Ucs ucs_{};                           ///< the same
     std::vector<core::NamedUcs> named_ucs_;     ///< the same
+    std::vector<core::ParameterInfo> parameters_;
+    bool constraint_bars_ = true;
     std::vector<core::DataLink> data_links_;    ///< DATALINK, under layers_mutex_
     std::vector<std::uint8_t> layer_used_;      ///< under layers_mutex_
     std::vector<core::TextStyle> text_styles_;  ///< under layers_mutex_

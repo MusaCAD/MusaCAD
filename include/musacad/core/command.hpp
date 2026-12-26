@@ -13,6 +13,7 @@
 
 #include "musacad/core/data_extract.hpp"
 #include "musacad/core/compare.hpp"
+#include "musacad/core/constraints.hpp"
 #include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/block_attdef_info.hpp"
 #include "musacad/core/drawing_props.hpp"
@@ -477,6 +478,40 @@ struct SetAnnotationScaleCommand {
     std::uint64_t group = 0;
     std::string was_name{}; ///< filled by the engine, for undo
     double was_factor = 1.0;
+};
+/// Where a constraint takes hold: the object under `at`, or its point nearest there.
+struct ConstraintPick {
+    Vec2 at{};
+    bool point = false;
+};
+/// GEOMCONSTRAINT and DIMCONSTRAINT: a relation the picked objects keep from now on. What was
+/// picked first stays where it is.
+struct AddConstraintCommand {
+    ConstraintKind kind = ConstraintKind::Coincident;
+    std::vector<ConstraintPick> picks{};
+    double radius = 0.0;    ///< how near a pick an object has to be
+    Vec2 line_pt{};         ///< a dimensional one: where its dimension goes
+    std::string value{};    ///< "50", "width/2", "d1=50"; empty: as measured
+    bool either = false;    ///< horizontal or vertical, by where `line_pt` is (DCLINEAR)
+    std::uint64_t group = 0;
+};
+/// AUTOCONSTRAIN and DELCONSTRAINT on the selected objects, and CONSTRAINTBAR.
+struct ConstraintToolCommand {
+    enum class Op : std::uint8_t { Auto, DeleteOfSelected, ShowBars, HideBars } op = Op::Auto;
+    double tolerance = 0.05;
+    std::uint64_t group = 0;
+};
+/// PARAMETERS: a new parameter or another expression for one, another name (`text`), or none.
+struct SetParameterCommand {
+    enum class Op : std::uint8_t { Set, Rename, Delete } op = Op::Set;
+    std::string name;
+    std::string text;
+    std::uint64_t group = 0;
+};
+/// The undo step of a change to the constraints. Never submitted.
+struct ChangeConstraintsCommand {
+    std::shared_ptr<const ConstraintSet> before;
+    std::shared_ptr<const ConstraintSet> after;
 };
 /// CELTSCALE: the linetype scale new objects are created with.
 struct SetCeltscaleCommand {
@@ -2923,6 +2958,7 @@ using Command =
                  SetCeltscaleCommand, SetAnnotationScaleCommand, SetFillModeCommand, OffsetPreviewCommand, JustifyTextCommand,
                  ScaleTextCommand, TextToMTextCommand, MeasureQueryCommand, MassPropQueryCommand, RegionCommand, TimeCommand,
                  StatusQueryCommand, SetDrawingPropsCommand,
+                 AddConstraintCommand, ConstraintToolCommand, SetParameterCommand, ChangeConstraintsCommand,
                  ChainDimensionCommand>;
 
 } // namespace musacad::core

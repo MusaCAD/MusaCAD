@@ -2627,3 +2627,20 @@ Native records: `UCS x y angle [name]`, without a name for the current one. In D
   change of language.
 - `MUSACAD_LANGUAGE` sets a language for one run. `MUSACAD_SELFTEST=language` checks the values
   and the options in every language.
+
+## Parametric constraints (#70)
+
+`core/constraints.{hpp,cpp}` knows nothing of the store: a constraint names parts of objects
+(`ConstraintRef`: an object number, a point or a curve of it), the objects are plain numbers
+(`ConstrainedShape`), and `solve_constraints` moves them the least way that makes every residual
+zero (damped least squares, with the parts just edited held back). Expressions, AUTOCONSTRAIN's
+search and the marks' places are there too.
+
+`core/constraint_engine.cpp` joins it to the drawing. Objects go by `EntityProps::field_id`, which
+stays with an object through edits, undo and saving. After every command `keep_constraints` looks
+at the undo items the command added: the constrained objects among them are held, what hangs
+together with them is solved, and the changed objects are replaced in the same undo step. An
+object that is gone takes its constraints along; one that became another kind (a circle trimmed
+to an arc) keeps those whose point or curve is still there. A change to the set itself is an undo
+item too (`ChangeConstraintsCommand`). A dimensional constraint is shown by an ordinary dimension
+whose text is `name=<>`; typing over the text or erasing the dimension changes the constraint.

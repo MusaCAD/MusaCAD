@@ -8,6 +8,7 @@
 
 #include "musacad/command/block_commands.hpp"
 #include "musacad/command/compare_commands.hpp"
+#include "musacad/command/constraint_commands.hpp"
 #include "musacad/command/commands.hpp"
 #include "musacad/command/dyn_fields.hpp"
 #include "musacad/core/dimension.hpp"
@@ -1024,6 +1025,57 @@ CommandRegistry CommandRegistry::make_default() {
         "Make a center mark or centerline follow a circle, an arc or two lines.");
     reg({"CENTERRESET"}, [] { return std::make_unique<CenterObjectUiCommand>(core::CenterObjectCommand::Op::Reset); }, "",
         "Give center marks and centerlines their usual size again.");
+    // --- Parametric (issue #70) ---
+    reg({"GCCOINCIDENT"}, [] { return std::make_unique<ConstraintUiCommand>("GCCOINCIDENT", core::ConstraintKind::Coincident); },
+        "assets/ribbon/c-coincident.svg", "Keep two points together, or a point on an object.");
+    reg({"GCCOLLINEAR"}, [] { return std::make_unique<ConstraintUiCommand>("GCCOLLINEAR", core::ConstraintKind::Collinear); },
+        "assets/ribbon/c-collinear.svg", "Keep two lines on one straight line.");
+    reg({"GCCONCENTRIC"}, [] { return std::make_unique<ConstraintUiCommand>("GCCONCENTRIC", core::ConstraintKind::Concentric); },
+        "assets/ribbon/c-concentric.svg", "Keep circles and arcs on one center.");
+    reg({"GCEQUAL"}, [] { return std::make_unique<ConstraintUiCommand>("GCEQUAL", core::ConstraintKind::Equal); },
+        "assets/ribbon/c-equal.svg", "Keep lines the same length, or circles and arcs the same radius.");
+    reg({"GCFIX"}, [] { return std::make_unique<ConstraintUiCommand>("GCFIX", core::ConstraintKind::Fix); },
+        "assets/ribbon/c-fix.svg", "Keep a point or an object where it is.");
+    reg({"GCHORIZONTAL"}, [] { return std::make_unique<ConstraintUiCommand>("GCHORIZONTAL", core::ConstraintKind::Horizontal); },
+        "assets/ribbon/c-horizontal.svg", "Keep a line, or two points, horizontal.");
+    reg({"GCPARALLEL"}, [] { return std::make_unique<ConstraintUiCommand>("GCPARALLEL", core::ConstraintKind::Parallel); },
+        "assets/ribbon/c-parallel.svg", "Keep two lines parallel.");
+    reg({"GCPERPENDICULAR"}, [] { return std::make_unique<ConstraintUiCommand>("GCPERPENDICULAR", core::ConstraintKind::Perpendicular); },
+        "assets/ribbon/c-perpendicular.svg", "Keep two lines at a right angle.");
+    reg({"GCSYMMETRIC"}, [] { return std::make_unique<ConstraintUiCommand>("GCSYMMETRIC", core::ConstraintKind::Symmetric); },
+        "assets/ribbon/c-symmetric.svg", "Keep two objects or points symmetric about a line.");
+    reg({"GCTANGENT"}, [] { return std::make_unique<ConstraintUiCommand>("GCTANGENT", core::ConstraintKind::Tangent); },
+        "assets/ribbon/c-tangent.svg", "Keep a circle or an arc tangent to a line, a circle or an arc.");
+    reg({"GCVERTICAL"}, [] { return std::make_unique<ConstraintUiCommand>("GCVERTICAL", core::ConstraintKind::Vertical); },
+        "assets/ribbon/c-vertical.svg", "Keep a line, or two points, vertical.");
+    reg({"DCLINEAR"}, [] { return std::make_unique<ConstraintUiCommand>("DCLINEAR", core::ConstraintKind::DistanceX, true); },
+        "assets/ribbon/dim-linear.svg", "Drive the horizontal or vertical distance between two points.");
+    reg({"DCHORIZONTAL"}, [] { return std::make_unique<ConstraintUiCommand>("DCHORIZONTAL", core::ConstraintKind::DistanceX); },
+        "assets/ribbon/dim-linear.svg", "Drive the horizontal distance between two points.");
+    reg({"DCVERTICAL"}, [] { return std::make_unique<ConstraintUiCommand>("DCVERTICAL", core::ConstraintKind::DistanceY); },
+        "assets/ribbon/dim-linear.svg", "Drive the vertical distance between two points.");
+    reg({"DCALIGNED"}, [] { return std::make_unique<ConstraintUiCommand>("DCALIGNED", core::ConstraintKind::Distance); },
+        "assets/ribbon/dim-aligned.svg", "Drive the distance between two points, or the length of a line.");
+    reg({"DCRADIUS"}, [] { return std::make_unique<ConstraintUiCommand>("DCRADIUS", core::ConstraintKind::Radius); },
+        "assets/ribbon/dim-radius.svg", "Drive the radius of a circle or an arc.");
+    reg({"DCDIAMETER"}, [] { return std::make_unique<ConstraintUiCommand>("DCDIAMETER", core::ConstraintKind::Diameter); },
+        "assets/ribbon/dim-diameter.svg", "Drive the diameter of a circle or an arc.");
+    reg({"DCANGULAR"}, [] { return std::make_unique<ConstraintUiCommand>("DCANGULAR", core::ConstraintKind::Angle); },
+        "assets/ribbon/dim-angular.svg", "Drive the angle between two lines.");
+    reg({"GCON", "GEOMCONSTRAINT"}, [] { return std::make_unique<ConstraintUiCommand>("GEOMCONSTRAINT", ConstraintUiCommand::Start::AskGeometric); },
+        "assets/ribbon/c-coincident.svg", "A geometric relation that objects keep: parallel, tangent, equal and others.");
+    reg({"DCON", "DIMCONSTRAINT"}, [] { return std::make_unique<ConstraintUiCommand>("DIMCONSTRAINT", ConstraintUiCommand::Start::AskDimensional); },
+        "assets/ribbon/dim-linear.svg", "A dimension that drives what it measures, by a number or an expression.");
+    reg({"AUTOCONSTRAIN"}, [] { return std::make_unique<ConstraintSelectionCommand>(false); }, "",
+        "Constrain the selected objects the way they are drawn now.");
+    reg({"DELCON", "DELCONSTRAINT"}, [] { return std::make_unique<ConstraintSelectionCommand>(true); },
+        "assets/ribbon/delconstraint.svg", "Remove every constraint of the selected objects.");
+    reg({"CBAR", "CONSTRAINTBAR"}, [] { return std::make_unique<ConstraintBarCommand>(); }, "",
+        "Show or hide the marks of the geometric constraints.");
+    reg({"PAR", "PARAMETERS"}, [] { return std::make_unique<WindowCommand>("PARAMETERS", &ViewControl::parameters_manager); },
+        "assets/ribbon/parameters.svg", "The Parameters Manager: named values and expressions behind the dimensional constraints.");
+    reg({"-PAR", "-PARAMETERS"}, [] { return std::make_unique<ParametersUiCommand>(); }, "",
+        "Make, edit, rename, delete and list parameters at the command line.");
     reg({"REG", "REGION"}, [] { return std::make_unique<RegionUiCommand>(RegionUiCommand::Tool::Region); }, "",
         "Make regions of closed shapes, or of objects whose ends meet.");
     reg({"UNI", "UNION"}, [] { return std::make_unique<RegionUiCommand>(RegionUiCommand::Tool::Union); }, "",
