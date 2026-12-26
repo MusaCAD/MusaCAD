@@ -1531,6 +1531,20 @@ std::string serialize_native(const Document& doc) {
             s += ' ';
             append_uint(s, v);
         };
+        if (b.dynamic.array.kind != BlockArray::Kind::None) {
+            const BlockArray& a = b.dynamic.array;
+            s += "DYNARRAY";
+            count(static_cast<std::uint64_t>(a.kind));
+            for (const double v : {a.base.x, a.base.y, a.center.x, a.center.y, a.angle}) {
+                number(v);
+            }
+            count(a.path.size());
+            for (const Vec2& p : a.path) {
+                number(p.x);
+                number(p.y);
+            }
+            s += '\n';
+        }
         for (const BlockParameter& p : b.dynamic.parameters) {
             s += "DYNPARAMETER";
             count(static_cast<std::uint64_t>(p.kind));
@@ -4105,7 +4119,7 @@ IoResult parse_native(std::string_view text, Document& out) {
                 return fail("malformed XREFFLAGS");
             }
             cur_block.xref_flags = static_cast<std::uint8_t>(flags);
-        } else if (key == "DYNPARAMETER" || key == "DYNSTATE" || key == "DYNACTION" || key == "DYNVALUES") {
+        } else if (key == "DYNARRAY" || key == "DYNPARAMETER" || key == "DYNSTATE" || key == "DYNACTION" || key == "DYNVALUES") {
             if (!in_block) {
                 return fail(std::string(key) + " outside a block");
             }
@@ -4142,10 +4156,23 @@ IoResult parse_native(std::string_view text, Document& out) {
                 }
             };
             DynamicBlock& dyn = cur_block.dynamic;
-            if (key == "DYNPARAMETER") {
+            if (key == "DYNARRAY") {
+                BlockArray a;
+                const std::uint64_t kind = whole();
+                good = good && kind >= 1 && kind <= static_cast<std::uint64_t>(BlockArray::Kind::Path);
+                a.kind = static_cast<BlockArray::Kind>(kind);
+                for (double* v : {&a.base.x, &a.base.y, &a.center.x, &a.center.y, &a.angle}) {
+                    *v = number();
+                }
+                for (std::size_t n = many(2); n > 0; --n) {
+                    const double x = number();
+                    a.path.push_back({x, number()});
+                }
+                dyn.array = std::move(a);
+            } else if (key == "DYNPARAMETER") {
                 BlockParameter p;
                 const std::uint64_t kind = whole();
-                good = good && kind <= static_cast<std::uint64_t>(BlockParameter::Kind::Visibility);
+                good = good && kind <= static_cast<std::uint64_t>(BlockParameter::Kind::Switch);
                 p.kind = static_cast<BlockParameter::Kind>(kind);
                 p.name = words();
                 for (double* v : {&p.a.x, &p.a.y, &p.b.x, &p.b.y, &p.step, &p.min, &p.max}) {

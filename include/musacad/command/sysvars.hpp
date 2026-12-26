@@ -15,7 +15,7 @@ namespace musacad::command {
 /// same list, so the documentation's variable reference cannot disagree with SETVAR.
 [[nodiscard]] inline std::span<const char* const> system_variable_names() noexcept {
     static constexpr const char* kNames[] = {
-        "ATTDISP",    "AUTOSNAP",       "CECOLOR",   "CELTSCALE",  "CELTYPE",          "CELWEIGHT",
+        "ARRAYASSOCIATIVITY", "ATTDISP",    "AUTOSNAP",       "CECOLOR",   "CELTSCALE",  "CELTYPE",          "CELWEIGHT",
         "CHAMFERA",   "CHAMFERB",       "CHAMFERC",  "CHAMFERD",   "CHAMMODE", "CMLJUST", "CMLSCALE", "DYNDIGRIP", "DYNDIVIS", "DYNMODE", "DYNPICOORDS", "DYNPIFORMAT", "DYNPROMPT",
         "FILLETRAD",  "HPSEPARATE",     "MEASUREINIT", "MEASUREMENT", "PEDITACCEPT", "SPLINESEGS", "SPLINETYPE", "TRIMMODE",
         "3DOSMODE",   "UCSDETECT",      "CETRANSPARENCY",

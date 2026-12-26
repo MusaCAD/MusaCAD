@@ -308,6 +308,11 @@ std::uint16_t ViewportWindow::current_mleader_style() {
     return current_mleader_style_;
 }
 
+core::SelectedArray ViewportWindow::selected_array() {
+    std::scoped_lock lock(layers_mutex_);
+    return selected_array_;
+}
+
 std::vector<core::SelectedDim> ViewportWindow::selected_dims() {
     std::scoped_lock lock(layers_mutex_);
     return selected_dims_;
@@ -1702,6 +1707,11 @@ void ViewportWindow::publish_state(const core::RenderSnapshot& snap) {
         if ((kinds & (1u << static_cast<unsigned>(core::EntityKind::Dimension))) != 0 || !selected_dims_.empty()) {
             std::scoped_lock dims_lock(layers_mutex_);
             selected_dims_ = snap.selected_dims;
+        }
+        if (selected_array_.kind != core::BlockArray::Kind::None ||
+            snap.selected_array.kind != core::BlockArray::Kind::None) {
+            std::scoped_lock array_lock(layers_mutex_);
+            selected_array_ = snap.selected_array;
         }
         selection_w_.store(snap.selection_size.x, std::memory_order_relaxed);
         block_editor_.store(snap.block_editor, std::memory_order_relaxed);

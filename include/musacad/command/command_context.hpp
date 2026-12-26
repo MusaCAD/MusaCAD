@@ -594,6 +594,8 @@ public:
     [[nodiscard]] virtual std::optional<std::string> hovered_block() const { return std::nullopt; }
     /// The selected dimensions' definition points (DIMREASSOCIATE asks for them one by one).
     [[nodiscard]] virtual std::vector<core::SelectedDim> selected_dims() const { return {}; }
+    /// The associative array selected on its own (ARRAYEDIT).
+    [[nodiscard]] virtual core::SelectedArray selected_array() const { return {}; }
 
     [[nodiscard]] virtual ViewControl* view() = 0;
     /// The drawing's saved views (VIEW Restore / ?), as last published by the engine.

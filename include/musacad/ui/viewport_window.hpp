@@ -93,6 +93,7 @@ public:
     core::EditedBlock edited_block(); ///< the Block Editor's block: parameters, visibility state
     /// The selected dimensions' definition points (DIMREASSOCIATE).
     std::vector<core::SelectedDim> selected_dims();
+    core::SelectedArray selected_array(); ///< ARRAYEDIT's
     std::vector<std::vector<core::BlockAttDefInfo>> block_attdefs();
     /// Per block (as block_names): its geometry as segment pairs (the Insert gallery).
     std::shared_ptr<const std::vector<std::vector<core::Vec2>>> block_previews();
@@ -1144,6 +1145,7 @@ private:
     std::vector<std::string> block_names_;      ///< under layers_mutex_
     core::EditedBlock edited_block_;            ///< under layers_mutex_
     std::vector<core::SelectedDim> selected_dims_; ///< under layers_mutex_ (written on the render thread)
+    core::SelectedArray selected_array_;           ///< the same
     std::vector<std::vector<core::BlockAttDefInfo>> block_attdefs_; ///< under layers_mutex_
     std::shared_ptr<const std::vector<std::vector<core::Vec2>>> block_previews_; ///< under layers_mutex_
     StylePreviews style_previews_; ///< under layers_mutex_

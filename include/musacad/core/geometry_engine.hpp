@@ -640,8 +640,11 @@ private:
     void join_close(EntityHandle h, std::uint64_t group);
     void apply_rotate(Vec2 base, double angle, std::uint64_t group, bool copy = false);
     void apply_scale(Vec2 base, double factor, std::uint64_t group, bool copy = false);
-    bool apply_array_rect(int rows, int cols, double dx, double dy, double angle,
-                          std::uint64_t group);
+    /// The selection made one associative array object. False, with nothing changed, when some
+    /// of it cannot be in a block: the array is separate copies then.
+    bool make_array_object(BlockArray array, ParameterValues values, Vec2 from, double turn, std::uint64_t group);
+    [[nodiscard]] std::optional<Vec2> selection_centre() const;
+    bool apply_array_rect(const ArrayRectCommand& c);
     bool apply_array_path(const ArrayPathCommand& c);
     void apply_divide_measure(const DividePathCommand& c);
     void apply_break(const BreakCommand& c);

@@ -2756,7 +2756,7 @@ TEST_CASE("ARRAYRECT draws 4 columns and 3 rows at once and changes them option 
     h.proc.set_selection_count(1);
     h.proc.set_selection_size({10, 4});
     h.run({"ARRAYRECT"});
-    REQUIRE(std::find(h.out.lines.begin(), h.out.lines.end(), "Type = Rectangular  Associative = No") != h.out.lines.end());
+    REQUIRE(std::find(h.out.lines.begin(), h.out.lines.end(), "Type = Rectangular  Associative = Yes") != h.out.lines.end());
     const auto* pv = h.last<ArrayPreviewCommand>();
     REQUIRE(pv != nullptr);
     REQUIRE(pv->type == 1);

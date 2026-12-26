@@ -705,6 +705,9 @@ void grips_of(const GeometryStore& store, EntityHandle h, std::vector<Grip>& out
         if (const BlockDef* def = store.block(store.dynamic_source(in->block)); def != nullptr && !def->dynamic.empty()) {
             const auto placed = placed_parameters(def->dynamic, store.dynamic_values_of(in->block));
             for (std::size_t i = 0; i < placed.size(); ++i) {
+                if (placed[i].no_grip) {
+                    continue;
+                }
                 const BlockParameter::Kind kind = def->dynamic.parameters[i].kind;
                 push(out, store.out_of_block(*in, placed[i].grip),
                      kind == BlockParameter::Kind::Flip         ? GripKind::Flip

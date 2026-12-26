@@ -21,6 +21,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   from the command line. R12 is for CNC, laser and older programs that read nothing newer.
   What R12 has no object for is converted to lines, polylines, solids and text, and the
   result says what was converted (#171).
+- Associative arrays. `ARRAY` makes one object whose rows, items and spacing can be changed
+  later in Properties, with its grips or with `ARRAYEDIT`. The source objects are edited once
+  for every item. `ARRAYASSOCIATIVITY` 0 makes separate copies as before (#51).
 - `ETRANSMIT` packs a drawing with its external references, images and data link files in
   one ZIP file or folder, ready to send. The paths in the copies are changed so everything
   opens from the new place. It lists missing files and the fonts used, and can bind the

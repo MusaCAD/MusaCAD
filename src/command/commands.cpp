@@ -13075,18 +13075,18 @@ void ArrayCommand::begin_type(CommandContext& ctx) {
     }
     switch (type_) {
     case Type::Rect:
-        ctx.echo("Type = Rectangular  Associative = No");
+        ctx.echo("Type = Rectangular  Associative = " + std::string(s_associative_ ? "Yes" : "No"));
         state_ = State::Main;
         preview(ctx);
         main_prompt(ctx);
         return;
     case Type::Polar:
-        ctx.echo("Type = Polar  Associative = No");
+        ctx.echo("Type = Polar  Associative = " + std::string(s_associative_ ? "Yes" : "No"));
         state_ = State::Center;
         ctx.set_prompt("Specify center point of array or [Base point/Axis of rotation]: ");
         return;
     case Type::Path:
-        ctx.echo("Type = Path  Associative = No");
+        ctx.echo("Type = Path  Associative = " + std::string(s_associative_ ? "Yes" : "No"));
         state_ = State::PathPick;
         ctx.set_prompt("Select path curve: ");
         return;
@@ -13145,11 +13145,13 @@ void ArrayCommand::finish(CommandContext& ctx) {
                                   item_rows_, item_row_space_};
         c.base = base_.value_or(core::Vec2{});
         c.has_base = base_.has_value();
+        c.associative = s_associative_;
         ctx.submit(c);
         break;
     }
     case Type::Path: {
         core::ArrayPathCommand c = path_command(ctx);
+        c.associative = s_associative_;
         c.group = ctx.group_id();
         ctx.submit(c);
         break;
@@ -13161,6 +13163,9 @@ void ArrayCommand::finish(CommandContext& ctx) {
         c.dx = dx_;
         c.dy = dy_;
         c.auto_spacing = auto_spacing_;
+        c.base = base_.value_or(core::Vec2{});
+        c.has_base = base_.has_value();
+        c.associative = s_associative_;
         c.group = ctx.group_id();
         ctx.submit(c);
         break;
@@ -13191,7 +13196,7 @@ void ArrayCommand::ask_next(CommandContext& ctx) {
     const auto yn = [](bool b) { return std::string(b ? "Yes" : "No"); };
     std::string p;
     switch (queue_.front()) {
-    case Q::Assoc: p = "Create associative array [Yes/No] <No>: "; break;
+    case Q::Assoc: p = "Create associative array [Yes/No] <" + yn(s_associative_) + ">: "; break;
     case Q::Base:
         p = type_ == Type::Path ? "Specify base point or [Key point] <end of path curve>: "
                                 : "Specify base point or [Key point] <centroid>: ";
@@ -13330,7 +13335,12 @@ void ArrayCommand::answer(CommandContext& ctx, const std::string& text) {
     switch (q) {
     case Q::Assoc:
         if (array_kw(u, "Y", "YES")) {
-            ctx.echo("Associative arrays are not made yet: the items are separate copies.");
+            s_associative_ = true;
+        } else if (array_kw(u, "N", "NO")) {
+            s_associative_ = false;
+        } else if (!u.empty()) {
+            ctx.echo("Enter Yes or No.");
+            return;
         }
         break;
     case Q::Base:
@@ -13633,6 +13643,269 @@ void ArrayCommand::input(CommandContext& ctx, const std::string& text) {
 
 void ArrayCommand::cancel(CommandContext& ctx) {
     ctx.submit(core::ArrayPreviewCommand{}); // the preview goes
+    ctx.echo("*Cancel*");
+    done_ = true;
+}
+
+void ArrayEditCommand::start(CommandContext& ctx) {
+    ctx.clear_last_point();
+    if (ctx.has_selection() && ctx.selected_array().kind != core::BlockArray::Kind::None) {
+        begin(ctx);
+        return;
+    }
+    select_.begin(ctx, "Select array: ");
+}
+
+void ArrayEditCommand::begin(CommandContext& ctx) {
+    array_ = ctx.selected_array();
+    if (array_.kind == core::BlockArray::Kind::None || array_.values.size() < 4) {
+        ctx.echo("Select one associative array. ARRAY makes them; -ARRAY and older arrays are separate objects.");
+        done_ = true;
+        return;
+    }
+    ask(ctx, Q::Main);
+}
+
+void ArrayEditCommand::set(CommandContext& ctx, std::size_t parameter, double value) {
+    if (parameter >= array_.values.size()) {
+        return;
+    }
+    array_.values[parameter].x = value;
+    core::DynamicValueCommand c; // the one selected
+    c.parameter = static_cast<std::uint32_t>(parameter);
+    c.value = {value, 0.0};
+    c.group = ctx.group_id();
+    ctx.submit(c);
+}
+
+void ArrayEditCommand::ask(CommandContext& ctx, Q q) {
+    using K = core::BlockArray::Kind;
+    q_ = q;
+    const bool path = array_.kind == K::Path;
+    const auto count = [&](std::size_t i) { return std::to_string(static_cast<long long>(array_.values[i].x)); };
+    const auto length = [&](double v) { return core::units::format_length(v, ctx.units()); };
+    const double items = array_.values[0].x;
+    const double fill = array_.values[1].x;
+    std::string p;
+    switch (q) {
+    case Q::Main:
+        p = array_.kind == K::Rectangular ? "Enter an option [Source/Rows/Columns/eXit] <eXit>: "
+            : path ? "Enter an option [Source/Method/Items/Rows/Align items/eXit] <eXit>: "
+                   : "Enter an option [Source/Items/Angle between/Fill angle/Rows/ROTate items/eXit] <eXit>: ";
+        break;
+    case Q::First:
+        p = array_.kind == K::Rectangular ? "Enter the number of columns <" + count(0) + ">: "
+            : path && fill > 0.0          ? "Specify number of items or [Fill entire path] <" + count(0) + ">: "
+                                          : "Enter number of items in array <" + count(0) + ">: ";
+        break;
+    case Q::Spacing:
+        p = path ? "Specify the distance between items along path <" + length(fill) + ">: "
+                 : "Specify the distance between columns or [Total] <" + length(fill) + ">: ";
+        break;
+    case Q::Total:
+        p = "Specify the total distance between first and last columns <" + length(fill * (items - 1.0)) + ">: ";
+        break;
+    case Q::Between: {
+        const bool full = std::abs(std::abs(fill) - core::kTwoPi) < 1e-9;
+        p = "Specify angle between items <" + degrees_text(items > 1.0 ? fill / (full ? items : items - 1.0) : fill) + ">: ";
+        break;
+    }
+    case Q::Fill:
+        p = "Specify the angle to fill (+=ccw, -=cw) <" + degrees_text(fill) + ">: ";
+        break;
+    case Q::Rows:
+        p = "Enter the number of rows <" + count(2) + ">: ";
+        break;
+    case Q::RowSpacing:
+        p = "Specify the distance between rows or [Total] <" + length(array_.values[3].x) + ">: ";
+        break;
+    case Q::RowTotal:
+        p = "Specify the total distance between first and last rows <" +
+            length(array_.values[3].x * (array_.values[2].x - 1.0)) + ">: ";
+        break;
+    case Q::Method:
+        p = std::string("Enter path method [Divide/Measure] <") + (fill > 0.0 ? "Measure" : "Divide") + ">: ";
+        break;
+    case Q::Turn: {
+        const std::string now = array_.values.size() > 4 && array_.values[4].x != 0.0 ? "Yes" : "No";
+        p = (path ? "Align arrayed items to the path? [Yes/No] <" : "Rotate arrayed items? [Yes/No] <") + now + ">: ";
+        break;
+    }
+    }
+    ctx.set_prompt(p);
+}
+
+void ArrayEditCommand::answer(CommandContext& ctx, const std::string& t) {
+    using K = core::BlockArray::Kind;
+    const std::string u = upper(t);
+    const bool path = array_.kind == K::Path;
+    if (q_ == Q::Method) {
+        const double items = std::max(array_.values[0].x, 2.0);
+        if (array_kw(u, "D", "DIVIDE")) {
+            set(ctx, 1, 0.0);
+        } else if (array_kw(u, "M", "MEASURE")) {
+            if (array_.values[1].x <= 0.0 && array_.path_length > 0.0) {
+                set(ctx, 1, array_.path_length / items); // as they are now, for the distance to be given
+            }
+            ask(ctx, Q::Spacing);
+            return;
+        } else if (!u.empty()) {
+            ctx.echo("Enter Divide or Measure.");
+            return;
+        }
+        ask(ctx, Q::Main);
+        return;
+    }
+    if (q_ == Q::Turn) {
+        if (array_kw(u, "Y", "YES") || array_kw(u, "N", "NO")) {
+            set(ctx, 4, u.front() == 'Y' ? 1.0 : 0.0);
+        } else if (!u.empty()) {
+            ctx.echo("Enter Yes or No.");
+            return;
+        }
+        ask(ctx, Q::Main);
+        return;
+    }
+    const bool total = array_kw(u, "T", "TOTAL");
+    if (total && q_ == Q::Spacing && !path) {
+        ask(ctx, Q::Total);
+        return;
+    }
+    if (total && q_ == Q::RowSpacing) {
+        ask(ctx, Q::RowTotal);
+        return;
+    }
+    const bool counted = q_ == Q::First || q_ == Q::Rows;
+    double v = 0.0;
+    const bool given = !t.empty();
+    if (given && q_ == Q::First && path && array_.values[1].x > 0.0 && array_kw(u, "F", "FILL ENTIRE PATH")) {
+        v = std::floor(array_.path_length / array_.values[1].x + 1e-9) + 1.0;
+    } else if (given && (!parse_number(t, v) || !std::isfinite(v))) {
+        ctx.echo(counted ? "Requires a positive integer." : "Requires a number.");
+        return;
+    }
+    if (given && counted && (v < 1.0 || v > static_cast<double>(core::kArrayItemLimit) || v != std::floor(v))) {
+        ctx.echo("Requires a positive integer.");
+        return;
+    }
+    const auto spread = [](double whole, double number) { return number > 1.0 ? whole / (number - 1.0) : whole; };
+    const double items = array_.values[0].x;
+    switch (q_) {
+    case Q::First:
+        if (given) {
+            set(ctx, 0, v);
+        }
+        if (array_.kind == K::Rectangular) {
+            ask(ctx, Q::Spacing);
+            return;
+        }
+        break;
+    case Q::Spacing:
+        if (given && path && v <= 0.0) {
+            ctx.echo("Requires a positive distance.");
+            return;
+        }
+        if (given) {
+            set(ctx, 1, v);
+        }
+        if (path) {
+            ask(ctx, Q::First);
+            return;
+        }
+        break;
+    case Q::Total:
+        if (given) {
+            set(ctx, 1, spread(v, items));
+        }
+        break;
+    case Q::Between:
+        if (given) {
+            const double whole = std::abs(std::abs(v * items) - 360.0) < 1e-9 ? v * items : v * std::max(items - 1.0, 1.0);
+            if (v == 0.0 || std::abs(whole) > 360.0) {
+                ctx.echo("The items would go more than once around.");
+                return;
+            }
+            set(ctx, 1, core::to_radians(whole));
+        }
+        break;
+    case Q::Fill:
+        if (given && (std::abs(v) < 1e-9 || std::abs(v) > 360.0)) {
+            ctx.echo("Requires an angle between -360 and 360, not 0.");
+            return;
+        }
+        if (given) {
+            set(ctx, 1, core::to_radians(v));
+        }
+        break;
+    case Q::Rows:
+        if (given) {
+            set(ctx, 2, v);
+        }
+        ask(ctx, Q::RowSpacing);
+        return;
+    case Q::RowSpacing:
+        if (given) {
+            set(ctx, 3, v);
+        }
+        break;
+    case Q::RowTotal:
+        if (given) {
+            set(ctx, 3, spread(v, array_.values[2].x));
+        }
+        break;
+    case Q::Main:
+    case Q::Method:
+    case Q::Turn:
+        break;
+    }
+    ask(ctx, Q::Main);
+}
+
+void ArrayEditCommand::input(CommandContext& ctx, const std::string& text) {
+    using K = core::BlockArray::Kind;
+    if (select_.active()) {
+        if (select_.input(ctx, text) == SelectObjectsPhase::Result::Done) {
+            begin(ctx);
+        }
+        return;
+    }
+    const std::string t = trimmed(text);
+    const std::string u = upper(t);
+    if (q_ != Q::Main) {
+        answer(ctx, t);
+        return;
+    }
+    const bool polar = array_.kind == K::Polar;
+    const bool path = array_.kind == K::Path;
+    if (u.empty() || array_kw(u, "X", "EXIT")) {
+        done_ = true;
+    } else if (array_kw(u, "S", "SOURCE")) {
+        core::BlockEditCommand c;
+        c.name = array_.source;
+        c.group = ctx.group_id();
+        ctx.submit(std::move(c));
+        ctx.echo("Edit the objects of the first item. ARRAYCLOSE saves them to every item.");
+        done_ = true;
+    } else if (array_kw(u, "R", "ROWS")) {
+        ask(ctx, Q::Rows);
+    } else if (!polar && !path && array_kw(u, "C", "COLUMNS")) {
+        ask(ctx, Q::First);
+    } else if ((polar || path) && array_kw(u, "I", "ITEMS")) {
+        ask(ctx, path && array_.values[1].x > 0.0 ? Q::Spacing : Q::First);
+    } else if (polar && array_kw(u, "A", "ANGLE BETWEEN")) {
+        ask(ctx, Q::Between);
+    } else if (polar && array_kw(u, "F", "FILL ANGLE")) {
+        ask(ctx, Q::Fill);
+    } else if ((polar && array_kw(u, "ROT", "ROTATE ITEMS")) || (path && array_kw(u, "A", "ALIGN ITEMS"))) {
+        ask(ctx, Q::Turn);
+    } else if (path && array_kw(u, "M", "METHOD")) {
+        ask(ctx, Q::Method);
+    } else {
+        ctx.echo("Pick an option, or Enter to finish.");
+    }
+}
+
+void ArrayEditCommand::cancel(CommandContext& ctx) {
     ctx.echo("*Cancel*");
     done_ = true;
 }

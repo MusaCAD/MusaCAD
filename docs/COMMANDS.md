@@ -83,6 +83,8 @@ and behavior:
 | ARRAYRECT | Create a rectangular pattern of copies in rows and columns. |
 | ARRAYPOLAR | Create a circular pattern of copies about a centre point. |
 | ARRAYPATH | Distribute copies evenly along a path curve. |
+| ARRAYEDIT | Change the items, rows, spacing or source objects of an associative array. |
+| ARRAYCLOSE | Finish editing the source objects of an array, saving the changes or not. |
 | POLYGON (POL) | Draw a regular polygon by centre or by one edge. |
 | REVCLOUD | Draw a revision cloud, or turn an object into one. |
 | EXPLODE (X) | Break compound objects into their components. |
@@ -309,7 +311,7 @@ and behavior:
 | ARRAYRECT (rows, columns, spacings; the Array window has the angle of the axes) | ARRAYRECT | Implemented |
 | ARRAYPOLAR (centre, count, fill angle, rotate items) | ARRAYPOLAR | Implemented |
 | ARRAYPATH (Divide / Measure, align to path, rows, tangent direction) | ARRAYPATH | Implemented |
-| ARRAYEDIT / ARRAYCLOSE | - | Not applicable (arrays are non-associative -- see below) |
+| ARRAYEDIT / ARRAYCLOSE (items, rows, spacing, angle, path method, source objects) | ARRAYEDIT | Implemented |
 | POLYGON (centre: Inscribed/Circumscribed; Edge) | POL | Implemented |
 | RECTANGLE [Chamfer] / [Fillet] corner options (session defaults, last set wins) | REC | Implemented |
 | RECTANGLE [Width] / [Elevation] / [Thickness] | REC | Implemented |
@@ -383,10 +385,9 @@ and behavior:
 | EXPLODE | X | Implemented (#25) -- a block reference one level, a polyline into segments |
 | JOIN | J | Implemented (see the row above) |
 
-### The ARRAY family, and why ARRAYEDIT is absent
+### The ARRAY family
 
-AutoCAD ships seven array commands. Four of them create an array and are implemented
-here in full: `ARRAY`/`-ARRAY` (which ask for the type), `ARRAYRECT`, `ARRAYPOLAR` and
+These commands create an array: `ARRAY`/`-ARRAY` (which ask for the type), `ARRAYRECT`, `ARRAYPOLAR` and
 `ARRAYPATH`. As in AutoCAD, `PA` selects Path and `PO` selects Polar; a bare `P` is
 ambiguous and is refused rather than guessed at.
 
@@ -422,13 +423,19 @@ Aligned items turn to follow the path tangent, measured relative to the tangent 
 first station, so item 1 keeps the orientation you drew and the rest follow the curve.
 The path curve is left in the drawing and may not itself be part of the selection.
 
-The remaining two, `ARRAYEDIT` and `ARRAYCLOSE`, edit an **associative** array -- a
-parametric entity that remembers its source objects and parameters so the pattern can be
-re-driven later. Musa CAD's arrays are non-associative: they produce ordinary
-independent copies, exactly as AutoCAD's own `-ARRAY` does. There is therefore no
-association for `ARRAYEDIT` to reopen and no array-editing state for `ARRAYCLOSE` to
-leave. Adding them means adding associative arrays first, which is a data-model change
-(a new parametric entity kind), not a command.
+`ARRAY` makes one **associative** array object. Select it to change its numbers in the
+Properties palette or with its grips, or use `ARRAYEDIT`. **Source** opens the objects of the
+first item in the Block Editor; `ARRAYCLOSE` saves them to every item. `EXPLODE` turns the
+array into separate objects.
+
+- `ASsociative` in the command, or `ARRAYASSOCIATIVITY` 0, makes separate copies instead.
+  `-ARRAY` and the Array window always make separate copies.
+- Points, ellipses, splines, dimensions, leaders, tables and images cannot be in an
+  associative array yet. A selection with any of them is arrayed as separate copies.
+- A path array keeps the path as it was when the array was made. It does not follow later
+  changes to the path.
+- A copy of an array shares its source: editing the source of one changes both.
+- In DXF an associative array is written as a block reference.
 
 ## Annotate / Dimensions
 

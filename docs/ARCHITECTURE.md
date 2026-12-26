@@ -229,7 +229,8 @@ definition (`*U...`) made by `evaluate_dynamic` from the dynamic one; `dynamic_o
 EXPLODE and DXF need nothing new, a second reference with the same values shares the
 definition, and undo restores the reference's block index. When the dynamic block is
 changed, its anonymous ones are made again. Native **v52** stores all of this in
-`DYNPARAMETER`, `DYNSTATE`, `DYNACTION` and `DYNVALUES` records inside the `BLOCKDEF`.
+`DYNPARAMETER`, `DYNSTATE`, `DYNACTION` and `DYNVALUES` records inside the `BLOCKDEF`. An
+associative array is a block like that too, with a `DYNARRAY` record.
 
 ### Text: two render paths behind one layout (Phase 29)
 

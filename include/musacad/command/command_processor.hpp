@@ -280,6 +280,8 @@ public:
     }
     void set_selected_dims(std::vector<core::SelectedDim> v) { selected_dims_ = std::move(v); }
     [[nodiscard]] std::vector<core::SelectedDim> selected_dims() const override { return selected_dims_; }
+    void set_selected_array(core::SelectedArray v) { selected_array_ = std::move(v); }
+    [[nodiscard]] core::SelectedArray selected_array() const override { return selected_array_; }
     void set_named_views(std::vector<core::NamedView> v) { named_views_ = std::move(v); }
     void set_custom_patterns(std::vector<std::string> v) { custom_patterns_ = std::move(v); }
     void set_support_paths(std::vector<std::string> v) { support_paths_ = std::move(v); }
@@ -571,6 +573,7 @@ private:
     bool hovered_closed_ = false;
     int hovered_block_ = -1;
     std::vector<core::SelectedDim> selected_dims_;
+    core::SelectedArray selected_array_;
     core::MLineSettings mline_settings_;
     PreviewSpec preview_;
     core::RenderSnapshot::PurgeCandidates purge_;
