@@ -10,15 +10,16 @@ every feature in its title is missing.
 
 ## Areas of ongoing work
 
-- [Annotation scaling](https://github.com/MusaCAD/MusaCAD/issues/76),
-  [text editing](https://github.com/MusaCAD/MusaCAD/issues/43), and
-  [annotation dialogs](https://github.com/MusaCAD/MusaCAD/issues/62).
-- [Block editing](https://github.com/MusaCAD/MusaCAD/issues/75),
-  [arrays](https://github.com/MusaCAD/MusaCAD/issues/51), and
-  [parametric constraints](https://github.com/MusaCAD/MusaCAD/issues/70).
-- [Plotting and publishing](https://github.com/MusaCAD/MusaCAD/issues/74),
-  [fields and data links](https://github.com/MusaCAD/MusaCAD/issues/71), and
-  [workspace customization](https://github.com/MusaCAD/MusaCAD/issues/73).
+- [Annotation scaling](https://github.com/MusaCAD/MusaCAD/issues/76): scale lists of single
+  objects, and [sheet set fields](https://github.com/MusaCAD/MusaCAD/issues/62).
+- [Parametric constraints](https://github.com/MusaCAD/MusaCAD/issues/70): the Smooth constraint,
+  and constraints in DXF files.
+- [Plotting and publishing](https://github.com/MusaCAD/MusaCAD/issues/74): plotter
+  configurations, named plot styles and DWF.
+- [Linetypes and colors](https://github.com/MusaCAD/MusaCAD/issues/68): color books and shapes
+  from other .shx files.
+- [PDF underlays](https://github.com/MusaCAD/MusaCAD/issues/176) and
+  [STEP import](https://github.com/MusaCAD/MusaCAD/issues/180).
 - [macOS testing and distribution](https://github.com/MusaCAD/MusaCAD/issues/2).
 
 These are areas for contribution, not a release schedule. Read each issue for its
