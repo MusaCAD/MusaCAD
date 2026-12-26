@@ -1200,7 +1200,7 @@ TEST_CASE("DATAEXTRACTION counts block references by name and attribute values, 
 
     H h;
     h.run({"DX"});
-    REQUIRE(h.out.prompt == "Extract from [Drawing/Selection] <Drawing>: ");
+    REQUIRE(h.out.prompt == "Extract from [Drawing/Selection/Properties] <Drawing>: ");
     h.run({""});
     REQUIRE(h.out.prompt == "Output to [Table/File/Both] <Table>: ");
     h.run({"F"});

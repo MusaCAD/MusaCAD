@@ -9224,8 +9224,29 @@ void NcopyCommand::input(CommandContext& ctx, const std::string& text) {
 
 void DataExtractionCommand::start(CommandContext& ctx) {
     ctx.clear_last_point();
+    if (dialog_ && ctx.view() != nullptr) {
+        DataExtractionSettings io;
+        io.all = !ctx.has_selection();
+        const int r = ctx.view()->data_extraction_dialog(io);
+        if (r == 0) {
+            done_ = true;
+            return;
+        }
+        if (r == 1) {
+            c_.what = io.what;
+            c_.all = io.all;
+            c_.path = io.path;
+            table_ = io.table;
+            after_file(ctx);
+            return;
+        }
+    }
+    ask_from(ctx);
+}
+
+void DataExtractionCommand::ask_from(CommandContext& ctx) {
     step_ = Step::From;
-    ctx.set_prompt("Extract from [Drawing/Selection] <Drawing>: ");
+    ctx.set_prompt("Extract from [Drawing/Selection/Properties] <Drawing>: ");
 }
 
 void DataExtractionCommand::selection_gesture(CommandContext& ctx) {
@@ -9265,6 +9286,11 @@ void DataExtractionCommand::input(CommandContext& ctx, const std::string& text) 
             select_.begin(ctx, "Select objects: ");
             return;
         }
+        if (u == "P" || u == "PROPERTIES") {
+            step_ = Step::Properties;
+            ctx.set_prompt("Enter the properties of the objects, with commas between them, or [?/Blocks] <Layer,Length,Area>: ");
+            return;
+        }
         if (!t.empty() && u != "D" && u != "DRAWING") {
             ctx.echo("Invalid option keyword.");
             return;
@@ -9272,6 +9298,33 @@ void DataExtractionCommand::input(CommandContext& ctx, const std::string& text) 
         c_.all = true;
         ask_output(ctx);
         return;
+    case Step::Properties: {
+        if (u == "?") {
+            std::string all;
+            for (const std::string_view p : core::extract_properties()) {
+                all += (all.empty() ? "" : ", ") + std::string(p);
+            }
+            ctx.echo(all);
+            return;
+        }
+        c_.what = {};
+        if (u != "B" && u != "BLOCKS") { // Blocks: their names and attributes only
+            c_.what.all_objects = true;
+            std::stringstream list(t.empty() ? std::string("Layer,Length,Area") : t);
+            for (std::string one; std::getline(list, one, ',');) {
+                const std::string_view known = core::extract_property_named(one);
+                if (known.empty()) {
+                    ctx.echo("There is no property \"" + trimmed(one) + "\"; ? lists them.");
+                    return;
+                }
+                if (std::find(c_.what.properties.begin(), c_.what.properties.end(), known) == c_.what.properties.end()) {
+                    c_.what.properties.emplace_back(known);
+                }
+            }
+        }
+        ask_from(ctx);
+        return;
+    }
     case Step::Select:
         if (select_.input(ctx, text) == SelectObjectsPhase::Result::Done) {
             ask_output(ctx);

@@ -510,6 +510,8 @@ struct RenderSnapshot {
     std::uint64_t sync_id = 0;       ///< the last SyncCommand done
     std::shared_ptr<const std::vector<SpellText>> spell_texts; ///< the last SpellTextsCommand's answer
     std::uint64_t spell_id = 0;
+    std::shared_ptr<const std::vector<std::vector<std::string>>> extract_rows; ///< DATAEXTRACTION's preview
+    std::uint64_t extract_id = 0;
     std::shared_ptr<const FieldObject> field_object; ///< the last FieldObjectCommand's answer
     std::uint64_t file_errors = 0;   ///< how many opens and saves have failed
 

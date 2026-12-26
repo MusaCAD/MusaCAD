@@ -659,7 +659,9 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"NCOPY"}, [] { return std::make_unique<NcopyCommand>(); }, "",
         "Copy objects out of a block reference, leaving the reference as it is.");
     reg({"DX", "DATAEXTRACTION", "EATTEXT"}, [] { return std::make_unique<DataExtractionCommand>(); }, "",
-        "Count the block references by name and attribute values into a table or a CSV file.");
+        "Count blocks by their attributes, or objects by their properties, into a table or a CSV file.");
+    reg({"-DATAEXTRACTION"}, [] { return std::make_unique<DataExtractionCommand>(false); }, "",
+        "Data extraction on the command line.");
     reg({"DBLIST"}, [] { return std::make_unique<DbListCommand>(); }, "", "List every object in the drawing.");
     reg({"PLAN"}, [] { return std::make_unique<PlanCommand>(); }, "", "The drawing seen from above, its extents in view.");
     reg({"DIMREGEN"}, [] { return std::make_unique<RegenCommand>(); }, "", "Redraw the dimensions (with the drawing).");

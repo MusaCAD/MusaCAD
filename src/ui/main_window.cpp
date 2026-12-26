@@ -441,6 +441,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             chosen = pick.toStdString();
             return 1;
         });
+    viewport_->set_data_extraction_callback([this](command::DataExtractionSettings& io) { return open_data_extraction_dialog(io); });
     viewport_->set_insert_table_callback([this](command::InsertTableSettings& io) { return open_insert_table_dialog(io); });
     viewport_->set_qleader_settings_callback([this](command::QLeaderSettings& io) { return open_qleader_settings(io); });
     viewport_->set_property_dialogs([this](bool& by_layer, core::Rgb& c) { return open_select_color(by_layer, c); },

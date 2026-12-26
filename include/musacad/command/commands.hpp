@@ -1673,13 +1673,15 @@ private:
     bool done_ = false;
 };
 
-/// DATAEXTRACTION (DX): the block references counted by name and attribute values --
-/// `Extract from [Drawing/Selection] <Drawing>:` (Selection: `Select objects:`), `Output to
-/// [Table/File/Both] <Table>:`, the CSV file (a Save window, or `Enter file name:`) and the
-/// table's `Specify insertion point:`.
+/// DATAEXTRACTION (DX): the block references counted by name and attribute values, or every
+/// object by its properties, in the Data Extraction window. -DATAEXTRACTION asks:
+/// `Extract from [Drawing/Selection/Properties] <Drawing>:` (Selection: `Select objects:`;
+/// Properties: `Enter the properties ...`), `Output to [Table/File/Both] <Table>:`, the CSV
+/// file (a Save window, or `Enter file name:`) and the table's `Specify insertion point:`.
 class DataExtractionCommand final : public ICommand {
 public:
-    std::string name() const override { return "DATAEXTRACTION"; }
+    explicit DataExtractionCommand(bool dialog = true) : dialog_(dialog) {}
+    std::string name() const override { return dialog_ ? "DATAEXTRACTION" : "-DATAEXTRACTION"; }
     void start(CommandContext& ctx) override;
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override {
@@ -1692,12 +1694,14 @@ public:
     void selection_gesture(CommandContext& ctx) override;
 
 private:
-    enum class Step : std::uint8_t { From, Select, Output, File, Place };
+    enum class Step : std::uint8_t { From, Properties, Select, Output, File, Place };
+    void ask_from(CommandContext& ctx);
     void ask_output(CommandContext& ctx);
     void after_file(CommandContext& ctx);
     Step step_ = Step::From;
     SelectObjectsPhase select_;
     core::DataExtractCommand c_{};
+    bool dialog_ = true;
     bool table_ = true;
     bool file_ = false;
     bool done_ = false;
