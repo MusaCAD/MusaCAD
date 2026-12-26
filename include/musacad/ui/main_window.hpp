@@ -50,6 +50,7 @@ namespace musacad::command {
 class CommandProcessor;
 class ViewControl;
 struct InsertTableSettings;
+struct DataExtractionSettings;
 struct QLeaderSettings;
 }
 
@@ -568,6 +569,7 @@ private:
     QVariantMap saved_workspaces_; ///< name -> workspace
     QString current_workspace_;
     bool workspace_harness_ = false; ///< under a developer hook: nothing read or kept
+    int open_data_extraction_dialog(command::DataExtractionSettings& io); ///< DATAEXTRACTION (1 OK, 0 cancelled)
     int open_insert_table_dialog(command::InsertTableSettings& io); ///< TABLE (1 OK, 0 cancelled)
     int open_qleader_settings(command::QLeaderSettings& io);        ///< QLEADER Settings (1 OK, 0 cancelled)
     int open_select_color(bool& by_layer, core::Rgb& color);         ///< COLOR: Select Color (1 OK, 0 cancelled)

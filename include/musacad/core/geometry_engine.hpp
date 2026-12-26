@@ -240,6 +240,8 @@ private:
     std::uint64_t file_errors_ = 0;
     std::shared_ptr<const std::vector<SpellText>> spell_texts_;
     std::uint64_t spell_id_ = 0;
+    std::shared_ptr<const std::vector<std::vector<std::string>>> extract_rows_;
+    std::uint64_t extract_id_ = 0;
     void apply_spell_texts(const SpellTextsCommand& c);
     std::shared_ptr<const FieldObject> field_object_;
     std::uint64_t field_object_serial_ = 0;

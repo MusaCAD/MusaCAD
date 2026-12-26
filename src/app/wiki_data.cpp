@@ -89,6 +89,7 @@ struct ProbeView : command::ViewControl {
     int lineweight_dialog(bool& /*by_layer*/, std::uint8_t& /*lineweight*/) override { return ask_int("Lineweight"); }
     bool linetype_manager() override { return ask("Linetype Manager"); }
     int qleader_settings_dialog(command::QLeaderSettings& /*io*/) override { return ask_int("Leader Settings"); }
+    int data_extraction_dialog(command::DataExtractionSettings& /*io*/) override { return ask_int("Data Extraction"); }
     int insert_table_dialog(command::InsertTableSettings& /*io*/) override { return ask_int("Insert Table"); }
     bool view_manager() override { return ask("View Manager"); }
     bool layer_states_manager() override { return ask("Layer States Manager"); }

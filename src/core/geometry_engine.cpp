@@ -22763,12 +22763,6 @@ void GeometryEngine::apply_one(const Command& command) {
                 }
             }
             if constexpr (std::is_same_v<T, DataExtractCommand>) {
-                // The rows: (name, the values in tag order) -> count, in first-seen order.
-                std::vector<std::string> tags;
-                std::unordered_set<std::string> seen_tags;
-                using RowKey = std::pair<std::string, std::vector<std::pair<std::string, std::string>>>;
-                std::vector<std::pair<RowKey, int>> rows;
-                std::map<RowKey, std::size_t> row_index;
                 std::vector<EntityHandle> refs;
                 if (c.all) {
                     refs = all_live();
@@ -22776,49 +22770,16 @@ void GeometryEngine::apply_one(const Command& command) {
                     prune_selection();
                     refs = selection_;
                 }
-                for (const EntityHandle h : refs) {
-                    const InsertData* in = h.kind == EntityKind::Insert ? store_.insert(h) : nullptr;
-                    const BlockDef* bd = in != nullptr ? store_.block(in->block) : nullptr;
-                    const std::string name = in != nullptr ? store_.block_name(in->block) : std::string();
-                    if (bd == nullptr || name.starts_with("*")) {
-                        continue; // anonymous blocks (dimensions, hatches from DXF) are not parts
-                    }
-                    const std::vector<std::string> values = store_.insert_attribs(*in);
-                    std::vector<std::pair<std::string, std::string>> attrs;
-                    for (std::size_t i = 0; i < bd->content.attdefs.size(); ++i) {
-                        const std::string& tag = bd->content.attdefs[i].tag;
-                        attrs.emplace_back(tag, i < values.size() ? values[i] : bd->content.attdefs[i].def);
-                        if (seen_tags.insert(tag).second) {
-                            tags.push_back(tag);
-                        }
-                    }
-                    auto key = std::make_pair(name, std::move(attrs));
-                    const auto [it, inserted] = row_index.try_emplace(key, rows.size());
-                    if (inserted) {
-                        rows.emplace_back(std::move(key), 1);
-                    } else {
-                        ++rows[it->second].second;
-                    }
-                }
-                if (rows.empty()) {
-                    report("No block references to extract.");
+                const std::vector<std::vector<std::string>> grid = extract_data(store_, kernel_, refs, c.what);
+                const std::size_t found = grid.size() - 1; // the first row has the titles
+                if (c.preview != 0) {
+                    extract_rows_ = std::make_shared<const std::vector<std::vector<std::string>>>(grid);
+                    extract_id_ = c.preview;
+                    dirty_ = true;
+                } else if (found == 0) {
+                    report(c.what.all_objects ? "No objects to extract." : "No block references to extract.");
                 } else {
-                    // The table of cells: Count, Name, then each tag.
-                    std::vector<std::vector<std::string>> grid;
-                    std::vector<std::string> head{"Count", "Name"};
-                    head.insert(head.end(), tags.begin(), tags.end());
-                    grid.push_back(head);
-                    for (const auto& [key, count] : rows) {
-                        std::vector<std::string> line{std::to_string(count), key.first};
-                        std::map<std::string, std::string> values;
-                        for (const auto& [tag, value] : key.second) values.try_emplace(tag, value);
-                        for (const std::string& tag : tags) {
-                            const auto value = values.find(tag);
-                            line.push_back(value != values.end() ? value->second : std::string());
-                        }
-                        grid.push_back(std::move(line));
-                    }
-                    std::string said = std::to_string(rows.size()) + (rows.size() == 1 ? " row" : " rows") + " extracted";
+                    std::string said = std::to_string(found) + (found == 1 ? " row" : " rows") + " extracted";
                     if (!c.path.empty()) {
                         const auto result = io::save_csv(c.path, grid);
                         said += result.ok ? " to " + c.path : " -- " + c.path + " could not be written";
@@ -22830,7 +22791,7 @@ void GeometryEngine::apply_one(const Command& command) {
                         return;
                     }
                     if (c.table_at) {
-                        const std::size_t ncols = head.size();
+                        const std::size_t ncols = grid.front().size();
                         AddTableCommand t;
                         t.rows = static_cast<std::uint16_t>(grid.size());
                         t.cols = static_cast<std::uint16_t>(ncols);
@@ -24620,6 +24581,8 @@ void GeometryEngine::rebuild_and_publish() {
     buf.file_errors = file_errors_;
     buf.spell_texts = spell_texts_;
     buf.spell_id = spell_id_;
+    buf.extract_rows = extract_rows_;
+    buf.extract_id = extract_id_;
     buf.field_object = field_object_;
     buf.active_document_id =
         active_idx_ < doc_metas_.size() ? doc_metas_[active_idx_].id : 0;

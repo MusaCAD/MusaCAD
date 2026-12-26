@@ -601,6 +601,10 @@ int ViewportWindow::qleader_settings_dialog(command::QLeaderSettings& io) {
     return qleader_settings_callback_ ? qleader_settings_callback_(io) : -1;
 }
 
+int ViewportWindow::data_extraction_dialog(command::DataExtractionSettings& io) {
+    return data_extraction_callback_ ? data_extraction_callback_(io) : -1;
+}
+
 int ViewportWindow::insert_table_dialog(command::InsertTableSettings& io) {
     return insert_table_callback_ ? insert_table_callback_(io) : -1;
 }

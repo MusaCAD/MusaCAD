@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "musacad/core/data_extract.hpp"
 #include "musacad/core/grid_settings.hpp"
 #include "musacad/command/tracking.hpp"
 #include "musacad/core/block_attdef_info.hpp"
@@ -258,6 +259,14 @@ public:
     virtual std::string plot_to_file(const std::string& layout, const std::string& setup, const std::string& path) = 0;
 };
 
+/// What the Data Extraction window is set to.
+struct DataExtractionSettings {
+    core::ExtractOptions what{};
+    bool all = true;     ///< the whole drawing, not only the selected objects
+    bool table = true;   ///< a table in the drawing (its place is asked for afterwards)
+    std::string path{};  ///< a CSV file; "" for none
+};
+
 /// The Insert Table window's settings (TABLE): the table style, the columns and their
 /// width, the data rows and their height in lines, and whether a title and a header row
 /// come above the data rows.
@@ -432,6 +441,12 @@ public:
     /// TABLE: the Insert Table window over `io`, the choice left in it. 1 = OK, 0 =
     /// cancelled, -1 = no window here (the command line asks).
     virtual int insert_table_dialog(InsertTableSettings& io) {
+        (void)io;
+        return -1;
+    }
+    /// DATAEXTRACTION: the Data Extraction window over `io`. 1 = OK, 0 = cancelled, -1 = no
+    /// window here (the command line asks).
+    virtual int data_extraction_dialog(DataExtractionSettings& io) {
         (void)io;
         return -1;
     }

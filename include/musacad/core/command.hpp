@@ -11,6 +11,7 @@
 #include <variant>
 #include <vector>
 
+#include "musacad/core/data_extract.hpp"
 #include "musacad/core/compare.hpp"
 #include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/block_attdef_info.hpp"
@@ -1738,15 +1739,17 @@ struct NestedCopyCommand {
     std::uint64_t group = 0;
     bool list = false; ///< XLIST: the nested object's kind, block, layer, colour and linetype said, nothing copied
 };
-/// DATAEXTRACTION: the block references -- the selected ones, or every one with `all` --
-/// counted by name and attribute values (one row each, Count and Name then a column per
-/// attribute tag), written as CSV to `path` (when set) and placed as a table at `table_at`
-/// (when set). One undo step for the table.
+/// DATAEXTRACTION: the rows `what` asks for (extract_data) of the selected objects, or every
+/// one with `all`, written as CSV to `path` (when set) and placed as a table at `table_at`
+/// (when set). One undo step for the table. With a `preview` id the rows are only published,
+/// as RenderSnapshot::extract_rows with that id.
 struct DataExtractCommand {
     bool all = true;
     std::string path{};
     std::optional<Vec2> table_at{};
     std::uint64_t group = 0;
+    ExtractOptions what{};
+    std::uint64_t preview = 0;
 };
 /// RENAME: the named object `from` of `kind` called `to` (a block, a dimension style, a
 /// layer -- not 0 --, a text style or table style -- not Standard --, or a named view).

@@ -187,6 +187,7 @@ public:
     void set_window_action_callback(std::function<bool(const std::string&)> cb) { window_action_callback_ = std::move(cb); }
     void set_navbar_callback(std::function<void(bool)> cb) { navbar_callback_ = std::move(cb); }
     int insert_table_dialog(command::InsertTableSettings& io) override;
+    int data_extraction_dialog(command::DataExtractionSettings& io) override;
     int qleader_settings_dialog(command::QLeaderSettings& io) override;
     int select_color_dialog(bool& by_layer, core::Rgb& color) override;
     int lineweight_dialog(bool& by_layer, std::uint8_t& lineweight) override;
@@ -202,6 +203,9 @@ public:
     }
     bool edit_text_at(core::Vec2 at) override;
     bool edit_text_soon(core::Vec2 at) override;
+    void set_data_extraction_callback(std::function<int(command::DataExtractionSettings&)> cb) {
+        data_extraction_callback_ = std::move(cb);
+    }
     void set_insert_table_callback(std::function<int(command::InsertTableSettings&)> cb) {
         insert_table_callback_ = std::move(cb);
     }
@@ -980,6 +984,7 @@ private:
     std::function<int(std::string&)> field_dialog_callback_;
     std::function<bool(const std::string&, const std::string&, const std::string&)> workspace_op_callback_;
     std::function<int(command::InsertTableSettings&)> insert_table_callback_;
+    std::function<int(command::DataExtractionSettings&)> data_extraction_callback_;
     std::function<int(command::QLeaderSettings&)> qleader_settings_callback_;
     std::function<int(bool&, core::Rgb&)> color_dialog_callback_;
     std::function<int(bool&, std::uint8_t&)> lineweight_dialog_callback_;
