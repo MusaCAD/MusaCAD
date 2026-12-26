@@ -21,7 +21,7 @@ namespace musacad::core::io {
 
 /// A file of the package.
 struct TransmitFile {
-    enum class Kind { Drawing, Reference, Image, Data };
+    enum class Kind { Drawing, Reference, Image, Data, Font };
     Kind kind = Kind::Drawing;
     std::string path;    ///< where it is; as the drawing names it when `missing`
     std::string name;    ///< its name in the package
@@ -31,14 +31,20 @@ struct TransmitFile {
 
 struct TransmitPackage {
     std::vector<TransmitFile> files; ///< the drawing first
-    std::vector<std::string> fonts;  ///< the fonts its texts name; the files are not packed
+    std::vector<std::string> fonts;  ///< the fonts its texts name
+    /// Of those, the ones not packed though they were asked for: not installed here, or their
+    /// licence does not let them be passed on.
+    std::vector<std::string> fonts_absent;
+    std::vector<std::string> fonts_restricted;
     [[nodiscard]] std::size_t missing() const;
 };
 
 struct TransmitOptions {
     bool bind = false;      ///< make the references part of the drawing; their files are left out
-    DxfVersion dxf_version{};
+    DxfVersion dxf_version = DxfVersion::R2000;
     bool dxf = false;       ///< add a DXF copy of the drawing
+    bool fonts = false;     ///< pack the font files too
+    std::vector<std::string> font_folders{}; ///< where they are looked for; empty: this computer's
     bool overwrite = false; ///< replace files of the same name in the folder
 };
 

@@ -209,6 +209,63 @@ TEST_CASE("ETRANSMIT: missing files are marked, names that clash are kept apart"
     REQUIRE_FALSE(transmit_files((dir / "absent.musa").string(), {}, p).ok);
 }
 
+namespace {
+/// A font file with nothing but its names and licence bits.
+std::string font_file(const std::string& family, int fs_type) {
+    const auto u16 = [](std::size_t v) { return std::string{static_cast<char>(v >> 8), static_cast<char>(v & 0xFF)}; };
+    const auto u32 = [&](std::size_t v) { return u16(v >> 16) + u16(v & 0xFFFF); };
+    std::string wide;
+    for (const char c : family) {
+        wide += std::string{'\0', c};
+    }
+    const std::string name = u16(0) + u16(1) + u16(18) + u16(3) + u16(1) + u16(0x409) + u16(1) + u16(wide.size()) + u16(0) + wide;
+    const std::string os2 = std::string(8, '\0') + u16(static_cast<std::size_t>(fs_type));
+    const std::size_t at = 12 + 2 * 16;
+    return u32(0x00010000) + u16(2) + std::string(6, '\0') + "OS/2" + u32(0) + u32(at) + u32(os2.size()) + "name" + u32(0) +
+           u32(at + os2.size()) + u32(name.size()) + os2 + name;
+}
+} // namespace
+
+TEST_CASE("ETRANSMIT packs the font files their licence lets it") {
+    const Project project;
+    const fs::path fonts = project.root / "fonts";
+    put(fonts / "a" / "DejaVuSans.ttf", font_file("DejaVu Sans", 0));
+    put(fonts / "DejaVuSans-Bold.ttf", font_file("DejaVu Sans", 4));
+    put(fonts / "Other.ttf", font_file("Other", 0));
+    put(fonts / "Kept.otf", font_file("Kept", 2));
+    put(fonts / "broken.ttf", "not a font");
+    Document d;
+    REQUIRE(load_native(project.plan.string(), d).ok);
+    TextStyle s;
+    s.name = "Kept";
+    s.font = "KEPT";
+    d.text_styles.push_back(s);
+    s.name = "Gone";
+    s.font = "Gone Sans";
+    d.text_styles.push_back(s);
+    REQUIRE(save_native(d, project.plan.string()).ok);
+    TransmitOptions o;
+    o.fonts = true;
+    o.font_folders = {fonts.string(), (project.root / "none").string()};
+    TransmitPackage p;
+    REQUIRE(transmit_files(project.plan.string(), o, p).ok);
+    REQUIRE(named(p, "DejaVuSans.ttf")->kind == TransmitFile::Kind::Font);
+    REQUIRE(named(p, "DejaVuSans-Bold.ttf") != nullptr);
+    REQUIRE(named(p, "Other.ttf") == nullptr);
+    REQUIRE(named(p, "Kept.otf") == nullptr);
+    REQUIRE(p.fonts_absent == std::vector<std::string>{"Gone Sans"});
+    REQUIRE(p.fonts_restricted == std::vector<std::string>{"KEPT"});
+    const fs::path out = project.root / "sent";
+    REQUIRE(transmit(project.plan.string(), out.string(), o).ok);
+    REQUIRE(get(out / "DejaVuSans.ttf") == get(fonts / "a" / "DejaVuSans.ttf"));
+    const std::string list = get(out / "plan-files.txt");
+    REQUIRE(list.find("DejaVuSans.ttf  (font") != std::string::npos);
+    REQUIRE(list.find("not installed here:\r\nGone Sans") != std::string::npos);
+    o.fonts = false;
+    REQUIRE(transmit_files(project.plan.string(), o, p).ok);
+    REQUIRE(named(p, "DejaVuSans.ttf") == nullptr);
+}
+
 TEST_CASE("ETRANSMIT of a DXF drawing changes only the names in it") {
     const Project project;
     const fs::path dir = project.root / "dxf";
