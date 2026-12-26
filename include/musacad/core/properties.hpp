@@ -37,6 +37,9 @@ enum class Linetype : std::uint8_t {
 /// ends (0: where the pattern starts), moved `x` along the line and `y` across it, `scale`
 /// high, turned `rotation` from the line -- or from the x axis, `absolute` -- and, `upright`,
 /// turned round where it would read upside down. All lengths are scaled with the pattern.
+/// A `shape` is one of a shape file's instead, as FENCELINE1 has it
+/// (`[CIRC1,ltypeshp.shx,x=-.1,s=.1]`): `text` is its name ("#135" when only its number is
+/// known), `style` the file. Those of AutoCAD's ltypeshp.shx are drawn.
 struct LinetypeText {
     std::uint32_t after = 0;
     std::string text;
@@ -47,6 +50,7 @@ struct LinetypeText {
     bool upright = false;
     double x = 0.0;
     double y = 0.0;
+    bool shape = false;
     friend bool operator==(const LinetypeText&, const LinetypeText&) = default;
 };
 
