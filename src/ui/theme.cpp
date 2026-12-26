@@ -5,8 +5,10 @@
 
 #include <QApplication>
 #include <QColor>
+#include <QPainter>
 #include <QPalette>
-#include <QStyleFactory>
+#include <QProxyStyle>
+#include <QStyleOption>
 #include <QtGlobal>
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
 #include <QStyleHints>
@@ -46,12 +48,34 @@ QPalette dark_palette() {
     p.setColor(QPalette::Disabled, QPalette::WindowText, disabled);
     return p;
 }
+
+/// Fusion draws the frame of a check box darker than the window, so an empty one can hardly be
+/// seen on this palette. The same box with a light frame.
+class DarkFusionStyle : public QProxyStyle {
+public:
+    DarkFusionStyle() : QProxyStyle(QStringLiteral("Fusion")) {}
+
+    void drawPrimitive(PrimitiveElement element, const QStyleOption* option, QPainter* painter,
+                       const QWidget* widget) const override {
+        QProxyStyle::drawPrimitive(element, option, painter, widget);
+        if (option == nullptr ||
+            (element != PE_IndicatorCheckBox && element != PE_IndicatorItemViewItemCheck)) {
+            return;
+        }
+        painter->save();
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(option->state & State_Enabled ? QColor(0x80, 0x80, 0x80)
+                                                      : QColor(0x50, 0x50, 0x50));
+        painter->drawRect(option->rect.adjusted(0, 0, -1, -1));
+        painter->restore();
+    }
+};
 } // namespace
 
 void apply_dark_theme(QApplication& app) {
     // Fusion honors the palette consistently across platforms (unlike native
     // styles, which may ignore it and render light dialogs).
-    QApplication::setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
+    QApplication::setStyle(new DarkFusionStyle);
     QApplication::setPalette(dark_palette());
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
     // Announce the dark preference to the OS / portal (affects native pickers and,
