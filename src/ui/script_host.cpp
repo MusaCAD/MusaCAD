@@ -57,6 +57,7 @@ public:
     // --- ScriptHost
     [[nodiscard]] bool scripted() const override { return runner_.running(); }
     [[nodiscard]] bool drawing_changed() const override { return w_.viewport_->dirty(); }
+    std::string script_path(const std::string& path) const override { return resolve(path).toStdString(); }
     std::string script_action(const std::string& action, const std::string& path) override;
     std::string start_script(const std::string& path) override;
     std::string delay_script(int milliseconds) override {
