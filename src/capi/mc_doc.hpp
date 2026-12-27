@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <vector>
 
@@ -16,3 +17,7 @@ struct mc_doc {
     std::vector<musacad::core::EntityHandle> order; ///< mc_entity_at's
     bool order_known = false;
 };
+
+/// An object's number in the C API, and back (null when it is not one).
+[[nodiscard]] std::uint64_t mc_entity_of(musacad::core::EntityHandle handle);
+[[nodiscard]] musacad::core::EntityHandle mc_handle_of(std::uint64_t entity);

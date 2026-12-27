@@ -129,6 +129,7 @@ QDialog* make_form(QWidget* parent, command::Form& form) {
         case Kind::Text: {
             auto* w = new QLineEdit(QString::fromStdString(f.text), dlg);
             w->setObjectName(name);
+            w->setMinimumWidth(w->fontMetrics().averageCharWidth() * 32); // a part's name
             rows->addRow(label, w);
             QObject::connect(w, &QLineEdit::textChanged, dlg, changed);
             readers->push_back([w](command::FormField& out) { out.text = w->text().toStdString(); });
@@ -244,6 +245,17 @@ QDialog* open_modules_window(QWidget* parent) {
                 commands << QString::fromStdString(c.name);
             }
             line(Text::tr("Commands: %1").arg(commands.join(QStringLiteral(", "))));
+            QStringList can;
+            if (m.can.draw) {
+                can << Text::tr("adds objects");
+            }
+            if (m.can.read) {
+                can << Text::tr("reads objects");
+            }
+            if (m.can.erase) {
+                can << Text::tr("erases objects");
+            }
+            line(Text::tr("In your drawing: %1").arg(can.isEmpty() ? Text::tr("nothing") : can.join(QStringLiteral(", "))));
             line(m.author.empty() ? QString() : Text::tr("Author: %1").arg(QString::fromStdString(m.author)));
             line(m.license.empty() ? QString() : Text::tr("License: %1").arg(QString::fromStdString(m.license)));
             line(QString::fromStdString(m.homepage));

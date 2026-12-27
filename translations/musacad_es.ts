@@ -10357,6 +10357,14 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Simetría aplicada (original borrado).</translation>
     </message>
     <message>
+        <source>An object is on a locked layer (%1). Nothing was changed.</source>
+        <translation type="unfinished">Un objeto está en una capa bloqueada (%1). No se ha cambiado nada.</translation>
+    </message>
+    <message>
+        <source>Another drawing is in front now. Nothing was changed.</source>
+        <translation type="unfinished">Ahora hay otro dibujo delante. No se ha cambiado nada.</translation>
+    </message>
+    <message>
         <source>Enter DXF version [R12/2000/2004/2007/2010/2013/2018] &lt;2000&gt;: </source>
         <translation type="unfinished">Indique la versión de DXF [R12/2000/2004/2007/2010/2013/2018] &lt;2000&gt;: </translation>
     </message>
@@ -15597,6 +15605,10 @@ Diámetro = %2</translation>
     <message>
         <source>The distance OFFSET offers; a negative value offers Through.</source>
         <translation type="unfinished">La distancia que propone OFFSET; un valor negativo propone Punto a atravesar.</translation>
+    </message>
+    <message>
+        <source>The drawing changed while the module worked. Nothing was changed.</source>
+        <translation type="unfinished">El dibujo ha cambiado mientras trabajaba el módulo. No se ha cambiado nada.</translation>
     </message>
     <message>
         <source>The drawing has no blocks.</source>
@@ -23514,6 +23526,18 @@ Musa CAD se cerrará ahora.</translation>
         <translation type="unfinished">Comandos: %1</translation>
     </message>
     <message>
+        <source>adds objects</source>
+        <translation type="unfinished">añade objetos</translation>
+    </message>
+    <message>
+        <source>In your drawing: %1</source>
+        <translation type="unfinished">En su dibujo: %1</translation>
+    </message>
+    <message>
+        <source>nothing</source>
+        <translation type="unfinished">nada</translation>
+    </message>
+    <message>
         <source>Author: %1</source>
         <translation type="unfinished">Autor: %1</translation>
     </message>
@@ -23536,6 +23560,14 @@ Musa CAD se cerrará ahora.</translation>
     <message>
         <source>Remove %1?</source>
         <translation type="unfinished">¿Quitar %1?</translation>
+    </message>
+    <message>
+        <source>reads objects</source>
+        <translation type="unfinished">lee objetos</translation>
+    </message>
+    <message>
+        <source>erases objects</source>
+        <translation type="unfinished">borra objetos</translation>
     </message>
 </context>
 </TS>

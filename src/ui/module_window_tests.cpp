@@ -21,6 +21,7 @@
 
 #include "module_windows.hpp"
 #include "musacad/ui/main_window.hpp"
+#include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
 
@@ -86,12 +87,14 @@ bool MainWindow::selftest_modules() {
     QDir(folder.path()).mkdir(QStringLiteral("one"));
     QFile json(folder.filePath(QStringLiteral("one/module.json")));
     if (json.open(QIODevice::WriteOnly)) {
-        json.write(R"({"id": "one", "name": "One", "version": "1.0", "api": 1, "license": "MIT",
+        json.write(R"({"id": "one", "name": "One", "version": "1.0", "api": "1.0", "capabilities": ["draw", "read"], "license": "MIT",
                        "commands": [{"name": "ONEPLATE", "description": "<b>Draws</b>."}]})");
         json.close();
     }
     const auto [count, details] = shown();
-    check(count == 1 && details.contains(QLatin1String("ONEPLATE")), "one installed, with its command");
+    check(count == 1 && details.contains(QLatin1String("ONEPLATE")) &&
+              details.contains(Text::tr("reads objects")) && !details.contains(Text::tr("erases objects")),
+          "one installed, with its command and what it does");
     before.isNull() ? qunsetenv("MUSACAD_MODULES") : qputenv("MUSACAD_MODULES", before);
     return all;
 }

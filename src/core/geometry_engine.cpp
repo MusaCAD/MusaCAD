@@ -6659,14 +6659,14 @@ void GeometryEngine::apply_paste_clipboard(Vec2 at, std::uint64_t group, bool at
     report(std::to_string(pasted.size()) + " pasted.");
 }
 
-void GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
+bool GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
     // Musa CAD objects copied in another window: the drawing they came as, read into a
     // scratch store and taken from there as a clip of our own -- then pasted by the one
     // paste path, which remaps every table by name.
     io::Document doc;
     if (!io::parse_native(c.native_text, doc).ok) {
         report(c.place ? "The module's objects could not be read." : "The clipboard's drawing could not be read.");
-        return;
+        return false;
     }
     GeometryStore scratch;
     scratch.set_font_engine(store_.font_engine());
@@ -6692,7 +6692,7 @@ void GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
     }
     if (cb.items.empty()) {
         report(c.place ? "The module drew nothing." : "The clipboard's drawing is empty.");
-        return;
+        return false;
     }
     if (c.place) {
         const auto current = static_cast<std::uint16_t>(cb.src_layers.size());
@@ -6720,15 +6720,56 @@ void GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
         std::swap(clipboard_, cb);
         selection_ = selected;
         report(std::string());
-        return;
+        return true;
     }
     clipboard_ = std::move(cb);
     if (c.load_only) {
         const std::size_t n = clipboard_.items.size();
         report(std::to_string(n) + (n == 1 ? " object" : " objects") + " on the clipboard.");
-        return;
+        return true;
     }
     apply_paste_clipboard(c.at, c.group, c.at_cursor);
+    return true;
+}
+
+void GeometryEngine::apply_module_edit(const ModuleEditCommand& c) {
+    // Looked at before anything is touched.
+    if (c.document != 0 && (active_idx_ >= doc_metas_.size() || c.document != doc_metas_[active_idx_].id)) {
+        report("Another drawing is in front now. Nothing was changed.");
+        return;
+    }
+    for (const EntityHandle h : c.erase) {
+        const EntityProps* p = store_.is_valid(h) ? store_.props(h) : nullptr;
+        if (p == nullptr) {
+            report("The drawing changed while the module worked. Nothing was changed.");
+            return;
+        }
+        const Layer* l = store_.layer(p->layer);
+        if (l != nullptr && l->locked) {
+            report("An object is on a locked layer (" + l->name + "). Nothing was changed.");
+            return;
+        }
+    }
+    for (const PasteDocumentCommand& p : c.place) {
+        if (!apply_paste_document(p)) {
+            if (!undo_.empty() && undo_.back().id == c.group) { // the parts before it
+                do_undo_group();
+                redo_.clear();
+            }
+            return; // it has said why
+        }
+    }
+    for (const EntityHandle h : c.erase) {
+        if (!store_.is_valid(h)) {
+            continue; // named twice
+        }
+        Command restore = capture_entity(h);
+        sel_remove(h);
+        remove_indexed(h);
+        push_erase_item(c.group, h, std::move(restore));
+    }
+    redo_.clear();
+    geom_dirty_ = true;
 }
 
 void GeometryEngine::apply_mirror(Vec2 a, Vec2 b, bool erase_source, std::uint64_t group) {
@@ -21222,7 +21263,10 @@ void GeometryEngine::apply_one(const Command& command) {
                 apply_cut_clipboard(c.group, c.base);
             }
             if constexpr (std::is_same_v<T, PasteDocumentCommand>) {
-                apply_paste_document(c);
+                (void)apply_paste_document(c);
+            }
+            if constexpr (std::is_same_v<T, ModuleEditCommand>) {
+                apply_module_edit(c);
             }
             if constexpr (std::is_same_v<T, PastePreviewCommand>) {
                 paste_preview_active_ = c.active;

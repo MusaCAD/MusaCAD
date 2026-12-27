@@ -6,12 +6,14 @@
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <cmath>
 #include <cstdlib>
 #include <fstream>
 #include <functional>
 #include <iterator>
 #include <memory>
 #include <optional>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 
@@ -26,6 +28,7 @@
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/native_kernel_2d.hpp"
 #include "musacad/core/scene_snapshot.hpp"
+#include "musacad/core/text/justify.hpp"
 #include "musacad/core/text/parse_double.hpp"
 #include "musacad/core/text/stroke_font.hpp"
 #include "prelude.lua.hpp"
@@ -70,6 +73,8 @@ struct Run {
     command::CommandContext* ctx = nullptr;
     Request request;
     Answer answer;
+    /// What the run changes. It is sent when the script has ended well, all of it or nothing.
+    core::ModuleEditCommand edit;
 };
 
 /// A module's scripts, once one of its commands has been started.
@@ -94,6 +99,8 @@ public:
     /// What the form's own function draws of `values`; nothing when it goes wrong.
     std::vector<core::Vec2> draw(int function, const std::vector<command::FormField>& values);
     void forget(int& function);
+    /// The script has its seconds from now.
+    void start_clock(lua_State* L);
 
     static Module& of(lua_State* L) { return **static_cast<Module**>(lua_getextraspace(L)); }
     [[nodiscard]] Run* active() const noexcept { return active_; }
@@ -103,7 +110,6 @@ private:
     /// Runs `body` where an error in Lua, memory running out included, comes back as text.
     bool guarded(const std::function<void(lua_State*)>& body, std::string& error);
     void set_up(lua_State* L);
-    void start_clock(lua_State* L);
 
     static void* allocate(void* self, void* block, std::size_t was, std::size_t now);
     static void on_count(lua_State* L, lua_Debug* record);
@@ -354,6 +360,15 @@ int host_echo(lua_State* L) {
     return 0;
 }
 
+void give_value(lua_State* L, const core::GeometryStore& s, const core::InsertData& in, std::size_t i) {
+    const std::vector<std::string> values = s.insert_attribs(in);
+    if (i < values.size()) {
+        lua_pushlstring(L, values[i].data(), values[i].size());
+    } else {
+        lua_pushliteral(L, "");
+    }
+}
+
 int host_open(lua_State* L) {
     const std::string path = file_inside(Module::of(L).info().folder, luaL_checkstring(L, 1));
     if (path.empty()) {
@@ -362,7 +377,15 @@ int host_open(lua_State* L) {
     return push_doc(L, [&] { return mc_open(path.c_str()); });
 }
 
+/// Stops a script that does what its module.json does not say.
+void must_declare(lua_State* L, bool said, const char* name) {
+    if (!said) {
+        luaL_error(L, "module.json does not have \"%s\" among its capabilities", name);
+    }
+}
+
 int host_place(lua_State* L) {
+    must_declare(L, Module::of(L).info().can.draw, "draw");
     const mc_doc* d = doc_at(L, 1);
     const core::Vec2 at{luaL_checknumber(L, 2), luaL_checknumber(L, 3)};
     Run& run = run_of(L);
@@ -374,8 +397,142 @@ int host_place(lua_State* L) {
     paste.group = run.ctx->group_id();
     paste.base = core::Vec2{};
     paste.place = true;
-    run.ctx->submit(std::move(paste));
+    run.edit.place.push_back(std::move(paste));
     return 0;
+}
+
+/// The open drawing as it is now, in a copy of its own.
+int host_current(lua_State* L) {
+    must_declare(L, Module::of(L).info().can.read, "read");
+    Run& run = run_of(L);
+    push_doc(L, [] { return mc_new(); });
+    {
+        std::uint64_t document = 0;
+        const std::shared_ptr<const core::GeometryStore> copy =
+            run.ctx->view() != nullptr ? run.ctx->view()->drawing_copy(document) : nullptr;
+        if (copy != nullptr) {
+            doc_at(L, -1)->store = *copy;
+            run.edit.document = document;
+            Module::of(L).start_clock(L); // the wait was not the script's
+            return 1;
+        }
+    }
+    return luaL_error(L, "the drawing could not be read");
+}
+
+int host_erase(lua_State* L) {
+    must_declare(L, Module::of(L).info().can.erase, "erase");
+    if (lua_isnone(L, 1)) {
+        return 0; // only asked whether it may
+    }
+    const mc_doc* d = doc_at(L, 1);
+    const core::EntityHandle h = mc_handle_of(argument<mc_entity>(L, 2));
+    if (h.is_null() || !d->store.is_valid(h)) {
+        return luaL_error(L, "there is no such object");
+    }
+    run_of(L).edit.erase.push_back(h);
+    return 0;
+}
+
+const core::InsertData* reference_at(lua_State* L) {
+    const core::InsertData* in = doc_at(L, 1)->store.insert(mc_handle_of(argument<mc_entity>(L, 2)));
+    if (in == nullptr) {
+        luaL_error(L, "the object is not a block reference");
+    }
+    return in;
+}
+
+/// The references to the block `name`, or to those whose names begin with it when it ends in *.
+int host_references(lua_State* L) {
+    const core::GeometryStore& s = doc_at(L, 1)->store;
+    std::string_view name = luaL_checkstring(L, 2);
+    const bool part = name.ends_with('*');
+    if (part) {
+        name.remove_suffix(1);
+    }
+    const auto lower = [](unsigned char c) { return std::tolower(c); };
+    lua_newtable(L);
+    lua_Integer n = 0;
+    for (std::uint32_t i = 0; i < s.inserts().slot_count(); ++i) {
+        if (!s.inserts().alive(i)) {
+            continue;
+        }
+        const core::EntityHandle h{i, s.inserts().generations()[i], core::EntityKind::Insert};
+        const std::string_view block = s.block(s.insert(h)->block)->name;
+        if ((part ? block.size() >= name.size() : block.size() == name.size()) &&
+            std::equal(name.begin(), name.end(), block.begin(), [&](char a, char b) { return lower(static_cast<unsigned char>(a)) == lower(static_cast<unsigned char>(b)); })) {
+            lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
+            lua_rawseti(L, -2, ++n);
+        }
+    }
+    return 1;
+}
+
+/// A reference's attributes: tag to value.
+int host_attributes(lua_State* L) {
+    const core::InsertData* in = reference_at(L);
+    const core::GeometryStore& s = doc_at(L, 1)->store;
+    lua_newtable(L);
+    std::size_t i = 0;
+    for (const core::BlockAttDef& def : s.block(in->block)->content.attdefs) {
+        lua_pushlstring(L, def.tag.data(), def.tag.size());
+        give_value(L, s, *in, i++);
+        lua_rawset(L, -3);
+    }
+    return 1;
+}
+
+int host_reference(lua_State* L) {
+    const core::InsertData* in = reference_at(L);
+    for (const double v : {in->pos.x, in->pos.y, in->scale_x, in->rotation}) {
+        lua_pushnumber(L, v);
+    }
+    return 4;
+}
+
+/// An object's space, or without one the space that is open: "Model" or the layout's name.
+int host_space(lua_State* L) {
+    const core::GeometryStore& s = doc_at(L, 1)->store;
+    std::uint8_t space = s.active_space();
+    if (!lua_isnoneornil(L, 2)) {
+        const core::EntityHandle h = mc_handle_of(argument<mc_entity>(L, 2));
+        const core::EntityProps* p = s.is_valid(h) ? s.props(h) : nullptr;
+        if (p == nullptr) {
+            return luaL_error(L, "there is no such object");
+        }
+        space = p->space();
+    }
+    const core::Layout* layout = space != 0 ? s.layout_by_id(space) : nullptr;
+    lua_pushstring(L, layout != nullptr ? layout->name.c_str() : "Model");
+    return 1;
+}
+
+/// An attribute with what the C API's function has no place for: hidden, and how it is aligned.
+int host_add_attribute(lua_State* L) {
+    static const char* const names[] = {"left", "center", "right", "middle", nullptr};
+    static constexpr core::text::TextJustify kinds[] = {core::text::TextJustify::Left, core::text::TextJustify::Center,
+                                                        core::text::TextJustify::Right, core::text::TextJustify::MiddleCenter};
+    mc_doc* d = doc_at(L, 1);
+    const core::Vec2 at{luaL_checknumber(L, 2), luaL_checknumber(L, 3)};
+    const double height = luaL_checknumber(L, 4);
+    std::string_view tag = luaL_checkstring(L, 5);
+    luaL_argcheck(L, height > 0.0 && std::isfinite(at.x) && std::isfinite(at.y) && std::isfinite(height), 4, "a place and a height are needed");
+    luaL_argcheck(L, !tag.empty() && tag.find(' ') == std::string_view::npos, 5, "a tag without spaces is needed");
+    const char* prompt = luaL_checkstring(L, 6);
+    const char* value = luaL_checkstring(L, 7);
+    const bool hidden = lua_toboolean(L, 8) != 0;
+    const auto align = kinds[luaL_checkoption(L, 9, "left", names)];
+    core::EntityProps props;
+    props.layer = d->store.current_layer();
+    {
+        std::string upper(tag);
+        std::transform(upper.begin(), upper.end(), upper.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+        const core::EntityHandle h = d->store.add_attdef(at, height, 0.0, static_cast<std::uint8_t>(align), upper, prompt, value,
+                                                         hidden ? core::kAttInvisible : std::uint8_t{0}, props, 0, d->store.current_text_style());
+        d->order_known = false;
+        lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
+    }
+    return 1;
 }
 
 std::string number_text(double v) { return core::format_double_g(v, 15); }
@@ -548,7 +705,9 @@ int host_ask(lua_State* L) {
 }
 
 constexpr luaL_Reg kHost[] = {
-    {"echo", host_echo}, {"open", host_open}, {"place", host_place}, {"ask", host_ask}, {"text_width", host_text_width}, {nullptr, nullptr},
+    {"echo", host_echo}, {"open", host_open}, {"place", host_place}, {"ask", host_ask}, {"text_width", host_text_width},
+    {"current", host_current}, {"erase", host_erase}, {"references", host_references}, {"attributes", host_attributes},
+    {"reference", host_reference}, {"space", host_space}, {"add_attribute", host_add_attribute}, {nullptr, nullptr},
 };
 
 /// Leaves the script `path` as a function on the stack; its text only, never compiled code.
@@ -629,6 +788,9 @@ void Module::set_up(lua_State* L) {
         lua_pushnil(L);
         lua_setglobal(L, name);
     }
+    // A module is written for a version of the Module API, never for one of Lua.
+    lua_pushnil(L);
+    lua_setglobal(L, "_VERSION");
     lua_getglobal(L, LUA_STRLIBNAME);
     lua_pushnil(L);
     lua_setfield(L, -2, "dump");
@@ -652,6 +814,8 @@ void Module::set_up(lua_State* L) {
     lua_setglobal(L, "ask");
     lua_getfield(L, -1, "echo");
     lua_setglobal(L, "print");
+    lua_pushstring(L, api_version().c_str());
+    lua_setfield(L, -2, "api");
     lua_setglobal(L, "cad");
 
     const std::string main = file_inside(info_.folder, "main.lua");
@@ -857,6 +1021,10 @@ private:
             fail(ctx, error);
         } else if (step == Module::Step::Ended) {
             done_ = true;
+            if (!run_.edit.place.empty() || !run_.edit.erase.empty()) {
+                run_.edit.group = ctx.group_id();
+                ctx.submit(std::move(run_.edit));
+            }
         } else {
             prompt(ctx);
         }
@@ -1019,7 +1187,7 @@ std::string add_module(command::CommandRegistry& registry, const ModuleInfo& inf
     const auto module = std::make_shared<Module>(info);
     for (const ModuleCommandInfo& c : info.commands) {
         const std::string name = c.name;
-        (void)registry.register_module_command(
+        (void)registry.register_external_command(
             command::CommandInfo{name, c.alias.empty() ? name : c.alias, c.icon, c.description},
             [module, name] { return std::make_unique<ModuleCommand>(module, name); });
     }

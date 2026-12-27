@@ -403,6 +403,12 @@ public:
         (void)cells;
         return -1;
     }
+    /// A copy of the drawing in front as it is now, with everything sent before it done, and
+    /// its document's id. nullptr when there is none to give.
+    virtual std::shared_ptr<const core::GeometryStore> drawing_copy(std::uint64_t& document) {
+        (void)document;
+        return nullptr;
+    }
     /// A module's form: 1 with the values taken, 0 cancelled, -1 no window (the values are asked
     /// for at the command line).
     virtual int form_dialog(Form& form) {
