@@ -57,8 +57,10 @@ cc plate.c -I include -L lib -lmusacad -o plate
 
 ## Python
 
-Put `musacad.py` and the library in one folder, or set `MUSACAD_LIBRARY` to the library's path.
-There is nothing else to install.
+In the downloaded archive, `python/musacad.py` finds the library in `lib` by itself: add the
+`python` folder to `PYTHONPATH`, or keep your script in it. If you move the file, keep the
+library beside it, or set `MUSACAD_LIBRARY` to the library's path. There is nothing else to
+install.
 
 ```python
 import musacad

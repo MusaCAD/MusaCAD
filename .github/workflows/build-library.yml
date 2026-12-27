@@ -73,6 +73,11 @@ jobs:
           cp docs/C-API.md LICENSE COPYING COPYING.LESSER "$folder/"
           if [ "$RUNNER_OS" = Windows ]; then 7z a "$folder.zip" "$folder"; else tar czf "$folder.tar.gz" "$folder"; fi
 
+      - name: Test the archive as downloaded
+        run: |
+          python="$(command -v python || command -v python3)"
+          "$python" tests/capi/test_archive.py musacad-library-*-${{ matrix.name }}.*
+
       - uses: actions/upload-artifact@v4
         with:
           name: musacad-library-${{ matrix.name }}
