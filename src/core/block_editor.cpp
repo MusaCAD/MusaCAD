@@ -622,16 +622,8 @@ void GeometryEngine::append_dynamic_fields(SelectionSummary& summary) const {
     if (selection_.size() != 1) {
         return;
     }
-    if (const std::optional<region::Loops> loops = region_of(selection_.front())) {
+    if (region_of(selection_.front())) {
         summary.type_label = object_name(selection_.front());
-        for (const auto& [label, value] : {std::pair{"Area", region::area(*loops)}, std::pair{"Perimeter", region::perimeter(*loops)}}) {
-            PropertyField f;
-            f.id = dynamic_property(0, label[0] == 'A' ? 0 : 1);
-            f.group = "Geometry";
-            f.label = label;
-            f.value.num = value;
-            summary.fields.push_back(std::move(f));
-        }
         return;
     }
     if (const std::optional<CenterObject> center = center_object_of(selection_.front())) {

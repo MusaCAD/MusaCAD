@@ -24293,6 +24293,7 @@ void GeometryEngine::rebuild_and_publish() {
             }
         }
         sel_cache_summary_ = summarize_selection(captured);
+        append_measurements(sel_cache_summary_);
         append_dynamic_fields(sel_cache_summary_);
         sel_cache_lines_.clear();
         sel_cache_fills_.clear();

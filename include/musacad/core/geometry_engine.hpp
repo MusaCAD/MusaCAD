@@ -773,6 +773,8 @@ private:
     std::uint16_t dynamic_instance(std::uint16_t source, ParameterValues values);
     void redraw_dynamic(std::uint16_t source, const DynamicBlock& before);
     void append_dynamic_fields(SelectionSummary& summary) const;
+    /// Lengths, areas, angles and sizes of the selected objects, and their totals.
+    void append_measurements(SelectionSummary& summary) const;
     bool set_dynamic_property(PropertyId id, const PropertyValue& value, std::uint64_t group);
     void apply_layer_merge(const LayerMergeCommand& c);
     void apply_hatch_extras(AddHatchCommand& cmd, const HatchExtras& x) const; ///< -HATCH's Origin, LAyer, COlor

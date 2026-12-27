@@ -99,6 +99,27 @@ enum class PropertyId : std::uint16_t {
     PlineThickness,
     // General: the object's own transparency (0..90 percent, ByLayer, ByBlock).
     Transparency,
+
+    // Geometry worked out from the object. A circle's diameter, circumference and area can be
+    // edited (they set its radius); the others are for reading.
+    GeomDiameter,
+    MeasureLength, ///< "Length", "Perimeter", "Circumference" or "Arc length"
+    MeasureArea,
+    MeasureAngle,
+    DeltaX,
+    DeltaY,
+    StartAngle,
+    EndAngle,
+    TotalAngle,
+    MajorRadius,
+    MinorRadius,
+    RectangleLength, ///< the longer side of a closed polyline that is a rectangle
+    RectangleWidth,
+    SizeX, ///< of the box around the object
+    SizeY,
+    VertexCount,
+    TotalLength, ///< over the selection
+    TotalArea,
 };
 
 /// How the UI renders + edits a field. The UI is generic over these.

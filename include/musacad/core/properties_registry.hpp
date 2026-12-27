@@ -25,6 +25,9 @@ namespace musacad::core {
 /// The EntityKind a captured Add*Command represents.
 [[nodiscard]] EntityKind kind_of(const Command& c) noexcept;
 
+/// A number as the palette shows it for reading: up to four decimals, never an exponent.
+[[nodiscard]] std::string property_number(double v);
+
 /// Aggregate the captured commands of the current selection into the palette
 /// view: which fields apply (universal for mixed selections; type fields when
 /// homogeneous), each value, and a "varies" flag where the entities disagree.

@@ -116,6 +116,7 @@ set(_musacad_test_files
     test_command_processor.cpp
     test_command_macros.cpp
     test_command_roundtrip.cpp
+    test_measurements.cpp
     test_dyn_fields.cpp
     test_command_suggest.cpp
     test_spatial_grid.cpp
