@@ -11,6 +11,7 @@ release procedures or licensing:
 | [Architecture](ARCHITECTURE.md) | Thread boundaries, storage, rendering and implementation notes. |
 | [Command status](COMMANDS.md) | Command behavior and remaining compatibility gaps. |
 | [Library](C-API.md) | The C API and the Python module: drawings from another program. |
+| [Modules](MODULES.md) | Writing a module: new commands in Lua. |
 | [Settings status](AUTOCAD_CONFIG.md) | Implemented and planned settings. |
 | [Roadmap](ROADMAP.md) | Links to the active work and earlier planning records. |
 | [Releasing](RELEASING.md) | Checks, packaging and publication steps. |

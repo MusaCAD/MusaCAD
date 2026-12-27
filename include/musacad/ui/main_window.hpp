@@ -22,6 +22,7 @@
 #include "musacad/core/io/drawing_lock.hpp"
 #include "musacad/core/io/recovery.hpp"
 #include "musacad/command/tracking.hpp"
+#include "musacad/modules/manifest.hpp"
 #include "musacad/core/properties_palette.hpp"
 #include "musacad/ui/qt_image_decoder.hpp"
 #include "musacad/ui/image_export.hpp"
@@ -142,6 +143,7 @@ public:
     bool selftest_ribbon_order();
     bool selftest_workspace_ribbon();
     bool selftest_page_setups();
+    bool selftest_modules();    ///< a module's form and the Modules window
     bool selftest_batch_plot(); ///< PUBLISH, SMARTPLOT and the plotters
     bool selftest_block_editor();
     /// Real-window self-test: PR palette multiplicity (none/one/many-same/mixed),
@@ -382,6 +384,9 @@ private:
     void open_block_editor_dialog();  ///< BEDIT: Edit Block Definition
     // The user's own command aliases, a PGP file in the settings folder (ALIASEDIT, REINIT).
     static QString user_pgp_path();
+    /// The modules in the user's folder: their commands, before the ribbon shows them.
+    void load_modules();
+    void add_module_commands(); ///< again when the command table was made anew
     QString load_user_aliases(); ///< reads the file again; says what it found
     void open_alias_editor();    ///< ALIASEDIT
     void open_cui_dialog();      ///< CUI: keyboard shortcuts of the user's own
@@ -543,6 +548,7 @@ private:
     void publish();    ///< PUBLISH: the sheets chosen, to a PDF, a PDF each or a printer
     void smart_plot(); ///< SMARTPLOT: the same with the sheets found by their title block frames
     void open_plotters(); ///< PLOTTERMANAGER
+    void open_modules();  ///< MODULES
     void open_batch_plot(bool smart);
     [[nodiscard]] std::shared_ptr<PlotDrawing> plot_drawing(); ///< a copy of the drawing in front, to plot from
     void open_page_setup_manager(); ///< PAGESETUP
@@ -628,6 +634,7 @@ private:
     std::unique_ptr<core::GeometryEngine> engine_;
     std::unique_ptr<FanoutOutput> fanout_; // fans prompt/echo to the command line + DYN
     std::unique_ptr<command::CommandProcessor> processor_;
+    std::vector<modules::ModuleInfo> modules_; ///< the ones in use; the ribbon keeps their names
     RibbonBar* ribbon_ = nullptr;
     ViewportWindow* viewport_ = nullptr;          // owned by the window-container widget
     QWidget* viewport_container_ = nullptr;       // createWindowContainer host (reliable mapToGlobal)

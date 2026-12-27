@@ -29,6 +29,7 @@
 #include "musacad/app/wiki_data.hpp"
 #include "musacad/app/win_console.hpp"
 #include "musacad/app/win_gpu.hpp"
+#include "musacad/modules/install.hpp"
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/open_requests.hpp"
 #include "musacad/ui/theme.hpp"
@@ -101,6 +102,15 @@ int main(int argc, char* argv[]) {
         const int rc = convert_drawing(opts, message);
         std::fprintf(rc == kExitOk ? stdout : stderr, "%s%s\n", rc == kExitOk ? "" : "musacad: ", message.c_str());
         return rc;
+    }
+    case CliOptions::Mode::Module: {
+        QCoreApplication core_app(argc, argv);
+        QCoreApplication::setOrganizationName(QStringLiteral("Musa-CAD"));
+        QCoreApplication::setApplicationName(QStringLiteral("musa_cad"));
+        std::string message;
+        const bool good = musacad::modules::module_command_line(opts.module_action, opts.module_argument, message);
+        std::fprintf(good ? stdout : stderr, "%s%s", good ? "" : "musacad: ", message.c_str());
+        return good ? kExitOk : kExitOutput;
     }
     case CliOptions::Mode::Plot: {
         // Headless plotting is the QPainter/QPdfWriter route -- no GL context, no widgets,
@@ -373,6 +383,11 @@ int main(int argc, char* argv[]) {
                 app.exit(window.selftest_batch_plot() ? 0 : 1);
                 return;
             }
+            if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("modules")) {
+                app.exit(window.selftest_modules() ? 0 : 1);
+                return;
+            }
+            const bool ok_modules = window.selftest_modules();
             const bool ok_batch_plot = window.selftest_batch_plot();
             const bool ok_tool_palettes = window.selftest_tool_palettes();
             const bool ok_workspace_ribbon = window.selftest_workspace_ribbon();
@@ -406,7 +421,7 @@ int main(int argc, char* argv[]) {
             const bool ok = ok_delete && ok_modify && ok_dialog && ok_persist && ok_theme &&
                             ok_layers && ok_annotation && ok_grips && ok_mtext && ok_props &&
                             ok_linetype && ok_dimprops && ok_dyn && ok_pdlg && ok_dwg &&
-                            ok_cmds && ok_open && ok_language && ok_vports && ok_band && ok_updates && ok_drafting && ok_blocks && ok_input && ok_page_setups && ok_qat && ok_ribbon_order && ok_workspace_ribbon && ok_tool_palettes && ok_batch_plot;
+                            ok_cmds && ok_open && ok_language && ok_vports && ok_band && ok_updates && ok_drafting && ok_blocks && ok_input && ok_page_setups && ok_qat && ok_ribbon_order && ok_workspace_ribbon && ok_tool_palettes && ok_batch_plot && ok_modules;
             std::printf("[selftest] overall: %s\n", ok ? "PASS" : "FAIL");
             app.exit(ok ? 0 : 1);
         });

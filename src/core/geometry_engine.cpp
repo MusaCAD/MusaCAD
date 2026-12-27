@@ -6665,7 +6665,7 @@ void GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
     // paste path, which remaps every table by name.
     io::Document doc;
     if (!io::parse_native(c.native_text, doc).ok) {
-        report("The clipboard's drawing could not be read.");
+        report(c.place ? "The module's objects could not be read." : "The clipboard's drawing could not be read.");
         return;
     }
     GeometryStore scratch;
@@ -6691,13 +6691,37 @@ void GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
         }
     }
     if (cb.items.empty()) {
-        report("The clipboard's drawing is empty.");
+        report(c.place ? "The module drew nothing." : "The clipboard's drawing is empty.");
         return;
+    }
+    if (c.place) {
+        const auto current = static_cast<std::uint16_t>(cb.src_layers.size());
+        cb.src_layers.push_back(store_.layers()[store_.current_layer()]);
+        for (Command& item : cb.items) {
+            std::visit(
+                [&](auto& e) {
+                    if constexpr (requires { e.props->layer; }) {
+                        if (e.props && e.props->layer == 0) {
+                            e.props->layer = current;
+                        }
+                    }
+                },
+                item);
+        }
     }
     cb.base = c.base ? *c.base : (any ? lo : Vec2{});
     cb.has = true;
     cb.src_insunits = doc.display_units.insunits;
     cb.src_annotation = doc.annotation_factor;
+    if (c.place) {
+        const std::vector<EntityHandle> selected = selection_;
+        std::swap(clipboard_, cb);
+        apply_paste_clipboard(c.at, c.group, c.at_cursor);
+        std::swap(clipboard_, cb);
+        selection_ = selected;
+        report(std::string());
+        return;
+    }
     clipboard_ = std::move(cb);
     if (c.load_only) {
         const std::size_t n = clipboard_.items.size();

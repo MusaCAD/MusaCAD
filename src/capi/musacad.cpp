@@ -5,6 +5,7 @@
 // program itself uses.
 
 #include "musacad.h"
+#include "mc_doc.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -37,12 +38,6 @@
 
 using namespace musacad::core;
 
-struct mc_doc {
-    GeometryStore store;
-    std::string path;
-    std::vector<EntityHandle> order; ///< mc_entity_at's
-    bool order_known = false;
-};
 
 namespace {
 

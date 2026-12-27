@@ -98,8 +98,11 @@ constexpr std::uint16_t kDistBase[30] = {1,   2,   3,   4,   5,   7,    9,    13
 constexpr std::uint8_t kDistExtra[30] = {0, 0, 0, 0, 1, 1, 2, 2,  3,  3,  4,  4,  5,  5,  6,
                                          6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13};
 
-bool inflate_codes(BitReader& br, const Huffman& lit, const Huffman& dist, std::string& out) {
+bool inflate_codes(BitReader& br, const Huffman& lit, const Huffman& dist, std::string& out, std::size_t most) {
     for (;;) {
+        if (out.size() > most) {
+            return false;
+        }
         const int sym = decode(br, lit);
         if (sym < 0 || br.error) {
             return false;
@@ -133,7 +136,7 @@ bool inflate_codes(BitReader& br, const Huffman& lit, const Huffman& dist, std::
 
 } // namespace
 
-bool inflate(std::string_view in, std::string& out) {
+bool inflate(std::string_view in, std::string& out, std::size_t most) {
     BitReader br{in};
     out.clear();
     std::uint32_t last = 0;
@@ -168,7 +171,7 @@ bool inflate(std::string_view in, std::string& out) {
             Huffman dist;
             build(lit, l.data(), l.size());
             build(dist, d.data(), d.size());
-            if (!inflate_codes(br, lit, dist, out)) {
+            if (!inflate_codes(br, lit, dist, out, most)) {
                 return false;
             }
         } else if (type == 2) {
@@ -217,10 +220,13 @@ bool inflate(std::string_view in, std::string& out) {
             Huffman dist;
             build(lit, lengths.data(), nlen);
             build(dist, lengths.data() + nlen, ndist);
-            if (!inflate_codes(br, lit, dist, out)) {
+            if (!inflate_codes(br, lit, dist, out, most)) {
                 return false;
             }
         } else {
+            return false;
+        }
+        if (out.size() > most) {
             return false;
         }
     } while (last == 0);

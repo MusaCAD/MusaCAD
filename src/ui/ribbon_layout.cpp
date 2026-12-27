@@ -42,6 +42,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -1374,6 +1375,7 @@ void MainWindow::build_ribbon() {
     }
     RibbonPanel* applications = ribbon_->add_panel(manage, QStringLiteral("Applications"), 30);
     applications->set_representative_icon(asset("script"));
+    large(applications, QStringLiteral("Modules"), "MODULES", "settings");
     large(applications, QStringLiteral("Run\nScript"), "SCRIPT", "script");
 
     // ================================================================== Output
@@ -1421,6 +1423,30 @@ void MainWindow::build_ribbon() {
         setup->setObjectName(QStringLiteral("ribbon.dwg_setup"));
         setup->setToolTip(Text::tr("Configure or download the external DWG converter."));
         connect(setup, &QToolButton::clicked, this, &MainWindow::configure_dwg_converter);
+    }
+
+    // ================================================================== the modules' own
+    // Their panels go to the tab they name: one of these, or one of their own.
+    {
+        std::map<QString, int> pages{{QStringLiteral("Home"), home},       {QStringLiteral("Insert"), insert},
+                                     {QStringLiteral("Annotate"), annotate}, {QStringLiteral("Parametric"), parametric},
+                                     {QStringLiteral("View"), view},       {QStringLiteral("Manage"), manage},
+                                     {QStringLiteral("Output"), output}};
+        for (const modules::ModuleInfo& m : modules_) {
+            for (const modules::ModulePanel& p : m.panels) {
+                const QString tab = QString::fromStdString(p.tab);
+                auto page = pages.find(tab);
+                if (page == pages.end()) {
+                    page = pages.emplace(tab, ribbon_->add_tab(tab)).first;
+                }
+                RibbonPanel* panel = ribbon_->add_panel(page->second, QString::fromStdString(p.title), 20);
+                panel->setProperty("musacadModule", QString::fromStdString(m.id));
+                panel->set_representative_icon(icon_of(p.commands.front().c_str(), "script"));
+                for (const std::string& c : p.commands) { // modules_ keeps the names
+                    large(panel, QString::fromStdString(c), c.c_str(), "script");
+                }
+            }
+        }
     }
 
     // Contextual tabs (hatch / text / block editor), shown reactively by the selection poll.

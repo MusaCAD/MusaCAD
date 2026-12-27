@@ -167,6 +167,11 @@ public:
     void set_tolerance_dialog_callback(std::function<int(std::vector<std::string>&)> cb) {
         tolerance_dialog_callback_ = std::move(cb);
     }
+    int form_dialog(command::Form& form) override {
+        const bool scripted = script_host_ != nullptr && script_host_->scripted(); // answered line by line
+        return form_dialog_callback_ && !scripted ? form_dialog_callback_(form) : -1;
+    }
+    void set_form_dialog_callback(std::function<int(command::Form&)> cb) { form_dialog_callback_ = std::move(cb); }
     int choose_dialog(const std::string& title, const std::vector<std::string>& items, std::string& chosen) override {
         return choose_dialog_callback_ ? choose_dialog_callback_(title, items, chosen) : -1;
     }
@@ -994,6 +999,7 @@ private:
     std::atomic<std::uint64_t> file_errors_{0};
     std::function<std::pair<std::vector<std::string>, std::string>()> workspace_list_callback_;
     std::function<int(std::vector<std::string>&)> tolerance_dialog_callback_;
+    std::function<int(command::Form&)> form_dialog_callback_;
     std::function<int(const std::string&, const std::vector<std::string>&, std::string&)> choose_dialog_callback_;
     std::function<int(std::string&)> field_dialog_callback_;
     std::function<bool(const std::string&, const std::string&, const std::string&)> workspace_op_callback_;

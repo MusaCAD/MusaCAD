@@ -1,0 +1,57 @@
+local plate = require "parts.plate"
+local commands = {}
+
+function commands.DEMOPLATE()
+    local width = ask.number("Width", 40)
+    local d = plate.draw(width, 20)
+    local at = ask.point("Specify corner", {preview = d})
+    if not at then return end
+    cad.place(d, at)
+    cad.echo("placed")
+end
+
+function commands.DEMOASK()
+    local p = ask.point("Specify first point")
+    local q = ask.point("Specify next point", {from = p})
+    local kind = ask.choice("Kind", {"Round", "Rectangular", "None"}, "Round")
+    local note = ask.text("Note", "none")
+    print(string.format("%g,%g %g,%g %s %s", p.x, p.y, q.x, q.y, kind, note))
+end
+
+function commands.DEMOFORM()
+    local v = ask.form("Plate", {
+        {key = "width", label = "Width", type = "number", default = 40},
+        {key = "note", label = "Note", default = "steel"},
+        {key = "hole", label = "Hole", type = "choice", choices = {"Round", "Square"}},
+        {key = "red", label = "Red", type = "check", default = true},
+    }, function(values) return plate.draw(values.width, 20) end)
+    if not v then print("cancelled") return end
+    print(string.format("%g %s %s %s", v.width, v.note, v.hole, v.red))
+end
+
+function commands.DEMOBAD()
+    local d = cad.drawing()
+    d:line({0, 0}, "here")
+end
+
+function commands.DEMOLOOP()
+    while true do pcall(function() while true do end end) end
+end
+
+function commands.DEMOFULL()
+    local t = {}
+    while true do t[#t + 1] = string.rep("x", 1 << 20) end
+end
+
+function commands.DEMOSAFE()
+    local found = {}
+    for _, name in ipairs({"io", "os", "debug", "package", "load", "loadfile", "dofile", "coroutine"}) do
+        if _G[name] then found[#found + 1] = name end
+    end
+    if string.dump then found[#found + 1] = "string.dump" end
+    if pcall(cad.open, "../secret.musa") then found[#found + 1] = "a file outside" end
+    if pcall(require, "...secret") then found[#found + 1] = "a script outside" end
+    print("found: " .. table.concat(found, " "))
+end
+
+return commands

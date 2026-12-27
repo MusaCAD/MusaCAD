@@ -24,6 +24,11 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - The text of a plotted PDF can be searched, selected and copied, also from blocks, dimensions,
   tables and viewports. It looks the same as before.
 
+- Modules. A module adds commands and ribbon buttons for one kind of work, such as mechanical
+  drawings. `MODULES` and `musacad --module` install one from a zip file and remove it. Modules are
+  written in Lua and can draw, but they cannot reach your files or the network. What they draw is
+  ordinary blocks and objects, so the drawing opens without the module too (#182).
+
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the
   screen any more.

@@ -27,6 +27,8 @@ musacad --convert <drawing> <output> [--dxf-version R12|2000|2004|2007|2010|2013
                                  save as .dxf or .musa
 musacad --script <file.scr> [<drawing>]
                                  run a script of commands on a drawing, or on a new one
+musacad --module list | install <zip or folder> | remove <id>
+                                 the modules, which add commands
 musacad --dump-wiki-data <out.json>
                                  the commands, ribbon and shortcuts as JSON, for the wiki
 musacad --help                   every option

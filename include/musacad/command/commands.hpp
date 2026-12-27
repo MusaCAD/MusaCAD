@@ -21,6 +21,11 @@ struct EllipseData; // returned by value from EllipseCommand::shape (defined in 
 
 namespace musacad::command {
 
+/// The point `text` gives at a point prompt, as every command reads it: a pick, coordinates, a
+/// distance along the cursor's direction. Nothing when it is not one, which has been said, or
+/// when it was an object snap or a filter for the point that follows.
+[[nodiscard]] std::optional<core::Vec2> read_point_input(CommandContext& ctx, const std::string& text);
+
 // Each command is a small state machine. They share no control flow with the
 // alias table or the processor.
 

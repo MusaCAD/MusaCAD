@@ -14,6 +14,7 @@ compatibility verdict for LGPL-3 distribution.
 | **Qt 6** (Core, Gui, Widgets, OpenGL, OpenGLWidgets, PrintSupport; DBus transitively; SVG image/icon plugins at runtime) | system Qt 6 | **LGPL-3.0** (open-source edition) | **Dynamically linked** to system shared libraries | ✅ Compatible |
 | **Vulkan** (loader + headers) | system | Apache-2.0 (loader); MIT/Apache-2.0 (headers) | Build-time located (`find_package`); **not linked into the shipped binary** | ✅ Compatible |
 | **Catch2** | v3.5.4 | BSL-1.0 | **Test-only** (`FetchContent`, builds the test binaries `musacad_tests`, `musacad_tests_2` and so on); not in the shipped app | ✅ Compatible |
+| **Lua** | 5.4.9 | MIT | Source in `third_party/lua`, compiled into the app. Runs the commands of modules | ✅ Compatible |
 | **pthreads / glibc** | system | LGPL-2.1-or-later (glibc) | System C runtime (`Threads::Threads`) | ✅ Compatible (system library) |
 | **System fonts** (via Qt `QFontDatabase`/fontconfig/FreeType) | system | (Qt transitive; fonts are user/OS-provided) | Runtime, through Qt; no font files shipped | ✅ N/A to Musa's binary |
 | **LibreDWG / ODA File Converter** (DWG↔DXF) | external | **GPL-3.0** (LibreDWG) / proprietary EULA (ODA) | **External process only** — invoked via `QProcess`, discovered at runtime; **never linked, vendored, or shipped** | ✅ Does not affect Musa's LGPL (see scan below) |
@@ -45,6 +46,27 @@ present, but the shipped viewport renders through **Qt's OpenGL** path; nothing 
 targets and `libvulkan` does **not** appear in the binary's dynamic dependencies (see scan). Builds
 on hosts without a Vulkan SDK (e.g. the Windows installer CI) are byte-identical. The Vulkan loader
 is Apache-2.0 and the headers are MIT/Apache-2.0 — permissive and LGPL-compatible regardless.
+
+### Lua — MIT, compiled in
+The scripts of modules run in Lua 5.4.9. Its source is in `third_party/lua`, without the parts for
+files, the system and debugging, which a module does not get.
+
+> Copyright (C) 1994-2026 Lua.org, PUC-Rio.
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+> associated documentation files (the "Software"), to deal in the Software without restriction,
+> including without limitation the rights to use, copy, modify, merge, publish, distribute,
+> sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all copies or
+> substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+> NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+> NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+> DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+> OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ### Catch2 — test-only
 Catch2 is fetched (`FetchContent`, pinned `v3.5.4`) only to build the test binaries (`musacad_tests`, `musacad_tests_2` and so on).

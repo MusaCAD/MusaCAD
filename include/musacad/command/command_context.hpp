@@ -11,6 +11,7 @@
 
 #include "musacad/core/data_extract.hpp"
 #include "musacad/core/grid_settings.hpp"
+#include "musacad/command/form.hpp"
 #include "musacad/command/tracking.hpp"
 #include "musacad/core/block_attdef_info.hpp"
 #include "musacad/core/command.hpp"
@@ -400,6 +401,12 @@ public:
     /// window (the command asks at the command line).
     virtual int tolerance_dialog(std::vector<std::string>& cells) {
         (void)cells;
+        return -1;
+    }
+    /// A module's form: 1 with the values taken, 0 cancelled, -1 no window (the values are asked
+    /// for at the command line).
+    virtual int form_dialog(Form& form) {
+        (void)form;
         return -1;
     }
     /// A list to pick one name from (BLOCKREPLACE's blocks): 1 picked into `chosen`, 0

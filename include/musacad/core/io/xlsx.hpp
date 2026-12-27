@@ -40,7 +40,10 @@ namespace musacad::core::io {
 bool crop_to_range(std::vector<std::vector<std::string>>& rows, std::string_view range);
 
 /// One file in a zip archive (stored or deflated), by its name; false when it is not there or
-/// cannot be read. Exposed for the tests.
-[[nodiscard]] bool zip_entry(std::string_view archive, std::string_view name, std::string& out);
+/// cannot be read, or is more than `most` bytes.
+[[nodiscard]] bool zip_entry(std::string_view archive, std::string_view name, std::string& out,
+                             std::size_t most = static_cast<std::size_t>(-1));
+/// The names in a zip archive, folders with a '/' at the end; empty when it is not one.
+[[nodiscard]] std::vector<std::string> zip_names(std::string_view archive);
 
 } // namespace musacad::core::io
