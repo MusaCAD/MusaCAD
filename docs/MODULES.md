@@ -119,7 +119,7 @@ A point is `{x, y}` or `{x = 1, y = 2}`. Angles are in radians, counter-clockwis
 |---|---|
 | `d:point(p)`, `d:line(a, b)`, `d:circle(center, radius)` | |
 | `d:arc(center, radius, from, to)` | |
-| `d:polyline(points, {closed = true, bulges = {...}})` | |
+| `d:polyline(points, {closed = true, bulges = {...}, width = 0.5})` | `widths = {{0, 2}, ...}` gives each segment its width at the start and at the end, for an arrow head |
 | `d:ellipse(center, major, ratio, from, to)` | `major` is the long axis as a vector |
 | `d:text(p, text, {height = 2.5, angle = 0})` | |
 | `d:linear_dimension(a, b, line)`, `d:aligned_dimension(a, b, line)` | `line` is a point the dimension line goes through |
@@ -132,8 +132,8 @@ A point is `{x, y}` or `{x = 1, y = 2}`. Angles are in radians, counter-clockwis
 Each drawing function gives an object. It has `layer`, `color` and `linetype` to read and set, `text`,
 `length` and `type` to read, and `bounds()`, `move(dx, dy)`, `rotate(angle, about)`,
 `scale(factor, about)`, `reverse()`, `copy(dx, dy)`, `offset(distance)`, `delete()` and
-`attribute(tag, value)`. A block reference also has `position`, `angle`, `scale_factor` and
-`attributes()`, a table of all its values by tag.
+`attribute(tag, value)`. A block reference also has `position`, `angle`, `scale_factor`,
+`block`, the name of its block, and `attributes()`, a table of all its values by tag.
 
 `cad.text_width(text, height)` is the length of a text, and `cad.echo(text)` and `print` write a line
 in the command line.
@@ -149,6 +149,7 @@ above, and:
 | Function | Gives |
 |---|---|
 | `d:references("BALLOON_*")` | The references to a block, or to all whose names begin so |
+| `d:block_counts(space)` | How many references there are to each block, by its name: `{BOLT = 8}`. In the space named, or in the whole drawing. The items of an array are counted, and a dynamic block under its own name; blocks inside other blocks are not |
 | `d:space()` | The open space: `Model` or the layout's name. Each object has its `space` too |
 | `cad.erase(objects)` | Nothing. Takes objects of `cad.current()` out of the drawing |
 

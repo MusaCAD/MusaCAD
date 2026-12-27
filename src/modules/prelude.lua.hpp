@@ -69,6 +69,8 @@ function reads.position(e)
 end
 function reads.scale_factor(e) local _, _, s = host.reference(e.drawing.doc, e.id) return s end
 function reads.angle(e) local _, _, _, a = host.reference(e.drawing.doc, e.id) return a end
+--- The name of a reference's block; for an array, of the block it repeats. "" when it has none.
+function reads.block(e) return host.block_name(e.drawing.doc, e.id) end
 function writes.layer(e, v) ok(mc.set_layer(e.drawing.doc, e.id, v)) end
 function writes.linetype(e, v) ok(mc.set_linetype(e.drawing.doc, e.id, v)) end
 function writes.color(e, v) ok(mc.set_color(e.drawing.doc, e.id, v)) end
@@ -133,7 +135,16 @@ function Drawing:polyline(points, options)
         local x, y = xy(p)
         flat[#flat + 1], flat[#flat + 2] = x, y
     end
-    return entity(self, mc.add_polyline(self.doc, flat, options.bulges, options.closed or false))
+    local widths = nil
+    if options.widths or options.width then
+        widths = {}
+        for i = 1, #points do
+            local w = options.widths and (options.widths[i] or 0) or options.width
+            if type(w) ~= "table" then w = {w, w} end
+            widths[2 * i - 1], widths[2 * i] = w[1], w[2]
+        end
+    end
+    return entity(self, mc.add_polyline(self.doc, flat, options.bulges, options.closed or false, widths))
 end
 function Drawing:ellipse(c, major, ratio, from, to)
     local x, y = xy(c)
@@ -190,6 +201,9 @@ function Drawing:references(name)
     for i, id in ipairs(host.references(self.doc, name)) do out[i] = entity(self, id) end
     return out
 end
+--- How many references there are to each block, by its name, in the whole drawing or in one space.
+--- The items of an array count too; the blocks inside other blocks do not.
+function Drawing:block_counts(space) return host.block_counts(self.doc, space) end
 --- The space that is open, "Model" or a layout's name.
 function Drawing:space() return host.space(self.doc) end
 Drawing.__metatable = false

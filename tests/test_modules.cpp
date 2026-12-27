@@ -92,7 +92,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 10);
+    CHECK(m.commands.size() == 12);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 1);
@@ -317,6 +317,50 @@ TEST_CASE("A script reads the open drawing and takes objects out of it", "[modul
     p.gives_copies = false;
     p.type({"DEMOTAGS"});
     CHECK(p.out.said("could not be read"));
+}
+
+TEST_CASE("A script counts the blocks, with the items of an array", "[modules]") {
+    Program p;
+    p.type({"CIRCLE", "0,0", "2"});
+    p.engine.submit(core::SelectAllCommand{});
+    p.engine.submit(core::DefineBlockCommand{"bolt", {0, 0}, 901});
+    p.engine.submit(core::ClearSelectionCommand{});
+    p.type({"DEMOCOUNT"});
+    CHECK(p.out.said("all: bolt=1"));
+    CHECK(p.out.said("Model: bolt=1"));
+    CHECK(p.out.said("shows [bolt]"));
+    CHECK(p.out.said("no such layout"));
+    p.engine.submit(core::SelectAllCommand{});
+    core::ArrayRectCommand grid;
+    grid.rows = 3;
+    grid.cols = 4;
+    grid.dx = grid.dy = 10;
+    grid.group = 902;
+    grid.associative = true;
+    p.engine.submit(grid);
+    p.engine.submit(core::ClearSelectionCommand{});
+    REQUIRE(p.now().inserts().live_count() == 1);
+    p.engine.submit(core::InsertBlockCommand{.name = "bolt", .pos = {90, 0}, .group = 903});
+    p.type({"DEMOTAG", "100,0"});
+    p.type({"DEMOCOUNT"});
+    CHECK(p.out.said("all: DEMOTAG_1=1 bolt=13"));
+    CHECK_FALSE(p.out.said("shows []")); // the array shows bolts
+}
+
+TEST_CASE("A script draws filled shapes", "[modules]") {
+    Program p;
+    p.type({"DEMOWIDE"});
+    CHECK(p.out.said("no such width"));
+    const core::GeometryStore now = p.now();
+    REQUIRE(now.inserts().live_count() == 1);
+    const core::BlockDef* def = nullptr;
+    for (const core::BlockDef& b : now.blocks()) {
+        def = b.name == "DEMOWIDE" ? &b : def;
+    }
+    REQUIRE(def != nullptr);
+    REQUIRE(def->content.polylines.size() == 2);
+    CHECK(def->content.polylines[0].widths == std::vector<double>{2, 2, 2, 2});
+    CHECK(def->content.polylines[1].widths == std::vector<double>{0, 2, 0, 0, 0, 0});
 }
 
 TEST_CASE("A run that does not end well leaves the drawing as it was", "[modules]") {

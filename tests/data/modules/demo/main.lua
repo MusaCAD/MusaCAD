@@ -58,6 +58,29 @@ function commands.DEMOTAGS()
     if ask.choice("Then", {"End", "Fail"}, "End") == "Fail" then error("on purpose") end
 end
 
+function commands.DEMOCOUNT()
+    local d = cad.current()
+    for _, space in ipairs({"all", d:space()}) do
+        local list = {}
+        for block, n in pairs(d:block_counts(space ~= "all" and space or nil)) do list[#list + 1] = block .. "=" .. n end
+        table.sort(list)
+        print(space .. ": " .. table.concat(list, " "))
+    end
+    for _, r in ipairs(d:references("*")) do print("shows [" .. r.block .. "]") end
+    print(pcall(d.block_counts, d, "Nowhere") and "found" or "no such layout")
+end
+
+function commands.DEMOWIDE()
+    local d = cad.drawing()
+    d:block("DEMOWIDE", {
+        d:polyline({{-1, 0}, {1, 0}}, {closed = true, bulges = {1, 1}, width = 2}),
+        d:polyline({{5, 0}, {8, 0}, {20, 0}}, {widths = {{0, 2}}}),
+    })
+    d:insert("DEMOWIDE", {0, 0})
+    cad.place(d, {0, 0})
+    print(pcall(d.polyline, d, {{0, 0}, {1, 0}}, {width = -1}) and "took it" or "no such width")
+end
+
 function commands.DEMOHALF()
     cad.place(plate.draw(10, 10), {0, 0})
     ask.point("Specify next")

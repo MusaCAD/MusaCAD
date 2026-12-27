@@ -11,6 +11,8 @@
     {"name": "DEMOFORM", "description": "Asks in a form."},
     {"name": "DEMOTAG", "description": "A tag with the next free number."},
     {"name": "DEMOTAGS", "description": "Lists the tags and takes them out."},
+    {"name": "DEMOCOUNT", "description": "Counts the blocks."},
+    {"name": "DEMOWIDE", "description": "Draws a dot and an arrow head."},
     {"name": "DEMOHALF", "description": "Places something and then fails."},
     {"name": "DEMOBAD", "description": "Stops with an error."},
     {"name": "DEMOLOOP", "description": "Never ends."},

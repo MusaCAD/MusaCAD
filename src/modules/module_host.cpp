@@ -11,8 +11,10 @@
 #include <fstream>
 #include <functional>
 #include <iterator>
+#include <map>
 #include <memory>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <type_traits>
 #include <utility>
@@ -24,6 +26,7 @@
 #include "musacad.h"
 #include "musacad/command/commands.hpp"
 #include "musacad/command/coordinate.hpp"
+#include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/io/document.hpp"
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/native_kernel_2d.hpp"
@@ -258,6 +261,25 @@ int add_polyline(lua_State* L) {
         bulges = numbers_at(L, 3);
         bulges.resize(xy.size() / 2, 0.0);
     }
+    if (!lua_isnoneornil(L, 5)) { // two for each point: the segment after it starts and ends so wide
+        const std::vector<double> widths = numbers_at(L, 5);
+        const auto good = [](double w) { return w >= 0.0 && std::isfinite(w); };
+        const auto finite = [](double v) { return std::isfinite(v); };
+        std::vector<core::Vec2> points;
+        for (std::size_t i = 0; i + 1 < xy.size(); i += 2) {
+            points.push_back({xy[i], xy[i + 1]});
+        }
+        luaL_argcheck(L, points.size() >= 2 && std::all_of(xy.begin(), xy.end(), finite) && std::all_of(bulges.begin(), bulges.end(), finite), 2,
+                      "two points or more are needed");
+        luaL_argcheck(L, widths.size() == 2 * points.size() && std::all_of(widths.begin(), widths.end(), good), 5,
+                      "a width must be 0 or more");
+        core::EntityProps props;
+        props.layer = d->store.current_layer();
+        const core::EntityHandle h = d->store.add_polyline(points, bulges, lua_toboolean(L, 4) != 0, props, widths, 0.0, 0.0);
+        d->order_known = false;
+        lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
+        return 1;
+    }
     lua_pushinteger(L, static_cast<lua_Integer>(mc_add_polyline(d, xy.data(), bulges.empty() ? nullptr : bulges.data(),
                                                                 xy.size() / 2, lua_toboolean(L, 4))));
     return 1;
@@ -479,6 +501,93 @@ int host_attributes(lua_State* L) {
         give_value(L, s, *in, i++);
         lua_rawset(L, -3);
     }
+    return 1;
+}
+
+using BlockCounts = std::map<std::string, std::size_t>;
+
+/// The references to named blocks that one reference to block `index` stands for: itself, or what
+/// an associative array repeats. A dynamic block counts under its own name whatever its values.
+const BlockCounts& blocks_shown(const core::GeometryStore& s, std::uint16_t index, std::map<std::uint16_t, BlockCounts>& known) {
+    const auto [it, added] = known.try_emplace(index);
+    const core::BlockDef* def = added ? s.block(index) : nullptr;
+    if (def == nullptr) {
+        return it->second;
+    }
+    const std::string& name = def->dynamic_of.empty() ? def->name : def->dynamic_of;
+    if (!name.starts_with('*')) {
+        it->second.emplace(name, 1);
+        return it->second;
+    }
+    const core::BlockDef* source = def;
+    for (const core::BlockDef& b : s.blocks()) {
+        if (b.name == name) {
+            source = &b;
+        }
+    }
+    if (source->dynamic.array.kind == core::BlockArray::Kind::None) {
+        return it->second; // a dimension's, a region...: nobody's part
+    }
+    core::BlockDef drawn;
+    if (source == def) { // not drawn out yet
+        drawn = core::evaluate_dynamic(*def, core::default_values(def->dynamic));
+        def = &drawn;
+    }
+    BlockCounts all;
+    for (const core::BlockInsert& in : def->content.inserts) {
+        for (const auto& [block, n] : blocks_shown(s, in.block, known)) {
+            all[block] += n;
+        }
+    }
+    return it->second = std::move(all);
+}
+
+/// How many references there are to each block in a space (nil for all of them), by its name.
+int host_block_counts(lua_State* L) {
+    const core::GeometryStore& s = doc_at(L, 1)->store;
+    const char* wanted = luaL_optstring(L, 2, nullptr);
+    std::uint8_t space = 0;
+    if (wanted != nullptr && !core::same_table_name(wanted, "Model")) {
+        for (const core::Layout& l : s.layouts()) {
+            if (core::same_table_name(l.name, wanted)) {
+                space = l.id;
+            }
+        }
+        if (space == 0) {
+            return luaL_error(L, "there is no layout \"%s\"", wanted);
+        }
+    }
+    lua_newtable(L);
+    {
+        std::map<std::uint16_t, BlockCounts> known;
+        BlockCounts all;
+        for (std::uint32_t i = 0; i < s.inserts().slot_count(); ++i) {
+            if (!s.inserts().alive(i)) {
+                continue;
+            }
+            const core::InsertData& in = *s.insert({i, s.inserts().generations()[i], core::EntityKind::Insert});
+            if (wanted != nullptr && in.props.space() != space) {
+                continue;
+            }
+            for (const auto& [block, n] : blocks_shown(s, in.block, known)) {
+                all[block] += n;
+            }
+        }
+        for (const auto& [block, n] : all) {
+            lua_pushlstring(L, block.data(), block.size());
+            lua_pushinteger(L, static_cast<lua_Integer>(n));
+            lua_rawset(L, -3);
+        }
+    }
+    return 1;
+}
+
+/// The name of a reference's block, or of the one block an array repeats; "" for what has no name.
+int host_block_name(lua_State* L) {
+    const core::InsertData* in = reference_at(L);
+    std::map<std::uint16_t, BlockCounts> known;
+    const BlockCounts& shown = blocks_shown(doc_at(L, 1)->store, in->block, known);
+    lua_pushstring(L, shown.size() == 1 ? shown.begin()->first.c_str() : "");
     return 1;
 }
 
@@ -707,7 +816,7 @@ int host_ask(lua_State* L) {
 constexpr luaL_Reg kHost[] = {
     {"echo", host_echo}, {"open", host_open}, {"place", host_place}, {"ask", host_ask}, {"text_width", host_text_width},
     {"current", host_current}, {"erase", host_erase}, {"references", host_references}, {"attributes", host_attributes},
-    {"reference", host_reference}, {"space", host_space}, {"add_attribute", host_add_attribute}, {nullptr, nullptr},
+    {"reference", host_reference}, {"block_counts", host_block_counts}, {"block_name", host_block_name}, {"space", host_space}, {"add_attribute", host_add_attribute}, {nullptr, nullptr},
 };
 
 /// Leaves the script `path` as a function on the stack; its text only, never compiled code.
