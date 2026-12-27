@@ -3,6 +3,7 @@
 
 #include "musacad/core/io/dxf.hpp"
 #include "musacad/core/paper.hpp"
+#include "sheet_place.hpp"
 
 #include "musacad/core/annotation.hpp"
 #include "musacad/core/io/dxf_encoding.hpp"
@@ -3875,11 +3876,18 @@ IoResult parse_dxf(const std::string& text, Document& out) {
     std::uint8_t active_paper = 1;
     std::map<std::string, std::uint8_t> layout_blocks; // the others: the block, the layout
     std::set<std::string> main_viewport_met;           // of the others
+    struct SheetPlace {
+        std::uint8_t id = 0;
+        double mm = 1.0; ///< a unit of the layout
+        Vec2 origin;     ///< its 0,0 from the sheet's corner
+    };
+    std::vector<SheetPlace> sheet_places; // of the layouts not already in mm from the corner
     {
         struct Found {
             Layout layout;
             std::string record;
             long order = 0;
+            SheetPlace place;
         };
         std::vector<Found> found;
         std::map<std::string, std::string> record_names;
@@ -3909,6 +3917,12 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 double w = 0.0;
                 double tall = 0.0;
                 std::string sheet;
+                double margins[4] = {0.0, 0.0, 0.0, 0.0}; // left, bottom, right, top of the sheet, not turned
+                Vec2 offset;                              // the plot offset
+                long units = 1;                           // 0 inches, 1 millimetres
+                double plotted = 1.0;                     // plotted units ...
+                double drawn = 1.0;                       // ... per unit drawn
+                long turn = 0;                            // quarters
                 for (std::size_t q = k + 1; q < end; ++q) {
                     const Pair& x = pairs[q];
                     if (x.code == 100) {
@@ -3925,6 +3939,18 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                         setup.name = x.value;
                     } else if (x.code == 4) {
                         sheet = x.value;
+                    } else if (x.code >= 40 && x.code <= 43) {
+                        margins[x.code - 40] = to_d(x.value);
+                    } else if (x.code == 46) {
+                        offset.x = to_d(x.value);
+                    } else if (x.code == 47) {
+                        offset.y = to_d(x.value);
+                    } else if (x.code == 142) {
+                        plotted = to_d(x.value);
+                    } else if (x.code == 143) {
+                        drawn = to_d(x.value);
+                    } else if (x.code == 72) {
+                        units = to_l(x.value);
                     } else if (x.code == 44) {
                         w = to_d(x.value);
                     } else if (x.code == 45) {
@@ -3933,6 +3959,7 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                         setup.plot_lineweights = (to_l(x.value) & 128) != 0;
                     } else if (x.code == 73) {
                         setup.landscape = (to_l(x.value) & 1) != 0; // turned, for now
+                        turn = to_l(x.value) & 3;
                     } else if (x.code == 7) {
                         setup.style_table = x.value;
                     }
@@ -3951,6 +3978,19 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                             setup.paper = known.name;
                             break;
                         }
+                    }
+                    // The layout's 0,0 is the corner of the printable area: in from the sheet's
+                    // left and bottom edges, which are others when it is turned.
+                    const std::size_t left = turn == 0 ? 0 : turn == 1 ? 1 : turn == 2 ? 2 : 3;
+                    const std::size_t bottom = turn == 0 ? 1 : turn == 1 ? 2 : turn == 2 ? 3 : 0;
+                    f.place.origin = Vec2{margins[left], margins[bottom]} + offset;
+                    f.place.mm = (units == 0 ? 25.4 : 1.0) * plotted / drawn;
+                    const auto sane = [](double v, double most) { return std::isfinite(v) && std::abs(v) <= most; };
+                    if (!(f.place.mm > 1e-6) || !sane(f.place.mm, 1e6)) {
+                        f.place.mm = 1.0;
+                    }
+                    if (!sane(f.place.origin.x, 1e6) || !sane(f.place.origin.y, 1e6)) {
+                        f.place.origin = {};
                     }
                 } else {
                     setup.landscape = true; // no sheet given: an A4
@@ -3985,6 +4025,10 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 active_paper = f.layout.id;
             } else if (!block.empty()) {
                 layout_blocks[block] = f.layout.id;
+            }
+            f.place.id = f.layout.id;
+            if (f.place.mm != 1.0 || f.place.origin != Vec2{}) {
+                sheet_places.push_back(f.place);
             }
             doc.layouts.push_back(std::move(f.layout));
         }
@@ -6572,6 +6616,9 @@ IoResult parse_dxf(const std::string& text, Document& out) {
     sized(doc.mleaders);
     sized(doc.fcfs);
     sized(doc.datums);
+    for (const SheetPlace& place : sheet_places) {
+        place_on_sheet(doc, place.id, place.mm, place.origin);
+    }
     out = std::move(doc);
     return IoResult::success(msg);
 }

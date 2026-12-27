@@ -23,6 +23,7 @@ add_library(musacad_core STATIC
     io/recovery.cpp
     io/native_format.cpp
     io/dxf.cpp
+    io/sheet_place.cpp
     io/dxf_r12.cpp
     io/dxf_encoding.cpp
     io/font_files.cpp
