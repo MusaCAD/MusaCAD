@@ -21081,6 +21081,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 // store is never mutated; the live snapshot/triple-buffer is untouched.
                 const double tol = c.tolerance > 0.0 ? c.tolerance : kDefaultTessTolerance;
                 text::set_field_context(field_context_now());
+                plot_snapshot_.want_texts = true;
                 // Layers set not to plot, and wipeout frames shown but not plotted, are left
                 // out: the plot is built from a copy with them off.
                 if (c.copy) {

@@ -27,6 +27,7 @@
 #include "musacad/core/mline.hpp"
 #include "musacad/core/page_setup.hpp"
 #include "musacad/core/object_fields.hpp"
+#include "musacad/core/placed_text.hpp"
 #include "musacad/core/properties.hpp"
 #include "musacad/core/properties_palette.hpp"
 #include "musacad/core/snap.hpp"
@@ -290,6 +291,10 @@ struct RenderSnapshot {
     std::uint64_t copied_selection_build = 0;
     std::vector<Vec2> points;
     std::vector<Vec2> line_vertices; // 2 entries per segment, ordered by colour batch
+    /// Set before the build to have `texts`: every text drawn, as a string and where it is.
+    /// Only a plot asks, for the text of a PDF; the live drawing does not carry them.
+    bool want_texts = false;
+    std::vector<PlacedText> texts;
     std::vector<ConstructionLineView> construction_lines; // XLINE/RAY: clipped per-frame
     std::vector<Vec2> wipeout_vertices; // WIPEOUT masks: triangles drawn in the background colour
     /// Draw order as depth, 0 (on top) to 1 (underneath): one per segment of line_vertices,

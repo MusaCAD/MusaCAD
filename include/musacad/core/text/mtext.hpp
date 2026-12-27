@@ -27,6 +27,8 @@ namespace musacad::core::text {
 struct MTextLine {
     std::string text;
     Vec2 origin{};
+    double width = 0.0;  ///< along the baseline, as drawn
+    double height = 0.0; ///< its tallest capitals
 };
 
 /// A run of the text in a colour of its own (an MTEXT format code, \C or \c): the range

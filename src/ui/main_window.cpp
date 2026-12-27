@@ -12338,6 +12338,27 @@ bool MainWindow::selftest_vports() {
         all = all && book_ok;
     }
 
+    // A PDF holds its texts as text, in a font, and only when the plot has some.
+    {
+        const QString pdf = QDir::temp().filePath(QStringLiteral("musacad_selftest_texts.pdf"));
+        const auto fonts_in = [&](const std::string& text) {
+            core::RenderSnapshot sheet;
+            if (!text.empty()) {
+                sheet.texts.push_back(core::placed_text(text, {10.0, 10.0}, 40.0, 5.0, 0.0));
+            }
+            std::string err;
+            QFile f(pdf);
+            const bool wrote = write_plot_pdf(pdf.toStdString(), sheet, PlotSpec{}, {0.0, 0.0}, {100.0, 100.0}, err);
+            const bool has = wrote && f.open(QIODevice::ReadOnly) && f.readAll().contains("/ToUnicode");
+            f.close();
+            QFile::remove(pdf);
+            return wrote ? (has ? 1 : 0) : -1;
+        };
+        const bool text_ok = fonts_in("DRAWING A-101") == 1 && fonts_in({}) == 0;
+        std::printf("[selftest] a plotted PDF keeps its texts as text: %s\n", text_ok ? "PASS" : "FAIL");
+        all = all && text_ok;
+    }
+
     // TOOLPALETTES opens its window (every hatch with a swatch); a workspace saved with it
     // open brings it back after the built-in one closed it.
     {

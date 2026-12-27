@@ -117,6 +117,7 @@ const core::RenderSnapshot& PlotDrawing::snapshot(std::uint8_t space, double tol
     if (space_ != space || tolerance_ > tolerance * 1.001 || tolerance_ < tolerance * 0.2) {
         store_.set_active_space(space);
         core::text::set_field_context(core::text::field_context_of(store_, kernel_, path_));
+        snapshot_.want_texts = true;
         core::build_render_snapshot(store_, kernel_, snapshot_, tolerance, store_.ltscale());
         space_ = space;
         tolerance_ = tolerance;

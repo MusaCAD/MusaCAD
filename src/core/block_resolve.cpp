@@ -32,7 +32,8 @@ Mat3 insert_matrix(const InsertData& ins, Vec2 base) {
 /// XCLIP: of what a reference drew (the segments and fills from these places on), only the
 /// part inside its boundary stays.
 void apply_clip(const InsertClip* clip, const Mat3& placed, std::vector<InsertSeg>& out, std::size_t segs,
-                std::vector<InsertFill>* fills, std::size_t first_fill) {
+                std::vector<InsertFill>* fills, std::size_t first_fill, std::vector<PlacedText>* texts,
+                std::size_t first_text) {
     if (clip == nullptr || !clip->on || clip->boundary.size() < 3) {
         return;
     }
@@ -44,6 +45,13 @@ void apply_clip(const InsertClip* clip, const Mat3& placed, std::vector<InsertSe
     clip::clip_segments(boundary, out, segs);
     if (fills != nullptr) {
         clip::clip_fills(boundary, *fills, first_fill);
+    }
+    if (texts != nullptr && texts->size() > first_text) {
+        // A text is in or out by its middle.
+        const clip::Region region(boundary);
+        texts->erase(std::remove_if(texts->begin() + static_cast<std::ptrdiff_t>(first_text), texts->end(),
+                                    [&](const PlacedText& t) { return !region.holds(t.middle()); }),
+                     texts->end());
     }
 }
 
@@ -107,12 +115,12 @@ void emit_polyline_transformed(const Mat3& m, const std::vector<Vec2>& local_cha
 void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& xform,
                 const ResolvedProps& inherited, double tol, int depth,
                 const std::vector<std::string>* values, std::vector<InsertSeg>& out,
-                std::vector<InsertFill>* fills);
+                std::vector<InsertFill>* fills, std::vector<PlacedText>* texts);
 
 void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& xform,
                 const ResolvedProps& inherited, double tol, int depth,
                 const std::vector<std::string>* values, std::vector<InsertSeg>& out,
-                std::vector<InsertFill>* fills) {
+                std::vector<InsertFill>* fills, std::vector<PlacedText>* texts) {
     for (const LineData& l : bc.lines) {
         const ResolvedProps rp = member_props(store, l.props, inherited);
         out.push_back(InsertSeg{xform.transform_point(l.a), xform.transform_point(l.b), rp.color,
@@ -271,6 +279,14 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
         }
         emit_pairs_transformed(xform, g.caps, rp, out);
     }
+    // A text as a string, where it lands.
+    const auto keep_text = [&](std::string s, Vec2 origin, double width, double height, double rotation) {
+        PlacedText p = placed_text(std::move(s), origin, width, height, rotation);
+        p.origin = xform.transform_point(p.origin);
+        p.along = xform.transform_vector(p.along);
+        p.up = xform.transform_vector(p.up);
+        texts->push_back(std::move(p));
+    };
     std::vector<Vec2> tseg;
     for (const BlockText& t : bc.texts) {
         const ResolvedProps rp = member_props(store, t.props, inherited);
@@ -279,8 +295,11 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
         tseg.clear();
         // Expand control codes at render time, like the top-level TEXT path (block MTEXT goes
         // through layout_mtext, which already substitutes).
-        text::append_text_segments(text::substitute_text(t.content), f.origin, f.height, f.rotation,
-                                   text::Justify::Left, tseg);
+        const std::string drawn = text::substitute_text(t.content);
+        text::append_text_segments(drawn, f.origin, f.height, f.rotation, text::Justify::Left, tseg);
+        if (texts != nullptr) {
+            keep_text(drawn, f.origin, text::text_width(drawn, f.height) * f.width_factor, f.height, f.rotation);
+        }
         text::apply_text_style(tseg, f.origin, f.rotation, f.width_factor, 0.0);
         emit_pairs_transformed(xform, tseg, rp, out);
     }
@@ -304,14 +323,22 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
         const text::TextFrame f = text::frame_of(value, a.text.justify, a.text.pos, a.text.align,
                                                  a.text.height, a.text.rotation, a.text.width_factor);
         tseg.clear();
-        text::append_text_segments(text::substitute_text(value), f.origin, f.height, f.rotation,
-                                   text::Justify::Left, tseg);
+        const std::string drawn = text::substitute_text(value);
+        text::append_text_segments(drawn, f.origin, f.height, f.rotation, text::Justify::Left, tseg);
+        if (texts != nullptr) {
+            keep_text(drawn, f.origin, text::text_width(drawn, f.height) * f.width_factor, f.height, f.rotation);
+        }
         text::apply_text_style(tseg, f.origin, f.rotation, f.width_factor, 0.0);
         emit_pairs_transformed(xform, tseg, rp, out);
     }
     for (const BlockMText& mt : bc.mtexts) {
         const ResolvedProps rp = member_props(store, mt.props, inherited);
         const text::MTextLayout lay = text::layout_mtext(mt.block, mt.content);
+        if (texts != nullptr) {
+            for (const text::MTextLine& line : lay.lines) {
+                keep_text(line.text, line.origin, line.width, line.height, mt.block.rotation);
+            }
+        }
         if (lay.colors.empty()) {
             emit_pairs_transformed(xform, lay.segments, rp, out);
             continue;
@@ -347,15 +374,16 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
         const Mat3 placed = xform * insert_matrix(nested, bd->base);
         const std::size_t segs = out.size();
         const std::size_t first_fill = fills != nullptr ? fills->size() : 0;
-        emit_block(store, bd->content, placed, inh, tol, depth + 1, &nested.attribs, out, fills);
-        apply_clip(nested.clip.get(), placed, out, segs, fills, first_fill);
+        const std::size_t first_text = texts != nullptr ? texts->size() : 0;
+        emit_block(store, bd->content, placed, inh, tol, depth + 1, &nested.attribs, out, fills, texts);
+        apply_clip(nested.clip.get(), placed, out, segs, fills, first_fill, texts, first_text);
     }
 }
 
 } // namespace
 
 void resolve_insert(const GeometryStore& store, const InsertData& ins, double tolerance,
-                    std::vector<InsertSeg>& out, std::vector<InsertFill>* fills) {
+                    std::vector<InsertSeg>& out, std::vector<InsertFill>* fills, std::vector<PlacedText>* texts) {
     const BlockDef* bd = store.block(ins.block);
     if (bd == nullptr) {
         return; // dangling reference -- nothing to draw, store stays consistent
@@ -366,8 +394,9 @@ void resolve_insert(const GeometryStore& store, const InsertData& ins, double to
     const Mat3 placed = insert_matrix(ins, bd->base);
     const std::size_t segs = out.size();
     const std::size_t first_fill = fills != nullptr ? fills->size() : 0;
-    emit_block(store, bd->content, placed, inherited, tolerance, 0, &values, out, fills);
-    apply_clip(store.clip_of(ins).get(), placed, out, segs, fills, first_fill);
+    const std::size_t first_text = texts != nullptr ? texts->size() : 0;
+    emit_block(store, bd->content, placed, inherited, tolerance, 0, &values, out, fills, texts);
+    apply_clip(store.clip_of(ins).get(), placed, out, segs, fills, first_fill, texts, first_text);
 }
 
 void resolve_block_shape(const GeometryStore& store, std::uint16_t block, double scale, double tolerance,
@@ -378,7 +407,7 @@ void resolve_block_shape(const GeometryStore& store, std::uint16_t block, double
     }
     const std::vector<std::string> none(bd->content.attdefs.size()); // an empty value draws nothing
     const Mat3 transform = Mat3::scale({scale, scale}) * Mat3::translation({-bd->base.x, -bd->base.y});
-    emit_block(store, bd->content, transform, ResolvedProps{}, tolerance, 0, &none, out, nullptr);
+    emit_block(store, bd->content, transform, ResolvedProps{}, tolerance, 0, &none, out, nullptr, nullptr);
 }
 
 } // namespace musacad::core

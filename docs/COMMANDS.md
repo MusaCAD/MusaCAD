@@ -240,7 +240,7 @@ and behavior:
 | PROPERTIES (PR) | Open the Properties palette to view and edit object properties. It also measures the selection: length, width, perimeter and area of a rectangle, lengths, areas, angles and sizes of other shapes, and the totals of several objects. A new diameter, circumference or area resizes a circle. |
 | DWGIN | Import geometry from a DWG file. |
 | DWGOUT | Export the drawing to a DWG file. |
-| PLOT | Plot or print the drawing to paper or PDF. |
+| PLOT | Plot or print the drawing to paper or PDF. The text of the PDF can be searched, selected and copied. |
 | OPTIONS (OP) | Change application settings: update checks, automatic save and the performance overlay. |
 | LTSCALE (LTS) | Set the global linetype scale factor. |
 
