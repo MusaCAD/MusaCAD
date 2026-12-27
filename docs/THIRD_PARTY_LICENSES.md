@@ -15,6 +15,7 @@ compatibility verdict for LGPL-3 distribution.
 | **Vulkan** (loader + headers) | system | Apache-2.0 (loader); MIT/Apache-2.0 (headers) | Build-time located (`find_package`); **not linked into the shipped binary** | ✅ Compatible |
 | **Catch2** | v3.5.4 | BSL-1.0 | **Test-only** (`FetchContent`, builds the test binaries `musacad_tests`, `musacad_tests_2` and so on); not in the shipped app | ✅ Compatible |
 | **Lua** | 5.4.9 | MIT | Source in `third_party/lua`, compiled into the app. Runs the commands of modules | ✅ Compatible |
+| **Monocypher** | 4.0.3 | BSD-2-Clause or CC0-1.0 | Source in `third_party/monocypher`, compiled into the app. Checks the Ed25519 signature on the list of modules | ✅ Compatible |
 | **pthreads / glibc** | system | LGPL-2.1-or-later (glibc) | System C runtime (`Threads::Threads`) | ✅ Compatible (system library) |
 | **System fonts** (via Qt `QFontDatabase`/fontconfig/FreeType) | system | (Qt transitive; fonts are user/OS-provided) | Runtime, through Qt; no font files shipped | ✅ N/A to Musa's binary |
 | **LibreDWG / ODA File Converter** (DWG↔DXF) | external | **GPL-3.0** (LibreDWG) / proprietary EULA (ODA) | **External process only** — invoked via `QProcess`, discovered at runtime; **never linked, vendored, or shipped** | ✅ Does not affect Musa's LGPL (see scan below) |
@@ -46,6 +47,13 @@ present, but the shipped viewport renders through **Qt's OpenGL** path; nothing 
 targets and `libvulkan` does **not** appear in the binary's dynamic dependencies (see scan). Builds
 on hosts without a Vulkan SDK (e.g. the Windows installer CI) are byte-identical. The Vulkan loader
 is Apache-2.0 and the headers are MIT/Apache-2.0 — permissive and LGPL-compatible regardless.
+
+### Monocypher — BSD-2-Clause or CC0, compiled in
+Checks the signature on the list of modules. Its source is in `third_party/monocypher`, unchanged, with
+its license in `LICENCE.md`.
+
+> Copyright (c) 2017-2023, Loup Vaillant. Copyright (c) 2017-2019, Michael Savage.
+> Copyright (c) 2017-2023, Fabio Scotoni. All rights reserved.
 
 ### Lua — MIT, compiled in
 The scripts of modules run in Lua 5.4.9. Its source is in `third_party/lua`, without the parts for

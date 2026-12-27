@@ -3,6 +3,8 @@
 
 #include "musacad/modules/manifest.hpp"
 
+#include "manifest_json.hpp"
+
 #include <algorithm>
 #include <set>
 
@@ -66,6 +68,7 @@ std::string file_inside(const std::string& folder, std::string_view name) {
 
 bool read_module(const std::string& folder, ModuleInfo& out, std::string& error) {
     out = ModuleInfo{};
+    ModuleInfo m;
     const std::string path = file_inside(folder, "module.json");
     QFile file(QString::fromStdString(path));
     if (path.empty() || !file.open(QIODevice::ReadOnly)) {
@@ -83,8 +86,15 @@ bool read_module(const std::string& folder, ModuleInfo& out, std::string& error)
                                                                          : std::string("not a JSON object"));
         return false;
     }
-    const QJsonObject o = json.object();
-    ModuleInfo m;
+    if (!parse_manifest(json.object(), folder, m, error)) {
+        return false;
+    }
+    out = std::move(m);
+    return true;
+}
+
+bool parse_manifest(const QJsonObject& o, const std::string& folder, ModuleInfo& m, std::string& error) {
+    m = ModuleInfo{};
     m.folder = folder;
     m.id = o.value(QLatin1String("id")).toString().toStdString();
     m.name = text_of(o, "name", 60);
@@ -182,7 +192,6 @@ bool read_module(const std::string& folder, ModuleInfo& out, std::string& error)
             m.panels.push_back(std::move(panel));
         }
     }
-    out = std::move(m);
     return true;
 }
 

@@ -25,10 +25,11 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   tables and viewports. It looks the same as before.
 
 - Modules. A module adds commands and ribbon buttons for one kind of work, such as mechanical
-  drawings. `MODULES` and `musacad --module` install one from a zip file and remove it. Modules are
-  written in Lua. Each says whether it adds, reads or erases objects in the drawing, and none can
-  reach your files or the network. A command that fails or is stopped changes nothing. What modules
-  draw is ordinary blocks and objects, so the drawing opens without the module too (#182).
+  drawings. The Modules window (`MODULES`) lists the ones MusaCAD publishes and installs them. It
+  takes a zip file too, and so does `musacad --module`. Modules are written in Lua. Each says
+  whether it adds, reads or erases objects in the drawing, and none can reach your files or the
+  network. A command that fails or is stopped changes nothing. What modules draw is ordinary blocks
+  and objects, so the drawing opens without the module too (#182).
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the
