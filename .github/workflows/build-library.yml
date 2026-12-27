@@ -29,7 +29,8 @@ jobs:
           - os: macos-latest
             name: macos-arm64
             library: libmusacad*.dylib
-            options: -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
+            # Without local symbols: they made the library 230 MB.
+            options: -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0 -DCMAKE_SHARED_LINKER_FLAGS="-Wl,-x,-S"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults:
@@ -81,7 +82,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: musacad-library-${{ matrix.name }}
-          path: musacad-library-*.*
+          # Not the folder they were packed from: its name has dots too.
+          path: |
+            musacad-library-*.tar.gz
+            musacad-library-*.zip
           if-no-files-found: error
 
   publish:
@@ -107,4 +111,4 @@ jobs:
               --notes "Release notes: docs/release-notes/$TAG.md (see CHANGELOG.md)." \
               || true # another platform's job may have just created it
           fi
-          gh release upload "$TAG" dist/* --repo "$REPO" --clobber
+          gh release upload "$TAG" dist/*.tar.gz dist/*.zip --repo "$REPO" --clobber
