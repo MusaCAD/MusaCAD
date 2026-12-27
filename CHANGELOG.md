@@ -29,6 +29,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   cut off from view.
 
 ### Fixed
+- DXF and DWG files keep their layouts. Before, only the objects of one layout came in on a sheet,
+  and every layout was saved as one, without its name. Now each layout keeps its name, its place
+  among the tabs, its paper size and its objects, both ways.
 - `musacad --plot` leaves out layers that are set not to plot, as `PLOT` does.
 - The Plot window keeps a paper size it does not know, instead of changing it to A4.
 
