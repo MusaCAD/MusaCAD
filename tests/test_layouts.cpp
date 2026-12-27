@@ -7,8 +7,10 @@
 #include <chrono>
 #include <string>
 #include <thread>
+#include <tuple>
 #include <vector>
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 #include "musacad/command/command_processor.hpp"
@@ -401,4 +403,52 @@ TEST_CASE("DXF of another program: layouts by tab order, the first viewport of e
     CHECK(doc.viewports[0].on);
     CHECK(doc.viewports[0].props.space() == 1);
     CHECK(doc.block_defs.empty());
+}
+
+TEST_CASE("DXF: a layout in inches, from its printable corner, comes in as millimetres on the sheet") {
+    // An 11 x 8.5 sheet: once as it is, once a portrait medium turned. Margins of 0.25 inch,
+    // but for the ones the turned sheet has at its left and bottom.
+    const auto file = [](const char* paper) {
+        return std::string("0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nBLOCK_RECORD\n") +
+               "0\nBLOCK_RECORD\n5\n58\n2\n*Paper_Space\n0\nENDTAB\n"
+               "0\nTABLE\n2\nDIMSTYLE\n0\nDIMSTYLE\n2\nStandard\n140\n0.125\n0\nENDTAB\n0\nENDSEC\n"
+               "0\nSECTION\n2\nENTITIES\n"
+               "0\nLINE\n67\n1\n10\n0\n20\n0\n11\n10\n21\n8\n"
+               "0\nLINE\n10\n1\n20\n1\n11\n2\n21\n2\n"
+               "0\nTEXT\n67\n1\n10\n1\n20\n2\n40\n0.125\n1\nA\n"
+               "0\nDIMENSION\n67\n1\n70\n1\n3\nStandard\n13\n0\n23\n0\n14\n4\n24\n0\n10\n4\n20\n1\n"
+               "0\nVIEWPORT\n67\n1\n69\n2\n68\n1\n10\n5\n20\n4\n40\n8\n41\n6\n12\n0\n22\n0\n45\n72\n"
+               "0\nENDSEC\n0\nSECTION\n2\nOBJECTS\n0\nLAYOUT\n5\n59\n100\nAcDbPlotSettings\n1\n\n" +
+               paper + "72\n0\n142\n1\n143\n1\n100\nAcDbLayout\n1\nPlan\n71\n1\n330\n58\n0\nENDSEC\n0\nEOF\n";
+    };
+    for (const auto& [paper, x, y] :
+         {std::tuple{"40\n6.35\n41\n6.35\n42\n6.35\n43\n6.35\n44\n279.4\n45\n215.9\n73\n0\n", 6.35, 6.35},
+          std::tuple{"40\n1\n41\n12\n42\n7\n43\n2\n44\n215.9\n45\n279.4\n73\n1\n", 12.0, 7.0}}) {
+        Document doc;
+        REQUIRE(parse_dxf(file(paper), doc).ok);
+        REQUIRE(doc.layouts.size() == 1);
+        CHECK(doc.layouts[0].page.paper_w_mm == Catch::Approx(279.4));
+        CHECK(doc.layouts[0].page.landscape);
+        REQUIRE(doc.lines.size() == 2);
+        CHECK(doc.lines[0].a.x == Catch::Approx(x));
+        CHECK(doc.lines[0].a.y == Catch::Approx(y));
+        CHECK(doc.lines[0].b.x == Catch::Approx(254.0 + x));
+        CHECK(doc.lines[1].b.x == 2.0); // the model stays as it is
+        REQUIRE(doc.texts.size() == 1);
+        CHECK(doc.texts[0].height == Catch::Approx(3.175));
+        REQUIRE(doc.viewports.size() == 1);
+        CHECK(doc.viewports[0].width == Catch::Approx(203.2));
+        CHECK(doc.viewports[0].scale == Catch::Approx(25.4 / 12.0)); // 1 inch to 12 units
+        REQUIRE(doc.dims.size() == 1);
+        // Four units long, and still says 4; its text is as high on the sheet as it was.
+        const DocDim& d = doc.dims[0];
+        CHECK((d.b.x - d.a.x) * doc.dimstyles[d.style].linear_factor == Catch::Approx(4.0));
+        CHECK(apply_dim_overrides(doc.dimstyles[d.style], d.overrides).text_height == Catch::Approx(3.175));
+        // Written and read again, everything is where it was.
+        Document back;
+        REQUIRE(parse_dxf(serialize_dxf(doc), back).ok);
+        CHECK(back.lines[0].b.x == Catch::Approx(254.0 + x));
+        CHECK(back.viewports[0].scale == Catch::Approx(25.4 / 12.0));
+        CHECK(back.dims[0].b.x == Catch::Approx(d.b.x));
+    }
 }
