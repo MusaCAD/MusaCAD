@@ -84,7 +84,8 @@ MUSACAD_MODULES=~/my-modules musacad
 ```
 
 `musacad --script test.scr` runs its commands without a window, which is good for tests. To install
-it, use `musacad --module install <zip or folder>`, or Manage > Applications > Modules.
+it, use `musacad --module install <zip or folder>`, or Manage > Applications > Modules > Install from
+File. Both say what the module does to a drawing.
 
 ## Asking
 
@@ -169,6 +170,8 @@ A drawing then never needs the module that made it, and other programs can read 
 
 - Read or write files, use the network, or start programs. `require` finds only the module's own
   scripts.
+- Place a drawing that names other files, such as an external reference or a linked image. Bind or
+  embed them first.
 - Take the name of a command that Musa CAD has.
 - Run for more than 5 seconds without asking the user something, or use more than 256 MB.
 - Add a new kind of object. Use a block with attributes: the drawing then opens, plots and exports to
@@ -178,11 +181,29 @@ A drawing then never needs the module that made it, and other programs can read 
 
 These limits keep a module away from your computer: it cannot reach your files, your other programs
 or the network. They do not judge what it does to a drawing. A module that declares `erase` can erase
-anything in the open drawing, and nothing checks yet who made a module. Install modules from people
-you trust, look at what it declares, and keep a copy of important drawings. One Undo takes back
+anything in the open drawing, and nothing checks who made a module that you install from a file.
+Install those from people you trust, look at what it declares, and keep a copy of important drawings. One Undo takes back
 what a command did.
 
 - **Flatpak** keeps Musa CAD away from the rest of the computer. It does not keep a module away from
   the drawing that is open.
 - **Python scripts that use [the library](C-API.md) are not limited at all.** They run outside Musa
   CAD, as ordinary programs with all the rights of the user who starts them.
+
+## The modules MusaCAD publishes
+
+Manage > Applications > Modules > Available lists the modules that MusaCAD publishes, and installs
+them. The list is in [MusaCAD/modules](https://github.com/MusaCAD/modules). It is signed, and has the
+SHA-256 of each module, so Musa CAD installs a module only when it is the one that was published and
+does what the list says. Musa CAD reads the list when you open that tab, and at no other time.
+
+**Modules by others are not in the list, on purpose.** A listing says that a module can be trusted,
+and nobody could keep that promise for them yet. They can be shared as a zip and installed from the
+file. Before the list takes the first one, all of this has to be there:
+
+- **Signing.** Each author has a key of their own, tied to their modules, and there is a way to take
+  back a key or a version.
+- **Review.** Somebody reads the source of each version before it is listed, by rules that are
+  written down, and has the time to keep doing it.
+- **Capabilities that are enforced, not only declared.** This is so for `draw`, `read` and `erase`. It
+  has to hold for every capability added later, before a listed module can ask for it.

@@ -62,11 +62,21 @@ Module code gets base, table, string, math and utf8. Nothing else.
 **What this does not protect against, and must be said plainly:** Flatpak isolates Musa CAD
 from the host. It does nothing to isolate a module from a drawing. Anything Musa CAD can
 reach, a module reaching through Musa CAD can influence. The sandbox is the only thing
-standing between a bad module and the drawing, because nothing verifies a module at install
-time — no signature, no checksum, no registry.
+standing between a bad module and the drawing when it is installed from a file, because nothing
+verifies who made that file.
 
-Before any public marketplace: a capability field in the manifest, so a module declares what
-it intends to touch and the sandbox stops being the only line.
+Two things narrow this. A module declares in its manifest what it touches (`draw`, `read`,
+`erase`), and a call it did not declare is stopped. And the modules MusaCAD publishes come from a
+signed list with the SHA-256 of each.
+
+## Third-party listings: out of scope
+
+The list holds only modules MusaCAD publishes. That is deliberate. Listing somebody else's module
+vouches for it, and today there is nothing behind such a promise. Before accepting any, all three
+are needed: **signing** with a key per author that can be revoked, **review** of the source of every
+version by written rules, and **capabilities enforced rather than merely declared** for everything a
+listed module can ask for. [MODULES.md](MODULES.md#the-modules-musacad-publishes) says the same to
+the people who write modules.
 
 ## Future-proofing
 
