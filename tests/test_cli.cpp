@@ -118,6 +118,27 @@ TEST_CASE("parse_cli: --window takes four numbers and normalises the corners") {
     REQUIRE(o.plot.win[3] == 60.0);
 }
 
+TEST_CASE("parse_cli: --frames and --layouts plot several sheets") {
+    using Plot = musacad::app::PlotRequest;
+    CliOptions o = parse({"musacad", "--plot", "p.musa", "out/", "--frames", "block:TITLE*,A3", "--order", "columns",
+                          "--name-by", "DWG_NO", "--layouts"});
+    REQUIRE(o.error.empty());
+    REQUIRE(o.plot.batch());
+    REQUIRE(o.plot.frames == Plot::Frames::Block);
+    REQUIRE(o.plot.frame_names == "TITLE*,A3");
+    REQUIRE(o.plot.order == Plot::Order::Columns);
+    REQUIRE(o.plot.name_by == "DWG_NO");
+    REQUIRE(o.plot.layouts);
+    REQUIRE_FALSE(o.plot.paper_given);
+    o = parse({"musacad", "--plot", "p.musa", "o.pdf", "--frames", "auto", "--paper", "A3"});
+    REQUIRE(o.error.empty());
+    REQUIRE((o.plot.frames == Plot::Frames::Auto && o.plot.paper_given));
+    REQUIRE_FALSE(parse({"musacad", "--plot", "p.musa", "o.pdf"}).plot.batch());
+    REQUIRE_FALSE(parse({"musacad", "--plot", "p.musa", "o.pdf", "--frames", "block"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--plot", "p.musa", "o.pdf", "--frames", "circle:A"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--plot", "p.musa", "o.pdf", "--order", "up"}).error.empty());
+}
+
 TEST_CASE("parse_cli: malformed plot options are usage errors") {
     REQUIRE_FALSE(parse({"musacad", "--plot", "p.musa"}).error.empty());          // no output
     REQUIRE_FALSE(parse({"musacad", "--plot"}).error.empty());                    // nothing

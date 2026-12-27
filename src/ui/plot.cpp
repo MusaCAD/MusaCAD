@@ -49,57 +49,16 @@ double luminance(core::Rgb c) {
     return 0.30 * c.r + 0.59 * c.g + 0.11 * c.b;
 }
 
-// Standard sheets as (long edge, short edge) millimetres. THE paper table -- the PLOT
-// dialog and the CLI's --paper both read it, so a sheet cannot mean two things.
-constexpr std::array<PaperSize, 7> kPapers{{
-    {"ISO A4", 297.0, 210.0},
-    {"ISO A3", 420.0, 297.0},
-    {"ISO A2", 594.0, 420.0},
-    {"ISO A1", 841.0, 594.0},
-    {"ISO A0", 1189.0, 841.0},
-    {"ANSI A (Letter)", 279.4, 215.9},
-    {"ANSI B (Tabloid)", 431.8, 279.4},
-}};
-
-std::string lower(std::string_view s) {
-    std::string r(s);
-    for (char& c : r) {
-        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    }
-    return r;
-}
 } // namespace
 
-std::span<const PaperSize> standard_papers() {
-    return {kPapers.data(), kPapers.size()};
-}
-
 bool resolve_paper(std::string_view name, bool landscape, double& w_mm, double& h_mm) {
-    const std::string want = lower(name);
-    if (want.empty()) {
+    const core::PaperSize* p = core::find_paper(name, core::standard_papers());
+    if (p == nullptr) {
         return false;
     }
-    for (const PaperSize& p : kPapers) {
-        const std::string full = lower(p.name);
-        // Exact ("iso a4"), or the short form users actually type: the trailing token of
-        // an ISO name ("a4"), or the parenthesised alias of an ANSI one ("letter").
-        bool hit = full == want;
-        if (!hit) {
-            const std::size_t sp = full.rfind(' ');
-            hit = sp != std::string::npos && full.substr(sp + 1) == want;
-        }
-        if (!hit) {
-            const std::size_t op = full.find('(');
-            const std::size_t cp = full.find(')');
-            hit = op != std::string::npos && cp > op && full.substr(op + 1, cp - op - 1) == want;
-        }
-        if (hit) {
-            w_mm = landscape ? p.long_mm : p.short_mm;
-            h_mm = landscape ? p.short_mm : p.long_mm;
-            return true;
-        }
-    }
-    return false;
+    w_mm = landscape ? p->long_mm : p->short_mm;
+    h_mm = landscape ? p->short_mm : p->long_mm;
+    return true;
 }
 
 double plot_tolerance(core::Vec2 amin, core::Vec2 amax, double paper_w_mm, double paper_h_mm) {
@@ -286,8 +245,8 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
     if (!(mm_per_unit > 0.0)) {
         mm_per_unit = 1.0;
     }
-    const double px_per_unit_x = mm_per_unit * dpx / kMmPerInch;
-    const double px_per_unit_y = mm_per_unit * dpy / kMmPerInch;
+    const double px_per_unit_x = mm_per_unit * dpx / kMmPerInch * spec.correct_x;
+    const double px_per_unit_y = mm_per_unit * dpy / kMmPerInch * spec.correct_y;
 
     // Placement: centre the scaled drawing on the sheet, then apply the offset.
     const double scaled_w = aw * px_per_unit_x;
@@ -333,6 +292,18 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
         std::uint32_t batch; ///< its batch (images: its index)
         std::uint32_t index; ///< the segment, the first vertex of the triangle, the point
     };
+    // What is off the plotted area is left out, not only clipped: a sheet of a drawing with a
+    // hundred of them holds that sheet. The room is for the widest line, half of it.
+    const double room = 10.0 / mm_per_unit;
+    const auto on_page = [&](const core::Vec2* v, std::size_t n) {
+        core::Vec2 lo = v[0];
+        core::Vec2 hi = v[0];
+        for (std::size_t i = 1; i < n; ++i) {
+            lo = {std::min(lo.x, v[i].x), std::min(lo.y, v[i].y)};
+            hi = {std::max(hi.x, v[i].x), std::max(hi.y, v[i].y)};
+        }
+        return hi.x >= amin.x - room && lo.x <= amin.x + aw + room && hi.y >= amin.y - room && lo.y <= amin.y + ah + room;
+    };
     const auto depth_at = [](const std::vector<float>& d, std::size_t i) { return i < d.size() ? d[i] : 0.5f; };
     std::vector<Prim> prims;
     const SnapshotImageSource own(snap);
@@ -341,28 +312,38 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
     }
     if (images != nullptr) {
         for (std::uint32_t i = 0; i < snap.images.size(); ++i) {
-            prims.push_back({snap.images[i].depth, Kind::Image, i, 0});
+            if (on_page(&snap.images[i].quad[0], 4)) {
+                prims.push_back({snap.images[i].depth, Kind::Image, i, 0});
+            }
         }
     }
     for (std::uint32_t bi = 0; bi < snap.fill_batches.size(); ++bi) {
         const core::ColorBatch& b = snap.fill_batches[bi];
         for (std::uint32_t v = b.first; v + 2 < b.first + b.count; v += 3) {
-            prims.push_back({depth_at(snap.fill_depth, v), Kind::Fill, bi, v});
+            if (on_page(&snap.fill_vertices[v], 3)) {
+                prims.push_back({depth_at(snap.fill_depth, v), Kind::Fill, bi, v});
+            }
         }
     }
     for (std::uint32_t v = 0; v + 2 < snap.wipeout_vertices.size(); v += 3) {
-        prims.push_back({depth_at(snap.wipeout_depth, v), Kind::Wipeout, 0, v});
+        if (on_page(&snap.wipeout_vertices[v], 3)) {
+            prims.push_back({depth_at(snap.wipeout_depth, v), Kind::Wipeout, 0, v});
+        }
     }
     for (std::uint32_t bi = 0; bi < snap.line_batches.size(); ++bi) {
         const core::ColorBatch& b = snap.line_batches[bi];
         for (std::uint32_t s = b.first; s < b.first + b.count; ++s) {
-            prims.push_back({depth_at(snap.line_depth, s), b.is_text ? Kind::Text : Kind::Line, bi, s});
+            if (on_page(&snap.line_vertices[2 * std::size_t{s}], 2)) {
+                prims.push_back({depth_at(snap.line_depth, s), b.is_text ? Kind::Text : Kind::Line, bi, s});
+            }
         }
     }
     for (std::uint32_t bi = 0; bi < snap.point_batches.size(); ++bi) {
         const core::ColorBatch& b = snap.point_batches[bi];
         for (std::uint32_t i = b.first; i < b.first + b.count; ++i) {
-            prims.push_back({depth_at(snap.point_depth, i), Kind::Point, bi, i});
+            if (on_page(&snap.points[i], 1)) {
+                prims.push_back({depth_at(snap.point_depth, i), Kind::Point, bi, i});
+            }
         }
     }
     std::stable_sort(prims.begin(), prims.end(), [](const Prim& a, const Prim& b) {

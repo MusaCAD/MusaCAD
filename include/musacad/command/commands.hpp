@@ -1830,6 +1830,24 @@ private:
     bool done_ = false;
 };
 
+/// -SMARTPLOT: SMARTPLOT at the command line: what frames to look for, and the file or folder.
+class SmartPlotFileCommand final : public ICommand {
+public:
+    std::string name() const override { return "-SMARTPLOT"; }
+    void start(CommandContext& ctx) override;
+    void input(CommandContext& ctx, const std::string& text) override;
+    void cancel(CommandContext& ctx) override;
+    bool done() const override { return done_; }
+
+private:
+    enum class Step { Kind, Names, File };
+    void ask(CommandContext& ctx, Step step);
+    Step step_ = Step::Kind;
+    int kind_ = 0;
+    std::string names_;
+    bool done_ = false;
+};
+
 /// A command the drawing window carries out itself (EXPORTPDF, PUBLISH); where there is no
 /// window it says so.
 class WindowCommand final : public ICommand {

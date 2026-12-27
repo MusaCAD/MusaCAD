@@ -126,6 +126,7 @@ set(_musacad_test_files
     test_ortho.cpp
     test_preview_no_mutation.cpp
     test_page_setup_history.cpp
+    test_plot_frames.cpp
     test_selection.cpp
     test_select_objects.cpp
     test_selection_ops.cpp

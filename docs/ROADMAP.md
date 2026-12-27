@@ -14,8 +14,8 @@ every feature in its title is missing.
   objects, and [sheet set fields](https://github.com/MusaCAD/MusaCAD/issues/62).
 - [Parametric constraints](https://github.com/MusaCAD/MusaCAD/issues/70): the Smooth constraint,
   and constraints in DXF files.
-- [Plotting and publishing](https://github.com/MusaCAD/MusaCAD/issues/74): plotter
-  configurations, named plot styles and DWF.
+- [Plotting and publishing](https://github.com/MusaCAD/MusaCAD/issues/74): named
+  plot styles and DWF.
 - [Linetypes and colors](https://github.com/MusaCAD/MusaCAD/issues/68): color books and shapes
   from other .shx files.
 - [PDF underlays](https://github.com/MusaCAD/MusaCAD/issues/176) and

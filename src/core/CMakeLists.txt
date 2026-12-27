@@ -47,6 +47,9 @@ add_library(musacad_core STATIC
     region_objects.cpp
     block_editor.cpp
     measurements.cpp
+    name_match.cpp
+    paper.cpp
+    plot_frames.cpp
     compare.cpp
     insert_clip.cpp
     viewport_shape.cpp

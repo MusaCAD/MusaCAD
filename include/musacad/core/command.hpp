@@ -1755,6 +1755,9 @@ struct SyncCommand {
 /// bumps. Used by PLOT/print so the output geometry is crisp regardless of zoom.
 struct BuildPlotSnapshotCommand {
     double tolerance = 0.01;
+    /// PUBLISH and SMARTPLOT: a copy of the drawing instead (GeometryEngine::plot_copy()), to
+    /// plot any of its sheets from.
+    bool copy = false;
 };
 
 /// Saves a named PLOT page setup into the document (replacing one of the same name).

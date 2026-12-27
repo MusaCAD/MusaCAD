@@ -31,6 +31,10 @@ add_library(musacad_ui STATIC
     block_states_dialog.cpp
     plot_dialog.cpp
     plot_styles.cpp
+    batch_plot.cpp
+    batch_plot_dialog.cpp
+    batch_plot_tests.cpp
+    plotters.cpp
     parameters_dialog.cpp
     data_extraction_dialog.cpp
     ribbon_bar.cpp
@@ -50,6 +54,7 @@ add_library(musacad_ui STATIC
     "${CMAKE_SOURCE_DIR}/include/musacad/ui/parameter_dialog.hpp"
     "${CMAKE_SOURCE_DIR}/include/musacad/ui/layer_dialog.hpp"
     "${CMAKE_SOURCE_DIR}/include/musacad/ui/plot_dialog.hpp"
+    "${CMAKE_SOURCE_DIR}/include/musacad/ui/batch_plot_dialog.hpp"
     "${CMAKE_SOURCE_DIR}/include/musacad/ui/ribbon_bar.hpp"
     "${CMAKE_SOURCE_DIR}/include/musacad/ui/viewport_modes.hpp"
     "${CMAKE_SOURCE_DIR}/include/musacad/ui/dwg_installer.hpp"

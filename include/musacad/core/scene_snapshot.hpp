@@ -26,4 +26,10 @@ void build_render_snapshot(const GeometryStore& store, const IGeometryKernel& ke
                            RenderSnapshot& out, double tolerance = kDefaultTessTolerance,
                            double ltscale = 1.0);
 
+/// True when something of the drawing is shown but does not plot: a layer set not to plot, or
+/// wipeout frames shown on screen only.
+[[nodiscard]] bool has_unplotted(const GeometryStore& store);
+/// Turns those off, in a copy of the drawing that is to be plotted.
+void hide_unplotted(GeometryStore& store);
+
 } // namespace musacad::core

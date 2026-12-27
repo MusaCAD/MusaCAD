@@ -48,8 +48,10 @@ Q_SIGNALS:
 
 private:
     void sync_enabled();
+    void fill_papers(const PlotSpec& s); ///< the standard sheets, the plotter's, and the one `s` has
     void fill_styles(const std::string& chosen); ///< None, Monochrome, Grayscale and the tables
 
+    std::vector<core::PaperSize> papers_; ///< the rows of paper_
     QComboBox* target_ = nullptr;
     QComboBox* paper_ = nullptr;
     QComboBox* orient_ = nullptr;

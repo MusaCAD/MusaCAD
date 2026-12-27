@@ -149,4 +149,56 @@ void PlotFileCommand::cancel(CommandContext& ctx) {
     done_ = true;
 }
 
+void SmartPlotFileCommand::ask(CommandContext& ctx, Step step) {
+    step_ = step;
+    ctx.set_prompt(step == Step::Kind    ? "Look for frames [Any/Block/Layer] <Any>: "
+                   : step == Step::Names ? (kind_ == 1 ? "Enter title block name(s): " : "Enter layer name(s): ")
+                                         : "Enter file name (.pdf) or a folder for a PDF each <same name as the drawing, .pdf>: ");
+}
+
+void SmartPlotFileCommand::start(CommandContext& ctx) {
+    ask(ctx, Step::Kind);
+}
+
+void SmartPlotFileCommand::input(CommandContext& ctx, const std::string& text) {
+    const std::string t = trim(text);
+    switch (step_) {
+    case Step::Kind: {
+        std::string k = t;
+        for (char& c : k) {
+            c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+        }
+        const auto is = [&](std::string_view word) { return !k.empty() && word.starts_with(k); };
+        if (!k.empty() && !is("ANY") && !is("BLOCK") && !is("LAYER")) {
+            ctx.echo("Invalid option keyword.");
+            return;
+        }
+        kind_ = is("BLOCK") ? 1 : is("LAYER") ? 2 : 0;
+        ask(ctx, kind_ == 0 ? Step::File : Step::Names);
+        return;
+    }
+    case Step::Names:
+        if (t.empty()) {
+            ctx.echo("A name is required.");
+            return;
+        }
+        names_ = t;
+        ask(ctx, Step::File);
+        return;
+    case Step::File:
+        if (ScriptHost* host = host_of(ctx); host != nullptr) {
+            report(ctx, host->smart_plot_to_file(kind_, names_, t));
+        } else {
+            ctx.echo("-SMARTPLOT needs the drawing window.");
+        }
+        done_ = true;
+        return;
+    }
+}
+
+void SmartPlotFileCommand::cancel(CommandContext& ctx) {
+    ctx.echo("*Cancel*");
+    done_ = true;
+}
+
 } // namespace musacad::command
