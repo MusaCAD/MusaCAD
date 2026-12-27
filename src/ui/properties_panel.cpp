@@ -4,6 +4,7 @@
 #include "musacad/ui/properties_panel.hpp"
 
 #include <array>
+#include <cmath>
 #include <cstdio>
 #include <string>
 
@@ -60,6 +61,21 @@ QString type_text(const std::string& label) {
     const QRegularExpressionMatch m = several.match(text);
     return language() == QStringLiteral("en") || !m.hasMatch() ? shown(label)
                                                                : QStringLiteral("%1 (%2)").arg(shown(m.captured(2)), m.captured(1));
+}
+
+/// A number to edit: up to six decimals, and an exponent only where it would read as 0.
+QString number_text(double v) {
+    if (v != 0.0 && std::abs(v) < 1e-3) {
+        return QString::number(v, 'g', 6);
+    }
+    QString s = QString::number(v, 'f', 6);
+    while (s.endsWith(QLatin1Char('0'))) {
+        s.chop(1);
+    }
+    if (s.endsWith(QLatin1Char('.'))) {
+        s.chop(1);
+    }
+    return s;
 }
 
 } // namespace
@@ -176,12 +192,12 @@ void PropertiesPanel::rebuild() {
             if (varies) {
                 e->setPlaceholderText(QString::fromLatin1(kVaries));
             } else {
-                e->setText(QString::number(f.value.num, 'g', 6));
+                e->setText(number_text(f.value.num));
             }
-            connect(e, &QLineEdit::editingFinished, this, [this, id, e] {
+            connect(e, &QLineEdit::editingFinished, this, [this, id, e, was = e->text()] {
                 bool ok = false;
                 const double v = e->text().toDouble(&ok);
-                if (ok) {
+                if (ok && e->text() != was) { // what is shown is rounded: only a new number is an edit
                     PropertyValue pv;
                     pv.num = v;
                     emit_edit(id, pv);
@@ -336,15 +352,15 @@ void PropertiesPanel::rebuild() {
             if (varies) {
                 e->setPlaceholderText(QString::fromLatin1(kVaries));
             } else {
-                e->setText(QString::number(f.value.num, 'g', 6));
+                e->setText(number_text(f.value.num));
                 if (f.value.flag) {
                     e->setToolTip(QStringLiteral("ByStyle"));
                 }
             }
-            connect(e, &QLineEdit::editingFinished, this, [this, id, e] {
+            connect(e, &QLineEdit::editingFinished, this, [this, id, e, was = e->text()] {
                 bool ok = false;
                 const double v = e->text().toDouble(&ok);
-                if (ok) {
+                if (ok && e->text() != was) { // what is shown is rounded: only a new number is an edit
                     PropertyValue pv;
                     pv.flag = false; // a typed value sets the override
                     pv.num = v;

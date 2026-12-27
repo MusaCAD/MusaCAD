@@ -268,7 +268,7 @@ def catalog():
         found["Messages"].update(filter(wanted, messages(path, UI_SHOWN)))
         if path.name in NAMED:
             found["Names"].update(names(path))
-    for path in ("src/core/properties_registry.cpp", "include/musacad/core/units.hpp"):
+    for path in ("src/core/properties_registry.cpp", "src/core/measurements.cpp", "include/musacad/core/units.hpp"):
         found["Names"].update(names(ROOT / path))
     # The labels of the value fields at the cursor.
     fields = (ROOT / "src/command/dyn_fields.cpp").read_text(encoding="utf-8")

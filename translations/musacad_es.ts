@@ -16972,6 +16972,10 @@ Base de hipervínculo: %6</translation>
         <translation type="unfinished">Intersección ficticia</translation>
     </message>
     <message>
+        <source>Arc length</source>
+        <translation type="unfinished">Longitud de arco</translation>
+    </message>
+    <message>
         <source>Architectural</source>
         <translation type="unfinished">Arquitectónico</translation>
     </message>
@@ -17042,6 +17046,10 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>Circularity</source>
         <translation type="unfinished">Circularidad</translation>
+    </message>
+    <message>
+        <source>Circumference</source>
+        <translation type="unfinished">Circunferencia</translation>
     </message>
     <message>
         <source>Closed filled</source>
@@ -17148,6 +17156,14 @@ Base de hipervínculo: %6</translation>
         <translation type="unfinished">Suprimir</translation>
     </message>
     <message>
+        <source>Delta X</source>
+        <translation type="unfinished">Delta X</translation>
+    </message>
+    <message>
+        <source>Delta Y</source>
+        <translation type="unfinished">Delta Y</translation>
+    </message>
+    <message>
         <source>Diameter Dimension</source>
         <translation type="unfinished">Cota de diámetro</translation>
     </message>
@@ -17182,6 +17198,10 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>End Y</source>
         <translation type="unfinished">Y final</translation>
+    </message>
+    <message>
+        <source>End angle</source>
+        <translation type="unfinished">Ángulo final</translation>
     </message>
     <message>
         <source>Endpoint</source>
@@ -17376,6 +17396,10 @@ Base de hipervínculo: %6</translation>
         <translation type="unfinished">Magenta</translation>
     </message>
     <message>
+        <source>Major radius</source>
+        <translation type="unfinished">Radio mayor</translation>
+    </message>
+    <message>
         <source>Mask color</source>
         <translation type="unfinished">Color de la máscara</translation>
     </message>
@@ -17422,6 +17446,10 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>Mils</source>
         <translation type="unfinished">Milésimas de pulgada</translation>
+    </message>
+    <message>
+        <source>Minor radius</source>
+        <translation type="unfinished">Radio menor</translation>
     </message>
     <message>
         <source>Move Down</source>
@@ -17482,6 +17510,10 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>Path and filename</source>
         <translation type="unfinished">Ruta y nombre de archivo</translation>
+    </message>
+    <message>
+        <source>Perimeter</source>
+        <translation type="unfinished">Perímetro</translation>
     </message>
     <message>
         <source>Perpendicular</source>
@@ -17584,6 +17616,14 @@ Base de hipervínculo: %6</translation>
         <translation type="unfinished">Texto en una línea</translation>
     </message>
     <message>
+        <source>Size X</source>
+        <translation type="unfinished">Tamaño X</translation>
+    </message>
+    <message>
+        <source>Size Y</source>
+        <translation type="unfinished">Tamaño Y</translation>
+    </message>
+    <message>
         <source>Snap</source>
         <translation type="unfinished">Forzcursor</translation>
     </message>
@@ -17606,6 +17646,10 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>Start Y</source>
         <translation type="unfinished">Y inicial</translation>
+    </message>
+    <message>
+        <source>Start angle</source>
+        <translation type="unfinished">Ángulo inicial</translation>
     </message>
     <message>
         <source>Static</source>
@@ -17684,8 +17728,24 @@ Base de hipervínculo: %6</translation>
         <translation type="unfinished">Superior</translation>
     </message>
     <message>
+        <source>Total angle</source>
+        <translation type="unfinished">Ángulo total</translation>
+    </message>
+    <message>
+        <source>Total area</source>
+        <translation type="unfinished">Área total</translation>
+    </message>
+    <message>
+        <source>Total length</source>
+        <translation type="unfinished">Longitud total</translation>
+    </message>
+    <message>
         <source>Total runout</source>
         <translation type="unfinished">Alabeo total</translation>
+    </message>
+    <message>
+        <source>Totals</source>
+        <translation type="unfinished">Totales</translation>
     </message>
     <message>
         <source>Transparency</source>
@@ -17706,6 +17766,10 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>Uppercase</source>
         <translation type="unfinished">Mayúsculas</translation>
+    </message>
+    <message>
+        <source>Vertices</source>
+        <translation type="unfinished">Vértices</translation>
     </message>
     <message>
         <source>Viewport</source>

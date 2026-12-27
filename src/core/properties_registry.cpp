@@ -468,6 +468,7 @@ struct Desc {
 
 bool any_kind(EntityKind) { return true; }
 bool is_line(EntityKind k) { return k == EntityKind::Line; }
+bool is_circle(EntityKind k) { return k == EntityKind::Circle; }
 bool is_circular(EntityKind k) { return k == EntityKind::Circle || k == EntityKind::Arc; }
 bool is_centered(EntityKind k) { return is_circular(k) || k == EntityKind::Ellipse; }
 bool is_fcf(EntityKind k) { return k == EntityKind::Fcf; }
@@ -727,6 +728,45 @@ const Desc kDescs[] = {
                      }
                  },
                  c);
+         }
+     }},
+    {PropertyId::GeomDiameter, "Geometry", "Diameter", PropEditor::Number, is_circle,
+     [](const Command& c) {
+         PropertyValue v;
+         if (const auto* circle = std::get_if<AddCircleCommand>(&c)) {
+             v.num = 2.0 * circle->radius;
+         }
+         return v;
+     },
+     [](Command& c, const PropertyValue& v) {
+         if (auto* circle = std::get_if<AddCircleCommand>(&c); circle != nullptr && v.num > 0.0) {
+             circle->radius = v.num / 2.0;
+         }
+     }},
+    {PropertyId::MeasureLength, "Geometry", "Circumference", PropEditor::Number, is_circle,
+     [](const Command& c) {
+         PropertyValue v;
+         if (const auto* circle = std::get_if<AddCircleCommand>(&c)) {
+             v.num = 2.0 * std::numbers::pi * circle->radius;
+         }
+         return v;
+     },
+     [](Command& c, const PropertyValue& v) {
+         if (auto* circle = std::get_if<AddCircleCommand>(&c); circle != nullptr && v.num > 0.0) {
+             circle->radius = v.num / (2.0 * std::numbers::pi);
+         }
+     }},
+    {PropertyId::MeasureArea, "Geometry", "Area", PropEditor::Number, is_circle,
+     [](const Command& c) {
+         PropertyValue v;
+         if (const auto* circle = std::get_if<AddCircleCommand>(&c)) {
+             v.num = std::numbers::pi * circle->radius * circle->radius;
+         }
+         return v;
+     },
+     [](Command& c, const PropertyValue& v) {
+         if (auto* circle = std::get_if<AddCircleCommand>(&c); circle != nullptr && v.num > 0.0) {
+             circle->radius = std::sqrt(v.num / std::numbers::pi);
          }
      }},
     {PropertyId::GeomPos, "Geometry", "Position", PropEditor::ReadOnly, is_text,
@@ -1684,6 +1724,8 @@ int match_properties(const Command& source, Command& target, const MatchPropFilt
     }
     return applied;
 }
+
+std::string property_number(double v) { return fmt(v); }
 
 SelectionSummary summarize_selection(const std::vector<Command>& captured) {
     SelectionSummary s;
