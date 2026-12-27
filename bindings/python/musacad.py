@@ -12,8 +12,9 @@
         d.save("plate.dxf")
 
 This is one file, with nothing to install but the Musa CAD library: it looks for the library
-at MUSACAD_LIBRARY, beside this file, and then where the system keeps its libraries. Angles are
-in radians. docs/C-API.md has the details.
+at MUSACAD_LIBRARY, beside this file, in the lib folder next to this file's folder (as in the
+downloaded archive), and then where the system keeps its libraries. Angles are in radians.
+docs/C-API.md has the details.
 """
 
 import ctypes
@@ -43,7 +44,8 @@ def _load():
         sys.platform, ["libmusacad.so", "libmusacad.so.0"])
     here = os.path.dirname(os.path.abspath(__file__))
     paths = [os.environ["MUSACAD_LIBRARY"]] if os.environ.get("MUSACAD_LIBRARY") else []
-    paths += [p for p in (os.path.join(here, n) for n in names) if os.path.exists(p)]
+    folders = [here, os.path.join(os.path.dirname(here), "lib")]
+    paths += [p for p in (os.path.join(f, n) for f in folders for n in names) if os.path.exists(p)]
     if not paths:
         found = ctypes.util.find_library("musacad")
         paths = [found] if found else names
