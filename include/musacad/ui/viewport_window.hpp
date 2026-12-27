@@ -167,6 +167,12 @@ public:
     void set_tolerance_dialog_callback(std::function<int(std::vector<std::string>&)> cb) {
         tolerance_dialog_callback_ = std::move(cb);
     }
+    std::shared_ptr<const core::GeometryStore> drawing_copy(std::uint64_t& document) override {
+        return drawing_copy_callback_ ? drawing_copy_callback_(document) : nullptr;
+    }
+    void set_drawing_copy_callback(std::function<std::shared_ptr<const core::GeometryStore>(std::uint64_t&)> cb) {
+        drawing_copy_callback_ = std::move(cb);
+    }
     int form_dialog(command::Form& form) override {
         const bool scripted = script_host_ != nullptr && script_host_->scripted(); // answered line by line
         return form_dialog_callback_ && !scripted ? form_dialog_callback_(form) : -1;
@@ -1000,6 +1006,7 @@ private:
     std::function<std::pair<std::vector<std::string>, std::string>()> workspace_list_callback_;
     std::function<int(std::vector<std::string>&)> tolerance_dialog_callback_;
     std::function<int(command::Form&)> form_dialog_callback_;
+    std::function<std::shared_ptr<const core::GeometryStore>(std::uint64_t&)> drawing_copy_callback_;
     std::function<int(const std::string&, const std::vector<std::string>&, std::string&)> choose_dialog_callback_;
     std::function<int(std::string&)> field_dialog_callback_;
     std::function<bool(const std::string&, const std::string&, const std::string&)> workspace_op_callback_;

@@ -1548,6 +1548,14 @@ struct PasteDocumentCommand {
     /// objects on layer 0 go on the current layer.
     bool place = false;
 };
+/// All that one run of a module changes, sent when the run has ended well: every part of it is
+/// done, as one undo step, or none is.
+struct ModuleEditCommand {
+    std::vector<PasteDocumentCommand> place;
+    std::vector<EntityHandle> erase;
+    std::uint64_t document = 0; ///< the drawing `erase` is about; 0: whichever is in front
+    std::uint64_t group = 0;
+};
 /// PASTECLIP's placement: the clip's objects drawn at `at` (by its base) until the paste,
 /// or no longer (`active` false). A rubber band only; the drawing is not touched.
 struct PastePreviewCommand {
@@ -2944,7 +2952,7 @@ using CommandVariant =
                  SyncCommand, BuildPlotSnapshotCommand, AddPageSetupCommand, RemovePageSetupCommand, ToggleFramesCommand, UpdateFieldsCommand, RenameObjectCommand, DataExtractCommand, NestedCopyCommand,
                  ExportDimStylesCommand, ImportDimStylesCommand, JoinPickCommand,
                  JoinSelectionCommand, CreateDocumentCommand, SwitchDocumentCommand,
-                 CloseDocumentCommand, CopyClipboardCommand, CutClipboardCommand, PasteDocumentCommand,
+                 CloseDocumentCommand, CopyClipboardCommand, CutClipboardCommand, PasteDocumentCommand, ModuleEditCommand,
                  PastePreviewCommand, TrimPathCommand, SetTrimEdgesCommand, TrimPreviewCommand, FilletPreviewCommand, DimArrangeCommand, SetDimLayerCommand, LayerToolCommand,
                  DimEditCommand, SetDimOverrideCommand, AddCenterMarkCommand,
                  ReverseSelectionCommand, CopyToLayerCommand, ChangePropsCommand, OverkillCommand,

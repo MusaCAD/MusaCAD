@@ -49,9 +49,11 @@ public:
     void register_command(std::initializer_list<std::string_view> aliases, Factory factory,
                           std::string_view icon, std::string_view description);
 
-    /// The same for a command of a module, whose names are known only when the program runs.
-    /// False, with nothing changed, when one of them is taken.
-    bool register_module_command(const CommandInfo& info, Factory factory);
+    /// The same for a command from outside the program, whose names are known only when it runs.
+    /// False, with nothing changed, when one of them is taken. This is the one seam where
+    /// anything becomes a command: the modules' scripts now, AutoLISP or a native ABI later. A
+    /// factory gives an ICommand, and nothing here knows what the command is written in.
+    bool register_external_command(const CommandInfo& info, Factory factory);
 
     /// Creates the command for `alias` (case-insensitive), or nullptr if unknown.
     [[nodiscard]] std::unique_ptr<ICommand> create(std::string_view alias) const;

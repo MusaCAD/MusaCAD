@@ -9,8 +9,18 @@
 
 namespace musacad::modules {
 
-/// The version of what scripts can call. A module names the lowest it needs.
-inline constexpr int kApiVersion = 1;
+/// The version of the Module API: what scripts can call. A module names the lowest it needs, as
+/// "1.0", and runs in every later 1.x. The version of Lua is not part of it.
+inline constexpr int kApiMajor = 1;
+inline constexpr int kApiMinor = 0;
+[[nodiscard]] std::string api_version(); ///< "1.0"
+
+/// What a module says it touches (module.json's "capabilities"). Nothing else is let through.
+struct Capabilities {
+    bool draw = false;  ///< adds objects to the open drawing
+    bool read = false;  ///< looks at the open drawing's objects
+    bool erase = false; ///< takes objects out of the open drawing
+};
 
 /// A command a module adds.
 struct ModuleCommandInfo {
@@ -36,7 +46,8 @@ struct ModuleInfo {
     std::string author;
     std::string description;
     std::string homepage;
-    int api = kApiVersion;
+    int api_minor = 0; ///< of the Module API 1.x it was written for
+    Capabilities can;
     std::string folder;
     std::vector<ModuleCommandInfo> commands;
     std::vector<ModulePanel> panels;

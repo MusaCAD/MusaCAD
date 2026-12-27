@@ -226,6 +226,10 @@ bool module_command_line(const std::string& action, const std::string& argument,
             for (std::size_t i = 0; i < m.commands.size(); ++i) {
                 message += (i == 0 ? ": " : ", ") + m.commands[i].name;
             }
+            message += "\n    drawing: ";
+            message += m.can.draw ? "adds objects" : "adds nothing";
+            message += m.can.read ? ", reads objects" : "";
+            message += m.can.erase ? ", erases objects" : "";
             message += "\n";
         }
         for (const std::string& p : problems) {

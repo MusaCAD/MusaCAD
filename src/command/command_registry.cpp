@@ -66,7 +66,7 @@ void CommandRegistry::register_command(std::initializer_list<std::string_view> a
     }
 }
 
-bool CommandRegistry::register_module_command(const CommandInfo& info, Factory factory) {
+bool CommandRegistry::register_external_command(const CommandInfo& info, Factory factory) {
     const std::string name = upper(info.name);
     const std::string alias = upper(info.primary_alias);
     if (name.empty() || contains(name) || (!alias.empty() && contains(alias))) {

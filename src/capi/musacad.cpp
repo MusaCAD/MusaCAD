@@ -1344,3 +1344,6 @@ int mc_trim(mc_doc* doc, mc_entity entity, double x, double y, const mc_entity* 
         return MC_OK;
     });
 }
+
+std::uint64_t mc_entity_of(musacad::core::EntityHandle handle) { return id_of(handle); }
+musacad::core::EntityHandle mc_handle_of(std::uint64_t entity) { return handle_of(entity); }

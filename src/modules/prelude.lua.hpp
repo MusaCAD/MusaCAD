@@ -22,6 +22,19 @@ end
 local Drawing, Entity, reads, writes = {}, {}, {}, {}
 Drawing.__index = Drawing
 
+-- The copy of the open drawing is for looking at: a change to it would go nowhere.
+local open = setmetatable({}, {__mode = "k"})
+for name, f in pairs(mc) do
+    local reads = name == "new" or name == "last_error" or name == "count" or name == "entity_at" or name == "type_of" or
+                  name == "length" or name:find("^get_")
+    if not reads then
+        mc[name] = function(doc, ...)
+            if open[doc] then error("the open drawing cannot be changed this way: use cad.place and cad.erase", 4) end
+            return f(doc, ...)
+        end
+    end
+end
+
 local function entity(d, id)
     if id == 0 then error(mc.last_error(), 3) end
     return setmetatable({drawing = d, id = id}, Entity)
@@ -49,6 +62,13 @@ function reads.bounds(e)
     if not x1 then error(mc.last_error(), 3) end
     return {x = x1, y = y1}, {x = x2, y = y2}
 end
+function reads.space(e) return host.space(e.drawing.doc, e.id) end
+function reads.position(e)
+    local x, y = host.reference(e.drawing.doc, e.id)
+    return {x = x, y = y}
+end
+function reads.scale_factor(e) local _, _, s = host.reference(e.drawing.doc, e.id) return s end
+function reads.angle(e) local _, _, _, a = host.reference(e.drawing.doc, e.id) return a end
 function writes.layer(e, v) ok(mc.set_layer(e.drawing.doc, e.id, v)) end
 function writes.linetype(e, v) ok(mc.set_linetype(e.drawing.doc, e.id, v)) end
 function writes.color(e, v) ok(mc.set_color(e.drawing.doc, e.id, v)) end
@@ -79,6 +99,9 @@ function change:attribute(tag, value)
     if value == nil then return mc.get_attribute(self.drawing.doc, self.id, tag) end
     ok(mc.set_attribute(self.drawing.doc, self.id, tag, value))
 end
+
+--- All of a block reference's attributes: their values by their tags.
+function change:attributes() return host.attributes(self.drawing.doc, self.id) end
 
 function Entity.__index(e, key)
     if key == "bounds" then return function(s) return reads.bounds(s) end end
@@ -137,8 +160,8 @@ end
 function Drawing:attribute(p, tag, value, options)
     options = options or {}
     local x, y = xy(p)
-    return entity(self, mc.add_attribute_definition(self.doc, x, y, options.height or 2.5, tag, options.prompt or "",
-                                                    value or ""))
+    return entity(self, host.add_attribute(self.doc, x, y, options.height or 2.5, tag, options.prompt or "", value or "",
+                                           options.hidden or false, options.align or "left"))
 end
 function Drawing:add_layer(name, color) ok(mc.add_layer(self.doc, name, color or 0xFFFFFF)) end
 function Drawing:set_layer(name) ok(mc.set_current_layer(self.doc, name)) end
@@ -161,16 +184,41 @@ function Drawing:objects()
     for i = 1, mc.count(self.doc) do out[i] = entity(self, mc.entity_at(self.doc, i - 1)) end
     return out
 end
+--- The references to a block, or to every block whose name begins so: "BALLOON_*".
+function Drawing:references(name)
+    local out = {}
+    for i, id in ipairs(host.references(self.doc, name)) do out[i] = entity(self, id) end
+    return out
+end
+--- The space that is open, "Model" or a layout's name.
+function Drawing:space() return host.space(self.doc) end
 Drawing.__metatable = false
 
 --- A new drawing to draw in, put into the open one by cad.place.
 function cad.drawing() return setmetatable({doc = mc.new()}, Drawing) end
 --- One of the module's own drawings, such as "blocks/frame.musa".
 function cad.open(name) return setmetatable({doc = host.open(name)}, Drawing) end
---- Puts a drawing's objects into the open one, its 0, 0 at the point.
+--- Puts a drawing's objects into the open one, its 0, 0 at the point. They come in when the
+--- command has ended well, with everything else it does.
 function cad.place(d, at)
+    if open[d.doc] then error("the open drawing cannot be placed in itself", 2) end
     local x, y = xy(at or {0, 0})
     host.place(d.doc, x, y)
+end
+--- The open drawing as it is now, to read. What this run places or erases is not in it.
+function cad.current()
+    local doc = host.current()
+    open[doc] = true
+    return setmetatable({doc = doc}, Drawing)
+end
+--- Takes objects of cad.current() out of the open drawing.
+function cad.erase(objects)
+    host.erase()
+    if getmetatable(objects) == Entity then objects = {objects} end
+    for _, e in ipairs(objects) do
+        if getmetatable(e) ~= Entity or not open[e.drawing.doc] then error("only objects of cad.current() can be erased", 2) end
+        host.erase(e.drawing.doc, e.id)
+    end
 end
 --- Writes a line in the command line.
 function cad.echo(text) host.echo(tostring(text)) end

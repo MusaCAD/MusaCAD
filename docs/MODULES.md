@@ -7,7 +7,12 @@ A module adds commands and ribbon buttons to Musa CAD. It is a folder, or a zip 
 description and scripts in [Lua](https://www.lua.org/manual/5.4/) 5.4. The same zip works on Linux,
 Windows and macOS.
 
+A module is written for a version of the **Module API**, now 1.0, and runs in every later 1.x. The
+version of Lua is not part of that promise: it can change under the same API, so do not depend on
+one. `cad.api` has the version of the running program.
+
 The functions below are new and can still change before the first release that has them.
+[Why Lua, and what stays open](modules-language-decision.md).
 
 ## The files
 
@@ -23,7 +28,8 @@ blocks/*.musa    optional: drawings to insert
   "id": "plates",
   "name": "Plates",
   "version": "1.0",
-  "api": 1,
+  "api": "1.0",
+  "capabilities": ["draw"],
   "license": "MIT",
   "author": "Your name",
   "description": "Draws plates.",
@@ -36,6 +42,18 @@ blocks/*.musa    optional: drawings to insert
   ]
 }
 ```
+
+`api` is the lowest version of the Module API it needs. `capabilities` lists what it does to the open
+drawing, and can be empty:
+
+| Capability | Lets it |
+|---|---|
+| `draw` | Add objects: `cad.place` |
+| `read` | Look at the objects: `cad.current` |
+| `erase` | Take objects out: `cad.erase` |
+
+A call that is not declared stops the command with an error. The Modules window and
+`musacad --module list` show what each module declares.
 
 `main.lua` gives back a table with a function for each command:
 
@@ -89,7 +107,11 @@ command line, where a space ends an answer, so keep each choice to one word.
 
 `cad.drawing()` makes a drawing in memory, and `cad.open("blocks/frame.musa")` opens one of the
 module's own. `cad.place(d, at)` puts its objects into the open drawing with its 0, 0 at the point.
-One command is one Undo.
+
+**A run is done as a whole or not at all.** What a command places and erases is collected, and goes
+into the drawing when its function returns, as one Undo. When the script fails, is stopped, or the
+user presses Esc, the drawing stays as it was. So `cad.current()` does not show what the same run has
+placed, and a command that should keep each step has to end after it.
 
 A point is `{x, y}` or `{x = 1, y = 2}`. Angles are in radians, counter-clockwise.
 
@@ -102,7 +124,7 @@ A point is `{x, y}` or `{x = 1, y = 2}`. Angles are in radians, counter-clockwis
 | `d:text(p, text, {height = 2.5, angle = 0})` | |
 | `d:linear_dimension(a, b, line)`, `d:aligned_dimension(a, b, line)` | `line` is a point the dimension line goes through |
 | `d:add_layer(name, 0xFF0000)`, `d:set_layer(name)` | |
-| `d:attribute(p, tag, value, {height = 2.5, prompt = "..."})` | For a block |
+| `d:attribute(p, tag, value, {height = 2.5, prompt = "...", hidden = false, align = "left"})` | For a block. `align` is `left`, `center`, `right` or `middle` |
 | `d:block(name, objects, base)` | The objects become the block |
 | `d:insert(name, p, {scale = 1, angle = 0, attributes = {TAG = "value"}})` | |
 | `d:join(objects)`, `d:group(name, objects)`, `d:objects()` | |
@@ -110,13 +132,37 @@ A point is `{x, y}` or `{x = 1, y = 2}`. Angles are in radians, counter-clockwis
 Each drawing function gives an object. It has `layer`, `color` and `linetype` to read and set, `text`,
 `length` and `type` to read, and `bounds()`, `move(dx, dy)`, `rotate(angle, about)`,
 `scale(factor, about)`, `reverse()`, `copy(dx, dy)`, `offset(distance)`, `delete()` and
-`attribute(tag, value)`.
+`attribute(tag, value)`. A block reference also has `position`, `angle`, `scale_factor` and
+`attributes()`, a table of all its values by tag.
 
 `cad.text_width(text, height)` is the length of a text, and `cad.echo(text)` and `print` write a line
 in the command line.
 
 A drawing keeps one block of each name. When a block of the same name is there already, the one in
 the drawing stays, so give blocks that differ different names.
+
+## Reading the open drawing
+
+`cad.current()` gives a copy of the open drawing as it is now. It has all the reading functions
+above, and:
+
+| Function | Gives |
+|---|---|
+| `d:references("BALLOON_*")` | The references to a block, or to all whose names begin so |
+| `d:space()` | The open space: `Model` or the layout's name. Each object has its `space` too |
+| `cad.erase(objects)` | Nothing. Takes objects of `cad.current()` out of the drawing |
+
+```lua
+local d = cad.current()
+for _, r in ipairs(d:references("BALLOON_*")) do
+    print(r:attributes().ITEM, r.position.x, r.position.y)
+end
+```
+
+The copy itself cannot be changed. To change an object, erase it and place another.
+
+Keep what a module needs to know later in block attributes, and list the tags in its documentation.
+A drawing then never needs the module that made it, and other programs can read the values.
 
 ## What a module cannot do
 
@@ -126,3 +172,16 @@ the drawing stays, so give blocks that differ different names.
 - Run for more than 5 seconds without asking the user something, or use more than 256 MB.
 - Add a new kind of object. Use a block with attributes: the drawing then opens, plots and exports to
   DXF on a computer without the module.
+
+## How far that protects you
+
+These limits keep a module away from your computer: it cannot reach your files, your other programs
+or the network. They do not judge what it does to a drawing. A module that declares `erase` can erase
+anything in the open drawing, and nothing checks yet who made a module. Install modules from people
+you trust, look at what it declares, and keep a copy of important drawings. One Undo takes back
+what a command did.
+
+- **Flatpak** keeps Musa CAD away from the rest of the computer. It does not keep a module away from
+  the drawing that is open.
+- **Python scripts that use [the library](C-API.md) are not limited at all.** They run outside Musa
+  CAD, as ordinary programs with all the rights of the user who starts them.

@@ -8,12 +8,15 @@
 #include <filesystem>
 #include <fstream>
 #include <limits>
+#include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include "musacad/command/command_processor.hpp"
+#include "musacad/core/geometry_engine.hpp"
 #include "musacad/core/geometry_store.hpp"
 #include "musacad/core/io/document.hpp"
 #include "musacad/core/io/native_format.hpp"
@@ -57,8 +60,8 @@ struct Session {
     }
     [[nodiscard]] const core::PasteDocumentCommand* placed() const {
         for (const core::Command& c : sent) {
-            if (const auto* p = std::get_if<core::PasteDocumentCommand>(&c)) {
-                return p;
+            if (const auto* p = std::get_if<core::ModuleEditCommand>(&c); p != nullptr && !p->place.empty()) {
+                return &p->place.front();
             }
         }
         return nullptr;
@@ -89,7 +92,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 7);
+    CHECK(m.commands.size() == 10);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 1);
@@ -100,11 +103,28 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
 
 TEST_CASE("A module.json that cannot be used says why", "[modules]") {
     CHECK(Written("{").problem().find("module.json") != std::string::npos);
-    CHECK(Written(R"({"id":"../x","name":"X","version":"1","api":1})").problem().find("\"id\"") != std::string::npos);
-    CHECK(Written(R"({"id":"x","name":"X","version":"1","api":99,"commands":[{"name":"A"}]})").problem().find("newer") != std::string::npos);
-    CHECK(Written(R"({"id":"x","name":"X","version":"1","api":1})").problem().find("no commands") != std::string::npos);
-    CHECK(Written(R"({"id":"x","name":"X","version":"1","api":1,"commands":[{"name":"A B"}]})").problem().find("cannot be a command") != std::string::npos);
-    CHECK(Written(R"({"id":"x","name":"X","version":"1","api":1,"commands":[{"name":"A"}],"ribbon":[{"commands":["B"]}]})").problem().find("ribbon") != std::string::npos);
+    CHECK(Written(R"({"id":"../x","name":"X","version":"1","api":"1.0","capabilities":["draw"]})").problem().find("\"id\"") != std::string::npos);
+    CHECK(Written(R"({"id":"x","name":"X","version":"1","api":"1.99","commands":[{"name":"A"}]})").problem().find("newer") != std::string::npos);
+    CHECK(Written(R"({"id":"x","name":"X","version":"1","api":"1.0","capabilities":["draw"]})").problem().find("no commands") != std::string::npos);
+    CHECK(Written(R"({"id":"x","name":"X","version":"1","api":"1.0","capabilities":["draw"],"commands":[{"name":"A B"}]})").problem().find("cannot be a command") != std::string::npos);
+    CHECK(Written(R"({"id":"x","name":"X","version":"1","api":"1.0","capabilities":["draw"],"commands":[{"name":"A"}],"ribbon":[{"commands":["B"]}]})").problem().find("ribbon") != std::string::npos);
+}
+
+TEST_CASE("module.json names the Module API and what the module touches", "[modules]") {
+    const auto with = [](const std::string& api, const std::string& can) {
+        return Written(R"({"id":"x","name":"X","version":"1","api":)" + api + R"(,"capabilities":)" + can + R"(,"commands":[{"name":"A"}]})").problem();
+    };
+    CHECK(with("\"1.0\"", "[]").empty());
+    CHECK(with("\"1.0\"", R"(["read"])").empty());
+    CHECK(with("\"1.1\"", "[]").find("newer") != std::string::npos);
+    CHECK(with("\"2.0\"", "[]").find("newer") != std::string::npos);
+    CHECK(with("\"0.9\"", "[]").find("older") != std::string::npos);
+    CHECK(with("1", "[]").find("\"api\"") != std::string::npos);
+    CHECK(with("\"1\"", "[]").find("\"api\"") != std::string::npos);
+    CHECK(with("\"1.0\"", R"(["network"])").find("\"network\"") != std::string::npos);
+    CHECK(with("\"1.0\"", R"("draw")").find("capabilities") != std::string::npos);
+    const auto demo = modules::find_modules(demo_folder());
+    CHECK((demo[0].can.draw && demo[0].can.read && demo[0].can.erase));
 }
 
 TEST_CASE("Only files inside the module are its own", "[modules]") {
@@ -238,6 +258,150 @@ TEST_CASE("A script has no files, programs or compiled code", "[modules]") {
     CHECK(std::find(s.out.lines.begin(), s.out.lines.end(), "found: ") != s.out.lines.end());
 }
 
+namespace {
+/// The program without its window: the engine, and a view that gives copies of its drawing.
+struct Program : command::ViewControl {
+    core::GeometryEngine engine;
+    Output out;
+    command::CommandProcessor proc{[this](core::Command c) { engine.submit(std::move(c)); }, this, out};
+    bool gives_copies = true;
+    explicit Program(modules::Capabilities can = {true, true, true}) {
+        engine.start();
+        auto demo = modules::find_modules(demo_folder())[0];
+        demo.can = can;
+        REQUIRE(modules::add_module(proc.registry(), demo).empty());
+    }
+    ~Program() override { engine.stop(); }
+    void zoom_extents() override {}
+    void zoom_scale(double) override {}
+    std::shared_ptr<const core::GeometryStore> drawing_copy(std::uint64_t& document) override {
+        if (!gives_copies) {
+            return nullptr;
+        }
+        const auto v0 = engine.plot_snapshot_version();
+        engine.submit(core::BuildPlotSnapshotCommand{0.01, true});
+        for (int i = 0; engine.plot_snapshot_version() == v0 && i < 10000; ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        (void)document; // one drawing only
+        return engine.take_plot_copy();
+    }
+    [[nodiscard]] core::GeometryStore now() {
+        std::uint64_t id = 0;
+        const auto copy = drawing_copy(id);
+        REQUIRE(copy != nullptr);
+        return *copy;
+    }
+    void type(std::initializer_list<const char*> lines) {
+        for (const char* l : lines) {
+            proc.submit_line(l);
+        }
+    }
+};
+} // namespace
+
+TEST_CASE("A script reads the open drawing and takes objects out of it", "[modules]") {
+    Program p;
+    p.type({"DEMOTAG", "10,20", "DEMOTAG", "30,40"});
+    CHECK(p.now().inserts().live_count() == 2);
+    p.type({"DEMOTAGS"});
+    CHECK(p.out.said("1 steel 10,20 Model"));
+    CHECK(p.out.said("2 steel 30,40 Model"));
+    CHECK(p.out.said("other 0 in Model"));
+    CHECK(p.out.said("only to read"));
+    CHECK(p.now().inserts().live_count() == 2); // not before the end
+    p.type({"End"});
+    CHECK(p.now().inserts().live_count() == 0);
+    p.type({"U"});
+    CHECK(p.now().inserts().live_count() == 2); // one step
+    p.gives_copies = false;
+    p.type({"DEMOTAGS"});
+    CHECK(p.out.said("could not be read"));
+}
+
+TEST_CASE("A run that does not end well leaves the drawing as it was", "[modules]") {
+    Program p;
+    p.type({"DEMOTAG", "10,20"});
+    p.type({"DEMOHALF", "1,1"}); // fails after it placed something
+    CHECK(p.out.said("half way"));
+    CHECK(p.now().polylines().live_count() == 0);
+    p.type({"DEMOHALF"});
+    p.proc.cancel(); // Esc
+    CHECK(p.now().polylines().live_count() == 0);
+    p.type({"DEMOTAGS", "Fail"}); // fails after it erased something
+    CHECK(p.now().inserts().live_count() == 1);
+    p.type({"U"}); // no empty step was left: this is the tag's own
+    CHECK(p.now().inserts().live_count() == 0);
+}
+
+TEST_CASE("The engine does all of a module's change or none of it", "[modules]") {
+    Program p;
+    p.type({"DEMOTAG", "10,20"});
+    const core::GeometryStore before = p.now();
+    const core::EntityHandle tag{0, before.inserts().generations()[0], core::EntityKind::Insert};
+    REQUIRE(before.is_valid(tag));
+    Session s; // for a drawing to place
+    s.proc.submit_line("DEMOPLATE");
+    s.proc.submit_line("");
+    s.proc.submit_line("0,0");
+    REQUIRE(s.placed() != nullptr);
+    core::PasteDocumentCommand good = *s.placed();
+    good.group = 900;
+    core::PasteDocumentCommand bad = good;
+    bad.native_text = "not a drawing";
+
+    p.engine.submit(core::ModuleEditCommand{{good, bad}, {tag}, 0, 900});
+    CHECK(p.now().polylines().live_count() == 0);
+    CHECK(p.now().inserts().live_count() == 1);
+
+    core::EntityHandle gone = tag;
+    ++gone.generation;
+    p.engine.submit(core::ModuleEditCommand{{good}, {tag, gone}, 0, 900});
+    p.engine.submit(core::ModuleEditCommand{{good}, {tag}, 987654321, 900}); // another drawing's
+    CHECK(p.now().polylines().live_count() == 0);
+    CHECK(p.now().inserts().live_count() == 1);
+
+    p.type({"-LAYER", "Lock", "0", ""});
+    REQUIRE(p.now().layers()[0].locked);
+    p.engine.submit(core::ModuleEditCommand{{good}, {tag}, 0, 900});
+    CHECK(p.now().polylines().live_count() == 0);
+    CHECK(p.now().inserts().live_count() == 1);
+    p.type({"-LAYER", "Unlock", "0", ""});
+
+    p.engine.submit(core::ModuleEditCommand{{good}, {tag, tag}, 0, 901});
+    CHECK(p.now().polylines().live_count() == 1);
+    CHECK(p.now().inserts().live_count() == 0);
+}
+
+TEST_CASE("What module.json does not declare is not let through", "[modules]") {
+    Program reads({false, true, false});
+    reads.type({"DEMOPLATE", "", "0,0"});
+    CHECK(reads.out.said("module.json does not have \"draw\""));
+    CHECK(reads.now().polylines().live_count() == 0);
+    reads.type({"DEMOTAGS"});
+    CHECK(reads.out.said("\"erase\""));
+    Program draws({true, false, false});
+    draws.type({"DEMOTAGS"});
+    CHECK(draws.out.said("\"read\""));
+    draws.type({"DEMOPLATE", "", "0,0"});
+    CHECK(draws.now().polylines().live_count() == 1);
+}
+
+TEST_CASE("A command from outside the program can be written in anything", "[modules]") {
+    struct Native final : command::ICommand { // no script behind it
+        [[nodiscard]] std::string name() const override { return "NATIVE"; }
+        [[nodiscard]] bool done() const override { return true; }
+        void start(command::CommandContext& ctx) override { ctx.echo("native"); }
+        void input(command::CommandContext&, const std::string&) override {}
+        void cancel(command::CommandContext&) override {}
+    };
+    Session s;
+    REQUIRE(s.proc.registry().register_external_command({"NATIVE", "NTV", "", "A test."}, [] { return std::make_unique<Native>(); }));
+    CHECK_FALSE(s.proc.registry().register_external_command({"NATIVE", "", "", ""}, [] { return std::make_unique<Native>(); }));
+    s.proc.submit_line("ntv");
+    CHECK(s.out.said("native"));
+}
+
 TEST_CASE("A module does not take a command that is there", "[modules]") {
     command::CommandRegistry registry = command::CommandRegistry::make_default();
     modules::ModuleInfo m;
@@ -265,7 +429,7 @@ TEST_CASE("A module is installed, replaced and removed", "[modules]") {
         std::ofstream(p, std::ios::binary) << core::io::zip_archive(files);
         return p.string();
     };
-    const std::string next = R"({"id":"demo","name":"Demo","version":"2.0","api":1,"commands":[{"name":"A"}]})";
+    const std::string next = R"({"id":"demo","name":"Demo","version":"2.0","api":"1.0","capabilities":["draw"],"commands":[{"name":"A"}]})";
     // As GitHub makes them, in a folder.
     REQUIRE(modules::install_module(zip("a.zip", {{"demo-2.0/module.json", next}, {"demo-2.0/main.lua", "return {}"}}),
                                     folder, m, before, error));

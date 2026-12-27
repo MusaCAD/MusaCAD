@@ -29,6 +29,41 @@ function commands.DEMOFORM()
     print(string.format("%g %s %s %s", v.width, v.note, v.hole, v.red))
 end
 
+function commands.DEMOTAG()
+    local next = 1
+    for _, r in ipairs(cad.current():references("DEMOTAG_*")) do
+        next = math.max(next, tonumber(r:attributes().ITEM) + 1)
+    end
+    local at = ask.point("Specify place")
+    local d = cad.drawing()
+    d:block("DEMOTAG_1", {
+        d:circle({0, 0}, 5),
+        d:attribute({0, 0}, "ITEM", "", {align = "middle"}),
+        d:attribute({0, 0}, "MATERIAL", "", {hidden = true}),
+    })
+    d:insert("DEMOTAG_1", {0, 0}, {attributes = {ITEM = next, MATERIAL = "steel"}})
+    cad.place(d, at)
+end
+
+function commands.DEMOTAGS()
+    local d = cad.current()
+    local tags = d:references("demotag_1")
+    for _, r in ipairs(tags) do
+        local a = r:attributes()
+        print(string.format("%s %s %g,%g %s", a.ITEM, a.MATERIAL, r.position.x, r.position.y, r.space))
+    end
+    print("other " .. #d:references("DEMOTAG") .. " in " .. d:space())
+    print(pcall(function() d:line({0, 0}, {1, 1}) end) and "changed the copy" or "only to read")
+    cad.erase(tags)
+    if ask.choice("Then", {"End", "Fail"}, "End") == "Fail" then error("on purpose") end
+end
+
+function commands.DEMOHALF()
+    cad.place(plate.draw(10, 10), {0, 0})
+    ask.point("Specify next")
+    error("half way")
+end
+
 function commands.DEMOBAD()
     local d = cad.drawing()
     d:line({0, 0}, "here")

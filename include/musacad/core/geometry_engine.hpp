@@ -359,7 +359,8 @@ private:
     void fill_store_from_clipboard(GeometryStore& out, Vec2 offset, double factor = 1.0, Vec2 about = {}) const;
     /// What a paste scales the clip by: its drawing's units into this drawing's (INSUNITS).
     [[nodiscard]] double paste_factor() const;
-    void apply_paste_document(const PasteDocumentCommand& c);
+    bool apply_paste_document(const PasteDocumentCommand& c); ///< false: nothing was pasted
+    void apply_module_edit(const ModuleEditCommand& c);
     void apply_trim_path(const TrimPathCommand& c);
     bool paste_preview_active_ = false;
     Vec2 paste_preview_at_{};

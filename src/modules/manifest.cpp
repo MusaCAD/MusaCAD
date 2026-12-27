@@ -13,6 +13,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QJsonParseError>
 #include <QString>
 
@@ -45,6 +46,8 @@ std::string upper_of(const QJsonObject& o, const char* key) {
 }
 
 } // namespace
+
+std::string api_version() { return std::to_string(kApiMajor) + "." + std::to_string(kApiMinor); }
 
 std::string file_inside(const std::string& folder, std::string_view name) {
     const QString relative = QString::fromUtf8(name.data(), static_cast<qsizetype>(name.size()));
@@ -90,7 +93,6 @@ bool read_module(const std::string& folder, ModuleInfo& out, std::string& error)
     m.author = text_of(o, "author");
     m.description = text_of(o, "description", 1000);
     m.homepage = text_of(o, "homepage", 500);
-    m.api = o.value(QLatin1String("api")).toInt(0);
     if (!id_ok(m.id)) {
         error = "module.json: \"id\" takes small letters, digits and hyphens";
         return false;
@@ -99,13 +101,38 @@ bool read_module(const std::string& folder, ModuleInfo& out, std::string& error)
         error = "module.json: \"name\" and \"version\" are needed";
         return false;
     }
-    if (m.api < 1) {
-        error = "module.json: \"api\" is needed (now " + std::to_string(kApiVersion) + ")";
+    static const QRegularExpression version(QStringLiteral("^([0-9]{1,4})\\.([0-9]{1,4})$"));
+    const QRegularExpressionMatch api = version.match(o.value(QLatin1String("api")).toString());
+    if (!api.hasMatch()) {
+        error = "module.json: \"api\" is needed: the Module API it uses, as \"" + api_version() + "\"";
         return false;
     }
-    if (m.api > kApiVersion) {
+    const int major = api.captured(1).toInt();
+    m.api_minor = api.captured(2).toInt();
+    if (major > kApiMajor || (major == kApiMajor && m.api_minor > kApiMinor)) {
         error = m.name + " needs a newer Musa CAD";
         return false;
+    }
+    if (major < kApiMajor) {
+        error = m.name + " is for an older Musa CAD";
+        return false;
+    }
+    if (!o.value(QLatin1String("capabilities")).isArray()) {
+        error = "module.json: \"capabilities\" is needed: a list of what it does, from \"draw\", \"read\" and \"erase\"";
+        return false;
+    }
+    for (const QJsonValue& v : o.value(QLatin1String("capabilities")).toArray()) {
+        const QString name = v.toString();
+        if (name == QLatin1String("draw")) {
+            m.can.draw = true;
+        } else if (name == QLatin1String("read")) {
+            m.can.read = true;
+        } else if (name == QLatin1String("erase")) {
+            m.can.erase = true;
+        } else {
+            error = "module.json: \"" + name.left(40).toStdString() + "\" is not a capability this Musa CAD has";
+            return false;
+        }
     }
     std::set<std::string> names;
     for (const QJsonValue& v : o.value(QLatin1String("commands")).toArray()) {

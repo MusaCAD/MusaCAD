@@ -109,6 +109,8 @@ A function that fails raises `musacad.MusaCadError` with the reason.
   straight line.
 - **Threads**: use one drawing on one thread at a time. Different drawings can be used on
   different threads.
+- **Safety**: a program that uses the library, in Python too, runs with all your rights. The limits
+  of [modules](MODULES.md) are not there: run only scripts you trust.
 - **Versions**: `mc_api_version()` goes up when functions are added. None is removed or changed
   within one major version.
 
