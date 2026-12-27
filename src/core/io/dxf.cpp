@@ -2397,23 +2397,34 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
                     break;
                 }
             }
-            const Vec2 local{(a.text.pos.x - def->base.x) * in.scale_x,
-                             (a.text.pos.y - def->base.y) * in.scale_y};
-            const Vec2 world{in.pos.x + local.x * cs - local.y * sn,
-                             in.pos.y + local.x * sn + local.y * cs};
+            const auto placed = [&](Vec2 p) {
+                const Vec2 local{(p.x - def->base.x) * in.scale_x, (p.y - def->base.y) * in.scale_y};
+                return Vec2{in.pos.x + local.x * cs - local.y * sn, in.pos.y + local.x * sn + local.y * cs};
+            };
+            DocText t = a.text;
+            t.pos = placed(t.pos);
+            t.align = placed(t.align);
+            t.height *= std::abs(in.scale_y);
+            t.rotation += in.rotation;
+            if (std::abs(in.scale_y) > 1e-12) {
+                t.width_factor *= std::abs(in.scale_x / in.scale_y);
+            }
             code(s, 0, "ATTRIB");
             emit_props(s, doc, a.text.props);
             code(s, 100, "AcDbText");
-            code_d(s, 10, world.x);
-            code_d(s, 20, world.y);
-            code_d(s, 30, 0.0);
-            code_d(s, 40, a.text.height * std::abs(in.scale_y));
+            const int vertical = emit_text_place(s, doc, t, value);
             code(s, 1, value);
-            code_d(s, 50, to_degrees(a.text.rotation + in.rotation));
-            code_i(s, 72, a.text.justify);
+            if (t.style != 0 && t.style < doc.text_styles.size()) {
+                code(s, 7, doc.text_styles[t.style].name);
+            } else if (!t.font.empty()) {
+                code(s, 7, t.font);
+            }
             code(s, 100, "AcDbAttribute");
             code(s, 2, a.text.content);
             code_i(s, 70, a.flags);
+            if (vertical != 0) {
+                code_i(s, 74, vertical);
+            }
         }
         code(s, 0, "SEQEND");
         emit_handle(s);
@@ -4231,11 +4242,11 @@ IoResult parse_dxf(const std::string& text, Document& out) {
         std::vector<std::vector<Pair>>* mlines = nullptr; ///< MLINE bodies, resolved once the styles are read
     };
 
-    // A text's justification (72 / 73), the point it is justified on (11 / 21) and its
+    // A text's justification (72, and 73 or an attribute's 74), the point it is justified on (11 / 21) and its
     // width factor (41). `t.pos` holds 10 / 20 and `t.style` the STYLE entry on entry.
-    const auto read_text_place = [&](const std::vector<Pair>& body, DocText& t) {
+    const auto read_text_place = [&](const std::vector<Pair>& body, DocText& t, int vertical_code = 73) {
         const std::string* h72 = find(body, 72);
-        const std::string* v73 = find(body, 73);
+        const std::string* v73 = find(body, vertical_code);
         t.justify = text::justify_from_dxf(h72 != nullptr ? static_cast<int>(to_l(*h72)) : 0,
                                            v73 != nullptr ? static_cast<int>(to_l(*v73)) : 0);
         const std::string* x11 = find(body, 11);
@@ -4837,7 +4848,7 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                     a.text.style = it->second;
                 }
             }
-            read_text_place(body, a.text);
+            read_text_place(body, a.text, 74);
             sink.attdefs->push_back(std::move(a));
             return;
         }
