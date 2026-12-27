@@ -92,7 +92,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 12);
+    CHECK(m.commands.size() == 13);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 1);
@@ -361,6 +361,13 @@ TEST_CASE("A script draws filled shapes", "[modules]") {
     REQUIRE(def->content.polylines.size() == 2);
     CHECK(def->content.polylines[0].widths == std::vector<double>{2, 2, 2, 2});
     CHECK(def->content.polylines[1].widths == std::vector<double>{0, 2, 0, 0, 0, 0});
+}
+
+TEST_CASE("A module cannot bring in a drawing that names other files", "[modules]") {
+    Program p;
+    p.type({"DEMOOUTSIDE"});
+    CHECK(p.out.said("refers to other files"));
+    CHECK(p.now().inserts().live_count() == 0);
 }
 
 TEST_CASE("A run that does not end well leaves the drawing as it was", "[modules]") {

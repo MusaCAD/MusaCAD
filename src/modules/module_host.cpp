@@ -28,6 +28,7 @@
 #include "musacad/command/coordinate.hpp"
 #include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/io/document.hpp"
+#include "musacad/core/io/external_files.hpp"
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/native_kernel_2d.hpp"
 #include "musacad/core/scene_snapshot.hpp"
@@ -415,6 +416,10 @@ int host_place(lua_State* L) {
     document.display_units = run.ctx->units(); // the drawing's own: nothing to convert
     core::PasteDocumentCommand paste;
     paste.native_text = core::io::serialize_native(document);
+    // A path in it would be read later by the program itself, for a script that must not.
+    if (!document.data_links.empty() || core::io::references_external_files(paste.native_text, false)) {
+        return luaL_error(L, "the drawing refers to other files: bind or embed them first");
+    }
     paste.at = at;
     paste.group = run.ctx->group_id();
     paste.base = core::Vec2{};

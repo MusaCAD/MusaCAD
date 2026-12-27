@@ -81,6 +81,10 @@ function commands.DEMOWIDE()
     print(pcall(d.polyline, d, {{0, 0}, {1, 0}}, {width = -1}) and "took it" or "no such width")
 end
 
+function commands.DEMOOUTSIDE()
+    cad.place(cad.open("outside.musa"), {0, 0})
+end
+
 function commands.DEMOHALF()
     cad.place(plate.draw(10, 10), {0, 0})
     ask.point("Specify next")
