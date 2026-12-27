@@ -330,3 +330,40 @@ TEST_CASE("#25 commands: ATTDEF flow, INSERT asks for values (Constant/Preset sk
     CHECK(e->tag == "NO");
     CHECK(e->value == "D-200");
 }
+
+TEST_CASE("A centred attribute stays in its place through DXF", "[attributes][dxf]") {
+    Document doc;
+    DocBlockDef def;
+    def.name = "BALLOON";
+    DocAttDef a;
+    a.text.content = "ITEM";
+    a.text.height = 3.5;
+    a.text.justify = 10; // Middle Center
+    def.attdefs.push_back(a);
+    doc.block_defs.push_back(def);
+    DocInsert in;
+    in.block_name = "BALLOON";
+    in.pos = {50, 70};
+    in.attribs.push_back({"ITEM", "12"});
+    doc.inserts.push_back(in);
+
+    std::string dxf = serialize_dxf(doc);
+    std::erase(dxf, '\r');
+    const std::size_t at = dxf.find("\nATTRIB\n");
+    REQUIRE(at != std::string::npos);
+    const std::string attrib = dxf.substr(at, dxf.find("\nSEQEND\n") - at);
+    // DXF has 72 (0 to 5) and 74 (0 to 3) for this, with the point it is centred on in 11 and 21.
+    CHECK(attrib.find("\n72\n1\n") != std::string::npos);
+    CHECK(attrib.find("\n74\n2\n") != std::string::npos);
+    CHECK(attrib.find("\n11\n50\n21\n70\n") != std::string::npos);
+
+    Document back;
+    REQUIRE(parse_dxf(dxf, back).ok);
+    REQUIRE(back.block_defs.size() == 1);
+    REQUIRE(back.block_defs[0].attdefs.size() == 1);
+    CHECK(back.block_defs[0].attdefs[0].text.justify == 10);
+    CHECK(back.block_defs[0].attdefs[0].text.pos == Vec2{0, 0});
+    REQUIRE(back.inserts.size() == 1);
+    REQUIRE(back.inserts[0].attribs.size() == 1);
+    CHECK(back.inserts[0].attribs[0].value == "12");
+}
