@@ -8,6 +8,13 @@ Musa CAD focuses on 2D drafting, drawing exchange and automation. The
 its discussion. Issue scope can be partly implemented; an open issue does not mean
 every feature in its title is missing.
 
+## First after the next release
+
+**The Python module works on the drawing that is open.** Today it works on files. A local connection
+to the running Musa CAD will let a script read a spreadsheet and place the parts in the drawing on
+the screen, and read back what is there. The connection stays on the same computer, for the same
+user. This comes before the other items below.
+
 ## Areas of ongoing work
 
 - [Annotation scaling](https://github.com/MusaCAD/MusaCAD/issues/76): scale lists of single
