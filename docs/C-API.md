@@ -55,6 +55,23 @@ int main(void) {
 cc plate.c -I include -L lib -lmusacad -o plate
 ```
 
+## Other languages
+
+The C API is the way in from every language. Rust, C#, Go and others that can call a C library can
+drive Musa CAD today, without waiting for anything from this project.
+
+| | Made and supported by MusaCAD |
+|---|---|
+| The C API, `musacad.h` | Yes |
+| The Python module | Yes |
+| [Modules](MODULES.md) in Lua, inside Musa CAD | Yes |
+| AutoLISP, inside Musa CAD | Planned |
+| Bindings for Rust, C#, Go and other languages | No. They belong to the people who write them |
+
+If you write a binding, `mc_api_version()` tells which functions there are, and none is removed or
+changed within a major version. Report a fault in the C API here, and a fault in a binding to its
+author.
+
 ## Python
 
 In the downloaded archive, `python/musacad.py` finds the library in `lib` by itself: add the
