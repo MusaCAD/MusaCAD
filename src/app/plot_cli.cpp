@@ -20,6 +20,7 @@
 #include "musacad/core/object_fields.hpp"
 #include "musacad/core/text/text_codes.hpp"
 #include "musacad/ui/image_export.hpp"
+#include "musacad/ui/batch_plot.hpp"
 #include "musacad/ui/plot.hpp"
 #include "musacad/ui/plot_styles.hpp"
 #include "musacad/ui/qt_font_engine.hpp"
@@ -27,7 +28,95 @@
 
 namespace musacad::app {
 
+namespace {
+
+/// --frames and --layouts: the sheets SMARTPLOT and PUBLISH would list, plotted the same way.
+int run_batch(const CliOptions& o, std::string& error) {
+    const bool folder = !o.plot.output.empty() && (o.plot.output.back() == '/' || o.plot.output.back() == '\\' ||
+                                                    std::filesystem::is_directory(o.plot.output));
+    ui::PictureFormat format{};
+    if (!folder && ui::picture_format_of(o.plot.output, format)) {
+        error = "--frames and --layouts plot to a PDF, or to a folder";
+        return kExitUsage;
+    }
+    if (o.plot.area == PlotRequest::Area::Window && o.plot.frames == PlotRequest::Frames::None) {
+        error = "--window goes with --frames, not with --layouts";
+        return kExitUsage;
+    }
+    if (!o.plot.fit || o.plot.pixels[0] > 0 || o.plot.background != PlotRequest::Background::White) {
+        error = "--scale, --size and --background do not go with --frames or --layouts";
+        return kExitUsage;
+    }
+    ui::PlotSpec base;
+    if (!ui::resolve_paper(o.plot.paper, true, base.paper_w_mm, base.paper_h_mm)) {
+        error = "unknown paper size: " + o.plot.paper;
+        return kExitUsage;
+    }
+    base.paper = core::find_paper(o.plot.paper, core::standard_papers())->name;
+    base.style = o.plot.monochrome ? ui::PlotSpec::Style::Monochrome : ui::PlotSpec::Style::None;
+    base.style_table = o.plot.style_table;
+    if (!base.style_table.empty() && ui::find_plot_style(base.style_table) == nullptr) {
+        error = "the plot style table cannot be read: " + base.style_table;
+        return kExitLoad;
+    }
+    QString why;
+    const std::shared_ptr<ui::PlotDrawing> drawing = ui::PlotDrawing::load(QString::fromStdString(o.input), why);
+    if (drawing == nullptr) {
+        error = o.input + ": " + why.toStdString();
+        return kExitLoad;
+    }
+    std::vector<ui::PlotSheet> sheets;
+    if (o.plot.frames == PlotRequest::Frames::None) {
+        sheets = ui::layout_sheets(drawing, base, false);
+    } else {
+        using By = core::PlotFrameSearch::By;
+        ui::FrameOptions options;
+        options.search.by = o.plot.frames == PlotRequest::Frames::Auto    ? By::Auto
+                            : o.plot.frames == PlotRequest::Frames::Block ? By::Block
+                                                                          : By::Layer;
+        options.search.names = o.plot.frame_names;
+        options.search.order = static_cast<core::PlotFrameSearch::Order>(o.plot.order);
+        if (o.plot.area == PlotRequest::Area::Window) {
+            options.search.window = {{o.plot.win[0], o.plot.win[1]}, {o.plot.win[2], o.plot.win[3]}};
+        }
+        options.layouts = o.plot.layouts;
+        options.paper = o.plot.paper_given ? base.paper : std::string();
+        options.name_tag = o.plot.name_by;
+        sheets = ui::frame_sheets(drawing, base, options);
+    }
+    if (sheets.empty()) {
+        error = o.input + (o.plot.frames == PlotRequest::Frames::None ? ": no layout has anything on it" : ": no sheets found");
+        return kExitLoad;
+    }
+    ui::PlotJob job;
+    job.to = folder ? ui::PlotJob::To::PdfEach : ui::PlotJob::To::OnePdf;
+    job.path = o.plot.output;
+    if (std::error_code ec; folder && !std::filesystem::is_directory(job.path, ec) &&
+                            !std::filesystem::create_directories(job.path, ec)) {
+        error = "could not make the folder: " + job.path;
+        return kExitOutput;
+    }
+    const std::vector<std::string> files = folder ? ui::sheet_files(sheets, job.path) : std::vector<std::string>{};
+    const int done = ui::plot_sheets(sheets, job, {}, why);
+    if (!why.isEmpty()) {
+        error = why.toStdString();
+        return kExitOutput;
+    }
+    for (std::size_t i = 0; i < sheets.size(); ++i) {
+        const ui::PlotSpec& s = sheets[i].spec;
+        std::printf("%s (%s %s, %s)\n", folder ? files[i].c_str() : sheets[i].name.c_str(), s.paper.c_str(),
+                    s.landscape ? "landscape" : "portrait", s.fit ? "fit" : "to scale");
+    }
+    std::printf("%s -> %s (%d %s)\n", o.input.c_str(), o.plot.output.c_str(), done, done == 1 ? "sheet" : "sheets");
+    return kExitOk;
+}
+
+} // namespace
+
 int run_plot(const CliOptions& o, std::string& error) {
+    if (o.plot.batch()) {
+        return run_batch(o, error);
+    }
     // .svg, .png and .jpg are pictures of the same page; any other name is a PDF.
     ui::PictureFormat format{};
     const bool picture = ui::picture_format_of(o.plot.output, format);
@@ -121,6 +210,7 @@ int run_plot(const CliOptions& o, std::string& error) {
         spec.area = ui::PlotSpec::Area::Extents;
     }
 
+    core::hide_unplotted(store); // layers set not to plot, as PLOT leaves them out
     // 5. The plot-resolution snapshot: curves tessellated to the SHARED plot tolerance
     //    (~0.3 px at 300 DPI over the plotted region), then the shared PDF writer.
     const double tol = ui::plot_tolerance(amin, amax, spec.paper_w_mm, spec.paper_h_mm);

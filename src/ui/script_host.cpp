@@ -28,10 +28,12 @@
 #include "musacad/core/io/file_writer.hpp"
 #include "musacad/core/io/transmit.hpp"
 #include "musacad/core/layout.hpp"
+#include "musacad/ui/batch_plot.hpp"
 #include "musacad/ui/command_line_widget.hpp"
 #include "musacad/ui/dyn_input.hpp"
 #include "musacad/ui/image_export.hpp"
 #include "musacad/ui/main_window.hpp"
+#include "musacad/ui/plotters.hpp"
 #include "musacad/ui/viewport_window.hpp"
 #include "musacad/ui/translate.hpp"
 
@@ -66,6 +68,7 @@ public:
         return {};
     }
     std::string plot_to_file(const std::string& layout, const std::string& setup, const std::string& path) override;
+    std::string smart_plot_to_file(int kind, const std::string& names, const std::string& path) override;
 
     /// A path in a script starts at the script's folder.
     [[nodiscard]] QString resolve(const std::string& path) const {
@@ -320,6 +323,47 @@ std::string MainWindow::ScriptControl::plot_to_file(const std::string& layout, c
         w_.script_waits_ = true;
     }
     return error;
+}
+
+std::string MainWindow::ScriptControl::smart_plot_to_file(int kind, const std::string& names, const std::string& path) {
+    const bool named_folder = path.ends_with('/') || path.ends_with('\\');
+    QString to = path.empty() ? beside_drawing(QStringLiteral(".pdf")) : resolve(path);
+    if (to.isEmpty()) {
+        return "a file name is required: the drawing has none yet.";
+    }
+    PlotJob job;
+    if (named_folder || QFileInfo(to).isDir()) {
+        job.to = PlotJob::To::PdfEach;
+        if (!QDir().mkpath(to)) {
+            return "the folder could not be made.";
+        }
+    } else {
+        to = with_extension(to, QStringLiteral(".pdf"));
+    }
+    job.path = to.toStdString();
+    const std::shared_ptr<PlotDrawing> drawing = w_.plot_drawing();
+    if (drawing == nullptr) {
+        return "the drawing is busy.";
+    }
+    FrameOptions options;
+    options.search.by = static_cast<core::PlotFrameSearch::By>(kind);
+    options.search.names = names;
+    options.papers = papers_of("PDF");
+    const std::vector<PlotSheet> sheets = frame_sheets(drawing, PlotSpec{}, options);
+    if (sheets.empty()) {
+        return "no sheets were found.";
+    }
+    QString error;
+    int done = 0;
+    (void)w_.run_with_progress(Text::tr("Publishing…"), [&](QString&) {
+        done = plot_sheets(sheets, job, {}, error);
+        return error.isEmpty();
+    }, error);
+    if (!error.isEmpty()) {
+        return error.toStdString();
+    }
+    w_.processor_->echo("Plotted " + std::to_string(done) + (done == 1 ? " sheet to " : " sheets to ") + job.path + ".");
+    return {};
 }
 
 void MainWindow::choose_script() {

@@ -1577,4 +1577,22 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
     }
 }
 
+bool has_unplotted(const GeometryStore& store) {
+    return !store.wipeout_frames_plot() ||
+           std::any_of(store.layers().begin(), store.layers().end(), [](const Layer& l) { return !l.plot; });
+}
+
+void hide_unplotted(GeometryStore& store) {
+    for (std::size_t i = 0; i < store.layers().size(); ++i) {
+        if (!store.layers()[i].plot) {
+            Layer l = store.layers()[i];
+            l.on = false;
+            store.set_layer(static_cast<std::uint16_t>(i), l);
+        }
+    }
+    if (!store.wipeout_frames_plot()) {
+        store.set_wipeout_frames(false);
+    }
+}
+
 } // namespace musacad::core

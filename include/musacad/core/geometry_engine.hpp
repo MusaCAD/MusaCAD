@@ -120,6 +120,9 @@ public:
     /// PLOT/print). Stable after `plot_snapshot_version()` bumps until the next request;
     /// the geometry thread only writes it inside that command handler.
     [[nodiscard]] const RenderSnapshot& plot_snapshot() const noexcept { return plot_snapshot_; }
+    /// The copy of the drawing BuildPlotSnapshotCommand::copy asked for, by the same rule. It is
+    /// handed over: the engine doesn't keep a second drawing in memory.
+    [[nodiscard]] std::shared_ptr<const GeometryStore> take_plot_copy() { return std::move(plot_copy_); }
     [[nodiscard]] std::uint64_t plot_snapshot_version() const noexcept {
         return plot_version_.load(std::memory_order_acquire);
     }
@@ -909,6 +912,7 @@ private:
     bool geom_dirty_ = true;
     bool pickstyle_group_ = true; ///< PICKSTYLE: pick a member -> select its group
     RenderSnapshot plot_snapshot_;          // fine-tolerance buffer for PLOT (geom-thread written)
+    std::shared_ptr<const GeometryStore> plot_copy_; // what BuildPlotSnapshotCommand::copy took
     std::atomic<std::uint64_t> plot_version_{0};
     std::uint64_t geom_version_ = 0; // bumps only when geometry changes
 

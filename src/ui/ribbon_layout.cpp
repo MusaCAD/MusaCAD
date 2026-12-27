@@ -1391,6 +1391,8 @@ void MainWindow::build_ribbon() {
         small(plot, col, QStringLiteral("Preview"), "PREVIEW", "preview");
         small(plot, col, QStringLiteral("Page Setup Manager"), "PAGESETUP", "pagesetup");
         QWidget* more = plot->add_column();
+        small(plot, more, QStringLiteral("Smart Plot"), "SMARTPLOT", "plot");
+        small(plot, more, QStringLiteral("Plotter Manager"), "PLOTTERMANAGER", "settings");
         small(plot, more, QStringLiteral("Plot Style Manager"), "STYLESMANAGER", "settings");
     }
     RibbonPanel* export_p = ribbon_->add_panel(output, QStringLiteral("Export to DWG/DXF/PDF"), 40);

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Pranay Kiran
 
+#include "musacad/core/name_match.hpp"
+#include "musacad/core/plot_frames.hpp"
 #include "musacad/core/command_edits.hpp"
 #include "musacad/core/object_fields.hpp"
 #include "musacad/core/geometry_engine.hpp"
@@ -742,32 +744,6 @@ bool segment_crosses_polygon(Vec2 a, Vec2 b, const std::vector<Vec2>& poly) {
         }
     }
     return false;
-}
-// Case-insensitive wild-card match: `*` any run of characters, `?` any one (AutoCAD's).
-bool glob_match(std::string_view pattern, std::string_view text) {
-    std::size_t p = 0;
-    std::size_t t = 0;
-    std::size_t star = std::string_view::npos;
-    std::size_t mark = 0;
-    const auto lower = [](char c) { return static_cast<char>(std::tolower(static_cast<unsigned char>(c))); };
-    while (t < text.size()) {
-        if (p < pattern.size() && (pattern[p] == '?' || lower(pattern[p]) == lower(text[t]))) {
-            ++p;
-            ++t;
-        } else if (p < pattern.size() && pattern[p] == '*') {
-            star = p++;
-            mark = t;
-        } else if (star != std::string_view::npos) {
-            p = star + 1;
-            t = ++mark;
-        } else {
-            return false;
-        }
-    }
-    while (p < pattern.size() && pattern[p] == '*') {
-        ++p;
-    }
-    return p == pattern.size();
 }
 bool blank(std::string_view sv) {
     return std::all_of(sv.begin(), sv.end(),
@@ -21107,24 +21083,13 @@ void GeometryEngine::apply_one(const Command& command) {
                 text::set_field_context(field_context_now());
                 // Layers set not to plot, and wipeout frames shown but not plotted, are left
                 // out: the plot is built from a copy with them off.
-                bool all_plot = store_.wipeout_frames_plot();
-                for (const Layer& l : store_.layers()) {
-                    all_plot = all_plot && l.plot;
-                }
-                if (all_plot) {
+                if (c.copy) {
+                    plot_copy_ = std::make_shared<const GeometryStore>(store_);
+                } else if (!has_unplotted(store_)) {
                     build_render_snapshot(store_, kernel_, plot_snapshot_, tol, store_.ltscale());
                 } else {
                     GeometryStore plotted = store_;
-                    for (std::size_t li = 0; li < plotted.layers().size(); ++li) {
-                        if (!plotted.layers()[li].plot) {
-                            Layer l = plotted.layers()[li];
-                            l.on = false;
-                            plotted.set_layer(static_cast<std::uint16_t>(li), l);
-                        }
-                    }
-                    if (!plotted.wipeout_frames_plot()) {
-                        plotted.set_wipeout_frames(false);
-                    }
+                    hide_unplotted(plotted);
                     build_render_snapshot(plotted, kernel_, plot_snapshot_, tol, store_.ltscale());
                 }
                 publish_image_defs(plot_snapshot_);

@@ -353,12 +353,18 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"DELAY"}, [] { return std::make_unique<DelayCommand>(); }, "", "Pause a script, for a number of milliseconds.");
     reg({"-PLOT"}, [] { return std::make_unique<PlotFileCommand>(); }, "assets/ribbon/plot.svg",
         "Plot to a file at the command line: the layout, a page setup and the file name.");
+    reg({"-SMARTPLOT"}, [] { return std::make_unique<SmartPlotFileCommand>(); }, "assets/ribbon/plot.svg",
+        "Plot every sheet found by its frame, from the command line: what to look for and the PDF or folder.");
     reg({"PAGESETUP"}, [] { return std::make_unique<WindowCommand>("PAGESETUP", &ViewControl::page_setup_manager); },
         "assets/ribbon/settings.svg", "Name, change and delete page setups, and choose the one PLOT starts from.");
     reg({"STYLESMANAGER"}, [] { return std::make_unique<WindowCommand>("STYLESMANAGER", &ViewControl::plot_style_manager); },
         "assets/ribbon/settings.svg", "Make, edit and import plot style tables (.ctb), which say how each color plots.");
     reg({"PUBLISH"}, [] { return std::make_unique<WindowCommand>("PUBLISH", &ViewControl::publish); },
-        "assets/ribbon/plot.svg", "Plot the model and the layouts chosen into one PDF, a page each.");
+        "assets/ribbon/plot.svg", "Plot the layouts and drawings chosen in one go: to one PDF, a PDF each or a printer.");
+    file_cmd({"SMARTPLOT"}, "SMARTPLOT", "assets/ribbon/plot.svg",
+             "Find the sheets of a drawing by their title block frames and plot them all, each at its own paper and scale.");
+    file_cmd({"PLOTTERMANAGER"}, "PLOTTERMANAGER", "assets/ribbon/settings.svg",
+             "Make and edit plotters: a printer or PDF files, with paper sizes of its own.");
     reg({"PREVIEW", "PRE"}, [] { return std::make_unique<PlotPreviewCommand>(); }, "assets/ribbon/preview.svg",
         "Show the plot as it will come out, with the last plot's settings.");
     reg({"FIND"}, [] { return std::make_unique<FindCommand>(); }, "",

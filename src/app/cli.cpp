@@ -28,7 +28,7 @@ bool is_ours(std::string_view a) {
     return a == "--help" || a == "-h" || a == "--version" || a == "-v" || a == "--check" ||
            a == "--plot" || a == "--paper" || a == "--portrait" || a == "--landscape" ||
            a == "--scale" || a == "--fit" || a == "--window" || a == "--extents" ||
-           a == "--monochrome" || a == "--plot-style" || a == "--dpi" || a == "--size" || a == "--background" || a == "--json" || a == "--lines" || a == "--script" || a == "--dump-wiki-data";
+           a == "--monochrome" || a == "--plot-style" || a == "--frames" || a == "--layouts" || a == "--order" || a == "--name-by" || a == "--dpi" || a == "--size" || a == "--background" || a == "--json" || a == "--lines" || a == "--script" || a == "--dump-wiki-data";
 }
 
 /// Parses "1:5" (or "1/5", or a bare "0.2") into plotted-mm per drawing-unit.
@@ -221,6 +221,52 @@ CliOptions parse_cli(int argc, const char* const* argv) {
                 return o;
             }
             o.plot.paper = std::string(v);
+            o.plot.paper_given = true;
+            continue;
+        }
+        if (a == "--layouts") {
+            o.plot.layouts = true;
+            continue;
+        }
+        if (a == "--frames") {
+            std::string_view v;
+            if (!need_value(i, a, v)) {
+                return o;
+            }
+            using Frames = PlotRequest::Frames;
+            const std::size_t colon = v.find(':');
+            const std::string_view kind = v.substr(0, colon);
+            const std::string_view names = colon == std::string_view::npos ? std::string_view{} : v.substr(colon + 1);
+            if (v == "auto") {
+                o.plot.frames = Frames::Auto;
+            } else if ((kind == "block" || kind == "layer") && !names.empty()) {
+                o.plot.frames = kind == "block" ? Frames::Block : Frames::Layer;
+                o.plot.frame_names = std::string(names);
+            } else {
+                o.error = "--frames is auto, block:NAME or layer:NAME (got \"" + std::string(v) + "\")";
+                return o;
+            }
+            continue;
+        }
+        if (a == "--order") {
+            std::string_view v;
+            if (!need_value(i, a, v)) {
+                return o;
+            }
+            using Order = PlotRequest::Order;
+            if (v != "rows" && v != "columns" && v != "drawn") {
+                o.error = "--order is rows, columns or drawn (got \"" + std::string(v) + "\")";
+                return o;
+            }
+            o.plot.order = v == "rows" ? Order::Rows : v == "columns" ? Order::Columns : Order::Drawn;
+            continue;
+        }
+        if (a == "--name-by") {
+            std::string_view v;
+            if (!need_value(i, a, v)) {
+                return o;
+            }
+            o.plot.name_by = std::string(v);
             continue;
         }
         if (a == "--scale") {
@@ -433,13 +479,21 @@ std::string help_text() {
            "converter chosen in DWG Setup.\n"
            "\n"
            "Plot options:\n"
-           "  --paper <name>    sheet: A4 A3 A2 A1 A0 Letter Tabloid   (default A4)\n"
+           "  --paper <name>    sheet: A5 to A0, B3 to B1, Letter, Legal, Tabloid, \"ANSI C\" to\n"
+           "                    \"ANSI E\", \"ARCH A\" to \"ARCH E1\"             (default A4)\n"
            "  --landscape       sheet orientation                      (default)\n"
            "  --portrait        sheet orientation\n"
            "  --extents         plot the drawing's extents             (default)\n"
            "  --window x0,y0,x1,y1   plot an explicit world rectangle\n"
            "  --fit             scale the area to fill the sheet       (default)\n"
            "  --scale <n:m>     plot n mm per m drawing units, e.g. 1:5\n"
+           "  --frames <what>   plot every sheet in the drawing, each at its own paper and scale:\n"
+           "                    auto finds frames shaped like paper, block:NAME the title blocks\n"
+           "                    of that name, layer:NAME the frames on that layer (* and ? work).\n"
+           "                    One PDF, or a PDF for each sheet when <output> is a folder\n"
+           "  --layouts         plot every layout, a page each; goes with --frames too\n"
+           "  --order <o>       the frames in rows, columns or as drawn     (default rows)\n"
+           "  --name-by <tag>   name the files by this title block attribute\n"
            "  --monochrome      plot everything black (the mono CTB style)\n"
            "  --plot-style <f>  plot by a plot style table: a .ctb file, or the name of one\n"
            "                    in the Plot Style Manager\n"

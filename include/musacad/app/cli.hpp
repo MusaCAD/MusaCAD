@@ -47,6 +47,16 @@ struct PlotRequest {
     std::string style_table;        ///< --plot-style: a .ctb file, or a name in the plot styles folder
     double dpi = 300.0;             ///< --dpi: a bitmap's resolution
     int pixels[2] = {0, 0};         ///< --size: a bitmap's size instead of the sheet's (0 = not given)
+    /// --frames and --layouts: several sheets, a page each (or a file each, in a folder).
+    enum class Frames { None, Auto, Block, Layer };
+    enum class Order { Rows, Columns, Drawn };
+    Frames frames = Frames::None;   ///< --frames auto, block:NAMES or layer:NAMES
+    std::string frame_names;        ///< the names after "block:" or "layer:"
+    bool layouts = false;           ///< --layouts: every layout
+    Order order = Order::Rows;      ///< --order
+    std::string name_by;            ///< --name-by: the attribute the files are named by
+    bool paper_given = false;       ///< --paper was there: the frames are fitted to it
+    [[nodiscard]] bool batch() const { return frames != Frames::None || layouts; }
     Background background = Background::White; ///< --background, for the image formats
 };
 
@@ -82,6 +92,7 @@ struct CliOptions {
 ///   musacad --plot <file> <out.pdf> [--paper A4] [--portrait|--landscape]
 ///           [--scale 1:5 | --fit] [--window x0,y0,x1,y1 | --extents] [--monochrome]
 ///           (out.svg, out.png or out.jpg: [--dpi N] [--size WxH] [--background dark])
+///           [--frames auto|block:NAMES|layer:NAMES] [--layouts] [--order rows] [--name-by TAG]
 ///   musacad --convert <file> <out.dxf> [--dxf-version 2018]   save as DXF or .musa
 ///   musacad --script <file.scr> [<drawing>]   run a script without a window
 ///   musacad --dump-wiki-data <out.json>   the documentation's data (commands, ribbon, keys)

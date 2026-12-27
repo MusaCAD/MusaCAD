@@ -6,6 +6,32 @@
 All notable changes to Musa CAD are recorded here. This project aims to follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+- Smart Plot. `SMARTPLOT` finds every sheet in a drawing by its title block frame and plots them
+  all in one go, each on the paper and at the scale it was drawn for. Frames are found by their
+  shape, by the name of the title block or by their layer, also when they are loose lines. The
+  sheets are put in order and named by an attribute of the title block, such as the drawing
+  number (#74).
+- `PUBLISH` takes sheets from several drawings, with a preview, an order and names you choose. It
+  plots to one PDF, a PDF for each sheet, or a printer (#74).
+- Plotter Manager. `PLOTTERMANAGER` makes plotters with paper sizes of their own, such as a roll,
+  and corrects a machine that plots a little long or short (#74).
+- More paper sizes: ISO A5 and B1 to B3, ANSI C, D and E, ARCH A to E1 and US Legal.
+- `musacad --plot --frames` and `--layouts` plot many sheets from the command line, and
+  `-SMARTPLOT` does it from a script.
+
+### Changed
+- `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the
+  screen any more.
+- A PDF of a part of a drawing holds only that part. Before, the rest was in the file as well,
+  cut off from view.
+
+### Fixed
+- `musacad --plot` leaves out layers that are set not to plot, as `PLOT` does.
+- The Plot window keeps a paper size it does not know, instead of changing it to A4.
+
 ## 0.12.0 - 2026-12-27
 
 **Happy New Year, a few days early!** 🎉 Thank you for drawing with Musa CAD, for every bug

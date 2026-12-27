@@ -57,6 +57,7 @@ struct QLeaderSettings;
 namespace musacad::ui {
 
 class PlotDialog;
+class PlotDrawing;
 
 class ViewportWindow;
 class CommandLineWidget;
@@ -141,6 +142,7 @@ public:
     bool selftest_ribbon_order();
     bool selftest_workspace_ribbon();
     bool selftest_page_setups();
+    bool selftest_batch_plot(); ///< PUBLISH, SMARTPLOT and the plotters
     bool selftest_block_editor();
     /// Real-window self-test: PR palette multiplicity (none/one/many-same/mixed),
     /// universal + text property edits via the panel, observed store change + undo.
@@ -538,7 +540,11 @@ private:
     bool write_picture(const QString& path, PictureFormat format, PlotSpec spec, double dpi, std::string& error);
     /// The part of the drawing a picture shows. False when there is nothing.
     [[nodiscard]] bool picture_area(const PlotSpec& spec, core::Vec2& amin, core::Vec2& amax);
-    void publish();    ///< PUBLISH: the sheets chosen, one PDF page each
+    void publish();    ///< PUBLISH: the sheets chosen, to a PDF, a PDF each or a printer
+    void smart_plot(); ///< SMARTPLOT: the same with the sheets found by their title block frames
+    void open_plotters(); ///< PLOTTERMANAGER
+    void open_batch_plot(bool smart);
+    [[nodiscard]] std::shared_ptr<PlotDrawing> plot_drawing(); ///< a copy of the drawing in front, to plot from
     void open_page_setup_manager(); ///< PAGESETUP
     /// The Plot window's Edit: that table's editor, or the Plot Style Manager.
     void edit_plot_style_of(PlotDialog* dialog, const QString& file);

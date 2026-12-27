@@ -1134,6 +1134,10 @@ texto</translation>
         <translation type="unfinished">Busca texto en el dibujo y lo reemplaza.</translation>
     </message>
     <message>
+        <source>Find the sheets of a drawing by their title block frames and plot them all, each at its own paper and scale.</source>
+        <translation type="unfinished">Buscar las hojas de un dibujo por los marcos de sus cajetines y trazarlas todas, cada una en su papel y a su escala.</translation>
+    </message>
+    <message>
         <source>Finish editing the source objects of an array, saving the changes or not.</source>
         <translation type="unfinished">Termina de editar los objetos de origen de una matriz, guardando los cambios o no.</translation>
     </message>
@@ -1518,6 +1522,10 @@ de capa</translation>
     <message>
         <source>Make a workspace current, or save, rename, delete or list them.</source>
         <translation type="unfinished">Hace actual un espacio de trabajo, o los guarda, renombra, suprime o enumera.</translation>
+    </message>
+    <message>
+        <source>Make and edit plotters: a printer or PDF files, with paper sizes of its own.</source>
+        <translation type="unfinished">Crear y editar trazadores: una impresora o archivos PDF, con tamaños de papel propios.</translation>
     </message>
     <message>
         <source>Make lines, polylines and splines run the other way.</source>
@@ -1962,16 +1970,24 @@ puntos</translation>
         <translation type="unfinished">Administrador de estilos de trazado</translation>
     </message>
     <message>
+        <source>Plot every sheet found by its frame, from the command line: what to look for and the PDF or folder.</source>
+        <translation type="unfinished">Trazar todas las hojas encontradas por su marco desde la línea de comandos: qué buscar y el PDF o la carpeta.</translation>
+    </message>
+    <message>
         <source>Plot or print the drawing to paper or PDF.</source>
         <translation type="unfinished">Traza o imprime el dibujo en papel o PDF.</translation>
     </message>
     <message>
-        <source>Plot the model and the layouts chosen into one PDF, a page each.</source>
-        <translation type="unfinished">Traza el modelo y las presentaciones elegidas en un solo PDF, una página cada uno.</translation>
+        <source>Plot the layouts and drawings chosen in one go: to one PDF, a PDF each or a printer.</source>
+        <translation type="unfinished">Trazar de una vez las presentaciones y los dibujos elegidos: en un PDF, en un PDF cada uno o en una impresora.</translation>
     </message>
     <message>
         <source>Plot to a file at the command line: the layout, a page setup and the file name.</source>
         <translation type="unfinished">Traza a un archivo desde la línea de comandos: la presentación, una configuración de página y el nombre de archivo.</translation>
+    </message>
+    <message>
+        <source>Plotter Manager</source>
+        <translation type="unfinished">Administrador de trazadores</translation>
     </message>
     <message>
         <source>Point</source>
@@ -2430,6 +2446,10 @@ bloque</translation>
     <message>
         <source>Single Line</source>
         <translation type="unfinished">Una línea</translation>
+    </message>
+    <message>
+        <source>Smart Plot</source>
+        <translation type="unfinished">Trazado inteligente</translation>
     </message>
     <message>
         <source>Snap the cursor to grid increments.</source>
@@ -5695,6 +5715,10 @@ visibilidad</translation>
         <translation type="unfinished">Tamaño de la imagen base: Anchura: %1, Altura: %2, %3</translation>
     </message>
     <message>
+        <source>-SMARTPLOT needs the drawing window.</source>
+        <translation type="unfinished">-SMARTPLOT necesita la ventana de dibujo.</translation>
+    </message>
+    <message>
         <source>Annotation scale %1: %2 object updated.</source>
         <translation type="unfinished">Escala de anotación %1: %2 objeto actualizado.</translation>
     </message>
@@ -7517,6 +7541,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Indique el nombre del campo [Fecha/Hora/Nombre de archivo/Inicio de sesión]: </translation>
     </message>
     <message>
+        <source>Enter file name (.pdf) or a folder for a PDF each &lt;same name as the drawing, .pdf&gt;: </source>
+        <translation type="unfinished">Indique el nombre del archivo (.pdf) o una carpeta para un PDF por hoja &lt;el nombre del dibujo, .pdf&gt;: </translation>
+    </message>
+    <message>
         <source>Enter file name (.pdf, .svg, .png or .jpg) &lt;same name as the drawing, .pdf&gt;: </source>
         <translation type="unfinished">Indique el nombre del archivo (.pdf, .svg, .png o .jpg) &lt;mismo nombre que el dibujo, .pdf&gt;: </translation>
     </message>
@@ -7683,6 +7711,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Enter layer name(s) to thaw or &lt;select objects&gt;: </source>
         <translation type="unfinished">Indique los nombres de capa que reutilizar o &lt;designar objetos&gt;: </translation>
+    </message>
+    <message>
+        <source>Enter layer name(s): </source>
+        <translation type="unfinished">Indique el nombre de la capa o capas: </translation>
     </message>
     <message>
         <source>Enter layer name: </source>
@@ -8585,6 +8617,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Indique tres valores de 0 a 255, separados por comas.</translation>
     </message>
     <message>
+        <source>Enter title block name(s): </source>
+        <translation type="unfinished">Indique el nombre del cajetín o cajetines: </translation>
+    </message>
+    <message>
         <source>Enter tolerance location: </source>
         <translation type="unfinished">Precise la ubicación de la tolerancia: </translation>
     </message>
@@ -8959,6 +8995,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Find text in the drawing and replace it.</source>
         <translation type="unfinished">Busca texto en el dibujo y lo reemplaza.</translation>
+    </message>
+    <message>
+        <source>Find the sheets of a drawing by their title block frames and plot them all, each at its own paper and scale.</source>
+        <translation type="unfinished">Buscar las hojas de un dibujo por los marcos de sus cajetines y trazarlas todas, cada una en su papel y a su escala.</translation>
     </message>
     <message>
         <source>Find where [Selection/Entire drawing] &lt;Entire drawing&gt;: </source>
@@ -9957,6 +9997,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Bloquea la capa del objeto designado.</translation>
     </message>
     <message>
+        <source>Look for frames [Any/Block/Layer] &lt;Any&gt;: </source>
+        <translation type="unfinished">Buscar marcos [cualQuiera/Bloque/Capa] &lt;cualQuiera&gt;: </translation>
+    </message>
+    <message>
         <source>MATCHPROP: no source object found.</source>
         <translation type="unfinished">MATCHPROP: no se ha encontrado ningún objeto de origen.</translation>
     </message>
@@ -10095,6 +10139,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Make a workspace current, or save, rename, delete or list them.</source>
         <translation type="unfinished">Hace actual un espacio de trabajo, o los guarda, renombra, suprime o enumera.</translation>
+    </message>
+    <message>
+        <source>Make and edit plotters: a printer or PDF files, with paper sizes of its own.</source>
+        <translation type="unfinished">Crear y editar trazadores: una impresora o archivos PDF, con tamaños de papel propios.</translation>
     </message>
     <message>
         <source>Make lines, polylines and splines run the other way.</source>
@@ -10243,6 +10291,22 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>PDMODE=%1  PDSIZE=%2</source>
         <translation type="unfinished">PDMODE=%1  PDSIZE=%2</translation>
+    </message>
+    <message>
+        <source>Plot every sheet found by its frame, from the command line: what to look for and the PDF or folder.</source>
+        <translation type="unfinished">Trazar todas las hojas encontradas por su marco desde la línea de comandos: qué buscar y el PDF o la carpeta.</translation>
+    </message>
+    <message>
+        <source>Plot the layouts and drawings chosen in one go: to one PDF, a PDF each or a printer.</source>
+        <translation type="unfinished">Trazar de una vez las presentaciones y los dibujos elegidos: en un PDF, en un PDF cada uno o en una impresora.</translation>
+    </message>
+    <message>
+        <source>Plotted %1 sheet to %2.</source>
+        <translation type="unfinished">Se trazó %1 hoja en %2.</translation>
+    </message>
+    <message>
+        <source>Plotted %1 sheets to %2.</source>
+        <translation type="unfinished">Se trazaron %1 hojas en %2.</translation>
     </message>
     <message>
         <source>Polar array created: %1 copies.%2</source>
@@ -11253,10 +11317,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">PS:MS == 1:%1  Escala de ventana gráfica = %2</translation>
     </message>
     <message>
-        <source>PUBLISH: no sheets ticked.</source>
-        <translation type="unfinished">PUBLISH: no hay planos marcados.</translation>
-    </message>
-    <message>
         <source>Pack the drawing with every file it uses into a folder or a ZIP file.</source>
         <translation type="unfinished">Empaqueta el dibujo con todos los archivos que usa en una carpeta o un archivo ZIP.</translation>
     </message>
@@ -11509,10 +11569,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Traza o imprime el dibujo en papel o PDF.</translation>
     </message>
     <message>
-        <source>Plot the model and the layouts chosen into one PDF, a page each.</source>
-        <translation type="unfinished">Traza el modelo y las presentaciones elegidas en un solo PDF, una página cada uno.</translation>
-    </message>
-    <message>
         <source>Plot to a file at the command line: the layout, a page setup and the file name.</source>
         <translation type="unfinished">Traza a un archivo desde la línea de comandos: la presentación, una configuración de página y el nombre de archivo.</translation>
     </message>
@@ -11591,14 +11647,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Property changed.</source>
         <translation type="unfinished">Propiedad cambiada.</translation>
-    </message>
-    <message>
-        <source>Published %1 sheet to %2.</source>
-        <translation type="unfinished">%1 plano publicado en %2.</translation>
-    </message>
-    <message>
-        <source>Published %1 sheets to %2.</source>
-        <translation type="unfinished">%1 planos publicados en %2.</translation>
     </message>
     <message>
         <source>Purge %1 &quot;%2&quot;? [Yes/No/All] &lt;N&gt;: </source>
@@ -17180,6 +17228,10 @@ Base de hipervínculo: %6</translation>
         <translation type="unfinished">Punto</translation>
     </message>
     <message>
+        <source>Drawing</source>
+        <translation type="unfinished">Dibujo</translation>
+    </message>
+    <message>
         <source>Dynamic</source>
         <translation type="unfinished">Dinámico</translation>
     </message>
@@ -21670,12 +21722,160 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
         <translation type="unfinished">Publicar</translation>
     </message>
     <message>
-        <source>Sheets to publish, one page each, to a PDF file:</source>
-        <translation type="unfinished">Planos que publicar en un archivo PDF, una página cada uno:</translation>
+        <source>Smart Plot</source>
+        <translation type="unfinished">Trazado inteligente</translation>
+    </message>
+    <message>
+        <source>Sheet</source>
+        <translation type="unfinished">Hoja</translation>
+    </message>
+    <message>
+        <source>Drawing</source>
+        <translation type="unfinished">Dibujo</translation>
+    </message>
+    <message>
+        <source>Double-click a sheet to name it. The name is its file&apos;s when each sheet has a file.</source>
+        <translation type="unfinished">Haga doble clic en una hoja para darle nombre. Es el nombre de su archivo cuando cada hoja tiene uno.</translation>
+    </message>
+    <message>
+        <source>Add Drawings…</source>
+        <translation type="unfinished">Añadir dibujos…</translation>
+    </message>
+    <message>
+        <source>Add Drawings</source>
+        <translation type="unfinished">Añadir dibujos</translation>
+    </message>
+    <message>
+        <source>Drawings (*.musa *.dxf *.dwg *.DXF *.DWG);;All files (*)</source>
+        <translation type="unfinished">Dibujos (*.musa *.dxf *.dwg *.DXF *.DWG);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <source>Add Open Drawings</source>
+        <translation type="unfinished">Añadir dibujos abiertos</translation>
+    </message>
+    <message>
+        <source>The drawings of the other tabs, as they were last saved.</source>
+        <translation type="unfinished">Los dibujos de las otras pestañas, como se guardaron por última vez.</translation>
+    </message>
+    <message>
+        <source>Tick All</source>
+        <translation type="unfinished">Marcar todo</translation>
+    </message>
+    <message>
+        <source>Find the sheets by their title block frames</source>
+        <translation type="unfinished">Buscar las hojas por los marcos de sus cajetines</translation>
+    </message>
+    <message>
+        <source>Any frame shaped like paper</source>
+        <translation type="unfinished">Cualquier marco con forma de papel</translation>
+    </message>
+    <message>
+        <source>Title blocks named</source>
+        <translation type="unfinished">Cajetines con el nombre</translation>
+    </message>
+    <message>
+        <source>Frames on the layers</source>
+        <translation type="unfinished">Marcos en las capas</translation>
+    </message>
+    <message>
+        <source>Look for</source>
+        <translation type="unfinished">Buscar</translation>
+    </message>
+    <message>
+        <source>One name, or several with commas between them. * and ? stand for any letters.</source>
+        <translation type="unfinished">Un nombre, o varios separados por comas. * y ? valen por cualquier letra.</translation>
+    </message>
+    <message>
+        <source>In rows, from the top left</source>
+        <translation type="unfinished">Por filas, desde arriba a la izquierda</translation>
+    </message>
+    <message>
+        <source>In columns, from the top left</source>
+        <translation type="unfinished">Por columnas, desde arriba a la izquierda</translation>
+    </message>
+    <message>
+        <source>As they were drawn</source>
+        <translation type="unfinished">Como se dibujaron</translation>
+    </message>
+    <message>
+        <source>Order</source>
+        <translation type="unfinished">Orden</translation>
+    </message>
+    <message>
+        <source>Last sheet first</source>
+        <translation type="unfinished">La última hoja primero</translation>
+    </message>
+    <message>
+        <source>The size of each frame</source>
+        <translation type="unfinished">El tamaño de cada marco</translation>
+    </message>
+    <message>
+        <source>%1, to fit</source>
+        <translation type="unfinished">%1, ajustado</translation>
+    </message>
+    <message>
+        <source>The size of each frame finds the paper and the scale the sheet was drawn for.</source>
+        <translation type="unfinished">El tamaño de cada marco indica el papel y la escala para los que se dibujó la hoja.</translation>
+    </message>
+    <message>
+        <source>Name sheets by</source>
+        <translation type="unfinished">Nombrar las hojas por</translation>
+    </message>
+    <message>
+        <source>The layouts too</source>
+        <translation type="unfinished">También las presentaciones</translation>
+    </message>
+    <message>
+        <source>One PDF file</source>
+        <translation type="unfinished">Un archivo PDF</translation>
+    </message>
+    <message>
+        <source>A PDF file for each sheet</source>
+        <translation type="unfinished">Un archivo PDF por hoja</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation type="unfinished">En</translation>
+    </message>
+    <message>
+        <source>For the sheets that have no page setup of their own.</source>
+        <translation type="unfinished">Para las hojas que no tienen una configuración de página propia.</translation>
     </message>
     <message>
         <source>Publish...</source>
         <translation type="unfinished">Publicar...</translation>
+    </message>
+    <message>
+        <source>Block names</source>
+        <translation type="unfinished">Nombres de bloque</translation>
+    </message>
+    <message>
+        <source>Layer names</source>
+        <translation type="unfinished">Nombres de capa</translation>
+    </message>
+    <message>
+        <source>Number or title found in the frame</source>
+        <translation type="unfinished">Número o título que haya en el marco</translation>
+    </message>
+    <message>
+        <source>No frame shaped like a sheet of paper was found. Name the title block, or the layer the frames are on, under Look for.</source>
+        <translation type="unfinished">No se encontró ningún marco con forma de hoja de papel. Indique el cajetín, o la capa de los marcos, en Buscar.</translation>
+    </message>
+    <message>
+        <source>No frame was found by that name.</source>
+        <translation type="unfinished">No se encontró ningún marco con ese nombre.</translation>
+    </message>
+    <message>
+        <source>%1 of %2 sheets</source>
+        <translation type="unfinished">%1 de %2 hojas</translation>
+    </message>
+    <message>
+        <source>Reading %1…</source>
+        <translation type="unfinished">Leyendo %1…</translation>
+    </message>
+    <message>
+        <source>These drawings could not be read:</source>
+        <translation type="unfinished">No se pudieron leer estos dibujos:</translation>
     </message>
     <message>
         <source>Publish to PDF</source>
@@ -21686,8 +21886,24 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
         <translation type="unfinished">PDF (*.pdf)</translation>
     </message>
     <message>
+        <source>Folder for the PDF files</source>
+        <translation type="unfinished">Carpeta para los archivos PDF</translation>
+    </message>
+    <message>
+        <source>and %1 more</source>
+        <translation type="unfinished">y %1 más</translation>
+    </message>
+    <message>
+        <source>These files are there already. Replace them?</source>
+        <translation type="unfinished">Estos archivos ya existen. ¿Reemplazarlos?</translation>
+    </message>
+    <message>
         <source>Publishing…</source>
         <translation type="unfinished">Publicando…</translation>
+    </message>
+    <message>
+        <source>Sheet %1 of %2: %3</source>
+        <translation type="unfinished">Hoja %1 de %2: %3</translation>
     </message>
     <message>
         <source>Publish: %1</source>
@@ -23192,6 +23408,66 @@ Musa CAD se cerrará ahora.</translation>
     <message>
         <source>Delete %1?</source>
         <translation type="unfinished">¿Eliminar %1?</translation>
+    </message>
+    <message>
+        <source>The name cannot be empty or have &lt; &gt; : &quot; / \ | ? * in it.</source>
+        <translation type="unfinished">El nombre no puede estar vacío ni contener &lt; &gt; : &quot; / \ | ? *</translation>
+    </message>
+    <message>
+        <source>The plotter could not be saved: %1</source>
+        <translation type="unfinished">No se pudo guardar el trazador: %1</translation>
+    </message>
+    <message>
+        <source>New Plotter</source>
+        <translation type="unfinished">Nuevo trazador</translation>
+    </message>
+    <message>
+        <source>Plotter - %1</source>
+        <translation type="unfinished">Trazador - %1</translation>
+    </message>
+    <message>
+        <source>Plots to</source>
+        <translation type="unfinished">Traza en</translation>
+    </message>
+    <message>
+        <source>Paper sizes of its own, in millimeters:</source>
+        <translation type="unfinished">Tamaños de papel propios, en milímetros:</translation>
+    </message>
+    <message>
+        <source>Custom %1</source>
+        <translation type="unfinished">Personalizado %1</translation>
+    </message>
+    <message>
+        <source>A line of 100 mm that plots 99.5 mm long needs 100.503 %.</source>
+        <translation type="unfinished">Una línea de 100 mm que se traza con 99,5 mm necesita 100,503 %.</translation>
+    </message>
+    <message>
+        <source>Correct the width by</source>
+        <translation type="unfinished">Corregir el ancho a</translation>
+    </message>
+    <message>
+        <source>Correct the height by</source>
+        <translation type="unfinished">Corregir el alto a</translation>
+    </message>
+    <message>
+        <source>Each paper size needs a name of its own.</source>
+        <translation type="unfinished">Cada tamaño de papel necesita un nombre propio.</translation>
+    </message>
+    <message>
+        <source>There is already a plotter named %1.</source>
+        <translation type="unfinished">Ya existe un trazador llamado %1.</translation>
+    </message>
+    <message>
+        <source>Plotter Manager</source>
+        <translation type="unfinished">Administrador de trazadores</translation>
+    </message>
+    <message>
+        <source>A plotter is a printer, or PDF files, with paper sizes of its own. Choose it under Printer/plotter in the Plot window. Paper sizes added to PDF are there for every PDF.</source>
+        <translation type="unfinished">Un trazador es una impresora, o archivos PDF, con tamaños de papel propios. Elíjalo en Impresora/trazador en la ventana Trazar. Los tamaños añadidos a PDF sirven para todos los PDF.</translation>
+    </message>
+    <message>
+        <source>Delete the plotter %1?</source>
+        <translation type="unfinished">¿Eliminar el trazador %1?</translation>
     </message>
 </context>
 </TS>

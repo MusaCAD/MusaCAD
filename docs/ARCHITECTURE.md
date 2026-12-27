@@ -2429,6 +2429,23 @@ layout. There is no plot fork of any of it.
 the bug it exists to prevent: one piece of stray far-off geometry inflates the extents,
 and a circle that fills the picked window then collapses into a visible polygon.
 
+### Many sheets at once: PUBLISH and SMARTPLOT (issue #74)
+
+`core::find_plot_frames` (Qt-free) finds the sheets drawn in a space. It collects the level and
+upright lines of the polylines, blocks and loose lines, takes the rectangles they bound, and
+keeps the outermost ones that are the sheet. `core::match_paper` finds the paper and the usual
+drawing scale at which a frame is a sheet's edge, or its border line with the usual margins.
+
+`ui::PlotDrawing` is a drawing to plot from: a copy of the one in the window
+(`BuildPlotSnapshotCommand::copy`) or a file read for the purpose. `ui::layout_sheets` and
+`ui::frame_sheets` list its sheets, and `ui::plot_sheets` plots a list of them through
+`paint_plot`, off the UI thread. The window (`BatchPlotDialog`), `-SMARTPLOT` and
+`--plot --frames` all use these, so they give the same sheets. A sheet too many is seen in the
+list and one missing is not, so the search keeps what it is unsure of.
+
+`paint_plot` leaves out what is off the plotted area. Clipping alone would put the whole drawing
+into the file once for each of its sheets.
+
 ### The CLI (issue #11)
 
 `main()` parses the command line **before constructing any Qt object**

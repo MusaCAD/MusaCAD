@@ -259,6 +259,12 @@ public:
     /// -PLOT: `layout` ("" the one in front), `setup` a page setup's name ("" none), `path`
     /// ("" the drawing's name). The file's extension picks the format.
     virtual std::string plot_to_file(const std::string& layout, const std::string& setup, const std::string& path) = 0;
+    /// -SMARTPLOT: the sheets found by their frames -- `kind` 0 any shaped like paper, 1 the
+    /// title blocks `names`, 2 the frames on the layers `names` -- to the PDF `path` ("" the
+    /// drawing's name), or a PDF each when it is a folder.
+    virtual std::string smart_plot_to_file(int /*kind*/, const std::string& /*names*/, const std::string& /*path*/) {
+        return "it needs the drawing window.";
+    }
 };
 
 /// What the Data Extraction window is set to.

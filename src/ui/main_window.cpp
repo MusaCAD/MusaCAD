@@ -167,6 +167,8 @@
 #include "musacad/ui/plot.hpp"
 #include "musacad/core/crash_report.hpp"
 #include "musacad/ui/plot_dialog.hpp"
+#include "musacad/ui/batch_plot_dialog.hpp"
+#include "musacad/ui/plotters.hpp"
 #include "musacad/ui/parameters_dialog.hpp"
 #include "musacad/ui/plot_styles.hpp"
 #include "musacad/ui/properties_panel.hpp"
@@ -367,6 +369,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             slot = &MainWindow::open_visibility_states;
         } else if (action == "ETRANSMIT") {
             slot = &MainWindow::open_transmit;
+        } else if (action == "SMARTPLOT") {
+            slot = &MainWindow::smart_plot;
+        } else if (action == "PLOTTERMANAGER") {
+            slot = &MainWindow::open_plotters;
         }
         if (slot != nullptr) {
             QTimer::singleShot(0, this, slot);
@@ -6493,11 +6499,7 @@ void MainWindow::open_page_setup_manager() {
     const auto later = [refill, d] { QTimer::singleShot(250, d.dlg, refill); }; // after the engine has it
     // The plot settings of setup `name`, in the Plot window with OK in place of Plot.
     const auto edit = [this, later](QWidget* parent, const std::string& name, const PlotSpec& seed) {
-        std::vector<std::string> printers;
-        for (const QPrinterInfo& pi : QPrinterInfo::availablePrinters()) {
-            printers.push_back(pi.printerName().toStdString());
-        }
-        PlotDialog dlg(seed, printers, page_setup_names(), parent);
+        PlotDialog dlg(seed, plot_targets(), page_setup_names(), parent);
         dlg.setWindowTitle(Text::tr("Page Setup - %1").arg(QString::fromStdString(name)));
         if (auto* box = dlg.findChild<QDialogButtonBox*>(); box != nullptr && box->button(QDialogButtonBox::Ok) != nullptr) {
             box->button(QDialogButtonBox::Ok)->setText(Text::tr("OK"));
@@ -14314,88 +14316,69 @@ void MainWindow::export_pdf() {
     do_plot(spec); // asks where the file goes
 }
 
-void MainWindow::publish() {
+std::shared_ptr<PlotDrawing> MainWindow::plot_drawing() {
+    // A copy of the drawing in front: its sheets plot without going from layout to layout.
+    const std::uint64_t v0 = engine_->plot_snapshot_version();
+    engine_->submit(core::BuildPlotSnapshotCommand{0.01, true});
+    if (!pump_with_progress(Text::tr("Preparing plot…"),
+                            [this, v0] { return engine_->plot_snapshot_version() != v0; }, 60'000)) {
+        return nullptr;
+    }
+    const std::shared_ptr<const core::GeometryStore> copy = engine_->take_plot_copy();
+    if (copy == nullptr) {
+        return nullptr;
+    }
     engine_->consume_snapshot();
-    const std::vector<core::LayoutInfo> layouts = engine_->snapshot().layouts;
-    const std::uint8_t back = engine_->snapshot().active_space;
-    // The sheets: Model and every layout, all ticked to begin with.
-    QDialog dlg(this);
-    dlg.setObjectName(QStringLiteral("PublishDialog"));
-    dlg.setWindowTitle(Text::tr("Publish"));
-    auto* outer = new QVBoxLayout(&dlg);
-    outer->addWidget(new QLabel(Text::tr("Sheets to publish, one page each, to a PDF file:"), &dlg));
-    auto* list = new QListWidget(&dlg);
-    const auto add_sheet = [&](const QString& name, std::uint8_t space) {
-        auto* item = new QListWidgetItem(name, list);
-        item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
-        item->setCheckState(Qt::Checked);
-        item->setData(Qt::UserRole, static_cast<int>(space));
-    };
-    add_sheet(QStringLiteral("Model"), 0);
-    for (const core::LayoutInfo& l : layouts) {
-        add_sheet(QString::fromStdString(l.name), l.id);
-    }
-    outer->addWidget(list);
-    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Cancel, &dlg);
-    buttons->addButton(Text::tr("Publish..."), QDialogButtonBox::AcceptRole);
-    connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
-    connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
-    outer->addWidget(buttons);
-    if (dlg.exec() != QDialog::Accepted) {
-        return;
-    }
-    std::vector<std::uint8_t> spaces;
-    for (int i = 0; i < list->count(); ++i) {
-        if (list->item(i)->checkState() == Qt::Checked) {
-            spaces.push_back(static_cast<std::uint8_t>(list->item(i)->data(Qt::UserRole).toInt()));
+    const core::RenderSnapshot& live = engine_->snapshot();
+    for (const core::DocumentInfo& d : live.documents) {
+        if (d.id == live.active_document_id) {
+            const QString folder = d.path.empty() ? QString::fromStdString(d.folder)
+                                                  : QFileInfo(QString::fromStdString(d.path)).absolutePath();
+            return std::make_shared<PlotDrawing>(*copy,
+                                                 QFileInfo(QString::fromStdString(d.path.empty() ? d.name : d.path)).completeBaseName().toStdString(),
+                                                 d.path, folder.toStdString());
         }
     }
-    if (spaces.empty()) {
-        command_widget_->append_line("PUBLISH: no sheets ticked.");
+    return std::make_shared<PlotDrawing>(*copy, "Drawing", "", "");
+}
+
+void MainWindow::open_batch_plot(bool smart) {
+    const std::shared_ptr<PlotDrawing> drawing = plot_drawing();
+    if (drawing == nullptr) {
         return;
     }
-    QString path = QFileDialog::getSaveFileName(this, Text::tr("Publish to PDF"),
-                                                suggested_save_name(QStringLiteral(".pdf")),
-                                                Text::tr("PDF (*.pdf)"));
-    if (path.isEmpty()) {
-        return;
-    }
-    path = save_path_with_extension(path, QStringLiteral(".pdf"));
-    PdfBook book(path.toStdString());
-    for (const std::uint8_t space : spaces) {
-        engine_->submit(core::SetActiveSpaceCommand{space, {}});
-        pump_with_progress(Text::tr("Publishing…"), [this, space] {
-            engine_->consume_snapshot();
-            return engine_->snapshot().active_space == space;
-        }, 10'000);
-        // Each sheet as PLOT would start it: a layout's paper 1:1, the model to its extents.
-        PlotSpec spec = current_plot_seed();
-        spec.target = "PDF";
-        if (space == 0 && spec.area == PlotSpec::Area::Display) {
-            spec.area = PlotSpec::Area::Extents;
-        }
-        core::Vec2 amin;
-        core::Vec2 amax;
-        if (prepare_plot(spec, amin, amax)) {
-            book.add_page(engine_->plot_snapshot(), spec, amin, amax);
+    QStringList others;
+    for (const core::DocumentInfo& d : engine_->snapshot().documents) {
+        if (d.id != engine_->snapshot().active_document_id && !d.path.empty()) {
+            others << QString::fromStdString(d.path);
         }
     }
-    engine_->submit(core::SetActiveSpaceCommand{back, {}});
-    std::string err;
-    if (book.finish(err)) {
-        command_widget_->append_line("Published " + std::to_string(book.pages()) +
-                                     (book.pages() == 1 ? " sheet to " : " sheets to ") + path.toStdString() + ".");
-    } else {
-        QMessageBox::warning(this, Text::tr("Publish"), Text::tr("Publish: %1").arg(shown(err)));
+    PlotSpec base = last_plot_spec_;
+    base.target = "PDF";
+    BatchPlotDialog dlg(drawing, base, smart, others,
+                        [this](const QString& label, const std::function<bool(QString&)>& work, QString& error) {
+                            return run_with_progress(label, work, error);
+                        },
+                        this);
+    if (dlg.exec() == QDialog::Accepted) {
+        command_widget_->append_line(dlg.report());
     }
 }
 
+void MainWindow::open_plotters() {
+    open_plotter_manager(this);
+}
+
+void MainWindow::publish() {
+    open_batch_plot(false);
+}
+
+void MainWindow::smart_plot() {
+    open_batch_plot(true);
+}
+
 void MainWindow::open_plot_dialog_seeded(const PlotSpec& seed) {
-    std::vector<std::string> printers;
-    for (const QPrinterInfo& pi : QPrinterInfo::availablePrinters()) {
-        printers.push_back(pi.printerName().toStdString());
-    }
-    auto* dlg = new PlotDialog(seed, printers, page_setup_names(), this);
+    auto* dlg = new PlotDialog(seed, plot_targets(), page_setup_names(), this);
     // Pick window: the dialog is modal over a native (QWindow) GL viewport, so a hidden
     // modal can't reliably yield input on X11. Fully CLOSE it, activate the viewport, let
     // the user drag a rectangle, then re-open a fresh dialog seeded with the result. The
@@ -14487,7 +14470,13 @@ bool MainWindow::prepare_plot(const PlotSpec& spec, core::Vec2& amin, core::Vec2
     return true;
 }
 
-void MainWindow::do_plot(const PlotSpec& spec) {
+void MainWindow::do_plot(const PlotSpec& chosen) {
+    PlotSpec spec = chosen;
+    if (const std::optional<Plotter> plotter = find_plotter(chosen.target)) {
+        spec.target = plotter->device; // a plotter of the Plotter Manager: PDF or a printer
+        spec.correct_x = plotter->scale_x;
+        spec.correct_y = plotter->scale_y;
+    }
     // The resolved spec and the build, for a bug report: on stderr, not the command line.
     std::fprintf(stderr, "%s\n", describe_plot_spec(spec, "do_plot").c_str());
     core::Vec2 amin;
@@ -14662,8 +14651,7 @@ bool MainWindow::selftest_gui_plot_file(const QString& in_path, const QString& o
         }
     }
     // Construct the ACTUAL dialog (no show) and read its INITIAL resolved spec.
-    std::vector<std::string> printers;
-    PlotDialog dlg(last_plot_spec_, printers, page_setup_names(), this);
+    PlotDialog dlg(last_plot_spec_, {"PDF"}, page_setup_names(), this);
     const PlotSpec spec = dlg.spec();
     std::printf("%s\n", describe_plot_spec(spec, "GUI-dialog-initial").c_str());
 

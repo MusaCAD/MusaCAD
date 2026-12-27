@@ -12,6 +12,7 @@
 
 #include "musacad/core/math/vec2.hpp"
 #include "musacad/core/page_setup.hpp"
+#include "musacad/core/paper.hpp"
 #include "musacad/core/properties.hpp"
 
 class QPaintDevice;
@@ -63,6 +64,8 @@ struct PlotSpec {
     enum class Background : std::uint8_t { White, Dark, Transparent };
     Background background = Background::White;
     int copies = 1;               // printer only
+    double correct_x = 1.0;       // the plotter's own correction (Plotter::scale_x)
+    double correct_y = 1.0;
     std::string target = "PDF";   // "PDF" or a QPrinterInfo printer name
 };
 
@@ -138,16 +141,6 @@ public:
 // dialog) and a headless caller (the CLI / plot_check), so there is exactly one
 // definition of the paper table, the tessellation rule, and the PDF device setup.
 // ---------------------------------------------------------------------------
-
-/// A standard sheet, as (long edge, short edge) millimetres.
-struct PaperSize {
-    const char* name;
-    double long_mm;
-    double short_mm;
-};
-
-/// The standard sheets Musa CAD offers, in the order the PLOT dialog lists them.
-[[nodiscard]] std::span<const PaperSize> standard_papers();
 
 /// Resolve a paper name to the sheet dimensions IN the requested orientation.
 /// Matching is case-insensitive and tolerant of the short form, so "A4", "a4",

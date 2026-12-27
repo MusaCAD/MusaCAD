@@ -3,9 +3,11 @@
 
 #include "musacad/ui/plot_dialog.hpp"
 #include "musacad/ui/plot_styles.hpp"
+#include "musacad/ui/plotters.hpp"
 #include "musacad/ui/translate.hpp"
 
-#include <array>
+#include <algorithm>
+#include <optional>
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -22,16 +24,6 @@
 
 namespace musacad::ui {
 
-namespace {
-// The paper table lives in plot.cpp (standard_papers()) so the dialog and the
-// headless CLI's --paper resolve the same sheets; this is just a local alias.
-using Paper = PaperSize;
-const std::span<const PaperSize>& papers() {
-    static const std::span<const PaperSize> p = standard_papers();
-    return p;
-}
-} // namespace
-
 PlotDialog::PlotDialog(const PlotSpec& initial, std::vector<std::string> printer_names,
                        std::vector<std::string> setup_names, QWidget* parent)
     : QDialog(parent), spec_(initial) {
@@ -45,14 +37,14 @@ PlotDialog::PlotDialog(const PlotSpec& initial, std::vector<std::string> printer
     target_ = new QComboBox(this);
     target_->addItem(Text::tr("PDF File…"), QStringLiteral("PDF"));
     for (const std::string& p : printer_names) {
-        target_->addItem(QString::fromStdString(p), QString::fromStdString(p));
+        if (p != "PDF") {
+            target_->addItem(QString::fromStdString(p), QString::fromStdString(p));
+        }
     }
     form->addRow(Text::tr("Printer/plotter"), target_);
 
     paper_ = new QComboBox(this);
-    for (const Paper& p : papers()) {
-        paper_->addItem(QString::fromLatin1(p.name));
-    }
+    paper_->setObjectName(QStringLiteral("PlotPaper"));
     form->addRow(Text::tr("Paper size"), paper_);
 
     orient_ = new QComboBox(this);
@@ -152,6 +144,15 @@ PlotDialog::PlotDialog(const PlotSpec& initial, std::vector<std::string> printer
     connect(fit_, &QCheckBox::toggled, this, &PlotDialog::sync_enabled);
     connect(center_, &QCheckBox::toggled, this, &PlotDialog::sync_enabled);
     set_spec(initial);
+    // A plotter has paper sizes of its own, and one it starts with.
+    connect(target_, &QComboBox::activated, this, [this] {
+        const PlotSpec now = spec();
+        fill_papers(now);
+        const std::optional<Plotter> plotter = find_plotter(now.target);
+        if (plotter && !plotter->paper.empty()) {
+            paper_->setCurrentIndex(std::max(0, paper_->findText(QString::fromStdString(plotter->paper))));
+        }
+    });
     connect(units_, &QComboBox::currentIndexChanged, this, [this](int i) { show_units(i == 1); });
     // An inch paper (ANSI, ARCH) takes inches, a metric one millimetres, as AutoCAD does.
     connect(paper_, &QComboBox::currentIndexChanged, this, [this](int i) {
@@ -212,16 +213,28 @@ void PlotDialog::refresh_styles() {
     }
 }
 
+void PlotDialog::fill_papers(const PlotSpec& s) {
+    const QSignalBlocker block(paper_);
+    papers_ = papers_of(s.target);
+    const auto same = [&](const core::PaperSize& p) { return p.name == s.paper; };
+    if (!s.paper.empty() && std::none_of(papers_.begin(), papers_.end(), same) && s.paper_w_mm > 0.0 && s.paper_h_mm > 0.0) {
+        // A sheet of another plotter's, or of the program the drawing came from: kept.
+        papers_.push_back({s.paper, std::max(s.paper_w_mm, s.paper_h_mm), std::min(s.paper_w_mm, s.paper_h_mm)});
+    }
+    paper_->clear();
+    for (const core::PaperSize& p : papers_) {
+        paper_->addItem(QString::fromStdString(p.name));
+    }
+    const auto at = std::find_if(papers_.begin(), papers_.end(), same);
+    paper_->setCurrentIndex(at == papers_.end() ? 0 : static_cast<int>(at - papers_.begin()));
+}
+
 void PlotDialog::set_spec(const PlotSpec& s) {
     spec_ = s;
     if (const int i = target_->findData(QString::fromStdString(s.target)); i >= 0) {
         target_->setCurrentIndex(i);
     }
-    for (std::size_t i = 0; i < papers().size(); ++i) {
-        if (s.paper == papers()[i].name) {
-            paper_->setCurrentIndex(static_cast<int>(i));
-        }
-    }
+    fill_papers(s);
     orient_->setCurrentIndex(s.landscape ? 0 : 1);
     area_->setCurrentIndex(static_cast<int>(s.area));
     fit_->setChecked(s.fit);
@@ -251,7 +264,7 @@ void PlotDialog::set_spec(const PlotSpec& s) {
 PlotSpec PlotDialog::spec() const {
     PlotSpec s = spec_; // carries the picked window corners
     s.target = target_->currentData().toString().toStdString();
-    const Paper& p = papers()[static_cast<std::size_t>(paper_->currentIndex())];
+    const core::PaperSize& p = papers_[static_cast<std::size_t>(std::max(0, paper_->currentIndex()))];
     s.paper = p.name;
     s.landscape = orient_->currentIndex() == 0;
     s.paper_w_mm = s.landscape ? p.long_mm : p.short_mm;
