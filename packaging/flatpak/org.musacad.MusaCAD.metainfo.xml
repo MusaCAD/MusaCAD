@@ -107,6 +107,16 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.12.0" date="2026-12-27">
+      <description>
+        <p>Happy New Year! The biggest release so far: parametric constraints, dynamic blocks,
+        associative arrays, regions and your own coordinate systems. Select a shape to see its
+        length, width, perimeter and area. Annotative text and dimensions, columns in multiline
+        text, spell checking and plot style tables. Export PNG, JPEG, SVG and DXF from R12 to
+        2018, run script files, compare drawings, and use Musa CAD in Spanish. New drawings use
+        native format 52; earlier drawings still open.</p>
+      </description>
+    </release>
     <release version="0.11.0" date="2026-12-21">
       <description>
         <p>Justify multiline text inside its box, see text lineweights on screen and let table
