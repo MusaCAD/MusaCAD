@@ -51,7 +51,10 @@ and easy to sandbox precisely because its standard library is small.
 Module code gets base, table, string, math and utf8. Nothing else.
 
 - `os`, `io`, `package`, `debug` are never opened
-- `load`, `loadfile`, `dofile`, `require` are set to nil
+- `load`, `loadfile` and `dofile` are set to nil
+- `require` is replaced by a host function that loads only the module's own scripts,
+  so a module can be split across files without reaching anything outside itself
+- `string.dump` is removed, closing the other route to producing bytecode
 - Chunks load in **text mode only** — hostile bytecode is the usual way out of a Lua sandbox
 - An instruction-count hook plus a wall-clock deadline stops runaway scripts
 - A custom allocator caps memory
