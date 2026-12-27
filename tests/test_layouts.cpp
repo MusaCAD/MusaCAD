@@ -269,3 +269,136 @@ TEST_CASE("#26 commands: LAYOUT options, MODEL, PSPACE") {
     h.proc.submit_line("MODEL");
     CHECK(h.last<SetActiveSpaceCommand>()->space == 0);
 }
+
+namespace {
+Document two_sheets() {
+    Document doc;
+    doc.layers.push_back(Layer{});
+    doc.layouts = {Layout{2, "Sheet A", {}}, Layout{5, "Details", {}}, Layout{3, "Empty", {}}};
+    doc.layouts[1].page.paper = "ISO A1";
+    doc.layouts[1].page.paper_w_mm = 594.0;
+    doc.layouts[1].page.paper_h_mm = 841.0;
+    doc.layouts[1].page.landscape = false;
+    doc.layouts[1].page.name = "Office";
+    doc.layouts[1].page.style_table = "acad.ctb";
+    doc.layouts[1].page.plot_lineweights = false;
+    const auto on = [](std::uint8_t space) {
+        EntityProps p;
+        p.set_space(space);
+        return p;
+    };
+    doc.lines = {{{0, 0}, {1, 0}, {}}, {{0, 0}, {2, 0}, on(2)}, {{0, 0}, {3, 0}, on(5)}};
+    DocBlockDef tag;
+    tag.name = "TAG";
+    tag.lines = {{{0, 0}, {1, 1}, {}}};
+    DocAttDef att;
+    att.text.content = "NO";
+    att.text.height = 2.5;
+    tag.attdefs = {att};
+    doc.block_defs = {tag};
+    DocInsert in;
+    in.block_name = "TAG";
+    in.pos = {10, 10};
+    in.props = on(5);
+    in.attribs = {{"NO", "A-101"}};
+    doc.inserts = {in};
+    DocViewport a;
+    a.center = {50, 50};
+    a.props = on(2);
+    DocViewport b = a;
+    b.props = on(5);
+    b.shape = {{{-10, -10}, {10, -10}, {0, 10}}, {}};
+    DocViewport off = b;
+    off.on = false;
+    off.shape = {};
+    doc.viewports = {a, b, off};
+    return doc;
+}
+} // namespace
+
+TEST_CASE("DXF keeps each layout: its name, order, sheet and objects") {
+    for (const std::uint8_t active : {std::uint8_t{0}, std::uint8_t{5}}) {
+        for (const DxfVersion version : {DxfVersion::R2000, DxfVersion::R2018}) {
+            Document doc = two_sheets();
+            doc.active_space = active;
+            Document back;
+            REQUIRE(parse_dxf(serialize_dxf(doc, version), back).ok);
+            REQUIRE(back.layouts.size() == 3);
+            CHECK(back.layouts[0].name == "Sheet A");
+            CHECK(back.layouts[1].name == "Details");
+            CHECK(back.layouts[2].name == "Empty");
+            const PageSetup& page = back.layouts[1].page;
+            CHECK(page.paper == "ISO A1");
+            CHECK(page.paper_w_mm == 594.0);
+            CHECK(page.paper_h_mm == 841.0);
+            CHECK_FALSE(page.landscape);
+            CHECK(page.name == "Office");
+            CHECK(page.style_table == "acad.ctb");
+            CHECK_FALSE(page.plot_lineweights);
+            CHECK(back.layouts[0].page.paper == "ISO A4");
+            CHECK(back.layouts[0].page.landscape);
+            // The line's length says which sheet it was on.
+            REQUIRE(back.lines.size() == 3);
+            for (const DocLine& l : back.lines) {
+                CHECK(l.props.space() == static_cast<int>(l.b.x) - 1);
+            }
+            REQUIRE(back.inserts.size() == 1);
+            CHECK(back.inserts[0].props.space() == 2);
+            REQUIRE(back.inserts[0].attribs.size() == 1);
+            CHECK(back.inserts[0].attribs[0].value == "A-101");
+            REQUIRE(back.viewports.size() == 3);
+            int shaped = 0;
+            int hidden = 0;
+            for (const DocViewport& v : back.viewports) {
+                shaped += v.shape.points.size() == 3 ? 1 : 0;
+                hidden += v.on ? 0 : 1;
+                CHECK((v.on || v.props.space() == 2));
+            }
+            CHECK(shaped == 1);
+            CHECK(hidden == 1);
+            CHECK(back.polylines.empty());
+            REQUIRE(back.block_defs.size() == 1); // no layout is a block to insert
+            CHECK(back.block_defs[0].name == "TAG");
+        }
+    }
+}
+
+TEST_CASE("DXF of another program: layouts by tab order, the first viewport of each is its own") {
+    // Two layouts, "Plan" in front (its objects in ENTITIES), "Section" in *Paper_Space0, on
+    // sheets turned a quarter; the block records come in another order.
+    const std::string dxf =
+        "0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nBLOCK_RECORD\n"
+        "0\nBLOCK_RECORD\n5\n1F\n2\n*Model_Space\n0\nBLOCK_RECORD\n5\n58\n2\n*PAPER_SPACE\n"
+        "0\nBLOCK_RECORD\n5\n5c\n2\n*Paper_Space0\n0\nENDTAB\n0\nENDSEC\n"
+        "0\nSECTION\n2\nBLOCKS\n"
+        "0\nBLOCK\n2\n*Paper_Space0\n10\n0\n20\n0\n0\nCIRCLE\n10\n5\n20\n5\n40\n2\n"
+        "0\nVIEWPORT\n10\n100\n20\n100\n40\n200\n41\n200\n68\n0\n69\n0\n90\n32864\n"
+        "0\nVIEWPORT\n10\n60\n20\n60\n40\n50\n41\n50\n68\n0\n69\n0\n90\n32864\n0\nENDBLK\n0\nENDSEC\n"
+        "0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n67\n1\n10\n1\n20\n1\n40\n1\n0\nCIRCLE\n10\n1\n20\n1\n40\n3\n0\nENDSEC\n"
+        "0\nSECTION\n2\nOBJECTS\n"
+        "0\nLAYOUT\n5\n59\n100\nAcDbPlotSettings\n1\n\n4\nISO_A3_(297.00_x_420.00_MM)\n44\n297\n45\n420\n73\n1\n"
+        "100\nAcDbLayout\n1\nPlan\n71\n2\n330\n58\n"
+        "0\nLAYOUT\n5\n5D\n100\nAcDbPlotSettings\n1\n\n4\nRoll_900\n44\n900\n45\n1500\n73\n0\n"
+        "100\nAcDbLayout\n1\nSection\n71\n1\n330\n5C\n"
+        "0\nLAYOUT\n5\n22\n100\nAcDbPlotSettings\n1\n\n70\n1712\n100\nAcDbLayout\n1\nModel\n71\n0\n330\n1F\n"
+        "0\nENDSEC\n0\nEOF\n";
+    Document doc;
+    REQUIRE(parse_dxf(dxf, doc).ok);
+    REQUIRE(doc.layouts.size() == 2);
+    CHECK(doc.layouts[0].name == "Section");
+    CHECK(doc.layouts[0].page.paper == "Roll 900");
+    CHECK_FALSE(doc.layouts[0].page.landscape);
+    CHECK(doc.layouts[1].name == "Plan");
+    CHECK(doc.layouts[1].page.paper == "ISO A3");
+    CHECK(doc.layouts[1].page.landscape);
+    CHECK(doc.layouts[1].page.paper_w_mm == 420.0);
+    REQUIRE(doc.circles.size() == 3);
+    for (const DocCircle& c : doc.circles) { // radius 1 on Plan, 2 on Section, 3 in the model
+        CHECK(c.props.space() == (c.radius == 1.0 ? 2 : c.radius == 2.0 ? 1 : 0));
+    }
+    REQUIRE(doc.viewports.size() == 1);
+    CHECK(doc.viewports[0].width == 50.0);
+    CHECK(doc.viewports[0].on);
+    CHECK(doc.viewports[0].props.space() == 1);
+    CHECK(doc.block_defs.empty());
+}

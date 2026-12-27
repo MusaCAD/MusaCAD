@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Pranay Kiran
 
 #include "musacad/core/io/dxf.hpp"
+#include "musacad/core/paper.hpp"
 
 #include "musacad/core/annotation.hpp"
 #include "musacad/core/io/dxf_encoding.hpp"
@@ -439,6 +440,7 @@ constexpr std::uint64_t kImageDictHandle = 0x11;
 constexpr std::uint64_t kMlineStyleDictHandle = 0x12;
 constexpr std::uint64_t kWipeoutVarsHandle = 0x13;
 constexpr std::uint64_t kGroupDictHandle = 0x14;
+constexpr std::uint64_t kLayoutDictHandle = 0x15;
 
 // A dimension as drawn, in an anonymous block of its own (*D1, *D2 ...): AutoCAD draws a
 // dimension from its points, but other programs show what this block holds.
@@ -455,7 +457,27 @@ thread_local std::vector<DimBlock> g_dim_blocks; // each DocDim's, in order
 // table, which comes first.
 thread_local std::uint64_t g_owner = 0;
 thread_local std::uint64_t g_model_record = 0;
-thread_local std::uint64_t g_paper_record = 0;
+/// The layouts written, in tab order. DXF keeps the objects of one of them (the active one, or
+/// the first) with the model's in ENTITIES, and those of each other in a block of its own,
+/// *Paper_Space0 and on.
+struct PaperSpace {
+    Layout layout;
+    std::string block;
+    std::uint64_t record = 0; ///< its BLOCK_RECORD
+    std::uint64_t object = 0; ///< its LAYOUT
+    std::size_t contents = 0; ///< where in the BLOCKS text its objects go
+};
+thread_local std::vector<PaperSpace> g_papers; // the one in ENTITIES first
+thread_local std::uint64_t g_model_layout = 0;
+
+std::uint64_t paper_record(std::uint8_t space) {
+    for (const PaperSpace& p : g_papers) {
+        if (p.layout.id == space) {
+            return p.record;
+        }
+    }
+    return g_papers.empty() ? 0 : g_papers.front().record;
+}
 thread_local std::vector<std::uint64_t> g_block_records; // each DocBlockDef's, in order
 
 std::string handle_hex(std::uint64_t h) {
@@ -477,6 +499,33 @@ bool is_space_block(std::string_view name) {
                });
     };
     return same("*Model_Space") || same("*Paper_Space");
+}
+
+void gather_papers(const Document& doc) {
+    g_papers.clear();
+    std::vector<Layout> layouts = doc.layouts;
+    if (layouts.empty()) {
+        layouts.push_back(Layout{1, "Layout1", {}});
+    }
+    if (g_version == DxfVersion::R12) {
+        layouts.resize(1); // one paper space is all it has
+    }
+    const auto active = std::find_if(layouts.begin(), layouts.end(),
+                                     [&](const Layout& l) { return doc.active_space != 0 && l.id == doc.active_space; });
+    const std::size_t first = active != layouts.end() ? static_cast<std::size_t>(active - layouts.begin()) : 0;
+    g_papers.push_back(PaperSpace{layouts[first], "*Paper_Space"});
+    int number = 0;
+    for (std::size_t i = 0; i < layouts.size(); ++i) {
+        if (i == first) {
+            continue;
+        }
+        std::string name;
+        do { // not the name of a block there is
+            name = "*Paper_Space" + std::to_string(number++);
+        } while (std::any_of(doc.block_defs.begin(), doc.block_defs.end(),
+                             [&](const DocBlockDef& b) { return b.name == name; }));
+        g_papers.push_back(PaperSpace{layouts[i], std::move(name)});
+    }
 }
 
 std::uint64_t emit_handle(std::string& s) {
@@ -1076,15 +1125,22 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
     const auto space_blocks = std::count_if(doc.block_defs.begin(), doc.block_defs.end(),
                                             [](const DocBlockDef& b) { return is_space_block(b.name); });
     g_table = emit_table_head(s, "BLOCK_RECORD",
-                              static_cast<long>(doc.block_defs.size() + g_dim_blocks.size()) + 2 - static_cast<long>(space_blocks));
-    const auto block_record = [&](const std::string& name, std::uint8_t units) {
+                              static_cast<long>(doc.block_defs.size() + g_dim_blocks.size() + g_papers.size()) + 1 - static_cast<long>(space_blocks));
+    const auto block_record = [&](const std::string& name, std::uint8_t units, std::uint64_t layout = 0) {
         const std::uint64_t h = emit_record_head(s, "BLOCK_RECORD", "AcDbBlockTableRecord");
         code(s, 2, name);
+        if (layout != 0) {
+            code(s, 340, handle_hex(layout));
+        }
         code_i(s, 70, units); // the block's insertion units
         return h;
     };
-    g_model_record = block_record("*Model_Space", 0);
-    g_paper_record = block_record("*Paper_Space", 0);
+    g_model_layout = g_handle++;
+    g_model_record = block_record("*Model_Space", 0, g_model_layout);
+    for (PaperSpace& p : g_papers) {
+        p.object = g_handle++;
+        p.record = block_record(p.block, 0, p.object);
+    }
     g_block_records.clear();
     for (const DocBlockDef& b : doc.block_defs) {
         g_block_records.push_back(is_space_block(b.name) ? 0 : block_record(b.name, b.units));
@@ -1107,10 +1163,10 @@ std::uint64_t emit_props(std::string& s, const Document& doc, const EntityProps&
 
 void emit_props_body(std::string& s, const Document& doc, const EntityProps& p) {
     // Its owner, then AcDbEntity: in paper space (67) when it is not in a block.
-    code(s, 330, handle_hex(g_owner != 0 ? g_owner : p.space() != 0 ? g_paper_record : g_model_record));
+    code(s, 330, handle_hex(g_owner != 0 ? g_owner : p.space() != 0 ? paper_record(p.space()) : g_model_record));
     code(s, 100, "AcDbEntity");
     if (g_owner == 0 && p.space() != 0) {
-        code_i(s, 67, 1); // paper space (the layouts are written as one paper space)
+        code_i(s, 67, 1); // paper space
     }
     const std::string layer =
         p.layer < doc.layers.size() ? doc.layers[p.layer].name : std::string("0");
@@ -2511,6 +2567,7 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
                 }
             }
         }
+        const bool active = paper_record(in_paper.space()) == g_papers.front().record;
         code(s, 0, "VIEWPORT");
         code(s, 5, handle_hex(handle));
         emit_props_body(s, doc, in_paper);
@@ -2530,9 +2587,11 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
                 code(s, 331, handle_hex(refs.layer_handles[li])); // frozen in this viewport
             }
         }
-        // 90: 16384 its scale is locked, 65536 its boundary is the object 340 names.
-        if (v.locked || boundary != 0) {
-            code_i(s, 90, (v.locked ? 16384 : 0) | (boundary != 0 ? 65536 : 0));
+        // 90: 16384 its scale is locked, 65536 its boundary is the object 340 names, 131072 it
+        // is off (68 says so only in the active layout).
+        if (const long flags = (v.locked ? 16384 : 0) | (boundary != 0 ? 65536 : 0) | (v.on ? 0 : 131072);
+            flags != 0 || !active) {
+            code_i(s, 90, flags);
         }
         if (boundary != 0) {
             code(s, 340, handle_hex(boundary));
@@ -2571,10 +2630,9 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
             code(s, 8, "0");
             code(s, 100, "AcDbBlockEnd");
         };
-        // The two spaces' blocks: empty, their entities are in ENTITIES.
-        for (const auto& [record, name, paper] :
-             {std::tuple{g_model_record, std::string("*Model_Space"), false},
-              std::tuple{g_paper_record, std::string("*Paper_Space"), true}}) {
+        // The spaces' blocks. The model's and the first layout's are empty, their entities are
+        // in ENTITIES; the other layouts' are put in when the file is assembled.
+        const auto space_block = [&](std::uint64_t record, const std::string& name, bool paper) {
             block_begin(record, name, paper);
             code_i(s, 70, 0);
             code_d(s, 10, 0.0);
@@ -2582,7 +2640,13 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
             code_d(s, 30, 0.0);
             code(s, 3, name);
             code(s, 1, "");
+            const std::size_t contents = s.size();
             block_end(record, paper);
+            return contents;
+        };
+        space_block(g_model_record, "*Model_Space", false);
+        for (PaperSpace& p : g_papers) {
+            p.contents = space_block(p.record, p.block, true);
         }
         for (std::size_t bi = 0; bi < doc.block_defs.size(); ++bi) {
             const DocBlockDef& b = doc.block_defs[bi];
@@ -2709,6 +2773,150 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
     code(s, 0, "EOF");
 }
 
+/// The name AutoCAD knows a sheet by.
+std::string media_name(const PageSetup& page, double w, double h) {
+    char size[64];
+    std::snprintf(size, sizeof(size), "_(%.2f_x_%.2f_MM)", w, h);
+    std::string name = page.paper;
+    std::replace(name.begin(), name.end(), ' ', '_');
+    return name.starts_with("ISO_") && name.find('(') == std::string::npos ? name + size : name;
+}
+
+/// The LAYOUT objects (the model's too) and the dictionary they are found by.
+void emit_layouts(std::string& s, const Document& doc) {
+    std::vector<const PaperSpace*> tabs; // in the order of the tabs
+    for (const PaperSpace& p : g_papers) {
+        tabs.push_back(&p);
+    }
+    const auto place = [&](const PaperSpace* p) {
+        const auto it = std::find_if(doc.layouts.begin(), doc.layouts.end(), [&](const Layout& l) { return l.id == p->layout.id; });
+        return it - doc.layouts.begin();
+    };
+    std::sort(tabs.begin(), tabs.end(), [&](const PaperSpace* a, const PaperSpace* b) { return place(a) < place(b); });
+    code(s, 0, "DICTIONARY");
+    code(s, 5, handle_hex(kLayoutDictHandle));
+    code(s, 330, handle_hex(kRootDictHandle));
+    code(s, 100, "AcDbDictionary");
+    code_i(s, 281, 1);
+    code(s, 3, "Model");
+    code(s, 350, handle_hex(g_model_layout));
+    for (const PaperSpace* p : tabs) {
+        code(s, 3, p->layout.name);
+        code(s, 350, handle_hex(p->object));
+    }
+    const auto point = [&](int c, double x, double y, bool flat = false) {
+        code_d(s, c, x);
+        code_d(s, c + 10, y);
+        if (!flat) {
+            code_d(s, c + 20, 0.0);
+        }
+    };
+    const auto layout = [&](const std::string& name, const PageSetup& page, std::uint64_t handle, std::uint64_t record,
+                            int order, bool model) {
+        const double longer = std::max(page.paper_w_mm, page.paper_h_mm);
+        const double shorter = std::min(page.paper_w_mm, page.paper_h_mm);
+        code(s, 0, "LAYOUT");
+        code(s, 5, handle_hex(handle));
+        code(s, 102, "{ACAD_REACTORS");
+        code(s, 330, handle_hex(kLayoutDictHandle));
+        code(s, 102, "}");
+        code(s, 330, handle_hex(kLayoutDictHandle));
+        code(s, 100, "AcDbPlotSettings");
+        code(s, 1, model ? std::string() : page.name);
+        code(s, 2, "none_device");
+        code(s, 4, media_name(page, shorter, longer));
+        code(s, 6, "");
+        for (const int c : {40, 41, 42, 43}) {
+            code_d(s, c, 0.0); // no margins: the sheet's corner is the origin
+        }
+        code_d(s, 44, shorter);
+        code_d(s, 45, longer);
+        for (const int c : {46, 47, 48, 49, 140, 141}) {
+            code_d(s, c, 0.0);
+        }
+        code_d(s, 142, 1.0);
+        code_d(s, 143, 1.0);
+        // 16 a standard scale, 32 with plot styles, 128 with lineweights, 1024 the model's
+        code_i(s, 70, 16 | 32 | (page.plot_lineweights ? 128 : 0) | (model ? 1024 : 0));
+        code_i(s, 72, 1); // millimetres
+        code_i(s, 73, page.landscape ? 1 : 0);
+        code_i(s, 74, model ? 0 : 5); // the display; the layout
+        code(s, 7, !page.style_table.empty() ? page.style_table
+                   : page.style == 1         ? "monochrome.ctb"
+                   : page.style == 2         ? "grayscale.ctb"
+                                             : "");
+        code_i(s, 75, 16); // 1:1
+        code_d(s, 147, 1.0);
+        code_d(s, 148, 0.0);
+        code_d(s, 149, 0.0);
+        code(s, 100, "AcDbLayout");
+        code(s, 1, name);
+        code_i(s, 70, 1);
+        code_i(s, 71, order);
+        point(10, 0.0, 0.0, true);
+        point(11, page.landscape ? longer : shorter, page.landscape ? shorter : longer, true);
+        point(12, 0.0, 0.0);
+        code_d(s, 14, 1.0e20); // the extents: not known yet
+        code_d(s, 24, 1.0e20);
+        code_d(s, 34, 1.0e20);
+        code_d(s, 15, -1.0e20);
+        code_d(s, 25, -1.0e20);
+        code_d(s, 35, -1.0e20);
+        code_d(s, 146, 0.0);
+        point(13, 0.0, 0.0);
+        point(16, 1.0, 0.0);
+        point(17, 0.0, 1.0);
+        code_i(s, 76, 0);
+        code(s, 330, handle_hex(record));
+    };
+    layout("Model", PageSetup{}, g_model_layout, g_model_record, 0, true);
+    for (std::size_t i = 0; i < tabs.size(); ++i) {
+        layout(tabs[i]->layout.name, tabs[i]->layout.page, tabs[i]->object, tabs[i]->record, static_cast<int>(i) + 1, false);
+    }
+}
+
+/// Takes the objects of the layouts past the first out of the ENTITIES text and gives them to
+/// their blocks: each entity names its owner (330), and what follows an entity without being
+/// one of a space (an attribute, a SEQEND) goes with it.
+std::string move_to_layout_blocks(std::string_view entities, std::map<std::string, std::string, std::less<>>& blocks) {
+    std::string kept;
+    std::string* to = &kept;
+    std::size_t at = 0;
+    const auto line = [&](std::size_t from) {
+        const std::size_t end = entities.find('\n', from);
+        return entities.substr(from, end == std::string_view::npos ? std::string_view::npos : end - from);
+    };
+    while (at < entities.size()) {
+        // One object: from its 0 to the next.
+        const std::size_t begin = at;
+        std::string_view owner;
+        std::string_view type;
+        bool group = false; // {ACAD_REACTORS ... }: those 330s are not the owner
+        for (bool first = true; at < entities.size(); first = false) {
+            const std::string_view c = line(at);
+            if (c == "0" && !first) {
+                break;
+            }
+            const std::string_view value = line(at + c.size() + 1);
+            if (first) {
+                type = value;
+            } else if (c == "102") {
+                group = value != "}";
+            } else if (c == "330" && !group && owner.empty()) {
+                owner = value;
+            }
+            at += c.size() + value.size() + 2;
+        }
+        if (const auto it = blocks.find(owner); it != blocks.end()) {
+            to = &it->second;
+        } else if (type != "ATTRIB" && type != "SEQEND" && type != "VERTEX") {
+            to = &kept;
+        }
+        to->append(entities.substr(begin, at - begin));
+    }
+    return kept;
+}
+
 void emit_objects(std::string& s, const Document& doc, const WriterRefs& refs) {
     const bool images = !(doc.images.empty() && doc.image_defs.empty());
     const bool mlines = !doc.mlines.empty() || !(doc.mline_styles.size() == 1 && doc.mline_styles[0] == MLineStyle{});
@@ -2725,6 +2933,8 @@ void emit_objects(std::string& s, const Document& doc, const WriterRefs& refs) {
     code_i(s, 281, 1);
     code(s, 3, "ACAD_GROUP"); // groups are not written, but AutoCAD expects the dictionary
     code(s, 350, handle_hex(kGroupDictHandle));
+    code(s, 3, "ACAD_LAYOUT");
+    code(s, 350, handle_hex(kLayoutDictHandle));
     if (mlines) {
         code(s, 3, "ACAD_MLINESTYLE");
         code(s, 350, handle_hex(kMlineStyleDictHandle));
@@ -2742,6 +2952,7 @@ void emit_objects(std::string& s, const Document& doc, const WriterRefs& refs) {
     code(s, 330, handle_hex(kRootDictHandle));
     code(s, 100, "AcDbDictionary");
     code_i(s, 281, 1);
+    emit_layouts(s, doc);
     if (mlines) {
         code(s, 0, "DICTIONARY");
         code(s, 5, handle_hex(kMlineStyleDictHandle));
@@ -3115,6 +3326,7 @@ std::string serialize_dxf(const Document& doc, DxfVersion version) {
     const VersionScope version_scope(version);
     const DimDrawings drawn(doc);
     g_handle = 0x20;
+    gather_papers(doc);
     WriterRefs refs;
     std::string body;
     serialize_body(body, doc, refs);
@@ -3123,8 +3335,25 @@ std::string serialize_dxf(const Document& doc, DxfVersion version) {
     emit_classes(out, doc);
     // Tables, then BLOCKS, then ENTITIES, then OBJECTS + EOF.
     out += body.substr(0, refs.entities_begin);
-    out += body.substr(refs.blocks_begin, refs.blocks_end - refs.blocks_begin);
-    out += body.substr(refs.entities_begin, refs.blocks_begin - refs.entities_begin);
+    const std::string_view all = std::string_view(body).substr(refs.entities_begin, refs.blocks_begin - refs.entities_begin);
+    if (g_papers.size() == 1) {
+        out += body.substr(refs.blocks_begin, refs.blocks_end - refs.blocks_begin);
+        out += all;
+    } else {
+        std::map<std::string, std::string, std::less<>> contents;
+        for (std::size_t i = 1; i < g_papers.size(); ++i) {
+            contents[handle_hex(g_papers[i].record)];
+        }
+        const std::string kept = move_to_layout_blocks(all, contents);
+        std::size_t from = refs.blocks_begin;
+        for (std::size_t i = 1; i < g_papers.size(); ++i) {
+            out += body.substr(from, g_papers[i].contents - from);
+            out += contents[handle_hex(g_papers[i].record)];
+            from = g_papers[i].contents;
+        }
+        out += body.substr(from, refs.blocks_end - from);
+        out += kept;
+    }
     out += body.substr(refs.blocks_end);
     return out;
 }
@@ -3166,6 +3395,8 @@ long to_l(const std::string& t) {
     std::from_chars(t.data() + a, t.data() + t.size(), v);
     return v;
 }
+/// Added to an object read from a layout's own block: the layout it is on.
+constexpr int kSpaceOf = -67;
 const std::string* find(const std::vector<Pair>& body, int c) {
     for (const Pair& p : body) {
         if (p.code == c) {
@@ -3638,12 +3869,135 @@ IoResult parse_dxf(const std::string& text, Document& out) {
     };
 
     std::uint32_t dxf_order = EntityProps::kFirstOrder;
+    // The layouts: LAYOUT objects name the block their objects are in (a BLOCK_RECORD). They
+    // come last in the file, so they are looked up first. *Paper_Space is the one whose objects
+    // are in ENTITIES.
+    std::uint8_t active_paper = 1;
+    std::map<std::string, std::uint8_t> layout_blocks; // the others: the block, the layout
+    std::set<std::string> main_viewport_met;           // of the others
+    {
+        struct Found {
+            Layout layout;
+            std::string record;
+            long order = 0;
+        };
+        std::vector<Found> found;
+        std::map<std::string, std::string> record_names;
+        std::string part;
+        for (std::size_t k = 0; k < pairs.size();) {
+            std::size_t end = k + 1;
+            while (end < pairs.size() && pairs[end].code != 0) {
+                ++end;
+            }
+            const std::string& type = pairs[k].value;
+            if (pairs[k].code != 0) {
+                // before the first object
+            } else if (type == "SECTION" && k + 1 < end) {
+                part = pairs[k + 1].value;
+            } else if (type == "BLOCK_RECORD" && part == "TABLES") {
+                const std::vector<Pair> body(pairs.begin() + static_cast<std::ptrdiff_t>(k) + 1,
+                                             pairs.begin() + static_cast<std::ptrdiff_t>(end));
+                const std::string* h = find(body, 5);
+                const std::string* name = find(body, 2);
+                if (h != nullptr && name != nullptr) {
+                    record_names[upper_hex(*h)] = upper_hex(*name);
+                }
+            } else if (type == "LAYOUT" && part == "OBJECTS") {
+                Found f;
+                PageSetup& setup = f.layout.page;
+                bool own = false; // past AcDbLayout: 1 is the layout's name, 330 its block
+                double w = 0.0;
+                double tall = 0.0;
+                std::string sheet;
+                for (std::size_t q = k + 1; q < end; ++q) {
+                    const Pair& x = pairs[q];
+                    if (x.code == 100) {
+                        own = x.value == "AcDbLayout";
+                    } else if (own) {
+                        if (x.code == 1) {
+                            f.layout.name = x.value;
+                        } else if (x.code == 71) {
+                            f.order = to_l(x.value);
+                        } else if (x.code == 330) {
+                            f.record = upper_hex(x.value);
+                        }
+                    } else if (x.code == 1) {
+                        setup.name = x.value;
+                    } else if (x.code == 4) {
+                        sheet = x.value;
+                    } else if (x.code == 44) {
+                        w = to_d(x.value);
+                    } else if (x.code == 45) {
+                        tall = to_d(x.value);
+                    } else if (x.code == 70) {
+                        setup.plot_lineweights = (to_l(x.value) & 128) != 0;
+                    } else if (x.code == 73) {
+                        setup.landscape = (to_l(x.value) & 1) != 0; // turned, for now
+                    } else if (x.code == 7) {
+                        setup.style_table = x.value;
+                    }
+                }
+                if (std::isfinite(w) && std::isfinite(tall) && w > 0.0 && tall > 0.0) {
+                    if (setup.landscape) {
+                        std::swap(w, tall);
+                    }
+                    setup.landscape = w > tall;
+                    setup.paper_w_mm = w;
+                    setup.paper_h_mm = tall;
+                    std::replace(sheet.begin(), sheet.end(), '_', ' ');
+                    setup.paper = sheet.empty() ? "Custom" : sheet;
+                    for (const PaperSize& known : standard_papers()) {
+                        if (std::abs(known.long_mm - std::max(w, tall)) < 0.6 && std::abs(known.short_mm - std::min(w, tall)) < 0.6) {
+                            setup.paper = known.name;
+                            break;
+                        }
+                    }
+                } else {
+                    setup.landscape = true; // no sheet given: an A4
+                }
+                const std::string table = upper_hex(setup.style_table);
+                if (table == "MONOCHROME.CTB" || table == "GRAYSCALE.CTB") {
+                    setup.style = table == "MONOCHROME.CTB" ? 1 : 2;
+                    setup.style_table.clear();
+                }
+                if (setup.name.empty() && (setup.style != 0 || !setup.style_table.empty())) {
+                    setup.name = f.layout.name; // its plot settings count
+                }
+                if (!f.layout.name.empty()) {
+                    found.push_back(std::move(f));
+                }
+            }
+            k = end;
+        }
+        std::stable_sort(found.begin(), found.end(), [](const Found& a, const Found& b) { return a.order < b.order; });
+        for (Found& f : found) {
+            const auto record = record_names.find(f.record);
+            const std::string block = record != record_names.end() ? record->second : std::string();
+            if (block == "*MODEL_SPACE" || upper_hex(f.layout.name) == "MODEL") {
+                continue;
+            }
+            if (doc.layouts.size() == 15) {
+                ++skipped["LAYOUT"];
+                continue;
+            }
+            f.layout.id = static_cast<std::uint8_t>(doc.layouts.size() + 1);
+            if (block == "*PAPER_SPACE") {
+                active_paper = f.layout.id;
+            } else if (!block.empty()) {
+                layout_blocks[block] = f.layout.id;
+            }
+            doc.layouts.push_back(std::move(f.layout));
+        }
+    }
+
     const auto props_of = [&](const std::vector<Pair>& body) {
         EntityProps p;
         const std::string* layer = find(body, 8);
         p.layer = ensure_layer(layer != nullptr ? *layer : std::string("0"));
-        if (const std::string* sp = find(body, 67); sp != nullptr && to_l(*sp) == 1) {
-            p.set_space(1); // paper space -> the first layout
+        if (const std::string* own = find(body, kSpaceOf)) {
+            p.set_space(static_cast<std::uint8_t>(to_l(*own))); // from a layout's block
+        } else if (const std::string* sp = find(body, 67); sp != nullptr && to_l(*sp) == 1) {
+            p.set_space(active_paper); // the layout whose objects are in ENTITIES
         }
         if (const std::string* tc = find(body, 420)) {
             p.set_color_by_layer(false);
@@ -4371,9 +4725,17 @@ IoResult parse_dxf(const std::string& text, Document& out) {
             if (id != nullptr && to_l(*id) == 1) {
                 return;
             }
+            const std::string* inactive = find(body, kSpaceOf);
+            if (inactive != nullptr && !main_viewport_met.insert(*inactive).second) {
+                // not the first one of a layout that is not in front
+            } else if (inactive != nullptr && (id == nullptr || to_l(*id) <= 0)) {
+                return; // the first, with no number: the layout's own
+            }
             DocViewport v;
             v.props = props_of(body);
-            v.props.set_space(1);
+            if (v.props.space() == 0) {
+                v.props.set_space(active_paper);
+            }
             v.center = {getd(body, 10), getd(body, 20)};
             v.width = getd(body, 40, 100.0);
             v.height = getd(body, 41, 60.0);
@@ -4381,7 +4743,10 @@ IoResult parse_dxf(const std::string& text, Document& out) {
             const double view_h = getd(body, 45, v.height);
             v.scale = view_h > 0.0 ? v.height / view_h : 1.0;
             if (const std::string* st = find(body, 68)) {
-                v.on = to_l(*st) > 0;
+                v.on = to_l(*st) != 0; // -1: on, and out of view
+            }
+            if (const std::string* f = find(body, 90); f != nullptr && inactive != nullptr) {
+                v.on = (to_l(*f) & 131072) == 0; // where 68 says only that the layout is not in front
             }
             for (const Pair& q : body) { // 331: a layer frozen in this viewport
                 if (q.code == 331) {
@@ -5476,10 +5841,55 @@ IoResult parse_dxf(const std::string& text, Document& out) {
         double pixel_h = 0.0;
     };
     std::map<std::string, ImageDefRecord> imagedefs; // by handle
+    std::uint8_t in_layout = 0; // reading the block that holds this layout's objects
     Sink model_sink{&doc.lines,  &doc.circles, &doc.arcs,    &doc.polylines, &doc.texts,
                     &doc.mtexts, &doc.dims,    &doc.leaders, &doc.points,    &doc.inserts,
                     &doc.hatches, &doc.xlines, &doc.ellipses, &doc.splines, &doc.fcfs,
                     &doc.attdefs, &image_bodies, &mline_bodies};
+    /// An object of the model or of a layout.
+    const auto read_entity = [&](const std::string& type, const std::vector<Pair>& body) {
+        if (const std::string* h = boundary_objects.empty() ? nullptr : find(body, 5);
+            h != nullptr && boundary_objects.contains(upper_hex(*h)) &&
+            (type == "LWPOLYLINE" || type == "CIRCLE" || type == "ELLIPSE" || type == "SPLINE")) {
+            // A viewport's boundary: the viewport has it as its own.
+            Document alone;
+            Sink one;
+            one.polylines = &alone.polylines;
+            one.circles = &alone.circles;
+            one.ellipses = &alone.ellipses;
+            one.splines = &alone.splines;
+            build_entity(one, type, body);
+            ViewportShape shape;
+            if (!alone.polylines.empty()) {
+                shape = {alone.polylines[0].points, alone.polylines[0].bulges};
+            } else if (!alone.circles.empty()) {
+                const DocCircle& c = alone.circles[0];
+                shape = {{c.center + Vec2{c.radius, 0.0}, c.center - Vec2{c.radius, 0.0}}, {1.0, 1.0}};
+            } else if (!alone.ellipses.empty()) {
+                const DocEllipse& e = alone.ellipses[0];
+                EllipseData data;
+                data.center = e.center;
+                data.major = e.major;
+                data.ratio = e.ratio;
+                data.start = e.start;
+                data.end = e.end;
+                ellipse::tessellate(data, length(e.major) * 1e-4, shape.points);
+            } else if (!alone.splines.empty()) {
+                const DocSpline& sp = alone.splines[0];
+                spline::tessellate(sp.control_points, sp.degree, shape.points, sp.knots);
+            }
+            if (shape.points.size() > 2 && distance(shape.points.front(), shape.points.back()) < 1e-9) {
+                shape.points.pop_back();
+            }
+            if (shape.points.size() >= 2) {
+                boundary_shapes[upper_hex(*h)] = std::move(shape);
+                return;
+            }
+        }
+        if (!legacy_polyline(model_sink, type, body)) {
+            build_entity(model_sink, type, body);
+        }
+    };
 
     // The block currently being read in the BLOCKS section. Its sink takes the
     // importable subset; dims/leaders/points/nested-INSERT-targets that a block can't
@@ -5848,47 +6258,7 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 body.push_back(pairs[i]);
                 ++i;
             }
-            if (const std::string* h = boundary_objects.empty() ? nullptr : find(body, 5);
-                h != nullptr && boundary_objects.contains(upper_hex(*h)) &&
-                (type == "LWPOLYLINE" || type == "CIRCLE" || type == "ELLIPSE" || type == "SPLINE")) {
-                // A viewport's boundary: the viewport has it as its own.
-                Document alone;
-                Sink one;
-                one.polylines = &alone.polylines;
-                one.circles = &alone.circles;
-                one.ellipses = &alone.ellipses;
-                one.splines = &alone.splines;
-                build_entity(one, type, body);
-                ViewportShape shape;
-                if (!alone.polylines.empty()) {
-                    shape = {alone.polylines[0].points, alone.polylines[0].bulges};
-                } else if (!alone.circles.empty()) {
-                    const DocCircle& c = alone.circles[0];
-                    shape = {{c.center + Vec2{c.radius, 0.0}, c.center - Vec2{c.radius, 0.0}}, {1.0, 1.0}};
-                } else if (!alone.ellipses.empty()) {
-                    const DocEllipse& e = alone.ellipses[0];
-                    EllipseData data;
-                    data.center = e.center;
-                    data.major = e.major;
-                    data.ratio = e.ratio;
-                    data.start = e.start;
-                    data.end = e.end;
-                    ellipse::tessellate(data, length(e.major) * 1e-4, shape.points);
-                } else if (!alone.splines.empty()) {
-                    const DocSpline& sp = alone.splines[0];
-                    spline::tessellate(sp.control_points, sp.degree, shape.points, sp.knots);
-                }
-                if (shape.points.size() > 2 && distance(shape.points.front(), shape.points.back()) < 1e-9) {
-                    shape.points.pop_back();
-                }
-                if (shape.points.size() >= 2) {
-                    boundary_shapes[upper_hex(*h)] = std::move(shape);
-                    continue;
-                }
-            }
-            if (!legacy_polyline(model_sink, type, body)) {
-                build_entity(model_sink, type, body);
-            }
+            read_entity(type, body);
             continue;
         }
         if (section == "BLOCKS") {
@@ -5899,6 +6269,12 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 body.push_back(pairs[i]);
                 ++i;
             }
+            if (in_layout != 0 && type != "BLOCK" && type != "ENDBLK") {
+                body.insert(body.begin(), Pair{kSpaceOf, std::to_string(in_layout)});
+                read_entity(type, body);
+                continue;
+            }
+            in_layout = 0;
             if (type == "BLOCK") {
                 block = DocBlockDef{};
                 block_mline_bodies_cur.clear();
@@ -5915,7 +6291,10 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 // A dimension's drawn form: Musa CAD draws dimensions from their own points,
                 // so it stays out unless a dimension inside a block needs it. The two spaces'
                 // blocks are not blocks to insert (their entities are in ENTITIES).
-                in_block = !is_space_block(block.name) &&
+                if (const auto it = layout_blocks.find(upper_hex(block.name)); it != layout_blocks.end()) {
+                    in_layout = it->second; // a layout's objects: on its sheet, not a block
+                }
+                in_block = !is_space_block(block.name) && in_layout == 0 &&
                            (!is_dimension_block(block.name) || block_dimensions.contains(block.name));
             } else if (type == "ENDBLK") {
                 if (in_block) {
