@@ -155,8 +155,8 @@ for setup instructions.
 
 ### `musacad` in a terminal
 
-After installing, open a new terminal and try `musacad --help`. This works in versions after
-0.11.0:
+After installing, open a new terminal and try `musacad --help`. This works from version
+0.12.0:
 
 - **Windows:** the installer adds `musacad` to PATH.
 - **macOS:** Musa CAD asks to add it the first time you open it from Applications.

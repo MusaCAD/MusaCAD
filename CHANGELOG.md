@@ -6,9 +6,17 @@
 All notable changes to Musa CAD are recorded here. This project aims to follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.12.0 - 2026-12-27
+
+**Happy New Year, a few days early!** 🎉 Thank you for drawing with Musa CAD, for every bug
+report and every idea. This is the biggest release so far, and much of it is what you asked
+for. May all your polylines close in 2027.
 
 ### Added
+- Properties shows the measurements of what you select: length, width, perimeter and area of a
+  rectangle, and the lengths, areas, angles and sizes of lines, arcs, circles, polylines,
+  ellipses, splines, hatches and regions. A circle can be resized by its diameter,
+  circumference or area. Several objects show their total length and total area.
 - Save the drawing as a picture: **Image...** (PNG or JPEG) and **SVG...** in the Export
   panel, or `PNGOUT`, `JPGOUT` and `SVGOUT`. Choose the area, size, resolution and a white,
   dark or transparent background. SVG files are in millimeters, so a laser cutter or
@@ -89,7 +97,6 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   them (#62).
 - **Vertical** in the Text Style window and `-STYLE` writes the letters one under another,
   and is kept in DXF (#62).
-
 - Musa CAD in other languages, starting with Spanish. It follows the language of your system,
   or choose one in Options. Prompt options work in your language and, with an underscore, in
   English: `_Close`. The Spanish texts are new, so corrections are welcome. The
@@ -112,6 +119,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   DWG files need a converter, as before; Musa CAD helps you to set one up.
 
 ### Fixed
+- Numbers in Properties keep their digits. Pressing Enter in a field such as Start X rounded a
+  number like `1234567.89` to six digits and moved the object.
 - The command line shows large coordinates in full, `12345, 200` and not `1.234e+04, 200`.
 - `-LINETYPE` Load, `-DATAEXTRACTION`, `TABLEEXPORT`, `ATTOUT`, `ATTIN`, `DIMEX` and
   `DIMIM` work in scripts: the file name is asked at the prompt. They tried to open a window.

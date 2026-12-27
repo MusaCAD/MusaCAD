@@ -74,7 +74,7 @@ enum mc_type {
 
 /* ---- The library ---------------------------------------------------------------------- */
 MC_API int mc_api_version(void);
-MC_API const char* mc_version(void); /* "0.11.0" */
+MC_API const char* mc_version(void); /* "0.12.0" */
 MC_API const char* mc_last_error(void);
 
 /* ---- Drawings -------------------------------------------------------------------------- */
