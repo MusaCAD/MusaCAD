@@ -1306,6 +1306,10 @@ texto</translation>
         <translation type="unfinished">Inspección</translation>
     </message>
     <message>
+        <source>Install, see and remove modules, which add commands for one kind of work.</source>
+        <translation type="unfinished">Instala, muestra y quita módulos, que añaden comandos para un tipo de trabajo.</translation>
+    </message>
+    <message>
         <source>Interface</source>
         <translation type="unfinished">Interfaz</translation>
     </message>
@@ -1654,6 +1658,10 @@ propiedades</translation>
     <message>
         <source>Modify</source>
         <translation type="unfinished">Modificar</translation>
+    </message>
+    <message>
+        <source>Modules</source>
+        <translation type="unfinished">Módulos</translation>
     </message>
     <message>
         <source>More Options...</source>
@@ -10357,6 +10365,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Extraer de [Dibujo/Selección/Propiedades] &lt;Dibujo&gt;: </translation>
     </message>
     <message>
+        <source>Install, see and remove modules, which add commands for one kind of work.</source>
+        <translation type="unfinished">Instala, muestra y quita módulos, que añaden comandos para un tipo de trabajo.</translation>
+    </message>
+    <message>
         <source>MASSPROP: select regions or closed objects (circles, closed polylines, ellipses or closed splines).</source>
         <translation type="unfinished">MASSPROP: seleccione regiones u objetos cerrados (círculos, polilíneas, elipses o splines cerradas).</translation>
     </message>
@@ -15717,6 +15729,14 @@ Diámetro = %2</translation>
     <message>
         <source>The mirror line needs two different points.</source>
         <translation type="unfinished">La línea de simetría necesita dos puntos distintos.</translation>
+    </message>
+    <message>
+        <source>The module drew nothing.</source>
+        <translation type="unfinished">El módulo no ha dibujado nada.</translation>
+    </message>
+    <message>
+        <source>The module&apos;s objects could not be read.</source>
+        <translation type="unfinished">No se han podido leer los objetos del módulo.</translation>
     </message>
     <message>
         <source>The multileaders selected have different blocks.</source>
@@ -23468,6 +23488,54 @@ Musa CAD se cerrará ahora.</translation>
     <message>
         <source>Delete the plotter %1?</source>
         <translation type="unfinished">¿Eliminar el trazador %1?</translation>
+    </message>
+    <message>
+        <source>Modules</source>
+        <translation type="unfinished">Módulos</translation>
+    </message>
+    <message>
+        <source>A module adds commands for one kind of work, with its own place on the ribbon. It can draw, but it cannot reach your files or the network.</source>
+        <translation type="unfinished">Un módulo añade comandos para un tipo de trabajo, con su propio lugar en la cinta. Puede dibujar, pero no puede acceder a sus archivos ni a la red.</translation>
+    </message>
+    <message>
+        <source>Install from File...</source>
+        <translation type="unfinished">Instalar desde archivo...</translation>
+    </message>
+    <message>
+        <source>Start Musa CAD again to use the change.</source>
+        <translation type="unfinished">Vuelva a iniciar Musa CAD para usar el cambio.</translation>
+    </message>
+    <message>
+        <source>No modules are installed.</source>
+        <translation type="unfinished">No hay módulos instalados.</translation>
+    </message>
+    <message>
+        <source>Commands: %1</source>
+        <translation type="unfinished">Comandos: %1</translation>
+    </message>
+    <message>
+        <source>Author: %1</source>
+        <translation type="unfinished">Autor: %1</translation>
+    </message>
+    <message>
+        <source>License: %1</source>
+        <translation type="unfinished">Licencia: %1</translation>
+    </message>
+    <message>
+        <source>Install a Module</source>
+        <translation type="unfinished">Instalar un módulo</translation>
+    </message>
+    <message>
+        <source>Modules (*.zip)</source>
+        <translation type="unfinished">Módulos (*.zip)</translation>
+    </message>
+    <message>
+        <source>The module was not installed: %1.</source>
+        <translation type="unfinished">El módulo no se ha instalado: %1.</translation>
+    </message>
+    <message>
+        <source>Remove %1?</source>
+        <translation type="unfinished">¿Quitar %1?</translation>
     </message>
 </context>
 </TS>

@@ -1,0 +1,1029 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Pranay Kiran
+
+#include "musacad/modules/module_host.hpp"
+
+#include <algorithm>
+#include <cctype>
+#include <chrono>
+#include <cstdlib>
+#include <fstream>
+#include <functional>
+#include <iterator>
+#include <memory>
+#include <optional>
+#include <type_traits>
+#include <utility>
+
+#include "../capi/mc_doc.hpp"
+#include "lauxlib.h"
+#include "lua.h"
+#include "lualib.h"
+#include "musacad.h"
+#include "musacad/command/commands.hpp"
+#include "musacad/command/coordinate.hpp"
+#include "musacad/core/io/document.hpp"
+#include "musacad/core/io/native_format.hpp"
+#include "musacad/core/native_kernel_2d.hpp"
+#include "musacad/core/scene_snapshot.hpp"
+#include "musacad/core/text/parse_double.hpp"
+#include "musacad/core/text/stroke_font.hpp"
+#include "prelude.lua.hpp"
+
+namespace musacad::modules {
+
+namespace {
+
+using Clock = std::chrono::steady_clock;
+
+constexpr const char* kDocType = "musacad.drawing";
+constexpr std::size_t kLargestScript = std::size_t{4} << 20;
+constexpr std::size_t kLargestPreview = 20000; ///< points
+
+/// What a script waits for.
+struct Request {
+    enum class Kind : std::uint8_t { None, Point, Number, Text, Choice, Form };
+    Kind kind = Kind::None;
+    std::string prompt;
+    std::optional<core::Vec2> from;
+    std::vector<core::Vec2> outline; ///< the preview's segments, as offsets from the cursor
+    std::vector<std::string> choices;
+    std::string default_text;
+    std::optional<double> default_number;
+    bool has_default = false;
+    std::vector<command::FormField> fields; ///< Form; the prompt is its title
+    int draw = LUA_NOREF;                   ///< Form: the function that draws its preview
+};
+
+/// What the user gave; all empty for nothing.
+struct Answer {
+    std::optional<core::Vec2> point;
+    std::optional<double> number;
+    std::optional<std::string> text;
+    std::optional<std::vector<command::FormField>> fields;
+};
+
+/// One command of a module at work: its thread of the script, and what passes to and fro.
+struct Run {
+    lua_State* thread = nullptr;
+    int ref = LUA_NOREF;
+    command::CommandContext* ctx = nullptr;
+    Request request;
+    Answer answer;
+};
+
+/// A module's scripts, once one of its commands has been started.
+class Module {
+public:
+    explicit Module(ModuleInfo info) : info_(std::move(info)) {}
+    ~Module() {
+        if (state_ != nullptr) {
+            lua_close(state_);
+        }
+    }
+    Module(const Module&) = delete;
+    Module& operator=(const Module&) = delete;
+
+    [[nodiscard]] const ModuleInfo& info() const noexcept { return info_; }
+    /// Readies the function for `command`. False, with the reason in `error`, when it cannot.
+    bool begin(const std::string& command, Run& run, std::string& error);
+    enum class Step : std::uint8_t { Asks, Ended, Failed };
+    /// Goes on until the script asks something or ends.
+    Step step(Run& run, std::string& error);
+    void end(Run& run);
+    /// What the form's own function draws of `values`; nothing when it goes wrong.
+    std::vector<core::Vec2> draw(int function, const std::vector<command::FormField>& values);
+    void forget(int& function);
+
+    static Module& of(lua_State* L) { return **static_cast<Module**>(lua_getextraspace(L)); }
+    [[nodiscard]] Run* active() const noexcept { return active_; }
+
+private:
+    bool load(std::string& error);
+    /// Runs `body` where an error in Lua, memory running out included, comes back as text.
+    bool guarded(const std::function<void(lua_State*)>& body, std::string& error);
+    void set_up(lua_State* L);
+    void start_clock(lua_State* L);
+
+    static void* allocate(void* self, void* block, std::size_t was, std::size_t now);
+    static void on_count(lua_State* L, lua_Debug* record);
+
+    ModuleInfo info_;
+    lua_State* state_ = nullptr;
+    int commands_ = LUA_NOREF; ///< what main.lua returned
+    std::size_t used_ = 0;
+    Clock::time_point deadline_{};
+    Run* active_ = nullptr;
+};
+
+void* Module::allocate(void* self, void* block, std::size_t was, std::size_t now) {
+    auto* m = static_cast<Module*>(self);
+    if (block == nullptr) {
+        was = 0; // then it is the kind of object, not a size
+    }
+    if (now == 0) {
+        std::free(block);
+        m->used_ -= was;
+        return nullptr;
+    }
+    if (now > was && m->used_ + (now - was) > kScriptMemory) {
+        return nullptr;
+    }
+    void* p = std::realloc(block, now);
+    if (p != nullptr) {
+        m->used_ = m->used_ + now - was;
+    }
+    return p;
+}
+
+void Module::on_count(lua_State* L, lua_Debug* /*record*/) {
+    if (Clock::now() > of(L).deadline_) {
+        lua_sethook(L, on_count, LUA_MASKCOUNT, 1); // a pcall in the script cannot go on after it
+        luaL_error(L, "it worked for more than %d seconds", static_cast<int>(kScriptSeconds));
+    }
+}
+
+void Module::start_clock(lua_State* L) {
+    deadline_ = Clock::now() + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(kScriptSeconds));
+    lua_sethook(L, on_count, LUA_MASKCOUNT, 10000);
+}
+
+// ---- The C API's functions for the prelude --------------------------------------------------
+
+mc_doc* doc_at(lua_State* L, int i) { return *static_cast<mc_doc**>(luaL_checkudata(L, i, kDocType)); }
+
+/// Owns `d` in a new userdata on the stack.
+int push_doc(lua_State* L, const std::function<mc_doc*()>& make) {
+    auto** slot = static_cast<mc_doc**>(lua_newuserdatauv(L, sizeof(mc_doc*), 0));
+    *slot = nullptr;
+    luaL_setmetatable(L, kDocType);
+    *slot = make();
+    if (*slot == nullptr) {
+        return luaL_error(L, "%s", mc_last_error());
+    }
+    return 1;
+}
+
+int close_doc(lua_State* L) {
+    auto** slot = static_cast<mc_doc**>(luaL_checkudata(L, 1, kDocType));
+    mc_close(*slot);
+    *slot = nullptr;
+    return 0;
+}
+
+template <class T>
+T argument(lua_State* L, int i) {
+    if constexpr (std::is_same_v<T, mc_doc*>) {
+        return doc_at(L, i);
+    } else if constexpr (std::is_same_v<T, const char*>) {
+        return luaL_checkstring(L, i);
+    } else if constexpr (std::is_floating_point_v<T>) {
+        return luaL_checknumber(L, i);
+    } else {
+        return static_cast<T>(luaL_checkinteger(L, i));
+    }
+}
+
+template <class R, class... A, std::size_t... I>
+int call_with(lua_State* L, R (*function)(A...), std::index_sequence<I...>) {
+    const R result = function(argument<A>(L, static_cast<int>(I) + 1)...);
+    if constexpr (std::is_floating_point_v<R>) {
+        lua_pushnumber(L, result);
+    } else {
+        lua_pushinteger(L, static_cast<lua_Integer>(result));
+    }
+    return 1;
+}
+template <class R, class... A>
+int call_any(lua_State* L, R (*function)(A...)) {
+    return call_with(L, function, std::index_sequence_for<A...>{});
+}
+/// One of the C API's functions that takes numbers, names and objects and gives a number.
+template <auto Function>
+int call(lua_State* L) {
+    return call_any(L, Function);
+}
+
+/// One that gives a text.
+template <class F>
+int give_text(lua_State* L, F&& read) {
+    luaL_Buffer b;
+    const std::size_t n = read(nullptr, 0);
+    char* at = luaL_buffinitsize(L, &b, n + 1);
+    (void)read(at, n + 1);
+    luaL_pushresultsize(&b, n);
+    return 1;
+}
+template <auto Function>
+int text_of(lua_State* L) {
+    mc_doc* d = doc_at(L, 1);
+    const auto e = argument<mc_entity>(L, 2);
+    return give_text(L, [&](char* to, std::size_t size) { return Function(d, e, to, size); });
+}
+
+std::vector<double> numbers_at(lua_State* L, int i) {
+    std::vector<double> out;
+    luaL_checktype(L, i, LUA_TTABLE);
+    const lua_Unsigned n = lua_rawlen(L, i);
+    for (lua_Unsigned k = 1; k <= n; ++k) {
+        lua_rawgeti(L, i, static_cast<lua_Integer>(k));
+        out.push_back(luaL_checknumber(L, -1));
+        lua_pop(L, 1);
+    }
+    return out;
+}
+std::vector<mc_entity> entities_at(lua_State* L, int i) {
+    std::vector<mc_entity> out;
+    luaL_checktype(L, i, LUA_TTABLE);
+    const lua_Unsigned n = lua_rawlen(L, i);
+    for (lua_Unsigned k = 1; k <= n; ++k) {
+        lua_rawgeti(L, i, static_cast<lua_Integer>(k));
+        out.push_back(static_cast<mc_entity>(luaL_checkinteger(L, -1)));
+        lua_pop(L, 1);
+    }
+    return out;
+}
+
+int add_polyline(lua_State* L) {
+    mc_doc* d = doc_at(L, 1);
+    const std::vector<double> xy = numbers_at(L, 2);
+    std::vector<double> bulges;
+    if (!lua_isnoneornil(L, 3)) {
+        bulges = numbers_at(L, 3);
+        bulges.resize(xy.size() / 2, 0.0);
+    }
+    lua_pushinteger(L, static_cast<lua_Integer>(mc_add_polyline(d, xy.data(), bulges.empty() ? nullptr : bulges.data(),
+                                                                xy.size() / 2, lua_toboolean(L, 4))));
+    return 1;
+}
+int get_bounds(lua_State* L) {
+    double box[4] = {};
+    if (mc_get_bounds(doc_at(L, 1), argument<mc_entity>(L, 2), box) != MC_OK) {
+        return 0;
+    }
+    for (const double v : box) {
+        lua_pushnumber(L, v);
+    }
+    return 4;
+}
+int define_block(lua_State* L) {
+    mc_doc* d = doc_at(L, 1);
+    const std::vector<mc_entity> e = entities_at(L, 5);
+    lua_pushinteger(L, mc_define_block(d, luaL_checkstring(L, 2), luaL_checknumber(L, 3), luaL_checknumber(L, 4), e.data(), e.size()));
+    return 1;
+}
+int join(lua_State* L) {
+    mc_doc* d = doc_at(L, 1);
+    const std::vector<mc_entity> e = entities_at(L, 2);
+    lua_pushinteger(L, static_cast<lua_Integer>(mc_join(d, e.data(), e.size())));
+    return 1;
+}
+int add_to_group(lua_State* L) {
+    mc_doc* d = doc_at(L, 1);
+    const std::vector<mc_entity> e = entities_at(L, 3);
+    lua_pushinteger(L, mc_add_to_group(d, luaL_checkstring(L, 2), e.data(), e.size()));
+    return 1;
+}
+int get_attribute(lua_State* L) {
+    mc_doc* d = doc_at(L, 1);
+    const auto e = argument<mc_entity>(L, 2);
+    const char* tag = luaL_checkstring(L, 3);
+    return give_text(L, [&](char* to, std::size_t size) { return mc_get_attribute(d, e, tag, to, size); });
+}
+int new_drawing(lua_State* L) { return push_doc(L, [] { return mc_new(); }); }
+int last_error(lua_State* L) {
+    lua_pushstring(L, mc_last_error());
+    return 1;
+}
+
+constexpr luaL_Reg kApi[] = {
+    {"new", new_drawing},
+    {"last_error", last_error},
+    {"add_point", call<mc_add_point>},
+    {"add_line", call<mc_add_line>},
+    {"add_circle", call<mc_add_circle>},
+    {"add_arc", call<mc_add_arc>},
+    {"add_polyline", add_polyline},
+    {"add_ellipse", call<mc_add_ellipse>},
+    {"add_text", call<mc_add_text>},
+    {"add_linear_dimension", call<mc_add_linear_dimension>},
+    {"add_aligned_dimension", call<mc_add_aligned_dimension>},
+    {"add_attribute_definition", call<mc_add_attribute_definition>},
+    {"add_block_reference", call<mc_add_block_reference>},
+    {"add_layer", call<mc_add_layer>},
+    {"set_current_layer", call<mc_set_current_layer>},
+    {"define_block", define_block},
+    {"add_to_group", add_to_group},
+    {"count", call<mc_count>},
+    {"entity_at", call<mc_entity_at>},
+    {"type_of", call<mc_type_of>},
+    {"get_text", text_of<mc_get_text>},
+    {"get_layer", text_of<mc_get_layer>},
+    {"get_linetype", text_of<mc_get_linetype>},
+    {"get_color", call<mc_get_color>},
+    {"get_bounds", get_bounds},
+    {"get_attribute", get_attribute},
+    {"length", call<mc_length>},
+    {"set_layer", call<mc_set_layer>},
+    {"set_color", call<mc_set_color>},
+    {"set_linetype", call<mc_set_linetype>},
+    {"set_attribute", call<mc_set_attribute>},
+    {"delete", call<mc_delete>},
+    {"copy", call<mc_copy>},
+    {"move", call<mc_move>},
+    {"rotate", call<mc_rotate>},
+    {"scale", call<mc_scale>},
+    {"reverse", call<mc_reverse>},
+    {"offset", call<mc_offset>},
+    {"join", join},
+    {nullptr, nullptr},
+};
+
+// ---- What only the program gives ------------------------------------------------------------
+
+Run& run_of(lua_State* L) {
+    Run* run = Module::of(L).active();
+    if (run == nullptr || run->thread != L) {
+        luaL_error(L, "this can only be done while a command runs");
+    }
+    return *run;
+}
+
+int host_echo(lua_State* L) {
+    run_of(L).ctx->echo(luaL_checkstring(L, 1));
+    return 0;
+}
+
+int host_open(lua_State* L) {
+    const std::string path = file_inside(Module::of(L).info().folder, luaL_checkstring(L, 1));
+    if (path.empty()) {
+        return luaL_error(L, "the module has no file \"%s\"", lua_tostring(L, 1));
+    }
+    return push_doc(L, [&] { return mc_open(path.c_str()); });
+}
+
+int host_place(lua_State* L) {
+    const mc_doc* d = doc_at(L, 1);
+    const core::Vec2 at{luaL_checknumber(L, 2), luaL_checknumber(L, 3)};
+    Run& run = run_of(L);
+    core::io::Document document = core::io::document_from_store(d->store);
+    document.display_units = run.ctx->units(); // the drawing's own: nothing to convert
+    core::PasteDocumentCommand paste;
+    paste.native_text = core::io::serialize_native(document);
+    paste.at = at;
+    paste.group = run.ctx->group_id();
+    paste.base = core::Vec2{};
+    paste.place = true;
+    run.ctx->submit(std::move(paste));
+    return 0;
+}
+
+std::string number_text(double v) { return core::format_double_g(v, 15); }
+
+/// The lines a drawing shows, as pairs of points.
+std::vector<core::Vec2> outline_of(const mc_doc& d) {
+    core::RenderSnapshot snap;
+    core::build_render_snapshot(d.store, core::NativeKernel2D{}, snap, core::kDefaultTessTolerance, d.store.ltscale());
+    snap.line_vertices.resize(std::min(snap.line_vertices.size(), kLargestPreview));
+    return std::move(snap.line_vertices);
+}
+
+/// A form's values, by their keys.
+void push_values(lua_State* L, const std::vector<command::FormField>& fields) {
+    using Kind = command::FormField::Kind;
+    lua_createtable(L, 0, static_cast<int>(fields.size()));
+    for (const command::FormField& f : fields) {
+        switch (f.kind) {
+        case Kind::Text:
+        case Kind::Choice: lua_pushlstring(L, f.text.data(), f.text.size()); break;
+        case Kind::Number: lua_pushnumber(L, f.number); break;
+        case Kind::Check: lua_pushboolean(L, f.checked ? 1 : 0); break;
+        }
+        lua_setfield(L, -2, f.key.c_str());
+    }
+}
+
+/// The text of the field `key` of the table on top; `other` when there is none.
+std::string text_field(lua_State* L, const char* key, const char* other) {
+    lua_getfield(L, -1, key);
+    std::string s = luaL_optstring(L, -1, other);
+    lua_pop(L, 1);
+    return s;
+}
+
+std::vector<command::FormField> fields_at(lua_State* L, int i) {
+    static const char* const kinds[] = {"text", "number", "choice", "check"};
+    std::vector<command::FormField> out;
+    luaL_checktype(L, i, LUA_TTABLE);
+    const lua_Unsigned n = lua_rawlen(L, i);
+    luaL_argcheck(L, n > 0 && n <= 50, i, "a form has 1 to 50 fields");
+    for (lua_Unsigned k = 1; k <= n; ++k) {
+        lua_rawgeti(L, i, static_cast<lua_Integer>(k));
+        luaL_checktype(L, -1, LUA_TTABLE);
+        command::FormField f;
+        f.key = text_field(L, "key", "");
+        f.label = text_field(L, "label", f.key.c_str());
+        const std::string type = text_field(L, "type", "text");
+        const auto kind = std::find(std::begin(kinds), std::end(kinds), type);
+        if (f.key.empty() || kind == std::end(kinds)) {
+            luaL_error(L, "field %d of the form needs a key, and a type: text, number, choice or check", static_cast<int>(k));
+        }
+        f.kind = static_cast<command::FormField::Kind>(kind - std::begin(kinds));
+        if (f.kind == command::FormField::Kind::Choice) {
+            lua_getfield(L, -1, "choices");
+            luaL_checktype(L, -1, LUA_TTABLE);
+            const lua_Unsigned c = lua_rawlen(L, -1);
+            for (lua_Unsigned j = 1; j <= c; ++j) {
+                lua_rawgeti(L, -1, static_cast<lua_Integer>(j));
+                f.choices.emplace_back(luaL_checkstring(L, -1));
+                lua_pop(L, 1);
+            }
+            lua_pop(L, 1);
+            if (f.choices.empty()) {
+                luaL_error(L, "field %s of the form has no choices", f.key.c_str());
+            }
+        }
+        lua_getfield(L, -1, "default");
+        if (f.kind == command::FormField::Kind::Check) {
+            f.checked = lua_toboolean(L, -1) != 0;
+        } else if (f.kind == command::FormField::Kind::Number) {
+            f.number = luaL_optnumber(L, -1, 0.0);
+        } else {
+            f.text = luaL_optstring(L, -1, f.choices.empty() ? "" : f.choices.front().c_str());
+        }
+        lua_pop(L, 2);
+        out.push_back(std::move(f));
+    }
+    return out;
+}
+
+int host_text_width(lua_State* L) {
+    lua_pushnumber(L, core::text::text_width(luaL_checkstring(L, 1), luaL_checknumber(L, 2)));
+    return 1;
+}
+
+/// Gives the script what the user answered; in the script's thread, where an error is caught.
+int answered(lua_State* L, int /*status*/, lua_KContext /*context*/) {
+    const Answer& a = run_of(L).answer;
+    if (a.point) {
+        lua_pushnumber(L, a.point->x);
+        lua_pushnumber(L, a.point->y);
+        return 2;
+    }
+    if (a.number) {
+        lua_pushnumber(L, *a.number);
+        return 1;
+    }
+    if (a.text) {
+        lua_pushlstring(L, a.text->data(), a.text->size());
+        return 1;
+    }
+    if (a.fields) {
+        push_values(L, *a.fields);
+        return 1;
+    }
+    lua_pushnil(L);
+    return 1;
+}
+
+int host_ask(lua_State* L) {
+    static const char* const kinds[] = {"point", "number", "text", "choice", "form", nullptr};
+    const int kind = luaL_checkoption(L, 1, nullptr, kinds);
+    Request r;
+    r.kind = static_cast<Request::Kind>(kind + 1);
+    r.prompt = luaL_checkstring(L, 2);
+    std::replace_if(r.prompt.begin(), r.prompt.end(), [](unsigned char c) { return c < 0x20; }, ' ');
+    while (!r.prompt.empty() && (r.prompt.back() == ' ' || r.prompt.back() == ':')) {
+        r.prompt.pop_back();
+    }
+    switch (r.kind) {
+    case Request::Kind::Point:
+        if (!lua_isnoneornil(L, 3)) {
+            r.from = core::Vec2{luaL_checknumber(L, 3), luaL_checknumber(L, 4)};
+        }
+        if (!lua_isnoneornil(L, 5)) {
+            r.outline = outline_of(*doc_at(L, 5));
+        }
+        break;
+    case Request::Kind::Number:
+        if (!lua_isnoneornil(L, 3)) {
+            r.default_number = luaL_checknumber(L, 3);
+            r.default_text = number_text(*r.default_number);
+            r.has_default = true;
+        }
+        break;
+    case Request::Kind::Text:
+        if (!lua_isnoneornil(L, 3)) {
+            r.default_text = luaL_checkstring(L, 3);
+            r.has_default = true;
+        }
+        break;
+    case Request::Kind::Choice: {
+        luaL_checktype(L, 3, LUA_TTABLE);
+        const lua_Unsigned n = lua_rawlen(L, 3);
+        for (lua_Unsigned k = 1; k <= n; ++k) {
+            lua_rawgeti(L, 3, static_cast<lua_Integer>(k));
+            r.choices.emplace_back(luaL_checkstring(L, -1));
+            lua_pop(L, 1);
+        }
+        luaL_argcheck(L, !r.choices.empty(), 3, "no choices");
+        if (!lua_isnoneornil(L, 4)) {
+            r.default_text = luaL_checkstring(L, 4);
+            r.has_default = true;
+        }
+        break;
+    }
+    case Request::Kind::Form:
+        r.fields = fields_at(L, 3);
+        if (!lua_isnoneornil(L, 4)) {
+            luaL_checktype(L, 4, LUA_TFUNCTION);
+            lua_pushvalue(L, 4);
+            r.draw = luaL_ref(L, LUA_REGISTRYINDEX);
+        }
+        break;
+    case Request::Kind::None: break;
+    }
+    run_of(L).request = std::move(r);
+    return lua_yieldk(L, 0, 0, answered);
+}
+
+constexpr luaL_Reg kHost[] = {
+    {"echo", host_echo}, {"open", host_open}, {"place", host_place}, {"ask", host_ask}, {"text_width", host_text_width}, {nullptr, nullptr},
+};
+
+/// Leaves the script `path` as a function on the stack; its text only, never compiled code.
+void load_script(lua_State* L, const std::string& path, const std::string& name) {
+    std::string text;
+    {
+        std::ifstream in(path, std::ios::binary | std::ios::ate);
+        const std::streamoff size = in ? static_cast<std::streamoff>(in.tellg()) : -1;
+        const bool fits = size >= 0 && static_cast<std::uint64_t>(size) <= kLargestScript;
+        if (fits) {
+            text.resize(static_cast<std::size_t>(size));
+            in.seekg(0);
+            in.read(text.data(), size);
+        }
+        if (!fits || !in) {
+            luaL_error(L, "%s could not be read", name.c_str());
+        }
+    }
+    if (luaL_loadbufferx(L, text.data(), text.size(), ("=" + name).c_str(), "t") != LUA_OK) {
+        lua_error(L);
+    }
+}
+
+/// require "parts.list": the module's own parts/list.lua, run once.
+int host_require(lua_State* L) {
+    std::string name = luaL_checkstring(L, 1);
+    lua_settop(L, 1);
+    luaL_getsubtable(L, LUA_REGISTRYINDEX, LUA_LOADED_TABLE);
+    if (lua_getfield(L, 2, name.c_str()) != LUA_TNIL) {
+        return 1;
+    }
+    lua_pop(L, 1);
+    std::string file = name;
+    std::replace(file.begin(), file.end(), '.', '/');
+    file += ".lua";
+    const std::string path = file_inside(Module::of(L).info().folder, file);
+    if (path.empty()) {
+        return luaL_error(L, "the module has no file \"%s\"", file.c_str());
+    }
+    load_script(L, path, file);
+    lua_pushvalue(L, 1);
+    lua_call(L, 1, 1);
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_pushboolean(L, 1);
+    }
+    lua_pushvalue(L, -1);
+    lua_setfield(L, 2, name.c_str());
+    return 1;
+}
+
+bool Module::guarded(const std::function<void(lua_State*)>& body, std::string& error) {
+    lua_State* L = state_;
+    const int top = lua_gettop(L);
+    lua_pushcfunction(L, [](lua_State* s) {
+        (*static_cast<const std::function<void(lua_State*)>*>(lua_touserdata(s, 1)))(s);
+        return 0;
+    });
+    lua_pushlightuserdata(L, const_cast<void*>(static_cast<const void*>(&body)));
+    const bool good = lua_pcall(L, 1, 0, 0) == LUA_OK;
+    if (!good) {
+        error = lua_type(L, -1) == LUA_TSTRING ? lua_tostring(L, -1) : "an error without a message";
+    }
+    lua_settop(L, top);
+    return good;
+}
+
+void Module::set_up(lua_State* L) {
+    luaL_checkstack(L, 20, nullptr);
+    for (const luaL_Reg& lib : {luaL_Reg{LUA_GNAME, luaopen_base}, luaL_Reg{LUA_TABLIBNAME, luaopen_table},
+                                luaL_Reg{LUA_STRLIBNAME, luaopen_string}, luaL_Reg{LUA_MATHLIBNAME, luaopen_math},
+                                luaL_Reg{LUA_UTF8LIBNAME, luaopen_utf8}}) {
+        luaL_requiref(L, lib.name, lib.func, 1);
+        lua_pop(L, 1);
+    }
+    // Nothing that reads a file of its own choosing or runs code that was not checked.
+    for (const char* name : {"dofile", "loadfile", "load"}) {
+        lua_pushnil(L);
+        lua_setglobal(L, name);
+    }
+    lua_getglobal(L, LUA_STRLIBNAME);
+    lua_pushnil(L);
+    lua_setfield(L, -2, "dump");
+    lua_pop(L, 1);
+    lua_pushcfunction(L, host_require);
+    lua_setglobal(L, "require");
+
+    luaL_newmetatable(L, kDocType);
+    lua_pushcfunction(L, close_doc);
+    lua_setfield(L, -2, "__gc");
+    lua_pushboolean(L, 0);
+    lua_setfield(L, -2, "__metatable");
+    lua_pop(L, 1);
+
+    if (luaL_loadbufferx(L, kPrelude, sizeof kPrelude - 1, "=musacad", "t") != LUA_OK) {
+        lua_error(L);
+    }
+    luaL_newlib(L, kApi);
+    luaL_newlib(L, kHost);
+    lua_call(L, 2, 2);
+    lua_setglobal(L, "ask");
+    lua_getfield(L, -1, "echo");
+    lua_setglobal(L, "print");
+    lua_setglobal(L, "cad");
+
+    const std::string main = file_inside(info_.folder, "main.lua");
+    if (main.empty()) {
+        luaL_error(L, "there is no main.lua");
+    }
+    load_script(L, main, "main.lua");
+    lua_call(L, 0, 1);
+    if (!lua_istable(L, -1)) {
+        luaL_error(L, "main.lua does not return its commands");
+    }
+    commands_ = luaL_ref(L, LUA_REGISTRYINDEX);
+}
+
+bool Module::load(std::string& error) {
+    if (state_ != nullptr) {
+        return true;
+    }
+    used_ = 0;
+    state_ = lua_newstate(allocate, this);
+    if (state_ == nullptr) {
+        error = "not enough memory";
+        return false;
+    }
+    *static_cast<Module**>(lua_getextraspace(state_)) = this;
+    start_clock(state_);
+    if (!guarded([this](lua_State* L) { set_up(L); }, error)) {
+        lua_close(state_); // the next start reads the scripts again, mended perhaps
+        state_ = nullptr;
+        return false;
+    }
+    return true;
+}
+
+bool Module::begin(const std::string& command, Run& run, std::string& error) {
+    if (!load(error)) {
+        return false;
+    }
+    start_clock(state_);
+    return guarded(
+        [&](lua_State* L) {
+            lua_rawgeti(L, LUA_REGISTRYINDEX, commands_);
+            if (lua_getfield(L, -1, command.c_str()) != LUA_TFUNCTION) {
+                luaL_error(L, "main.lua has no function %s", command.c_str());
+            }
+            run.thread = lua_newthread(L);
+            run.ref = luaL_ref(L, LUA_REGISTRYINDEX);
+            lua_xmove(L, run.thread, 1);
+        },
+        error);
+}
+
+Module::Step Module::step(Run& run, std::string& error) {
+    Run* const before = std::exchange(active_, &run);
+    forget(run.request.draw);
+    run.request = Request{};
+    start_clock(run.thread);
+    int results = 0;
+    const int status = lua_resume(run.thread, state_, 0, &results);
+    active_ = before;
+    if (status == LUA_YIELD) {
+        return Step::Asks;
+    }
+    if (status == LUA_OK) {
+        return Step::Ended;
+    }
+    error = lua_type(run.thread, -1) == LUA_TSTRING ? lua_tostring(run.thread, -1) : "an error without a message";
+    return Step::Failed;
+}
+
+void Module::forget(int& function) {
+    if (state_ != nullptr && function != LUA_NOREF) {
+        luaL_unref(state_, LUA_REGISTRYINDEX, function);
+    }
+    function = LUA_NOREF;
+}
+
+std::vector<core::Vec2> Module::draw(int function, const std::vector<command::FormField>& values) {
+    std::vector<core::Vec2> out;
+    std::string ignored; // a value half typed can be one the script cannot draw
+    start_clock(state_);
+    (void)guarded(
+        [&](lua_State* L) {
+            lua_rawgeti(L, LUA_REGISTRYINDEX, function);
+            push_values(L, values);
+            lua_call(L, 1, 1);
+            if (!lua_isnoneornil(L, -1)) {
+                out = outline_of(*doc_at(L, -1));
+            }
+        },
+        ignored);
+    return out;
+}
+
+void Module::end(Run& run) {
+    forget(run.request.draw);
+    if (run.thread == nullptr) {
+        return;
+    }
+    start_clock(run.thread);
+    lua_closethread(run.thread, state_);
+    luaL_unref(state_, LUA_REGISTRYINDEX, run.ref);
+    run.thread = nullptr;
+}
+
+// ---- The command ----------------------------------------------------------------------------
+
+std::string trim(const std::string& s) {
+    const auto space = [](unsigned char c) { return std::isspace(c) != 0; };
+    const auto a = std::find_if_not(s.begin(), s.end(), space);
+    const auto b = std::find_if_not(s.rbegin(), std::make_reverse_iterator(a), space).base();
+    return {a, b};
+}
+
+bool starts_with_no_case(const std::string& s, const std::string& prefix) {
+    return s.size() >= prefix.size() && std::equal(prefix.begin(), prefix.end(), s.begin(), [](unsigned char a, unsigned char b) {
+               return std::tolower(a) == std::tolower(b);
+           });
+}
+
+class ModuleCommand final : public command::ICommand {
+public:
+    ModuleCommand(std::shared_ptr<Module> module, std::string name) : module_(std::move(module)), name_(std::move(name)) {}
+    ~ModuleCommand() override { module_->end(run_); }
+    ModuleCommand(const ModuleCommand&) = delete;
+    ModuleCommand& operator=(const ModuleCommand&) = delete;
+
+    [[nodiscard]] std::string name() const override { return name_; }
+    [[nodiscard]] bool done() const override { return done_; }
+    [[nodiscard]] bool free_text() const override {
+        const Request& r = run_.request;
+        return !done_ && (r.kind == Request::Kind::Text ||
+                          (r.kind == Request::Kind::Form && r.fields[field_].kind == command::FormField::Kind::Text));
+    }
+
+    void start(command::CommandContext& ctx) override {
+        ctx.clear_last_point();
+        std::string error;
+        if (!module_->begin(name_, run_, error)) {
+            fail(ctx, error);
+            return;
+        }
+        go_on(ctx, {});
+    }
+    void cancel(command::CommandContext& ctx) override {
+        ctx.clear_preview();
+        module_->end(run_);
+        done_ = true;
+    }
+    void input(command::CommandContext& ctx, const std::string& text) override;
+
+private:
+    void fail(command::CommandContext& ctx, const std::string& error) {
+        ctx.echo(module_->info().name + ": " + error);
+        ctx.clear_preview();
+        done_ = true;
+    }
+    /// The form in its window, or its first field at the command line.
+    void ask_form(command::CommandContext& ctx) {
+        const Request& r = run_.request;
+        command::Form form{r.prompt, r.fields, {}};
+        if (r.draw != LUA_NOREF) {
+            form.preview = [this](const std::vector<command::FormField>& v) { return module_->draw(run_.request.draw, v); };
+        }
+        const int answer = ctx.view() != nullptr ? ctx.view()->form_dialog(form) : -1;
+        if (answer < 0) {
+            field_ = 0;
+            ask_field(ctx);
+            return;
+        }
+        Answer a;
+        if (answer == 1) {
+            a.fields = std::move(form.fields);
+        }
+        go_on(ctx, std::move(a));
+    }
+    void ask_field(command::CommandContext& ctx) {
+        const command::FormField& f = run_.request.fields[field_];
+        std::string line = f.label;
+        std::string now = f.text;
+        if (f.kind == command::FormField::Kind::Number) {
+            now = number_text(f.number);
+        } else if (f.kind == command::FormField::Kind::Check) {
+            line += " [Yes/No]";
+            now = f.checked ? "Yes" : "No";
+        }
+        for (std::size_t i = 0; i < f.choices.size(); ++i) {
+            line += (i == 0 ? " [" : "/") + f.choices[i];
+        }
+        ctx.set_prompt(line + (f.choices.empty() ? "" : "]") + " <" + now + ">: ");
+    }
+    /// One field typed; false when it is asked again.
+    bool take_field(command::CommandContext& ctx, const std::string& text);
+
+    void go_on(command::CommandContext& ctx, Answer answer) {
+        run_.ctx = &ctx;
+        run_.answer = std::move(answer);
+        ctx.clear_preview();
+        std::string error;
+        const Module::Step step = module_->step(run_, error);
+        run_.ctx = nullptr;
+        if (step == Module::Step::Failed) {
+            fail(ctx, error);
+        } else if (step == Module::Step::Ended) {
+            done_ = true;
+        } else {
+            prompt(ctx);
+        }
+    }
+    void prompt(command::CommandContext& ctx) {
+        const Request& r = run_.request;
+        if (r.kind == Request::Kind::Form) {
+            ask_form(ctx);
+            return;
+        }
+        std::string line = r.prompt;
+        for (std::size_t i = 0; i < r.choices.size(); ++i) {
+            line += (i == 0 ? " [" : "/") + r.choices[i];
+        }
+        if (!r.choices.empty()) {
+            line += "]";
+        }
+        if (r.has_default) {
+            line += " <" + r.default_text + ">";
+        }
+        if (r.from) {
+            ctx.set_last_point(*r.from);
+        }
+        command::PreviewSpec preview;
+        if (!r.outline.empty()) {
+            preview.kind = command::PreviewKind::Outline;
+            preview.points = r.outline;
+        } else if (r.from) {
+            preview.kind = command::PreviewKind::Segment;
+            preview.points = {*r.from};
+        }
+        if (preview.kind != command::PreviewKind::None) {
+            ctx.set_preview(std::move(preview));
+        }
+        ctx.set_prompt(line + ": ");
+    }
+
+    std::shared_ptr<Module> module_;
+    std::string name_;
+    Run run_;
+    std::size_t field_ = 0; ///< of a form asked at the command line
+    bool done_ = false;
+};
+
+/// The whole word, or a beginning only one of them has; empty, with why said, when neither.
+std::string choice_of(command::CommandContext& ctx, const std::vector<std::string>& choices, const std::string& typed) {
+    std::vector<std::string> found;
+    for (const std::string& c : choices) {
+        if (starts_with_no_case(c, typed)) {
+            if (c.size() == typed.size()) {
+                return c;
+            }
+            found.push_back(c);
+        }
+    }
+    if (found.size() != 1) {
+        ctx.echo(found.empty() ? "Invalid option keyword." : "Ambiguous response, please clarify...");
+        return {};
+    }
+    return found.front();
+}
+
+bool ModuleCommand::take_field(command::CommandContext& ctx, const std::string& text) {
+    using Kind = command::FormField::Kind;
+    command::FormField& f = run_.request.fields[field_];
+    const std::string typed = trim(text);
+    if (typed.empty()) {
+        return true; // as it is
+    }
+    switch (f.kind) {
+    case Kind::Text: f.text = typed == "." ? std::string() : text; return true; // "." for none
+    case Kind::Number:
+        if (!command::parse_number(typed, f.number)) {
+            ctx.echo("Requires a number.");
+            return false;
+        }
+        return true;
+    case Kind::Choice:
+    case Kind::Check: {
+        const std::string c = choice_of(ctx, f.kind == Kind::Check ? std::vector<std::string>{"Yes", "No"} : f.choices, typed);
+        if (c.empty()) {
+            return false;
+        }
+        (f.kind == Kind::Check ? void(f.checked = c == "Yes") : void(f.text = c));
+        return true;
+    }
+    }
+    return true;
+}
+
+void ModuleCommand::input(command::CommandContext& ctx, const std::string& text) {
+    const Request& r = run_.request;
+    const std::string typed = trim(text);
+    Answer answer;
+    switch (r.kind) {
+    case Request::Kind::Point:
+        if (!typed.empty()) {
+            answer.point = command::read_point_input(ctx, text);
+            if (!answer.point) {
+                return; // asked again
+            }
+            ctx.set_last_point(*answer.point);
+        }
+        break;
+    case Request::Kind::Number: {
+        double value = 0.0;
+        if (typed.empty()) {
+            answer.number = r.default_number;
+        } else if (command::parse_number(typed, value)) {
+            answer.number = value;
+        } else {
+            ctx.echo("Requires a number.");
+            return;
+        }
+        break;
+    }
+    case Request::Kind::Text:
+        if (!typed.empty()) {
+            answer.text = text;
+        } else if (r.has_default) {
+            answer.text = r.default_text;
+        }
+        break;
+    case Request::Kind::Choice: {
+        if (typed.empty()) {
+            if (r.has_default) {
+                answer.text = r.default_text;
+            }
+            break;
+        }
+        const std::string c = choice_of(ctx, r.choices, typed);
+        if (c.empty()) {
+            return;
+        }
+        answer.text = c;
+        break;
+    }
+    case Request::Kind::Form:
+        if (take_field(ctx, text) && ++field_ == r.fields.size()) {
+            answer.fields = r.fields;
+            break;
+        }
+        ask_field(ctx);
+        return;
+    case Request::Kind::None: return;
+    }
+    go_on(ctx, std::move(answer));
+}
+
+} // namespace
+
+std::string add_module(command::CommandRegistry& registry, const ModuleInfo& info) {
+    for (const ModuleCommandInfo& c : info.commands) {
+        for (const std::string& key : {c.name, c.alias}) {
+            if (!key.empty() && registry.contains(key)) {
+                return info.name + ": there is a command " + key + " already";
+            }
+        }
+    }
+    const auto module = std::make_shared<Module>(info);
+    for (const ModuleCommandInfo& c : info.commands) {
+        const std::string name = c.name;
+        (void)registry.register_module_command(
+            command::CommandInfo{name, c.alias.empty() ? name : c.alias, c.icon, c.description},
+            [module, name] { return std::make_unique<ModuleCommand>(module, name); });
+    }
+    return {};
+}
+
+} // namespace musacad::modules

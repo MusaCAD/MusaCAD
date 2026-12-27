@@ -28,7 +28,7 @@ bool is_ours(std::string_view a) {
     return a == "--help" || a == "-h" || a == "--version" || a == "-v" || a == "--check" ||
            a == "--plot" || a == "--paper" || a == "--portrait" || a == "--landscape" ||
            a == "--scale" || a == "--fit" || a == "--window" || a == "--extents" ||
-           a == "--monochrome" || a == "--plot-style" || a == "--frames" || a == "--layouts" || a == "--order" || a == "--name-by" || a == "--dpi" || a == "--size" || a == "--background" || a == "--json" || a == "--lines" || a == "--script" || a == "--dump-wiki-data";
+           a == "--monochrome" || a == "--plot-style" || a == "--frames" || a == "--layouts" || a == "--order" || a == "--name-by" || a == "--dpi" || a == "--size" || a == "--background" || a == "--json" || a == "--lines" || a == "--script" || a == "--dump-wiki-data" || a == "--module";
 }
 
 /// Parses "1:5" (or "1/5", or a bare "0.2") into plotted-mm per drawing-unit.
@@ -138,6 +138,19 @@ CliOptions parse_cli(int argc, const char* const* argv) {
         value = argv[++i];
         return true;
     };
+
+    if (argc > 1 && argv[1] != nullptr && std::string_view(argv[1]) == "--module") {
+        const auto word = [&](int i) { return i < argc && argv[i] != nullptr ? std::string(argv[i]) : std::string(); };
+        o.mode = CliOptions::Mode::Module;
+        o.module_action = word(2);
+        o.module_argument = word(3);
+        const bool list = o.module_action == "list";
+        if ((!list && o.module_action != "install" && o.module_action != "remove") || argc > (list ? 3 : 4) ||
+            (!list && o.module_argument.empty())) {
+            o.error = "--module takes list, install <zip or folder> or remove <id>";
+        }
+        return o;
+    }
 
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i] != nullptr ? argv[i] : "";
@@ -472,6 +485,8 @@ std::string help_text() {
            "  musacad --dump-wiki-data <out.json>\n"
            "                                   write the commands, ribbon and keyboard\n"
            "                                   shortcuts as JSON, for the documentation\n"
+           "  musacad --module list | install <zip or folder> | remove <id>\n"
+           "                                   the modules that add commands\n"
            "  musacad --help                   show this help\n"
            "  musacad --version                show the version\n"
            "\n"

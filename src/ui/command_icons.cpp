@@ -6,6 +6,7 @@
 #include <QBuffer>
 #include <QByteArray>
 #include <QColor>
+#include <QDir>
 #include <QFile>
 #include <QHash>
 #include <QImage>
@@ -133,7 +134,8 @@ QIcon ribbon_icon(const QString& asset_path) {
     QString res = asset_path;
     const int slash = res.indexOf(QLatin1Char('/'));
     if (slash >= 0) {
-        res = QStringLiteral(":/") + res.mid(slash + 1);
+        res = QDir::isAbsolutePath(asset_path) ? asset_path // a module's own
+                                               : QStringLiteral(":/") + res.mid(slash + 1);
     }
     QIcon icon;
     QFile f(res);

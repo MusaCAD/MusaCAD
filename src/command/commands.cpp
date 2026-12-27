@@ -161,8 +161,9 @@ std::optional<core::Vec2> read_point(CommandContext& ctx, const std::string& tex
     return p.point;
 }
 
-/// Circumcircle of three points. Returns false if (near) collinear.
 } // namespace
+
+std::optional<core::Vec2> read_point_input(CommandContext& ctx, const std::string& text) { return read_point(ctx, text); }
 
 // ---------------------------------------------------------------------------
 // LINE

@@ -295,7 +295,8 @@ set(_musacad_test_files
     test_spline_fit_points.cpp
     test_draw_order.cpp
     test_command_pages.cpp
-    test_dyn_layout.cpp)
+    test_dyn_layout.cpp
+    test_modules.cpp)
 
 set(_musacad_test_binaries "")
 list(LENGTH _musacad_test_files _musacad_n)
@@ -323,7 +324,9 @@ foreach(_t IN LISTS _musacad_test_binaries)
         musacad::cli
         musacad::render
         musacad::command
+        musacad::modules
         Catch2::Catch2WithMain)
+    target_compile_definitions(${_t} PRIVATE MUSACAD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
     musacad_enable_sanitizers(${_t})
 endforeach()
 

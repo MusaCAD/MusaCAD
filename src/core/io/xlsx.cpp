@@ -865,7 +865,17 @@ std::string format_excel_number(double value, std::string_view code, bool date19
     return s;
 }
 
-bool zip_entry(std::string_view archive, std::string_view name, std::string& out) {
+namespace {
+/// A file in a zip's directory.
+struct ZipFile {
+    std::string_view name;
+    std::uint16_t method = 0;
+    std::size_t packed = 0;
+    std::size_t header = 0; ///< where its own header is
+};
+
+/// The directory of a zip, up to where it is damaged; false when there is none.
+bool zip_directory(std::string_view archive, std::vector<ZipFile>& out) {
     // The end of central directory record, found from the end (a comment may follow it).
     if (archive.size() < 22) {
         return false;
@@ -883,40 +893,51 @@ bool zip_entry(std::string_view archive, std::string_view name, std::string& out
     }
     const std::size_t entries = le16(archive, eocd + 10);
     std::size_t at = le32(archive, eocd + 16);
-    for (std::size_t e = 0; e < entries; ++e) {
-        if (le32(archive, at) != 0x02014b50u) {
-            return false;
+    for (std::size_t e = 0; e < entries && le32(archive, at) == 0x02014b50u; ++e) {
+        const std::size_t nlen = le16(archive, at + 28);
+        if (at + 46 + nlen > archive.size()) {
+            break;
         }
-        const std::uint16_t method = le16(archive, at + 10);
-        const std::uint32_t csize = le32(archive, at + 20);
-        const std::uint16_t nlen = le16(archive, at + 28);
-        const std::uint16_t xlen = le16(archive, at + 30);
-        const std::uint16_t clen = le16(archive, at + 32);
-        const std::uint32_t local = le32(archive, at + 42);
-        if (at + 46 + static_cast<std::size_t>(nlen) > archive.size()) {
-            return false;
-        }
-        const std::string_view entry_name = archive.substr(at + 46, nlen);
-        at += 46 + static_cast<std::size_t>(nlen) + static_cast<std::size_t>(xlen) + static_cast<std::size_t>(clen);
-        if (entry_name != name) {
-            continue;
-        }
-        if (le32(archive, local) != 0x04034b50u) {
-            return false;
-        }
-        const std::size_t data = static_cast<std::size_t>(local) + 30 + static_cast<std::size_t>(le16(archive, local + 26)) +
-                                 static_cast<std::size_t>(le16(archive, local + 28));
-        if (data + csize > archive.size()) {
-            return false;
-        }
-        const std::string_view raw = archive.substr(data, csize);
-        if (method == 0) {
-            out.assign(raw);
-            return true;
-        }
-        return method == 8 && inflate(raw, out);
+        out.push_back({archive.substr(at + 46, nlen), le16(archive, at + 10), le32(archive, at + 20), le32(archive, at + 42)});
+        at += 46 + nlen + static_cast<std::size_t>(le16(archive, at + 30)) + static_cast<std::size_t>(le16(archive, at + 32));
     }
-    return false;
+    return true;
+}
+} // namespace
+
+std::vector<std::string> zip_names(std::string_view archive) {
+    std::vector<ZipFile> files;
+    (void)zip_directory(archive, files);
+    std::vector<std::string> out;
+    for (const ZipFile& f : files) {
+        out.emplace_back(f.name);
+    }
+    return out;
+}
+
+bool zip_entry(std::string_view archive, std::string_view name, std::string& out, std::size_t most) {
+    std::vector<ZipFile> files;
+    if (!zip_directory(archive, files)) {
+        return false;
+    }
+    const auto f = std::find_if(files.begin(), files.end(), [&](const ZipFile& z) { return z.name == name; });
+    if (f == files.end() || le32(archive, f->header) != 0x04034b50u) {
+        return false;
+    }
+    const std::size_t data = f->header + 30 + static_cast<std::size_t>(le16(archive, f->header + 26)) +
+                             static_cast<std::size_t>(le16(archive, f->header + 28));
+    if (data + f->packed > archive.size()) {
+        return false;
+    }
+    const std::string_view raw = archive.substr(data, f->packed);
+    if (f->method == 0) {
+        if (raw.size() > most) {
+            return false;
+        }
+        out.assign(raw);
+        return true;
+    }
+    return f->method == 8 && inflate(raw, out, most);
 }
 
 bool parse_xlsx(std::string_view bytes, std::vector<std::vector<std::string>>& rows, std::string& error,

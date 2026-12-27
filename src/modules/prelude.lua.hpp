@@ -1,0 +1,206 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (C) 2026 Pranay Kiran
+
+#pragma once
+
+namespace musacad::modules {
+
+/// What a module's scripts see, over the C API's functions (`mc`) and the program's (`host`).
+/// It leaves two tables: cad and ask.
+inline constexpr char kPrelude[] = R"lua(
+local mc, host = ...
+local cad, ask = {}, {}
+
+-- A point is {x = 1, y = 2} or {1, 2}.
+local function xy(p)
+    if type(p) ~= "table" then error("a point is needed, as {x, y}", 3) end
+    local x, y = p.x or p[1], p.y or p[2]
+    if type(x) ~= "number" or type(y) ~= "number" then error("a point is needed, as {x, y}", 3) end
+    return x, y
+end
+
+local Drawing, Entity, reads, writes = {}, {}, {}, {}
+Drawing.__index = Drawing
+
+local function entity(d, id)
+    if id == 0 then error(mc.last_error(), 3) end
+    return setmetatable({drawing = d, id = id}, Entity)
+end
+local function ok(result)
+    if result ~= 0 then error(mc.last_error(), 3) end
+end
+local function ids(list)
+    local out = {}
+    for i, e in ipairs(list) do
+        if getmetatable(e) ~= Entity then error("a list of objects is needed", 3) end
+        out[i] = e.id
+    end
+    return out
+end
+
+function reads.type(e) return mc.type_of(e.drawing.doc, e.id) end
+function reads.layer(e) return mc.get_layer(e.drawing.doc, e.id) end
+function reads.linetype(e) return mc.get_linetype(e.drawing.doc, e.id) end
+function reads.color(e) return mc.get_color(e.drawing.doc, e.id) end
+function reads.text(e) return mc.get_text(e.drawing.doc, e.id) end
+function reads.length(e) return mc.length(e.drawing.doc, e.id) end
+function reads.bounds(e)
+    local x1, y1, x2, y2 = mc.get_bounds(e.drawing.doc, e.id)
+    if not x1 then error(mc.last_error(), 3) end
+    return {x = x1, y = y1}, {x = x2, y = y2}
+end
+function writes.layer(e, v) ok(mc.set_layer(e.drawing.doc, e.id, v)) end
+function writes.linetype(e, v) ok(mc.set_linetype(e.drawing.doc, e.id, v)) end
+function writes.color(e, v) ok(mc.set_color(e.drawing.doc, e.id, v)) end
+
+local change = {}
+local function changed(e, id)
+    if id == 0 then error(mc.last_error(), 3) end
+    rawset(e, "id", id)
+    return e
+end
+function change:move(dx, dy) return changed(self, mc.move(self.drawing.doc, self.id, dx, dy)) end
+function change:rotate(angle, about)
+    local x, y = xy(about or {0, 0})
+    return changed(self, mc.rotate(self.drawing.doc, self.id, x, y, angle))
+end
+function change:scale(factor, about)
+    local x, y = xy(about or {0, 0})
+    return changed(self, mc.scale(self.drawing.doc, self.id, x, y, factor))
+end
+function change:reverse() return changed(self, mc.reverse(self.drawing.doc, self.id)) end
+function change:copy(dx, dy) return entity(self.drawing, mc.copy(self.drawing.doc, self.id, dx or 0, dy or 0)) end
+function change:offset(distance) return entity(self.drawing, mc.offset(self.drawing.doc, self.id, distance)) end
+function change:delete()
+    ok(mc.delete(self.drawing.doc, self.id))
+    rawset(self, "id", 0)
+end
+function change:attribute(tag, value)
+    if value == nil then return mc.get_attribute(self.drawing.doc, self.id, tag) end
+    ok(mc.set_attribute(self.drawing.doc, self.id, tag, value))
+end
+
+function Entity.__index(e, key)
+    if key == "bounds" then return function(s) return reads.bounds(s) end end
+    if reads[key] then return reads[key](e) end
+    return change[key]
+end
+function Entity.__newindex(e, key, value)
+    if not writes[key] then error("an object's " .. tostring(key) .. " cannot be set", 2) end
+    writes[key](e, value)
+end
+function Entity.__eq(a, b) return a.id == b.id and a.drawing == b.drawing end
+Entity.__metatable = Entity -- compared above, and not to be changed
+
+function Drawing:point(p) local x, y = xy(p) return entity(self, mc.add_point(self.doc, x, y)) end
+function Drawing:line(a, b)
+    local x1, y1 = xy(a)
+    local x2, y2 = xy(b)
+    return entity(self, mc.add_line(self.doc, x1, y1, x2, y2))
+end
+function Drawing:circle(c, r) local x, y = xy(c) return entity(self, mc.add_circle(self.doc, x, y, r)) end
+function Drawing:arc(c, r, from, to)
+    local x, y = xy(c)
+    return entity(self, mc.add_arc(self.doc, x, y, r, from, to))
+end
+function Drawing:polyline(points, options)
+    options = options or {}
+    local flat = {}
+    for _, p in ipairs(points) do
+        local x, y = xy(p)
+        flat[#flat + 1], flat[#flat + 2] = x, y
+    end
+    return entity(self, mc.add_polyline(self.doc, flat, options.bulges, options.closed or false))
+end
+function Drawing:ellipse(c, major, ratio, from, to)
+    local x, y = xy(c)
+    local mx, my = xy(major)
+    return entity(self, mc.add_ellipse(self.doc, x, y, mx, my, ratio, from or 0, to or 2 * math.pi))
+end
+function Drawing:text(p, s, options)
+    options = options or {}
+    local x, y = xy(p)
+    return entity(self, mc.add_text(self.doc, x, y, options.height or 2.5, options.angle or 0, tostring(s)))
+end
+function Drawing:linear_dimension(a, b, line)
+    local x1, y1 = xy(a)
+    local x2, y2 = xy(b)
+    local x, y = xy(line)
+    return entity(self, mc.add_linear_dimension(self.doc, x1, y1, x2, y2, x, y))
+end
+function Drawing:aligned_dimension(a, b, line)
+    local x1, y1 = xy(a)
+    local x2, y2 = xy(b)
+    local x, y = xy(line)
+    return entity(self, mc.add_aligned_dimension(self.doc, x1, y1, x2, y2, x, y))
+end
+function Drawing:attribute(p, tag, value, options)
+    options = options or {}
+    local x, y = xy(p)
+    return entity(self, mc.add_attribute_definition(self.doc, x, y, options.height or 2.5, tag, options.prompt or "",
+                                                    value or ""))
+end
+function Drawing:add_layer(name, color) ok(mc.add_layer(self.doc, name, color or 0xFFFFFF)) end
+function Drawing:set_layer(name) ok(mc.set_current_layer(self.doc, name)) end
+function Drawing:block(name, objects, base)
+    local x, y = xy(base or {0, 0})
+    ok(mc.define_block(self.doc, name, x, y, ids(objects)))
+end
+function Drawing:insert(name, p, options)
+    options = options or {}
+    local x, y = xy(p)
+    local s = options.scale or 1
+    local e = entity(self, mc.add_block_reference(self.doc, name, x, y, s, s, options.angle or 0))
+    for tag, value in pairs(options.attributes or {}) do e:attribute(tag, tostring(value)) end
+    return e
+end
+function Drawing:join(objects) return entity(self, mc.join(self.doc, ids(objects))) end
+function Drawing:group(name, objects) ok(mc.add_to_group(self.doc, name, ids(objects))) end
+function Drawing:objects()
+    local out = {}
+    for i = 1, mc.count(self.doc) do out[i] = entity(self, mc.entity_at(self.doc, i - 1)) end
+    return out
+end
+Drawing.__metatable = false
+
+--- A new drawing to draw in, put into the open one by cad.place.
+function cad.drawing() return setmetatable({doc = mc.new()}, Drawing) end
+--- One of the module's own drawings, such as "blocks/frame.musa".
+function cad.open(name) return setmetatable({doc = host.open(name)}, Drawing) end
+--- Puts a drawing's objects into the open one, its 0, 0 at the point.
+function cad.place(d, at)
+    local x, y = xy(at or {0, 0})
+    host.place(d.doc, x, y)
+end
+--- Writes a line in the command line.
+function cad.echo(text) host.echo(tostring(text)) end
+
+--- Each waits for the user. Enter alone gives the default, or nil.
+function ask.point(prompt, options)
+    options = options or {}
+    local from = nil
+    if options.from then from = {xy(options.from)} end
+    local x, y = host.ask("point", prompt, from and from[1], from and from[2], options.preview and options.preview.doc)
+    if x then return {x = x, y = y} end
+end
+function ask.number(prompt, default) return host.ask("number", prompt, default) end
+function ask.text(prompt, default) return host.ask("text", prompt, default) end
+function ask.choice(prompt, choices, default) return host.ask("choice", prompt, choices, default) end
+
+--- A window of values: fields = {{key = "width", label = "Width", type = "number", default = 40}, ...},
+--- type one of text, number, choice (with choices = {...}) and check. draw(values) can return a
+--- drawing to show while they change. Without a window each field is asked for at the command
+--- line, where a space ends an answer: keep the choices to one word. Gives the values by key, or nil when cancelled.
+function ask.form(title, fields, draw)
+    return host.ask("form", title, fields, draw and function(values)
+        local d = draw(values)
+        return d and d.doc
+    end)
+end
+--- How long a text is when drawn at a height.
+function cad.text_width(text, height) return host.text_width(tostring(text), height) end
+
+return cad, ask
+)lua";
+
+} // namespace musacad::modules

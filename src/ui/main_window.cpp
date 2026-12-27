@@ -147,6 +147,9 @@
 #include "musacad/core/properties_palette.hpp"
 #include "musacad/core/snap.hpp"
 #include "musacad/core/version.hpp"
+#include "module_windows.hpp"
+#include "musacad/modules/install.hpp"
+#include "musacad/modules/module_host.hpp"
 #include "musacad/ui/command_icons.hpp"
 #include "musacad/ui/command_line_widget.hpp"
 #include "musacad/ui/layer_dialog.hpp"
@@ -295,6 +298,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         viewport_, *fanout_);
     init_scripts();
     processor_->set_grid_spacing(10.0);
+    load_modules(); // before the aliases, which can be for a module's commands
     if (!developer_hook_active() && QFileInfo::exists(user_pgp_path())) {
         (void)load_user_aliases(); // the user's own command aliases
     }
@@ -373,6 +377,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             slot = &MainWindow::smart_plot;
         } else if (action == "PLOTTERMANAGER") {
             slot = &MainWindow::open_plotters;
+        } else if (action == "MODULES") {
+            slot = &MainWindow::open_modules;
         }
         if (slot != nullptr) {
             QTimer::singleShot(0, this, slot);
@@ -445,6 +451,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     });
     viewport_->set_field_dialog_callback([this](std::string& code) { return open_field_dialog(code); });
     viewport_->set_tolerance_dialog_callback([this](std::vector<std::string>& cells) { return open_tolerance_dialog(cells); });
+    viewport_->set_form_dialog_callback([this](command::Form& form) {
+        return developer_hook_active() ? -1 : run_form(this, form) ? 1 : 0;
+    });
     viewport_->set_choose_dialog_callback(
         [this](const std::string& title, const std::vector<std::string>& items, std::string& chosen) {
             if (developer_hook_active()) {
@@ -3784,9 +3793,33 @@ QString MainWindow::user_pgp_path() {
     return QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + QStringLiteral("/musacaduser.pgp");
 }
 
+void MainWindow::load_modules() {
+    // MUSACAD_MODULES: another folder, for someone writing one and for the tests.
+    if (developer_hook_active() && !qEnvironmentVariableIsSet("MUSACAD_MODULES")) {
+        return;
+    }
+    std::vector<std::string> problems;
+    modules_ = modules::find_modules(modules::modules_folder(), &problems);
+    for (const std::string& p : problems) {
+        command_widget_->append_line(p);
+    }
+    add_module_commands();
+}
+
+void MainWindow::add_module_commands() {
+    std::erase_if(modules_, [this](const modules::ModuleInfo& m) {
+        const std::string problem = modules::add_module(processor_->registry(), m);
+        if (!problem.empty()) {
+            command_widget_->append_line(problem);
+        }
+        return !problem.empty();
+    });
+}
+
 QString MainWindow::load_user_aliases() {
     if (user_aliases_applied_) {
         processor_->registry() = command::CommandRegistry::make_default(); // the ones taken out go
+        add_module_commands();
     }
     QFile f(user_pgp_path());
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
@@ -14389,6 +14422,8 @@ void MainWindow::open_batch_plot(bool smart) {
 void MainWindow::open_plotters() {
     open_plotter_manager(this);
 }
+
+void MainWindow::open_modules() { (void)open_modules_window(this); }
 
 void MainWindow::publish() {
     open_batch_plot(false);

@@ -84,6 +84,7 @@ struct ProbeView : command::ViewControl {
     bool window_action(const std::string& action) override { return ask("window:" + action); }
     int field_dialog(std::string& /*code*/) override { return ask_int("Field"); }
     int tolerance_dialog(std::vector<std::string>& /*cells*/) override { return ask_int("Geometric Tolerance"); }
+    int form_dialog(command::Form& /*form*/) override { return ask_int("Form"); }
     int choose_dialog(const std::string& title, const std::vector<std::string>& /*items*/, std::string& /*chosen*/) override {
         return ask_int(title);
     }

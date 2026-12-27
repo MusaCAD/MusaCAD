@@ -20,7 +20,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#if defined(_WIN32)
+#if defined(MUSACAD_STATIC) /* built into the program itself */
+#define MC_API
+#elif defined(_WIN32)
 #if defined(MUSACAD_LIBRARY_BUILD)
 #define MC_API __declspec(dllexport)
 #else

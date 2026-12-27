@@ -1544,6 +1544,9 @@ struct PasteDocumentCommand {
     bool load_only = false;
     /// The base point it was copied with (COPYBASE); none = its lower-left corner.
     std::optional<Vec2> base{};
+    /// What a module drew, not a paste: the clipboard and the selection stay as they are, and
+    /// objects on layer 0 go on the current layer.
+    bool place = false;
 };
 /// PASTECLIP's placement: the clip's objects drawn at `at` (by its base) until the paste,
 /// or no longer (`active` false). A rubber band only; the drawing is not touched.

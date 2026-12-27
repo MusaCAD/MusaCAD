@@ -1,0 +1,19 @@
+{
+  "id": "demo",
+  "name": "Demo",
+  "version": "1.0",
+  "api": 1,
+  "license": "MIT",
+  "commands": [
+    {"name": "DEMOPLATE", "alias": "DPL", "description": "Draws a plate with a hole."},
+    {"name": "DEMOASK", "description": "Asks one of everything."},
+    {"name": "DEMOFORM", "description": "Asks in a form."},
+    {"name": "DEMOBAD", "description": "Stops with an error."},
+    {"name": "DEMOLOOP", "description": "Never ends."},
+    {"name": "DEMOFULL", "description": "Takes all memory."},
+    {"name": "DEMOSAFE", "description": "Looks for what a script must not have."}
+  ],
+  "ribbon": [
+    {"tab": "Demo", "panel": "Plates", "commands": ["DEMOPLATE", "DEMOASK"]}
+  ]
+}

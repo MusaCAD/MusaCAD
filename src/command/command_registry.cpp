@@ -66,6 +66,25 @@ void CommandRegistry::register_command(std::initializer_list<std::string_view> a
     }
 }
 
+bool CommandRegistry::register_module_command(const CommandInfo& info, Factory factory) {
+    const std::string name = upper(info.name);
+    const std::string alias = upper(info.primary_alias);
+    if (name.empty() || contains(name) || (!alias.empty() && contains(alias))) {
+        return false;
+    }
+    for (const std::string& key : {alias, name}) {
+        if (key.empty() || table_.contains(key)) {
+            continue; // no short form, or the same as the name
+        }
+        table_[key] = factory;
+        info_[key] = info;
+        standard_table_[key] = factory;
+        standard_info_[key] = info;
+        entries_.push_back(CommandSuggestion{key, name, info.description});
+    }
+    return true;
+}
+
 bool CommandRegistry::add_alias(std::string_view alias, std::string_view command) {
     const std::string key = upper(alias);
     const auto token = command_token(command);
@@ -363,6 +382,8 @@ CommandRegistry CommandRegistry::make_default() {
         "assets/ribbon/plot.svg", "Plot the layouts and drawings chosen in one go: to one PDF, a PDF each or a printer.");
     file_cmd({"SMARTPLOT"}, "SMARTPLOT", "assets/ribbon/plot.svg",
              "Find the sheets of a drawing by their title block frames and plot them all, each at its own paper and scale.");
+    file_cmd({"MODULES"}, "MODULES", "assets/ribbon/settings.svg",
+             "Install, see and remove modules, which add commands for one kind of work.");
     file_cmd({"PLOTTERMANAGER"}, "PLOTTERMANAGER", "assets/ribbon/settings.svg",
              "Make and edit plotters: a printer or PDF files, with paper sizes of its own.");
     reg({"PREVIEW", "PRE"}, [] { return std::make_unique<PlotPreviewCommand>(); }, "assets/ribbon/preview.svg",
