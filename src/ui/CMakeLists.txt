@@ -35,6 +35,7 @@ add_library(musacad_ui STATIC
     batch_plot_dialog.cpp
     batch_plot_tests.cpp
     module_window_tests.cpp
+    module_registry.cpp
     module_windows.cpp
     plotters.cpp
     parameters_dialog.cpp
@@ -82,6 +83,7 @@ target_link_libraries(musacad_ui
         Qt6::Widgets
         Qt6::PrintSupport
     PRIVATE
+        musacad_monocypher
         Qt6::OpenGL
         Qt6::Network)
 

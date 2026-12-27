@@ -123,6 +123,31 @@ bool write_files(const std::vector<File>& files, const QString& folder) {
     });
 }
 
+/// The files of the module in `source` as `folder`, read as it will be when it is installed.
+bool unpack(const std::string& source, const QString& folder, ModuleInfo& out, std::string& error) {
+    const QFileInfo from(QString::fromStdString(source));
+    std::vector<File> files;
+    if (!from.exists()) {
+        error = "there is no " + source;
+        return false;
+    }
+    if (!(from.isDir() ? read_folder(from.absoluteFilePath(), files, error) : read_zip(from.absoluteFilePath(), files, error))) {
+        return false;
+    }
+    if (!write_files(files, folder)) {
+        error = "the files cannot be written to " + QFileInfo(folder).absolutePath().toStdString();
+        return false;
+    }
+    if (!read_module(folder.toStdString(), out, error)) {
+        return false;
+    }
+    if (file_inside(folder.toStdString(), "main.lua").empty()) {
+        error = "there is no main.lua";
+        return false;
+    }
+    return true;
+}
+
 /// The folder a module is in; a link to one being written is taken away as a link.
 bool take_away(const QString& path) {
     return QFileInfo(path).isSymLink() ? QFile::remove(path) : QDir(path).removeRecursively();
@@ -136,18 +161,32 @@ std::string modules_folder() {
         .toStdString();
 }
 
+std::string capabilities_text(const Capabilities& can) {
+    std::string out;
+    for (const auto& [does, text] : {std::pair{can.draw, "adds objects"}, {can.read, "reads objects"}, {can.erase, "erases objects"}}) {
+        if (does) {
+            out += (out.empty() ? "" : ", ") + std::string(text);
+        }
+    }
+    return out.empty() ? "nothing" : out;
+}
+
+bool inspect_module(const std::string& source, ModuleInfo& out, std::string& error) {
+    const QTemporaryDir fresh;
+    if (!fresh.isValid()) {
+        error = "there is no room for temporary files";
+        return false;
+    }
+    if (!unpack(source, fresh.filePath(QStringLiteral("module")), out, error)) {
+        return false;
+    }
+    out.folder.clear(); // gone when this returns
+    return true;
+}
+
 bool install_module(const std::string& source, const std::string& folder, ModuleInfo& out, std::string& before,
                     std::string& error) {
     before.clear();
-    const QFileInfo from(QString::fromStdString(source));
-    std::vector<File> files;
-    if (!from.exists()) {
-        error = "there is no " + source;
-        return false;
-    }
-    if (!(from.isDir() ? read_folder(from.absoluteFilePath(), files, error) : read_zip(from.absoluteFilePath(), files, error))) {
-        return false;
-    }
     const QDir root(QString::fromStdString(folder));
     if (!root.mkpath(QStringLiteral("."))) {
         error = "the folder " + folder + " cannot be made";
@@ -156,15 +195,11 @@ bool install_module(const std::string& source, const std::string& folder, Module
     // Written beside the others first, read as it will be, then put in place with a rename.
     QTemporaryDir fresh(root.filePath(QStringLiteral(".installing-XXXXXX")));
     const QString written = fresh.filePath(QStringLiteral("module"));
-    if (!fresh.isValid() || !write_files(files, written)) {
+    if (!fresh.isValid()) {
         error = "the files cannot be written to " + folder;
         return false;
     }
-    if (!read_module(written.toStdString(), out, error)) {
-        return false;
-    }
-    if (file_inside(written.toStdString(), "main.lua").empty()) {
-        error = "there is no main.lua";
+    if (!unpack(source, written, out, error)) {
         return false;
     }
     std::vector<QString> old; // the module's folder, and one put there by hand under another name
@@ -226,11 +261,7 @@ bool module_command_line(const std::string& action, const std::string& argument,
             for (std::size_t i = 0; i < m.commands.size(); ++i) {
                 message += (i == 0 ? ": " : ", ") + m.commands[i].name;
             }
-            message += "\n    drawing: ";
-            message += m.can.draw ? "adds objects" : "adds nothing";
-            message += m.can.read ? ", reads objects" : "";
-            message += m.can.erase ? ", erases objects" : "";
-            message += "\n";
+            message += "\n    in the drawing: " + capabilities_text(m.can) + "\n";
         }
         for (const std::string& p : problems) {
             message += "not used: " + p + "\n";
@@ -249,7 +280,7 @@ bool module_command_line(const std::string& action, const std::string& argument,
         }
         message = m.name + " " + m.version + " is installed" +
                   (before.empty() ? "" : before == m.version ? " again" : " in place of " + before) +
-                  ". It is there the next time Musa CAD starts.\n";
+                  ". It is there the next time Musa CAD starts.\nIn the drawing: " + capabilities_text(m.can) + "\n";
         return true;
     }
     if (!remove_module(argument, folder, error)) {

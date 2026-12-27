@@ -325,6 +325,8 @@ foreach(_t IN LISTS _musacad_test_binaries)
         musacad::render
         musacad::command
         musacad::modules
+        musacad_monocypher
+        Qt6::Core
         Catch2::Catch2WithMain)
     target_compile_definitions(${_t} PRIVATE MUSACAD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
     musacad_enable_sanitizers(${_t})

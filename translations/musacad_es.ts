@@ -23022,8 +23022,56 @@ Descarga %2</translation>
         <translation type="unfinished">La actualización se ha pospuesto. El instalador está listo en %1; haga clic en Instalar para continuar.</translation>
     </message>
     <message>
+        <source>Modules published by MusaCAD. The list comes from GitHub when you open this tab.</source>
+        <translation type="unfinished">Módulos publicados por MusaCAD. La lista llega de GitHub al abrir esta pestaña.</translation>
+    </message>
+    <message>
         <source>Install</source>
         <translation type="unfinished">Instalar</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished">Actualizar lista</translation>
+    </message>
+    <message>
+        <source>It cannot be used: %1.</source>
+        <translation type="unfinished">No se puede usar: %1.</translation>
+    </message>
+    <message>
+        <source>Installed: %1</source>
+        <translation type="unfinished">Instalado: %1</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation type="unfinished">Actualizar</translation>
+    </message>
+    <message>
+        <source>Reading the list...</source>
+        <translation type="unfinished">Leyendo la lista...</translation>
+    </message>
+    <message>
+        <source>The list could not be read: %1.</source>
+        <translation type="unfinished">No se ha podido leer la lista: %1.</translation>
+    </message>
+    <message>
+        <source>The list was not used: %1.</source>
+        <translation type="unfinished">No se ha usado la lista: %1.</translation>
+    </message>
+    <message>
+        <source>The list is older than one seen before, so it was not used. Try again in a few minutes.</source>
+        <translation type="unfinished">La lista es más antigua que otra ya vista, así que no se ha usado. Vuelva a intentarlo en unos minutos.</translation>
+    </message>
+    <message>
+        <source>There are no modules yet.</source>
+        <translation type="unfinished">Aún no hay módulos.</translation>
+    </message>
+    <message>
+        <source>Downloading %1...</source>
+        <translation type="unfinished">Descargando %1...</translation>
+    </message>
+    <message>
+        <source>%1 is installed.</source>
+        <translation type="unfinished">%1 está instalado.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -23546,12 +23594,24 @@ Musa CAD se cerrará ahora.</translation>
         <translation type="unfinished">Licencia: %1</translation>
     </message>
     <message>
+        <source>Installed</source>
+        <translation type="unfinished">Instalados</translation>
+    </message>
+    <message>
         <source>Install a Module</source>
         <translation type="unfinished">Instalar un módulo</translation>
     </message>
     <message>
         <source>Modules (*.zip)</source>
         <translation type="unfinished">Módulos (*.zip)</translation>
+    </message>
+    <message>
+        <source>Install %1?</source>
+        <translation type="unfinished">¿Instalar %1?</translation>
+    </message>
+    <message>
+        <source>Available</source>
+        <translation type="unfinished">Disponibles</translation>
     </message>
     <message>
         <source>The module was not installed: %1.</source>

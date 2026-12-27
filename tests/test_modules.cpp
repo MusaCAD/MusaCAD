@@ -13,6 +13,8 @@
 #include <thread>
 #include <vector>
 
+#include <QByteArray>
+#include <QCryptographicHash>
 #include <catch2/catch_test_macros.hpp>
 
 #include "musacad/command/command_processor.hpp"
@@ -22,6 +24,8 @@
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/io/transmit.hpp"
 #include "musacad/modules/install.hpp"
+#include "musacad/modules/registry.hpp"
+#include "monocypher-ed25519.h"
 #include "musacad/modules/manifest.hpp"
 #include "musacad/modules/module_host.hpp"
 
@@ -506,4 +510,132 @@ TEST_CASE("A module is installed, replaced and removed", "[modules]") {
     REQUIRE(modules::remove_module("demo", folder, error));
     CHECK(modules::find_modules(folder).empty());
     CHECK(fs::exists(place.root / "a.zip"));
+}
+
+TEST_CASE("What a module does is known before it is installed", "[modules]") {
+    modules::ModuleInfo m;
+    std::string error;
+    REQUIRE(modules::inspect_module(demo_folder() + "/demo", m, error));
+    CHECK(m.name == "Demo");
+    CHECK(m.folder.empty());
+    CHECK(modules::capabilities_text(m.can) == "adds objects, reads objects, erases objects");
+    CHECK(modules::capabilities_text({}) == "nothing");
+    CHECK_FALSE(modules::inspect_module(demo_folder() + "/nothing", m, error));
+}
+
+namespace {
+/// A list of modules, signed with a key of the test's own.
+struct SignedList {
+    std::uint8_t secret[64] = {};
+    std::string key;
+    explicit SignedList(std::uint8_t first = 1) {
+        std::uint8_t seed[32] = {first};
+        std::uint8_t pub[32] = {};
+        crypto_ed25519_key_pair(secret, pub, seed);
+        key = QByteArray(reinterpret_cast<const char*>(pub), 32).toHex().toStdString();
+    }
+    [[nodiscard]] std::string sign(const std::string& list) const {
+        std::uint8_t signature[64] = {};
+        crypto_ed25519_sign(signature, secret, reinterpret_cast<const std::uint8_t*>(list.data()), list.size());
+        return wrap(list, QByteArray(reinterpret_cast<const char*>(signature), 64));
+    }
+    static std::string wrap(const std::string& list, const QByteArray& signature) {
+        return R"({"list":")" + QByteArray::fromStdString(list).toBase64().toStdString() + R"(","signature":")" +
+               signature.toBase64().toStdString() + "\"}";
+    }
+};
+std::string module_json(const std::string& version, const std::string& can, const std::string& api = "1.0") {
+    return R"({"id":"plates","name":"Plates","version":")" + version + R"(","api":")" + api + R"(","capabilities":[)" + can +
+           R"(],"commands":[{"name":"PLATE"}]})";
+}
+std::string list_of(const std::string& zip, const std::string& json, const std::string& file = "packages/plates-1.0.zip") {
+    return R"({"kind":"musacad-modules","format":1,"serial":7,"modules":[{"file":")" + file + R"(","size":)" + std::to_string(zip.size()) +
+           R"(,"sha256":")" + QCryptographicHash::hash(QByteArray::fromStdString(zip), QCryptographicHash::Sha256).toHex().toStdString() +
+           R"(","module":)" + json + "}]}";
+}
+} // namespace
+
+TEST_CASE("The list of modules is believed only with MusaCAD's signature", "[modules]") {
+    const SignedList ours;
+    const SignedList other(2);
+    const std::vector<std::string_view> keys{ours.key};
+    const std::string list = list_of("zip", module_json("1.0", "\"draw\""));
+    modules::Registry r;
+    std::string error;
+    REQUIRE(modules::read_registry(ours.sign(list), keys, r, error));
+    CHECK(r.serial == 7);
+    REQUIRE(r.modules.size() == 1);
+    CHECK(r.modules[0].info.id == "plates");
+    CHECK((r.modules[0].info.can.draw && !r.modules[0].info.can.erase));
+    CHECK(r.modules[0].problem.empty());
+
+    const auto refused = [&](const std::string& text, std::string_view why) {
+        const bool read = modules::read_registry(text, keys, r, error);
+        return !read && r.modules.empty() && error.find(why) != std::string::npos;
+    };
+    CHECK(refused(other.sign(list), "not signed"));
+    CHECK(refused(SignedList::wrap(list, QByteArray(64, '\0')), "not signed"));
+    CHECK(refused(SignedList::wrap(list, {}), "not signed"));
+    CHECK(refused(list, "not signed"));
+    CHECK(refused("", "not signed"));
+    std::string changed = ours.sign(list); // the text changed, the signature kept
+    const std::string good_signature = changed.substr(changed.find("\"signature\""));
+    std::string more = list;
+    more.replace(more.find("\"draw\""), 6, "\"read\"");
+    CHECK(refused(R"({"list":")" + QByteArray::fromStdString(more).toBase64().toStdString() + "\"," + good_signature, "not signed"));
+    CHECK(refused(ours.sign(R"({"kind":"something","format":1,"serial":1})"), "not a list"));
+    CHECK(refused(ours.sign(R"({"kind":"musacad-modules","format":2,"serial":1})"), "newer"));
+    CHECK(refused(ours.sign(R"({"kind":"musacad-modules","format":1})"), "serial"));
+
+    // The program's own key is a whole one, and signed none of these.
+    REQUIRE(modules::registry_keys().size() == 1);
+    CHECK(modules::registry_keys()[0].size() == 64);
+    CHECK_FALSE(modules::read_registry(ours.sign(list), modules::registry_keys(), r, error));
+
+    // One for a later API is listed with the reason; one whose file is elsewhere is not listed.
+    REQUIRE(modules::read_registry(ours.sign(list_of("zip", module_json("1.0", "", "1.9"))), keys, r, error));
+    REQUIRE(r.modules.size() == 1);
+    CHECK(r.modules[0].problem.find("newer Musa CAD") != std::string::npos);
+    for (const char* file : {"https://example.org/a.zip", "packages/../a.zip", "a.zip", "packages/a.exe"}) {
+        REQUIRE(modules::read_registry(ours.sign(list_of("zip", module_json("1.0", ""), file)), keys, r, error));
+        CHECK(r.modules.empty());
+    }
+}
+
+TEST_CASE("A module from the list is installed only as the list has it", "[modules]") {
+    Written place("{}");
+    fs::remove_all(place.root / "one");
+    const std::string folder = place.root.string();
+    const SignedList ours;
+    const std::vector<std::string_view> keys{ours.key};
+    const std::string json = module_json("1.0", "\"draw\"");
+    const auto zip_of = [](const std::string& manifest) {
+        return core::io::zip_archive({{"plates/module.json", manifest}, {"plates/main.lua", "return {}"}});
+    };
+    const auto entry = [&](const std::string& zip, const std::string& listed) {
+        modules::Registry r;
+        std::string error;
+        REQUIRE(modules::read_registry(ours.sign(list_of(zip, listed)), keys, r, error));
+        REQUIRE(r.modules.size() == 1);
+        return r.modules[0];
+    };
+    modules::ModuleInfo m;
+    std::string before;
+    std::string error;
+    const std::string zip = zip_of(json);
+    std::string bad = zip;
+    bad[bad.size() / 2] = static_cast<char>(bad[bad.size() / 2] ^ 1);
+    CHECK_FALSE(modules::install_package(entry(zip, json), bad, folder, m, before, error));
+    CHECK(error.find("not the file") != std::string::npos);
+    CHECK_FALSE(modules::install_package(entry(zip, json), zip + "x", folder, m, before, error));
+    // It does more than the list says.
+    const std::string more = zip_of(module_json("1.0", "\"draw\",\"erase\""));
+    CHECK_FALSE(modules::install_package(entry(more, json), more, folder, m, before, error));
+    CHECK(error.find("not as the list describes") != std::string::npos);
+    CHECK_FALSE(modules::install_package(entry(zip, module_json("1.0", "", "1.9")), zip, folder, m, before, error));
+    CHECK(modules::find_modules(folder).empty());
+
+    REQUIRE(modules::install_package(entry(zip, json), zip, folder, m, before, error));
+    CHECK(m.name == "Plates");
+    CHECK(modules::find_modules(folder).size() == 1);
 }

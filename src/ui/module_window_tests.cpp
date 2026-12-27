@@ -6,8 +6,10 @@
 #include <cstdio>
 #include <memory>
 
+#include <QByteArray>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCryptographicHash>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDir>
@@ -17,9 +19,13 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
+#include <QSettings>
+#include <QTabWidget>
 #include <QTemporaryDir>
 
 #include "module_windows.hpp"
+#include "monocypher-ed25519.h"
+#include "musacad/core/io/transmit.hpp"
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/translate.hpp"
 
@@ -95,6 +101,76 @@ bool MainWindow::selftest_modules() {
     check(count == 1 && details.contains(QLatin1String("ONEPLATE")) &&
               details.contains(Text::tr("reads objects")) && !details.contains(Text::tr("erases objects")),
           "one installed, with its command and what it does");
+
+    // The Available tab, with a list signed here in place of GitHub's.
+    std::uint8_t seed[32] = {7};
+    std::uint8_t secret[64] = {};
+    std::uint8_t pub[32] = {};
+    crypto_ed25519_key_pair(secret, pub, seed);
+    const auto module_json = [](const char* version) {
+        return QByteArrayLiteral(R"({"id":"plates","name":"Plates","version":")") + version +
+               R"(","api":"1.0","capabilities":["draw"],"commands":[{"name":"PLATE"}]})";
+    };
+    const auto zip_of = [&](const char* version) {
+        return QByteArray::fromStdString(core::io::zip_archive({{"module.json", module_json(version).toStdString()}, {"main.lua", "return {}"}}));
+    };
+    const auto list_of = [&](int serial, const char* version) {
+        const QByteArray zip = zip_of(version);
+        const QByteArray text = "{\"kind\":\"musacad-modules\",\"format\":1,\"serial\":" + QByteArray::number(serial) +
+                                ",\"modules\":[{\"file\":\"packages/plates.zip\",\"size\":" + QByteArray::number(zip.size()) + ",\"sha256\":\"" +
+                                QCryptographicHash::hash(zip, QCryptographicHash::Sha256).toHex() + "\",\"module\":" + module_json(version) + "}]}";
+        std::uint8_t signature[64] = {};
+        crypto_ed25519_sign(signature, secret, reinterpret_cast<const std::uint8_t*>(text.constData()), static_cast<std::size_t>(text.size()));
+        return "{\"list\":\"" + text.toBase64() + "\",\"signature\":\"" +
+               QByteArray(reinterpret_cast<const char*>(signature), 64).toBase64() + "\"}";
+    };
+    QByteArray list = list_of(5, "1.0");
+    QByteArray zip = zip_of("1.0");
+    QStringList asked;
+    ModuleSource source;
+    source.keys = {QByteArray(reinterpret_cast<const char*>(pub), 32).toHex().toStdString()};
+    source.fetch = [&](QObject*, const QString& file, qint64, const ModuleSource::Done& done) {
+        asked << file;
+        const QByteArray& bytes = file.endsWith(QLatin1String(".zip")) ? zip : list;
+        done(bytes, bytes.isEmpty() ? QStringLiteral("no network") : QString());
+    };
+    QSettings().remove(QStringLiteral("modules/list_serial"));
+    {
+        const std::unique_ptr<QDialog> dlg(open_modules_window(this, source));
+        dlg->setAttribute(Qt::WA_DeleteOnClose, false);
+        auto* tabs = dlg->findChild<QTabWidget*>(QStringLiteral("ModulesTabs"));
+        auto* available = dlg->findChild<QListWidget*>(QStringLiteral("AvailableList"));
+        auto* install = dlg->findChild<QPushButton*>(QStringLiteral("AvailableInstall"));
+        auto* refresh = dlg->findChild<QPushButton*>(QStringLiteral("AvailableRefresh"));
+        auto* status = dlg->findChild<QLabel*>(QStringLiteral("AvailableStatus"));
+        auto* about = dlg->findChild<QLabel*>(QStringLiteral("AvailableDetails"));
+        auto* own = dlg->findChild<QListWidget*>(QStringLiteral("ModulesList"));
+        check(asked.isEmpty(), "nothing is asked for before the tab is opened");
+        tabs->setCurrentIndex(1);
+        check(asked.size() == 1 && available->count() == 1 && install->isEnabled() && about->text().contains(QLatin1String("PLATE")) &&
+                  about->text().contains(Text::tr("adds objects")),
+              "the list, with what the module does");
+        zip.append('x');
+        install->click();
+        check(own->count() == 1 && !status->text().isEmpty(), "a changed download is not installed");
+        zip.chop(1);
+        install->click();
+        check(own->count() == 2 && !install->isEnabled() && about->text().contains(Text::tr("Installed: %1").arg(QStringLiteral("1.0"))),
+              "installed, and said so");
+        list = list_of(6, "1.1");
+        zip = zip_of("1.1");
+        refresh->click();
+        check(install->isEnabled() && install->text() == Text::tr("Update"), "a newer one is an update");
+        install->click();
+        check(own->count() == 2 && !install->isEnabled(), "updated in place");
+        list = list_of(4, "0.9");
+        refresh->click();
+        check(available->item(0)->text() == QLatin1String("Plates 1.1") && !status->text().isEmpty(), "an old list is not used");
+        list.clear();
+        refresh->click();
+        check(status->text().contains(QLatin1String("no network")) && refresh->isEnabled(), "without a network it says so");
+    }
+    QSettings().remove(QStringLiteral("modules/list_serial"));
     before.isNull() ? qunsetenv("MUSACAD_MODULES") : qputenv("MUSACAD_MODULES", before);
     return all;
 }

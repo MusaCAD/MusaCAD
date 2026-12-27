@@ -21,6 +21,7 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
+#include <QTabWidget>
 #include <QVBoxLayout>
 
 #include "musacad/modules/install.hpp"
@@ -186,7 +187,37 @@ bool run_form(QWidget* parent, command::Form& form) {
     return dlg->exec() == QDialog::Accepted;
 }
 
-QDialog* open_modules_window(QWidget* parent) {
+QString module_details(const modules::ModuleInfo& m) {
+    QStringList lines;
+    const auto line = [&](const QString& text) {
+        if (!text.isEmpty()) {
+            lines << text;
+        }
+    };
+    line(QString::fromStdString(m.description));
+    QStringList commands;
+    for (const modules::ModuleCommandInfo& c : m.commands) {
+        commands << QString::fromStdString(c.name);
+    }
+    line(Text::tr("Commands: %1").arg(commands.join(QStringLiteral(", "))));
+    QStringList can;
+    if (m.can.draw) {
+        can << Text::tr("adds objects");
+    }
+    if (m.can.read) {
+        can << Text::tr("reads objects");
+    }
+    if (m.can.erase) {
+        can << Text::tr("erases objects");
+    }
+    line(Text::tr("In your drawing: %1").arg(can.isEmpty() ? Text::tr("nothing") : can.join(QStringLiteral(", "))));
+    line(m.author.empty() ? QString() : Text::tr("Author: %1").arg(QString::fromStdString(m.author)));
+    line(m.license.empty() ? QString() : Text::tr("License: %1").arg(QString::fromStdString(m.license)));
+    line(QString::fromStdString(m.homepage));
+    return lines.join(QLatin1Char('\n'));
+}
+
+QDialog* open_modules_window(QWidget* parent, ModuleSource source) {
     auto* dlg = new QDialog(parent);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     dlg->setObjectName(QStringLiteral("ModulesWindow"));
@@ -197,8 +228,13 @@ QDialog* open_modules_window(QWidget* parent) {
                              dlg);
     about->setWordWrap(true);
     outer->addWidget(about);
+    auto* tabs = new QTabWidget(dlg);
+    tabs->setObjectName(QStringLiteral("ModulesTabs"));
+    outer->addWidget(tabs, 1);
+    auto* own = new QWidget(tabs);
+    auto* page = new QVBoxLayout(own);
     auto* body = new QHBoxLayout;
-    outer->addLayout(body, 1);
+    page->addLayout(body, 1);
     auto* list = new QListWidget(dlg);
     list->setObjectName(QStringLiteral("ModulesList"));
     body->addWidget(list, 1);
@@ -207,11 +243,9 @@ QDialog* open_modules_window(QWidget* parent) {
     auto* add = new QPushButton(Text::tr("Install from File..."), dlg);
     auto* remove = new QPushButton(Text::tr("Remove"), dlg);
     remove->setObjectName(QStringLiteral("ModulesRemove"));
-    auto* close = new QPushButton(Text::tr("Close"), dlg);
     side->addWidget(add);
     side->addWidget(remove);
     side->addStretch(1);
-    side->addWidget(close);
     auto* details = new QLabel(dlg);
     details->setObjectName(QStringLiteral("ModulesDetails"));
     details->setTextFormat(Qt::PlainText); // its words are the module's, not ours
@@ -219,11 +253,14 @@ QDialog* open_modules_window(QWidget* parent) {
     details->setTextInteractionFlags(Qt::TextSelectableByMouse);
     details->setMinimumHeight(90);
     details->setAlignment(Qt::AlignTop | Qt::AlignLeft);
-    outer->addWidget(details);
+    page->addWidget(details);
+    tabs->addTab(own, Text::tr("Installed"));
     auto* restart = new QLabel(Text::tr("Start Musa CAD again to use the change."), dlg);
     restart->setObjectName(QStringLiteral("ModulesRestart"));
     restart->hide();
     outer->addWidget(restart);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, dlg);
+    outer->addWidget(buttons);
 
     QObject::connect(list, &QListWidget::currentItemChanged, dlg, [remove, details](QListWidgetItem* item) {
         remove->setEnabled(item != nullptr);
@@ -233,34 +270,8 @@ QDialog* open_modules_window(QWidget* parent) {
         list->clear();
         for (const modules::ModuleInfo& m : modules::find_modules(modules::modules_folder())) {
             auto* item = new QListWidgetItem(QString::fromStdString(m.name + " " + m.version), list);
-            QStringList lines;
-            const auto line = [&](const QString& text) {
-                if (!text.isEmpty()) {
-                    lines << text;
-                }
-            };
-            line(QString::fromStdString(m.description));
-            QStringList commands;
-            for (const modules::ModuleCommandInfo& c : m.commands) {
-                commands << QString::fromStdString(c.name);
-            }
-            line(Text::tr("Commands: %1").arg(commands.join(QStringLiteral(", "))));
-            QStringList can;
-            if (m.can.draw) {
-                can << Text::tr("adds objects");
-            }
-            if (m.can.read) {
-                can << Text::tr("reads objects");
-            }
-            if (m.can.erase) {
-                can << Text::tr("erases objects");
-            }
-            line(Text::tr("In your drawing: %1").arg(can.isEmpty() ? Text::tr("nothing") : can.join(QStringLiteral(", "))));
-            line(m.author.empty() ? QString() : Text::tr("Author: %1").arg(QString::fromStdString(m.author)));
-            line(m.license.empty() ? QString() : Text::tr("License: %1").arg(QString::fromStdString(m.license)));
-            line(QString::fromStdString(m.homepage));
             item->setData(Qt::UserRole, QString::fromStdString(m.id));
-            item->setData(Qt::UserRole + 1, lines.join(QLatin1Char('\n')));
+            item->setData(Qt::UserRole + 1, module_details(m));
             if (m.id == keep) {
                 list->setCurrentItem(item);
             }
@@ -282,7 +293,19 @@ QDialog* open_modules_window(QWidget* parent) {
         modules::ModuleInfo m;
         std::string before;
         std::string error;
-        if (!modules::install_module(file.toStdString(), modules::modules_folder(), m, before, error)) {
+        const bool good = modules::inspect_module(file.toStdString(), m, error);
+        // What it does to a drawing is said before it is there, not after.
+        if (good) {
+            QMessageBox ask(QMessageBox::Question, dlg->windowTitle(),
+                            Text::tr("Install %1?").arg(QString::fromStdString(m.name + " " + m.version)) + QStringLiteral("\n\n") +
+                                module_details(m),
+                            QMessageBox::Yes | QMessageBox::No, dlg);
+            ask.setTextFormat(Qt::PlainText); // its words are the module's, not ours
+            if (ask.exec() != QMessageBox::Yes) {
+                return;
+            }
+        }
+        if (!good || !modules::install_module(file.toStdString(), modules::modules_folder(), m, before, error)) {
             QMessageBox::warning(dlg, dlg->windowTitle(),
                                  Text::tr("The module was not installed: %1.").arg(QString::fromStdString(error)));
             return;
@@ -303,9 +326,13 @@ QDialog* open_modules_window(QWidget* parent) {
         refill({});
         restart->show();
     });
-    QObject::connect(close, &QPushButton::clicked, dlg, &QDialog::close);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, dlg, &QDialog::close);
+    tabs->addTab(make_available_tab(tabs, std::move(source), [refill, restart](const std::string& id) {
+        refill(id);
+        restart->show();
+    }), Text::tr("Available"));
     refill({});
-    dlg->resize(520, 400);
+    dlg->resize(560, 460);
     dlg->show();
     return dlg;
 }
