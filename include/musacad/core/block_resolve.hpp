@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "musacad/core/math/vec2.hpp"
+#include "musacad/core/placed_text.hpp"
 #include "musacad/core/properties.hpp"
 
 namespace musacad::core {
@@ -46,9 +47,11 @@ inline constexpr int kMaxBlockDepth = 16;
 ///
 /// A wide polyline inside the block contributes its centre line and, when `fills` is
 /// given and FILLMODE is on, its band as triangles there; otherwise the band's outline
-/// joins the segments (so bounds and picking see the width either way).
+/// joins the segments (so bounds and picking see the width either way). `texts` takes the
+/// texts and attribute values it draws, as strings and where they are.
 void resolve_insert(const GeometryStore& store, const InsertData& ins, double tolerance,
-                    std::vector<InsertSeg>& out, std::vector<InsertFill>* fills = nullptr);
+                    std::vector<InsertSeg>& out, std::vector<InsertFill>* fills = nullptr,
+                    std::vector<PlacedText>* texts = nullptr);
 
 /// Block `block`'s own shape at `scale` about its base point: its geometry, its attributes
 /// left out (no values, so no text), for measuring what it looks like.

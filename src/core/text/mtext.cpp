@@ -861,7 +861,7 @@ MTextLayout layout_formatted(const MTextBlock& block, std::string_view content, 
             }
             x += t->w + (t->space ? gap : 0.0);
         }
-        out.lines.push_back(MTextLine{plain, to_world(line_x, baseline)});
+        out.lines.push_back(MTextLine{plain, to_world(line_x, baseline), x - line_x, l.h});
     }
     if (first) {
         out.min = out.max = block.pos;
@@ -1003,7 +1003,7 @@ MTextLayout layout_mtext(const MTextBlock& block, std::string_view raw_content,
         const double linew = measure(lines[i]);
         const double line_x = (col == 1) ? (box_w - linew) * 0.5 : (col == 2 ? box_w - linew : 0.0);
         const double baseline = -static_cast<double>(i) * line_height - height;
-        out.lines.push_back(MTextLine{lines[i], to_world(line_x, baseline)});
+        out.lines.push_back(MTextLine{lines[i], to_world(line_x, baseline), linew, height});
         if (outline) {
             // Outline glyphs are produced in world space directly (origin + rotation);
             // width_factor is not applied to TTF (a noted minor gap).

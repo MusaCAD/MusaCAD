@@ -342,6 +342,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
     out.point_depth.clear();
     out.fill_depth.clear();
     out.wipeout_depth.clear();
+    out.texts.clear();
     out.images.clear();
     out.text_edit_targets.clear();
     out.attrib_edit_targets.clear();
@@ -402,6 +403,17 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         Group& g = point_groups[color_key(c)];
         g.v.push_back(p);
         g.d.push_back(t_depth);
+    };
+    // A line of text as a string, for a PDF's own text.
+    const auto keep_text = [&](std::string_view s, Vec2 origin, double width, double height, double rotation) {
+        if (out.want_texts && !s.empty()) {
+            out.texts.push_back(placed_text(std::string(s), origin, width, height, rotation));
+        }
+    };
+    const auto keep_mtext = [&](const text::MTextLayout& lay, double rotation) {
+        for (const text::MTextLine& line : lay.lines) {
+            keep_text(line.text, line.origin, line.width, line.height, rotation);
+        }
     };
     // A paragraph's layout in its colour, the runs a format code colours (\C, \c) in theirs.
     std::vector<Vec2> mtext_part;
@@ -479,6 +491,26 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         // Overline (%%o) / underline (%%u) bars, in the text colour.
         for (std::size_t i = 0; i + 1 < trun.bars.size(); i += 2) {
             add_line(color, lineweight, trun.bars[i], trun.bars[i + 1], /*is_text=*/true, height);
+        }
+        if (const std::string shown = out.want_texts ? text::substitute_text(raw) : std::string(); !shown.empty()) {
+            const double wf = ts != nullptr ? ts->width_factor : 1.0;
+            if (ts != nullptr && ts->vertical && !trun.outline) {
+                // One letter under the other: the string along the run, centred on it.
+                const double run = (static_cast<double>(text::text_letters(shown).size()) * text::kVerticalPitch) * height;
+                const Vec2 across{-std::sin(rotation), std::cos(rotation)};
+                keep_text(shown, origin - across * (height * 0.5), run, height, rotation);
+            } else {
+                const double w = (trun.outline ? fonts->advance(store.font_name(font_id), shown, height)
+                                               : text::text_width(shown, height)) * wf;
+                // Every caller lays its text out from the left.
+                keep_text(shown, origin, w, height, rotation);
+                if (ts != nullptr && ts->backwards) {
+                    out.texts.back().along = out.texts.back().along * -1.0;
+                }
+                if (ts != nullptr && ts->upside_down) {
+                    out.texts.back().up = out.texts.back().up * -1.0;
+                }
+            }
         }
     };
 
@@ -714,6 +746,18 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         add_lines(g.arrow_color, g.lineweight, g.arrow_lines);
         add_fills(g.arrow_color, g.arrow_fills);
         tseg.clear();
+        if (!g.runs.empty()) {
+            for (const DimGeometry::TextRun& run : g.runs) {
+                keep_text(run.text, run.pos, text::text_width(run.text, run.height), run.height, g.text_rotation);
+            }
+        } else {
+            for (const bool second : {false, true}) {
+                Vec2 q[4];
+                if (dim_label_quad(g, second, q)) {
+                    keep_text(second ? g.label2 : g.label, q[0], length(q[1] - q[0]), g.text_height, g.text_rotation);
+                }
+            }
+        }
         append_dim_label_segments(g, tseg); // the label (a Limits second line; a DIMTFAC tolerance)
         add_lines(g.text_color, g.lineweight, tseg, /*is_text=*/true, g.text_height);
         if (const auto at = driving.find(d->props.field_id); at != driving.end() && !tseg.empty() && editable(store, d->props)) {
@@ -772,6 +816,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
             text::append_text_segments(line.text, line.pos, line.height,
                                        g.rotation, text::Justify::Left, tseg);
             add_lines(g.text_color, g.lineweight, tseg, /*is_text=*/true, line.height);
+            keep_text(line.text, line.pos, text::text_width(line.text, line.height), line.height, g.rotation);
         }
     });
 
@@ -838,6 +883,8 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
             tseg.clear();
             text::append_text_segments(g.cell_text[i], g.text_pos[i], g.text_height, g.rotation,
                                        text::Justify::Left, tseg);
+            keep_text(g.cell_text[i], g.text_pos[i], text::text_width(g.cell_text[i], g.text_height), g.text_height,
+                      g.rotation);
             add_lines(g.text_color, g.lineweight, tseg, /*is_text=*/true, g.text_height);
         }
     });
@@ -900,6 +947,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         tseg.clear();
         text::append_text_segments(g.text, g.text_pos, g.text_height, g.rotation,
                                    text::Justify::Left, tseg);
+        keep_text(g.text, g.text_pos, text::text_width(g.text, g.text_height), g.text_height, g.rotation);
         add_lines(g.text_color, g.lineweight, tseg, /*is_text=*/true, g.text_height);
     });
 
@@ -940,6 +988,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
                                                          store.font_name(m->text.font));
         add_mask(m->text, lay);
         add_mtext(lay, r.color, r.lineweight, m->text.height);
+        keep_mtext(lay, m->text.rotation);
         if (editable(store, m->props)) {
             out.text_edit_targets.push_back(TextEditTarget{h, m->text.pos, lay.min, lay.max,
                                                            m->text.height, m->text.rotation, true,
@@ -1008,7 +1057,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
             for (const InsertData& item : mleader_block_items(store, *m)) {
                 bsegs.clear();
                 bfills.clear();
-                resolve_insert(store, item, tolerance, bsegs, &bfills);
+                resolve_insert(store, item, tolerance, bsegs, &bfills, out.want_texts ? &out.texts : nullptr);
                 for (const InsertSeg& sg : bsegs) {
                     add_line(sg.color, sg.lineweight, sg.a, sg.b);
                 }
@@ -1022,6 +1071,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
                                                          store.font_name(m->text.font));
         add_mask(m->text, lay);
         add_mtext(lay, text_c, r.lineweight, m->text.height);
+        keep_mtext(lay, m->text.rotation);
         if (editable(store, m->props)) {
             out.text_edit_targets.push_back(TextEditTarget{h, m->text.pos, lay.min, lay.max,
                                                            m->text.height, m->text.rotation, true,
@@ -1311,7 +1361,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         }
         isegs.clear();
         ifills.clear();
-        resolve_insert(store, *in, tolerance, isegs, &ifills);
+        resolve_insert(store, *in, tolerance, isegs, &ifills, out.want_texts ? &out.texts : nullptr);
         for (const InsertSeg& s : isegs) {
             add_line(s.color, s.lineweight, s.a, s.b);
         }
@@ -1355,6 +1405,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         });
         if (!vps.empty()) {
             RenderSnapshot model;
+            model.want_texts = out.want_texts;
             build_render_snapshot_in(store, kernel, model, tolerance, ltscale, 0, false);
             // Annotative objects have one size on the sheet: a viewport of another scale than
             // the annotation scale is built from a copy with them sized for it. Viewports of
@@ -1372,6 +1423,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
                 // so does one whose scale is not 1:1 when PSLTSCALE is on -- the dashes are
                 // then LTSCALE long on the sheet, which is LTSCALE / scale in the model.
                 RenderSnapshot own;
+                own.want_texts = out.want_texts;
                 const RenderSnapshot* model_src = &model;
                 const bool ps_scaled = store.psltscale() && v->scale > 0.0 &&
                                        std::abs(v->scale - 1.0) > 1e-9;
@@ -1489,6 +1541,12 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
                     clipped_tri(mdl.wipeout_vertices, i, tris);
                     out.wipeout_vertices.insert(out.wipeout_vertices.end(), tris.begin(), tris.end());
                     out.wipeout_depth.insert(out.wipeout_depth.end(), tris.size(), model_depth(mdl.wipeout_depth, i));
+                }
+                for (const PlacedText& mt : mdl.texts) { // in or out by its middle
+                    const Vec2 at = to_paper(mt.middle());
+                    if (at.x >= x0 && at.x <= x1 && at.y >= y0 && at.y <= y1 && (!shape || shape->holds(at))) {
+                        out.texts.push_back(PlacedText{mt.text, to_paper(mt.origin), mt.along * sc, mt.up * sc});
+                    }
                 }
                 for (const ImageInstance& im : mdl.images) {
                     ImageInstance inst = im;

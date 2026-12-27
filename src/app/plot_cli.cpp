@@ -214,6 +214,7 @@ int run_plot(const CliOptions& o, std::string& error) {
     // 5. The plot-resolution snapshot: curves tessellated to the SHARED plot tolerance
     //    (~0.3 px at 300 DPI over the plotted region), then the shared PDF writer.
     const double tol = ui::plot_tolerance(amin, amax, spec.paper_w_mm, spec.paper_h_mm);
+    snap.want_texts = true;
     core::build_render_snapshot(store, kernel, snap, tol, store.ltscale());
     // External image sources resolve relative to the DRAWING's directory (and may not
     // escape it), so a .musa that references ./logo.png works wherever it is opened from.

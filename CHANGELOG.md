@@ -21,6 +21,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - More paper sizes: ISO A5 and B1 to B3, ANSI C, D and E, ARCH A to E1 and US Legal.
 - `musacad --plot --frames` and `--layouts` plot many sheets from the command line, and
   `-SMARTPLOT` does it from a script.
+- The text of a plotted PDF can be searched, selected and copied, also from blocks, dimensions,
+  tables and viewports. It looks the same as before.
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the

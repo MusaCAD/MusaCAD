@@ -16,6 +16,8 @@
 #include <QBrush>
 #include <QColor>
 #include <QFileInfo>
+#include <QFont>
+#include <QFontMetricsF>
 #include <QLineF>
 #include <QPageSize>
 #include <QPaintDevice>
@@ -212,6 +214,47 @@ core::Rgb plot_color(core::Rgb resolved, const core::io::PlotStyleTable& table, 
 }
 
 namespace {
+/// A PDF's own text, for finding, marking and copying it: the letters are drawn as lines and
+/// shapes, so each text is also written with a font, as long and as tall as the drawn one. It
+/// goes down before the page's background, in its colour, and is not seen.
+template <class ToDevice>
+void write_texts(QPainter& p, const core::RenderSnapshot& snap, core::Vec2 lo, core::Vec2 hi, const QColor& page,
+                 const ToDevice& to_dev) {
+    if (snap.texts.empty()) {
+        return;
+    }
+    p.save();
+    QFont font(QStringLiteral("sans-serif"));
+    font.setPixelSize(100);
+    font.setLetterSpacing(QFont::AbsoluteSpacing, 0.1); // any spacing keeps "fi" two letters, found as typed
+    p.setFont(font);
+    p.setPen(page);
+    const QFontMetricsF fm = p.fontMetrics();
+    const double cap = fm.capHeight() > 0.0 ? fm.capHeight() : 70.0;
+    const QTransform base = p.transform();
+    for (const core::PlacedText& t : snap.texts) {
+        const core::Vec2 at = t.middle();
+        if (at.x < lo.x || at.x > hi.x || at.y < lo.y || at.y > hi.y) {
+            continue; // not on this sheet
+        }
+        const QString s = QString::fromStdString(t.text);
+        const double w = fm.horizontalAdvance(s);
+        if (s.trimmed().isEmpty() || !(w > 0.0)) {
+            continue;
+        }
+        const QPointF o = to_dev(t.origin);
+        const QPointF along = (to_dev(t.origin + t.along) - o) / w;
+        const QPointF down = (o - to_dev(t.origin + t.up)) / cap;
+        const QTransform place(along.x(), along.y(), down.x(), down.y(), o.x(), o.y());
+        if (!place.isInvertible()) {
+            continue;
+        }
+        p.setTransform(place * base);
+        p.drawText(QPointF(0.0, 0.0), s);
+    }
+    p.restore();
+}
+
 /// paint_plot's body, on a painter already open on `device`.
 void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSnapshot& snap, const PlotSpec& spec,
                    core::Vec2 amin, core::Vec2 amax, const ImageSource* images) {
@@ -268,6 +311,9 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
     // none they are white, as on paper.
     const QColor page = spec.background == PlotSpec::Background::Dark ? QColor(23, 26, 31) : QColor(Qt::white);
     if (spec.background != PlotSpec::Background::Transparent) {
+        if (dynamic_cast<const QPdfWriter*>(&device) != nullptr) {
+            write_texts(p, snap, amin, {amin.x + aw, amin.y + ah}, page, to_dev);
+        }
         p.fillRect(0, 0, static_cast<int>(dev_w), static_cast<int>(dev_h), page);
     }
 
