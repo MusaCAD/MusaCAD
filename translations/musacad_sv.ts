@@ -6830,7 +6830,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a choice from 1 to 5.</source>
-        <translation type="unfinished">Indique una opción de 1 a 5.</translation>
+        <translation>Ange ett val från 1 till 5.</translation>
     </message>
     <message>
         <source>Enter a colour number (1 to 255), a colour name, BYLAYER or Truecolor.</source>
@@ -6838,7 +6838,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a colour number (1 to 255), a colour name, or red,green,blue.</source>
-        <translation type="unfinished">Indique un número de color (1 a 255), un nombre de color o rojo,verde,azul.</translation>
+        <translation>Ange ett färgnummer (1 till 255), ett färgnamn eller red,green,blue.</translation>
     </message>
     <message>
         <source>Enter a colour number from 1 to 255, BYLAYER or . for the current one.</source>
@@ -6870,7 +6870,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a diameter of 0 or more.</source>
-        <translation type="unfinished">Indique un diámetro de 0 o más.</translation>
+        <translation>Ange en diameter på minst 0.</translation>
     </message>
     <message>
         <source>Enter a dimension style name or [?] &lt;%1&gt;: </source>
@@ -6894,7 +6894,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a group description: </source>
-        <translation type="unfinished">Indique una descripción del grupo: </translation>
+        <translation>Ange en gruppbeskrivning: </translation>
     </message>
     <message>
         <source>Enter a group name or [?]: </source>
@@ -6906,11 +6906,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a height greater than 0.</source>
-        <translation type="unfinished">Indique una altura mayor que 0.</translation>
+        <translation>Ange en höjd större än 0.</translation>
     </message>
     <message>
         <source>Enter a height of 0 (not fixed) or more.</source>
-        <translation type="unfinished">Indique una altura de 0 (no fija) o más.</translation>
+        <translation>Ange en höjd på minst 0 (inte fixerad).</translation>
     </message>
     <message>
         <source>Enter a justification option [Left/Align/Fit/Center/Middle/Right/TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;</source>
@@ -6926,7 +6926,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a length greater than zero.</source>
-        <translation type="unfinished">Indique una longitud mayor que cero.</translation>
+        <translation>Ange en längd större än noll.</translation>
     </message>
     <message>
         <source>Enter a loaded linetype name [Continuous/Dashed/Center/Hidden] &lt;Continuous&gt;: </source>
@@ -6946,19 +6946,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a name for the new dimension style.</source>
-        <translation type="unfinished">Indique un nombre para el nuevo estilo de cota.</translation>
+        <translation>Ange ett namn på den nya måttstilen.</translation>
     </message>
     <message>
         <source>Enter a new name for the group: </source>
-        <translation type="unfinished">Indique un nuevo nombre para el grupo: </translation>
+        <translation>Ange ett nytt namn på gruppen: </translation>
     </message>
     <message>
         <source>Enter a non-zero scale factor.</source>
-        <translation type="unfinished">Indique un factor de escala distinto de cero.</translation>
+        <translation>Ange en skalfaktor som inte är noll.</translation>
     </message>
     <message>
         <source>Enter a number of segments of 2 or more.</source>
-        <translation type="unfinished">Indique un número de segmentos de 2 o más.</translation>
+        <translation>Ange ett antal segment på minst 2.</translation>
     </message>
     <message>
         <source>Enter a number.</source>
@@ -6994,11 +6994,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a point inside the viewport to join (window fractions, 0..1).</source>
-        <translation type="unfinished">Indique un punto dentro de la ventana gráfica que unir (fracciones de ventana, 0..1).</translation>
+        <translation>Ange en punkt i visningsporten som ska förenas (fönsterandelar, 0..1).</translation>
     </message>
     <message>
         <source>Enter a position number.</source>
-        <translation type="unfinished">Indique un número de posición.</translation>
+        <translation>Ange ett positionsnummer.</translation>
     </message>
     <message>
         <source>Enter a positive height.</source>
@@ -7006,7 +7006,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a positive segment length.</source>
-        <translation type="unfinished">Indique una longitud de segmento positiva.</translation>
+        <translation>Ange en positiv segmentlängd.</translation>
     </message>
     <message>
         <source>Enter a projection option [None/Ucs/View] &lt;</source>
@@ -7026,7 +7026,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a radius of zero or more.</source>
-        <translation type="unfinished">Indique un radio de cero o más.</translation>
+        <translation>Ange en radie på minst noll.</translation>
     </message>
     <message>
         <source>Enter a scale factor (nX or nXP): </source>
@@ -7034,11 +7034,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a scale factor greater than 0.</source>
-        <translation type="unfinished">Indique un factor de escala mayor que 0.</translation>
+        <translation>Ange en skalfaktor större än 0.</translation>
     </message>
     <message>
         <source>Enter a scale greater than 0.</source>
-        <translation type="unfinished">Indique una escala mayor que 0.</translation>
+        <translation>Ange en skala större än 0.</translation>
     </message>
     <message>
         <source>Enter a scale such as 1:50, 2:1 or 1/4&quot;=1&apos;-0&quot;.</source>
@@ -7082,11 +7082,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a value from 0 to 8.</source>
-        <translation type="unfinished">Indique un valor de 0 a 8.</translation>
+        <translation>Ange ett värde från 0 till 8.</translation>
     </message>
     <message>
         <source>Enter a value greater than zero.</source>
-        <translation type="unfinished">Indique un valor mayor que cero.</translation>
+        <translation>Ange ett värde större än noll.</translation>
     </message>
     <message>
         <source>Enter a vertex editing option [Add/Delete/Elevate order/Move/Weight/eXit] &lt;eXit&gt;: </source>
@@ -7102,7 +7102,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a width factor greater than 0.</source>
-        <translation type="unfinished">Indique un factor de anchura mayor que 0.</translation>
+        <translation>Ange en breddfaktor större än 0.</translation>
     </message>
     <message>
         <source>Enter a width of zero or more.</source>
@@ -7130,7 +7130,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter an angle between -85 and 85 degrees.</source>
-        <translation type="unfinished">Indique un ángulo entre -85 y 85 grados.</translation>
+        <translation>Ange en vinkel mellan -85 och 85 grader.</translation>
     </message>
     <message>
         <source>Enter an angle in degrees.</source>
@@ -7142,7 +7142,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter an expression: </source>
-        <translation type="unfinished">Indique una expresión: </translation>
+        <translation>Ange ett uttryck: </translation>
     </message>
     <message>
         <source>Enter an extend mode option</source>
@@ -7170,7 +7170,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter an included angle in degrees.</source>
-        <translation type="unfinished">Indique un ángulo incluido en grados.</translation>
+        <translation>Ange en innesluten vinkel i grader.</translation>
     </message>
     <message>
         <source>Enter an option %1: </source>
@@ -7354,7 +7354,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter annotation text: </source>
-        <translation type="unfinished">Indique el texto de anotación: </translation>
+        <translation>Ange noteringstext: </translation>
     </message>
     <message>
         <source>Enter area of rectangle in current units &lt;%1&gt;: </source>
@@ -7370,11 +7370,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter attribute prompt: </source>
-        <translation type="unfinished">Indique el mensaje del atributo: </translation>
+        <translation>Ange attributets ledtext: </translation>
     </message>
     <message>
         <source>Enter attribute tag name: </source>
-        <translation type="unfinished">Indique el identificador del atributo: </translation>
+        <translation>Ange namn på attributtaggen: </translation>
     </message>
     <message>
         <source>Enter attribute tag to change &lt;all&gt;: </source>
@@ -7382,11 +7382,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter attribute value: </source>
-        <translation type="unfinished">Indique el valor del atributo: </translation>
+        <translation>Ange attributvärde: </translation>
     </message>
     <message>
         <source>Enter attribute values</source>
-        <translation type="unfinished">Indique los valores de los atributos</translation>
+        <translation>Ange attributvärden</translation>
     </message>
     <message>
         <source>Enter attribute visibility setting [Normal/ON/OFF] &lt;Normal&gt;: </source>
@@ -7410,7 +7410,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter block name: </source>
-        <translation type="unfinished">Indique el nombre del bloque: </translation>
+        <translation>Ange blocknamn: </translation>
     </message>
     <message>
         <source>Enter case [Sentence/Lower/Upper/Title/tOggle] &lt;Upper&gt;: </source>
@@ -7434,7 +7434,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter command name to repeat: </source>
-        <translation type="unfinished">Indique el nombre del comando que repetir: </translation>
+        <translation>Ange kommandonamn att upprepa: </translation>
     </message>
     <message>
         <source>Enter constraint type [Horizontal/Vertical/Perpendicular/PArallel/Tangent/COLlinear/Coincident/CONcentric/Equal/Symmetric/Fix] &lt;Coincident&gt;: </source>
@@ -7458,7 +7458,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter default attribute value: </source>
-        <translation type="unfinished">Indique el valor por defecto del atributo: </translation>
+        <translation>Ange standardvärde för attributet: </translation>
     </message>
     <message>
         <source>Enter default lineweight for new objects or [?]: </source>
@@ -7498,7 +7498,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter dimension text (&lt;&gt; for the measurement): </source>
-        <translation type="unfinished">Indique el texto de cota (&lt;&gt; para la medida): </translation>
+        <translation>Ange måtttext (&lt;&gt; för måttet): </translation>
     </message>
     <message>
         <source>Enter dimension text &lt;%1&gt;: </source>
@@ -7510,7 +7510,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter dimension variable name to override: </source>
-        <translation type="unfinished">Indique el nombre de la variable de cota que modificar: </translation>
+        <translation>Ange namn på måttvariabeln som ska åsidosättas: </translation>
     </message>
     <message>
         <source>Enter direction for angle 0 &lt;%1&gt;: </source>
@@ -7518,11 +7518,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter distance increment &lt;0: any&gt;: </source>
-        <translation type="unfinished">Indique el incremento de distancia &lt;0: cualquiera&gt;: </translation>
+        <translation>Ange avståndsökning &lt;0: any&gt;: </translation>
     </message>
     <message>
         <source>Enter distance multiplier &lt;1.0000&gt;: </source>
-        <translation type="unfinished">Indique el multiplicador de distancia &lt;1.0000&gt;: </translation>
+        <translation>Ange avståndsmultiplikator &lt;1.0000&gt;: </translation>
     </message>
     <message>
         <source>Enter distance value set type [None/List/Increment] &lt;None&gt;: </source>
@@ -7534,15 +7534,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter drawing file name (~ for the file dialog): </source>
-        <translation type="unfinished">Indique el nombre del archivo de dibujo (~ para el cuadro de diálogo de archivos): </translation>
+        <translation>Ange ritningsfilens namn (~ för fildialogrutan): </translation>
     </message>
     <message>
         <source>Enter drawing to compare with (~ for the file dialog): </source>
-        <translation type="unfinished">Indique el dibujo con el que comparar (~ para el cuadro de diálogo de archivos): </translation>
+        <translation>Ange ritning att jämföra med (~ för fildialogrutan): </translation>
     </message>
     <message>
         <source>Enter expression: </source>
-        <translation type="unfinished">Escriba la expresión: </translation>
+        <translation>Ange uttryck: </translation>
     </message>
     <message>
         <source>Enter field name [Date/Time/Filename/Login]: </source>
@@ -7562,15 +7562,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter file name to import: </source>
-        <translation type="unfinished">Indique el nombre del archivo que importar: </translation>
+        <translation>Ange namn på filen att importera: </translation>
     </message>
     <message>
         <source>Enter file name: </source>
-        <translation type="unfinished">Indique el nombre del archivo: </translation>
+        <translation>Ange filnamn: </translation>
     </message>
     <message>
         <source>Enter first line of annotation text &lt;Mtext&gt;: </source>
-        <translation type="unfinished">Indique la primera línea del texto de anotación &lt;textoM&gt;: </translation>
+        <translation>Ange första raden i noteringstexten &lt;Mtext&gt;: </translation>
     </message>
     <message>
         <source>Enter first line of annotation text or &lt;options&gt;: </source>
@@ -7590,7 +7590,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter group name: </source>
-        <translation type="unfinished">Indique el nombre del grupo: </translation>
+        <translation>Ange gruppnamn: </translation>
     </message>
     <message>
         <source>Enter hatch option [Disassociate/Style/Properties/DRaw order/ADd boundaries/Remove boundaries/recreate Boundary/ASsociative/separate Hatches/Origin/ANnotative/hatch COlor/LAyer/Transparency] &lt;Properties&gt;: </source>
@@ -7610,7 +7610,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter how near coordinates must be to be the same: </source>
-        <translation type="unfinished">Indique lo próximas que deben estar las coordenadas para considerarse iguales: </translation>
+        <translation>Ange hur nära koordinater måste ligga för att räknas som samma: </translation>
     </message>
     <message>
         <source>Enter image clipping option [ON/OFF/Delete/New boundary] &lt;New&gt;: </source>
@@ -7618,7 +7618,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter image file name (~ for the file dialog): </source>
-        <translation type="unfinished">Indique el nombre del archivo de imagen (~ para el cuadro de diálogo de archivos): </translation>
+        <translation>Ange bildfilens namn (~ för fildialogrutan): </translation>
     </message>
     <message>
         <source>Enter inspection rate &lt;%1&gt;: </source>
@@ -7686,7 +7686,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter layer description: </source>
-        <translation type="unfinished">Indique la descripción de la capa: </translation>
+        <translation>Ange lagerbeskrivning: </translation>
     </message>
     <message>
         <source>Enter layer name or [. (use current)] &lt;use current&gt;: </source>
@@ -7722,11 +7722,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter layer name(s): </source>
-        <translation type="unfinished">Indique el nombre de la capa o capas: </translation>
+        <translation>Ange lagernamn: </translation>
     </message>
     <message>
         <source>Enter layer name: </source>
-        <translation type="unfinished">Indique el nombre de la capa: </translation>
+        <translation>Ange lagernamn: </translation>
     </message>
     <message>
         <source>Enter layer option for offset objects [Current/Source] &lt;</source>
@@ -7746,7 +7746,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter layout name for copy: </source>
-        <translation type="unfinished">Indique el nombre de la presentación que copiar: </translation>
+        <translation>Ange layoutnamn för kopian: </translation>
     </message>
     <message>
         <source>Enter layout name(s) to merge, separated by commas, or [*] &lt;*&gt;: </source>
@@ -7790,15 +7790,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter lineweight (0.0mm - 2.11mm): </source>
-        <translation type="unfinished">Indique el grosor de línea (0.0mm - 2.11mm): </translation>
+        <translation>Ange linjebredd (0,0–2,11 mm): </translation>
     </message>
     <message>
         <source>Enter list of angles (separated by commas): </source>
-        <translation type="unfinished">Indique la lista de ángulos (separados por comas): </translation>
+        <translation>Ange en lista med vinklar (åtskilda med kommatecken): </translation>
     </message>
     <message>
         <source>Enter list of distance values (separated by commas): </source>
-        <translation type="unfinished">Indique la lista de valores de distancia (separados por comas): </translation>
+        <translation>Ange en lista med avståndsvärden (åtskilda med kommatecken): </translation>
     </message>
     <message>
         <source>Enter list of object snap modes &lt;%1&gt;: </source>
@@ -7858,11 +7858,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter name for new layer (becomes the current layer): </source>
-        <translation type="unfinished">Indique el nombre de la nueva capa (pasa a ser la actual): </translation>
+        <translation>Ange namn på det nya lagret (blir aktuellt lager): </translation>
     </message>
     <message>
         <source>Enter name for new viewport configuration: </source>
-        <translation type="unfinished">Indique el nombre de la nueva configuración de ventanas gráficas: </translation>
+        <translation>Ange namn på den nya visningsportskonfigurationen: </translation>
     </message>
     <message>
         <source>Enter name list for new layer(s): </source>
@@ -8322,7 +8322,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter number of columns &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el número de columnas &lt;%1&gt;: </translation>
+        <translation>Ange antal kolumner &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter number of columns or [Auto] &lt;%1&gt;: </source>
@@ -8346,7 +8346,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter number of sides &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el número de lados &lt;%1&gt;: </translation>
+        <translation>Ange antal sidor &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter object ordering option [Above objects/Under objects/Front/Back] &lt;Back&gt;: </source>
@@ -8530,7 +8530,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter text style name &lt;current&gt;: </source>
-        <translation type="unfinished">Indique nombre de estilo de texto &lt;actual&gt;: </translation>
+        <translation>Ange textstilens namn &lt;current&gt;: </translation>
     </message>
     <message>
         <source>Enter text: </source>
@@ -14568,11 +14568,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify radius of arc: </source>
-        <translation type="unfinished">Precise radio del arco: </translation>
+        <translation>Ange bågens radie: </translation>
     </message>
     <message>
         <source>Specify radius of circle &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise radio del círculo &lt;%1&gt;: </translation>
+        <translation>Ange cirkelns radie &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify radius of circle or [Diameter]%1: </source>
@@ -14580,7 +14580,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify radius of circle: </source>
-        <translation type="unfinished">Precise radio del círculo: </translation>
+        <translation>Ange cirkelns radie: </translation>
     </message>
     <message>
         <source>Specify radius of isocircle or [Diameter]: </source>
@@ -14612,11 +14612,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify rotation angle &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise ángulo de rotación &lt;%1&gt;: </translation>
+        <translation>Ange rotationsvinkel &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify rotation angle &lt;0&gt;: </source>
-        <translation type="unfinished">Precise ángulo de rotación &lt;0&gt;: </translation>
+        <translation>Ange rotationsvinkel &lt;0&gt;: </translation>
     </message>
     <message>
         <source>Specify rotation angle about Z axis &lt;90&gt;: </source>
@@ -14656,7 +14656,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify scale factor &lt;1&gt;: </source>
-        <translation type="unfinished">Precise factor de escala &lt;1&gt;: </translation>
+        <translation>Ange skalfaktor &lt;1&gt;: </translation>
     </message>
     <message>
         <source>Specify scale factor for XYZ axes &lt;1&gt;: </source>
@@ -14932,7 +14932,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify text height &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise altura del texto &lt;%1&gt;: </translation>
+        <translation>Ange texthöjd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify text width &lt;%1&gt;: </source>
