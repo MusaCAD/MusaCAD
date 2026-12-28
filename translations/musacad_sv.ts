@@ -14084,7 +14084,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first point: </source>
-        <translation>Ange första punkten </translation>
+        <translation>Ange första punkten: </translation>
     </message>
     <message>
         <source>Specify first source point: </source>
