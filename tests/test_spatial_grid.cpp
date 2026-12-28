@@ -64,3 +64,26 @@ TEST_CASE("SpatialGrid: reinsert after remove works (reused handle slot)") {
     REQUIRE(contains(out, a2));
     REQUIRE_FALSE(contains(out, a));
 }
+
+TEST_CASE("SpatialGrid: objects of different kinds in the same slot stay apart") {
+    // Every kind has its own slots, so a circle and a block reference often share an index.
+    SpatialGrid grid(10.0);
+    std::vector<EntityHandle> all;
+    for (std::uint32_t generation = 0; generation < 8; ++generation) {
+        for (int kind = 0; kind <= static_cast<int>(EntityKind::MLine); ++kind) {
+            all.push_back({0, generation, static_cast<EntityKind>(kind)});
+        }
+    }
+    const auto low = [](std::size_t i) { return Vec2{static_cast<double>(i) * 100.0, 0.0}; };
+    for (std::size_t i = 0; i < all.size(); ++i) {
+        grid.insert(all[i], low(i), low(i) + Vec2{5, 5});
+    }
+    CHECK(grid.entity_count() == all.size());
+    for (std::size_t i = 0; i < all.size(); ++i) {
+        grid.remove(all[i]);
+        std::vector<EntityHandle> out;
+        grid.query(low(i), low(i) + Vec2{5, 5}, out);
+        CHECK(out.empty());
+    }
+    CHECK(grid.entity_count() == 0);
+}

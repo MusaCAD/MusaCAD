@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 
 namespace musacad::core {
 
@@ -24,11 +25,6 @@ SpatialGrid::CellRange SpatialGrid::range_of(Vec2 min, Vec2 max) const noexcept 
     return {cell_index(min.x), cell_index(min.y), cell_index(max.x), cell_index(max.y)};
 }
 
-std::uint64_t SpatialGrid::key_of(EntityHandle h) noexcept {
-    return (static_cast<std::uint64_t>(h.index) << 32) ^
-           (static_cast<std::uint64_t>(h.generation) << 3) ^ static_cast<std::uint64_t>(h.kind);
-}
-
 void SpatialGrid::insert(EntityHandle handle, Vec2 min, Vec2 max) {
     const CellRange r = range_of(min, max);
     for (std::int64_t cy = r.y0; cy <= r.y1; ++cy) {
@@ -36,11 +32,11 @@ void SpatialGrid::insert(EntityHandle handle, Vec2 min, Vec2 max) {
             cells_[CellKey{cx, cy}].push_back(handle);
         }
     }
-    entity_cells_[key_of(handle)] = r;
+    entity_cells_[handle] = r;
 }
 
 void SpatialGrid::remove(EntityHandle handle) {
-    const auto it = entity_cells_.find(key_of(handle));
+    const auto it = entity_cells_.find(handle);
     if (it == entity_cells_.end()) {
         return;
     }
@@ -81,7 +77,7 @@ void SpatialGrid::query(Vec2 min, Vec2 max, std::vector<EntityHandle>& out) cons
     // Deduplicate handles that spanned multiple queried cells.
     std::sort(out.begin() + static_cast<std::ptrdiff_t>(start), out.end(),
               [](EntityHandle a, EntityHandle b) {
-                  return key_of(a) < key_of(b);
+                  return std::tie(a.index, a.generation, a.kind) < std::tie(b.index, b.generation, b.kind);
               });
     out.erase(std::unique(out.begin() + static_cast<std::ptrdiff_t>(start), out.end()), out.end());
 }

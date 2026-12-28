@@ -46,17 +46,22 @@ private:
                    std::hash<std::int64_t>{}(k.y);
         }
     };
+    struct HandleHash {
+        std::size_t operator()(const EntityHandle& h) const noexcept {
+            const std::uint64_t slot = (static_cast<std::uint64_t>(h.index) << 32) | h.generation;
+            return std::hash<std::uint64_t>{}(slot) * 1099511628211ull ^ static_cast<std::size_t>(h.kind);
+        }
+    };
     struct CellRange {
         std::int64_t x0, y0, x1, y1;
     };
 
     [[nodiscard]] std::int64_t cell_index(double v) const noexcept;
     [[nodiscard]] CellRange range_of(Vec2 min, Vec2 max) const noexcept;
-    [[nodiscard]] static std::uint64_t key_of(EntityHandle h) noexcept;
 
     double cell_;
     std::unordered_map<CellKey, std::vector<EntityHandle>, CellHash> cells_;
-    std::unordered_map<std::uint64_t, CellRange> entity_cells_;
+    std::unordered_map<EntityHandle, CellRange, HandleHash> entity_cells_;
 };
 
 } // namespace musacad::core

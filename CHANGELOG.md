@@ -46,6 +46,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - A layout made in inches, or with margins, comes in at its size and place on the sheet.
 - `musacad --plot` leaves out layers that are set not to plot, as `PLOT` does.
 - The Plot window keeps a paper size it does not know, instead of changing it to A4.
+- Musa CAD no longer crashes when the cursor passes a place where an object was erased or moved away.
+  It could happen after a block with attributes was exploded and its parts were edited.
 
 ## 0.12.0 - 2026-12-27
 

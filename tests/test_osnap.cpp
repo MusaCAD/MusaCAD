@@ -140,3 +140,37 @@ TEST_CASE("OSNAP: ellipse centre, quadrants, and an elliptical arc's ends and mi
     r = s.snap({80.2, 0.1}, 2.0, snap_bit(SnapType::Quadrant));
     REQUIRE(!r.found);
 }
+
+TEST_CASE("OSNAP: an erased circle leaves nothing behind among attribute definitions") {
+    // An exploded block leaves attribute definitions beside the circles. An edit replaces an
+    // object, so its slot takes a new generation each time.
+    Scene s;
+    const auto drop = [&](EntityHandle h) {
+        s.grid.remove(h);
+        s.store.remove(h);
+    };
+    const auto add_attdef = [&] {
+        const EntityHandle h = s.store.add_attdef({500, 500}, 2.5, 0.0, 0, "SIZE", "", "", 0);
+        s.index(h);
+        return h;
+    };
+    for (int circle_edits = 0; circle_edits < 4; ++circle_edits) {
+        for (int attdef_edits = 0; attdef_edits < 4; ++attdef_edits) {
+            s.store.clear();
+            s.grid.clear();
+            EntityHandle circle = s.add_circle({0, 0}, 5.0);
+            for (int i = 0; i < circle_edits; ++i) {
+                drop(circle);
+                circle = s.add_circle({0, 0}, 5.0);
+            }
+            EntityHandle attdef = add_attdef();
+            for (int i = 0; i < attdef_edits; ++i) {
+                drop(attdef);
+                attdef = add_attdef();
+            }
+            CHECK(s.snap({0, 0}, 1.0).found);
+            drop(circle);
+            CHECK_FALSE(s.snap({0, 0}, 1.0).found);
+        }
+    }
+}
