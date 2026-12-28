@@ -12540,27 +12540,27 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select 2D polyline or [Distance/Angle/mEthod]: </source>
-        <translation type="unfinished">Designe una polilínea 2D o [Distancia/áNgulo/Método]: </translation>
+        <translation>Välj en 2D-polylinje eller [Distance/Angle/mEthod]: </translation>
     </message>
     <message>
         <source>Select 2D polyline or [Radius]: </source>
-        <translation type="unfinished">Designe una polilínea 2D o [Radio]: </translation>
+        <translation>Välj en 2D-polylinje eller [Radius]: </translation>
     </message>
     <message>
         <source>Select Objects or [Add boundaries]: </source>
-        <translation type="unfinished">Designe objetos o [Añadir contornos]: </translation>
+        <translation>Välj objekt eller [Add boundaries]: </translation>
     </message>
     <message>
         <source>Select Text to stretch or shrink: </source>
-        <translation type="unfinished">Designe el texto a estirar o encoger: </translation>
+        <translation>Välj text att sträcka eller krympa: </translation>
     </message>
     <message>
         <source>Select a block reference or an image to fill with.</source>
-        <translation type="unfinished">Designe una referencia a bloque o una imagen con la que rellenar.</translation>
+        <translation>Välj en blockreferens eller en bild att fylla med.</translation>
     </message>
     <message>
         <source>Select a block reference or an image: </source>
-        <translation type="unfinished">Designe una referencia a bloque o una imagen: </translation>
+        <translation>Välj en blockreferens eller en bild: </translation>
     </message>
     <message>
         <source>Select a block reference.</source>
@@ -12592,19 +12592,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select a content type [Block/Mtext/None] &lt;</source>
-        <translation type="unfinished">Designe un tipo de contenido [Bloque/Mtext/Ninguno] &lt;</translation>
+        <translation>Välj en innehållstyp [Block/Mtext/None] &lt;</translation>
     </message>
     <message>
         <source>Select a content type [Block/Mtext/None] &lt;Block&gt;: </source>
-        <translation type="unfinished">Designe un tipo de contenido [Bloque/Mtext/Ninguno] &lt;Bloque&gt;: </translation>
+        <translation>Välj en innehållstyp [Block/Mtext/None] &lt;Block&gt;: </translation>
     </message>
     <message>
         <source>Select a content type [Block/Mtext/None] &lt;Mtext&gt;: </source>
-        <translation type="unfinished">Designe un tipo de contenido [Bloque/Mtext/Ninguno] &lt;Mtext&gt;: </translation>
+        <translation>Välj en innehållstyp [Block/Mtext/None] &lt;Mtext&gt;: </translation>
     </message>
     <message>
         <source>Select a content type [Block/Mtext/None] &lt;None&gt;: </source>
-        <translation type="unfinished">Designe un tipo de contenido [Bloque/Mtext/Ninguno] &lt;Ninguno&gt;: </translation>
+        <translation>Välj en innehållstyp [Block/Mtext/None] &lt;None&gt;: </translation>
     </message>
     <message>
         <source>Select a dimension.</source>
@@ -12612,19 +12612,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select a leader type [Straight/sPline/None] &lt;</source>
-        <translation type="unfinished">Designe un tipo de directriz [Recta/sPline/Ninguna] &lt;</translation>
+        <translation>Välj en hänvisningstyp [Straight/sPline/None] &lt;</translation>
     </message>
     <message>
         <source>Select a leader type [Straight/sPline/None] &lt;None&gt;: </source>
-        <translation type="unfinished">Designe un tipo de directriz [Recta/sPline/Ninguna] &lt;Ninguna&gt;: </translation>
+        <translation>Välj en hänvisningstyp [Straight/sPline/None] &lt;None&gt;: </translation>
     </message>
     <message>
         <source>Select a leader type [Straight/sPline/None] &lt;Straight&gt;: </source>
-        <translation type="unfinished">Designe un tipo de directriz [Recta/sPline/Ninguna] &lt;Recta&gt;: </translation>
+        <translation>Välj en hänvisningstyp [Straight/sPline/None] &lt;Straight&gt;: </translation>
     </message>
     <message>
         <source>Select a leader type [Straight/sPline/None] &lt;sPline&gt;: </source>
-        <translation type="unfinished">Designe un tipo de directriz [Recta/sPline/Ninguna] &lt;sPline&gt;: </translation>
+        <translation>Välj en hänvisningstyp [Straight/sPline/None] &lt;sPline&gt;: </translation>
     </message>
     <message>
         <source>Select a line object.</source>
@@ -12672,11 +12672,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select a text object with the desired height: </source>
-        <translation type="unfinished">Designe un objeto de texto con la altura deseada: </translation>
+        <translation>Välj ett textobjekt med önskad höjd: </translation>
     </message>
     <message>
         <source>Select a viewport for the master.</source>
-        <translation type="unfinished">Designe una ventana gráfica como principal.</translation>
+        <translation>Välj en visningsport som huvudreferens.</translation>
     </message>
     <message>
         <source>Select a viewport.</source>
@@ -12684,7 +12684,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select an annotation object or [Undo/Mode]: </source>
-        <translation type="unfinished">Designe un objeto de anotación o [desHacer/Modo]: </translation>
+        <translation>Välj ett anteckningsobjekt eller [Undo/Mode]: </translation>
     </message>
     <message>
         <source>Select an arc or a circle.</source>
@@ -12708,31 +12708,31 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select an object on the layer to be frozen or [Undo]: </source>
-        <translation type="unfinished">Designe un objeto de la capa que se va a inutilizar o [desHacer]: </translation>
+        <translation>Välj ett objekt på lagret som ska frysas eller [Undo]: </translation>
     </message>
     <message>
         <source>Select an object on the layer to be frozen: </source>
-        <translation type="unfinished">Designe un objeto de la capa que se va a inutilizar: </translation>
+        <translation>Välj ett objekt på lagret som ska frysas: </translation>
     </message>
     <message>
         <source>Select an object on the layer to be locked: </source>
-        <translation type="unfinished">Designe un objeto de la capa que se va a bloquear: </translation>
+        <translation>Välj ett objekt på lagret som ska låsas: </translation>
     </message>
     <message>
         <source>Select an object on the layer to be turned off or [Undo]: </source>
-        <translation type="unfinished">Designe un objeto de la capa que se va a desactivar o [desHacer]: </translation>
+        <translation>Välj ett objekt på lagret som ska stängas av eller [Undo]: </translation>
     </message>
     <message>
         <source>Select an object on the layer to be turned off: </source>
-        <translation type="unfinished">Designe un objeto de la capa que se va a desactivar: </translation>
+        <translation>Välj ett objekt på lagret som ska stängas av: </translation>
     </message>
     <message>
         <source>Select an object on the layer to be unlocked: </source>
-        <translation type="unfinished">Designe un objeto de la capa que se va a desbloquear: </translation>
+        <translation>Välj ett objekt på lagret som ska låsas upp: </translation>
     </message>
     <message>
         <source>Select an object or [2Points] &lt;2Points&gt;: </source>
-        <translation type="unfinished">Seleccione un objeto o [2Puntos] &lt;2Puntos&gt;: </translation>
+        <translation>Välj ett objekt eller [2Points] &lt;2Points&gt;: </translation>
     </message>
     <message>
         <source>Select an object that crosses the dimension.</source>
@@ -12740,7 +12740,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select an object to change or [Undo]: </source>
-        <translation type="unfinished">Designe un objeto que cambiar o [desHacer]: </translation>
+        <translation>Välj ett objekt att ändra eller [Undo]: </translation>
     </message>
     <message>
         <source>Select an object to change: </source>
@@ -12748,19 +12748,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select an object to measure or [DElta/Percent/Total/DYnamic] &lt;</source>
-        <translation type="unfinished">Designe un objeto que medir o [DElta/Porcentaje/Total/DInámico] &lt;</translation>
+        <translation>Välj ett objekt att mäta eller [DElta/Percent/Total/DYnamic] &lt;</translation>
     </message>
     <message>
         <source>Select an object to measure or [DElta/Percent/Total/DYnamic] &lt;%1&gt;: </source>
-        <translation type="unfinished">Designe un objeto que medir o [DElta/Porcentaje/Total/DInámico] &lt;%1&gt;: </translation>
+        <translation>Välj ett objekt att mäta eller [DElta/Percent/Total/DYnamic] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Select an option [Update data link/Write data link] &lt;Update data link&gt;: </source>
-        <translation type="unfinished">Elija una opción [Actualizar vínculo de datos/Escribir vínculo de datos] &lt;Actualizar vínculo de datos&gt;: </translation>
+        <translation>Välj ett alternativ [Update data link/Write data link] &lt;Update data link&gt;: </translation>
     </message>
     <message>
         <source>Select arc &lt;next&gt;: </source>
-        <translation type="unfinished">Designe arco &lt;siguiente&gt;: </translation>
+        <translation>Välj en båge &lt;next&gt;: </translation>
     </message>
     <message>
         <source>Select arc or circle &lt;next&gt;: </source>
@@ -12768,11 +12768,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select arc or circle or [Lines] &lt;mark only&gt;: </source>
-        <translation type="unfinished">Designe arco o círculo o [Líneas] &lt;solo marca&gt;: </translation>
+        <translation>Välj en båge, en cirkel eller [Lines] &lt;mark only&gt;: </translation>
     </message>
     <message>
         <source>Select arc or circle or [Lines] &lt;with center lines&gt;: </source>
-        <translation type="unfinished">Designe arco o círculo o [Líneas] &lt;con líneas de eje&gt;: </translation>
+        <translation>Välj en båge, en cirkel eller [Lines] &lt;with center lines&gt;: </translation>
     </message>
     <message>
         <source>Select arc or circle: </source>
@@ -12780,27 +12780,27 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select arc or polyline arc segment: </source>
-        <translation type="unfinished">Designe arco o segmento de arco de polilínea: </translation>
+        <translation>Välj en båge eller ett bågsegment i en polylinje: </translation>
     </message>
     <message>
         <source>Select arc style [Normal/Calligraphy] &lt;</source>
-        <translation type="unfinished">Elija el estilo de arco [Normal/Caligrafía] &lt;</translation>
+        <translation>Välj bågstil [Normal/Calligraphy] &lt;</translation>
     </message>
     <message>
         <source>Select arc style [Normal/Calligraphy] &lt;Calligraphy&gt;: </source>
-        <translation type="unfinished">Elija el estilo de arco [Normal/Caligrafía] &lt;Caligrafía&gt;: </translation>
+        <translation>Välj bågstil [Normal/Calligraphy] &lt;Calligraphy&gt;: </translation>
     </message>
     <message>
         <source>Select arc style [Normal/Calligraphy] &lt;Normal&gt;: </source>
-        <translation type="unfinished">Elija el estilo de arco [Normal/Caligrafía] &lt;Normal&gt;: </translation>
+        <translation>Välj bågstil [Normal/Calligraphy] &lt;Normal&gt;: </translation>
     </message>
     <message>
         <source>Select arc, circle, line, or &lt;specify vertex&gt;: </source>
-        <translation type="unfinished">Designe arco, círculo, línea o &lt;precise vértice&gt;: </translation>
+        <translation>Välj en båge, en cirkel, en linje eller &lt;specify vertex&gt;: </translation>
     </message>
     <message>
         <source>Select arcs to join to source or [cLose]: </source>
-        <translation type="unfinished">Designe los arcos que juntar al original o [Cerrar]: </translation>
+        <translation>Välj bågar att sammanfoga med källan eller [cLose]: </translation>
     </message>
     <message>
         <source>Select array: </source>
@@ -12808,11 +12808,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select at least one region to subtract from and one to subtract.</source>
-        <translation type="unfinished">Seleccione al menos una región de la que quitar y otra que quitar.</translation>
+        <translation>Välj minst ett område att subtrahera från och ett att subtrahera.</translation>
     </message>
     <message>
         <source>Select attribute or type attribute name: </source>
-        <translation type="unfinished">Designe un atributo o escriba su nombre: </translation>
+        <translation>Välj ett attribut eller skriv attributets namn: </translation>
     </message>
     <message>
         <source>Select base dimension: </source>
@@ -12820,7 +12820,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select block or attribute [Block name]: </source>
-        <translation type="unfinished">Designe bloque o atributo [Nombre de bloque]: </translation>
+        <translation>Välj ett block eller attribut [Block name]: </translation>
     </message>
     <message>
         <source>Select block reference: </source>
@@ -12840,27 +12840,27 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select center mark or centerline to reassociate: </source>
-        <translation type="unfinished">Seleccione la marca de centro o línea de centro que se va a reasociar: </translation>
+        <translation>Välj ett centrumtecken eller en centrumlinje att återkoppla: </translation>
     </message>
     <message>
         <source>Select center marks or centerlines to disassociate: </source>
-        <translation type="unfinished">Seleccione las marcas de centro o líneas de centro que se van a desasociar: </translation>
+        <translation>Välj centrumtecken eller centrumlinjer att koppla loss: </translation>
     </message>
     <message>
         <source>Select center marks or centerlines to reset: </source>
-        <translation type="unfinished">Seleccione las marcas de centro o líneas de centro que se van a restablecer: </translation>
+        <translation>Välj centrumtecken eller centrumlinjer att återställa: </translation>
     </message>
     <message>
         <source>Select circle or arc to add centermark: </source>
-        <translation type="unfinished">Designe un círculo o arco para añadir la marca de centro: </translation>
+        <translation>Välj en cirkel eller båge att lägga till ett centrumtecken på: </translation>
     </message>
     <message>
         <source>Select circle or arc, or the first line: </source>
-        <translation type="unfinished">Seleccione un círculo o un arco, o la primera línea: </translation>
+        <translation>Välj en cirkel, en båge eller den första linjen: </translation>
     </message>
     <message>
         <source>Select clipping object or [Polygonal/Delete] &lt;Polygonal&gt;: </source>
-        <translation type="unfinished">Designe el objeto delimitador o [Poligonal/Suprimir] &lt;Poligonal&gt;: </translation>
+        <translation>Välj ett klippobjekt eller [Polygonal/Delete] &lt;Polygonal&gt;: </translation>
     </message>
     <message>
         <source>Select continued dimension: </source>
@@ -12872,11 +12872,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select destination object(s) or [Settings]: </source>
-        <translation type="unfinished">Designe objeto(s) de destino o [Parámetros]: </translation>
+        <translation>Välj målobjekt eller [Settings]: </translation>
     </message>
     <message>
         <source>Select dimension to add jog or [Remove]: </source>
-        <translation type="unfinished">Designe la cota a la que añadir un recodo o [Quitar]: </translation>
+        <translation>Välj ett mått att lägga till ett brott på eller [Remove]: </translation>
     </message>
     <message>
         <source>Select dimension: </source>
@@ -12908,11 +12908,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select dominant viewport &lt;current&gt;: </source>
-        <translation type="unfinished">Designe la ventana gráfica dominante &lt;actual&gt;: </translation>
+        <translation>Välj huvudvisningsport &lt;current&gt;: </translation>
     </message>
     <message>
         <source>Select elliptical arcs to join to source or [cLose]: </source>
-        <translation type="unfinished">Designe los arcos elípticos que juntar al original o [Cerrar]: </translation>
+        <translation>Välj elliptiska bågar att sammanfoga med källan eller [cLose]: </translation>
     </message>
     <message>
         <source>Select every object of the same kind and properties as the selected ones (SELECTSIMILARMODE).</source>
@@ -12920,7 +12920,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select first line or [Undo/Polyline/Distance/Angle/Trim/mEthod/Multiple]: </source>
-        <translation type="unfinished">Designe la primera línea o [desHacer/Polilínea/Distancia/áNgulo/Recortar/Método/múLtiple]: </translation>
+        <translation>Välj den första linjen eller [Undo/Polyline/Distance/Angle/Trim/mEthod/Multiple]: </translation>
     </message>
     <message>
         <source>Select first line: </source>
@@ -12928,27 +12928,27 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select first mline</source>
-        <translation type="unfinished">Designe la primera línea múltiple</translation>
+        <translation>Välj den första multilinjen</translation>
     </message>
     <message>
         <source>Select first mline or [Undo]: </source>
-        <translation type="unfinished">Designe la primera línea múltiple o [desHacer]: </translation>
+        <translation>Välj den första multilinjen eller [Undo]: </translation>
     </message>
     <message>
         <source>Select first mline: </source>
-        <translation type="unfinished">Designe la primera línea múltiple: </translation>
+        <translation>Välj den första multilinjen: </translation>
     </message>
     <message>
         <source>Select first object or [2Points] &lt;2Points&gt;: </source>
-        <translation type="unfinished">Seleccione el primer objeto o [2Puntos] &lt;2Puntos&gt;: </translation>
+        <translation>Välj det första objektet eller [2Points] &lt;2Points&gt;: </translation>
     </message>
     <message>
         <source>Select first object or [CONtinuity]: </source>
-        <translation type="unfinished">Designe el primer objeto o [CONtinuidad]: </translation>
+        <translation>Välj det första objektet eller [CONtinuity]: </translation>
     </message>
     <message>
         <source>Select first object or [Undo/Polyline/Radius/Trim/Multiple]: </source>
-        <translation type="unfinished">Designe el primer objeto o [desHacer/Polilínea/Radio/reCortar/Múltiple]: </translation>
+        <translation>Välj det första objektet eller [Undo/Polyline/Radius/Trim/Multiple]: </translation>
     </message>
     <message>
         <source>Select first object: </source>
@@ -12960,19 +12960,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select grip to edit array or [ASsociative/Base point/COUnt/Spacing/COLumns/Rows/Levels/eXit]&lt;eXit&gt;: </source>
-        <translation type="unfinished">Designe un pinzamiento para editar la matriz o [ASociativa/punto Base/CUEnta/Espaciado/COLumnas/Filas/Niveles/Salir]&lt;Salir&gt;: </translation>
+        <translation>Välj ett handtag för att redigera matrisen eller [ASsociative/Base point/COUnt/Spacing/COLumns/Rows/Levels/eXit]&lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Select grip to edit array or [ASsociative/Base point/Items/Angle between/Fill angle/ROWs/Levels/ROTate items/eXit]&lt;eXit&gt;: </source>
-        <translation type="unfinished">Designe un pinzamiento para editar la matriz o [ASociativa/punto Base/Elementos/áNgulo entre/ángulo de Relleno/FILas/niVeles/GIRar elementos/Salir]&lt;Salir&gt;: </translation>
+        <translation>Välj ett handtag för att redigera matrisen eller [ASsociative/Base point/Items/Angle between/Fill angle/ROWs/Levels/ROTate items/eXit]&lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Select grip to edit array or [ASsociative/Method/Base point/Tangent direction/Items/Rows/Levels/Align items/Z direction/eXit]&lt;eXit&gt;: </source>
-        <translation type="unfinished">Designe un pinzamiento para editar la matriz o [ASociativa/Método/punto Base/dirección Tangente/Elementos/Filas/Niveles/Alinear elementos/dirección Z/Salir]&lt;Salir&gt;: </translation>
+        <translation>Välj ett handtag för att redigera matrisen eller [ASsociative/Method/Base point/Tangent direction/Items/Rows/Levels/Align items/Z direction/eXit]&lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Select group or [Name]: </source>
-        <translation type="unfinished">Designe un grupo o [Nombre]: </translation>
+        <translation>Välj en grupp eller [Name]: </translation>
     </message>
     <message>
         <source>Select hatch object: </source>
@@ -12988,23 +12988,23 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select lines, arcs, open polylines, splines or elliptical arcs.</source>
-        <translation type="unfinished">Designe líneas, arcos, polilíneas abiertas, splines o arcos elípticos.</translation>
+        <translation>Välj linjer, bågar, öppna polylinjer, splines eller elliptiska bågar.</translation>
     </message>
     <message>
         <source>Select mline</source>
-        <translation type="unfinished">Designe línea múltiple</translation>
+        <translation>Välj en multilinje</translation>
     </message>
     <message>
         <source>Select mline or [Undo]: </source>
-        <translation type="unfinished">Designe línea múltiple o [desHacer]: </translation>
+        <translation>Välj en multilinje eller [Undo]: </translation>
     </message>
     <message>
         <source>Select mline: </source>
-        <translation type="unfinished">Designe línea múltiple: </translation>
+        <translation>Välj en multilinje: </translation>
     </message>
     <message>
         <source>Select multileader to align to or [Options]: </source>
-        <translation type="unfinished">Designe la directriz múltiple con la que alinear o [Opciones]: </translation>
+        <translation>Välj en flerdelad hänvisning att justera mot eller [Options]: </translation>
     </message>
     <message>
         <source>Select multileaders: </source>
@@ -13024,43 +13024,43 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select object on destination layer or [Name] &lt;Name&gt;: </source>
-        <translation type="unfinished">Designe un objeto de la capa de destino o [Nombre] &lt;Nombre&gt;: </translation>
+        <translation>Välj ett objekt på mållagret eller [Name] &lt;Name&gt;: </translation>
     </message>
     <message>
         <source>Select object on destination layer or [Name]: </source>
-        <translation type="unfinished">Designe un objeto de la capa de destino o [Nombre]: </translation>
+        <translation>Välj ett objekt på mållagret eller [Name]: </translation>
     </message>
     <message>
         <source>Select object on layer to delete or [Name/Undo]: </source>
-        <translation type="unfinished">Designe un objeto de la capa que suprimir o [Nombre/desHacer]: </translation>
+        <translation>Välj ett objekt på lagret som ska tas bort eller [Name/Undo]: </translation>
     </message>
     <message>
         <source>Select object on layer to delete or [Name]: </source>
-        <translation type="unfinished">Designe un objeto de la capa que suprimir o [Nombre]: </translation>
+        <translation>Välj ett objekt på lagret som ska tas bort eller [Name]: </translation>
     </message>
     <message>
         <source>Select object on layer to merge or [Name/Undo]: </source>
-        <translation type="unfinished">Designe un objeto de la capa que fusionar o [Nombre/desHacer]: </translation>
+        <translation>Välj ett objekt på lagret som ska slås samman eller [Name/Undo]: </translation>
     </message>
     <message>
         <source>Select object on layer to merge or [Name]: </source>
-        <translation type="unfinished">Designe un objeto de la capa que fusionar o [Nombre]: </translation>
+        <translation>Välj ett objekt på lagret som ska slås samman eller [Name]: </translation>
     </message>
     <message>
         <source>Select object on target layer or [Name]: </source>
-        <translation type="unfinished">Designe un objeto de la capa de destino o [Nombre]: </translation>
+        <translation>Välj ett objekt på mållagret eller [Name]: </translation>
     </message>
     <message>
         <source>Select object to align UCS: </source>
-        <translation type="unfinished">Seleccione el objeto con el que alinear el SCP: </translation>
+        <translation>Välj ett objekt att anpassa UCS till: </translation>
     </message>
     <message>
         <source>Select object to break dimension or [Auto/Manual/Remove] &lt;Auto&gt;: </source>
-        <translation type="unfinished">Designe el objeto con el que partir la cota o [Auto/Manual/Quitar] &lt;Auto&gt;: </translation>
+        <translation>Välj ett objekt att bryta måttet på eller [Auto/Manual/Remove] &lt;Auto&gt;: </translation>
     </message>
     <message>
         <source>Select object to break dimension: </source>
-        <translation type="unfinished">Designe el objeto con el que partir la cota: </translation>
+        <translation>Välj ett objekt att bryta måttet på: </translation>
     </message>
     <message>
         <source>Select object to clip viewport: </source>
@@ -13076,11 +13076,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select object to extend or shift-select to trim or [</source>
-        <translation type="unfinished">Designe el objeto que alargar, o con Mayús el que recortar, o [</translation>
+        <translation>Välj ett objekt att förlänga eller Skift-markera för att trimma eller [</translation>
     </message>
     <message>
         <source>Select object to extend or shift-select to trim or [%1]: </source>
-        <translation type="unfinished">Designe el objeto que alargar, o con Mayús el que recortar, o [%1]: </translation>
+        <translation>Välj ett objekt att förlänga eller Skift-markera för att trimma eller [%1]: </translation>
     </message>
     <message>
         <source>Select object to measure: </source>
@@ -13088,15 +13088,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select object to offset or [Exit/Undo] &lt;Exit&gt;: </source>
-        <translation type="unfinished">Designe objeto para desfase o [Salir/desHacer] &lt;Salir&gt;: </translation>
+        <translation>Välj ett objekt att förskjuta eller [Exit/Undo] &lt;Exit&gt;: </translation>
     </message>
     <message>
         <source>Select object to trim or shift-select to extend or [</source>
-        <translation type="unfinished">Designe objeto a recortar, o con Mayús para alargar, o [</translation>
+        <translation>Välj ett objekt att trimma eller Skift-markera för att förlänga eller [</translation>
     </message>
     <message>
         <source>Select object to trim or shift-select to extend or [%1]: </source>
-        <translation type="unfinished">Designe objeto a recortar, o con Mayús para alargar, o [%1]: </translation>
+        <translation>Välj ett objekt att trimma eller Skift-markera för att förlänga eller [%1]: </translation>
     </message>
     <message>
         <source>Select object whose layer will become current: </source>
@@ -13124,31 +13124,31 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select objects on the layer(s) to be isolated: </source>
-        <translation type="unfinished">Designe objetos de las capas que desea aislar: </translation>
+        <translation>Välj objekt på lagren som ska isoleras: </translation>
     </message>
     <message>
         <source>Select objects or &lt;select all&gt;: </source>
-        <translation type="unfinished">Designe objetos o &lt;designar todo&gt;: </translation>
+        <translation>Välj objekt eller &lt;select all&gt;: </translation>
     </message>
     <message>
         <source>Select objects or [Add boundaries/Undo]: </source>
-        <translation type="unfinished">Designe objetos o [Añadir contornos/desHacer]: </translation>
+        <translation>Välj objekt eller [Add boundaries/Undo]: </translation>
     </message>
     <message>
         <source>Select objects or [Add boundaries]: </source>
-        <translation type="unfinished">Designe objetos o [Añadir contornos]: </translation>
+        <translation>Välj objekt eller [Add boundaries]: </translation>
     </message>
     <message>
         <source>Select objects or [Data link/all data linKs]: </source>
-        <translation type="unfinished">Designe objetos o [Vínculo de datos/toDos los vínculos de datos]: </translation>
+        <translation>Välj objekt eller [Data link/all data linKs]: </translation>
     </message>
     <message>
         <source>Select objects or [Name/Description]: </source>
-        <translation type="unfinished">Designe objetos o [Nombre/Descripción]: </translation>
+        <translation>Välj objekt eller [Name/Description]: </translation>
     </message>
     <message>
         <source>Select objects or specify first extension line origin or [Angular/Baseline/Continue/Ordinate/aliGn/Distribute/Layer/Undo]: </source>
-        <translation type="unfinished">Designe objetos o precise origen de la primera línea de referencia o [Angular/línea de Base/Continuar/cOordenadas/aliNear/Distribuir/caPa/desHacer]: </translation>
+        <translation>Välj objekt eller ange den första hjälplinjens ursprung eller [Angular/Baseline/Continue/Ordinate/aliGn/Distribute/Layer/Undo]: </translation>
     </message>
     <message>
         <source>Select objects to add to group: </source>
@@ -13156,7 +13156,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select objects to be changed to the current layer: </source>
-        <translation type="unfinished">Designe objetos que se cambiarán a la capa actual: </translation>
+        <translation>Välj objekt som ska flyttas till det aktuella lagret: </translation>
     </message>
     <message>
         <source>Select objects to be changed: </source>
@@ -13172,7 +13172,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select objects to erase or &lt;exit&gt;: </source>
-        <translation type="unfinished">Designe objetos a borrar o &lt;salir&gt;: </translation>
+        <translation>Välj objekt att radera eller &lt;exit&gt;: </translation>
     </message>
     <message>
         <source>Select objects to hide: </source>
@@ -13208,7 +13208,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select parameter (or enter its name): </source>
-        <translation type="unfinished">Designe parámetro (o escriba su nombre): </translation>
+        <translation>Välj en parameter (eller ange dess namn): </translation>
     </message>
     <message>
         <source>Select path curve: </source>
@@ -13216,7 +13216,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select polyline or [Multiple]: </source>
-        <translation type="unfinished">Designe polilínea o [Múltiple]: </translation>
+        <translation>Välj en polylinje eller [Multiple]: </translation>
     </message>
     <message>
         <source>Select polyline: </source>
@@ -13228,35 +13228,35 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select reference: </source>
-        <translation type="unfinished">Designe referencia: </translation>
+        <translation>Välj en referens: </translation>
     </message>
     <message>
         <source>Select regions to subtract from: </source>
-        <translation type="unfinished">Seleccione las regiones de las que quitar: </translation>
+        <translation>Välj områden att subtrahera från: </translation>
     </message>
     <message>
         <source>Select regions to subtract: </source>
-        <translation type="unfinished">Seleccione las regiones que se van a quitar: </translation>
+        <translation>Välj områden att subtrahera: </translation>
     </message>
     <message>
         <source>Select second line or shift-select to apply corner or [Distance/Angle/Method]: </source>
-        <translation type="unfinished">Designe segunda línea, o con Mayús para aplicar esquina, o [Distancia/áNgulo/Método]: </translation>
+        <translation>Välj den andra linjen eller Skift-markera för att tillämpa hörnet eller [Distance/Angle/Method]: </translation>
     </message>
     <message>
         <source>Select second line: </source>
-        <translation type="unfinished">Designe segunda línea: </translation>
+        <translation>Välj den andra linjen: </translation>
     </message>
     <message>
         <source>Select second mline: </source>
-        <translation type="unfinished">Designe segunda línea múltiple: </translation>
+        <translation>Välj den andra multilinjen: </translation>
     </message>
     <message>
         <source>Select second object or shift-select to apply corner or [Radius]: </source>
-        <translation type="unfinished">Designe segundo objeto, o con Mayús para aplicar esquina, o [Radio]: </translation>
+        <translation>Välj det andra objektet eller Skift-markera för att tillämpa hörnet eller [Radius]: </translation>
     </message>
     <message>
         <source>Select second object: </source>
-        <translation type="unfinished">Designe segundo objeto: </translation>
+        <translation>Välj det andra objektet: </translation>
     </message>
     <message>
         <source>Select second point: </source>
@@ -13264,27 +13264,27 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select source object or multiple objects to join at once: </source>
-        <translation type="unfinished">Designe objeto de origen o varios objetos para juntarlos a la vez: </translation>
+        <translation>Välj källobjektet eller flera objekt att sammanfoga samtidigt: </translation>
     </message>
     <message>
         <source>Select source object: </source>
-        <translation type="unfinished">Designe objeto de origen: </translation>
+        <translation>Välj källobjektet: </translation>
     </message>
     <message>
         <source>Select spline-fit polylines: </source>
-        <translation type="unfinished">Designe polilíneas con spline ajustada: </translation>
+        <translation>Välj polylinjer med splineanpassning: </translation>
     </message>
     <message>
         <source>Select spline: </source>
-        <translation type="unfinished">Designe spline: </translation>
+        <translation>Välj en spline: </translation>
     </message>
     <message>
         <source>Select symmetry line: </source>
-        <translation type="unfinished">Seleccione la línea de simetría: </translation>
+        <translation>Välj symmetrilinjen: </translation>
     </message>
     <message>
         <source>Select text objects to mask or [Masktype/Offset]: </source>
-        <translation type="unfinished">Designe objetos de texto para enmascarar o [Tipo de máscara/Desfase]: </translation>
+        <translation>Välj textobjekt att maskera eller [Masktype/Offset]: </translation>
     </message>
     <message>
         <source>Select the hatch and set Annotative in Properties to keep its pattern one size on paper.</source>
@@ -13292,39 +13292,39 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select the viewport to list the scale: </source>
-        <translation type="unfinished">Designe la ventana gráfica para mostrar su escala: </translation>
+        <translation>Välj visningsporten vars skala ska listas: </translation>
     </message>
     <message>
         <source>Select the viewports to line up with the master.</source>
-        <translation type="unfinished">Designe las ventanas gráficas que se alinearán con la principal.</translation>
+        <translation>Välj visningsportarna som ska justeras mot huvudreferensen.</translation>
     </message>
     <message>
         <source>Select two lines.</source>
-        <translation type="unfinished">Designe dos líneas.</translation>
+        <translation>Välj två linjer.</translation>
     </message>
     <message>
         <source>Select two or more multileaders with blocks to collect.</source>
-        <translation type="unfinished">Designe dos o más directrices múltiples con bloques para recopilar.</translation>
+        <translation>Välj minst två flerdelade hänvisningar med block att samla.</translation>
     </message>
     <message>
         <source>Select viewport (or double-click inside one): </source>
-        <translation type="unfinished">Designe ventana gráfica (o haga doble clic dentro de una): </translation>
+        <translation>Välj en visningsport (eller dubbelklicka inuti en): </translation>
     </message>
     <message>
         <source>Select viewport to clip: </source>
-        <translation type="unfinished">Designe ventana gráfica a delimitar: </translation>
+        <translation>Välj visningsporten att klippa: </translation>
     </message>
     <message>
         <source>Select viewport to join: </source>
-        <translation type="unfinished">Designe ventana gráfica a juntar: </translation>
+        <translation>Välj visningsporten att sammanfoga: </translation>
     </message>
     <message>
         <source>Select viewport: </source>
-        <translation type="unfinished">Designe ventana gráfica: </translation>
+        <translation>Välj en visningsport: </translation>
     </message>
     <message>
         <source>Select viewports to be aligned to master viewport: </source>
-        <translation type="unfinished">Designe ventanas gráficas para alinear con la principal: </translation>
+        <translation>Välj visningsportarna som ska justeras mot huvudvisningsporten: </translation>
     </message>
     <message>
         <source>Selected object near picked point.</source>
@@ -18100,7 +18100,7 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Select Colour</source>
-        <translation type="unfinished">Seleccionar color</translation>
+        <translation>Välj färg</translation>
     </message>
     <message>
         <source>Text %1 high, %2 the dimension line
@@ -19022,7 +19022,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Select the layers the filter is to show.</source>
-        <translation type="unfinished">Seleccione las capas que debe mostrar el filtro.</translation>
+        <translation>Välj lagren som filtret ska visa.</translation>
     </message>
     <message>
         <source>Filter name:</source>
@@ -20229,7 +20229,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Select Color</source>
-        <translation type="unfinished">Seleccionar color</translation>
+        <translation>Välj färg</translation>
     </message>
     <message>
         <source>Color: ByLayer</source>
@@ -20329,7 +20329,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Select Linetype File</source>
-        <translation type="unfinished">Seleccionar archivo de tipos de línea</translation>
+        <translation>Välj linjetypsfil</translation>
     </message>
     <message>
         <source>Linetype files (*.lin);;All files (*)</source>
@@ -20657,7 +20657,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Select All</source>
-        <translation type="unfinished">Seleccionar todo</translation>
+        <translation>Välj alla</translation>
     </message>
     <message>
         <source>Window</source>
@@ -21455,7 +21455,7 @@ flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD<
     </message>
     <message>
         <source>Select DWG converter</source>
-        <translation type="unfinished">Seleccionar conversor DWG</translation>
+        <translation>Välj DWG-konverterare</translation>
     </message>
     <message>
         <source>Auto-detect on PATH</source>
@@ -22691,7 +22691,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Select Script File</source>
-        <translation type="unfinished">Seleccionar archivo de script</translation>
+        <translation>Välj skriptfil</translation>
     </message>
     <message>
         <source>Scripts (*.scr);;All files (*)</source>
@@ -23215,7 +23215,7 @@ Descarga %2</translation>
     </message>
     <message>
         <source>Select Similar</source>
-        <translation type="unfinished">Seleccionar similares</translation>
+        <translation>Välj liknande</translation>
     </message>
     <message>
         <source>Quick Select…</source>
@@ -23427,7 +23427,7 @@ Musa CAD se cerrará ahora.</translation>
     </message>
     <message>
         <source>Select Color... (%1, %2, %3)</source>
-        <translation type="unfinished">Seleccionar color... (%1, %2, %3)</translation>
+        <translation>Välj färg ... (%1, %2, %3)</translation>
     </message>
     <message>
         <source>Plot Style Manager</source>
