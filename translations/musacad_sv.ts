@@ -18538,7 +18538,7 @@ Värden som %5 och %6
     </message>
     <message>
         <source>Modify...</source>
-        <translation type="unfinished">Modificar...</translation>
+        <translation>Ändra ...</translation>
     </message>
     <message>
         <source>Rename...</source>
@@ -18554,103 +18554,103 @@ Värden som %5 och %6
     </message>
     <message>
         <source>The current style: new dimensions are drawn in it.</source>
-        <translation type="unfinished">El estilo actual: las cotas nuevas se dibujan con él.</translation>
+        <translation>Den aktuella stilen. Nya mått ritas med den.</translation>
     </message>
     <message>
         <source>Current dimension style: &lt;b&gt;%1&lt;/b&gt;</source>
-        <translation type="unfinished">Estilo de cota actual: &lt;b&gt;%1&lt;/b&gt;</translation>
+        <translation>Aktuell måttstil: &lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
         <source>Preview of: </source>
-        <translation type="unfinished">Vista previa de: </translation>
+        <translation>Förhandsvisning av: </translation>
     </message>
     <message>
         <source>The current style.
 </source>
-        <translation type="unfinished">El estilo actual.
+        <translation>Den aktuella stilen.
 </translation>
     </message>
     <message>
         <source>Standard is always there.</source>
-        <translation type="unfinished">Standard siempre está disponible.</translation>
+        <translation>Standard finns alltid.</translation>
     </message>
     <message>
         <source>The current style cannot be deleted.</source>
-        <translation type="unfinished">El estilo actual no se puede eliminar.</translation>
+        <translation>Den aktuella stilen kan inte tas bort.</translation>
     </message>
     <message>
         <source>Dimensions use this style.</source>
-        <translation type="unfinished">Las cotas usan este estilo.</translation>
+        <translation>Mått använder den här stilen.</translation>
     </message>
     <message>
         <source>Create New Dimension Style</source>
-        <translation type="unfinished">Crear nuevo estilo de cota</translation>
+        <translation>Skapa ny måttstil</translation>
     </message>
     <message>
         <source>New style name (starting with %1):</source>
-        <translation type="unfinished">Nombre del nuevo estilo (comenzando con %1):</translation>
+        <translation>Nytt stilnamn (med %1 som utgångspunkt):</translation>
     </message>
     <message>
         <source>Copy of </source>
-        <translation type="unfinished">Copia de </translation>
+        <translation>Kopia av </translation>
     </message>
     <message>
         <source>A style name cannot contain %1</source>
-        <translation type="unfinished">El nombre de un estilo no puede contener %1</translation>
+        <translation>Ett stilnamn får inte innehålla %1</translation>
     </message>
     <message>
         <source>There is already a style called %1.</source>
-        <translation type="unfinished">Ya existe un estilo llamado %1.</translation>
+        <translation>Det finns redan en stil som heter %1.</translation>
     </message>
     <message>
         <source>New Dimension Style: </source>
-        <translation type="unfinished">Nuevo estilo de cota: </translation>
+        <translation>Ny måttstil: </translation>
     </message>
     <message>
         <source>Modify Dimension Style: </source>
-        <translation type="unfinished">Modificar estilo de cota: </translation>
+        <translation>Ändra måttstil: </translation>
     </message>
     <message>
         <source>Rename Dimension Style</source>
-        <translation type="unfinished">Renombrar estilo de cota</translation>
+        <translation>Byt namn på måttstil</translation>
     </message>
     <message>
         <source>Delete the dimension style %1?</source>
-        <translation type="unfinished">¿Suprimir el estilo de cota %1?</translation>
+        <translation>Ta bort måttstilen %1?</translation>
     </message>
     <message>
         <source>Could not start converter &apos;%1&apos;: %2</source>
-        <translation type="unfinished">No se pudo iniciar el convertidor &apos;%1&apos;: %2</translation>
+        <translation>Kunde inte starta konverteraren &apos;%1&apos;: %2</translation>
     </message>
     <message>
         <source>Converter timed out after %1s.</source>
-        <translation type="unfinished">El convertidor superó el tiempo de espera de %1s.</translation>
+        <translation>Tidsgränsen för konverteraren överskreds efter %1s.</translation>
     </message>
     <message>
         <source>Converter exited with code %1. %2</source>
-        <translation type="unfinished">El convertidor terminó con el código %1. %2</translation>
+        <translation>Konverteraren avslutades med kod %1. %2</translation>
     </message>
     <message>
         <source>
 
 The converter runs outside the sandbox; if that was refused, allow it once with:
     flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD</source>
-        <translation type="unfinished">
+        <translation>
 
-El conversor se ejecuta fuera del entorno aislado; si se ha denegado, permítalo una vez con:
+Konverteraren körs utanför sandlådan. Om det nekades kan du tillåta det en gång med:
     flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD</translation>
     </message>
     <message>
         <source>custom wrapper</source>
-        <translation type="unfinished">envoltorio personalizado</translation>
+        <translation>Eget omslagsskript</translation>
     </message>
     <message>
         <source>none</source>
-        <translation type="unfinished">ninguno</translation>
+        <translation>Ingen</translation>
     </message>
     <message>
         <source>No DWG converter found. DWG import and export run through a separate converter program (Musa CAD never bundles one -- it stays LGPL-clean). &quot;Download ODA File Converter&quot; fetches the free converter from the Open Design Alliance and sets it up; or install ODA File Converter (opendesign.com) or LibreDWG (dwg2dxf) yourself and Browse to it in DWG Setup.</source>
-        <translation type="unfinished">No se encontró ningún convertidor DWG. La importación y exportación de DWG se realizan con un programa convertidor aparte (Musa CAD nunca incluye ninguno; así se mantiene conforme a la LGPL). &quot;Descargar ODA File Converter&quot; obtiene el convertidor gratuito de Open Design Alliance y lo configura; o instale usted ODA File Converter (opendesign.com) o LibreDWG (dwg2dxf) y búsquelo con Examinar en Configuración DWG.</translation>
+        <translation>Ingen DWG-konverterare hittades. DWG-import och -export sker via ett separat konverteringsprogram (Musa CAD inkluderar inget för att förbli förenligt med LGPL). ”Hämta ODA File Converter” hämtar och installerar den fria konverteraren från Open Design Alliance. Du kan också själv installera ODA File Converter (opendesign.com) eller LibreDWG (dwg2dxf) och välja det i DWG-inställningarna.</translation>
     </message>
     <message>
         <source>
@@ -18658,103 +18658,103 @@ El conversor se ejecuta fuera del entorno aislado; si se ha denegado, permítalo
 This is the Flatpak: the sandbox cannot see programs installed on your system. To use one, allow Musa CAD to run it on the host once --
     flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD
 -- then turn on &quot;Use a converter installed on the host&quot; in DWG Setup. (Built-in DXF import and export work without any of this.)</source>
-        <translation type="unfinished">
+        <translation>
 
-Esta es la versión Flatpak: el entorno aislado no ve los programas instalados en su sistema. Para usar uno, permita una vez que Musa CAD lo ejecute en el sistema anfitrión --
+Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats på systemet. För att använda ett sådant program måste du en gång tillåta Musa CAD att köra det på värdsystemet med --
     flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD
--- y active «Usar un conversor instalado en el sistema anfitrión» en la configuración de DWG. (La importación y exportación DXF integradas funcionan sin nada de esto.)</translation>
+-- aktivera sedan ”Använd en konverterare installerad på värdsystemet” i DWG-inställningarna. (Inbyggd DXF-import och -export fungerar utan detta.)</translation>
     </message>
     <message>
         <source>Input file does not exist: %1</source>
-        <translation type="unfinished">El archivo de entrada no existe: %1</translation>
+        <translation>Indatafilen finns inte: %1</translation>
     </message>
     <message>
         <source>Could not create a temporary workspace.</source>
-        <translation type="unfinished">No se pudo crear un espacio de trabajo temporal.</translation>
+        <translation>Kunde inte skapa en tillfällig arbetsyta.</translation>
     </message>
     <message>
         <source>Could not stage the DWG for conversion.</source>
-        <translation type="unfinished">No se pudo preparar el DWG para la conversión.</translation>
+        <translation>Kunde inte förbereda DWG-filen för konvertering.</translation>
     </message>
     <message>
         <source>ODA converter produced no DXF output.</source>
-        <translation type="unfinished">El convertidor ODA no generó ningún DXF.</translation>
+        <translation>ODA-konverteraren skapade ingen DXF-fil.</translation>
     </message>
     <message>
         <source>Could not read the converted DXF.</source>
-        <translation type="unfinished">No se pudo leer el DXF convertido.</translation>
+        <translation>Kunde inte läsa den konverterade DXF-filen.</translation>
     </message>
     <message>
         <source>Conversion reported success but produced no DXF.</source>
-        <translation type="unfinished">La conversión indicó que fue correcta, pero no generó ningún DXF.</translation>
+        <translation>Konverteringen rapporterade att den lyckades men skapade ingen DXF-fil.</translation>
     </message>
     <message>
         <source>Input DXF does not exist: %1</source>
-        <translation type="unfinished">El DXF de entrada no existe: %1</translation>
+        <translation>Indatafilen i DXF-format finns inte: %1</translation>
     </message>
     <message>
         <source>Could not stage the DXF for conversion.</source>
-        <translation type="unfinished">No se pudo preparar el DXF para la conversión.</translation>
+        <translation>Kunde inte förbereda DXF-filen för konvertering.</translation>
     </message>
     <message>
         <source>ODA converter produced no DWG output.</source>
-        <translation type="unfinished">El convertidor ODA no generó ningún DWG.</translation>
+        <translation>ODA-konverteraren skapade ingen DWG-fil.</translation>
     </message>
     <message>
         <source>Could not read the converted DWG.</source>
-        <translation type="unfinished">No se pudo leer el DWG convertido.</translation>
+        <translation>Kunde inte läsa den konverterade DWG-filen.</translation>
     </message>
     <message>
         <source>Conversion reported success but produced no DWG.</source>
-        <translation type="unfinished">La conversión indicó que fue correcta, pero no generó ningún DWG.</translation>
+        <translation>Konverteringen rapporterade att den lyckades men skapade ingen DWG-fil.</translation>
     </message>
     <message>
         <source>Could not start %1: %2</source>
-        <translation type="unfinished">No se pudo iniciar %1: %2</translation>
+        <translation>Kunde inte starta %1: %2</translation>
     </message>
     <message>
         <source>%1 did not finish in time.</source>
-        <translation type="unfinished">%1 no terminó a tiempo.</translation>
+        <translation>%1 slutfördes inte i tid.</translation>
     </message>
     <message>
         <source>%1 exited with code %2. %3</source>
-        <translation type="unfinished">%1 terminó con el código %2. %3</translation>
+        <translation>%1 avslutades med kod %2. %3</translation>
     </message>
     <message>
         <source>Could not remove %1.</source>
-        <translation type="unfinished">No se pudo eliminar %1.</translation>
+        <translation>Kunde inte ta bort %1.</translation>
     </message>
     <message>
         <source>Could not create %1.</source>
-        <translation type="unfinished">No se pudo crear %1.</translation>
+        <translation>Kunde inte skapa %1.</translation>
     </message>
     <message>
         <source>%1 does not exist.</source>
-        <translation type="unfinished">%1 no existe.</translation>
+        <translation>%1 finns inte.</translation>
     </message>
     <message>
         <source>The disk image holds no application bundle.</source>
-        <translation type="unfinished">La imagen de disco no contiene ningún paquete de aplicación.</translation>
+        <translation>Diskavbildningen innehåller inget programpaket.</translation>
     </message>
     <message>
         <source>The download unpacked, but no ODAFileConverter program was found in %1.</source>
-        <translation type="unfinished">La descarga se ha descomprimido, pero no se ha encontrado ningún programa ODAFileConverter en %1.</translation>
+        <translation>Hämtningen packades upp, men inget ODAFileConverter-program hittades i %1.</translation>
     </message>
     <message>
         <source>The Open Design Alliance publishes no ODA File Converter for this platform (%1 %2).</source>
-        <translation type="unfinished">Open Design Alliance no publica ningún ODA File Converter para esta plataforma (%1 %2).</translation>
+        <translation>Open Design Alliance publicerar ingen ODA File Converter för den här plattformen (%1 %2).</translation>
     </message>
     <message>
         <source>This build of Musa CAD cannot make secure (https) connections, so it cannot download the converter. Download it from %1 and Browse to it in DWG Setup.</source>
-        <translation type="unfinished">Esta compilación de Musa CAD no puede establecer conexiones seguras (https), por lo que no puede descargar el conversor. Descárguelo de %1 y búsquelo con Examinar en la configuración de DWG.</translation>
+        <translation>Det här bygget av Musa CAD kan inte upprätta säkra (https) anslutningar och kan därför inte hämta konverteraren. Hämta den från %1 och välj den i DWG-inställningarna.</translation>
     </message>
     <message>
         <source>Cancelled.</source>
-        <translation type="unfinished">Cancelado.</translation>
+        <translation>Avbrutet.</translation>
     </message>
     <message>
         <source>Reading the download page…</source>
-        <translation type="unfinished">Leyendo la página de descarga…</translation>
+        <translation>Läser hämtningssidan …</translation>
     </message>
     <message>
         <source>Could not write %1.</source>
@@ -18762,59 +18762,59 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Downloading %1…</source>
-        <translation type="unfinished">Descargando %1…</translation>
+        <translation>Hämtar %1 …</translation>
     </message>
     <message>
         <source>Downloading %1 (%2)…</source>
-        <translation type="unfinished">Descargando %1 (%2)…</translation>
+        <translation>Hämtar %1 (%2) …</translation>
     </message>
     <message>
         <source>The download server answered %1 for %2. The Open Design Alliance may have renamed the file: download it from %3 and Browse to it in DWG Setup.</source>
-        <translation type="unfinished">El servidor de descargas respondió %1 para %2. Puede que Open Design Alliance haya cambiado el nombre del archivo: descárguelo de %3 y búsquelo con Examinar en la configuración de DWG.</translation>
+        <translation>Hämtningsservern svarade %1 för %2. Open Design Alliance kan ha döpt om filen. Hämta den från %3 och välj den i DWG-inställningarna.</translation>
     </message>
     <message>
         <source>The download failed: %1</source>
-        <translation type="unfinished">Error en la descarga: %1</translation>
+        <translation>Hämtningen misslyckades: %1</translation>
     </message>
     <message>
         <source>Could not place the downloaded file at %1.</source>
-        <translation type="unfinished">No se pudo colocar el archivo descargado en %1.</translation>
+        <translation>Kunde inte placera den hämtade filen i %1.</translation>
     </message>
     <message>
         <source>Command:</source>
-        <translation type="unfinished">Comando:</translation>
+        <translation>Kommando:</translation>
     </message>
     <message>
         <source>len %1</source>
-        <translation type="unfinished">long. %1</translation>
+        <translation>längd %1</translation>
     </message>
     <message>
         <source>ang %1</source>
-        <translation type="unfinished">áng %1</translation>
+        <translation>vinkel %1</translation>
     </message>
     <message>
         <source>radius %1</source>
-        <translation type="unfinished">radio %1</translation>
+        <translation>radie %1</translation>
     </message>
     <message>
         <source>x,y / @dx,dy / @d&lt;a</source>
-        <translation type="unfinished">x,y / @dx,dy / @d&lt;a</translation>
+        <translation>x,y / @dx,dy / @d&lt;a</translation>
     </message>
     <message>
         <source>command</source>
-        <translation type="unfinished">comando</translation>
+        <translation>kommando</translation>
     </message>
     <message>
         <source>Exporting…</source>
-        <translation type="unfinished">Exportando…</translation>
+        <translation>Exporterar …</translation>
     </message>
     <message>
         <source>Export SVG</source>
-        <translation type="unfinished">Exportar SVG</translation>
+        <translation>Exportera SVG</translation>
     </message>
     <message>
         <source>Export Image</source>
-        <translation type="unfinished">Exportar imagen</translation>
+        <translation>Exportera bild</translation>
     </message>
     <message>
         <source>Format</source>
@@ -18822,7 +18822,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Layout</source>
-        <translation type="unfinished">Presentación</translation>
+        <translation>Layout</translation>
     </message>
     <message>
         <source>Extents</source>
@@ -18834,7 +18834,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Last plot window</source>
-        <translation type="unfinished">Última ventana de trazado</translation>
+        <translation>Senaste plottningsfönstret</translation>
     </message>
     <message>
         <source>Area</source>
@@ -18846,7 +18846,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Resolution</source>
-        <translation type="unfinished">Resolución</translation>
+        <translation>Upplösning</translation>
     </message>
     <message>
         <source>White</source>
@@ -18854,11 +18854,11 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Dark</source>
-        <translation type="unfinished">Oscuro</translation>
+        <translation>Mörk</translation>
     </message>
     <message>
         <source>Transparent</source>
-        <translation type="unfinished">Transparente</translation>
+        <translation>Transparent</translation>
     </message>
     <message>
         <source>Background</source>
@@ -18870,35 +18870,35 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Export…</source>
-        <translation type="unfinished">Exportar…</translation>
+        <translation>Exportera …</translation>
     </message>
     <message>
         <source>%1 × %2 pixels</source>
-        <translation type="unfinished">%1 × %2 píxeles</translation>
+        <translation>%1 × %2 bildpunkter</translation>
     </message>
     <message>
         <source>JPEG has no transparent background</source>
-        <translation type="unfinished">JPEG no admite fondo transparente</translation>
+        <translation>JPEG saknar transparent bakgrund</translation>
     </message>
     <message>
         <source>JPEG (*.jpg *.jpeg)</source>
-        <translation type="unfinished">JPEG (*.jpg *.jpeg)</translation>
+        <translation>JPEG (*.jpg *.jpeg)</translation>
     </message>
     <message>
         <source>PNG (*.png)</source>
-        <translation type="unfinished">PNG (*.png)</translation>
+        <translation>PNG (*.png)</translation>
     </message>
     <message>
         <source>Layer Properties Manager</source>
-        <translation type="unfinished">Administrador de propiedades de capas</translation>
+        <translation>Lagerhanteraren</translation>
     </message>
     <message>
         <source>New Layer</source>
-        <translation type="unfinished">Nueva capa</translation>
+        <translation>Nytt lager</translation>
     </message>
     <message>
         <source>Assign Selection</source>
-        <translation type="unfinished">Asignar selección</translation>
+        <translation>Tilldela markering</translation>
     </message>
     <message>
         <source>All</source>
@@ -18906,67 +18906,67 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>All Used Layers</source>
-        <translation type="unfinished">Todas las capas usadas</translation>
+        <translation>Alla använda lager</translation>
     </message>
     <message>
         <source>Layers On</source>
-        <translation type="unfinished">Capas activadas</translation>
+        <translation>Lager på</translation>
     </message>
     <message>
         <source>Layers Off</source>
-        <translation type="unfinished">Capas desactivadas</translation>
+        <translation>Lager av</translation>
     </message>
     <message>
         <source>Frozen</source>
-        <translation type="unfinished">Inutilizada</translation>
+        <translation>Fryst</translation>
     </message>
     <message>
         <source>Thawed</source>
-        <translation type="unfinished">Reutilizada</translation>
+        <translation>Upptinat</translation>
     </message>
     <message>
         <source>Locked</source>
-        <translation type="unfinished">Bloqueada</translation>
+        <translation>Låst</translation>
     </message>
     <message>
         <source>Unlocked</source>
-        <translation type="unfinished">Desbloqueada</translation>
+        <translation>Upplåst</translation>
     </message>
     <message>
         <source>Filter: the layers shown.</source>
-        <translation type="unfinished">Filtro: las capas mostradas.</translation>
+        <translation>Filtrera lagren som visas.</translation>
     </message>
     <message>
         <source>Invert filter</source>
-        <translation type="unfinished">Invertir filtro</translation>
+        <translation>Invertera filter</translation>
     </message>
     <message>
         <source>New Group Filter</source>
-        <translation type="unfinished">Nuevo filtro de grupo</translation>
+        <translation>Nytt gruppfilter</translation>
     </message>
     <message>
         <source>A filter of the selected layers, kept in the drawing.</source>
-        <translation type="unfinished">Un filtro de las capas designadas, guardado en el dibujo.</translation>
+        <translation>Ett filter för de valda lagren som sparas i ritningen.</translation>
     </message>
     <message>
         <source>New Property Filter</source>
-        <translation type="unfinished">Nuevo filtro de propiedades</translation>
+        <translation>Nytt egenskapsfilter</translation>
     </message>
     <message>
         <source>A filter of the layers with a name and settings, kept in the drawing.</source>
-        <translation type="unfinished">Un filtro de capas con nombre y parámetros, guardado en el dibujo.</translation>
+        <translation>Ett filter för lager med ett visst namn och vissa inställningar som sparas i ritningen.</translation>
     </message>
     <message>
         <source>Delete Filter</source>
-        <translation type="unfinished">Suprimir filtro</translation>
+        <translation>Ta bort filter</translation>
     </message>
     <message>
         <source>Search for layer</source>
-        <translation type="unfinished">Buscar capa</translation>
+        <translation>Sök efter lager</translation>
     </message>
     <message>
         <source>Show the layers whose name holds this text; * and ? are wild cards.</source>
-        <translation type="unfinished">Mostrar las capas cuyo nombre contiene este texto; * y ? son comodines.</translation>
+        <translation>Visa lagren vars namn innehåller texten. * och ? är jokertecken.</translation>
     </message>
     <message>
         <source>Name</source>
@@ -18974,7 +18974,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>On</source>
-        <translation type="unfinished">Activado</translation>
+        <translation>På</translation>
     </message>
     <message>
         <source>Color</source>
@@ -18994,11 +18994,11 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>New VP Freeze</source>
-        <translation type="unfinished">Inutilizar en VG nuevas</translation>
+        <translation>Frys i ny visningsport</translation>
     </message>
     <message>
         <source>VP Freeze</source>
-        <translation type="unfinished">Inutilizar en VG</translation>
+        <translation>Frys i visningsport</translation>
     </message>
     <message>
         <source>Transparency</source>
@@ -19006,15 +19006,15 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Plot Style</source>
-        <translation type="unfinished">Estilo de trazado</translation>
+        <translation>Plottningsstil</translation>
     </message>
     <message>
         <source>A layer named %1 already exists.</source>
-        <translation type="unfinished">Ya existe una capa llamada %1.</translation>
+        <translation>Ett lager med namnet %1 finns redan.</translation>
     </message>
     <message>
         <source>A layer needs a name.</source>
-        <translation type="unfinished">Una capa necesita un nombre.</translation>
+        <translation>Ett lager behöver ett namn.</translation>
     </message>
     <message>
         <source>Cannot freeze the current layer.</source>
@@ -19026,15 +19026,15 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Filter name:</source>
-        <translation type="unfinished">Nombre de filtro:</translation>
+        <translation>Filternamn:</translation>
     </message>
     <message>
         <source>Group Filter%1</source>
-        <translation type="unfinished">Filtro de grupo%1</translation>
+        <translation>Gruppfilter%1</translation>
     </message>
     <message>
         <source>Layer Filter Properties</source>
-        <translation type="unfinished">Propiedades del filtro de capas</translation>
+        <translation>Lagerfilteregenskaper</translation>
     </message>
     <message>
         <source>Properties Filter%1</source>
