@@ -19545,19 +19545,19 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Location:</source>
-        <translation type="unfinished">Ubicación:</translation>
+        <translation>Plats:</translation>
     </message>
     <message>
         <source>Size:</source>
-        <translation type="unfinished">Tamaño:</translation>
+        <translation>Storlek:</translation>
     </message>
     <message>
         <source>%1 bytes</source>
-        <translation type="unfinished">%1 bytes</translation>
+        <translation>%1 byte</translation>
     </message>
     <message>
         <source>Modified:</source>
-        <translation type="unfinished">Modificado:</translation>
+        <translation>Ändrad:</translation>
     </message>
     <message>
         <source>General</source>
@@ -19565,55 +19565,55 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Title:</source>
-        <translation type="unfinished">Título:</translation>
+        <translation>Titel:</translation>
     </message>
     <message>
         <source>Subject:</source>
-        <translation type="unfinished">Asunto:</translation>
+        <translation>Ämne:</translation>
     </message>
     <message>
         <source>Author:</source>
-        <translation type="unfinished">Autor:</translation>
+        <translation>Författare:</translation>
     </message>
     <message>
         <source>Keywords:</source>
-        <translation type="unfinished">Palabras clave:</translation>
+        <translation>Nyckelord:</translation>
     </message>
     <message>
         <source>Comments:</source>
-        <translation type="unfinished">Comentarios:</translation>
+        <translation>Kommentarer:</translation>
     </message>
     <message>
         <source>Hyperlink base:</source>
-        <translation type="unfinished">Base de hipervínculo:</translation>
+        <translation>Hyperlänkbas:</translation>
     </message>
     <message>
         <source>Summary</source>
-        <translation type="unfinished">Resumen</translation>
+        <translation>Sammanfattning</translation>
     </message>
     <message>
         <source>Created:</source>
-        <translation type="unfinished">Creado:</translation>
+        <translation>Skapad:</translation>
     </message>
     <message>
         <source>Last saved:</source>
-        <translation type="unfinished">Guardado por última vez:</translation>
+        <translation>Senast sparad:</translation>
     </message>
     <message>
         <source>Total editing time:</source>
-        <translation type="unfinished">Tiempo total de edición:</translation>
+        <translation>Total redigeringstid:</translation>
     </message>
     <message>
         <source>%1 days %2:%3:%4</source>
-        <translation type="unfinished">%1 días %2:%3:%4</translation>
+        <translation>%1 dagar %2:%3:%4</translation>
     </message>
     <message>
         <source>Statistics</source>
-        <translation type="unfinished">Estadísticas</translation>
+        <translation>Statistik</translation>
     </message>
     <message>
         <source>Value</source>
-        <translation type="unfinished">Valor</translation>
+        <translation>Värde</translation>
     </message>
     <message>
         <source>Add</source>
@@ -19621,15 +19621,15 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Property</source>
-        <translation type="unfinished">Propiedad</translation>
+        <translation>Egenskap</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished">Personalizado</translation>
+        <translation>Anpassad</translation>
     </message>
     <message>
         <source>Drawing Units</source>
-        <translation type="unfinished">Unidades del dibujo</translation>
+        <translation>Ritningsenheter</translation>
     </message>
     <message>
         <source>Length</source>
@@ -19637,7 +19637,7 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Type:</source>
-        <translation type="unfinished">Tipo:</translation>
+        <translation>Typ:</translation>
     </message>
     <message>
         <source>Deg/Min/Sec</source>
@@ -19649,59 +19649,59 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Surveyor&apos;s Units</source>
-        <translation type="unfinished">Unidades topográficas</translation>
+        <translation>Lantmäterienheter</translation>
     </message>
     <message>
         <source>Clockwise</source>
-        <translation type="unfinished">Horario</translation>
+        <translation>Medurs</translation>
     </message>
     <message>
         <source>Insertion scale</source>
-        <translation type="unfinished">Escala de inserción</translation>
+        <translation>Insättningsskala</translation>
     </message>
     <message>
         <source>Units to scale inserted content:</source>
-        <translation type="unfinished">Unidades para escalar el contenido insertado:</translation>
+        <translation>Enheter för skalning av infogat innehåll:</translation>
     </message>
     <message>
         <source>Sample Output</source>
-        <translation type="unfinished">Resultado de muestra</translation>
+        <translation>Exempel på utdata</translation>
     </message>
     <message>
         <source>Direction…</source>
-        <translation type="unfinished">Dirección…</translation>
+        <translation>Riktning …</translation>
     </message>
     <message>
         <source>Direction Control</source>
-        <translation type="unfinished">Control de dirección</translation>
+        <translation>Riktningskontroll</translation>
     </message>
     <message>
         <source>Base Angle</source>
-        <translation type="unfinished">Ángulo base</translation>
+        <translation>Basvinkel</translation>
     </message>
     <message>
         <source>East      0</source>
-        <translation type="unfinished">Este      0</translation>
+        <translation>Öster      0</translation>
     </message>
     <message>
         <source>North    90</source>
-        <translation type="unfinished">Norte    90</translation>
+        <translation>Norr    90</translation>
     </message>
     <message>
         <source>West    180</source>
-        <translation type="unfinished">Oeste   180</translation>
+        <translation>Väster    180</translation>
     </message>
     <message>
         <source>South   270</source>
-        <translation type="unfinished">Sur     270</translation>
+        <translation>Söder   270</translation>
     </message>
     <message>
         <source>Other</source>
-        <translation type="unfinished">Otros</translation>
+        <translation>Annan</translation>
     </message>
     <message>
         <source>Object Colour</source>
-        <translation type="unfinished">Color del objeto</translation>
+        <translation>Objektfärg</translation>
     </message>
     <message>
         <source>View Manager</source>
@@ -19709,7 +19709,7 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>No saved views: New saves the view on screen.</source>
-        <translation type="unfinished">No hay vistas guardadas: Nuevo guarda la vista en pantalla.</translation>
+        <translation>Inga sparade vyer. Ny sparar vyn på skärmen.</translation>
     </message>
     <message>
         <source>New View</source>
@@ -19717,47 +19717,47 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Save layer snapshot with view</source>
-        <translation type="unfinished">Guardar instantánea de capas con la vista</translation>
+        <translation>Spara ögonblicksbild av lagren med vyn</translation>
     </message>
     <message>
         <source>View name:</source>
-        <translation type="unfinished">Nombre de vista:</translation>
+        <translation>Vynamn:</translation>
     </message>
     <message>
         <source>View category:</source>
-        <translation type="unfinished">Categoría de vista:</translation>
+        <translation>Vykategori:</translation>
     </message>
     <message>
         <source>Current display</source>
-        <translation type="unfinished">Visualización actual</translation>
+        <translation>Aktuell visning</translation>
     </message>
     <message>
         <source>Define window</source>
-        <translation type="unfinished">Definir ventana</translation>
+        <translation>Definiera fönster</translation>
     </message>
     <message>
         <source>Define View Window</source>
-        <translation type="unfinished">Definir ventana de la vista</translation>
+        <translation>Definiera vyns fönster</translation>
     </message>
     <message>
         <source>Boundary:</source>
-        <translation type="unfinished">Contorno:</translation>
+        <translation>Gräns:</translation>
     </message>
     <message>
         <source>No command aliases of your own (%1).</source>
-        <translation type="unfinished">No hay alias de comandos propios (%1).</translation>
+        <translation>Inga egna kommandoalias (%1).</translation>
     </message>
     <message>
         <source>%1 command alias of your own read from %2.</source>
-        <translation type="unfinished">Alias de comando propios leídos de %2: %1.</translation>
+        <translation>%1 eget kommandoalias läst från %2.</translation>
     </message>
     <message>
         <source>%1 command aliases of your own read from %2.</source>
-        <translation type="unfinished">Alias de comandos propios leídos de %2: %1.</translation>
+        <translation>%1 egna kommandoalias lästa från %2.</translation>
     </message>
     <message>
         <source>Not commands Musa CAD has: %1.</source>
-        <translation type="unfinished">Comandos que Musa CAD no tiene: %1.</translation>
+        <translation>Kommandon som Musa CAD saknar: %1.</translation>
     </message>
     <message>
         <source>Field</source>
@@ -19765,27 +19765,27 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Field category:</source>
-        <translation type="unfinished">Categoría de campo:</translation>
+        <translation>Fältkategori:</translation>
     </message>
     <message>
         <source>Date &amp; Time</source>
-        <translation type="unfinished">Fecha y hora</translation>
+        <translation>Datum och tid</translation>
     </message>
     <message>
         <source>Document</source>
-        <translation type="unfinished">Documento</translation>
+        <translation>Dokument</translation>
     </message>
     <message>
         <source>Objects</source>
-        <translation type="unfinished">Objetos</translation>
+        <translation>Objekt</translation>
     </message>
     <message>
         <source>Field names:</source>
-        <translation type="unfinished">Nombres de campo:</translation>
+        <translation>Fältnamn:</translation>
     </message>
     <message>
         <source>Preview:</source>
-        <translation type="unfinished">Vista previa:</translation>
+        <translation>Förhandsvisning:</translation>
     </message>
     <message>
         <source>Select object</source>
@@ -19793,107 +19793,107 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Insert property</source>
-        <translation type="unfinished">Insertar propiedad</translation>
+        <translation>Infoga egenskap</translation>
     </message>
     <message>
         <source>Put the selected object&apos;s property in the formula</source>
-        <translation type="unfinished">Poner en la fórmula la propiedad del objeto designado</translation>
+        <translation>Lägg in det valda objektets egenskap i formeln</translation>
     </message>
     <message>
         <source>Date format:</source>
-        <translation type="unfinished">Formato de fecha:</translation>
+        <translation>Datumformat:</translation>
     </message>
     <message>
         <source>Format:</source>
-        <translation type="unfinished">Formato:</translation>
+        <translation>Format:</translation>
     </message>
     <message>
         <source>Field expression:</source>
-        <translation type="unfinished">Expresión de campo:</translation>
+        <translation>Fältuttryck:</translation>
     </message>
     <message>
         <source>Geometric Tolerance</source>
-        <translation type="unfinished">Tolerancia geométrica</translation>
+        <translation>Geometrisk tolerans</translation>
     </message>
     <message>
         <source>Sym</source>
-        <translation type="unfinished">Sím</translation>
+        <translation>Sym</translation>
     </message>
     <message>
         <source>Tolerance 1</source>
-        <translation type="unfinished">Tolerancia 1</translation>
+        <translation>Tolerans 1</translation>
     </message>
     <message>
         <source>Tolerance 2</source>
-        <translation type="unfinished">Tolerancia 2</translation>
+        <translation>Tolerans 2</translation>
     </message>
     <message>
         <source>Datum 1</source>
-        <translation type="unfinished">Referencia 1</translation>
+        <translation>Referens 1</translation>
     </message>
     <message>
         <source>Datum 2</source>
-        <translation type="unfinished">Referencia 2</translation>
+        <translation>Referens 2</translation>
     </message>
     <message>
         <source>Datum 3</source>
-        <translation type="unfinished">Referencia 3</translation>
+        <translation>Referens 3</translation>
     </message>
     <message>
         <source>The characteristic symbol</source>
-        <translation type="unfinished">El símbolo de la característica</translation>
+        <translation>Den karaktäristiska symbolen</translation>
     </message>
     <message>
         <source>A diameter symbol before the value</source>
-        <translation type="unfinished">Un símbolo de diámetro antes del valor</translation>
+        <translation>En diametersymbol före värdet</translation>
     </message>
     <message>
         <source>Material condition</source>
-        <translation type="unfinished">Condición de material</translation>
+        <translation>Materialvillkor</translation>
     </message>
     <message>
         <source>Projected tolerance zone</source>
-        <translation type="unfinished">Zona de tolerancia proyectada</translation>
+        <translation>Projicerad toleranszon</translation>
     </message>
     <message>
         <source>Height:</source>
-        <translation type="unfinished">Altura:</translation>
+        <translation>Höjd:</translation>
     </message>
     <message>
         <source>Projected Tolerance Zone:</source>
-        <translation type="unfinished">Zona de tolerancia proyectada:</translation>
+        <translation>Projicerad toleranszon:</translation>
     </message>
     <message>
         <source>Datum Identifier:</source>
-        <translation type="unfinished">Identificador de referencia:</translation>
+        <translation>Referensbeteckning:</translation>
     </message>
     <message>
         <source>Customize User Interface</source>
-        <translation type="unfinished">Personalizar interfaz de usuario</translation>
+        <translation>Anpassa användargränssnittet</translation>
     </message>
     <message>
         <source>Keyboard Shortcuts</source>
-        <translation type="unfinished">Atajos de teclado</translation>
+        <translation>Kortkommandon</translation>
     </message>
     <message>
         <source>Search commands</source>
-        <translation type="unfinished">Buscar comandos</translation>
+        <translation>Sök kommandon</translation>
     </message>
     <message>
         <source>Command</source>
-        <translation type="unfinished">Comando</translation>
+        <translation>Kommando</translation>
     </message>
     <message>
         <source>Shortcut</source>
-        <translation type="unfinished">Atajo</translation>
+        <translation>Kortkommando</translation>
     </message>
     <message>
         <source>Shortcut:</source>
-        <translation type="unfinished">Atajo:</translation>
+        <translation>Kortkommando:</translation>
     </message>
     <message>
         <source>Assign</source>
-        <translation type="unfinished">Asignar</translation>
+        <translation>Tilldela</translation>
     </message>
     <message>
         <source>Remove</source>
@@ -19901,47 +19901,47 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>%1 is used by %2. Give it to %3?</source>
-        <translation type="unfinished">%2 usa %1. ¿Asignarlo a %3?</translation>
+        <translation>%1 används av %2. Tilldela det till %3?</translation>
     </message>
     <message>
         <source>Command Aliases...</source>
-        <translation type="unfinished">Alias de comandos...</translation>
+        <translation>Kommandoalias ...</translation>
     </message>
     <message>
         <source>Command Aliases</source>
-        <translation type="unfinished">Alias de comandos</translation>
+        <translation>Kommandoalias</translation>
     </message>
     <message>
         <source>Aliases of your own, beside Musa CAD&apos;s: type the alias at the command line to start its command. One of Musa CAD&apos;s aliases given here starts your command instead. Kept in %1.</source>
-        <translation type="unfinished">Sus propios alias, junto a los de Musa CAD: escriba el alias en la línea de comandos para iniciar su comando. Si asigna aquí un alias de Musa CAD, se iniciará su comando. Se guardan en %1.</translation>
+        <translation>Egna alias utöver Musa CAD:s. Skriv aliaset på kommandoraden för att starta kommandot. Ett av Musa CAD:s alias som anges här startar i stället ditt kommando. Sparas i %1.</translation>
     </message>
     <message>
         <source>Alias</source>
-        <translation type="unfinished">Alias</translation>
+        <translation>Alias</translation>
     </message>
     <message>
         <source>Not a command Musa CAD has.</source>
-        <translation type="unfinished">Musa CAD no tiene ese comando.</translation>
+        <translation>Det är inget kommando som Musa CAD har.</translation>
     </message>
     <message>
         <source>Load...</source>
-        <translation type="unfinished">Cargar...</translation>
+        <translation>Läs in ...</translation>
     </message>
     <message>
         <source>Add the aliases of another PGP file -- an acad.pgp, say.</source>
-        <translation type="unfinished">Añade los alias de otro archivo PGP, por ejemplo un acad.pgp.</translation>
+        <translation>Lägg till alias från en annan PGP-fil, till exempel acad.pgp.</translation>
     </message>
     <message>
         <source>Load Aliases</source>
-        <translation type="unfinished">Cargar alias</translation>
+        <translation>Läs in alias</translation>
     </message>
     <message>
         <source>PGP files (*.pgp);;All files (*)</source>
-        <translation type="unfinished">Archivos PGP (*.pgp);;Todos los archivos (*)</translation>
+        <translation>PGP-filer (*.pgp);;Alla filer (*)</translation>
     </message>
     <message>
         <source>Could not read %1.</source>
-        <translation type="unfinished">No se pudo leer %1.</translation>
+        <translation>Kunde inte läsa %1.</translation>
     </message>
     <message>
         <source>Table Style</source>
@@ -19949,43 +19949,43 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Current table style: %1</source>
-        <translation type="unfinished">Estilo de tabla actual: %1</translation>
+        <translation>Aktuell tabellstil: %1</translation>
     </message>
     <message>
         <source> (1/100 mm)</source>
-        <translation type="unfinished"> (1/100 mm)</translation>
+        <translation> (1/100 mm)</translation>
     </message>
     <message>
         <source>Title text height:</source>
-        <translation type="unfinished">Altura del texto del título:</translation>
+        <translation>Rubrikens texthöjd:</translation>
     </message>
     <message>
         <source>Header text height:</source>
-        <translation type="unfinished">Altura del texto de encabezado:</translation>
+        <translation>Kolumnhuvudets texthöjd:</translation>
     </message>
     <message>
         <source>Data text height:</source>
-        <translation type="unfinished">Altura del texto de datos:</translation>
+        <translation>Datatextens höjd:</translation>
     </message>
     <message>
         <source>Cell margin (x text height):</source>
-        <translation type="unfinished">Margen de celda (x altura de texto):</translation>
+        <translation>Cellmarginal (x texthöjd):</translation>
     </message>
     <message>
         <source>Grid color:</source>
-        <translation type="unfinished">Color de rejilla:</translation>
+        <translation>Rutnätsfärg:</translation>
     </message>
     <message>
         <source>Text color:</source>
-        <translation type="unfinished">Color del texto:</translation>
+        <translation>Textfärg:</translation>
     </message>
     <message>
         <source>Create New Table Style</source>
-        <translation type="unfinished">Crear nuevo estilo de tabla</translation>
+        <translation>Skapa ny tabellstil</translation>
     </message>
     <message>
         <source>New style name (starting from %1):</source>
-        <translation type="unfinished">Nombre del nuevo estilo (a partir de %1):</translation>
+        <translation>Nytt stilnamn (med %1 som utgångspunkt):</translation>
     </message>
     <message>
         <source>Copy of %1</source>
