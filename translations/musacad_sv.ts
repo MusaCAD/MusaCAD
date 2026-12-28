@@ -5,413 +5,413 @@
     <name>Commands</name>
     <message>
         <source>2-Point</source>
-        <translation type="unfinished">2 puntos</translation>
+        <translation>2 punkter</translation>
     </message>
     <message>
         <source>3-Point</source>
-        <translation type="unfinished">3 puntos</translation>
+        <translation>3 punkter</translation>
     </message>
     <message>
         <source>A dimension that drives what it measures, by a number or an expression.</source>
-        <translation type="unfinished">Una cota que controla lo que mide, con un número o una expresión.</translation>
+        <translation>En måttsättning som styr det den mäter med ett tal eller ett uttryck.</translation>
     </message>
     <message>
         <source>A geometric relation that objects keep: parallel, tangent, equal and others.</source>
-        <translation type="unfinished">Una relación geométrica que los objetos conservan: paralelo, tangente, igual y otras.</translation>
+        <translation>Ett geometriskt samband som objekten bibehåller: parallellitet, tangering, likhet med mera.</translation>
     </message>
     <message>
         <source>A spline joining the ends of two objects, tangent (or smooth) to both.</source>
-        <translation type="unfinished">Una spline que une los extremos de dos objetos, tangente (o suave) a ambos.</translation>
+        <translation>En spline som förenar ändarna på två objekt och är tangent till (eller mjuk mot) båda.</translation>
     </message>
     <message>
         <source>A viewport on the layout showing model space: two corners, Fit, a polygon or an object; ON, OFF, Scale, Center, Lock.</source>
-        <translation type="unfinished">Una ventana gráfica en la presentación que muestra el espacio modelo: dos esquinas, Ajustar, un polígono o un objeto; ACT, DES, Escala, Centro, Bloquear.</translation>
+        <translation>En visningsport i layouten som visar modellutrymmet: två hörn, Fit, en polygon eller ett objekt. ON, OFF, Scale, Center, Lock.</translation>
     </message>
     <message>
         <source>Action</source>
-        <translation type="unfinished">Acción</translation>
+        <translation>Åtgärd</translation>
     </message>
     <message>
         <source>Action Parameters</source>
-        <translation type="unfinished">Parámetros de acción</translation>
+        <translation>Åtgärdsparametrar</translation>
     </message>
     <message>
         <source>Add Leader</source>
-        <translation type="unfinished">Añadir directriz</translation>
+        <translation>Lägg till hänvisningslinje</translation>
     </message>
     <message>
         <source>Add Leader: another leader for a multileader, to its landing.</source>
-        <translation type="unfinished">Añadir directriz: otra directriz para una directriz múltiple, hasta su apoyo.</translation>
+        <translation>Lägg till hänvisningslinje: ytterligare en hänvisningslinje till en flerdelad hänvisning, fram till dess anslutning.</translation>
     </message>
     <message>
         <source>Add a jog to a linear or aligned dimension&apos;s line, or take one away.</source>
-        <translation type="unfinished">Añade un recodo a la línea de una cota lineal o alineada, o lo quita.</translation>
+        <translation>Lägg till eller ta bort ett brott på en linjär eller justerad måttlinje.</translation>
     </message>
     <message>
         <source>Add a parameter to the block: what its references can set, such as a length, an angle, a flip or a visibility.</source>
-        <translation type="unfinished">Añade un parámetro al bloque: lo que sus referencias pueden definir, como una longitud, un ángulo, un volteo o una visibilidad.</translation>
+        <translation>Lägg till en parameter till blocket, till exempel längd, vinkel, vändning eller synlighet, som blockreferenserna kan ange.</translation>
     </message>
     <message>
         <source>Add leaders to a multileader, or take leaders away from it.</source>
-        <translation type="unfinished">Añade directrices a una directriz múltiple o las quita.</translation>
+        <translation>Lägg till eller ta bort hänvisningslinjer i en flerdelad hänvisning.</translation>
     </message>
     <message>
         <source>Add objects to a group, remove objects from it, or rename it.</source>
-        <translation type="unfinished">Añade objetos a un grupo, los quita o cambia el nombre del grupo.</translation>
+        <translation>Lägg till eller ta bort objekt i en grupp, eller byt namn på gruppen.</translation>
     </message>
     <message>
         <source>Add objects to, or remove them from, the working set of the reference being edited.</source>
-        <translation type="unfinished">Añade objetos al conjunto de trabajo de la referencia que se está editando, o los quita.</translation>
+        <translation>Lägg till eller ta bort objekt i arbetsuppsättningen för referensen som redigeras.</translation>
     </message>
     <message>
         <source>Add or remove inspection data on dimensions from the command line.</source>
-        <translation type="unfinished">Añade o elimina datos de inspección en las cotas desde la línea de comandos.</translation>
+        <translation>Lägg till eller ta bort granskningsdata för måttsättningar från kommandoraden.</translation>
     </message>
     <message>
         <source>Additional polar tracking angles, separated by semicolons.</source>
-        <translation type="unfinished">Ángulos de rastreo polar adicionales, separados por punto y coma.</translation>
+        <translation>Ytterligare vinklar för polär spårning, avgränsade med semikolon.</translation>
     </message>
     <message>
         <source>Align</source>
-        <translation type="unfinished">Alinear</translation>
+        <translation>Justera</translation>
     </message>
     <message>
         <source>Align the UCS with the face of a solid under the cursor (Dynamic UCS).</source>
-        <translation type="unfinished">Alinea el SCP con la cara de un sólido bajo el cursor (SCP dinámico).</translation>
+        <translation>Justera UCS efter ytan på en solid under markören (dynamiskt UCS).</translation>
     </message>
     <message>
         <source>Aligned</source>
-        <translation type="unfinished">Alineada</translation>
+        <translation>Justerad</translation>
     </message>
     <message>
         <source>Angular</source>
-        <translation type="unfinished">Angular</translation>
+        <translation>Vinkel</translation>
     </message>
     <message>
         <source>Annotate</source>
-        <translation type="unfinished">Anotar</translation>
+        <translation>Annotera</translation>
     </message>
     <message>
         <source>Annotation</source>
-        <translation type="unfinished">Anotación</translation>
+        <translation>Annotering</translation>
     </message>
     <message>
         <source>Another boundary for a layout viewport: a closed object or a polygon; Delete for a rectangle.</source>
-        <translation type="unfinished">Otro contorno para una ventana gráfica de presentación: un objeto cerrado o un polígono; Suprimir para un rectángulo.</translation>
+        <translation>En annan gräns för layoutens visningsport: ett slutet objekt eller en polygon. Delete för en rektangel.</translation>
     </message>
     <message>
         <source>Applications</source>
-        <translation type="unfinished">Aplicaciones</translation>
+        <translation>Program</translation>
     </message>
     <message>
         <source>Arc</source>
-        <translation type="unfinished">Arco</translation>
+        <translation>Båge</translation>
     </message>
     <message>
         <source>Arc Length</source>
-        <translation type="unfinished">Longitud de arco</translation>
+        <translation>Båglängd</translation>
     </message>
     <message>
         <source>Area</source>
-        <translation type="unfinished">Área</translation>
+        <translation>Area</translation>
     </message>
     <message>
         <source>Array</source>
-        <translation type="unfinished">Matriz</translation>
+        <translation>Matris</translation>
     </message>
     <message>
         <source>Attach</source>
-        <translation type="unfinished">Enlazar</translation>
+        <translation>Bifoga</translation>
     </message>
     <message>
         <source>Attach Image</source>
-        <translation type="unfinished">Enlazar imagen</translation>
+        <translation>Bifoga bild</translation>
     </message>
     <message>
         <source>Attach Xref</source>
-        <translation type="unfinished">Enlazar refX</translation>
+        <translation>Bifoga extern referens</translation>
     </message>
     <message>
         <source>Attach a raster image (PNG, JPEG, BMP, ...): file, embed or reference, insertion point, scale, rotation.</source>
-        <translation type="unfinished">Enlaza una imagen ráster (PNG, JPEG, BMP, ...): archivo, incrustar o referenciar, punto de inserción, escala, rotación.</translation>
+        <translation>Bifoga en rasterbild (PNG, JPEG, BMP, …): fil, bädda in eller referera, insättningspunkt, skala, rotation.</translation>
     </message>
     <message>
         <source>Attribute Display</source>
-        <translation type="unfinished">Visualización de atributos</translation>
+        <translation>Attributvisning</translation>
     </message>
     <message>
         <source>Attribute visibility: Normal (each attribute&apos;s own mode), ON or OFF for all.</source>
-        <translation type="unfinished">Visibilidad de atributos: Normal (el modo propio de cada atributo), ACT o DES para todos.</translation>
+        <translation>Attributsynlighet: Normal (varje attributs eget läge), ON eller OFF för alla.</translation>
     </message>
     <message>
         <source>Audit</source>
-        <translation type="unfinished">Revisar</translation>
+        <translation>Granska</translation>
     </message>
     <message>
         <source>AutoSnap and AutoTrack: 8 polar tracking, 16 object snap tracking.</source>
-        <translation type="unfinished">AutoSnap y AutoTrack: 8 rastreo polar, 16 rastreo de referencia a objetos.</translation>
+        <translation>AutoSnap och AutoTrack: 8 polär spårning, 16 spårning av objektsnäppning.</translation>
     </message>
     <message>
         <source>Auto
 Constrain</source>
-        <translation type="unfinished">Restringir
-automáticamente</translation>
+        <translation>Lägg till
+automatiska villkor</translation>
     </message>
     <message>
         <source>Axis, End</source>
-        <translation type="unfinished">Eje, final</translation>
+        <translation>Axel, slut</translation>
     </message>
     <message>
         <source>Baseline</source>
-        <translation type="unfinished">Línea base</translation>
+        <translation>Baslinje</translation>
     </message>
     <message>
         <source>Batch Plot</source>
-        <translation type="unfinished">Trazado por lotes</translation>
+        <translation>Rita i batch</translation>
     </message>
     <message>
         <source>Bevel corners between two intersecting lines.</source>
-        <translation type="unfinished">Bisela las esquinas entre dos líneas que se cortan.</translation>
+        <translation>Fasa hörn mellan två skärande linjer.</translation>
     </message>
     <message>
         <source>Bind</source>
-        <translation type="unfinished">Unir</translation>
+        <translation>Bind</translation>
     </message>
     <message>
         <source>Blend Curves</source>
-        <translation type="unfinished">Fundir curvas</translation>
+        <translation>Sammanfoga kurvor med mjuk övergång</translation>
     </message>
     <message>
         <source>Block</source>
-        <translation type="unfinished">Bloque</translation>
+        <translation>Block</translation>
     </message>
     <message>
         <source>Block Attribute Manager</source>
-        <translation type="unfinished">Administrador de atributos de bloque</translation>
+        <translation>Hanterare för blockattribut</translation>
     </message>
     <message>
         <source>Block Attribute Manager: edit, reorder, remove a block&apos;s attribute definitions and sync its references.</source>
-        <translation type="unfinished">Administrador de atributos de bloque: editar, reordenar y eliminar las definiciones de atributo de un bloque y sincronizar sus referencias.</translation>
+        <translation>Hanterare för blockattribut: redigera, ordna om och ta bort ett blocks attributdefinitioner samt synkronisera dess referenser.</translation>
     </message>
     <message>
         <source>Block Definition</source>
-        <translation type="unfinished">Definición de bloque</translation>
+        <translation>Blockdefinition</translation>
     </message>
     <message>
         <source>Block Editor</source>
-        <translation type="unfinished">Editor de bloques</translation>
+        <translation>Blockredigerare</translation>
     </message>
     <message>
         <source>Block Reference</source>
-        <translation type="unfinished">Referencia a bloque</translation>
+        <translation>Blockreferens</translation>
     </message>
     <message>
         <source>Boundary</source>
-        <translation type="unfinished">Contorno</translation>
+        <translation>Gräns</translation>
     </message>
     <message>
         <source>Break</source>
-        <translation type="unfinished">Partir</translation>
+        <translation>Bryt</translation>
     </message>
     <message>
         <source>Break a curve between two points.</source>
-        <translation type="unfinished">Parte una curva entre dos puntos.</translation>
+        <translation>Bryt en kurva mellan två punkter.</translation>
     </message>
     <message>
         <source>Break a dimension&apos;s lines where objects cross them, or take the breaks away.</source>
-        <translation type="unfinished">Parte las líneas de una cota donde las cruzan objetos, o quita las particiones.</translation>
+        <translation>Bryt måttsättningens linjer där objekt korsar dem, eller ta bort brotten.</translation>
     </message>
     <message>
         <source>Break at Point</source>
-        <translation type="unfinished">Partir en punto</translation>
+        <translation>Bryt vid punkt</translation>
     </message>
     <message>
         <source>Break compound objects into their components.</source>
-        <translation type="unfinished">Descompone objetos compuestos en sus componentes.</translation>
+        <translation>Dela upp sammansatta objekt i deras beståndsdelar.</translation>
     </message>
     <message>
         <source>Bring Above Objects</source>
-        <translation type="unfinished">Traer sobre objetos</translation>
+        <translation>Flytta ovanför objekt</translation>
     </message>
     <message>
         <source>Bring All Annotations to Front</source>
-        <translation type="unfinished">Traer anotaciones al frente</translation>
+        <translation>Flytta alla annoteringar främst</translation>
     </message>
     <message>
         <source>Bring Dimensions to Front</source>
-        <translation type="unfinished">Traer cotas al frente</translation>
+        <translation>Flytta måttsättningar främst</translation>
     </message>
     <message>
         <source>Bring Leaders to Front</source>
-        <translation type="unfinished">Traer directrices al frente</translation>
+        <translation>Flytta hänvisningslinjer främst</translation>
     </message>
     <message>
         <source>Bring Text to Front</source>
-        <translation type="unfinished">Traer texto al frente</translation>
+        <translation>Flytta text främst</translation>
     </message>
     <message>
         <source>Bring a DXF file into the drawing.</source>
-        <translation type="unfinished">Trae un archivo DXF al dibujo.</translation>
+        <translation>För in en DXF-fil i ritningen.</translation>
     </message>
     <message>
         <source>Bring back the objects the last ERASE removed, keeping everything done since.</source>
-        <translation type="unfinished">Recupera los objetos que borró el último ERASE, conservando todo lo hecho desde entonces.</translation>
+        <translation>Återställ objekten som det senaste ERASE-kommandot tog bort och behåll allt som gjorts sedan dess.</translation>
     </message>
     <message>
         <source>Bring to Front</source>
-        <translation type="unfinished">Traer al frente</translation>
+        <translation>Flytta främst</translation>
     </message>
     <message>
         <source>CHAMFER&apos;s angle from the first line, by the Angle method.</source>
-        <translation type="unfinished">Ángulo de CHAMFER desde la primera línea, con el método Ángulo.</translation>
+        <translation>CHAMFER:s vinkel från den första linjen enligt metoden Vinkel.</translation>
     </message>
     <message>
         <source>CHAMFER&apos;s first distance.</source>
-        <translation type="unfinished">Primera distancia de CHAMFER.</translation>
+        <translation>CHAMFER:s första avstånd.</translation>
     </message>
     <message>
         <source>CHAMFER&apos;s length, by the Angle method.</source>
-        <translation type="unfinished">Longitud de CHAMFER, con el método Ángulo.</translation>
+        <translation>CHAMFER:s längd enligt metoden Vinkel.</translation>
     </message>
     <message>
         <source>CHAMFER&apos;s method: 0 two distances, 1 a length and an angle.</source>
-        <translation type="unfinished">Método de CHAMFER: 0 dos distancias, 1 una longitud y un ángulo.</translation>
+        <translation>CHAMFER:s metod: 0 två avstånd, 1 en längd och en vinkel.</translation>
     </message>
     <message>
         <source>CHAMFER&apos;s second distance.</source>
-        <translation type="unfinished">Segunda distancia de CHAMFER.</translation>
+        <translation>CHAMFER:s andra avstånd.</translation>
     </message>
     <message>
         <source>Center</source>
-        <translation type="unfinished">Centro</translation>
+        <translation>Centrum</translation>
     </message>
     <message>
         <source>Center Mark</source>
-        <translation type="unfinished">Marca de centro</translation>
+        <translation>Centrummarkering</translation>
     </message>
     <message>
         <source>Center marks and centerlines no longer follow the objects they are of.</source>
-        <translation type="unfinished">Las marcas de centro y las líneas de centro dejan de seguir a sus objetos.</translation>
+        <translation>Centrummarkeringar och centrumlinjer följer inte längre sina objekt.</translation>
     </message>
     <message>
         <source>Center, Diameter</source>
-        <translation type="unfinished">Centro, diámetro</translation>
+        <translation>Centrum, diameter</translation>
     </message>
     <message>
         <source>Center, Radius</source>
-        <translation type="unfinished">Centro, radio</translation>
+        <translation>Centrum, radie</translation>
     </message>
     <message>
         <source>Center, Start, Angle</source>
-        <translation type="unfinished">Centro, inicio, ángulo</translation>
+        <translation>Centrum, start, vinkel</translation>
     </message>
     <message>
         <source>Center, Start, End</source>
-        <translation type="unfinished">Centro, inicio, final</translation>
+        <translation>Centrum, start, slut</translation>
     </message>
     <message>
         <source>Center, Start, Length</source>
-        <translation type="unfinished">Centro, inicio, longitud</translation>
+        <translation>Centrum, start, längd</translation>
     </message>
     <message>
         <source>Chamfer</source>
-        <translation type="unfinished">Chaflán</translation>
+        <translation>Fasa</translation>
     </message>
     <message>
         <source>Change Path</source>
-        <translation type="unfinished">Cambiar ruta</translation>
+        <translation>Ändra sökväg</translation>
     </message>
     <message>
         <source>Change a system variable by its name.</source>
-        <translation type="unfinished">Cambia una variable de sistema por su nombre.</translation>
+        <translation>Ändra en systemvariabel med dess namn.</translation>
     </message>
     <message>
         <source>Change an attribute value on a block reference (one tag, or all).</source>
-        <translation type="unfinished">Cambia un valor de atributo en una referencia a bloque (un identificador o todos).</translation>
+        <translation>Ändra ett attributvärde på en blockreferens (en tagg eller alla).</translation>
     </message>
     <message>
         <source>Change an attribute&apos;s value on every reference of a block.</source>
-        <translation type="unfinished">Cambia el valor de un atributo en todas las referencias de un bloque.</translation>
+        <translation>Ändra ett attributvärde på varje referens till ett block.</translation>
     </message>
     <message>
         <source>Change application settings: update checks and the performance overlay.</source>
-        <translation type="unfinished">Cambia los parámetros de la aplicación: búsqueda de actualizaciones e información de rendimiento.</translation>
+        <translation>Ändra programinställningar: uppdateringskontroller och prestandaöverlagring.</translation>
     </message>
     <message>
         <source>Change lines&apos; ends, circles&apos; radii, texts and blocks by a point, or their properties.</source>
-        <translation type="unfinished">Cambia extremos de líneas, radios de círculos, textos y bloques mediante un punto, o sus propiedades.</translation>
+        <translation>Ändra linjers ändar, cirklars radier, texter och block med en punkt eller ändra deras egenskaper.</translation>
     </message>
     <message>
         <source>Change objects&apos; colour, layer, linetype, linetype scale or lineweight at the command line.</source>
-        <translation type="unfinished">Cambia color, capa, tipo de línea, escala de tipo de línea o grosor de objetos en la línea de comandos.</translation>
+        <translation>Ändra objekts färg, lager, linjetyp, linjetypsskala eller linjetjocklek på kommandoraden.</translation>
     </message>
     <message>
         <source>Change the case of the selected text: Sentence, lower, UPPER, Title or tOGGLE.</source>
-        <translation type="unfinished">Cambia mayúsculas y minúsculas del texto designado: Oración, minúsculas, MAYÚSCULAS, Título o iNVERTIR.</translation>
+        <translation>Ändra skiftläge för markerad text: Sentence, lower, UPPER, Title eller tOGGLE.</translation>
     </message>
     <message>
         <source>Change the items, rows, spacing or source objects of an associative array.</source>
-        <translation type="unfinished">Cambia los elementos, las filas, el espaciado o los objetos de origen de una matriz asociativa.</translation>
+        <translation>Ändra objekten, raderna, avstånden eller källobjekten i en associativ matris.</translation>
     </message>
     <message>
         <source>Change the justification of the selected text without moving it.</source>
-        <translation type="unfinished">Cambia la justificación del texto designado sin moverlo.</translation>
+        <translation>Ändra den markerade textens justering utan att flytta den.</translation>
     </message>
     <message>
         <source>Change the length of a line or arc.</source>
-        <translation type="unfinished">Cambia la longitud de una línea o un arco.</translation>
+        <translation>Ändra längden på en linje eller båge.</translation>
     </message>
     <message>
         <source>Change the name of a block, dimension style, layer, text style, table style or view.</source>
-        <translation type="unfinished">Cambia el nombre de un bloque, estilo de cota, capa, estilo de texto, estilo de tabla o vista.</translation>
+        <translation>Ändra namn på en block-, mått-, lager-, text- eller tabellstil eller en vy.</translation>
     </message>
     <message>
         <source>Change the name of a named object, on the command line.</source>
-        <translation type="unfinished">Cambia el nombre de un objeto con nombre, en la línea de comandos.</translation>
+        <translation>Ändra namn på ett namngivet objekt på kommandoraden.</translation>
     </message>
     <message>
         <source>Change to Current Layer</source>
-        <translation type="unfinished">Cambiar a la capa actual</translation>
+        <translation>Ändra till aktuellt lager</translation>
     </message>
     <message>
         <source>Check Spelling</source>
-        <translation type="unfinished">Revisar ortografía</translation>
+        <translation>Kontrollera stavning</translation>
     </message>
     <message>
         <source>Check the drawing for bad references and structure; optionally fix them.</source>
-        <translation type="unfinished">Revisa el dibujo en busca de referencias y estructura erróneas; puede corregirlas.</translation>
+        <translation>Kontrollera ritningen för felaktiga referenser och struktur. Rätta dem vid behov.</translation>
     </message>
     <message>
         <source>Check the spelling of the drawing&apos;s text.</source>
-        <translation type="unfinished">Revisa la ortografía del texto del dibujo.</translation>
+        <translation>Kontrollera stavningen i ritningens text.</translation>
     </message>
     <message>
         <source>Circle</source>
-        <translation type="unfinished">Círculo</translation>
+        <translation>Cirkel</translation>
     </message>
     <message>
         <source>Cleanup</source>
-        <translation type="unfinished">Limpieza</translation>
+        <translation>Rensning</translation>
     </message>
     <message>
         <source>Clip</source>
-        <translation type="unfinished">Delimitar</translation>
+        <translation>Klipp</translation>
     </message>
     <message>
         <source>Clip Block or Xref</source>
-        <translation type="unfinished">Delimitar bloque o refX</translation>
+        <translation>Klipp block eller extern referens</translation>
     </message>
     <message>
         <source>Clip Image</source>
-        <translation type="unfinished">Delimitar imagen</translation>
+        <translation>Klipp bild</translation>
     </message>
     <message>
         <source>Clip an image to a rectangular or polygonal boundary, or delete, switch on or off its boundary.</source>
-        <translation type="unfinished">Delimita una imagen con un contorno rectangular o poligonal, o suprime, activa o desactiva su contorno.</translation>
+        <translation>Klipp en bild längs en rektangulär eller polygonal gräns, eller ta bort, aktivera eller inaktivera gränsen.</translation>
     </message>
     <message>
         <source>Clipboard</source>
-        <translation type="unfinished">Portapapeles</translation>
+        <translation>Urklipp</translation>
     </message>
     <message>
         <source>Close</source>
@@ -420,74 +420,74 @@ automáticamente</translation>
     <message>
         <source>Close Block
 Editor</source>
-        <translation type="unfinished">Cerrar editor
-de bloques</translation>
+        <translation>Stäng block-
+redigeraren</translation>
     </message>
     <message>
         <source>Close Test
 Block</source>
-        <translation type="unfinished">Cerrar prueba
-de bloque</translation>
+        <translation>Stäng test-
+blocket</translation>
     </message>
     <message>
         <source>Close every open drawing.</source>
-        <translation type="unfinished">Cierra todos los dibujos abiertos.</translation>
+        <translation>Stäng alla öppna ritningar.</translation>
     </message>
     <message>
         <source>Close the Block Editor, saving the block or not.</source>
-        <translation type="unfinished">Cierra el Editor de bloques, guardando o no el bloque.</translation>
+        <translation>Stäng blockredigeraren och välj om blocket ska sparas.</translation>
     </message>
     <message>
         <source>Close the Tool Palettes.</source>
-        <translation type="unfinished">Cierra las paletas de herramientas.</translation>
+        <translation>Stäng verktygspaletterna.</translation>
     </message>
     <message>
         <source>Close the drawing</source>
-        <translation type="unfinished">Cerrar el dibujo</translation>
+        <translation>Stäng ritningen</translation>
     </message>
     <message>
         <source>Close the drawing in front.</source>
-        <translation type="unfinished">Cierra el dibujo que está delante.</translation>
+        <translation>Stäng ritningen som är främst.</translation>
     </message>
     <message>
         <source>Closed polylines round the area enclosing a point, and its islands.</source>
-        <translation type="unfinished">Crea polilíneas cerradas alrededor del área que rodea un punto, y de sus islas.</translation>
+        <translation>Slutna polylinjer runt området som omsluter en punkt och dess öar.</translation>
     </message>
     <message>
         <source>Collect</source>
-        <translation type="unfinished">Agrupar</translation>
+        <translation>Samla</translation>
     </message>
     <message>
         <source>Collects multileaders with blocks into one, the blocks in a row, a column or rows.</source>
-        <translation type="unfinished">Agrupa directrices múltiples con bloques en una sola, con los bloques en una fila, una columna o varias filas.</translation>
+        <translation>Samlar flerdelade hänvisningar med block till en enda, med blocken i en rad, en kolumn eller flera rader.</translation>
     </message>
     <message>
         <source>Command Line</source>
-        <translation type="unfinished">Línea de comandos</translation>
+        <translation>Kommandorad</translation>
     </message>
     <message>
         <source>Command line</source>
-        <translation type="unfinished">Línea de comandos</translation>
+        <translation>Kommandorad</translation>
     </message>
     <message>
         <source>Compare</source>
-        <translation type="unfinished">Comparar</translation>
+        <translation>Jämför</translation>
     </message>
     <message>
         <source>Compare Drawings</source>
-        <translation type="unfinished">Comparar dibujos</translation>
+        <translation>Jämför ritningar</translation>
     </message>
     <message>
         <source>Constrain cursor movement to horizontal and vertical.</source>
-        <translation type="unfinished">Restringe el movimiento del cursor a horizontal y vertical.</translation>
+        <translation>Begränsa markörens rörelse till horisontell och vertikal riktning.</translation>
     </message>
     <message>
         <source>Constrain the selected objects the way they are drawn now.</source>
-        <translation type="unfinished">Restringe los objetos seleccionados tal como están dibujados ahora.</translation>
+        <translation>Begränsa de markerade objekten enligt deras nuvarande utformning.</translation>
     </message>
     <message>
         <source>Construction Line</source>
-        <translation type="unfinished">Línea auxiliar</translation>
+        <translation>Konstruktionslinje</translation>
     </message>
     <message>
         <source>Continue</source>
@@ -495,15 +495,15 @@ de bloque</translation>
     </message>
     <message>
         <source>Continue a dimension chain from the last dimension&apos;s second extension line.</source>
-        <translation type="unfinished">Continúa una cadena de cotas desde la segunda línea de referencia de la última cota.</translation>
+        <translation>Fortsätt en måttkedja från den senaste måttsättningens andra måttgränslinje.</translation>
     </message>
     <message>
         <source>Convert the selected single-line text to one multiline text.</source>
-        <translation type="unfinished">Convierte el texto de una línea designado en un solo texto de líneas múltiples.</translation>
+        <translation>Konvertera den markerade enradiga texten till en flerradig text.</translation>
     </message>
     <message>
         <source>Coordinates</source>
-        <translation type="unfinished">Coordenadas</translation>
+        <translation>Koordinater</translation>
     </message>
     <message>
         <source>Copy</source>
@@ -511,39 +511,39 @@ de bloque</translation>
     </message>
     <message>
         <source>Copy Clip</source>
-        <translation type="unfinished">Copiar al portapapeles</translation>
+        <translation>Kopiera till urklipp</translation>
     </message>
     <message>
         <source>Copy objects out of a block reference, leaving the reference as it is.</source>
-        <translation type="unfinished">Copia objetos fuera de una referencia a bloque, sin cambiar la referencia.</translation>
+        <translation>Kopiera ut objekt ur en blockreferens utan att ändra referensen.</translation>
     </message>
     <message>
         <source>Copy objects to another layer, in place or moved.</source>
-        <translation type="unfinished">Copia objetos a otra capa, en el mismo sitio o desplazados.</translation>
+        <translation>Kopiera objekt till ett annat lager, på plats eller med förflyttning.</translation>
     </message>
     <message>
         <source>Copy properties from a source object to one or more target objects.</source>
-        <translation type="unfinished">Copia las propiedades de un objeto de origen a uno o varios objetos de destino.</translation>
+        <translation>Kopiera egenskaper från ett källobjekt till ett eller flera målobjekt.</translation>
     </message>
     <message>
         <source>Copy the selected objects to the clipboard (Ctrl+C), for this drawing, another one, or another program as a picture.</source>
-        <translation type="unfinished">Copia los objetos designados al portapapeles (Ctrl+C), para este dibujo, otro, u otro programa como imagen.</translation>
+        <translation>Kopiera markerade objekt till urklipp (Ctrl+C) för denna eller en annan ritning, eller som bild till ett annat program.</translation>
     </message>
     <message>
         <source>Copy the selected objects to the clipboard with a base point to paste them by.</source>
-        <translation type="unfinished">Copia los objetos designados al portapapeles con un punto base para pegarlos.</translation>
+        <translation>Kopiera markerade objekt till urklipp med en baspunkt för inklistringen.</translation>
     </message>
     <message>
         <source>Copy to the clipboard</source>
-        <translation type="unfinished">Copiar al portapapeles</translation>
+        <translation>Kopiera till urklipp</translation>
     </message>
     <message>
         <source>Copy with Base Point</source>
-        <translation type="unfinished">Copiar con punto base</translation>
+        <translation>Kopiera med baspunkt</translation>
     </message>
     <message>
         <source>Count blocks by their attributes, or objects by their properties, into a table or a CSV file.</source>
-        <translation type="unfinished">Cuenta bloques por sus atributos, u objetos por sus propiedades, en una tabla o un archivo CSV.</translation>
+        <translation>Räkna block efter attribut eller objekt efter egenskaper och skriv resultatet till en tabell eller CSV-fil.</translation>
     </message>
     <message>
         <source>Create</source>
@@ -551,63 +551,63 @@ de bloque</translation>
     </message>
     <message>
         <source>Create Block</source>
-        <translation type="unfinished">Crear bloque</translation>
+        <translation>Skapa block</translation>
     </message>
     <message>
         <source>Create a circular pattern of copies about a centre point.</source>
-        <translation type="unfinished">Crea una matriz circular de copias alrededor de un punto central.</translation>
+        <translation>Skapa ett cirkulärt mönster av kopior runt en mittpunkt.</translation>
     </message>
     <message>
         <source>Create a diameter dimension for a circle or arc.</source>
-        <translation type="unfinished">Crea una cota de diámetro para un círculo o un arco.</translation>
+        <translation>Skapa en diametermåttsättning för en cirkel eller båge.</translation>
     </message>
     <message>
         <source>Create a dimension aligned with two points.</source>
-        <translation type="unfinished">Crea una cota alineada con dos puntos.</translation>
+        <translation>Skapa en måttsättning justerad efter två punkter.</translation>
     </message>
     <message>
         <source>Create a dimension suited to the selected object.</source>
-        <translation type="unfinished">Crea una cota adecuada para el objeto designado.</translation>
+        <translation>Skapa en måttsättning som passar det markerade objektet.</translation>
     </message>
     <message>
         <source>Create a feature control frame with geometric tolerance symbols.</source>
-        <translation type="unfinished">Crea un marco de control con símbolos de tolerancia geométrica.</translation>
+        <translation>Skapa en geometrisk toleransram med toleranssymboler.</translation>
     </message>
     <message>
         <source>Create a horizontal or vertical linear dimension.</source>
-        <translation type="unfinished">Crea una cota lineal horizontal o vertical.</translation>
+        <translation>Skapa en horisontell eller vertikal linjär måttsättning.</translation>
     </message>
     <message>
         <source>Create a jogged radius dimension for a large arc.</source>
-        <translation type="unfinished">Crea una cota de radio con recodo para un arco grande.</translation>
+        <translation>Skapa en bruten radiemåttsättning för en stor båge.</translation>
     </message>
     <message>
         <source>Create a mirror-image copy of objects across an axis.</source>
-        <translation type="unfinished">Crea una copia simétrica de objetos respecto a un eje.</translation>
+        <translation>Skapa en spegelvänd kopia av objekt över en axel.</translation>
     </message>
     <message>
         <source>Create a multiline (paragraph) text object.</source>
-        <translation type="unfinished">Crea un objeto de texto de líneas múltiples (párrafo).</translation>
+        <translation>Skapa ett flerradigt textobjekt (stycke).</translation>
     </message>
     <message>
         <source>Create a parallel copy of a curve at a specified distance.</source>
-        <translation type="unfinished">Crea una copia paralela de una curva a una distancia precisada.</translation>
+        <translation>Skapa en parallell kopia av en kurva på angivet avstånd.</translation>
     </message>
     <message>
         <source>Create a radius dimension for a circle or arc.</source>
-        <translation type="unfinished">Crea una cota de radio para un círculo o un arco.</translation>
+        <translation>Skapa en radiemåttsättning för en cirkel eller båge.</translation>
     </message>
     <message>
         <source>Create a rectangular or polar pattern of copies, by the classic prompts.</source>
-        <translation type="unfinished">Crea una matriz rectangular o polar de copias, con las solicitudes clásicas.</translation>
+        <translation>Skapa ett rektangulärt eller polärt mönster av kopior med de klassiska kommandofrågorna.</translation>
     </message>
     <message>
         <source>Create a rectangular pattern of copies in rows and columns.</source>
-        <translation type="unfinished">Crea una matriz rectangular de copias en filas y columnas.</translation>
+        <translation>Skapa ett rektangulärt mönster av kopior i rader och kolumner.</translation>
     </message>
     <message>
         <source>Create a rectangular, path or polar pattern of copies.</source>
-        <translation type="unfinished">Crea una matriz rectangular, de camino o polar de copias.</translation>
+        <translation>Skapa ett rektangulärt, banbaserat eller polärt mönster av kopior.</translation>
     </message>
     <message>
         <source>Create a series of straight-line segments (Close, Undo; Enter continues the last line or arc).</source>
