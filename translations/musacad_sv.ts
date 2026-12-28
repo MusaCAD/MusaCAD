@@ -4404,7 +4404,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>ATTSYNC block %1? [Yes/No] &lt;Yes&gt;: </source>
-        <translation>ATTSYNC block %1? [Yes/No] &lt;Yes&gt;: </translation>
+        <translation>Synkronisera attribut för blocket %1 med ATTSYNC? [Ja/Nej] &lt;Ja&gt;: </translation>
     </message>
     <message>
         <source>ATTSYNC complete.</source>
@@ -5064,7 +5064,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>Center ____ _ ____ _</source>
-        <translation>Center ____ _ ____ _</translation>
+        <translation>Centrumlinje ____ _ ____ _</translation>
     </message>
     <message>
         <source>Center line created.</source>
@@ -16834,7 +16834,7 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>[Use current origin/Set new origin/Default to boundary extents] &lt;Use current origin&gt;: </source>
-        <translation>[Use current origin/Set new origin/Default to boundary extents] &lt;Use current origin&gt;: </translation>
+        <translation>[Behåll nuvarande origo/Ange nytt origo/Utgå från gränsernas utbredning] &lt;Behåll nuvarande origo&gt;: </translation>
     </message>
     <message>
         <source>[file not found: %1]</source>
