@@ -22667,27 +22667,27 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>Show or hide the Model and layout tabs.</source>
-        <translation type="unfinished">Muestra u oculta las pestañas de modelo y de presentaciones.</translation>
+        <translation>Visa eller dölj flikarna för modellen och layouterna.</translation>
     </message>
     <message>
         <source>Show or hide the status bar.</source>
-        <translation type="unfinished">Muestra u oculta la barra de estado.</translation>
+        <translation>Visa eller dölj statusfältet.</translation>
     </message>
     <message>
         <source>&lt;b&gt;PLOT (Ctrl+P)&lt;/b&gt;&lt;br&gt;Plot or print the drawing to paper or PDF.</source>
-        <translation type="unfinished">&lt;b&gt;PLOT (Ctrl+P)&lt;/b&gt;&lt;br&gt;Traza o imprime el dibujo en papel o PDF.</translation>
+        <translation>&lt;b&gt;PLOT (Ctrl+P)&lt;/b&gt;&lt;br&gt;Plotta eller skriv ut ritningen på papper eller till PDF.</translation>
     </message>
     <message>
         <source>Export the drawing to a DXF, DWG or PDF file, an image or SVG.</source>
-        <translation type="unfinished">Exporta el dibujo a un archivo DXF, DWG o PDF, a una imagen o a SVG.</translation>
+        <translation>Exportera ritningen till en DXF-, DWG- eller PDF-fil, en bild eller SVG.</translation>
     </message>
     <message>
         <source>Configure or download the external DWG converter.</source>
-        <translation type="unfinished">Configura o descarga el conversor de DWG externo.</translation>
+        <translation>Konfigurera eller hämta den externa DWG-konverteraren.</translation>
     </message>
     <message>
         <source>Type part of a command&apos;s name or of what it does; Enter runs it.</source>
-        <translation type="unfinished">Escriba parte del nombre de un comando o de lo que hace; Intro lo ejecuta.</translation>
+        <translation>Skriv en del av kommandots namn eller beskrivning. Retur kör det.</translation>
     </message>
     <message>
         <source>Select Script File</source>
@@ -22695,11 +22695,11 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>Scripts (*.scr);;All files (*)</source>
-        <translation type="unfinished">Scripts (*.scr);;Todos los archivos (*)</translation>
+        <translation>Skript (*.scr);;Alla filer (*)</translation>
     </message>
     <message>
         <source>Closing…</source>
-        <translation type="unfinished">Cerrando…</translation>
+        <translation>Stänger …</translation>
     </message>
     <message>
         <source>Check Spelling</source>
@@ -22707,127 +22707,127 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>Where to check:</source>
-        <translation type="unfinished">Dónde revisar:</translation>
+        <translation>Var ska kontrollen göras?</translation>
     </message>
     <message>
         <source>Not in dictionary:</source>
-        <translation type="unfinished">No está en el diccionario:</translation>
+        <translation>Finns inte i ordlistan:</translation>
     </message>
     <message>
         <source>Change to:</source>
-        <translation type="unfinished">Cambiar a:</translation>
+        <translation>Ändra till:</translation>
     </message>
     <message>
         <source>Dictionary:</source>
-        <translation type="unfinished">Diccionario:</translation>
+        <translation>Ordlista:</translation>
     </message>
     <message>
         <source>No dictionary was found. Install a Hunspell dictionary for your language (LibreOffice has them too), or choose a .dic file with Browse.</source>
-        <translation type="unfinished">No se encontró ningún diccionario. Instale un diccionario Hunspell para su idioma (LibreOffice también los tiene) o elija un archivo .dic con Examinar.</translation>
+        <translation>Ingen ordlista hittades. Installera en Hunspell-ordlista för ditt språk (LibreOffice har också sådana), eller välj en .dic-fil med Bläddra.</translation>
     </message>
     <message>
         <source>The dictionary %1 could not be read.</source>
-        <translation type="unfinished">No se ha podido leer el diccionario %1.</translation>
+        <translation>Ordlistan %1 kunde inte läsas.</translation>
     </message>
     <message>
         <source>Spelling check complete.</source>
-        <translation type="unfinished">Revisión ortográfica terminada.</translation>
+        <translation>Stavningskontrollen är klar.</translation>
     </message>
     <message>
         <source> %1 changed.</source>
-        <translation type="unfinished"> Cambios: %1.</translation>
+        <translation> %1 ändrat.</translation>
     </message>
     <message>
         <source>There is no text in the selection.</source>
-        <translation type="unfinished">No hay texto en la selección.</translation>
+        <translation>Markeringen innehåller ingen text.</translation>
     </message>
     <message>
         <source>There is no text in the drawing.</source>
-        <translation type="unfinished">No hay texto en el dibujo.</translation>
+        <translation>Ritningen innehåller ingen text.</translation>
     </message>
     <message>
         <source>The word could not be saved in %1.</source>
-        <translation type="unfinished">No se ha podido guardar la palabra en %1.</translation>
+        <translation>Ordet kunde inte sparas i %1.</translation>
     </message>
     <message>
         <source>Choose Dictionary</source>
-        <translation type="unfinished">Elegir diccionario</translation>
+        <translation>Välj ordlista</translation>
     </message>
     <message>
         <source>Hunspell dictionaries (*.dic)</source>
-        <translation type="unfinished">Diccionarios Hunspell (*.dic)</translation>
+        <translation>Hunspell-ordlistor (*.dic)</translation>
     </message>
     <message>
         <source>Right-click to add commands.</source>
-        <translation type="unfinished">Haga clic derecho para añadir comandos.</translation>
+        <translation>Högerklicka för att lägga till kommandon.</translation>
     </message>
     <message>
         <source>Right-click to add or remove commands. Drag tools to reorder them.</source>
-        <translation type="unfinished">Haga clic derecho para añadir o quitar comandos. Arrastre las herramientas para reordenarlas.</translation>
+        <translation>Högerklicka för att lägga till eller ta bort kommandon. Dra verktygen för att ändra ordningen.</translation>
     </message>
     <message>
         <source>This command is not available in this version.</source>
-        <translation type="unfinished">Este comando no está disponible en esta versión.</translation>
+        <translation>Kommandot är inte tillgängligt i den här versionen.</translation>
     </message>
     <message>
         <source>Rename Palette</source>
-        <translation type="unfinished">Renombrar paleta</translation>
+        <translation>Byt namn på palett</translation>
     </message>
     <message>
         <source>New Palette</source>
-        <translation type="unfinished">Nueva paleta</translation>
+        <translation>Ny palett</translation>
     </message>
     <message>
         <source>Palette name:</source>
-        <translation type="unfinished">Nombre de la paleta:</translation>
+        <translation>Palettnamn:</translation>
     </message>
     <message>
         <source>Enter a palette name.</source>
-        <translation type="unfinished">Escriba un nombre de paleta.</translation>
+        <translation>Ange ett palettnamn.</translation>
     </message>
     <message>
         <source>A palette with this name already exists.</source>
-        <translation type="unfinished">Ya existe una paleta con este nombre.</translation>
+        <translation>En palett med det namnet finns redan.</translation>
     </message>
     <message>
         <source>Delete Palette</source>
-        <translation type="unfinished">Suprimir paleta</translation>
+        <translation>Ta bort palett</translation>
     </message>
     <message>
         <source>Delete palette &quot;%1&quot; and its tools?</source>
-        <translation type="unfinished">¿Suprimir la paleta &quot;%1&quot; y sus herramientas?</translation>
+        <translation>Ta bort paletten &quot;%1&quot; och dess verktyg?</translation>
     </message>
     <message>
         <source>Add Commands</source>
-        <translation type="unfinished">Añadir comandos</translation>
+        <translation>Lägg till kommandon</translation>
     </message>
     <message>
         <source>Choose commands to add to this palette.</source>
-        <translation type="unfinished">Elija comandos para añadir a esta paleta.</translation>
+        <translation>Välj kommandon att lägga till i paletten.</translation>
     </message>
     <message>
         <source>Commands</source>
-        <translation type="unfinished">Comandos</translation>
+        <translation>Kommandon</translation>
     </message>
     <message>
         <source>New Palette...</source>
-        <translation type="unfinished">Nueva paleta...</translation>
+        <translation>Ny palett ...</translation>
     </message>
     <message>
         <source>Rename Palette...</source>
-        <translation type="unfinished">Renombrar paleta...</translation>
+        <translation>Byt namn på palett ...</translation>
     </message>
     <message>
         <source>Delete Palette...</source>
-        <translation type="unfinished">Suprimir paleta...</translation>
+        <translation>Ta bort palett ...</translation>
     </message>
     <message>
         <source>Add Commands...</source>
-        <translation type="unfinished">Añadir comandos...</translation>
+        <translation>Lägg till kommandon ...</translation>
     </message>
     <message>
         <source>Remove Tool</source>
-        <translation type="unfinished">Eliminar herramienta</translation>
+        <translation>Ta bort verktyg</translation>
     </message>
     <message>
         <source>eTransmit</source>
@@ -22835,11 +22835,11 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>The drawing is packed as it is saved. Save it now?</source>
-        <translation type="unfinished">El dibujo se empaqueta tal como está guardado. ¿Guardarlo ahora?</translation>
+        <translation>Ritningen packas i det skick den sparas. Spara den nu?</translation>
     </message>
     <message>
         <source>eTransmit – %1</source>
-        <translation type="unfinished">eTransmit – %1</translation>
+        <translation>eTransmit – %1</translation>
     </message>
     <message>
         <source>Type</source>
@@ -22847,187 +22847,187 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>Used by</source>
-        <translation type="unfinished">Usado por</translation>
+        <translation>Används av</translation>
     </message>
     <message>
         <source>Location</source>
-        <translation type="unfinished">Ubicación</translation>
+        <translation>Plats</translation>
     </message>
     <message>
         <source>Bind the references: make them part of the drawing</source>
-        <translation type="unfinished">Unir las referencias: hacerlas parte del dibujo</translation>
+        <translation>Bind referenserna så att de blir del av ritningen</translation>
     </message>
     <message>
         <source>Add a DXF copy of the drawing:</source>
-        <translation type="unfinished">Añadir una copia DXF del dibujo:</translation>
+        <translation>Lägg till en DXF-kopia av ritningen:</translation>
     </message>
     <message>
         <source>Include the font files</source>
-        <translation type="unfinished">Incluir los archivos de fuentes</translation>
+        <translation>Inkludera teckensnittsfilerna</translation>
     </message>
     <message>
         <source>Only the fonts whose license lets them be passed on</source>
-        <translation type="unfinished">Solo las fuentes cuya licencia permite distribuirlas</translation>
+        <translation>Endast teckensnitt vars licens tillåter vidareförmedling</translation>
     </message>
     <message>
         <source>Save as ZIP…</source>
-        <translation type="unfinished">Guardar como ZIP…</translation>
+        <translation>Spara som ZIP …</translation>
     </message>
     <message>
         <source>Save to Folder…</source>
-        <translation type="unfinished">Guardar en carpeta…</translation>
+        <translation>Spara till mapp …</translation>
     </message>
     <message>
         <source>Missing: %1</source>
-        <translation type="unfinished">Falta: %1</translation>
+        <translation>Saknas: %1</translation>
     </message>
     <message>
         <source>%1 file(s), none missing.</source>
-        <translation type="unfinished">Archivos: %1; no falta ninguno.</translation>
+        <translation>%1 filer, inga saknas.</translation>
     </message>
     <message>
         <source>%1 of %2 files are missing and cannot be packed.</source>
-        <translation type="unfinished">Faltan archivos (%1 de %2) y no se pueden empaquetar.</translation>
+        <translation>%1 av %2 filer saknas och kan inte packas.</translation>
     </message>
     <message>
         <source>Fonts used (not packed): %1</source>
-        <translation type="unfinished">Tipos de letra usados (no incluidos): %1</translation>
+        <translation>Använda teckensnitt (packas inte): %1</translation>
     </message>
     <message>
         <source>%1 (not installed)</source>
-        <translation type="unfinished">%1 (no instalada)</translation>
+        <translation>%1 (inte installerat)</translation>
     </message>
     <message>
         <source>%1 (its license does not allow it)</source>
-        <translation type="unfinished">%1 (su licencia no lo permite)</translation>
+        <translation>%1 (licensen tillåter det inte)</translation>
     </message>
     <message>
         <source>Fonts used: %1</source>
-        <translation type="unfinished">Fuentes usadas: %1</translation>
+        <translation>Använda teckensnitt: %1</translation>
     </message>
     <message>
         <source>Not packed: %1</source>
-        <translation type="unfinished">No incluidas: %1</translation>
+        <translation>Inte packat: %1</translation>
     </message>
     <message>
         <source>Save Package As</source>
-        <translation type="unfinished">Guardar paquete como</translation>
+        <translation>Spara paket som</translation>
     </message>
     <message>
         <source>ZIP file (*.zip)</source>
-        <translation type="unfinished">Archivo ZIP (*.zip)</translation>
+        <translation>ZIP-fil (*.zip)</translation>
     </message>
     <message>
         <source>Folder to Put the Package In</source>
-        <translation type="unfinished">Carpeta donde colocar el paquete</translation>
+        <translation>Mapp för paketet</translation>
     </message>
     <message>
         <source>Flathub listed no releases.</source>
-        <translation type="unfinished">Flathub no mostró ninguna versión.</translation>
+        <translation>Flathub listade inga utgåvor.</translation>
     </message>
     <message>
         <source>The release has no version tag.</source>
-        <translation type="unfinished">La versión publicada no tiene etiqueta de versión.</translation>
+        <translation>Utgåvan saknar versionsetikett.</translation>
     </message>
     <message>
         <source>The update server sent an unreadable answer.</source>
-        <translation type="unfinished">El servidor de actualizaciones ha enviado una respuesta ilegible.</translation>
+        <translation>Uppdateringsservern skickade ett svar som inte kunde läsas.</translation>
     </message>
     <message>
         <source>Update Available</source>
-        <translation type="unfinished">Actualización disponible</translation>
+        <translation>Uppdatering tillgänglig</translation>
     </message>
     <message>
         <source>&lt;div style=&apos;font-size:13pt; font-weight:600&apos;&gt;Musa CAD %1 is available&lt;/div&gt;&lt;div style=&apos;margin-top:4px&apos;&gt;You have version %2. &lt;a href=&apos;%3&apos; style=&apos;color:#0bd1b5&apos;&gt;See what&apos;s new&lt;/a&gt;&lt;/div&gt;</source>
-        <translation type="unfinished">&lt;div style=&apos;font-size:13pt; font-weight:600&apos;&gt;Musa CAD %1 está disponible&lt;/div&gt;&lt;div style=&apos;margin-top:4px&apos;&gt;Tiene la versión %2. &lt;a href=&apos;%3&apos; style=&apos;color:#0bd1b5&apos;&gt;Ver novedades&lt;/a&gt;&lt;/div&gt;</translation>
+        <translation>&lt;div style=&apos;font-size:13pt; font-weight:600&apos;&gt;Musa CAD %1 finns tillgänglig&lt;/div&gt;&lt;div style=&apos;margin-top:4px&apos;&gt;Du har version %2. &lt;a href=&apos;%3&apos; style=&apos;color:#0bd1b5&apos;&gt;Se nyheterna&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
     <message>
         <source>Skip This Version</source>
-        <translation type="unfinished">Omitir esta versión</translation>
+        <translation>Hoppa över den här versionen</translation>
     </message>
     <message>
         <source>Later</source>
-        <translation type="unfinished">Más tarde</translation>
+        <translation>Senare</translation>
     </message>
     <message>
         <source>Open Release Page</source>
-        <translation type="unfinished">Abrir página de la versión</translation>
+        <translation>Öppna utgåvans sida</translation>
     </message>
     <message>
         <source>Update Musa CAD from your software center, or run this command in a terminal:</source>
-        <translation type="unfinished">Actualice Musa CAD desde su centro de software, o ejecute este comando en un terminal:</translation>
+        <translation>Uppdatera Musa CAD från programcentralen eller kör detta kommando i en terminal:</translation>
     </message>
     <message>
         <source>Installed from a downloaded .flatpak file? Switch to Flathub once, and updates arrive with the rest of your apps:
 flatpak install --reinstall flathub %1</source>
-        <translation type="unfinished">¿Instaló desde un archivo .flatpak descargado? Cambie a Flathub una vez y las actualizaciones llegarán con las de sus demás aplicaciones:
+        <translation>Installerade du från en hämtad .flatpak-fil? Byt till Flathub en gång så får du uppdateringar med dina andra program:
 flatpak install --reinstall flathub %1</translation>
     </message>
     <message>
         <source>Copy Command</source>
-        <translation type="unfinished">Copiar comando</translation>
+        <translation>Kopiera kommando</translation>
     </message>
     <message>
         <source>Download the new AppImage and use it in place of this one:</source>
-        <translation type="unfinished">Descargue la nueva AppImage y úsela en lugar de esta:</translation>
+        <translation>Hämta den nya AppImage-filen och använd den i stället för denna:</translation>
     </message>
     <message>
         <source>Download AppImage</source>
-        <translation type="unfinished">Descargar AppImage</translation>
+        <translation>Hämta AppImage</translation>
     </message>
     <message>
         <source>Download the new installer and run it. It updates this installation and keeps your settings; save your drawings and close Musa CAD before it starts.</source>
-        <translation type="unfinished">Descargue el nuevo instalador y ejecútelo. Actualiza esta instalación y conserva sus parámetros; guarde sus dibujos y cierre Musa CAD antes de iniciarlo.</translation>
+        <translation>Hämta och kör det nya installationsprogrammet. Det uppdaterar installationen och behåller dina inställningar. Spara ritningarna och stäng Musa CAD innan det startar.</translation>
     </message>
     <message>
         <source>Download Installer</source>
-        <translation type="unfinished">Descargar instalador</translation>
+        <translation>Hämta installationsprogram</translation>
     </message>
     <message>
         <source>Musa CAD downloads the installer, checks it, and updates this installation in place -- your settings and drawings stay as they are. You will be asked to save any unsaved drawing, and Windows will ask for permission to install. The new version starts when the update is done.</source>
-        <translation type="unfinished">Musa CAD descarga el instalador, lo comprueba y actualiza esta instalación; sus parámetros y dibujos se quedan como están. Se le pedirá que guarde los dibujos sin guardar y Windows pedirá permiso para instalar. La nueva versión se inicia al terminar la actualización.</translation>
+        <translation>Musa CAD hämtar och kontrollerar installationsprogrammet och uppdaterar installationen. Inställningar och ritningar behålls. Du får spara osparade ritningar och Windows frågar efter tillstånd att installera. Den nya versionen startar när uppdateringen är klar.</translation>
     </message>
     <message>
         <source>%1
 Downloads %2</source>
-        <translation type="unfinished">%1
-Descarga %2</translation>
+        <translation>%1
+Hämtningar %2</translation>
     </message>
     <message>
         <source>are accepted only with a valid signature.</source>
-        <translation type="unfinished">solo se aceptan con una firma válida.</translation>
+        <translation>godtas endast med en giltig signatur.</translation>
     </message>
     <message>
         <source>are checked against the release&apos;s size, checksum and version.</source>
-        <translation type="unfinished">se comprueban con el tamaño, la suma de verificación y la versión publicados.</translation>
+        <translation>kontrolleras mot utgåvans storlek, kontrollsumma och version.</translation>
     </message>
     <message>
         <source>Download and Install</source>
-        <translation type="unfinished">Descargar e instalar</translation>
+        <translation>Hämta och installera</translation>
     </message>
     <message>
         <source>%1 of %2 MB</source>
-        <translation type="unfinished">%1 de %2 MB</translation>
+        <translation>%1 av %2 MB</translation>
     </message>
     <message>
         <source>Try Again</source>
-        <translation type="unfinished">Reintentar</translation>
+        <translation>Försök igen</translation>
     </message>
     <message>
         <source>Checked. Saving your work and starting the update…</source>
-        <translation type="unfinished">Comprobado. Guardando su trabajo e iniciando la actualización…</translation>
+        <translation>Kontrollerat. Sparar arbetet och startar uppdateringen …</translation>
     </message>
     <message>
         <source>The update was postponed. The installer is ready at %1; click Install to continue.</source>
-        <translation type="unfinished">La actualización se ha pospuesto. El instalador está listo en %1; haga clic en Instalar para continuar.</translation>
+        <translation>Uppdateringen sköts upp. Installationsprogrammet finns på %1. Klicka på Installera för att fortsätta.</translation>
     </message>
     <message>
         <source>Modules published by MusaCAD. The list comes from GitHub when you open this tab.</source>
-        <translation type="unfinished">Módulos publicados por MusaCAD. La lista llega de GitHub al abrir esta pestaña.</translation>
+        <translation>Moduler publicerade av MusaCAD. Listan hämtas från GitHub när du öppnar fliken.</translation>
     </message>
     <message>
         <source>Install</source>
-        <translation type="unfinished">Instalar</translation>
+        <translation>Installera</translation>
     </message>
     <message>
         <source>Refresh</source>
@@ -23035,59 +23035,59 @@ Descarga %2</translation>
     </message>
     <message>
         <source>It cannot be used: %1.</source>
-        <translation type="unfinished">No se puede usar: %1.</translation>
+        <translation>Den kan inte användas: %1.</translation>
     </message>
     <message>
         <source>Installed: %1</source>
-        <translation type="unfinished">Instalado: %1</translation>
+        <translation>Installerad: %1</translation>
     </message>
     <message>
         <source>Update</source>
-        <translation type="unfinished">Actualizar</translation>
+        <translation>Uppdatera</translation>
     </message>
     <message>
         <source>Reading the list...</source>
-        <translation type="unfinished">Leyendo la lista...</translation>
+        <translation>Läser listan ...</translation>
     </message>
     <message>
         <source>The list could not be read: %1.</source>
-        <translation type="unfinished">No se ha podido leer la lista: %1.</translation>
+        <translation>Listan kunde inte läsas: %1.</translation>
     </message>
     <message>
         <source>The list was not used: %1.</source>
-        <translation type="unfinished">No se ha usado la lista: %1.</translation>
+        <translation>Listan användes inte: %1.</translation>
     </message>
     <message>
         <source>The list is older than one seen before, so it was not used. Try again in a few minutes.</source>
-        <translation type="unfinished">La lista es más antigua que otra ya vista, así que no se ha usado. Vuelva a intentarlo en unos minutos.</translation>
+        <translation>Listan är äldre än en tidigare hämtad lista och användes därför inte. Försök igen om några minuter.</translation>
     </message>
     <message>
         <source>There are no modules yet.</source>
-        <translation type="unfinished">Aún no hay módulos.</translation>
+        <translation>Det finns ännu inga moduler.</translation>
     </message>
     <message>
         <source>Downloading %1...</source>
-        <translation type="unfinished">Descargando %1...</translation>
+        <translation>Hämtar %1 ...</translation>
     </message>
     <message>
         <source>%1 is installed.</source>
-        <translation type="unfinished">%1 está instalado.</translation>
+        <translation>%1 är installerad.</translation>
     </message>
     <message>
         <source>Starting…</source>
-        <translation type="unfinished">Iniciando…</translation>
+        <translation>Startar …</translation>
     </message>
     <message>
         <source>Download the new disk image, then drag Musa CAD into Applications to replace this version.</source>
-        <translation type="unfinished">Descargue la nueva imagen de disco y arrastre Musa CAD a Aplicaciones para reemplazar esta versión.</translation>
+        <translation>Hämta den nya skivavbildningen och dra sedan Musa CAD till Program för att ersätta versionen.</translation>
     </message>
     <message>
         <source>This copy of Musa CAD was built from source. Pull the new version and rebuild, or install a release package.</source>
-        <translation type="unfinished">Esta copia de Musa CAD se compiló a partir del código fuente. Obtenga la nueva versión y vuelva a compilar, o instale un paquete publicado.</translation>
+        <translation>Den här kopian av Musa CAD byggdes från källkod. Hämta den nya versionen och bygg om den, eller installera ett utgåvepaket.</translation>
     </message>
     <message>
         <source>The downloaded installer is missing (%1).</source>
-        <translation type="unfinished">Falta el instalador descargado (%1).</translation>
+        <translation>Det hämtade installationsprogrammet saknas (%1).</translation>
     </message>
     <message>
         <source>The download is %1 bytes; the release says %2. It was not run.</source>
