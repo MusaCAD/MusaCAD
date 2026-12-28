@@ -915,35 +915,35 @@ villkor</translation>
     </message>
     <message>
         <source>Drive the horizontal or vertical distance between two points.</source>
-        <translation type="unfinished">Controla la distancia horizontal o vertical entre dos puntos.</translation>
+        <translation>Styr det vågräta eller lodräta avståndet mellan två punkter.</translation>
     </message>
     <message>
         <source>Drive the radius of a circle or an arc.</source>
-        <translation type="unfinished">Controla el radio de un círculo o un arco.</translation>
+        <translation>Styr radien för en cirkel eller båge.</translation>
     </message>
     <message>
         <source>Drive the vertical distance between two points.</source>
-        <translation type="unfinished">Controla la distancia vertical entre dos puntos.</translation>
+        <translation>Styr det lodräta avståndet mellan två punkter.</translation>
     </message>
     <message>
         <source>Duplicate selected objects at a specified offset.</source>
-        <translation type="unfinished">Duplica los objetos designados con un desfase precisado.</translation>
+        <translation>Duplicera valda objekt med en angiven förskjutning.</translation>
     </message>
     <message>
         <source>Dynamic Input shows the command&apos;s prompt at the cursor (1) or only the value (0).</source>
-        <translation type="unfinished">La entrada dinámica muestra la solicitud del comando en el cursor (1) o solo el valor (0).</translation>
+        <translation>Dynamisk inmatning visar kommandots uppmaning vid markören (1) eller bara värdet (0).</translation>
     </message>
     <message>
         <source>Dynamic Input&apos;s second and next points as relative (0) or absolute (1) coordinates.</source>
-        <translation type="unfinished">Segundo punto y siguientes de la entrada dinámica como coordenadas relativas (0) o absolutas (1).</translation>
+        <translation>Andra och följande punkter vid dynamisk inmatning som relativa (0) eller absoluta (1) koordinater.</translation>
     </message>
     <message>
         <source>Dynamic Input: 1 pointer input, 2 dimensional input, 3 both, 0 off (negative: off, F12 turns it back on).</source>
-        <translation type="unfinished">Entrada dinámica: 1 entrada de puntero, 2 entrada de cota, 3 ambas, 0 desactivada (negativo: desactivada, F12 la vuelve a activar).</translation>
+        <translation>Dynamisk inmatning: 1 pekarinmatning, 2 måttinmatning, 3 båda, 0 av (negativt värde: av, F12 slår på igen).</translation>
     </message>
     <message>
         <source>Dynamic UCS on (1) or off (0) (F6).</source>
-        <translation type="unfinished">SCP dinámico activado (1) o desactivado (0) (F6).</translation>
+        <translation>Dynamiskt UCS på (1) eller av (0) (F6).</translation>
     </message>
     <message>
         <source>Edit</source>
@@ -951,299 +951,299 @@ villkor</translation>
     </message>
     <message>
         <source>Edit Aliases</source>
-        <translation type="unfinished">Editar alias</translation>
+        <translation>Redigera alias</translation>
     </message>
     <message>
         <source>Edit Array</source>
-        <translation type="unfinished">Editar matriz</translation>
+        <translation>Redigera matris</translation>
     </message>
     <message>
         <source>Edit Attribute</source>
-        <translation type="unfinished">Editar atributo</translation>
+        <translation>Redigera attribut</translation>
     </message>
     <message>
         <source>Edit Attributes</source>
-        <translation type="unfinished">Editar atributos</translation>
+        <translation>Redigera attribut</translation>
     </message>
     <message>
         <source>Edit Polyline</source>
-        <translation type="unfinished">Editar polilínea</translation>
+        <translation>Redigera polylinje</translation>
     </message>
     <message>
         <source>Edit Reference</source>
-        <translation type="unfinished">Editar referencia</translation>
+        <translation>Redigera referens</translation>
     </message>
     <message>
         <source>Edit Text</source>
-        <translation type="unfinished">Editar texto</translation>
+        <translation>Redigera text</translation>
     </message>
     <message>
         <source>Edit a block definition in place: its members become a working set until REFCLOSE.</source>
-        <translation type="unfinished">Edita una definición de bloque en su sitio: sus miembros forman un conjunto de trabajo hasta REFCLOSE.</translation>
+        <translation>Redigera en blockdefinition på plats. Dess objekt blir en arbetsuppsättning fram till REFCLOSE.</translation>
     </message>
     <message>
         <source>Edit a hatch: its pattern, scale and angle, or a new boundary round it.</source>
-        <translation type="unfinished">Edita un sombreado: su patrón, escala y ángulo, o un nuevo contorno a su alrededor.</translation>
+        <translation>Redigera ett skrafferingsmönsters mönster, skala och vinkel eller skapa en ny gräns runt det.</translation>
     </message>
     <message>
         <source>Edit a polyline, or several (Multiple): close/open, join, width, vertices, fit, spline, decurve, reverse.</source>
-        <translation type="unfinished">Edita una o varias polilíneas (Múltiple): cerrar/abrir, juntar, grosor, vértices, adaptar, spline, quitar curvas, invertir.</translation>
+        <translation>Redigera en eller flera polylinjer (Multiple): stäng/öppna, sammanfoga, bredd, hörnpunkter, anpassa, spline, räta ut, vänd.</translation>
     </message>
     <message>
         <source>Edit a spline: its control points, reverse it, or make it a polyline.</source>
-        <translation type="unfinished">Edita una spline: sus puntos de control, la invierte o la convierte en polilínea.</translation>
+        <translation>Redigera en splines kontrollpunkter, vänd den eller gör den till en polylinje.</translation>
     </message>
     <message>
         <source>Edit model space through a viewport; PSPACE returns to the sheet with the view you leave.</source>
-        <translation type="unfinished">Edita el espacio modelo a través de una ventana gráfica; PSPACE vuelve al plano con la vista que deje.</translation>
+        <translation>Redigera modellutrymmet genom en visningsruta. PSPACE återgår till layouten med den vy du lämnar.</translation>
     </message>
     <message>
         <source>Edit multilines: crosses, tees, a corner joint, vertices added or deleted, cuts and welds.</source>
-        <translation type="unfinished">Edita líneas múltiples: cruces, uniones en T, esquinas, vértices añadidos o suprimidos, cortes y soldaduras.</translation>
+        <translation>Redigera multilinjers korsningar, T-fogar och hörnfogar, lägg till eller ta bort hörnpunkter, klipp och sammanfoga.</translation>
     </message>
     <message>
         <source>Edit several polylines at once (PEDIT&apos;s Multiple).</source>
-        <translation type="unfinished">Edita varias polilíneas a la vez (Múltiple de PEDIT).</translation>
+        <translation>Redigera flera polylinjer samtidigt (Multiple i PEDIT).</translation>
     </message>
     <message>
         <source>Edit the contents of an existing text object.</source>
-        <translation type="unfinished">Edita el contenido de un objeto de texto existente.</translation>
+        <translation>Redigera innehållet i ett befintligt textobjekt.</translation>
     </message>
     <message>
         <source>Edit the text of a table cell.</source>
-        <translation type="unfinished">Edita el texto de una celda de tabla.</translation>
+        <translation>Redigera texten i en tabellcell.</translation>
     </message>
     <message>
         <source>Edit your command aliases: an alias of your own for any command, kept in your PGP file.</source>
-        <translation type="unfinished">Edita sus alias de comandos: un alias propio para cualquier comando, guardado en su archivo PGP.</translation>
+        <translation>Redigera dina kommandoalias. Ett eget alias för valfritt kommando lagras i din PGP-fil.</translation>
     </message>
     <message>
         <source>Edit
 Attributes</source>
-        <translation type="unfinished">Editar
-atributos</translation>
+        <translation>Redigera
+Attribut</translation>
     </message>
     <message>
         <source>Edit
 Block</source>
-        <translation type="unfinished">Editar
-bloque</translation>
+        <translation>Redigera
+Block</translation>
     </message>
     <message>
         <source>Edit
 Reference</source>
-        <translation type="unfinished">Editar
-referencia</translation>
+        <translation>Redigera
+Referens</translation>
     </message>
     <message>
         <source>Edit
 Text</source>
-        <translation type="unfinished">Editar
-texto</translation>
+        <translation>Redigera
+Text</translation>
     </message>
     <message>
         <source>Ellipse</source>
-        <translation type="unfinished">Elipse</translation>
+        <translation>Ellips</translation>
     </message>
     <message>
         <source>Elliptical Arc</source>
-        <translation type="unfinished">Arco elíptico</translation>
+        <translation>Ellipsbåge</translation>
     </message>
     <message>
         <source>Enhanced Attribute Editor: pick a block reference and edit its attribute values in a dialog.</source>
-        <translation type="unfinished">Editor de atributos mejorado: designe una referencia a bloque y edite sus valores de atributo en un cuadro de diálogo.</translation>
+        <translation>Utökad attributredigerare: välj en blockreferens och redigera dess attributvärden i en dialogruta.</translation>
     </message>
     <message>
         <source>Erase</source>
-        <translation type="unfinished">Borrar</translation>
+        <translation>Radera</translation>
     </message>
     <message>
         <source>Evaluate an expression: arithmetic, sin/cos/tan, sqrt, [x,y] points, dist, ang, vec, cvunit.</source>
-        <translation type="unfinished">Evalúa una expresión: aritmética, sin/cos/tan, sqrt, puntos [x,y], dist, ang, vec, cvunit.</translation>
+        <translation>Beräkna ett uttryck: aritmetik, sin/cos/tan, sqrt, [x,y]-punkter, dist, ang, vec, cvunit.</translation>
     </message>
     <message>
         <source>Explode</source>
-        <translation type="unfinished">Descomponer</translation>
+        <translation>Dela upp</translation>
     </message>
     <message>
         <source>Explode blocks, keeping their attribute values as text.</source>
-        <translation type="unfinished">Descompone bloques y conserva sus valores de atributo como texto.</translation>
+        <translation>Dela upp block och behåll attributvärdena som text.</translation>
     </message>
     <message>
         <source>Export</source>
-        <translation type="unfinished">Exportar</translation>
+        <translation>Exportera</translation>
     </message>
     <message>
         <source>Export the drawing to a DWG file.</source>
-        <translation type="unfinished">Exporta el dibujo a un archivo DWG.</translation>
+        <translation>Exportera ritningen till en DWG-fil.</translation>
     </message>
     <message>
         <source>Export to DWG/DXF/PDF</source>
-        <translation type="unfinished">Exportar a DWG/DXF/PDF</translation>
+        <translation>Exportera till DWG/DXF/PDF</translation>
     </message>
     <message>
         <source>Extend</source>
-        <translation type="unfinished">Alargar</translation>
+        <translation>Förläng</translation>
     </message>
     <message>
         <source>Extend objects to meet the edges of other objects.</source>
-        <translation type="unfinished">Alarga objetos hasta las aristas de otros objetos.</translation>
+        <translation>Förläng objekt till kanterna på andra objekt.</translation>
     </message>
     <message>
         <source>External References</source>
-        <translation type="unfinished">Referencias externas</translation>
+        <translation>Externa referenser</translation>
     </message>
     <message>
         <source>External references: attach or overlay a drawing as a block that follows its file; bind, detach, path, reload, unload, ?.</source>
-        <translation type="unfinished">Referencias externas: enlaza o superpone un dibujo como un bloque que sigue a su archivo; unir, desenlazar, ruta, recargar, descargar, ?.</translation>
+        <translation>Externa referenser: bifoga eller lägg över en ritning som ett block kopplat till filen. Bind, lossa, ange sökväg, läs om, läs ur, ?.</translation>
     </message>
     <message>
         <source>Extract Data</source>
-        <translation type="unfinished">Extraer datos</translation>
+        <translation>Extrahera data</translation>
     </message>
     <message>
         <source>Field</source>
-        <translation type="unfinished">Campo</translation>
+        <translation>Fält</translation>
     </message>
     <message>
         <source>File Tabs</source>
-        <translation type="unfinished">Fichas de archivo</translation>
+        <translation>Filflikar</translation>
     </message>
     <message>
         <source>Fill an area with copies of a block or an image side by side, or with a wipeout.</source>
-        <translation type="unfinished">Rellena un área con copias de un bloque o una imagen unas junto a otras, o con una cobertura.</translation>
+        <translation>Fyll ett område med kopior av ett block eller en bild sida vid sida, eller med en täckningsyta.</translation>
     </message>
     <message>
         <source>Fill an enclosed area or selected objects with a gradient.</source>
-        <translation type="unfinished">Rellena un área cerrada o los objetos designados con un degradado.</translation>
+        <translation>Fyll ett slutet område eller valda objekt med en färgövergång.</translation>
     </message>
     <message>
         <source>Fill an enclosed area with a pattern or solid color.</source>
-        <translation type="unfinished">Rellena un área cerrada con un patrón o un color sólido.</translation>
+        <translation>Fyll ett slutet område med ett mönster eller en enfärgad fyllning.</translation>
     </message>
     <message>
         <source>Fillet</source>
-        <translation type="unfinished">Empalme</translation>
+        <translation>Runda hörn</translation>
     </message>
     <message>
         <source>Find Text</source>
-        <translation type="unfinished">Buscar texto</translation>
+        <translation>Sök text</translation>
     </message>
     <message>
         <source>Find text in the drawing and replace it.</source>
-        <translation type="unfinished">Busca texto en el dibujo y lo reemplaza.</translation>
+        <translation>Sök efter text i ritningen och ersätt den.</translation>
     </message>
     <message>
         <source>Find the sheets of a drawing by their title block frames and plot them all, each at its own paper and scale.</source>
-        <translation type="unfinished">Buscar las hojas de un dibujo por los marcos de sus cajetines y trazarlas todas, cada una en su papel y a su escala.</translation>
+        <translation>Hitta ritningens blad via deras ritningsramar och plotta alla med respektive pappersformat och skala.</translation>
     </message>
     <message>
         <source>Finish editing the source objects of an array, saving the changes or not.</source>
-        <translation type="unfinished">Termina de editar los objetos de origen de una matriz, guardando los cambios o no.</translation>
+        <translation>Avsluta redigeringen av matrisens källobjekt med eller utan att spara ändringarna.</translation>
     </message>
     <message>
         <source>Format</source>
-        <translation type="unfinished">Formato</translation>
+        <translation>Format</translation>
     </message>
     <message>
         <source>Four: Equal</source>
-        <translation type="unfinished">Cuatro: iguales</translation>
+        <translation>Fyra: lika</translation>
     </message>
     <message>
         <source>Frames</source>
-        <translation type="unfinished">Marcos</translation>
+        <translation>Ramar</translation>
     </message>
     <message>
         <source>Freeze</source>
-        <translation type="unfinished">Inutilizar</translation>
+        <translation>Frys</translation>
     </message>
     <message>
         <source>Freeze the layer of each object picked.</source>
-        <translation type="unfinished">Inutiliza la capa de cada objeto designado.</translation>
+        <translation>Frys lagret för varje valt objekt.</translation>
     </message>
     <message>
         <source>From Drawing</source>
-        <translation type="unfinished">Desde dibujo</translation>
+        <translation>Från ritning</translation>
     </message>
     <message>
         <source>From Drawing...</source>
-        <translation type="unfinished">Desde dibujo...</translation>
+        <translation>Från ritning…</translation>
     </message>
     <message>
         <source>Geometric</source>
-        <translation type="unfinished">Geométricas</translation>
+        <translation>Geometrisk</translation>
     </message>
     <message>
         <source>Give a block&apos;s references its attributes as they are now; the values they have are kept.</source>
-        <translation type="unfinished">Da a las referencias de un bloque sus atributos actuales; se conservan los valores que tienen.</translation>
+        <translation>Ge ett blocks referenser dess nuvarande attribut och behåll deras värden.</translation>
     </message>
     <message>
         <source>Give center marks and centerlines their usual size again.</source>
-        <translation type="unfinished">Devuelve a las marcas de centro y las líneas de centro su tamaño habitual.</translation>
+        <translation>Återställ normal storlek för centrummarkeringar och centrumlinjer.</translation>
     </message>
     <message>
         <source>Give dimensions settings of their own (DIMTXT, DIMASZ ...), or clear theirs.</source>
-        <translation type="unfinished">Asigna a las cotas parámetros propios (DIMTXT, DIMASZ ...) o borra los suyos.</translation>
+        <translation>Ge måtten egna inställningar (DIMTXT, DIMASZ …) eller rensa dem.</translation>
     </message>
     <message>
         <source>Go on with a script that Escape or an error stopped.</source>
-        <translation type="unfinished">Continúa un script detenido por Escape o por un error.</translation>
+        <translation>Fortsätt ett skript som stoppats med Escape eller av ett fel.</translation>
     </message>
     <message>
         <source>Gradient</source>
-        <translation type="unfinished">Degradado</translation>
+        <translation>Färgövergång</translation>
     </message>
     <message>
         <source>Grips on the selected objects: 1 shown, 0 none.</source>
-        <translation type="unfinished">Pinzamientos en los objetos designados: 1 visibles, 0 ninguno.</translation>
+        <translation>Grepp på valda objekt: 1 visas, 0 inga.</translation>
     </message>
     <message>
         <source>Group</source>
-        <translation type="unfinished">Grupo</translation>
+        <translation>Grupp</translation>
     </message>
     <message>
         <source>Group Edit</source>
-        <translation type="unfinished">Editar grupo</translation>
+        <translation>Redigera grupp</translation>
     </message>
     <message>
         <source>Group Selection On/Off</source>
-        <translation type="unfinished">Activar/desactivar selección de grupos</translation>
+        <translation>Gruppmarkering på/av</translation>
     </message>
     <message>
         <source>Group options from the command line: ?, Order, Add, Remove, Explode, REName, Selectable, Create.</source>
-        <translation type="unfinished">Opciones de grupo desde la línea de comandos: ?, ordenar, añadir, eliminar, descomponer, renombrar, seleccionable, crear.</translation>
+        <translation>Gruppalternativ på kommandoraden: ?, Order, Add, Remove, Explode, REName, Selectable, Create.</translation>
     </message>
     <message>
         <source>Groups</source>
-        <translation type="unfinished">Grupos</translation>
+        <translation>Grupper</translation>
     </message>
     <message>
         <source>Hatch</source>
-        <translation type="unfinished">Sombreado</translation>
+        <translation>Skraffering</translation>
     </message>
     <message>
         <source>Hatch Editor</source>
-        <translation type="unfinished">Editor de sombreado</translation>
+        <translation>Skrafferingsredigerare</translation>
     </message>
     <message>
         <source>Hatch at the command line: an internal point or the selected boundaries, with Properties.</source>
-        <translation type="unfinished">Sombreado en la línea de comandos: un punto interno o los contornos designados, con Propiedades.</translation>
+        <translation>Skraffering på kommandoraden: en inre punkt eller valda gränser, med Properties.</translation>
     </message>
     <message>
         <source>Hide everything but the selected objects until UNISOLATEOBJECTS.</source>
-        <translation type="unfinished">Oculta todo excepto los objetos designados hasta UNISOLATEOBJECTS.</translation>
+        <translation>Dölj allt utom valda objekt fram till UNISOLATEOBJECTS.</translation>
     </message>
     <message>
         <source>Hide frames</source>
-        <translation type="unfinished">Ocultar marcos</translation>
+        <translation>Dölj ramar</translation>
     </message>
     <message>
         <source>Hide objects in the current visibility state of the block, or in every one.</source>
-        <translation type="unfinished">Oculta objetos en el estado de visibilidad actual del bloque, o en todos.</translation>
+        <translation>Dölj objekt i blockets aktuella synlighetstillstånd eller i alla tillstånd.</translation>
     </message>
     <message>
         <source>Hide the selected objects until UNISOLATEOBJECTS.</source>
-        <translation type="unfinished">Oculta los objetos designados hasta UNISOLATEOBJECTS.</translation>
+        <translation>Dölj de valda objekten fram till UNISOLATEOBJECTS.</translation>
     </message>
     <message>
         <source>Home</source>
@@ -1251,83 +1251,83 @@ texto</translation>
     </message>
     <message>
         <source>How a selection box is drawn: 0 click and click, 1 press and drag, 2 both (press-and-drag is a lasso).</source>
-        <translation type="unfinished">Cómo se dibuja la ventana de selección: 0 clic y clic, 1 pulsar y arrastrar, 2 ambos (pulsar y arrastrar es un lazo).</translation>
+        <translation>Hur markeringsrutan ritas: 0 klicka två gånger, 1 tryck och dra, 2 båda (tryck och dra ger en snara).</translation>
     </message>
     <message>
         <source>How many of a grip&apos;s fields show: 0 the length change, 1 it and the resulting length, 2 all DYNDIGRIP asks for.</source>
-        <translation type="unfinished">Cuántos campos de un pinzamiento se muestran: 0 el cambio de longitud, 1 este y la longitud resultante, 2 todos los que pida DYNDIGRIP.</translation>
+        <translation>Hur många greppfält som visas: 0 längdändringen, 1 även resulterande längd, 2 alla som DYNDIGRIP begär.</translation>
     </message>
     <message>
         <source>How points are drawn: 0 a dot, 1 nothing, 2 a plus, 3 a cross, 4 a tick; +32 in a circle, +64 in a square.</source>
-        <translation type="unfinished">Cómo se dibujan los puntos: 0 un punto, 1 nada, 2 un signo más, 3 una cruz, 4 una marca; +32 en un círculo, +64 en un cuadrado.</translation>
+        <translation>Hur punkter ritas: 0 punkt, 1 inget, 2 plus, 3 kryss, 4 bock; +32 i en cirkel, +64 i en kvadrat.</translation>
     </message>
     <message>
         <source>ID Point</source>
-        <translation type="unfinished">Coordenadas de punto</translation>
+        <translation>Identifiera punkt</translation>
     </message>
     <message>
         <source>Image frames: hidden, shown and plotted, or shown on screen only.</source>
-        <translation type="unfinished">Marcos de imagen: ocultos, mostrados y trazados, o mostrados solo en pantalla.</translation>
+        <translation>Bildramar: dolda, visade och plottade eller endast visade på skärmen.</translation>
     </message>
     <message>
         <source>Imperial (0) or metric (1): the size of the standard hatch patterns and of the linetypes loaded from now on.</source>
-        <translation type="unfinished">Imperial (0) o métrico (1): el tamaño de los patrones de sombreado estándar y de los tipos de línea que se carguen desde ahora.</translation>
+        <translation>Brittiskt måttsystem (0) eller metriskt (1): storleken på standardmönstren och de linjetyper som hädanefter läses in.</translation>
     </message>
     <message>
         <source>Imperial (0) or metric (1): what a new drawing&apos;s MEASUREMENT starts as.</source>
-        <translation type="unfinished">Imperial (0) o métrico (1): valor inicial de MEASUREMENT en un dibujo nuevo.</translation>
+        <translation>Brittiskt måttsystem (0) eller metriskt (1): startvärdet för MEASUREMENT i nya ritningar.</translation>
     </message>
     <message>
         <source>Import</source>
-        <translation type="unfinished">Importar</translation>
+        <translation>Importera</translation>
     </message>
     <message>
         <source>Import geometry from a DWG file.</source>
-        <translation type="unfinished">Importa geometría de un archivo DWG.</translation>
+        <translation>Importera geometri från en DWG-fil.</translation>
     </message>
     <message>
         <source>Insert</source>
-        <translation type="unfinished">Insertar</translation>
+        <translation>Infoga</translation>
     </message>
     <message>
         <source>Insert a block by name with scale and rotation.</source>
-        <translation type="unfinished">Inserta un bloque por su nombre con escala y rotación.</translation>
+        <translation>Infoga ett block med namn, skala och rotation.</translation>
     </message>
     <message>
         <source>Insert a table of rows and columns for a BOM, revision block or parts list.</source>
-        <translation type="unfinished">Inserta una tabla de filas y columnas para una lista de materiales, un cuadro de revisiones o una lista de piezas.</translation>
+        <translation>Infoga en tabell med rader och kolumner för en materiallista, ändringsruta eller dellista.</translation>
     </message>
     <message>
         <source>Insert a table, asking its columns, rows and place on the command line.</source>
-        <translation type="unfinished">Inserta una tabla, pidiendo sus columnas, filas y posición en la línea de comandos.</translation>
+        <translation>Infoga en tabell och ange dess kolumner, rader och placering på kommandoraden.</translation>
     </message>
     <message>
         <source>Inspect</source>
-        <translation type="unfinished">Inspección</translation>
+        <translation>Inspektera</translation>
     </message>
     <message>
         <source>Install, see and remove modules, which add commands for one kind of work.</source>
-        <translation type="unfinished">Instala, muestra y quita módulos, que añaden comandos para un tipo de trabajo.</translation>
+        <translation>Installera, visa och ta bort moduler som lägger till kommandon för en viss sorts arbete.</translation>
     </message>
     <message>
         <source>Interface</source>
-        <translation type="unfinished">Interfaz</translation>
+        <translation>Gränssnitt</translation>
     </message>
     <message>
         <source>Intersect</source>
-        <translation type="unfinished">Intersecar</translation>
+        <translation>Skärning</translation>
     </message>
     <message>
         <source>Isolate</source>
-        <translation type="unfinished">Aislar</translation>
+        <translation>Isolera</translation>
     </message>
     <message>
         <source>Isometric drafting on, in a plane (Left, Top, Right), or off (Orthographic).</source>
-        <translation type="unfinished">Dibujo isométrico activado, en un plano (Izquierdo, Superior, Derecho), o desactivado (Ortogonal).</translation>
+        <translation>Isometrisk ritning på, i ett plan (Left, Top, Right), eller av (Orthographic).</translation>
     </message>
     <message>
         <source>Isometric drafting: the snap, grid, ORTHO and crosshair on the isometric axes (F5 or Ctrl+E changes the plane).</source>
-        <translation type="unfinished">Dibujo isométrico: forzcursor, rejilla, ORTHO y cursor en cruz según los ejes isométricos (F5 o Ctrl+E cambia de plano).</translation>
+        <translation>Isometrisk ritning: fästning, rutnät, ORTHO och hårkors längs de isometriska axlarna (F5 eller Ctrl+E byter plan).</translation>
     </message>
     <message>
         <source>Jog Line</source>
@@ -6410,35 +6410,35 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Drive the horizontal or vertical distance between two points.</source>
-        <translation type="unfinished">Controla la distancia horizontal o vertical entre dos puntos.</translation>
+        <translation>Styr det vågräta eller lodräta avståndet mellan två punkter.</translation>
     </message>
     <message>
         <source>Drive the radius of a circle or an arc.</source>
-        <translation type="unfinished">Controla el radio de un círculo o un arco.</translation>
+        <translation>Styr radien för en cirkel eller båge.</translation>
     </message>
     <message>
         <source>Drive the vertical distance between two points.</source>
-        <translation type="unfinished">Controla la distancia vertical entre dos puntos.</translation>
+        <translation>Styr det lodräta avståndet mellan två punkter.</translation>
     </message>
     <message>
         <source>Duplicate selected objects at a specified offset.</source>
-        <translation type="unfinished">Duplica los objetos designados con un desfase precisado.</translation>
+        <translation>Duplicera valda objekt med en angiven förskjutning.</translation>
     </message>
     <message>
         <source>Dynamic Input shows the command&apos;s prompt at the cursor (1) or only the value (0).</source>
-        <translation type="unfinished">La entrada dinámica muestra la solicitud del comando en el cursor (1) o solo el valor (0).</translation>
+        <translation>Dynamisk inmatning visar kommandots uppmaning vid markören (1) eller bara värdet (0).</translation>
     </message>
     <message>
         <source>Dynamic Input&apos;s second and next points as relative (0) or absolute (1) coordinates.</source>
-        <translation type="unfinished">Segundo punto y siguientes de la entrada dinámica como coordenadas relativas (0) o absolutas (1).</translation>
+        <translation>Andra och följande punkter vid dynamisk inmatning som relativa (0) eller absoluta (1) koordinater.</translation>
     </message>
     <message>
         <source>Dynamic Input: 1 pointer input, 2 dimensional input, 3 both, 0 off (negative: off, F12 turns it back on).</source>
-        <translation type="unfinished">Entrada dinámica: 1 entrada de puntero, 2 entrada de cota, 3 ambas, 0 desactivada (negativo: desactivada, F12 la vuelve a activar).</translation>
+        <translation>Dynamisk inmatning: 1 pekarinmatning, 2 måttinmatning, 3 båda, 0 av (negativt värde: av, F12 slår på igen).</translation>
     </message>
     <message>
         <source>Dynamic UCS on (1) or off (0) (F6).</source>
-        <translation type="unfinished">SCP dinámico activado (1) o desactivado (0) (F6).</translation>
+        <translation>Dynamiskt UCS på (1) eller av (0) (F6).</translation>
     </message>
     <message>
         <source>Dynamic zoom is not available; specify a window.</source>
@@ -6454,35 +6454,35 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Edit a block definition in place: its members become a working set until REFCLOSE.</source>
-        <translation type="unfinished">Edita una definición de bloque en su sitio: sus miembros forman un conjunto de trabajo hasta REFCLOSE.</translation>
+        <translation>Redigera en blockdefinition på plats. Dess objekt blir en arbetsuppsättning fram till REFCLOSE.</translation>
     </message>
     <message>
         <source>Edit a hatch: its pattern, scale and angle, or a new boundary round it.</source>
-        <translation type="unfinished">Edita un sombreado: su patrón, escala y ángulo, o un nuevo contorno a su alrededor.</translation>
+        <translation>Redigera ett skrafferingsmönsters mönster, skala och vinkel eller skapa en ny gräns runt det.</translation>
     </message>
     <message>
         <source>Edit a polyline, or several (Multiple): close/open, join, width, vertices, fit, spline, decurve, reverse.</source>
-        <translation type="unfinished">Edita una o varias polilíneas (Múltiple): cerrar/abrir, juntar, grosor, vértices, adaptar, spline, quitar curvas, invertir.</translation>
+        <translation>Redigera en eller flera polylinjer (Multiple): stäng/öppna, sammanfoga, bredd, hörnpunkter, anpassa, spline, räta ut, vänd.</translation>
     </message>
     <message>
         <source>Edit a spline: its control points, reverse it, or make it a polyline.</source>
-        <translation type="unfinished">Edita una spline: sus puntos de control, la invierte o la convierte en polilínea.</translation>
+        <translation>Redigera en splines kontrollpunkter, vänd den eller gör den till en polylinje.</translation>
     </message>
     <message>
         <source>Edit model space through a viewport; PSPACE returns to the sheet with the view you leave.</source>
-        <translation type="unfinished">Edita el espacio modelo a través de una ventana gráfica; PSPACE vuelve al plano con la vista que deje.</translation>
+        <translation>Redigera modellutrymmet genom en visningsruta. PSPACE återgår till layouten med den vy du lämnar.</translation>
     </message>
     <message>
         <source>Edit multilines: crosses, tees, a corner joint, vertices added or deleted, cuts and welds.</source>
-        <translation type="unfinished">Edita líneas múltiples: cruces, uniones en T, esquinas, vértices añadidos o suprimidos, cortes y soldaduras.</translation>
+        <translation>Redigera multilinjers korsningar, T-fogar och hörnfogar, lägg till eller ta bort hörnpunkter, klipp och sammanfoga.</translation>
     </message>
     <message>
         <source>Edit several polylines at once (PEDIT&apos;s Multiple).</source>
-        <translation type="unfinished">Edita varias polilíneas a la vez (Múltiple de PEDIT).</translation>
+        <translation>Redigera flera polylinjer samtidigt (Multiple i PEDIT).</translation>
     </message>
     <message>
         <source>Edit the contents of an existing text object.</source>
-        <translation type="unfinished">Edita el contenido de un objeto de texto existente.</translation>
+        <translation>Redigera innehållet i ett befintligt textobjekt.</translation>
     </message>
     <message>
         <source>Edit the objects of the first item. ARRAYCLOSE saves them to every item.</source>
@@ -6490,11 +6490,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Edit the text of a table cell.</source>
-        <translation type="unfinished">Edita el texto de una celda de tabla.</translation>
+        <translation>Redigera texten i en tabellcell.</translation>
     </message>
     <message>
         <source>Edit your command aliases: an alias of your own for any command, kept in your PGP file.</source>
-        <translation type="unfinished">Edita sus alias de comandos: un alias propio para cualquier comando, guardado en su archivo PGP.</translation>
+        <translation>Redigera dina kommandoalias. Ett eget alias för valfritt kommando lagras i din PGP-fil.</translation>
     </message>
     <message>
         <source>Edited.</source>
@@ -6522,7 +6522,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enhanced Attribute Editor: pick a block reference and edit its attribute values in a dialog.</source>
-        <translation type="unfinished">Editor de atributos mejorado: designe una referencia a bloque y edite sus valores de atributo en un cuadro de diálogo.</translation>
+        <translation>Utökad attributredigerare: välj en blockreferens och redigera dess attributvärden i en dialogruta.</translation>
     </message>
     <message>
         <source>Enter 0 or 1.</source>
@@ -8746,7 +8746,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Evaluate an expression: arithmetic, sin/cos/tan, sqrt, [x,y] points, dist, ang, vec, cvunit.</source>
-        <translation type="unfinished">Evalúa una expresión: aritmética, sin/cos/tan, sqrt, puntos [x,y], dist, ang, vec, cvunit.</translation>
+        <translation>Beräkna ett uttryck: aritmetik, sin/cos/tan, sqrt, [x,y]-punkter, dist, ang, vec, cvunit.</translation>
     </message>
     <message>
         <source>Every layer counts as reconciled: new layers are not tracked.</source>
@@ -8766,7 +8766,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Explode blocks, keeping their attribute values as text.</source>
-        <translation type="unfinished">Descompone bloques y conserva sus valores de atributo como texto.</translation>
+        <translation>Dela upp block och behåll attributvärdena som text.</translation>
     </message>
     <message>
         <source>Export filename: </source>
@@ -8774,7 +8774,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Export the drawing to a DWG file.</source>
-        <translation type="unfinished">Exporta el dibujo a un archivo DWG.</translation>
+        <translation>Exportera ritningen till en DWG-fil.</translation>
     </message>
     <message>
         <source>Exported %1.</source>
@@ -8786,7 +8786,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Extend objects to meet the edges of other objects.</source>
-        <translation type="unfinished">Alarga objetos hasta las aristas de otros objetos.</translation>
+        <translation>Förläng objekt till kanterna på andra objekt.</translation>
     </message>
     <message>
         <source>Extend: a closed polyline has no open end.</source>
@@ -8846,7 +8846,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>External references: attach or overlay a drawing as a block that follows its file; bind, detach, path, reload, unload, ?.</source>
-        <translation type="unfinished">Referencias externas: enlaza o superpone un dibujo como un bloque que sigue a su archivo; unir, desenlazar, ruta, recargar, descargar, ?.</translation>
+        <translation>Externa referenser: bifoga eller lägg över en ritning som ett block kopplat till filen. Bind, lossa, ange sökväg, läs om, läs ur, ?.</translation>
     </message>
     <message>
         <source>FCF missing cell line</source>
@@ -8886,15 +8886,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Fill an area with copies of a block or an image side by side, or with a wipeout.</source>
-        <translation type="unfinished">Rellena un área con copias de un bloque o una imagen unas junto a otras, o con una cobertura.</translation>
+        <translation>Fyll ett område med kopior av ett block eller en bild sida vid sida, eller med en täckningsyta.</translation>
     </message>
     <message>
         <source>Fill an enclosed area or selected objects with a gradient.</source>
-        <translation type="unfinished">Rellena un área cerrada o los objetos designados con un degradado.</translation>
+        <translation>Fyll ett slutet område eller valda objekt med en färgövergång.</translation>
     </message>
     <message>
         <source>Fill an enclosed area with a pattern or solid color.</source>
-        <translation type="unfinished">Rellena un área cerrada con un patrón o un color sólido.</translation>
+        <translation>Fyll ett slutet område med ett mönster eller en enfärgad fyllning.</translation>
     </message>
     <message>
         <source>Fill angle</source>
@@ -9002,11 +9002,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Find text in the drawing and replace it.</source>
-        <translation type="unfinished">Busca texto en el dibujo y lo reemplaza.</translation>
+        <translation>Sök efter text i ritningen och ersätt den.</translation>
     </message>
     <message>
         <source>Find the sheets of a drawing by their title block frames and plot them all, each at its own paper and scale.</source>
-        <translation type="unfinished">Buscar las hojas de un dibujo por los marcos de sus cajetines y trazarlas todas, cada una en su papel y a su escala.</translation>
+        <translation>Hitta ritningens blad via deras ritningsramar och plotta alla med respektive pappersformat och skala.</translation>
     </message>
     <message>
         <source>Find where [Selection/Entire drawing] &lt;Entire drawing&gt;: </source>
@@ -9018,7 +9018,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Finish editing the source objects of an array, saving the changes or not.</source>
-        <translation type="unfinished">Termina de editar los objetos de origen de una matriz, guardando los cambios o no.</translation>
+        <translation>Avsluta redigeringen av matrisens källobjekt med eller utan att spara ändringarna.</translation>
     </message>
     <message>
         <source>First polygon point or pick/drag cursor: </source>
@@ -9058,7 +9058,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Freeze the layer of each object picked.</source>
-        <translation type="unfinished">Inutiliza la capa de cada objeto designado.</translation>
+        <translation>Frys lagret för varje valt objekt.</translation>
     </message>
     <message>
         <source>Frozen per viewport -- %1.</source>
@@ -9070,23 +9070,23 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Give a block&apos;s references its attributes as they are now; the values they have are kept.</source>
-        <translation type="unfinished">Da a las referencias de un bloque sus atributos actuales; se conservan los valores que tienen.</translation>
+        <translation>Ge ett blocks referenser dess nuvarande attribut och behåll deras värden.</translation>
     </message>
     <message>
         <source>Give center marks and centerlines their usual size again.</source>
-        <translation type="unfinished">Devuelve a las marcas de centro y las líneas de centro su tamaño habitual.</translation>
+        <translation>Återställ normal storlek för centrummarkeringar och centrumlinjer.</translation>
     </message>
     <message>
         <source>Give dimensions settings of their own (DIMTXT, DIMASZ ...), or clear theirs.</source>
-        <translation type="unfinished">Asigna a las cotas parámetros propios (DIMTXT, DIMASZ ...) o borra los suyos.</translation>
+        <translation>Ge måtten egna inställningar (DIMTXT, DIMASZ …) eller rensa dem.</translation>
     </message>
     <message>
         <source>Go on with a script that Escape or an error stopped.</source>
-        <translation type="unfinished">Continúa un script detenido por Escape o por un error.</translation>
+        <translation>Fortsätt ett skript som stoppats med Escape eller av ett fel.</translation>
     </message>
     <message>
         <source>Grips on the selected objects: 1 shown, 0 none.</source>
-        <translation type="unfinished">Pinzamientos en los objetos designados: 1 visibles, 0 ninguno.</translation>
+        <translation>Grepp på valda objekt: 1 visas, 0 inga.</translation>
     </message>
     <message>
         <source>Group &quot;%1&quot; already exists.</source>
@@ -9106,7 +9106,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Group options from the command line: ?, Order, Add, Remove, Explode, REName, Selectable, Create.</source>
-        <translation type="unfinished">Opciones de grupo desde la línea de comandos: ?, ordenar, añadir, eliminar, descomponer, renombrar, seleccionable, crear.</translation>
+        <translation>Gruppalternativ på kommandoraden: ?, Order, Add, Remove, Explode, REName, Selectable, Create.</translation>
     </message>
     <message>
         <source>Group: nothing selected.</source>
@@ -9150,7 +9150,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Hatch at the command line: an internal point or the selected boundaries, with Properties.</source>
-        <translation type="unfinished">Sombreado en la línea de comandos: un punto interno o los contornos designados, con Propiedades.</translation>
+        <translation>Skraffering på kommandoraden: en inre punkt eller valda gränser, med Properties.</translation>
     </message>
     <message>
         <source>Hatch created.</source>
@@ -9166,7 +9166,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Hide everything but the selected objects until UNISOLATEOBJECTS.</source>
-        <translation type="unfinished">Oculta todo excepto los objetos designados hasta UNISOLATEOBJECTS.</translation>
+        <translation>Dölj allt utom valda objekt fram till UNISOLATEOBJECTS.</translation>
     </message>
     <message>
         <source>Hide for</source>
@@ -9178,11 +9178,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Hide objects in the current visibility state of the block, or in every one.</source>
-        <translation type="unfinished">Oculta objetos en el estado de visibilidad actual del bloque, o en todos.</translation>
+        <translation>Dölj objekt i blockets aktuella synlighetstillstånd eller i alla tillstånd.</translation>
     </message>
     <message>
         <source>Hide the selected objects until UNISOLATEOBJECTS.</source>
-        <translation type="unfinished">Oculta los objetos designados hasta UNISOLATEOBJECTS.</translation>
+        <translation>Dölj de valda objekten fram till UNISOLATEOBJECTS.</translation>
     </message>
     <message>
         <source>Horizontal distance</source>
@@ -9190,15 +9190,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>How a selection box is drawn: 0 click and click, 1 press and drag, 2 both (press-and-drag is a lasso).</source>
-        <translation type="unfinished">Cómo se dibuja la ventana de selección: 0 clic y clic, 1 pulsar y arrastrar, 2 ambos (pulsar y arrastrar es un lazo).</translation>
+        <translation>Hur markeringsrutan ritas: 0 klicka två gånger, 1 tryck och dra, 2 båda (tryck och dra ger en snara).</translation>
     </message>
     <message>
         <source>How many of a grip&apos;s fields show: 0 the length change, 1 it and the resulting length, 2 all DYNDIGRIP asks for.</source>
-        <translation type="unfinished">Cuántos campos de un pinzamiento se muestran: 0 el cambio de longitud, 1 este y la longitud resultante, 2 todos los que pida DYNDIGRIP.</translation>
+        <translation>Hur många greppfält som visas: 0 längdändringen, 1 även resulterande längd, 2 alla som DYNDIGRIP begär.</translation>
     </message>
     <message>
         <source>How points are drawn: 0 a dot, 1 nothing, 2 a plus, 3 a cross, 4 a tick; +32 in a circle, +64 in a square.</source>
-        <translation type="unfinished">Cómo se dibujan los puntos: 0 un punto, 1 nada, 2 un signo más, 3 una cruz, 4 una marca; +32 en un círculo, +64 en un cuadrado.</translation>
+        <translation>Hur punkter ritas: 0 punkt, 1 inget, 2 plus, 3 kryss, 4 bock; +32 i en cirkel, +64 i en kvadrat.</translation>
     </message>
     <message>
         <source>IMAGE record malformed</source>
@@ -9342,15 +9342,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Image frames: hidden, shown and plotted, or shown on screen only.</source>
-        <translation type="unfinished">Marcos de imagen: ocultos, mostrados y trazados, o mostrados solo en pantalla.</translation>
+        <translation>Bildramar: dolda, visade och plottade eller endast visade på skärmen.</translation>
     </message>
     <message>
         <source>Imperial (0) or metric (1): the size of the standard hatch patterns and of the linetypes loaded from now on.</source>
-        <translation type="unfinished">Imperial (0) o métrico (1): el tamaño de los patrones de sombreado estándar y de los tipos de línea que se carguen desde ahora.</translation>
+        <translation>Brittiskt måttsystem (0) eller metriskt (1): storleken på standardmönstren och de linjetyper som hädanefter läses in.</translation>
     </message>
     <message>
         <source>Imperial (0) or metric (1): what a new drawing&apos;s MEASUREMENT starts as.</source>
-        <translation type="unfinished">Imperial (0) o métrico (1): valor inicial de MEASUREMENT en un dibujo nuevo.</translation>
+        <translation>Brittiskt måttsystem (0) eller metriskt (1): startvärdet för MEASUREMENT i nya ritningar.</translation>
     </message>
     <message>
         <source>Import filename: </source>
@@ -9358,7 +9358,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Import geometry from a DWG file.</source>
-        <translation type="unfinished">Importa geometría de un archivo DWG.</translation>
+        <translation>Importera geometri från en DWG-fil.</translation>
     </message>
     <message>
         <source>In-page error (memory that cannot be read)</source>
@@ -9378,15 +9378,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Insert a block by name with scale and rotation.</source>
-        <translation type="unfinished">Inserta un bloque por su nombre con escala y rotación.</translation>
+        <translation>Infoga ett block med namn, skala och rotation.</translation>
     </message>
     <message>
         <source>Insert a table of rows and columns for a BOM, revision block or parts list.</source>
-        <translation type="unfinished">Inserta una tabla de filas y columnas para una lista de materiales, un cuadro de revisiones o una lista de piezas.</translation>
+        <translation>Infoga en tabell med rader och kolumner för en materiallista, ändringsruta eller dellista.</translation>
     </message>
     <message>
         <source>Insert a table, asking its columns, rows and place on the command line.</source>
-        <translation type="unfinished">Inserta una tabla, pidiendo sus columnas, filas y posición en la línea de comandos.</translation>
+        <translation>Infoga en tabell och ange dess kolumner, rader och placering på kommandoraden.</translation>
     </message>
     <message>
         <source>Inserted &quot;%1&quot;.</source>
@@ -9442,7 +9442,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Isometric drafting on, in a plane (Left, Top, Right), or off (Orthographic).</source>
-        <translation type="unfinished">Dibujo isométrico activado, en un plano (Izquierdo, Superior, Derecho), o desactivado (Ortogonal).</translation>
+        <translation>Isometrisk ritning på, i ett plan (Left, Top, Right), eller av (Orthographic).</translation>
     </message>
     <message>
         <source>JOIN: cLose makes a circle of an arc, or an ellipse of an elliptical arc.</source>
@@ -10374,7 +10374,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Install, see and remove modules, which add commands for one kind of work.</source>
-        <translation type="unfinished">Instala, muestra y quita módulos, que añaden comandos para un tipo de trabajo.</translation>
+        <translation>Installera, visa och ta bort moduler som lägger till kommandon för en viss sorts arbete.</translation>
     </message>
     <message>
         <source>MASSPROP: select regions or closed objects (circles, closed polylines, ellipses or closed splines).</source>
@@ -18818,7 +18818,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Format</source>
-        <translation type="unfinished">Formato</translation>
+        <translation>Format</translation>
     </message>
     <message>
         <source>Layout</source>
@@ -19321,7 +19321,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Hatch</source>
-        <translation type="unfinished">Sombreado</translation>
+        <translation>Skraffering</translation>
     </message>
     <message>
         <source>Polyline</source>
@@ -19761,7 +19761,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Field</source>
-        <translation type="unfinished">Campo</translation>
+        <translation>Fält</translation>
     </message>
     <message>
         <source>Field category:</source>
@@ -20653,7 +20653,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Import</source>
-        <translation type="unfinished">Importar</translation>
+        <translation>Importera</translation>
     </message>
     <message>
         <source>Select All</source>
@@ -20899,7 +20899,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Edit Text</source>
-        <translation type="unfinished">Editar texto</translation>
+        <translation>Redigera text</translation>
     </message>
     <message>
         <source>Enhanced Attribute Editor</source>
@@ -22479,7 +22479,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Export</source>
-        <translation type="unfinished">Exportar</translation>
+        <translation>Exportera</translation>
     </message>
     <message>
         <source>PDF (Plot)…</source>
@@ -23195,7 +23195,7 @@ Descarga %2</translation>
     </message>
     <message>
         <source>Isolate</source>
-        <translation type="unfinished">Aislar</translation>
+        <translation>Isolera</translation>
     </message>
     <message>
         <source>Isolate Objects</source>
@@ -23211,7 +23211,7 @@ Descarga %2</translation>
     </message>
     <message>
         <source>Erase</source>
-        <translation type="unfinished">Borrar</translation>
+        <translation>Radera</translation>
     </message>
     <message>
         <source>Select Similar</source>
