@@ -16838,398 +16838,398 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>[file not found: %1]</source>
-        <translation type="unfinished">[archivo no encontrado: %1]</translation>
+        <translation>Filen hittades inte: %1</translation>
     </message>
     <message>
         <source>&quot;%1&quot; belongs to a dimension: erase the dimension to delete it.</source>
-        <translation type="unfinished">&quot;%1&quot; pertenece a una cota: borre la cota para eliminarlo.</translation>
+        <translation>&quot;%1&quot; tillhör ett mått. Radera måttet för att ta bort det.</translation>
     </message>
     <message>
         <source>&quot;%1&quot; cannot be a parameter&apos;s name, or is used already.</source>
-        <translation type="unfinished">&quot;%1&quot; no puede ser el nombre de un parámetro, o ya se está usando.</translation>
+        <translation>&quot;%1&quot; kan inte vara ett parameternamn eller används redan.</translation>
     </message>
     <message>
         <source>&quot;%1&quot; cannot be a parameter&apos;s name.</source>
-        <translation type="unfinished">&quot;%1&quot; no puede ser el nombre de un parámetro.</translation>
+        <translation>&quot;%1&quot; kan inte vara ett parameternamn.</translation>
     </message>
     <message>
         <source>&quot;%1&quot; depends on itself.</source>
-        <translation type="unfinished">&quot;%1&quot; depende de sí mismo.</translation>
+        <translation>&quot;%1&quot; beror på sig självt.</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is an xref: edit its drawing, then XREF Reload.</source>
-        <translation type="unfinished">&quot;%1&quot; es una refX: edite su dibujo y luego use XREF Recargar.</translation>
+        <translation>&quot;%1&quot; är en extern referens. Redigera dess ritning och kör sedan XREF Reload.</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is built in: it cannot be renamed or deleted.</source>
-        <translation type="unfinished">&quot;%1&quot; viene integrado: no se puede renombrar ni suprimir.</translation>
+        <translation>&quot;%1&quot; är inbyggt och kan inte döpas om eller raderas.</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is built in: save the workspace under another name.</source>
-        <translation type="unfinished">&quot;%1&quot; viene integrado: guarde el espacio de trabajo con otro nombre.</translation>
+        <translation>&quot;%1&quot; är inbyggt. Spara arbetsytan under ett annat namn.</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is now the current dimension style.</source>
-        <translation type="unfinished">&quot;%1&quot; es ahora el estilo de cota actual.</translation>
+        <translation>&quot;%1&quot; är nu den aktuella måttstilen.</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is now the current multileader style.</source>
-        <translation type="unfinished">&quot;%1&quot; es ahora el estilo de directriz múltiple actual.</translation>
+        <translation>&quot;%1&quot; är nu den aktuella multihänvisningsstilen.</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is now the current multiline style.</source>
-        <translation type="unfinished">&quot;%1&quot; es ahora el estilo de línea múltiple actual.</translation>
+        <translation>&quot;%1&quot; är nu den aktuella flerradsstilen.</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is now the current table style.</source>
-        <translation type="unfinished">&quot;%1&quot; es ahora el estilo de tabla actual.</translation>
+        <translation>&quot;%1&quot; är nu den aktuella tabellstilen.</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is now the current text style.</source>
-        <translation type="unfinished">&quot;%1&quot; es ahora el estilo de texto actual.</translation>
+        <translation>&quot;%1&quot; är nu den aktuella textstilen.</translation>
     </message>
     <message>
         <source>a point is [x,y]</source>
-        <translation type="unfinished">un punto es [x,y]</translation>
+        <translation>en punkt anges som [x,y]</translation>
     </message>
     <message>
         <source>a power needs numbers</source>
-        <translation type="unfinished">una potencia necesita números</translation>
+        <translation>en potens kräver tal</translation>
     </message>
     <message>
         <source>cannot add a number and a point</source>
-        <translation type="unfinished">no se puede sumar un número y un punto</translation>
+        <translation>kan inte addera ett tal och en punkt</translation>
     </message>
     <message>
         <source>cannot divide by a point</source>
-        <translation type="unfinished">no se puede dividir por un punto</translation>
+        <translation>kan inte dividera med en punkt</translation>
     </message>
     <message>
         <source>cannot open %1</source>
-        <translation type="unfinished">no se puede abrir %1</translation>
+        <translation>kan inte öppna %1</translation>
     </message>
     <message>
         <source>cvunit(value, from, to), e.g. cvunit(1, inch, mm)</source>
-        <translation type="unfinished">cvunit(valor, de, a), p. ej. cvunit(1, inch, mm)</translation>
+        <translation>cvunit(value, from, to), t.ex. cvunit(1, inch, mm)</translation>
     </message>
     <message>
         <source>data link</source>
-        <translation type="unfinished">vínculo de datos</translation>
+        <translation>datalänk</translation>
     </message>
     <message>
         <source>division by zero</source>
-        <translation type="unfinished">división por cero</translation>
+        <translation>division med noll</translation>
     </message>
     <message>
         <source>empty expression</source>
-        <translation type="unfinished">expresión vacía</translation>
+        <translation>tomt uttryck</translation>
     </message>
     <message>
         <source>expected MUSACAD header</source>
-        <translation type="unfinished">se esperaba la cabecera MUSACAD</translation>
+        <translation>MUSACAD-huvud förväntades</translation>
     </message>
     <message>
         <source>invalid PAGESETUP settings</source>
-        <translation type="unfinished">parámetros de PAGESETUP no válidos</translation>
+        <translation>ogiltiga PAGESETUP-inställningar</translation>
     </message>
     <message>
         <source>line %1 is not a group code</source>
-        <translation type="unfinished">la línea %1 no es un código de grupo</translation>
+        <translation>rad %1 är ingen gruppkod</translation>
     </message>
     <message>
         <source>m/d/yyyy h:mm</source>
-        <translation type="unfinished">m/d/yyyy h:mm</translation>
+        <translation>m/d/yyyy h:mm</translation>
     </message>
     <message>
         <source>missing )</source>
-        <translation type="unfinished">falta )</translation>
+        <translation>) saknas</translation>
     </message>
     <message>
         <source>missing ) after %1</source>
-        <translation type="unfinished">falta ) después de %1</translation>
+        <translation>) saknas efter %1</translation>
     </message>
     <message>
         <source>not a layer state file</source>
-        <translation type="unfinished">no es un archivo de estado de capas</translation>
+        <translation>ingen lagertillståndsfil</translation>
     </message>
     <message>
         <source>not an Excel workbook (.xlsx)</source>
-        <translation type="unfinished">no es un libro de Excel (.xlsx)</translation>
+        <translation>ingen Excel-arbetsbok (.xlsx)</translation>
     </message>
     <message>
         <source>signal %1</source>
-        <translation type="unfinished">señal %1</translation>
+        <translation>signal %1</translation>
     </message>
     <message>
         <source>the points coincide</source>
-        <translation type="unfinished">los puntos coinciden</translation>
+        <translation>punkterna sammanfaller</translation>
     </message>
     <message>
         <source>the result is not a number</source>
-        <translation type="unfinished">el resultado no es un número</translation>
+        <translation>resultatet är inget tal</translation>
     </message>
     <message>
         <source>the workbook has no sheet &quot;%1&quot;</source>
-        <translation type="unfinished">el libro no tiene ninguna hoja &quot;%1&quot;</translation>
+        <translation>arbetsboken saknar bladet &quot;%1&quot;</translation>
     </message>
     <message>
         <source>the workbook&apos;s first sheet cannot be read</source>
-        <translation type="unfinished">no se puede leer la primera hoja del libro</translation>
+        <translation>arbetsbokens första blad kan inte läsas</translation>
     </message>
     <message>
         <source>unexpected &apos;%1&apos;</source>
-        <translation type="unfinished">&apos;%1&apos; inesperado</translation>
+        <translation>oväntat &apos;%1&apos;</translation>
     </message>
     <message>
         <source>unexpected end of expression</source>
-        <translation type="unfinished">fin de expresión inesperado</translation>
+        <translation>oväntat slut på uttrycket</translation>
     </message>
     <message>
         <source>units: inch, foot, yard, mile, mm, cm, m, km</source>
-        <translation type="unfinished">unidades: inch, foot, yard, mile, mm, cm, m, km</translation>
+        <translation>enheter: inch, foot, yard, mile, mm, cm, m, km</translation>
     </message>
     <message>
         <source>unknown function: %1</source>
-        <translation type="unfinished">función desconocida: %1</translation>
+        <translation>okänd funktion: %1</translation>
     </message>
     <message>
         <source>unknown name: %1</source>
-        <translation type="unfinished">nombre desconocido: %1</translation>
+        <translation>okänt namn: %1</translation>
     </message>
     <message>
         <source>unknown record &quot;%1&quot;</source>
-        <translation type="unfinished">registro desconocido &quot;%1&quot;</translation>
+        <translation>okänd post &quot;%1&quot;</translation>
     </message>
     <message>
         <source>viewport %1</source>
-        <translation type="unfinished">ventana gráfica %1</translation>
+        <translation>visningsport %1</translation>
     </message>
     <message>
         <source>viewport %1 (%2)</source>
-        <translation type="unfinished">ventana gráfica %1 (%2)</translation>
+        <translation>visningsport %1 (%2)</translation>
     </message>
 </context>
 <context>
     <name>Names</name>
     <message>
         <source>Aligned Dimension</source>
-        <translation type="unfinished">Cota alineada</translation>
+        <translation>Justerat mått</translation>
     </message>
     <message>
         <source>Angle</source>
-        <translation type="unfinished">Ángulo</translation>
+        <translation>Vinkel</translation>
     </message>
     <message>
         <source>Angle (deg)</source>
-        <translation type="unfinished">Ángulo (grados)</translation>
+        <translation>Vinkel (grader)</translation>
     </message>
     <message>
         <source>Angle of axes (deg)</source>
-        <translation type="unfinished">Ángulo de los ejes (grados)</translation>
+        <translation>Axelvinkel (grader)</translation>
     </message>
     <message>
         <source>Angle to fill (deg)</source>
-        <translation type="unfinished">Ángulo a rellenar (grados)</translation>
+        <translation>Fyllningsvinkel (grader)</translation>
     </message>
     <message>
         <source>Angstroms</source>
-        <translation type="unfinished">Angstroms</translation>
+        <translation>Ångström</translation>
     </message>
     <message>
         <source>Angular Dimension</source>
-        <translation type="unfinished">Cota angular</translation>
+        <translation>Vinkelmått</translation>
     </message>
     <message>
         <source>Angularity</source>
-        <translation type="unfinished">Angularidad</translation>
+        <translation>Vinkelform</translation>
     </message>
     <message>
         <source>Annotative</source>
-        <translation type="unfinished">Anotativo</translation>
+        <translation>Annotativ</translation>
     </message>
     <message>
         <source>Apparent Intersect</source>
-        <translation type="unfinished">Intersección ficticia</translation>
+        <translation>Skenbar skärning</translation>
     </message>
     <message>
         <source>Arc length</source>
-        <translation type="unfinished">Longitud de arco</translation>
+        <translation>Båglängd</translation>
     </message>
     <message>
         <source>Architectural</source>
-        <translation type="unfinished">Arquitectónico</translation>
+        <translation>Arkitekturenheter</translation>
     </message>
     <message>
         <source>Architectural tick</source>
-        <translation type="unfinished">Trazo arquitectónico</translation>
+        <translation>Arkitektoniskt snedstreck</translation>
     </message>
     <message>
         <source>Arrowhead</source>
-        <translation type="unfinished">Punta de flecha</translation>
+        <translation>Pilspets</translation>
     </message>
     <message>
         <source>Astronomical</source>
-        <translation type="unfinished">Astronómicas</translation>
+        <translation>Astronomisk</translation>
     </message>
     <message>
         <source>Attachment</source>
-        <translation type="unfinished">Enlace</translation>
+        <translation>Bilaga</translation>
     </message>
     <message>
         <source>Background</source>
-        <translation type="unfinished">Fondo</translation>
+        <translation>Bakgrund</translation>
     </message>
     <message>
         <source>Background mask</source>
-        <translation type="unfinished">Máscara de fondo</translation>
+        <translation>Bakgrundsmask</translation>
     </message>
     <message>
         <source>Base X</source>
-        <translation type="unfinished">X base</translation>
+        <translation>Bas X</translation>
     </message>
     <message>
         <source>Base Y</source>
-        <translation type="unfinished">Y base</translation>
+        <translation>Bas Y</translation>
     </message>
     <message>
         <source>Block name</source>
-        <translation type="unfinished">Nombre de bloque</translation>
+        <translation>Blocknamn</translation>
     </message>
     <message>
         <source>Blocks</source>
-        <translation type="unfinished">Bloques</translation>
+        <translation>Block</translation>
     </message>
     <message>
         <source>Blue</source>
-        <translation type="unfinished">Azul</translation>
+        <translation>Blå</translation>
     </message>
     <message>
         <source>Cells</source>
-        <translation type="unfinished">Celdas</translation>
+        <translation>Celler</translation>
     </message>
     <message>
         <source>Center X</source>
-        <translation type="unfinished">Centro X</translation>
+        <translation>Mittpunkt X</translation>
     </message>
     <message>
         <source>Center Y</source>
-        <translation type="unfinished">Centro Y</translation>
+        <translation>Mittpunkt Y</translation>
     </message>
     <message>
         <source>Centimeters</source>
-        <translation type="unfinished">Centímetros</translation>
+        <translation>Centimeter</translation>
     </message>
     <message>
         <source>Circular runout</source>
-        <translation type="unfinished">Alabeo circular</translation>
+        <translation>Cirkulärt kast</translation>
     </message>
     <message>
         <source>Circularity</source>
-        <translation type="unfinished">Circularidad</translation>
+        <translation>Cirkularitet</translation>
     </message>
     <message>
         <source>Circumference</source>
-        <translation type="unfinished">Circunferencia</translation>
+        <translation>Omkrets</translation>
     </message>
     <message>
         <source>Closed filled</source>
-        <translation type="unfinished">Cerrada rellena</translation>
+        <translation>Sluten och fylld</translation>
     </message>
     <message>
         <source>Color</source>
-        <translation type="unfinished">Color</translation>
+        <translation>Färg</translation>
     </message>
     <message>
         <source>Column count</source>
-        <translation type="unfinished">Número de columnas</translation>
+        <translation>Antal kolumner</translation>
     </message>
     <message>
         <source>Column gutter</source>
-        <translation type="unfinished">Separación entre columnas</translation>
+        <translation>Kolumnmellanrum</translation>
     </message>
     <message>
         <source>Column height</source>
-        <translation type="unfinished">Altura de columna</translation>
+        <translation>Kolumnhöjd</translation>
     </message>
     <message>
         <source>Column spacing (X)</source>
-        <translation type="unfinished">Espaciado entre columnas (X)</translation>
+        <translation>Kolumnavstånd (X)</translation>
     </message>
     <message>
         <source>Columns</source>
-        <translation type="unfinished">Columnas</translation>
+        <translation>Kolumner</translation>
     </message>
     <message>
         <source>Concentricity</source>
-        <translation type="unfinished">Concentricidad</translation>
+        <translation>Koncentricitet</translation>
     </message>
     <message>
         <source>Contents</source>
-        <translation type="unfinished">Contenido</translation>
+        <translation>Innehåll</translation>
     </message>
     <message>
         <source>Cyan</source>
-        <translation type="unfinished">Cian</translation>
+        <translation>Cyan</translation>
     </message>
     <message>
         <source>Cylindricity</source>
-        <translation type="unfinished">Cilindricidad</translation>
+        <translation>Cylindricitet</translation>
     </message>
     <message>
         <source>Datum letter</source>
-        <translation type="unfinished">Letra de referencia</translation>
+        <translation>Referensbokstav</translation>
     </message>
     <message>
         <source>Decameters</source>
-        <translation type="unfinished">Decámetros</translation>
+        <translation>Dekameter</translation>
     </message>
     <message>
         <source>Decimal</source>
-        <translation type="unfinished">Decimal</translation>
+        <translation>Decimal</translation>
     </message>
     <message>
         <source>Decimal degrees</source>
-        <translation type="unfinished">Grados decimales</translation>
+        <translation>Decimalgrader</translation>
     </message>
     <message>
         <source>Decimal degrees, 0.0</source>
-        <translation type="unfinished">Grados decimales, 0.0</translation>
+        <translation>Decimalgrader, 0.0</translation>
     </message>
     <message>
         <source>Decimal degrees, 0.00</source>
-        <translation type="unfinished">Grados decimales, 0.00</translation>
+        <translation>Decimalgrader, 0.00</translation>
     </message>
     <message>
         <source>Decimal, 0</source>
-        <translation type="unfinished">Decimal, 0</translation>
+        <translation>Decimal, 0</translation>
     </message>
     <message>
         <source>Decimal, 0.0</source>
-        <translation type="unfinished">Decimal, 0.0</translation>
+        <translation>Decimal, 0.0</translation>
     </message>
     <message>
         <source>Decimal, 0.00</source>
-        <translation type="unfinished">Decimal, 0.00</translation>
+        <translation>Decimal, 0.00</translation>
     </message>
     <message>
         <source>Decimal, 0.000</source>
-        <translation type="unfinished">Decimal, 0.000</translation>
+        <translation>Decimal, 0.000</translation>
     </message>
     <message>
         <source>Decimeters</source>
-        <translation type="unfinished">Decímetros</translation>
+        <translation>Decimeter</translation>
     </message>
     <message>
         <source>Defined width</source>
-        <translation type="unfinished">Anchura definida</translation>
+        <translation>Definierad bredd</translation>
     </message>
     <message>
         <source>Deg/Min/Sec</source>
-        <translation type="unfinished">Grad/Min/Seg</translation>
+        <translation>Grad/min/sek</translation>
     </message>
     <message>
         <source>Deg/min/sec</source>
-        <translation type="unfinished">Grad/min/seg</translation>
+        <translation>Grad/min/sek</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -17237,11 +17237,11 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>Delta X</source>
-        <translation type="unfinished">Delta X</translation>
+        <translation>Delta X</translation>
     </message>
     <message>
         <source>Delta Y</source>
-        <translation type="unfinished">Delta Y</translation>
+        <translation>Delta Y</translation>
     </message>
     <message>
         <source>Diameter Dimension</source>
@@ -18274,7 +18274,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Annotative</source>
-        <translation type="unfinished">Anotativo</translation>
+        <translation>Annotativ</translation>
     </message>
     <message>
         <source>New dimensions and leaders of the style have its sizes on paper, at every annotation scale.</source>
@@ -18302,7 +18302,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Decimal</source>
-        <translation type="unfinished">Decimal</translation>
+        <translation>Decimal</translation>
     </message>
     <message>
         <source>Engineering</source>
@@ -18310,7 +18310,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Architectural</source>
-        <translation type="unfinished">Arquitectónico</translation>
+        <translation>Arkitekturenheter</translation>
     </message>
     <message>
         <source>Fractional</source>
@@ -18862,7 +18862,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Background</source>
-        <translation type="unfinished">Fondo</translation>
+        <translation>Bakgrund</translation>
     </message>
     <message>
         <source>Size</source>
@@ -18978,7 +18978,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Color</source>
-        <translation type="unfinished">Color</translation>
+        <translation>Färg</translation>
     </message>
     <message>
         <source>Linetype</source>
@@ -19225,7 +19225,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Angle</source>
-        <translation type="unfinished">Ángulo</translation>
+        <translation>Vinkel</translation>
     </message>
     <message>
         <source>Pick internal points to add their areas to the selected hatch.</source>
@@ -19641,7 +19641,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Deg/Min/Sec</source>
-        <translation type="unfinished">Grad/Min/Seg</translation>
+        <translation>Grad/min/sek</translation>
     </message>
     <message>
         <source>Grads</source>
@@ -20041,11 +20041,11 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Closed filled</source>
-        <translation type="unfinished">Cerrada rellena</translation>
+        <translation>Sluten och fylld</translation>
     </message>
     <message>
         <source>Architectural tick</source>
-        <translation type="unfinished">Trazo arquitectónico</translation>
+        <translation>Arkitektoniskt snedstreck</translation>
     </message>
     <message>
         <source>Dot</source>
@@ -20173,11 +20173,11 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Cyan</source>
-        <translation type="unfinished">Cian</translation>
+        <translation>Cyan</translation>
     </message>
     <message>
         <source>Blue</source>
-        <translation type="unfinished">Azul</translation>
+        <translation>Blå</translation>
     </message>
     <message>
         <source>Magenta</source>
@@ -20557,7 +20557,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Blocks</source>
-        <translation type="unfinished">Bloques</translation>
+        <translation>Block</translation>
     </message>
     <message>
         <source>Save Workspace</source>
@@ -20565,7 +20565,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>&quot;%1&quot; is built in: save the workspace under another name.</source>
-        <translation type="unfinished">&quot;%1&quot; viene integrado: guarde el espacio de trabajo con otro nombre.</translation>
+        <translation>&quot;%1&quot; är inbyggt. Spara arbetsytan under ett annat namn.</translation>
     </message>
     <message>
         <source>Workspace &quot;%1&quot; already exists. Replace it?</source>
