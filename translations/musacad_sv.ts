@@ -4656,7 +4656,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>Associative dimension priority [Endpoint/Intersection] &lt;Intersection&gt;: </source>
-        <translation type="unfinished">Prioridad de cota asociativa [Puntofinal/Intersección] &lt;Intersección&gt;: </translation>
+        <translation>Prioritet för associativa mått [Endpoint/Intersection] &lt;Intersection&gt;: </translation>
     </message>
     <message>
         <source>Attach a raster image (PNG, JPEG, BMP, ...): file, embed or reference, insertion point, scale, rotation.</source>
@@ -4664,11 +4664,11 @@ tillstånd</translation>
     </message>
     <message>
         <source>Attribute definition</source>
-        <translation type="unfinished">Definición de atributo</translation>
+        <translation>Attributdefinition</translation>
     </message>
     <message>
         <source>Attribute updated.</source>
-        <translation type="unfinished">Atributo actualizado.</translation>
+        <translation>Attribut uppdaterat.</translation>
     </message>
     <message>
         <source>Attribute visibility: Normal (each attribute&apos;s own mode), ON or OFF for all.</source>
@@ -4676,31 +4676,31 @@ tillstånd</translation>
     </message>
     <message>
         <source>Attributes unchanged.</source>
-        <translation type="unfinished">Atributos sin cambios.</translation>
+        <translation>Attribut oförändrade.</translation>
     </message>
     <message>
         <source>Attributes updated.</source>
-        <translation type="unfinished">Atributos actualizados.</translation>
+        <translation>Attribut uppdaterade.</translation>
     </message>
     <message>
         <source>Attributes: all off.</source>
-        <translation type="unfinished">Atributos: todos desactivados.</translation>
+        <translation>Attribut: alla av.</translation>
     </message>
     <message>
         <source>Attributes: all on.</source>
-        <translation type="unfinished">Atributos: todos activados.</translation>
+        <translation>Attribut: alla på.</translation>
     </message>
     <message>
         <source>Attributes: normal (each attribute&apos;s own visibility).</source>
-        <translation type="unfinished">Atributos: normal (la visibilidad propia de cada atributo).</translation>
+        <translation>Attribut: normalt (varje attributs egen synlighet).</translation>
     </message>
     <message>
         <source>Auditing Header  Auditing Tables  Auditing Entities Pass 1  Total errors found %1 fixed %2.</source>
-        <translation type="unfinished">Revisando cabecera  Revisando tablas  Revisando entidades, pasada 1  Errores encontrados %1, corregidos %2.</translation>
+        <translation>Granskar huvud  Granskar tabeller  Granskar objekt, pass 1  Totalt hittade fel %1, rättade %2.</translation>
     </message>
     <message>
         <source>AutoLISP expressions are not supported.</source>
-        <translation type="unfinished">No se admiten expresiones AutoLISP.</translation>
+        <translation>AutoLISP-uttryck stöds inte.</translation>
     </message>
     <message>
         <source>AutoSnap and AutoTrack: 8 polar tracking, 16 object snap tracking.</source>
@@ -4708,51 +4708,51 @@ tillstånd</translation>
     </message>
     <message>
         <source>Automatic save failed. %1</source>
-        <translation type="unfinished">Error al guardar automáticamente. %1</translation>
+        <translation>Automatisk sparning misslyckades. %1</translation>
     </message>
     <message>
         <source>Automatic save failed. Cannot write file: %1</source>
-        <translation type="unfinished">Error al guardar automáticamente. No se puede escribir el archivo: %1</translation>
+        <translation>Automatisk sparning misslyckades. Kan inte skriva filen: %1</translation>
     </message>
     <message>
         <source>Automatic save is off: cannot write to %1</source>
-        <translation type="unfinished">El guardado automático está desactivado: no se puede escribir en %1</translation>
+        <translation>Automatisk sparning är av. Kan inte skriva till %1</translation>
     </message>
     <message>
         <source>BACTION: nothing selected.</source>
-        <translation type="unfinished">BACTION: no se ha designado nada.</translation>
+        <translation>BACTION: inget valt.</translation>
     </message>
     <message>
         <source>BATTMAN: every attribute needs a tag.</source>
-        <translation type="unfinished">BATTMAN: cada atributo necesita un identificador.</translation>
+        <translation>BATTMAN: varje attribut behöver en tagg.</translation>
     </message>
     <message>
         <source>BLOCKDEF header malformed</source>
-        <translation type="unfinished">Cabecera BLOCKDEF mal formada</translation>
+        <translation>Ogiltigt BLOCKDEF-huvud</translation>
     </message>
     <message>
         <source>BLOCKDEF missing name</source>
-        <translation type="unfinished">A BLOCKDEF le falta el nombre</translation>
+        <translation>BLOCKDEF saknar namn</translation>
     </message>
     <message>
         <source>BLOCKREPLACE - Select the block to be replaced.</source>
-        <translation type="unfinished">BLOCKREPLACE - Designe el bloque que se va a sustituir.</translation>
+        <translation>BLOCKREPLACE – Välj blocket som ska ersättas.</translation>
     </message>
     <message>
         <source>BOUNDARY created %1 polyline.</source>
-        <translation type="unfinished">BOUNDARY ha creado %1 polilínea.</translation>
+        <translation>BOUNDARY skapade %1 polylinje.</translation>
     </message>
     <message>
         <source>BOUNDARY created %1 polylines.</source>
-        <translation type="unfinished">BOUNDARY ha creado %1 polilíneas.</translation>
+        <translation>BOUNDARY skapade %1 polylinjer.</translation>
     </message>
     <message>
         <source>Base point: </source>
-        <translation type="unfinished">Punto base: </translation>
+        <translation>Baspunkt: </translation>
     </message>
     <message>
         <source>Baseline dimension added.</source>
-        <translation type="unfinished">Cota de línea base añadida.</translation>
+        <translation>Baslinjemått tillagt.</translation>
     </message>
     <message>
         <source>Bevel corners between two intersecting lines.</source>
@@ -4760,7 +4760,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>Blend created.</source>
-        <translation type="unfinished">Empalme de curvas creado.</translation>
+        <translation>Övergång skapad.</translation>
     </message>
     <message>
         <source>Block Attribute Manager: edit, reorder, remove a block&apos;s attribute definitions and sync its references.</source>
@@ -4768,11 +4768,11 @@ tillstånd</translation>
     </message>
     <message>
         <source>Block Editor: &quot;%1&quot; -- BCLOSE when done.</source>
-        <translation type="unfinished">Editor de bloques: &quot;%1&quot; -- BCLOSE al terminar.</translation>
+        <translation>Blockredigeraren: &quot;%1&quot; – kör BCLOSE när du är klar.</translation>
     </message>
     <message>
         <source>Block Editor: &quot;%1&quot; is open. BCLOSE saves or discards it; BSAVE saves it.</source>
-        <translation type="unfinished">Editor de bloques: &quot;%1&quot; está abierto. BCLOSE lo guarda o lo descarta; BSAVE lo guarda.</translation>
+        <translation>Blockredigeraren: &quot;%1&quot; är öppen. BCLOSE sparar eller förkastar ändringarna. BSAVE sparar dem.</translation>
     </message>
     <message>
         <source>Block Reference</source>
@@ -4780,87 +4780,87 @@ tillstånd</translation>
     </message>
     <message>
         <source>Block &quot;</source>
-        <translation type="unfinished">Bloque &quot;</translation>
+        <translation>Block &quot;</translation>
     </message>
     <message>
         <source>Block &quot;%1&quot; already exists. Redefine it? [Yes/No] &lt;N&gt;: </source>
-        <translation type="unfinished">El bloque &quot;%1&quot; ya existe. ¿Redefinirlo? [Sí/No] &lt;N&gt;: </translation>
+        <translation>Block &quot;%1&quot; finns redan. Definiera om det? [Yes/No] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>Block &quot;%1&quot; does not exist.</source>
-        <translation type="unfinished">El bloque &quot;%1&quot; no existe.</translation>
+        <translation>Blocket &quot;%1&quot; finns inte.</translation>
     </message>
     <message>
         <source>Block &quot;%1&quot; has no attribute tagged &quot;%2&quot;.</source>
-        <translation type="unfinished">El bloque &quot;%1&quot; no tiene ningún atributo con el identificador &quot;%2&quot;.</translation>
+        <translation>Blocket &quot;%1&quot; saknar attribut med taggen &quot;%2&quot;.</translation>
     </message>
     <message>
         <source>Block &quot;%1&quot; has no attributes.</source>
-        <translation type="unfinished">El bloque &quot;%1&quot; no tiene atributos.</translation>
+        <translation>Blocket &quot;%1&quot; saknar attribut.</translation>
     </message>
     <message>
         <source>Block &quot;%1&quot; not found.</source>
-        <translation type="unfinished">No se ha encontrado el bloque &quot;%1&quot;.</translation>
+        <translation>Blocket &quot;%1&quot; hittades inte.</translation>
     </message>
     <message>
         <source>Block &quot;%1&quot; saved.</source>
-        <translation type="unfinished">Bloque &quot;%1&quot; guardado.</translation>
+        <translation>Blocket &quot;%1&quot; sparat.</translation>
     </message>
     <message>
         <source>Block &quot;%1&quot;: %2 attribute(s), %3 reference(s) synced.</source>
-        <translation type="unfinished">Bloque &quot;%1&quot;: %2 atributo(s), %3 referencia(s) sincronizadas.</translation>
+        <translation>Block &quot;%1&quot;: %2 attribut, %3 referenser synkroniserade.</translation>
     </message>
     <message>
         <source>Block &quot;%1&quot;: %2 attribute(s).</source>
-        <translation type="unfinished">Bloque &quot;%1&quot;: %2 atributo(s).</translation>
+        <translation>Block &quot;%1&quot;: %2 attribut.</translation>
     </message>
     <message>
         <source>Block &quot;%1&quot;: changes discarded.</source>
-        <translation type="unfinished">Bloque &quot;%1&quot;: cambios descartados.</translation>
+        <translation>Block &quot;%1&quot;: ändringar förkastade.</translation>
     </message>
     <message>
         <source>Block test closed. Test changes discarded; the Block Editor is unchanged.</source>
-        <translation type="unfinished">Prueba de bloque cerrada. Cambios de prueba descartados; el Editor de bloques no ha cambiado.</translation>
+        <translation>Blocktestet stängt. Teständringarna förkastades. Blockredigeraren är oförändrad.</translation>
     </message>
     <message>
         <source>Block: a name is required.</source>
-        <translation type="unfinished">Bloque: se necesita un nombre.</translation>
+        <translation>Block: ett namn krävs.</translation>
     </message>
     <message>
         <source>Block: none of the selected objects can go into a block yet (lines, circles, arcs, polylines, text, mtext and inserts can).</source>
-        <translation type="unfinished">Bloque: ninguno de los objetos designados puede incluirse aún en un bloque (sí líneas, círculos, arcos, polilíneas, texto, texto de líneas múltiples e inserciones).</translation>
+        <translation>Block: inget av de valda objekten kan läggas i ett block ännu (linjer, cirklar, bågar, polylinjer, text, flerradstext och insättningar kan det).</translation>
     </message>
     <message>
         <source>Block: nothing selected.</source>
-        <translation type="unfinished">Bloque: no se ha designado nada.</translation>
+        <translation>Block: inget valt.</translation>
     </message>
     <message>
         <source>Block= BRKLINE.DWG, Size= %1, Extension= %2</source>
-        <translation type="unfinished">Bloque= BRKLINE.DWG, Tamaño= %1, Extensión= %2</translation>
+        <translation>Block= BRKLINE.DWG, Storlek= %1, Förlängning= %2</translation>
     </message>
     <message>
         <source>Bound to the drawing: %1.</source>
-        <translation type="unfinished">Unido al dibujo: %1.</translation>
+        <translation>Bunden till ritningen: %1.</translation>
     </message>
     <message>
         <source>Boundaries added.</source>
-        <translation type="unfinished">Contornos añadidos.</translation>
+        <translation>Gränser tillagda.</translation>
     </message>
     <message>
         <source>Boundaries removed.</source>
-        <translation type="unfinished">Contornos quitados.</translation>
+        <translation>Gränser borttagna.</translation>
     </message>
     <message>
         <source>Boundary edges/Crossing/mOde/Project</source>
-        <translation type="unfinished">aristas de coNtorno/Captura/mOdo/Proyecto</translation>
+        <translation>Boundary edges/Crossing/mOde/Project</translation>
     </message>
     <message>
         <source>Boundary edges/Fence/Crossing/mOde/Project/Edge</source>
-        <translation type="unfinished">aristas de coNtorno/Borde/Captura/mOdo/Proyecto/Arista</translation>
+        <translation>Boundary edges/Fence/Crossing/mOde/Project/Edge</translation>
     </message>
     <message>
         <source>Boundary of %1 drawn as a polyline.</source>
-        <translation type="unfinished">Contorno de %1 dibujado como polilínea.</translation>
+        <translation>Gränsen för %1 ritad som en polylinje.</translation>
     </message>
     <message>
         <source>Break a curve between two points.</source>
@@ -4876,47 +4876,47 @@ tillstånd</translation>
     </message>
     <message>
         <source>Break: a circle needs two different break points.</source>
-        <translation type="unfinished">Partir: un círculo necesita dos puntos de corte distintos.</translation>
+        <translation>Bryt: en cirkel behöver två olika brytpunkter.</translation>
     </message>
     <message>
         <source>Break: a construction line cannot be broken.</source>
-        <translation type="unfinished">Partir: una línea auxiliar no se puede partir.</translation>
+        <translation>Bryt: en konstruktionslinje kan inte brytas.</translation>
     </message>
     <message>
         <source>Break: an ellipse needs two different break points.</source>
-        <translation type="unfinished">Partir: una elipse necesita dos puntos de corte distintos.</translation>
+        <translation>Bryt: en ellips behöver två olika brytpunkter.</translation>
     </message>
     <message>
         <source>Break: no curve under the pick.</source>
-        <translation type="unfinished">Partir: no hay ninguna curva en el punto designado.</translation>
+        <translation>Bryt: ingen kurva under markören.</translation>
     </message>
     <message>
         <source>Break: that entity kind cannot be broken.</source>
-        <translation type="unfinished">Partir: ese tipo de entidad no se puede partir.</translation>
+        <translation>Bryt: den objekttypen kan inte brytas.</translation>
     </message>
     <message>
         <source>Break: that line has no length.</source>
-        <translation type="unfinished">Partir: esa línea no tiene longitud.</translation>
+        <translation>Bryt: linjen saknar längd.</translation>
     </message>
     <message>
         <source>Break: that polyline has no length.</source>
-        <translation type="unfinished">Partir: esa polilínea no tiene longitud.</translation>
+        <translation>Bryt: polylinjen saknar längd.</translation>
     </message>
     <message>
         <source>Break: that spline has no length.</source>
-        <translation type="unfinished">Partir: esa spline no tiene longitud.</translation>
+        <translation>Bryt: splinen saknar längd.</translation>
     </message>
     <message>
         <source>Break: that would remove the whole object -- use ERASE.</source>
-        <translation type="unfinished">Partir: eso eliminaría todo el objeto -- use ERASE.</translation>
+        <translation>Bryt: det skulle ta bort hela objektet. Använd ERASE.</translation>
     </message>
     <message>
         <source>Breakline extension distance &lt;%1&gt;: </source>
-        <translation type="unfinished">Distancia de extensión de línea de rotura &lt;%1&gt;: </translation>
+        <translation>Brytlinjens förlängningsavstånd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Breakline symbol size &lt;%1&gt;: </source>
-        <translation type="unfinished">Tamaño del símbolo de línea de rotura &lt;%1&gt;: </translation>
+        <translation>Brytlinjens symbolstorlek &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Bring a DXF file into the drawing.</source>
@@ -4928,19 +4928,19 @@ tillstånd</translation>
     </message>
     <message>
         <source>Bring to front [Text/Dimensions/Leaders/All] &lt;All&gt;: </source>
-        <translation type="unfinished">Traer al frente [Texto/Cotas/Directrices/TOdo] &lt;TOdo&gt;: </translation>
+        <translation>Flytta överst [Text/Dimensions/Leaders/All] &lt;All&gt;: </translation>
     </message>
     <message>
         <source>Broke 1 object into %1.</source>
-        <translation type="unfinished">Se ha partido 1 objeto en %1.</translation>
+        <translation>Bröt 1 objekt i %1.</translation>
     </message>
     <message>
         <source>Broken.</source>
-        <translation type="unfinished">Partido.</translation>
+        <translation>Bruten.</translation>
     </message>
     <message>
         <source>CAL: %1</source>
-        <translation type="unfinished">CAL: %1</translation>
+        <translation>CAL: %1</translation>
     </message>
     <message>
         <source>CHAMFER&apos;s angle from the first line, by the Angle method.</source>
@@ -4964,159 +4964,159 @@ tillstånd</translation>
     </message>
     <message>
         <source>CIRCLE record malformed</source>
-        <translation type="unfinished">Registro CIRCLE mal formado</translation>
+        <translation>Ogiltig CIRCLE-post</translation>
     </message>
     <message>
         <source>COMPARE: %1; %2 only here (green), %3 only in %4 (red), %5 in both (gray).</source>
-        <translation type="unfinished">COMPARE: %1; %2 solo aquí (verde), %3 solo en %4 (rojo), %5 en ambos (gris).</translation>
+        <translation>COMPARE: %1, %2 endast här (grönt), %3 endast i %4 (rött), %5 i båda (grått).</translation>
     </message>
     <message>
         <source>COMPARE: cannot read &quot;%1&quot;: %2</source>
-        <translation type="unfinished">COMPARE: no se puede leer &quot;%1&quot;: %2</translation>
+        <translation>COMPARE: kan inte läsa &quot;%1&quot;: %2</translation>
     </message>
     <message>
         <source>COMPARE: close the Block Editor first.</source>
-        <translation type="unfinished">COMPARE: cierre primero el Editor de bloques.</translation>
+        <translation>COMPARE: stäng först blockredigeraren.</translation>
     </message>
     <message>
         <source>COMPARE: no differences; %1 the same.</source>
-        <translation type="unfinished">COMPARE: no hay diferencias; %1 sin cambios.</translation>
+        <translation>COMPARE: inga skillnader, %1 lika.</translation>
     </message>
     <message>
         <source>CSV (comma delimited) (*.csv)</source>
-        <translation type="unfinished">CSV (delimitado por comas) (*.csv)</translation>
+        <translation>CSV (kommaseparerad) (*.csv)</translation>
     </message>
     <message>
         <source>Calculate rectangle dimensions based on [Length/Width] &lt;Length&gt;: </source>
-        <translation type="unfinished">Calcular las cotas del rectángulo según [Longitud/Anchura] &lt;Longitud&gt;: </translation>
+        <translation>Beräkna rektangelns mått utifrån [Length/Width] &lt;Length&gt;: </translation>
     </message>
     <message>
         <source>Cannot delete layer 0, the current layer, or a layer with objects.</source>
-        <translation type="unfinished">No se puede suprimir la capa 0, la capa actual ni una capa con objetos.</translation>
+        <translation>Kan inte ta bort lager 0, det aktuella lagret eller ett lager med objekt.</translation>
     </message>
     <message>
         <source>Cannot find &quot;%1&quot;.</source>
-        <translation type="unfinished">No se encuentra &quot;%1&quot;.</translation>
+        <translation>Kan inte hitta &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Cannot find a linetype file %1.</source>
-        <translation type="unfinished">No se encuentra el archivo de tipos de línea %1.</translation>
+        <translation>Kan inte hitta linjetypsfilen %1.</translation>
     </message>
     <message>
         <source>Cannot find layer &quot;%1&quot;.</source>
-        <translation type="unfinished">No se encuentra la capa &quot;%1&quot;.</translation>
+        <translation>Kan inte hitta lagret &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Cannot find layer state %1.</source>
-        <translation type="unfinished">No se encuentra el estado de capa %1.</translation>
+        <translation>Kan inte hitta lagertillståndet %1.</translation>
     </message>
     <message>
         <source>Cannot find multiline style &quot;%1&quot;.</source>
-        <translation type="unfinished">No se encuentra el estilo de línea múltiple &quot;%1&quot;.</translation>
+        <translation>Kan inte hitta flerradsstilen &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Cannot find table style &quot;%1&quot;.</source>
-        <translation type="unfinished">No se encuentra el estilo de tabla &quot;%1&quot;.</translation>
+        <translation>Kan inte hitta tabellstilen &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Cannot find text style &quot;%1&quot;.</source>
-        <translation type="unfinished">No se encuentra el estilo de texto &quot;%1&quot;.</translation>
+        <translation>Kan inte hitta textstilen &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Cannot freeze layer %1. It is the current layer.</source>
-        <translation type="unfinished">No se puede inutilizar la capa %1. Es la capa actual.</translation>
+        <translation>Kan inte frysa lager %1. Det är det aktuella lagret.</translation>
     </message>
     <message>
         <source>Cannot freeze the current layer.</source>
-        <translation type="unfinished">No se puede inutilizar la capa actual.</translation>
+        <translation>Kan inte frysa det aktuella lagret.</translation>
     </message>
     <message>
         <source>Cannot import %1: %2.</source>
-        <translation type="unfinished">No se puede importar %1: %2.</translation>
+        <translation>Kan inte importera %1: %2.</translation>
     </message>
     <message>
         <source>Cannot make the folder: %1</source>
-        <translation type="unfinished">No se puede crear la carpeta: %1</translation>
+        <translation>Kan inte skapa mappen: %1</translation>
     </message>
     <message>
         <source>Cannot open %1.</source>
-        <translation type="unfinished">No se puede abrir %1.</translation>
+        <translation>Kan inte öppna %1.</translation>
     </message>
     <message>
         <source>Cannot open file: %1</source>
-        <translation type="unfinished">No se puede abrir el archivo: %1</translation>
+        <translation>Kan inte öppna filen: %1</translation>
     </message>
     <message>
         <source>Cannot read file: %1</source>
-        <translation type="unfinished">No se puede leer el archivo: %1</translation>
+        <translation>Kan inte läsa filen: %1</translation>
     </message>
     <message>
         <source>Cannot set a frozen layer current.</source>
-        <translation type="unfinished">No se puede hacer actual una capa inutilizada.</translation>
+        <translation>Kan inte göra ett fryst lager aktuellt.</translation>
     </message>
     <message>
         <source>Cannot write %1.</source>
-        <translation type="unfinished">No se puede escribir %1.</translation>
+        <translation>Kan inte skriva %1.</translation>
     </message>
     <message>
         <source>Cannot write file: %1</source>
-        <translation type="unfinished">No se puede escribir el archivo: %1</translation>
+        <translation>Kan inte skriva filen: %1</translation>
     </message>
     <message>
         <source>Center ____ _ ____ _</source>
-        <translation type="unfinished">Centro ____ _ ____ _</translation>
+        <translation>Center ____ _ ____ _</translation>
     </message>
     <message>
         <source>Center line created.</source>
-        <translation type="unfinished">Línea de centro creada.</translation>
+        <translation>Mittlinje skapad.</translation>
     </message>
     <message>
         <source>Center lines off.</source>
-        <translation type="unfinished">Líneas de centro desactivadas.</translation>
+        <translation>Mittlinjer av.</translation>
     </message>
     <message>
         <source>Center lines on.</source>
-        <translation type="unfinished">Líneas de centro activadas.</translation>
+        <translation>Mittlinjer på.</translation>
     </message>
     <message>
         <source>Center mark added.</source>
-        <translation type="unfinished">Marca de centro añadida.</translation>
+        <translation>Mittmarkering tillagd.</translation>
     </message>
     <message>
         <source>Center mark and center lines added.</source>
-        <translation type="unfinished">Marca de centro y líneas de centro añadidas.</translation>
+        <translation>Mittmarkering och mittlinjer tillagda.</translation>
     </message>
     <message>
         <source>Center object</source>
-        <translation type="unfinished">Objeto de centro</translation>
+        <translation>Mittobjekt</translation>
     </message>
     <message>
         <source>Chamfer distances too large for this rectangle: drawn with square corners.</source>
-        <translation type="unfinished">Distancias de chaflán demasiado grandes para este rectángulo: dibujado con esquinas rectas.</translation>
+        <translation>Fasningsavstånden är för stora för rektangeln. Den ritas med räta hörn.</translation>
     </message>
     <message>
         <source>Chamfer: an arc segment cannot be chamfered.</source>
-        <translation type="unfinished">Chaflán: no se puede achaflanar un segmento de arco.</translation>
+        <translation>Fasa: ett bågsegment kan inte fasas.</translation>
     </message>
     <message>
         <source>Chamfer: distances too large for that corner.</source>
-        <translation type="unfinished">Chaflán: distancias demasiado grandes para esa esquina.</translation>
+        <translation>Fasa: avstånden är för stora för hörnet.</translation>
     </message>
     <message>
         <source>Chamfer: nothing to add with zero distances in No trim mode.</source>
-        <translation type="unfinished">Chaflán: no hay nada que añadir con distancias cero en el modo sin recorte.</translation>
+        <translation>Fasa: inget att lägga till med nollavstånd i läget utan trimning.</translation>
     </message>
     <message>
         <source>Chamfer: pick two adjacent edges of the polyline.</source>
-        <translation type="unfinished">Chaflán: designe dos aristas adyacentes de la polilínea.</translation>
+        <translation>Fasa: välj två intilliggande kanter på polylinjen.</translation>
     </message>
     <message>
         <source>Chamfer: pick two edges.</source>
-        <translation type="unfinished">Chaflán: designe dos aristas.</translation>
+        <translation>Fasa: välj två kanter.</translation>
     </message>
     <message>
         <source>Chamfer: pick two lines, or two adjacent edges of one polyline.</source>
-        <translation type="unfinished">Chaflán: designe dos líneas, o dos aristas adyacentes de una polilínea.</translation>
+        <translation>Fasa: välj två linjer eller två intilliggande kanter på en polylinje.</translation>
     </message>
     <message>
         <source>Chamfer: select a 2D polyline.</source>
@@ -19018,7 +19018,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Cannot freeze the current layer.</source>
-        <translation type="unfinished">No se puede inutilizar la capa actual.</translation>
+        <translation>Kan inte frysa det aktuella lagret.</translation>
     </message>
     <message>
         <source>Select the layers the filter is to show.</source>
@@ -19158,7 +19158,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>CSV (comma delimited) (*.csv)</source>
-        <translation type="unfinished">CSV (delimitado por comas) (*.csv)</translation>
+        <translation>CSV (kommaseparerad) (*.csv)</translation>
     </message>
     <message>
         <source>Nothing to extract.</source>
@@ -19349,7 +19349,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Center object</source>
-        <translation type="unfinished">Objeto de centro</translation>
+        <translation>Mittobjekt</translation>
     </message>
     <message>
         <source>Object Selection Filters</source>
