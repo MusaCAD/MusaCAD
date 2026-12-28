@@ -10742,299 +10742,299 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>No layers found to merge.</source>
-        <translation type="unfinished">No se han encontrado capas que fusionar.</translation>
+        <translation>Inga lager hittades att sammanfoga.</translation>
     </message>
     <message>
         <source>No layers were isolated by LAYISO.</source>
-        <translation type="unfinished">LAYISO no ha aislado ninguna capa.</translation>
+        <translation>Inga lager isolerades med LAYISO.</translation>
     </message>
     <message>
         <source>No layout named &quot;%1&quot;.</source>
-        <translation type="unfinished">No hay ninguna presentación llamada &quot;%1&quot;.</translation>
+        <translation>Ingen layout med namnet &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>No layouts to merge.</source>
-        <translation type="unfinished">No hay presentaciones que fusionar.</translation>
+        <translation>Inga layouter att sammanfoga.</translation>
     </message>
     <message>
         <source>No leader</source>
-        <translation type="unfinished">Sin directriz</translation>
+        <translation>Ingen hänvisning</translation>
     </message>
     <message>
         <source>No leader of the multileader there.</source>
-        <translation type="unfinished">Ahí no hay ninguna directriz de la directriz múltiple.</translation>
+        <translation>Ingen av multihänvisningens hänvisningar där.</translation>
     </message>
     <message>
         <source>No limit</source>
-        <translation type="unfinished">Sin límite</translation>
+        <translation>Ingen gräns</translation>
     </message>
     <message>
         <source>No lines, polylines or splines selected.</source>
-        <translation type="unfinished">No se ha designado ninguna línea, polilínea ni spline.</translation>
+        <translation>Inga linjer, polylinjer eller splines valda.</translation>
     </message>
     <message>
         <source>No linetype matching %1 found.</source>
-        <translation type="unfinished">No se ha encontrado ningún tipo de línea que coincida con %1.</translation>
+        <translation>Ingen linjetyp som matchar %1 hittades.</translation>
     </message>
     <message>
         <source>No matches found for &quot;%1&quot;.</source>
-        <translation type="unfinished">No se han encontrado coincidencias para &quot;%1&quot;.</translation>
+        <translation>Inga träffar för &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>No matching layers.</source>
-        <translation type="unfinished">No hay capas coincidentes.</translation>
+        <translation>Inga matchande lager.</translation>
     </message>
     <message>
         <source>No more than 10 additional angles.</source>
-        <translation type="unfinished">No más de 10 ángulos adicionales.</translation>
+        <translation>Högst 10 ytterligare vinklar.</translation>
     </message>
     <message>
         <source>No object at the pick point. Circle does not exist.</source>
-        <translation type="unfinished">No hay ningún objeto en el punto designado. El círculo no existe.</translation>
+        <translation>Inget objekt vid valpunkten. Cirkeln finns inte.</translation>
     </message>
     <message>
         <source>No object found there.</source>
-        <translation type="unfinished">No se ha encontrado ningún objeto ahí.</translation>
+        <translation>Inget objekt hittades där.</translation>
     </message>
     <message>
         <source>No object found.</source>
-        <translation type="unfinished">No se ha encontrado ningún objeto.</translation>
+        <translation>Inget objekt hittades.</translation>
     </message>
     <message>
         <source>No object inside the block reference there.</source>
-        <translation type="unfinished">Ahí no hay ningún objeto dentro de la referencia a bloque.</translation>
+        <translation>Inget objekt inuti blockreferensen där.</translation>
     </message>
     <message>
         <source>No object there that can be constrained.</source>
-        <translation type="unfinished">Ahí no hay ningún objeto que se pueda restringir.</translation>
+        <translation>Inget objekt där som kan begränsas.</translation>
     </message>
     <message>
         <source>No object under the pick.</source>
-        <translation type="unfinished">No hay ningún objeto en el punto designado.</translation>
+        <translation>Inget objekt under markören.</translation>
     </message>
     <message>
         <source>No objects to extract.</source>
-        <translation type="unfinished">No hay objetos que extraer.</translation>
+        <translation>Inga objekt att extrahera.</translation>
     </message>
     <message>
         <source>No objects to move: select them first.</source>
-        <translation type="unfinished">No hay objetos que desplazar: desígnelos primero.</translation>
+        <translation>Inga objekt att flytta. Välj dem först.</translation>
     </message>
     <message>
         <source>No page setup is called &quot;%1&quot;.</source>
-        <translation type="unfinished">No hay ninguna configuración de página llamada &quot;%1&quot;.</translation>
+        <translation>Ingen sidinställning heter &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>No parameter found at that point.</source>
-        <translation type="unfinished">No se ha encontrado ningún parámetro en ese punto.</translation>
+        <translation>Ingen parameter hittades vid den punkten.</translation>
     </message>
     <message>
         <source>No parameter named &quot;%1&quot;.</source>
-        <translation type="unfinished">No hay ningún parámetro llamado &quot;%1&quot;.</translation>
+        <translation>Ingen parameter med namnet &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>No previous coordinate system saved.</source>
-        <translation type="unfinished">No hay ningún sistema de coordenadas anterior guardado.</translation>
+        <translation>Inget tidigare koordinatsystem sparat.</translation>
     </message>
     <message>
         <source>No previous point for a relative coordinate.</source>
-        <translation type="unfinished">No hay punto anterior para una coordenada relativa.</translation>
+        <translation>Ingen tidigare punkt för en relativ koordinat.</translation>
     </message>
     <message>
         <source>No previous view saved.</source>
-        <translation type="unfinished">No hay ninguna vista anterior guardada.</translation>
+        <translation>Ingen tidigare vy sparad.</translation>
     </message>
     <message>
         <source>No reference is being edited (REFEDIT first).</source>
-        <translation type="unfinished">No se está editando ninguna referencia (primero REFEDIT).</translation>
+        <translation>Ingen referens redigeras. Kör REFEDIT först.</translation>
     </message>
     <message>
         <source>No reference objects selected.</source>
-        <translation type="unfinished">No se han designado objetos de referencia.</translation>
+        <translation>Inga referensobjekt valda.</translation>
     </message>
     <message>
         <source>No regions selected. REGION makes them from closed shapes.</source>
-        <translation type="unfinished">No se han seleccionado regiones. REGION las crea a partir de formas cerradas.</translation>
+        <translation>Inga regioner valda. REGION skapar dem från slutna former.</translation>
     </message>
     <message>
         <source>No room in the draw order there.</source>
-        <translation type="unfinished">Ahí no queda sitio en el orden de objetos.</translation>
+        <translation>Inget utrymme i ritordningen där.</translation>
     </message>
     <message>
         <source>No saved viewport configurations.</source>
-        <translation type="unfinished">No hay configuraciones de ventanas gráficas guardadas.</translation>
+        <translation>Inga sparade visningsportskonfigurationer.</translation>
     </message>
     <message>
         <source>No saved views.</source>
-        <translation type="unfinished">No hay vistas guardadas.</translation>
+        <translation>Inga sparade vyer.</translation>
     </message>
     <message>
         <source>No script has been run yet.</source>
-        <translation type="unfinished">Aún no se ha ejecutado ningún script.</translation>
+        <translation>Inget skript har körts ännu.</translation>
     </message>
     <message>
         <source>No script is stopped.</source>
-        <translation type="unfinished">No hay ningún script detenido.</translation>
+        <translation>Inget skript är stoppat.</translation>
     </message>
     <message>
         <source>No such grip.</source>
-        <translation type="unfinished">No existe ese pinzamiento.</translation>
+        <translation>Inget sådant handtag.</translation>
     </message>
     <message>
         <source>No such layout.</source>
-        <translation type="unfinished">No existe esa presentación.</translation>
+        <translation>Ingen sådan layout.</translation>
     </message>
     <message>
         <source>No tables with a data link.</source>
-        <translation type="unfinished">No hay tablas con vínculo de datos.</translation>
+        <translation>Inga tabeller med en datalänk.</translation>
     </message>
     <message>
         <source>No text changed.</source>
-        <translation type="unfinished">No se ha cambiado ningún texto.</translation>
+        <translation>Ingen text ändrad.</translation>
     </message>
     <message>
         <source>No text selected.</source>
-        <translation type="unfinished">No se ha designado ningún texto.</translation>
+        <translation>Ingen text vald.</translation>
     </message>
     <message>
         <source>No text, dimensions or leaders to bring to the front.</source>
-        <translation type="unfinished">No hay textos, cotas ni directrices que traer al frente.</translation>
+        <translation>Ingen text, inga mått eller hänvisningar att flytta till förgrunden.</translation>
     </message>
     <message>
         <source>No trim</source>
-        <translation type="unfinished">No recortar</translation>
+        <translation>Ingen trimning</translation>
     </message>
     <message>
         <source>No unused objects found.</source>
-        <translation type="unfinished">No se han encontrado objetos sin utilizar.</translation>
+        <translation>Inga oanvända objekt hittades.</translation>
     </message>
     <message>
         <source>No viewport configuration named &quot;%1&quot;.</source>
-        <translation type="unfinished">No hay ninguna configuración de ventanas gráficas llamada &quot;%1&quot;.</translation>
+        <translation>Ingen visningsportskonfiguration med namnet &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>No viewports.</source>
-        <translation type="unfinished">No hay ventanas gráficas.</translation>
+        <translation>Inga visningsportar.</translation>
     </message>
     <message>
         <source>No visibility state named &quot;%1&quot;.</source>
-        <translation type="unfinished">No hay ningún estado de visibilidad llamado &quot;%1&quot;.</translation>
+        <translation>Inget synlighetstillstånd med namnet &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>No xref named &quot;%1&quot;.</source>
-        <translation type="unfinished">No hay ninguna refX llamada &quot;%1&quot;.</translation>
+        <translation>Ingen extern referens med namnet &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>No xrefs attached.</source>
-        <translation type="unfinished">No hay refX enlazadas.</translation>
+        <translation>Inga externa referenser bifogade.</translation>
     </message>
     <message>
         <source>No xrefs to bind.</source>
-        <translation type="unfinished">No hay refX que unir.</translation>
+        <translation>Inga externa referenser att binda.</translation>
     </message>
     <message>
         <source>No xrefs to reload.</source>
-        <translation type="unfinished">No hay refX que recargar.</translation>
+        <translation>Inga externa referenser att läsa om.</translation>
     </message>
     <message>
         <source>Not a DXF file (no SECTION found).</source>
-        <translation type="unfinished">No es un archivo DXF (no se ha encontrado ninguna SECTION).</translation>
+        <translation>Inte en DXF-fil (ingen SECTION hittades).</translation>
     </message>
     <message>
         <source>Not a Musa CAD file (empty or missing header).</source>
-        <translation type="unfinished">No es un archivo de Musa CAD (vacío o sin cabecera).</translation>
+        <translation>Inte en Musa CAD-fil (tom eller saknar huvud).</translation>
     </message>
     <message>
         <source>Not a polyline.</source>
-        <translation type="unfinished">No es una polilínea.</translation>
+        <translation>Inte en polylinje.</translation>
     </message>
     <message>
         <source>Not editing through a viewport.</source>
-        <translation type="unfinished">No se está editando a través de una ventana gráfica.</translation>
+        <translation>Redigerar inte genom en visningsport.</translation>
     </message>
     <message>
         <source>Not every drawing could be recovered. The copies are kept for the next start.</source>
-        <translation type="unfinished">No se han podido recuperar todos los dibujos. Las copias se conservan para el próximo inicio.</translation>
+        <translation>Alla ritningar kunde inte återställas. Kopiorna behålls till nästa start.</translation>
     </message>
     <message>
         <source>Nothing crosses the cutting edge on that side.</source>
-        <translation type="unfinished">Nada cruza la arista de corte por ese lado.</translation>
+        <translation>Inget korsar skärkanten på den sidan.</translation>
     </message>
     <message>
         <source>Nothing fits the area.</source>
-        <translation type="unfinished">Nada cabe en el área.</translation>
+        <translation>Inget passar i området.</translation>
     </message>
     <message>
         <source>Nothing selected to align.</source>
-        <translation type="unfinished">No hay nada seleccionado para alinear.</translation>
+        <translation>Inget valt att justera.</translation>
     </message>
     <message>
         <source>Nothing selected to array.</source>
-        <translation type="unfinished">No hay nada seleccionado para la matriz.</translation>
+        <translation>Inget valt för matris.</translation>
     </message>
     <message>
         <source>Nothing selected to copy.</source>
-        <translation type="unfinished">No hay nada seleccionado para copiar.</translation>
+        <translation>Inget valt att kopiera.</translation>
     </message>
     <message>
         <source>Nothing selected to explode.</source>
-        <translation type="unfinished">No hay nada seleccionado para descomponer.</translation>
+        <translation>Inget valt att explodera.</translation>
     </message>
     <message>
         <source>Nothing selected to stretch.</source>
-        <translation type="unfinished">No hay nada seleccionado para estirar.</translation>
+        <translation>Inget valt att sträcka.</translation>
     </message>
     <message>
         <source>Nothing selected.</source>
-        <translation type="unfinished">No hay nada seleccionado.</translation>
+        <translation>Inget valt.</translation>
     </message>
     <message>
         <source>Nothing to explode: the selection holds only simple objects.</source>
-        <translation type="unfinished">Nada que descomponer: la selección solo contiene objetos simples.</translation>
+        <translation>Inget att explodera. Markeringen innehåller endast enkla objekt.</translation>
     </message>
     <message>
         <source>Nothing to find.</source>
-        <translation type="unfinished">Nada que buscar.</translation>
+        <translation>Inget att söka efter.</translation>
     </message>
     <message>
         <source>Nothing to match.</source>
-        <translation type="unfinished">Nada que igualar.</translation>
+        <translation>Inget att matcha.</translation>
     </message>
     <message>
         <source>Nothing to separate: the hatch has one area.</source>
-        <translation type="unfinished">Nada que separar: el sombreado tiene una sola área.</translation>
+        <translation>Inget att separera. Skrafferingen har ett område.</translation>
     </message>
     <message>
         <source>Nothing to stretch: no vertex of the selection lies inside the crossing window.</source>
-        <translation type="unfinished">Nada que estirar: ningún vértice de la selección está dentro de la ventana de captura.</translation>
+        <translation>Inget att sträcka. Ingen hörnpunkt i markeringen ligger i korsningsfönstret.</translation>
     </message>
     <message>
         <source>Nothing to undo.</source>
-        <translation type="unfinished">Nada que deshacer.</translation>
+        <translation>Inget att ångra.</translation>
     </message>
     <message>
         <source>Nothing under the pick.</source>
-        <translation type="unfinished">No hay nada en el punto designado.</translation>
+        <translation>Inget under markören.</translation>
     </message>
     <message>
         <source>Now an attachment: </source>
-        <translation type="unfinished">Ahora es un enlace: </translation>
+        <translation>Nu en bilaga: </translation>
     </message>
     <message>
         <source>Now an attachment: %1.</source>
-        <translation type="unfinished">Ahora es un enlace: %1.</translation>
+        <translation>Nu en bilaga: %1.</translation>
     </message>
     <message>
         <source>Now an overlay: </source>
-        <translation type="unfinished">Ahora es una superposición: </translation>
+        <translation>Nu ett överlägg: </translation>
     </message>
     <message>
         <source>Now an overlay: %1.</source>
-        <translation type="unfinished">Ahora es una superposición: %1.</translation>
+        <translation>Nu ett överlägg: %1.</translation>
     </message>
     <message>
         <source>Null region created: no area is left, and the regions are erased.</source>
-        <translation type="unfinished">Región nula: no queda ningún área y las regiones se han borrado.</translation>
+        <translation>Tom region skapad. Ingen area återstår och regionerna raderas.</translation>
     </message>
     <message>
         <source>Number texts in order: the number before, after or instead of the text, or in place of a search string.</source>
@@ -11042,95 +11042,95 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>OOPS: nothing to restore.</source>
-        <translation type="unfinished">OOPS: nada que restaurar.</translation>
+        <translation>OOPS: inget att återställa.</translation>
     </message>
     <message>
         <source>Object selected is not a polyline</source>
-        <translation type="unfinished">El objeto designado no es una polilínea</translation>
+        <translation>Det valda objektet är inte en polylinje</translation>
     </message>
     <message>
         <source>Object selected is not a polyline, line or arc.</source>
-        <translation type="unfinished">El objeto designado no es una polilínea, una línea ni un arco.</translation>
+        <translation>Det valda objektet är inte en polylinje, linje eller båge.</translation>
     </message>
     <message>
         <source>Object snap modes: %1</source>
-        <translation type="unfinished">Modos de referencia a objetos: %1</translation>
+        <translation>Objektfångstlägen: %1</translation>
     </message>
     <message>
         <source>Object snap settings are not available here; use -OSNAP.</source>
-        <translation type="unfinished">Los parámetros de referencia a objetos no están disponibles aquí; use -OSNAP.</translation>
+        <translation>Objektfångstinställningar är inte tillgängliga här. Använd -OSNAP.</translation>
     </message>
     <message>
         <source>Object: %1  Block name:   Layer: %2  Color: %3  Linetype: %4</source>
-        <translation type="unfinished">Objeto: %1  Nombre de bloque:   Capa: %2  Color: %3  Tipo de línea: %4</translation>
+        <translation>Objekt: %1  Blocknamn:   Lager: %2  Färg: %3  Linjetyp: %4</translation>
     </message>
     <message>
         <source>Object: %1  Block name: %2  Layer: %3  Color: %4  Linetype: %5</source>
-        <translation type="unfinished">Objeto: %1  Nombre de bloque: %2  Capa: %3  Color: %4  Tipo de línea: %5</translation>
+        <translation>Objekt: %1  Blocknamn: %2  Lager: %3  Färg: %4  Linjetyp: %5</translation>
     </message>
     <message>
         <source>Objects from other drawings are always scaled by their units here.</source>
-        <translation type="unfinished">Aquí los objetos de otros dibujos se escalan siempre según sus unidades.</translation>
+        <translation>Objekt från andra ritningar skalas alltid efter sina enheter här.</translation>
     </message>
     <message>
         <source>Offset created.</source>
-        <translation type="unfinished">Desfase creado.</translation>
+        <translation>Förskjutning skapad.</translation>
     </message>
     <message>
         <source>Offset distance too large (would collapse the curve).</source>
-        <translation type="unfinished">Distancia de desfase demasiado grande (la curva se colapsaría).</translation>
+        <translation>Förskjutningsavståndet är för stort (kurvan skulle kollapsa).</translation>
     </message>
     <message>
         <source>Offset distance too large for this curve (the offset would cross itself).</source>
-        <translation type="unfinished">Distancia de desfase demasiado grande para esta curva (el desfase se cruzaría consigo mismo).</translation>
+        <translation>Förskjutningsavståndet är för stort för kurvan (den förskjutna kurvan skulle korsa sig själv).</translation>
     </message>
     <message>
         <source>Offset distance too large for this polyline.</source>
-        <translation type="unfinished">Distancia de desfase demasiado grande para esta polilínea.</translation>
+        <translation>Förskjutningsavståndet är för stort för polylinjen.</translation>
     </message>
     <message>
         <source>Offset: can&apos;t offset that entity.</source>
-        <translation type="unfinished">Desfase: no se puede desfasar esa entidad.</translation>
+        <translation>Förskjutning: kan inte förskjuta det objektet.</translation>
     </message>
     <message>
         <source>Offset: nothing under the pick.</source>
-        <translation type="unfinished">Desfase: no hay nada en el punto designado.</translation>
+        <translation>Förskjutning: inget under markören.</translation>
     </message>
     <message>
         <source>Offset: the through point lies on the object.</source>
-        <translation type="unfinished">Desfase: el punto a atravesar está sobre el objeto.</translation>
+        <translation>Förskjutning: genomgångspunkten ligger på objektet.</translation>
     </message>
     <message>
         <source>One dimension point added.</source>
-        <translation type="unfinished">Se ha añadido un punto de cota.</translation>
+        <translation>En måttpunkt tillagd.</translation>
     </message>
     <message>
         <source>One dimension point removed.</source>
-        <translation type="unfinished">Se ha quitado un punto de cota.</translation>
+        <translation>En måttpunkt borttagen.</translation>
     </message>
     <message>
         <source>One-element array, nothing to do.</source>
-        <translation type="unfinished">Matriz de un solo elemento, nada que hacer.</translation>
+        <translation>Matris med ett element, inget att göra.</translation>
     </message>
     <message>
         <source>Only Wipeout masks are available here.</source>
-        <translation type="unfinished">Aquí solo están disponibles las máscaras de cobertura.</translation>
+        <translation>Endast Wipeout-masker är tillgängliga här.</translation>
     </message>
     <message>
         <source>Only one viewport: nothing to join.</source>
-        <translation type="unfinished">Solo hay una ventana gráfica: nada que juntar.</translation>
+        <translation>Bara en visningsport. Inget att sammanfoga.</translation>
     </message>
     <message>
         <source>Only the standard break symbol is drawn here.</source>
-        <translation type="unfinished">Aquí solo se dibuja el símbolo de rotura estándar.</translation>
+        <translation>Endast standardsymbolen för avbrott ritas här.</translation>
     </message>
     <message>
         <source>Open Cross</source>
-        <translation type="unfinished">Cruz abierta</translation>
+        <translation>Öppet kors</translation>
     </message>
     <message>
         <source>Open Tee</source>
-        <translation type="unfinished">T abierta</translation>
+        <translation>Öppen T-koppling</translation>
     </message>
     <message>
         <source>Open a drawing.</source>
@@ -11138,11 +11138,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Open cross made.</source>
-        <translation type="unfinished">Cruz abierta creada.</translation>
+        <translation>Öppet kors skapat.</translation>
     </message>
     <message>
         <source>Open tee made.</source>
-        <translation type="unfinished">T abierta creada.</translation>
+        <translation>Öppen T-koppling skapad.</translation>
     </message>
     <message>
         <source>Open the Block Editor on a block: its objects to edit, the rest of the drawing hidden.</source>
@@ -11190,7 +11190,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Opening &quot;%1&quot; without its external files.</source>
-        <translation type="unfinished">Se abre &quot;%1&quot; sin sus archivos externos.</translation>
+        <translation>Öppnar &quot;%1&quot; utan dess externa filer.</translation>
     </message>
     <message>
         <source>Opening &quot;%1&quot; without its external files: it is not in the folder chosen.</source>
@@ -20061,7 +20061,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>No limit</source>
-        <translation type="unfinished">Sin límite</translation>
+        <translation>Ingen gräns</translation>
     </message>
     <message>
         <source>Automatically include landing</source>
