@@ -5716,87 +5716,87 @@ tillstånd</translation>
     </message>
     <message>
         <source>Current settings: Projection=%1, Edge=None, Mode=Standard</source>
-        <translation type="unfinished">Parámetros actuales: Proyección=%1, Arista=Ninguna, Modo=Estándar</translation>
+        <translation>Aktuella inställningar: Projektion=%1, Kant=Ingen, Läge=Standard</translation>
     </message>
     <message>
         <source>Base image size: Width: %1, Height: %2, %3</source>
-        <translation type="unfinished">Tamaño de la imagen base: Anchura: %1, Altura: %2, %3</translation>
+        <translation>Bildens grundstorlek: Bredd: %1, Höjd: %2, %3</translation>
     </message>
     <message>
         <source>-SMARTPLOT needs the drawing window.</source>
-        <translation type="unfinished">-SMARTPLOT necesita la ventana de dibujo.</translation>
+        <translation>-SMARTPLOT behöver ritningsfönstret.</translation>
     </message>
     <message>
         <source>Annotation scale %1: %2 object updated.</source>
-        <translation type="unfinished">Escala de anotación %1: %2 objeto actualizado.</translation>
+        <translation>Annoteringsskala %1: %2 objekt uppdaterat.</translation>
     </message>
     <message>
         <source>Annotation scale %1: %2 objects updated.</source>
-        <translation type="unfinished">Escala de anotación %1: %2 objetos actualizados.</translation>
+        <translation>Annoteringsskala %1: %2 objekt uppdaterade.</translation>
     </message>
     <message>
         <source>Applied %1 constraint to %2 object.</source>
-        <translation type="unfinished">%1 restricción aplicada a %2 objeto.</translation>
+        <translation>Tillämpade %1 villkor på %2 objekt.</translation>
     </message>
     <message>
         <source>Applied %1 constraint to %2 objects.</source>
-        <translation type="unfinished">%1 restricción aplicada a %2 objetos.</translation>
+        <translation>Tillämpade %1 villkor på %2 objekt.</translation>
     </message>
     <message>
         <source>Applied %1 constraints to %2 object.</source>
-        <translation type="unfinished">%1 restricciones aplicadas a %2 objeto.</translation>
+        <translation>Tillämpade %1 villkor på %2 objekt.</translation>
     </message>
     <message>
         <source>Applied %1 constraints to %2 objects.</source>
-        <translation type="unfinished">%1 restricciones aplicadas a %2 objetos.</translation>
+        <translation>Tillämpade %1 villkor på %2 objekt.</translation>
     </message>
     <message>
         <source>Array (Path)</source>
-        <translation type="unfinished">Matriz (camino)</translation>
+        <translation>Matris (bana)</translation>
     </message>
     <message>
         <source>Array (Polar)</source>
-        <translation type="unfinished">Matriz (polar)</translation>
+        <translation>Matris (polär)</translation>
     </message>
     <message>
         <source>Array (Rectangular)</source>
-        <translation type="unfinished">Matriz (rectangular)</translation>
+        <translation>Matris (rektangulär)</translation>
     </message>
     <message>
         <source>Array created: %1 column, %2 row.</source>
-        <translation type="unfinished">Matriz creada: %1 columna, %2 fila.</translation>
+        <translation>Matris skapad: %1 kolumn, %2 rad.</translation>
     </message>
     <message>
         <source>Array created: %1 column, %2 rows.</source>
-        <translation type="unfinished">Matriz creada: %1 columna, %2 filas.</translation>
+        <translation>Matris skapad: %1 kolumn, %2 rader.</translation>
     </message>
     <message>
         <source>Array created: %1 columns, %2 row.</source>
-        <translation type="unfinished">Matriz creada: %1 columnas, %2 fila.</translation>
+        <translation>Matris skapad: %1 kolumner, %2 rad.</translation>
     </message>
     <message>
         <source>Array created: %1 columns, %2 rows.</source>
-        <translation type="unfinished">Matriz creada: %1 columnas, %2 filas.</translation>
+        <translation>Matris skapad: %1 kolumner, %2 rader.</translation>
     </message>
     <message>
         <source>Array created: %1 copies.%2</source>
-        <translation type="unfinished">Matriz creada: %1 copias.%2</translation>
+        <translation>Matris skapad: %1 kopior.%2</translation>
     </message>
     <message>
         <source>At least 2 regions must be selected. REGION makes them from closed shapes.</source>
-        <translation type="unfinished">Se deben seleccionar al menos 2 regiones. REGION las crea a partir de formas cerradas.</translation>
+        <translation>Minst 2 regioner måste väljas. REGION skapar dem från slutna former.</translation>
     </message>
     <message>
         <source>BLOCKREGION outside a block</source>
-        <translation type="unfinished">BLOCKREGION fuera de un bloque</translation>
+        <translation>BLOCKREGION utanför ett block</translation>
     </message>
     <message>
         <source>BOUNDARY created 1 region.</source>
-        <translation type="unfinished">BOUNDARY ha creado 1 región.</translation>
+        <translation>BOUNDARY skapade 1 region.</translation>
     </message>
     <message>
         <source>Cannot find UCS &quot;%1&quot;.</source>
-        <translation type="unfinished">No se encuentra el SCP &quot;%1&quot;.</translation>
+        <translation>Kan inte hitta UCS &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Center Mark</source>
@@ -5816,7 +5816,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>Constraints are for the drawing itself: close the block being edited first.</source>
-        <translation type="unfinished">Las restricciones son para el propio dibujo: cierre primero el bloque que se está editando.</translation>
+        <translation>Villkoren gäller själva ritningen. Stäng först blocket som redigeras.</translation>
     </message>
     <message>
         <source>Count blocks by their attributes, or objects by their properties, into a table or a CSV file.</source>
@@ -5824,47 +5824,47 @@ tillstånd</translation>
     </message>
     <message>
         <source>Current point modes:  PDMODE=%1  PDSIZE=%2</source>
-        <translation type="unfinished">Modos de punto actuales:  PDMODE=%1  PDSIZE=%2</translation>
+        <translation>Aktuella punktlägen:  PDMODE=%1  PDSIZE=%2</translation>
     </message>
     <message>
         <source>Current settings: Tolerance=%1, Combine partial overlap=%2, Combine end to end=%3</source>
-        <translation type="unfinished">Parámetros actuales: Tolerancia=%1, Combinar solape parcial=%2, Combinar extremo con extremo=%3</translation>
+        <translation>Aktuella inställningar: Tolerans=%1, Kombinera delvis överlappning=%2, Kombinera ända mot ända=%3</translation>
     </message>
     <message>
         <source>Current table style: %1  Cell width: %2  Cell height: %3 line(s)</source>
-        <translation type="unfinished">Estilo de tabla actual: %1  Anchura de celda: %2  Altura de celda: %3 línea(s)</translation>
+        <translation>Aktuell tabellstil: %1  Cellbredd: %2  Cellhöjd: %3 rad(er)</translation>
     </message>
     <message>
         <source>Current text style:  &quot;%1&quot;  Text height:  %2  Annotative:  No</source>
-        <translation type="unfinished">Estilo de texto actual:  &quot;%1&quot;  Altura del texto:  %2  Anotativo:  No</translation>
+        <translation>Aktuell textstil:  &quot;%1&quot;  Texthöjd:  %2  Annotativ:  Nej</translation>
     </message>
     <message>
         <source>Current text style:  &quot;%1&quot;  Text height:  %2  Annotative:  Yes</source>
-        <translation type="unfinished">Estilo de texto actual:  &quot;%1&quot;  Altura del texto:  %2  Anotativo:  Sí</translation>
+        <translation>Aktuell textstil:  &quot;%1&quot;  Texthöjd:  %2  Annotativ:  Ja</translation>
     </message>
     <message>
         <source>Current text style: &quot;%1&quot;</source>
-        <translation type="unfinished">Estilo de texto actual: &quot;%1&quot;</translation>
+        <translation>Aktuell textstil: &quot;%1&quot;</translation>
     </message>
     <message>
         <source>Current text style: &quot;%1&quot;  Text height: %2  Annotative: No  Justify: %3</source>
-        <translation type="unfinished">Estilo de texto actual: &quot;%1&quot;  Altura del texto: %2  Anotativo: No  Justificar: %3</translation>
+        <translation>Aktuell textstil: &quot;%1&quot;  Texthöjd: %2  Annotativ: Nej  Justering: %3</translation>
     </message>
     <message>
         <source>Current text style: &quot;%1&quot;  Text height: %2  Annotative: Yes  Justify: %3</source>
-        <translation type="unfinished">Estilo de texto actual: &quot;%1&quot;  Altura del texto: %2  Anotativo: Sí  Justificar: %3</translation>
+        <translation>Aktuell textstil: &quot;%1&quot;  Texthöjd: %2  Annotativ: Ja  Justering: %3</translation>
     </message>
     <message>
         <source>Current text style: &quot;Standard&quot;  Text height: %1  Annotative: No  Justify: %2</source>
-        <translation type="unfinished">Estilo de texto actual: &quot;Standard&quot;  Altura del texto: %1  Anotativo: No  Justificar: %2</translation>
+        <translation>Aktuell textstil: &quot;Standard&quot;  Texthöjd: %1  Annotativ: Nej  Justering: %2</translation>
     </message>
     <message>
         <source>Current text style: &quot;Standard&quot;  Text height: %1  Annotative: Yes  Justify: %2</source>
-        <translation type="unfinished">Estilo de texto actual: &quot;Standard&quot;  Altura del texto: %1  Anotativo: Sí  Justificar: %2</translation>
+        <translation>Aktuell textstil: &quot;Standard&quot;  Texthöjd: %1  Annotativ: Ja  Justering: %2</translation>
     </message>
     <message>
         <source>Current ucs name:  %1</source>
-        <translation type="unfinished">Nombre del SCP actual:  %1</translation>
+        <translation>Aktuellt UCS-namn:  %1</translation>
     </message>
     <message>
         <source>Customize the user interface: keyboard shortcuts of your own for any command, and command aliases.</source>
@@ -5872,11 +5872,11 @@ tillstånd</translation>
     </message>
     <message>
         <source>Cut All</source>
-        <translation type="unfinished">Cortar todo</translation>
+        <translation>Klipp alla</translation>
     </message>
     <message>
         <source>Cut Single</source>
-        <translation type="unfinished">Cortar uno</translation>
+        <translation>Klipp en</translation>
     </message>
     <message>
         <source>Cut the selected objects to the clipboard (Ctrl+X).</source>
@@ -5888,119 +5888,119 @@ tillstånd</translation>
     </message>
     <message>
         <source>DATUM missing letter line</source>
-        <translation type="unfinished">A DATUM le falta la línea de la letra</translation>
+        <translation>DATUM saknar bokstavsrad</translation>
     </message>
     <message>
         <source>DATUM override block malformed</source>
-        <translation type="unfinished">Bloque de modificación DATUM mal formado</translation>
+        <translation>Ogiltigt DATUM-åsidosättningsblock</translation>
     </message>
     <message>
         <source>DATUM record malformed</source>
-        <translation type="unfinished">Registro DATUM mal formado</translation>
+        <translation>Ogiltig DATUM-post</translation>
     </message>
     <message>
         <source>DBLIST: the drawing is empty.</source>
-        <translation type="unfinished">DBLIST: el dibujo está vacío.</translation>
+        <translation>DBLIST: ritningen är tom.</translation>
     </message>
     <message>
         <source>DIM aux datum malformed</source>
-        <translation type="unfinished">Datos auxiliares de referencia DIM mal formados</translation>
+        <translation>Ogiltig DIM-hjälpreferens</translation>
     </message>
     <message>
         <source>DIM decoration malformed</source>
-        <translation type="unfinished">Decoración DIM mal formada</translation>
+        <translation>Ogiltig DIM-dekoration</translation>
     </message>
     <message>
         <source>DIM inspection malformed</source>
-        <translation type="unfinished">Inspección DIM mal formada</translation>
+        <translation>Ogiltig DIM-inspektion</translation>
     </message>
     <message>
         <source>DIM jog malformed</source>
-        <translation type="unfinished">Recodo DIM mal formado</translation>
+        <translation>Ogiltigt DIM-hopp</translation>
     </message>
     <message>
         <source>DIM missing inspection label/rate line</source>
-        <translation type="unfinished">A DIM le falta la línea de etiqueta/frecuencia de inspección</translation>
+        <translation>DIM saknar rad för inspektionsetikett eller frekvens</translation>
     </message>
     <message>
         <source>DIM missing prefix/suffix line</source>
-        <translation type="unfinished">A DIM le falta la línea de prefijo/sufijo</translation>
+        <translation>DIM saknar prefix- eller suffixrad</translation>
     </message>
     <message>
         <source>DIM missing text-override line</source>
-        <translation type="unfinished">A DIM le falta la línea de texto modificado</translation>
+        <translation>DIM saknar rad för åsidosatt text</translation>
     </message>
     <message>
         <source>DIM oblique angle malformed</source>
-        <translation type="unfinished">Ángulo oblicuo DIM mal formado</translation>
+        <translation>Ogiltig sned DIM-vinkel</translation>
     </message>
     <message>
         <source>DIM override block malformed</source>
-        <translation type="unfinished">Bloque de modificación DIM mal formado</translation>
+        <translation>Ogiltigt DIM-åsidosättningsblock</translation>
     </message>
     <message>
         <source>DIM record malformed</source>
-        <translation type="unfinished">Registro DIM mal formado</translation>
+        <translation>Ogiltig DIM-post</translation>
     </message>
     <message>
         <source>DIM text angle malformed</source>
-        <translation type="unfinished">Ángulo de texto DIM mal formado</translation>
+        <translation>Ogiltig DIM-textvinkel</translation>
     </message>
     <message>
         <source>DIM text offset malformed</source>
-        <translation type="unfinished">Desfase de texto DIM mal formado</translation>
+        <translation>Ogiltig DIM-textförskjutning</translation>
     </message>
     <message>
         <source>DIMBASELINE needs a linear, aligned, ordinate or angular dimension to stack from.</source>
-        <translation type="unfinished">DIMBASELINE necesita una cota lineal, alineada, de coordenada o angular desde la que apilar.</translation>
+        <translation>DIMBASELINE behöver ett linjärt, justerat, ordinat- eller vinkelmått att utgå från.</translation>
     </message>
     <message>
         <source>DIMBASELINE: no previous dimension to stack from; select a base dimension.</source>
-        <translation type="unfinished">DIMBASELINE: no hay una cota anterior desde la que apilar; designe una cota base.</translation>
+        <translation>DIMBASELINE: inget tidigare mått att utgå från. Välj ett basmått.</translation>
     </message>
     <message>
         <source>DIMCONTINUE needs a linear, aligned, ordinate or angular dimension to continue from.</source>
-        <translation type="unfinished">DIMCONTINUE necesita una cota lineal, alineada, de coordenada o angular desde la que continuar.</translation>
+        <translation>DIMCONTINUE behöver ett linjärt, justerat, ordinat- eller vinkelmått att fortsätta från.</translation>
     </message>
     <message>
         <source>DIMCONTINUE: no previous dimension to continue from; select a dimension.</source>
-        <translation type="unfinished">DIMCONTINUE: no hay una cota anterior desde la que continuar; designe una cota.</translation>
+        <translation>DIMCONTINUE: inget tidigare mått att fortsätta från. Välj ett mått.</translation>
     </message>
     <message>
         <source>DIMEX: %1</source>
-        <translation type="unfinished">DIMEX: %1</translation>
+        <translation>DIMEX: %1</translation>
     </message>
     <message>
         <source>DIMIM: %1</source>
-        <translation type="unfinished">DIMIM: %1</translation>
+        <translation>DIMIM: %1</translation>
     </message>
     <message>
         <source>DIMNOASSOC without a DIM</source>
-        <translation type="unfinished">DIMNOASSOC sin un DIM</translation>
+        <translation>DIMNOASSOC utan DIM</translation>
     </message>
     <message>
         <source>DIMSTYLE  %1  Current dimension style</source>
-        <translation type="unfinished">DIMSTYLE  %1  Estilo de cota actual</translation>
+        <translation>DIMSTYLE  %1  Aktuell måttstil</translation>
     </message>
     <message>
         <source>DWG export failed: %1</source>
-        <translation type="unfinished">Error al exportar a DWG: %1</translation>
+        <translation>DWG-export misslyckades: %1</translation>
     </message>
     <message>
         <source>DWG export failed: could not write the intermediate DXF.</source>
-        <translation type="unfinished">Error al exportar a DWG: no se ha podido escribir el DXF intermedio.</translation>
+        <translation>DWG-export misslyckades. Kunde inte skriva mellanliggande DXF.</translation>
     </message>
     <message>
         <source>DWG imported. Gap log: %1</source>
-        <translation type="unfinished">DWG importado. Registro de omisiones: %1</translation>
+        <translation>DWG importerad. Fellogg: %1</translation>
     </message>
     <message>
         <source>DWG opened with %1: %2</source>
-        <translation type="unfinished">DWG abierto con %1: %2</translation>
+        <translation>DWG öppnad med %1: %2</translation>
     </message>
     <message>
         <source>Dashed __ __ __ __</source>
-        <translation type="unfinished">A trazos __ __ __ __</translation>
+        <translation>Streckad __ __ __ __</translation>
     </message>
     <message>
         <source>Data extraction on the command line.</source>
@@ -6008,51 +6008,51 @@ tillstånd</translation>
     </message>
     <message>
         <source>Data link &quot;%1&quot; deleted.</source>
-        <translation type="unfinished">Vínculo de datos &quot;%1&quot; suprimido.</translation>
+        <translation>Datalänken &quot;%1&quot; borttagen.</translation>
     </message>
     <message>
         <source>Data link &quot;%1&quot; not found.</source>
-        <translation type="unfinished">No se ha encontrado el vínculo de datos &quot;%1&quot;.</translation>
+        <translation>Datalänken &quot;%1&quot; hittades inte.</translation>
     </message>
     <message>
         <source>Data link &quot;%1&quot;: %2.</source>
-        <translation type="unfinished">Vínculo de datos &quot;%1&quot;: %2.</translation>
+        <translation>Datalänken &quot;%1&quot;: %2.</translation>
     </message>
     <message>
         <source>Data link &quot;%1&quot;: cannot read %2.</source>
-        <translation type="unfinished">Vínculo de datos &quot;%1&quot;: no se puede leer %2.</translation>
+        <translation>Datalänken &quot;%1&quot;: kan inte läsa %2.</translation>
     </message>
     <message>
         <source>Data link &quot;%1&quot;: the table exceeds 65,535 rows or columns. Choose a smaller linked range.</source>
-        <translation type="unfinished">Vínculo de datos &quot;%1&quot;: la tabla supera las 65,535 filas o columnas. Elija un rango vinculado más pequeño.</translation>
+        <translation>Datalänken &quot;%1&quot;: tabellen överskrider 65 535 rader eller kolumner. Välj ett mindre länkat område.</translation>
     </message>
     <message>
         <source>Data links:</source>
-        <translation type="unfinished">Vínculos de datos:</translation>
+        <translation>Datalänkar:</translation>
     </message>
     <message>
         <source>Datum feature</source>
-        <translation type="unfinished">Elemento de referencia</translation>
+        <translation>Referenselement</translation>
     </message>
     <message>
         <source>Datum feature symbol placed.</source>
-        <translation type="unfinished">Símbolo de elemento de referencia colocado.</translation>
+        <translation>Symbol för referenselement placerad.</translation>
     </message>
     <message>
         <source>Datum identifier &lt;A&gt;: </source>
-        <translation type="unfinished">Identificador de referencia &lt;A&gt;: </translation>
+        <translation>Referensidentifierare &lt;A&gt;: </translation>
     </message>
     <message>
         <source>Datum reference (e.g. A), or Enter to finish: </source>
-        <translation type="unfinished">Referencia (p. ej., A), o Intro para terminar: </translation>
+        <translation>Referensbeteckning (t.ex. A) eller Retur för att avsluta: </translation>
     </message>
     <message>
         <source>Decimal places</source>
-        <translation type="unfinished">Decimales</translation>
+        <translation>Decimaler</translation>
     </message>
     <message>
         <source>Decimal separator</source>
-        <translation type="unfinished">Separador decimal</translation>
+        <translation>Decimaltecken</translation>
     </message>
     <message>
         <source>Define a block attribute: modes, tag, prompt, default value and text placement.</source>
@@ -6060,11 +6060,11 @@ tillstånd</translation>
     </message>
     <message>
         <source>Degree must be between 1 and 10.</source>
-        <translation type="unfinished">El grado debe estar entre 1 y 10.</translation>
+        <translation>Graden måste vara mellan 1 och 10.</translation>
     </message>
     <message>
         <source>Delete Vertex</source>
-        <translation type="unfinished">Suprimir vértice</translation>
+        <translation>Ta bort hörnpunkt</translation>
     </message>
     <message>
         <source>Delete duplicate objects and combine overlapping collinear lines.</source>
@@ -6080,71 +6080,71 @@ tillstånd</translation>
     </message>
     <message>
         <source>Deleted: nothing to trim it to.</source>
-        <translation type="unfinished">Suprimido: no hay nada a lo que recortarlo.</translation>
+        <translation>Borttaget: inget att trimma mot.</translation>
     </message>
     <message>
         <source>Descriptive text: </source>
-        <translation type="unfinished">Texto descriptivo: </translation>
+        <translation>Beskrivande text: </translation>
     </message>
     <message>
         <source>Dimension created from object.</source>
-        <translation type="unfinished">Cota creada a partir del objeto.</translation>
+        <translation>Mått skapat från objekt.</translation>
     </message>
     <message>
         <source>Dimension line and arrowhead colour (ACI, 256 BYLAYER)</source>
-        <translation type="unfinished">Color de línea de cota y punta de flecha (ACI, 256 BYLAYER)</translation>
+        <translation>Färg på måttlinje och pilspets (ACI, 256 BYLAYER)</translation>
     </message>
     <message>
         <source>Dimension lineweight (1/100 mm)</source>
-        <translation type="unfinished">Grosor de línea de cota (1/100 mm)</translation>
+        <translation>Måttlinjens tjocklek (1/100 mm)</translation>
     </message>
     <message>
         <source>Dimension placed.</source>
-        <translation type="unfinished">Cota colocada.</translation>
+        <translation>Mått placerat.</translation>
     </message>
     <message>
         <source>Dimension reassociated.</source>
-        <translation type="unfinished">Cota reasociada.</translation>
+        <translation>Mått återassocierat.</translation>
     </message>
     <message>
         <source>Dimension style</source>
-        <translation type="unfinished">Estilo de cota</translation>
+        <translation>Måttstil</translation>
     </message>
     <message>
         <source>Dimension style &quot;%1&quot; added.</source>
-        <translation type="unfinished">Estilo de cota &quot;%1&quot; añadido.</translation>
+        <translation>Måttstilen &quot;%1&quot; tillagd.</translation>
     </message>
     <message>
         <source>Dimension style &quot;%1&quot; already exists.</source>
-        <translation type="unfinished">El estilo de cota &quot;%1&quot; ya existe.</translation>
+        <translation>Måttstilen &quot;%1&quot; finns redan.</translation>
     </message>
     <message>
         <source>Dimension style &quot;%1&quot; deleted.</source>
-        <translation type="unfinished">Estilo de cota &quot;%1&quot; suprimido.</translation>
+        <translation>Måttstilen &quot;%1&quot; borttagen.</translation>
     </message>
     <message>
         <source>Dimension style &quot;%1&quot; left as it was.</source>
-        <translation type="unfinished">El estilo de cota &quot;%1&quot; no se ha cambiado.</translation>
+        <translation>Måttstilen &quot;%1&quot; lämnad oförändrad.</translation>
     </message>
     <message>
         <source>Dimension style &quot;%1&quot; not found.</source>
-        <translation type="unfinished">No se ha encontrado el estilo de cota &quot;%1&quot;.</translation>
+        <translation>Måttstilen &quot;%1&quot; hittades inte.</translation>
     </message>
     <message>
         <source>Dimension style &quot;%1&quot; renamed to &quot;%2&quot;.</source>
-        <translation type="unfinished">Estilo de cota &quot;%1&quot; renombrado como &quot;%2&quot;.</translation>
+        <translation>Måttstilen &quot;%1&quot; omdöpt till &quot;%2&quot;.</translation>
     </message>
     <message>
         <source>Dimension style &quot;%1&quot; was not deleted: Standard, the current style and a style in use stay.</source>
-        <translation type="unfinished">No se ha suprimido el estilo de cota &quot;%1&quot;: Standard, el estilo actual y los estilos en uso se conservan.</translation>
+        <translation>Måttstilen &quot;%1&quot; togs inte bort. Standard, aktuell stil och stilar som används behålls.</translation>
     </message>
     <message>
         <source>Dimension styles (*.dim);;All files (*)</source>
-        <translation type="unfinished">Estilos de cota (*.dim);;Todos los archivos (*)</translation>
+        <translation>Måttstilar (*.dim);;Alla filer (*)</translation>
     </message>
     <message>
         <source>Dimension styles to export &lt;*&gt;: </source>
-        <translation type="unfinished">Estilos de cota que exportar &lt;*&gt;: </translation>
+        <translation>Måttstilar att exportera &lt;*&gt;: </translation>
     </message>
     <message>
         <source>Dimension the selected geometry at once: a chain, staggered, from a baseline, ordinates, radii or diameters.</source>
@@ -6160,7 +6160,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>Direction for angle 0:</source>
-        <translation type="unfinished">Dirección del ángulo 0:</translation>
+        <translation>Riktning för vinkel 0:</translation>
     </message>
     <message>
         <source>Discard test changes and return to the Block Editor.</source>
@@ -6168,19 +6168,19 @@ tillstånd</translation>
     </message>
     <message>
         <source>Display grid beyond Limits [Yes/No] &lt;</source>
-        <translation type="unfinished">Mostrar rejilla más allá de los límites [Sí/No] &lt;</translation>
+        <translation>Visa rutnät bortom gränserna [Yes/No] &lt;</translation>
     </message>
     <message>
         <source>Display grid beyond Limits [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">Mostrar rejilla más allá de los límites [Sí/No] &lt;No&gt;: </translation>
+        <translation>Visa rutnät bortom gränserna [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Display grid beyond Limits [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">Mostrar rejilla más allá de los límites [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>Visa rutnät bortom gränserna [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>Display text backwards? [Yes/No] &lt;N&gt;: </source>
-        <translation type="unfinished">¿Mostrar el texto al revés? [Sí/No] &lt;N&gt;: </translation>
+        <translation>Visa text baklänges? [Yes/No] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>Display text upside-down? [Yes/No] &lt;N&gt;: </source>
