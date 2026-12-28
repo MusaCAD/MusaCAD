@@ -16330,207 +16330,207 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>VPFRZNEW record malformed</source>
-        <translation type="unfinished">Registro VPFRZNEW mal formado</translation>
+        <translation>Ogiltig VPFRZNEW-post</translation>
     </message>
     <message>
         <source>VPLAYER: %1 in %2 viewport(s) (no change)%3.</source>
-        <translation type="unfinished">VPLAYER: %1 en %2 ventana(s) gráfica(s) (sin cambios)%3.</translation>
+        <translation>VPLAYER: %1 i %2 visningsportar (ingen ändring)%3.</translation>
     </message>
     <message>
         <source>VPLAYER: %1 in %2 viewport(s)%3.</source>
-        <translation type="unfinished">VPLAYER: %1 en %2 ventana(s) gráfica(s)%3.</translation>
+        <translation>VPLAYER: %1 i %2 visningsportar%3.</translation>
     </message>
     <message>
         <source>VPLAYER: no current viewport -- MSPACE into one, or answer All / Select.</source>
-        <translation type="unfinished">VPLAYER: no hay ventana gráfica actual -- entre en una con MSPACE o responda Todo / Designar.</translation>
+        <translation>VPLAYER: ingen aktuell visningsport. Kör MSPACE i en eller svara All / Select.</translation>
     </message>
     <message>
         <source>VPLAYER: no layers to change%1.</source>
-        <translation type="unfinished">VPLAYER: no hay capas que cambiar%1.</translation>
+        <translation>VPLAYER: inga lager att ändra%1.</translation>
     </message>
     <message>
         <source>VPLAYER: no layers to freeze%1.</source>
-        <translation type="unfinished">VPLAYER: no hay capas que inutilizar%1.</translation>
+        <translation>VPLAYER: inga lager att frysa%1.</translation>
     </message>
     <message>
         <source>VPLAYER: no layers to thaw%1.</source>
-        <translation type="unfinished">VPLAYER: no hay capas que reutilizar%1.</translation>
+        <translation>VPLAYER: inga lager att tina%1.</translation>
     </message>
     <message>
         <source>VPLAYER: no viewport there.</source>
-        <translation type="unfinished">VPLAYER: no hay ninguna ventana gráfica ahí.</translation>
+        <translation>VPLAYER: ingen visningsport där.</translation>
     </message>
     <message>
         <source>VPLOCKED record malformed</source>
-        <translation type="unfinished">Registro VPLOCKED mal formado</translation>
+        <translation>Ogiltig VPLOCKED-post</translation>
     </message>
     <message>
         <source>VPORTCFG without VPORTSAVE</source>
-        <translation type="unfinished">VPORTCFG sin VPORTSAVE</translation>
+        <translation>VPORTCFG utan VPORTSAVE</translation>
     </message>
     <message>
         <source>VPORTS %1</source>
-        <translation type="unfinished">VPORTS %1</translation>
+        <translation>VPORTS %1</translation>
     </message>
     <message>
         <source>VPORTS tiles the model-space window; a layout has MVIEW viewports instead.</source>
-        <translation type="unfinished">VPORTS divide en mosaico la ventana del espacio modelo; una presentación tiene ventanas MVIEW.</translation>
+        <translation>VPORTS delar modellutrymmets fönster i rutor. En layout har i stället visningsportar från MVIEW.</translation>
     </message>
     <message>
         <source>VPORTS: a configuration needs a name.</source>
-        <translation type="unfinished">VPORTS: una configuración necesita un nombre.</translation>
+        <translation>VPORTS: en konfiguration behöver ett namn.</translation>
     </message>
     <message>
         <source>VPSCALE works on a layout: select a viewport there.</source>
-        <translation type="unfinished">VPSCALE funciona en una presentación: designe allí una ventana gráfica.</translation>
+        <translation>VPSCALE fungerar på en layout. Välj en visningsport där.</translation>
     </message>
     <message>
         <source>VPSHAPE record malformed</source>
-        <translation type="unfinished">Registro VPSHAPE mal formado</translation>
+        <translation>Ogiltig VPSHAPE-post</translation>
     </message>
     <message>
         <source>Valid hatch boundary not found.</source>
-        <translation type="unfinished">No se ha encontrado un contorno de sombreado válido.</translation>
+        <translation>Ingen giltig skrafferingens gräns hittades.</translation>
     </message>
     <message>
         <source>Value must be greater than the inside diameter.</source>
-        <translation type="unfinished">El valor debe ser mayor que el diámetro interior.</translation>
+        <translation>Värdet måste vara större än innerdiametern.</translation>
     </message>
     <message>
         <source>Value must be positive and nonzero.</source>
-        <translation type="unfinished">El valor debe ser positivo y distinto de cero.</translation>
+        <translation>Värdet måste vara positivt och skilt från noll.</translation>
     </message>
     <message>
         <source>Value must be positive or zero.</source>
-        <translation type="unfinished">El valor debe ser positivo o cero.</translation>
+        <translation>Värdet måste vara positivt eller noll.</translation>
     </message>
     <message>
         <source>Value must be positive.</source>
-        <translation type="unfinished">El valor debe ser positivo.</translation>
+        <translation>Värdet måste vara positivt.</translation>
     </message>
     <message>
         <source>Value must not be zero.</source>
-        <translation type="unfinished">El valor no debe ser cero.</translation>
+        <translation>Värdet får inte vara noll.</translation>
     </message>
     <message>
         <source>Value out of range for %1.</source>
-        <translation type="unfinished">Valor fuera de rango para %1.</translation>
+        <translation>Värdet ligger utanför intervallet för %1.</translation>
     </message>
     <message>
         <source>Verify each name to be purged? [Yes/No] &lt;Y&gt;: </source>
-        <translation type="unfinished">¿Verificar cada nombre que se va a limpiar? [Sí/No] &lt;S&gt;: </translation>
+        <translation>Kontrollera varje namn som ska rensas bort? [Yes/No] &lt;Y&gt;: </translation>
     </message>
     <message>
         <source>Vertex added.</source>
-        <translation type="unfinished">Vértice añadido.</translation>
+        <translation>Hörnpunkt tillagd.</translation>
     </message>
     <message>
         <source>Vertex deleted.</source>
-        <translation type="unfinished">Vértice suprimido.</translation>
+        <translation>Hörnpunkt raderad.</translation>
     </message>
     <message>
         <source>Vertex inserted.</source>
-        <translation type="unfinished">Vértice insertado.</translation>
+        <translation>Hörnpunkt infogad.</translation>
     </message>
     <message>
         <source>Vertex moved.</source>
-        <translation type="unfinished">Vértice desplazado.</translation>
+        <translation>Hörnpunkt flyttad.</translation>
     </message>
     <message>
         <source>Vertex removed.</source>
-        <translation type="unfinished">Vértice eliminado.</translation>
+        <translation>Hörnpunkt borttagen.</translation>
     </message>
     <message>
         <source>Vertical distance</source>
-        <translation type="unfinished">Distancia vertical</translation>
+        <translation>Vertikalt avstånd</translation>
     </message>
     <message>
         <source>Vertical? [Yes/No] &lt;N&gt;: </source>
-        <translation type="unfinished">¿Vertical? [Sí/No] &lt;N&gt;: </translation>
+        <translation>Vertikal? [Yes/No] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>View &quot;%1&quot; deleted.</source>
-        <translation type="unfinished">Vista &quot;%1&quot; suprimida.</translation>
+        <translation>Vyn &quot;%1&quot; borttagen.</translation>
     </message>
     <message>
         <source>View &quot;%1&quot; not found.</source>
-        <translation type="unfinished">No se encuentra la vista &quot;%1&quot;.</translation>
+        <translation>Vyn &quot;%1&quot; hittades inte.</translation>
     </message>
     <message>
         <source>View &quot;%1&quot; restored.</source>
-        <translation type="unfinished">Vista &quot;%1&quot; restablecida.</translation>
+        <translation>Vyn &quot;%1&quot; återställd.</translation>
     </message>
     <message>
         <source>View &quot;%1&quot; saved.</source>
-        <translation type="unfinished">Vista &quot;%1&quot; guardada.</translation>
+        <translation>Vyn &quot;%1&quot; sparad.</translation>
     </message>
     <message>
         <source>Viewport clipped to the boundary.</source>
-        <translation type="unfinished">Ventana gráfica delimitada por el contorno.</translation>
+        <translation>Visningsporten klippt till gränsen.</translation>
     </message>
     <message>
         <source>Viewport configuration &quot;%1&quot; deleted.</source>
-        <translation type="unfinished">Configuración de ventanas gráficas &quot;%1&quot; suprimida.</translation>
+        <translation>Visningsportskonfigurationen &quot;%1&quot; borttagen.</translation>
     </message>
     <message>
         <source>Viewport configuration &quot;%1&quot; restored.</source>
-        <translation type="unfinished">Configuración de ventanas gráficas &quot;%1&quot; restablecida.</translation>
+        <translation>Visningsportskonfigurationen &quot;%1&quot; återställd.</translation>
     </message>
     <message>
         <source>Viewport configuration &quot;%1&quot; saved.</source>
-        <translation type="unfinished">Configuración de ventanas gráficas &quot;%1&quot; guardada.</translation>
+        <translation>Visningsportskonfigurationen &quot;%1&quot; sparad.</translation>
     </message>
     <message>
         <source>Viewport created (the model is empty).</source>
-        <translation type="unfinished">Ventana gráfica creada (el modelo está vacío).</translation>
+        <translation>Visningsport skapad (modellen är tom).</translation>
     </message>
     <message>
         <source>Viewport created showing the whole model at %1 mm/unit.</source>
-        <translation type="unfinished">Ventana gráfica creada que muestra todo el modelo a %1 mm/unidad.</translation>
+        <translation>Visningsport skapad som visar hela modellen vid %1 mm/enhet.</translation>
     </message>
     <message>
         <source>Viewport locked: its scale and view stay.</source>
-        <translation type="unfinished">Ventana gráfica bloqueada: su escala y vista se mantienen.</translation>
+        <translation>Visningsport låst. Skalan och vyn behålls.</translation>
     </message>
     <message>
         <source>Viewport off.</source>
-        <translation type="unfinished">Ventana gráfica desactivada.</translation>
+        <translation>Visningsport av.</translation>
     </message>
     <message>
         <source>Viewport on.</source>
-        <translation type="unfinished">Ventana gráfica activada.</translation>
+        <translation>Visningsport på.</translation>
     </message>
     <message>
         <source>Viewport unlocked.</source>
-        <translation type="unfinished">Ventana gráfica desbloqueada.</translation>
+        <translation>Visningsport upplåst.</translation>
     </message>
     <message>
         <source>Viewport updated.</source>
-        <translation type="unfinished">Ventana gráfica actualizada.</translation>
+        <translation>Visningsport uppdaterad.</translation>
     </message>
     <message>
         <source>Viewport view locking [ON/OFF] &lt;ON&gt;: </source>
-        <translation type="unfinished">Bloqueo de la vista de la ventana gráfica [ACT/DES] &lt;ACT&gt;: </translation>
+        <translation>Lås visningsportens vy [ON/OFF] &lt;ON&gt;: </translation>
     </message>
     <message>
         <source>Visibility state &quot;%1&quot; deleted.</source>
-        <translation type="unfinished">Estado de visibilidad &quot;%1&quot; suprimido.</translation>
+        <translation>Synlighetstillståndet &quot;%1&quot; borttaget.</translation>
     </message>
     <message>
         <source>Visibility state &quot;%1&quot; is current.</source>
-        <translation type="unfinished">El estado de visibilidad &quot;%1&quot; es el actual.</translation>
+        <translation>Synlighetstillståndet &quot;%1&quot; är aktuellt.</translation>
     </message>
     <message>
         <source>Visibility state renamed to &quot;%1&quot;.</source>
-        <translation type="unfinished">Estado de visibilidad renombrado a &quot;%1&quot;.</translation>
+        <translation>Synlighetstillståndet omdöpt till &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Wblock: could not write %1: %2</source>
-        <translation type="unfinished">Wblock: no se ha podido escribir %1: %2</translation>
+        <translation>Wblock: kunde inte skriva %1: %2</translation>
     </message>
     <message>
         <source>Weld All</source>
-        <translation type="unfinished">Soldar todo</translation>
+        <translation>Sammanfoga alla</translation>
     </message>
     <message>
         <source>What joins a polyline&apos;s segments where an offset has parted them: 0 extend, 1 arc, 2 bevel.</source>
@@ -16606,27 +16606,27 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>Wipeout created.</source>
-        <translation type="unfinished">Cobertura creada.</translation>
+        <translation>Täckning skapad.</translation>
     </message>
     <message>
         <source>Wipeout frames off.</source>
-        <translation type="unfinished">Marcos de cobertura desactivados.</translation>
+        <translation>Täckningsramar av.</translation>
     </message>
     <message>
         <source>Wipeout frames on.</source>
-        <translation type="unfinished">Marcos de cobertura activados.</translation>
+        <translation>Täckningsramar på.</translation>
     </message>
     <message>
         <source>Wipeout frames shown, not plotted.</source>
-        <translation type="unfinished">Marcos de cobertura visibles, sin trazar.</translation>
+        <translation>Täckningsramar visas men plottas inte.</translation>
     </message>
     <message>
         <source>Wipeout: select a closed polyline.</source>
-        <translation type="unfinished">Cobertura: designe una polilínea cerrada.</translation>
+        <translation>Täckning: välj en sluten polylinje.</translation>
     </message>
     <message>
         <source>Wipeout: that polyline has too few vertices.</source>
-        <translation type="unfinished">Cobertura: esa polilínea tiene muy pocos vértices.</translation>
+        <translation>Täckning: polylinjen har för få hörnpunkter.</translation>
     </message>
     <message>
         <source>Work out the fields in the selected objects again.</source>
@@ -16634,19 +16634,19 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>Workspace &quot;%1&quot; already exists.</source>
-        <translation type="unfinished">El espacio de trabajo &quot;%1&quot; ya existe.</translation>
+        <translation>Arbetsytan &quot;%1&quot; finns redan.</translation>
     </message>
     <message>
         <source>Workspace &quot;%1&quot; already exists. Replace it? [Yes/No] &lt;N&gt;: </source>
-        <translation type="unfinished">El espacio de trabajo &quot;%1&quot; ya existe. ¿Desea reemplazarlo? [Sí/No] &lt;N&gt;: </translation>
+        <translation>Arbetsytan &quot;%1&quot; finns redan. Ersätta den? [Yes/No] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>Workspace &quot;%1&quot; not found.</source>
-        <translation type="unfinished">No se encuentra el espacio de trabajo &quot;%1&quot;.</translation>
+        <translation>Arbetsytan &quot;%1&quot; hittades inte.</translation>
     </message>
     <message>
         <source>Workspaces:</source>
-        <translation type="unfinished">Espacios de trabajo:</translation>
+        <translation>Arbetsytor:</translation>
     </message>
     <message>
         <source>Write a block, or the whole drawing, to a .musa file.</source>
@@ -16662,7 +16662,7 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>Write failed: %1</source>
-        <translation type="unfinished">Error de escritura: %1</translation>
+        <translation>Skrivning misslyckades: %1</translation>
     </message>
     <message>
         <source>Write the attribute values of block references to a tab-separated file, for a spreadsheet.</source>
@@ -16674,147 +16674,147 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>Wrote %1 object to %2.</source>
-        <translation type="unfinished">Se ha escrito %1 objeto en %2.</translation>
+        <translation>Skrev %1 objekt till %2.</translation>
     </message>
     <message>
         <source>Wrote %1 objects to %2.</source>
-        <translation type="unfinished">Se han escrito %1 objetos en %2.</translation>
+        <translation>Skrev %1 objekt till %2.</translation>
     </message>
     <message>
         <source>XCLIP: no clipping boundary on what is selected.</source>
-        <translation type="unfinished">XCLIP: lo designado no tiene contorno delimitador.</translation>
+        <translation>XCLIP: den valda referensen saknar klippgräns.</translation>
     </message>
     <message>
         <source>XCLIP: nothing to clip.</source>
-        <translation type="unfinished">XCLIP: no hay nada que delimitar.</translation>
+        <translation>XCLIP: inget att klippa.</translation>
     </message>
     <message>
         <source>XCLIP: select a block reference or an xref.</source>
-        <translation type="unfinished">XCLIP: designe una referencia a bloque o una referencia externa.</translation>
+        <translation>XCLIP: välj en blockreferens eller extern referens.</translation>
     </message>
     <message>
         <source>XCLIP: select a polyline.</source>
-        <translation type="unfinished">XCLIP: designe una polilínea.</translation>
+        <translation>XCLIP: välj en polylinje.</translation>
     </message>
     <message>
         <source>XCLIP: the boundary must have an area and not cross itself.</source>
-        <translation type="unfinished">XCLIP: el contorno debe tener área y no cruzarse consigo mismo.</translation>
+        <translation>XCLIP: gränsen måste ha en area och får inte korsa sig själv.</translation>
     </message>
     <message>
         <source>XLINE record malformed</source>
-        <translation type="unfinished">Registro XLINE mal formado</translation>
+        <translation>Ogiltig XLINE-post</translation>
     </message>
     <message>
         <source>XREF: %1</source>
-        <translation type="unfinished">XREF: %1</translation>
+        <translation>XREF: %1</translation>
     </message>
     <message>
         <source>XREF: %1: %2 (last read copy kept).</source>
-        <translation type="unfinished">XREF: %1: %2 (se conserva la última copia leída).</translation>
+        <translation>XREF: %1: %2 (senast lästa kopia behålls).</translation>
     </message>
     <message>
         <source>XREF: &quot;%1&quot; is unloaded. Reload or detach it first.</source>
-        <translation type="unfinished">XREF: &quot;%1&quot; está descargada. Recárguela o desenlácela primero.</translation>
+        <translation>XREF: &quot;%1&quot; är avlastad. Läs in den igen eller koppla från den först.</translation>
     </message>
     <message>
         <source>XREF: a block named &quot;%1&quot; already exists in this drawing.</source>
-        <translation type="unfinished">XREF: ya existe un bloque llamado &quot;%1&quot; en este dibujo.</translation>
+        <translation>XREF: ett block med namnet &quot;%1&quot; finns redan i ritningen.</translation>
     </message>
     <message>
         <source>XREF: cannot read &quot;%1&quot;.</source>
-        <translation type="unfinished">XREF: no se puede leer &quot;%1&quot;.</translation>
+        <translation>XREF: kan inte läsa &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>XREF: no xref named &quot;%1&quot;.</source>
-        <translation type="unfinished">XREF: no hay ninguna referencia externa llamada &quot;%1&quot;.</translation>
+        <translation>XREF: ingen extern referens med namnet &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>XREF: not in this drawing&apos;s folder, so the path stays: %1.</source>
-        <translation type="unfinished">XREF: no está en la carpeta de este dibujo, así que la ruta se mantiene: %1.</translation>
+        <translation>XREF: finns inte i ritningens mapp, så sökvägen behålls: %1.</translation>
     </message>
     <message>
         <source>XREF: nothing to change.</source>
-        <translation type="unfinished">XREF: no hay nada que cambiar.</translation>
+        <translation>XREF: inget att ändra.</translation>
     </message>
     <message>
         <source>XREF: save the drawing first, so that it has a folder.</source>
-        <translation type="unfinished">XREF: guarde primero el dibujo para que tenga una carpeta.</translation>
+        <translation>XREF: spara först ritningen så att den får en mapp.</translation>
     </message>
     <message>
         <source>XREFPATH outside a block</source>
-        <translation type="unfinished">XREFPATH fuera de un bloque</translation>
+        <translation>XREFPATH utanför ett block</translation>
     </message>
     <message>
         <source>Xref &quot;%1&quot; attached from &quot;%2&quot; as an overlay.</source>
-        <translation type="unfinished">Referencia externa &quot;%1&quot; enlazada desde &quot;%2&quot; como superposición.</translation>
+        <translation>Extern referens &quot;%1&quot; bifogad från &quot;%2&quot; som överlägg.</translation>
     </message>
     <message>
         <source>Xref &quot;%1&quot; attached from &quot;%2&quot;.</source>
-        <translation type="unfinished">Referencia externa &quot;%1&quot; enlazada desde &quot;%2&quot;.</translation>
+        <translation>Extern referens &quot;%1&quot; bifogad från &quot;%2&quot;.</translation>
     </message>
     <message>
         <source>Xref &quot;%1&quot; attached from &quot;%2&quot;; it stays an attachment.</source>
-        <translation type="unfinished">Referencia externa &quot;%1&quot; enlazada desde &quot;%2&quot;; sigue como enlace.</translation>
+        <translation>Extern referens &quot;%1&quot; bifogad från &quot;%2&quot;. Den förblir en bilaga.</translation>
     </message>
     <message>
         <source>Xref &quot;%1&quot; attached from &quot;%2&quot;; it stays an overlay.</source>
-        <translation type="unfinished">Referencia externa &quot;%1&quot; enlazada desde &quot;%2&quot;; sigue como superposición.</translation>
+        <translation>Extern referens &quot;%1&quot; bifogad från &quot;%2&quot;. Den förblir ett överlägg.</translation>
     </message>
     <message>
         <source>Xref &quot;%1&quot; detached (%2 reference(s) erased).</source>
-        <translation type="unfinished">Referencia externa &quot;%1&quot; desenlazada (referencias borradas: %2).</translation>
+        <translation>Extern referens &quot;%1&quot; frånkopplad (%2 referenser raderade).</translation>
     </message>
     <message>
         <source>Xref &quot;%1&quot; is now read from &quot;%2&quot;.</source>
-        <translation type="unfinished">La referencia externa &quot;%1&quot; ahora se lee de &quot;%2&quot;.</translation>
+        <translation>Extern referens &quot;%1&quot; läses nu från &quot;%2&quot;.</translation>
     </message>
     <message>
         <source>Xref layers are set through the xref, not here yet.</source>
-        <translation type="unfinished">Las capas de referencias externas se definen en la propia referencia, todavía no aquí.</translation>
+        <translation>Lager för externa referenser ställs in via referensen, ännu inte här.</translation>
     </message>
     <message>
         <source>Xrefs: %1</source>
-        <translation type="unfinished">Referencias externas: %1</translation>
+        <translation>Externa referenser: %1</translation>
     </message>
     <message>
         <source>You are about to delete layer %1 from this drawing.</source>
-        <translation type="unfinished">Está a punto de suprimir la capa %1 de este dibujo.</translation>
+        <translation>Du är på väg att radera lager %1 från ritningen.</translation>
     </message>
     <message>
         <source>You are about to delete the layers picked from this drawing.</source>
-        <translation type="unfinished">Está a punto de suprimir las capas designadas de este dibujo.</translation>
+        <translation>Du är på väg att radera de valda lagren från ritningen.</translation>
     </message>
     <message>
         <source>You are about to merge %1 into %2.</source>
-        <translation type="unfinished">Está a punto de fusionar %1 con %2.</translation>
+        <translation>Du är på väg att sammanfoga %1 med %2.</translation>
     </message>
     <message>
         <source>You are about to merge %1 layer(s) into %2.</source>
-        <translation type="unfinished">Está a punto de fusionar %1 capa(s) con %2.</translation>
+        <translation>Du är på väg att sammanfoga %1 lager med %2.</translation>
     </message>
     <message>
         <source>ZERO-LENGTH GEOMETRY</source>
-        <translation type="unfinished">GEOMETRÍA DE LONGITUD CERO</translation>
+        <translation>GEOMETRI MED NOLLLÄNGD</translation>
     </message>
     <message>
         <source>Zero displacement: nothing to stretch.</source>
-        <translation type="unfinished">Desplazamiento cero: no hay nada que estirar.</translation>
+        <translation>Ingen förskjutning. Inget att sträcka.</translation>
     </message>
     <message>
         <source>Zero suppression: 4 leading, 8 trailing</source>
-        <translation type="unfinished">Supresión de ceros: 4 iniciales, 8 finales</translation>
+        <translation>Nollundertryckning: 4 inledande, 8 avslutande</translation>
     </message>
     <message>
         <source>Zoom %1.</source>
-        <translation type="unfinished">Zoom %1.</translation>
+        <translation>Zooma %1.</translation>
     </message>
     <message>
         <source>Zoom %1x.</source>
-        <translation type="unfinished">Zoom %1x.</translation>
+        <translation>Zooma %1x.</translation>
     </message>
     <message>
         <source>Zoom extents.</source>
-        <translation type="unfinished">Zoom extensión.</translation>
+        <translation>Zooma till utsträckningen.</translation>
     </message>
     <message>
         <source>Zoom in or out to change the view magnification.</source>
@@ -16830,11 +16830,11 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>[Bottomleft/bottomRight/topLeft/topRight/Center] &lt;Bottomleft&gt;: </source>
-        <translation type="unfinished">[Abajoizquierda/abajoDerecha/arribaIzquierda/arribaderEcha/Centro] &lt;Abajoizquierda&gt;: </translation>
+        <translation>[Bottomleft/bottomRight/topLeft/topRight/Center] &lt;Bottomleft&gt;: </translation>
     </message>
     <message>
         <source>[Use current origin/Set new origin/Default to boundary extents] &lt;Use current origin&gt;: </source>
-        <translation type="unfinished">[Usar origen actual/Definir nuevo origen/Por defecto en la extensión del contorno] &lt;Usar origen actual&gt;: </translation>
+        <translation>[Use current origin/Set new origin/Default to boundary extents] &lt;Use current origin&gt;: </translation>
     </message>
     <message>
         <source>[file not found: %1]</source>
