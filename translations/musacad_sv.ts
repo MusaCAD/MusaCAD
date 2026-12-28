@@ -15852,23 +15852,23 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The style is annotative.</source>
-        <translation type="unfinished">El estilo es anotativo.</translation>
+        <translation>Stilen är annotativ.</translation>
     </message>
     <message>
         <source>The style is not annotative.</source>
-        <translation type="unfinished">El estilo no es anotativo.</translation>
+        <translation>Stilen är inte annotativ.</translation>
     </message>
     <message>
         <source>The tangent needs a point away from the spline&apos;s end.</source>
-        <translation type="unfinished">La tangente necesita un punto separado del extremo de la spline.</translation>
+        <translation>Tangenten kräver en punkt skild från splinens ändpunkt.</translation>
     </message>
     <message>
         <source>The three points are in a line: a straight segment is used.</source>
-        <translation type="unfinished">Los tres puntos están en línea: se usa un segmento recto.</translation>
+        <translation>De tre punkterna ligger på en linje. Ett rakt segment används.</translation>
     </message>
     <message>
         <source>The through point must differ from the first point.</source>
-        <translation type="unfinished">El punto a atravesar debe ser distinto del primer punto.</translation>
+        <translation>Genomgångspunkten måste skilja sig från den första punkten.</translation>
     </message>
     <message>
         <source>The transparency new objects take: ByLayer, ByBlock, or 0 to 90 percent.</source>
@@ -15876,35 +15876,35 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The two directions are opposite: no bisector.</source>
-        <translation type="unfinished">Las dos direcciones son opuestas: no hay bisectriz.</translation>
+        <translation>De två riktningarna är motsatta. Ingen bisektris finns.</translation>
     </message>
     <message>
         <source>The two edge endpoints must differ.</source>
-        <translation type="unfinished">Los dos puntos finales del lado deben ser distintos.</translation>
+        <translation>De två kanternas ändpunkter måste skilja sig åt.</translation>
     </message>
     <message>
         <source>The two endpoints must differ.</source>
-        <translation type="unfinished">Los dos puntos finales deben ser distintos.</translation>
+        <translation>De två ändpunkterna måste skilja sig åt.</translation>
     </message>
     <message>
         <source>The two ends meet; there is nothing to blend.</source>
-        <translation type="unfinished">Los dos extremos se tocan; no hay nada que fundir.</translation>
+        <translation>De två ändarna möts. Det finns inget att sammanfoga med en övergång.</translation>
     </message>
     <message>
         <source>The two points are the same; specify a second point.</source>
-        <translation type="unfinished">Los dos puntos son iguales; precise un segundo punto.</translation>
+        <translation>De två punkterna är samma. Ange en andra punkt.</translation>
     </message>
     <message>
         <source>The two points must be further apart than the break symbol.</source>
-        <translation type="unfinished">Los dos puntos deben estar más separados que el símbolo de ruptura.</translation>
+        <translation>Avståndet mellan punkterna måste vara större än avbrottssymbolen.</translation>
     </message>
     <message>
         <source>The two points must not be the same.</source>
-        <translation type="unfinished">Los dos puntos no deben ser iguales.</translation>
+        <translation>De två punkterna får inte vara samma.</translation>
     </message>
     <message>
         <source>The two points of the tangent vector must differ.</source>
-        <translation type="unfinished">Los dos puntos del vector tangente deben ser distintos.</translation>
+        <translation>Tangentvektorns två punkter måste skilja sig åt.</translation>
     </message>
     <message>
         <source>The units a unitless drawing inserted or attached is taken to be in.</source>
@@ -15916,23 +15916,23 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The upper right corner must be above and to the right of the lower left.</source>
-        <translation type="unfinished">La esquina superior derecha debe estar arriba y a la derecha de la inferior izquierda.</translation>
+        <translation>Det övre högra hörnet måste ligga ovanför och till höger om det nedre vänstra.</translation>
     </message>
     <message>
         <source>The value of &quot;%1&quot; must be more than 0.</source>
-        <translation type="unfinished">El valor de &quot;%1&quot; debe ser mayor que 0.</translation>
+        <translation>Värdet på &quot;%1&quot; måste vara större än 0.</translation>
     </message>
     <message>
         <source>The value was not changed: the constraints cannot be satisfied with it.</source>
-        <translation type="unfinished">No se ha cambiado el valor: las restricciones no pueden cumplirse con él.</translation>
+        <translation>Värdet ändrades inte. Villkoren kan inte uppfyllas med det.</translation>
     </message>
     <message>
         <source>The view stays level: it does not turn to a turned UCS.</source>
-        <translation type="unfinished">La vista sigue derecha: no gira con un SCP girado.</translation>
+        <translation>Vyn förblir vågrät. Den roteras inte med ett roterat UCS.</translation>
     </message>
     <message>
         <source>The viewport is a rectangle again.</source>
-        <translation type="unfinished">La ventana gráfica vuelve a ser un rectángulo.</translation>
+        <translation>Visningsporten är åter en rektangel.</translation>
     </message>
     <message>
         <source>The width new polylines start with.</source>
@@ -15940,63 +15940,63 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The xrefs are unloaded. XREF Reload with a name loads one again.</source>
-        <translation type="unfinished">Las referencias externas están descargadas. XREF Recargar con un nombre vuelve a cargar una.</translation>
+        <translation>De externa referenserna är avlastade. Kör XREF Reload med ett namn för att läsa in en igen.</translation>
     </message>
     <message>
         <source>There are no changes to go to. COMPARE shows them.</source>
-        <translation type="unfinished">No hay cambios a los que ir. COMPARE los muestra.</translation>
+        <translation>Det finns inga ändringar att gå till. COMPARE visar dem.</translation>
     </message>
     <message>
         <source>There are no parameters.</source>
-        <translation type="unfinished">No hay parámetros.</translation>
+        <translation>Det finns inga parametrar.</translation>
     </message>
     <message>
         <source>There is a parameter of that name already.</source>
-        <translation type="unfinished">Ya hay un parámetro con ese nombre.</translation>
+        <translation>Det finns redan en parameter med det namnet.</translation>
     </message>
     <message>
         <source>There is already a dimension style called &quot;%1&quot;.</source>
-        <translation type="unfinished">Ya existe un estilo de cota llamado &quot;%1&quot;.</translation>
+        <translation>Det finns redan en måttstil som heter &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>There is already a visibility state named &quot;%1&quot;.</source>
-        <translation type="unfinished">Ya existe un estado de visibilidad llamado &quot;%1&quot;.</translation>
+        <translation>Det finns redan ett synlighetstillstånd med namnet &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>There is no dynamic UCS here; the grid stays on the world&apos;s axes.</source>
-        <translation type="unfinished">Aquí no hay SCP dinámico; la rejilla permanece en los ejes universales.</translation>
+        <translation>Det finns inget dynamiskt UCS här. Rutnätet följer världskoordinaternas axlar.</translation>
     </message>
     <message>
         <source>There is no parameter named &quot;%1&quot;.</source>
-        <translation type="unfinished">No hay ningún parámetro llamado &quot;%1&quot;.</translation>
+        <translation>Det finns ingen parameter med namnet &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>There is no property &quot;%1&quot;; ? lists them.</source>
-        <translation type="unfinished">No hay ninguna propiedad &quot;%1&quot;; ? las muestra.</translation>
+        <translation>Det finns ingen egenskap &quot;%1&quot;. ? listar dem.</translation>
     </message>
     <message>
         <source>This group is selectable. Do you want to change it? [Yes/No] &lt;N&gt;: </source>
-        <translation type="unfinished">Este grupo es seleccionable. ¿Desea cambiarlo? [Sí/No] &lt;N&gt;: </translation>
+        <translation>Gruppen är valbar. Vill du ändra det? [Yes/No] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>This is not a plot style table (.ctb or .stb).</source>
-        <translation type="unfinished">Esto no es una tabla de estilos de trazado (.ctb o .stb).</translation>
+        <translation>Det här är ingen plottningsstilstabell (.ctb eller .stb).</translation>
     </message>
     <message>
         <source>This is the source of an array: ARRAYEDIT changes its numbers, and it takes no parameters of its own.</source>
-        <translation type="unfinished">Este es el origen de una matriz: ARRAYEDIT cambia sus números, y no admite parámetros propios.</translation>
+        <translation>Det här är källan till en matris. ARRAYEDIT ändrar dess antal, och källan har inga egna parametrar.</translation>
     </message>
     <message>
         <source>Those have no names to change here: the drawing has none of its own.</source>
-        <translation type="unfinished">Aquí no hay nombres que cambiar para esos elementos: el dibujo no tiene ninguno propio.</translation>
+        <translation>De har inga namn att ändra här. Ritningen har inga egna namn.</translation>
     </message>
     <message>
         <source>Those lines leave no centre line between them.</source>
-        <translation type="unfinished">Esas líneas no dejan una línea de eje entre ellas.</translation>
+        <translation>Dessa linjer lämnar ingen mittlinje mellan sig.</translation>
     </message>
     <message>
         <source>Those objects have that constraint already.</source>
-        <translation type="unfinished">Esos objetos ya tienen esa restricción.</translation>
+        <translation>Dessa objekt har redan det villkoret.</translation>
     </message>
     <message>
         <source>Tiled model-space viewports: split the current one in 2, 3 or 4; SIngle; Join; Save, Restore, Delete and ? for named configurations.</source>
@@ -16009,32 +16009,32 @@ Author: %3
 Keywords: %4
 Comments: %5
 Hyperlink base: %6</source>
-        <translation type="unfinished">Título: %1
-Asunto: %2
-Autor: %3
-Palabras clave: %4
-Comentarios: %5
-Base de hipervínculo: %6</translation>
+        <translation>Titel: %1
+Ämne: %2
+Författare: %3
+Nyckelord: %4
+Kommentarer: %5
+Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>Tolerance (e.g. %%c0.05 \U+24C2), or Enter to finish: </source>
-        <translation type="unfinished">Tolerancia (p. ej. %%c0.05 \U+24C2), o Intro para terminar: </translation>
+        <translation>Tolerans (t.ex. %%c0.05 \U+24C2) eller tryck på Retur för att slutföra: </translation>
     </message>
     <message>
         <source>Tolerance text height over the dimension text&apos;s</source>
-        <translation type="unfinished">Altura del texto de tolerancia respecto a la del texto de cota</translation>
+        <translation>Toleranstextens höjd relativt måtttextens</translation>
     </message>
     <message>
         <source>Tolerance, Copy and Block annotations are not available yet.</source>
-        <translation type="unfinished">Las anotaciones de Tolerancia, Copiar y Bloque aún no están disponibles.</translation>
+        <translation>Annoteringarna Tolerans, Copy och Block är ännu inte tillgängliga.</translation>
     </message>
     <message>
         <source>Too many array items. Increase the angle between items.</source>
-        <translation type="unfinished">Demasiados elementos en la matriz. Aumente el ángulo entre elementos.</translation>
+        <translation>För många matrisobjekt. Öka vinkeln mellan objekten.</translation>
     </message>
     <message>
         <source>Track point</source>
-        <translation type="unfinished">Punto de rastreo</translation>
+        <translation>Spårningspunkt</translation>
     </message>
     <message>
         <source>Trim everything crossing a cutting edge on one side of it.</source>
@@ -16046,59 +16046,59 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Trim: a circle needs two crossing edges to trim between.</source>
-        <translation type="unfinished">Recortar: un círculo necesita dos aristas que lo crucen para recortar entre ellas.</translation>
+        <translation>Trimma: en cirkel behöver två korsande kanter att trimma mellan.</translation>
     </message>
     <message>
         <source>Trim: a closed polyline needs two crossing edges to trim between.</source>
-        <translation type="unfinished">Recortar: una polilínea cerrada necesita dos aristas que la crucen para recortar entre ellas.</translation>
+        <translation>Trimma: en sluten polylinje behöver två korsande kanter att trimma mellan.</translation>
     </message>
     <message>
         <source>Trim: a closed spline needs two crossing edges to trim between.</source>
-        <translation type="unfinished">Recortar: una spline cerrada necesita dos aristas que la crucen para recortar entre ellas.</translation>
+        <translation>Trimma: en sluten spline behöver två korsande kanter att trimma mellan.</translation>
     </message>
     <message>
         <source>Trim: an ellipse needs two crossing edges to trim between.</source>
-        <translation type="unfinished">Recortar: una elipse necesita dos aristas que la crucen para recortar entre ellas.</translation>
+        <translation>Trimma: en ellips behöver två korsande kanter att trimma mellan.</translation>
     </message>
     <message>
         <source>Trim: no crossing edge found.</source>
-        <translation type="unfinished">Recortar: no se ha encontrado ninguna arista que cruce.</translation>
+        <translation>Trimma: ingen korsande kant hittades.</translation>
     </message>
     <message>
         <source>Trim: nothing under the pick.</source>
-        <translation type="unfinished">Recortar: no hay nada en el punto designado.</translation>
+        <translation>Trimma: inget under markören.</translation>
     </message>
     <message>
         <source>Trim: only lines, arcs, circles, ellipses, splines, polylines, construction lines and rays can be trimmed.</source>
-        <translation type="unfinished">Recortar: solo se pueden recortar líneas, arcos, círculos, elipses, splines, polilíneas, líneas auxiliares y rayos.</translation>
+        <translation>Trimma: endast linjer, bågar, cirklar, ellipser, splines, polylinjer, konstruktionslinjer och strålar kan trimmas.</translation>
     </message>
     <message>
         <source>Trim: that would remove the whole object -- use ERASE.</source>
-        <translation type="unfinished">Recortar: eso eliminaría todo el objeto -- use ERASE.</translation>
+        <translation>Trimma: det skulle ta bort hela objektet. Använd ERASE.</translation>
     </message>
     <message>
         <source>Trim: the %1 crosses nothing to trim.</source>
-        <translation type="unfinished">Recortar: %1 no cruza nada que recortar.</translation>
+        <translation>Trimma: %1 korsar inget att trimma.</translation>
     </message>
     <message>
         <source>Trimmed %1 object, deleted %2 with nothing to trim them to.</source>
-        <translation type="unfinished">Se ha recortado %1 objeto y suprimido %2 sin nada con que recortarlos.</translation>
+        <translation>Trimmade %1 objekt, raderade %2 utan något att trimma mot.</translation>
     </message>
     <message>
         <source>Trimmed %1 object.</source>
-        <translation type="unfinished">Se ha recortado %1 objeto.</translation>
+        <translation>Trimmade %1 objekt.</translation>
     </message>
     <message>
         <source>Trimmed %1 objects, deleted %2 with nothing to trim them to.</source>
-        <translation type="unfinished">Se han recortado %1 objetos y suprimido %2 sin nada con que recortarlos.</translation>
+        <translation>Trimmade %1 objekt, raderade %2 utan något att trimma mot.</translation>
     </message>
     <message>
         <source>Trimmed %1 objects.</source>
-        <translation type="unfinished">Se han recortado %1 objetos.</translation>
+        <translation>Trimmade %1 objekt.</translation>
     </message>
     <message>
         <source>Trimmed.</source>
-        <translation type="unfinished">Recortado.</translation>
+        <translation>Trimmat.</translation>
     </message>
     <message>
         <source>Try the current block in a temporary session without changing its definition.</source>
@@ -16106,15 +16106,15 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Turn adaptive behavior on [Yes/No] &lt;</source>
-        <translation type="unfinished">Activar comportamiento adaptativo [Sí/No] &lt;</translation>
+        <translation>Aktivera adaptivt beteende [Yes/No] &lt;</translation>
     </message>
     <message>
         <source>Turn adaptive behavior on [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">Activar comportamiento adaptativo [Sí/No] &lt;No&gt;: </translation>
+        <translation>Aktivera adaptivt beteende [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Turn adaptive behavior on [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">Activar comportamiento adaptativo [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>Aktivera adaptivt beteende [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>Turn back on the layers the last LAYISO turned off.</source>
@@ -16146,47 +16146,47 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Type = </source>
-        <translation type="unfinished">Tipo = </translation>
+        <translation>Typ = </translation>
     </message>
     <message>
         <source>Type = %1  Increment = %2  Tolerance = %3</source>
-        <translation type="unfinished">Tipo = %1  Incremento = %2  Tolerancia = %3</translation>
+        <translation>Typ = %1  Steg = %2  Tolerans = %3</translation>
     </message>
     <message>
         <source>Type = Path  Associative = No</source>
-        <translation type="unfinished">Tipo = Camino  Asociativa = No</translation>
+        <translation>Typ = Bana  Associativ = Nej</translation>
     </message>
     <message>
         <source>Type = Path  Associative = Yes</source>
-        <translation type="unfinished">Tipo = Camino  Asociativa = Sí</translation>
+        <translation>Typ = Bana  Associativ = Ja</translation>
     </message>
     <message>
         <source>Type = Polar  Associative = No</source>
-        <translation type="unfinished">Tipo = Polar  Asociativa = No</translation>
+        <translation>Typ = Polär  Associativ = Nej</translation>
     </message>
     <message>
         <source>Type = Polar  Associative = Yes</source>
-        <translation type="unfinished">Tipo = Polar  Asociativa = Sí</translation>
+        <translation>Typ = Polär  Associativ = Ja</translation>
     </message>
     <message>
         <source>Type = Rectangular  Associative = No</source>
-        <translation type="unfinished">Tipo = Rectangular  Asociativa = No</translation>
+        <translation>Typ = Rektangulär  Associativ = Nej</translation>
     </message>
     <message>
         <source>Type = Rectangular  Associative = Yes</source>
-        <translation type="unfinished">Tipo = Rectangular  Asociativa = Sí</translation>
+        <translation>Typ = Rektangulär  Associativ = Ja</translation>
     </message>
     <message>
         <source>UCS works in model space.</source>
-        <translation type="unfinished">SCP funciona en el espacio modelo.</translation>
+        <translation>UCS fungerar i modellutrymmet.</translation>
     </message>
     <message>
         <source>UCSICON needs the drawing window.</source>
-        <translation type="unfinished">UCSICON necesita la ventana de dibujo.</translation>
+        <translation>UCSICON behöver ritningsfönstret.</translation>
     </message>
     <message>
         <source>UNDO does not bring a merged layout back.</source>
-        <translation type="unfinished">UNDO no recupera una presentación fusionada.</translation>
+        <translation>UNDO återställer inte en sammanfogad layout.</translation>
     </message>
     <message>
         <source>Undo</source>
@@ -16194,67 +16194,67 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Undo last segment</source>
-        <translation type="unfinished">Deshacer último segmento</translation>
+        <translation>Ångra senaste segmentet</translation>
     </message>
     <message>
         <source>Unexpected end of file (missing END).</source>
-        <translation type="unfinished">Fin de archivo inesperado (falta END).</translation>
+        <translation>Oväntat filslut (END saknas).</translation>
     </message>
     <message>
         <source>Unexpected text after a quoted CSV cell.</source>
-        <translation type="unfinished">Texto inesperado después de una celda CSV entre comillas.</translation>
+        <translation>Oväntad text efter en citerad CSV-cell.</translation>
     </message>
     <message>
         <source>Ungroup: no group named &quot;%1&quot;.</source>
-        <translation type="unfinished">Desagrupar: no hay ningún grupo llamado &quot;%1&quot;.</translation>
+        <translation>Dela grupp: ingen grupp med namnet &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Ungroup: that object is not in a group.</source>
-        <translation type="unfinished">Desagrupar: ese objeto no está en ningún grupo.</translation>
+        <translation>Dela grupp: objektet ingår inte i en grupp.</translation>
     </message>
     <message>
         <source>Unhandled exception</source>
-        <translation type="unfinished">Excepción no controlada</translation>
+        <translation>Ohanterat undantag</translation>
     </message>
     <message>
         <source>Unit for length &lt;%1&gt;: </source>
-        <translation type="unfinished">Unidad de longitud &lt;%1&gt;: </translation>
+        <translation>Enhet för längd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Units: </source>
-        <translation type="unfinished">Unidades: </translation>
+        <translation>Enheter: </translation>
     </message>
     <message>
         <source>Units: %1, precision %2; angles %3, precision %4.</source>
-        <translation type="unfinished">Unidades: %1, precisión %2; ángulos %3, precisión %4.</translation>
+        <translation>Enheter: %1, precision %2. Vinklar %3, precision %4.</translation>
     </message>
     <message>
         <source>Unknown command &quot;%1&quot;.</source>
-        <translation type="unfinished">Comando desconocido &quot;%1&quot;.</translation>
+        <translation>Okänt kommando &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Unknown dimension variable.</source>
-        <translation type="unfinished">Variable de acotación desconocida.</translation>
+        <translation>Okänd måttvariabel.</translation>
     </message>
     <message>
         <source>Unknown gradient &quot;%1&quot;; ? lists them.</source>
-        <translation type="unfinished">Degradado desconocido &quot;%1&quot;; ? muestra la lista.</translation>
+        <translation>Okänd gradient &quot;%1&quot;. ? listar dem.</translation>
     </message>
     <message>
         <source>Unknown pattern &quot;%1&quot;; ? lists them.</source>
-        <translation type="unfinished">Patrón desconocido &quot;%1&quot;; ? muestra la lista.</translation>
+        <translation>Okänt mönster &quot;%1&quot;. ? listar dem.</translation>
     </message>
     <message>
         <source>Unknown variable name.  Type SETVAR ? for a list of variables.</source>
-        <translation type="unfinished">Nombre de variable desconocido.  Escriba SETVAR ? para ver la lista de variables.</translation>
+        <translation>Okänt variabelnamn. Kör SETVAR ? för en lista över variabler.</translation>
     </message>
     <message>
         <source>Unloaded: </source>
-        <translation type="unfinished">Descargado: </translation>
+        <translation>Avlastad: </translation>
     </message>
     <message>
         <source>Unloaded: %1.</source>
-        <translation type="unfinished">Descargado: %1.</translation>
+        <translation>Avlastad: %1.</translation>
     </message>
     <message>
         <source>Unlock the layer of the object picked.</source>
@@ -16262,71 +16262,71 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Unsupported file format version %1.</source>
-        <translation type="unfinished">Versión de formato de archivo no admitida: %1.</translation>
+        <translation>Filformatversion %1 stöds inte.</translation>
     </message>
     <message>
         <source>Unused blocks</source>
-        <translation type="unfinished">Bloques sin usar</translation>
+        <translation>Oanvända block</translation>
     </message>
     <message>
         <source>Unused dimension styles</source>
-        <translation type="unfinished">Estilos de cota sin usar</translation>
+        <translation>Oanvända måttstilar</translation>
     </message>
     <message>
         <source>Unused images</source>
-        <translation type="unfinished">Imágenes sin usar</translation>
+        <translation>Oanvända bilder</translation>
     </message>
     <message>
         <source>Unused layers</source>
-        <translation type="unfinished">Capas sin usar</translation>
+        <translation>Oanvända lager</translation>
     </message>
     <message>
         <source>Unused table styles</source>
-        <translation type="unfinished">Estilos de tabla sin usar</translation>
+        <translation>Oanvända tabellstilar</translation>
     </message>
     <message>
         <source>Unused text styles</source>
-        <translation type="unfinished">Estilos de texto sin usar</translation>
+        <translation>Oanvända textstilar</translation>
     </message>
     <message>
         <source>Use current spacing</source>
-        <translation type="unfinished">Usar intervalo actual</translation>
+        <translation>Använd aktuellt avstånd</translation>
     </message>
     <message>
         <source>Use landing [Yes/No] &lt;</source>
-        <translation type="unfinished">Usar apoyo [Sí/No] &lt;</translation>
+        <translation>Använd hänvisningslinje [Yes/No] &lt;</translation>
     </message>
     <message>
         <source>Use landing [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">Usar apoyo [Sí/No] &lt;No&gt;: </translation>
+        <translation>Använd hänvisningslinje [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Use landing [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">Usar apoyo [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>Använd hänvisningslinje [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>VIEWPORT record malformed</source>
-        <translation type="unfinished">Registro VIEWPORT mal formado</translation>
+        <translation>Ogiltig VIEWPORT-post</translation>
     </message>
     <message>
         <source>VPCLIP works on a layout: pick a layout tab (or LAYOUT Set) first.</source>
-        <translation type="unfinished">VPCLIP funciona en una presentación: elija antes una ficha de presentación (o LAYOUT Definir).</translation>
+        <translation>VPCLIP fungerar på en layout. Välj först en layoutflik (eller LAYOUT Set).</translation>
     </message>
     <message>
         <source>VPCLIP: select a viewport.</source>
-        <translation type="unfinished">VPCLIP: designe una ventana gráfica.</translation>
+        <translation>VPCLIP: välj en visningsport.</translation>
     </message>
     <message>
         <source>VPCLIP: that viewport is a rectangle already.</source>
-        <translation type="unfinished">VPCLIP: esa ventana gráfica ya es un rectángulo.</translation>
+        <translation>VPCLIP: visningsporten är redan en rektangel.</translation>
     </message>
     <message>
         <source>VPCLIP: viewports are on a layout (switch with a layout tab or LAYOUT).</source>
-        <translation type="unfinished">VPCLIP: las ventanas gráficas están en una presentación (cambie con una ficha de presentación o LAYOUT).</translation>
+        <translation>VPCLIP: visningsportar finns på en layout. Byt med en layoutflik eller LAYOUT.</translation>
     </message>
     <message>
         <source>VPFREEZE record malformed</source>
-        <translation type="unfinished">Registro VPFREEZE mal formado</translation>
+        <translation>Ogiltig VPFREEZE-post</translation>
     </message>
     <message>
         <source>VPFRZNEW record malformed</source>
