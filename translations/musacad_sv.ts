@@ -8086,35 +8086,35 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new lineweight in mm &lt;BYLAYER&gt;: </source>
-        <translation type="unfinished">Indique el nuevo grosor de línea en mm &lt;BYLAYER&gt;: </translation>
+        <translation>Ange ny linjetjocklek i mm &lt;BYLAYER&gt;: </translation>
     </message>
     <message>
         <source>Enter new name for workspace &quot;%1&quot;: </source>
-        <translation type="unfinished">Indique el nuevo nombre para el espacio de trabajo &quot;%1&quot;: </translation>
+        <translation>Ange nytt namn på arbetsytan &quot;%1&quot;: </translation>
     </message>
     <message>
         <source>Enter new name: </source>
-        <translation type="unfinished">Indique el nuevo nombre: </translation>
+        <translation>Ange nytt namn: </translation>
     </message>
     <message>
         <source>Enter new path (~ for the file dialog): </source>
-        <translation type="unfinished">Indique la nueva ruta (~ para el cuadro de diálogo de archivos): </translation>
+        <translation>Ange ny sökväg (~ för filväljaren): </translation>
     </message>
     <message>
         <source>Enter new position number for the object: </source>
-        <translation type="unfinished">Indique el nuevo número de posición del objeto: </translation>
+        <translation>Ange objektets nya positionsnummer: </translation>
     </message>
     <message>
         <source>Enter new text &lt;no change&gt;: </source>
-        <translation type="unfinished">Indique el nuevo texto &lt;sin cambios&gt;: </translation>
+        <translation>Ange ny text &lt;no change&gt;: </translation>
     </message>
     <message>
         <source>Enter new text style &lt;no change&gt;: </source>
-        <translation type="unfinished">Indique el nuevo estilo de texto &lt;sin cambios&gt;: </translation>
+        <translation>Ange ny textstil &lt;no change&gt;: </translation>
     </message>
     <message>
         <source>Enter new text: </source>
-        <translation type="unfinished">Indique el nuevo texto: </translation>
+        <translation>Ange ny text: </translation>
     </message>
     <message>
         <source>Enter new value for %1 &lt;%2&gt;: </source>
@@ -8126,15 +8126,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for %1, or . for none &lt;%2&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de %1, o . para ninguno &lt;%2&gt;: </translation>
+        <translation>Ange nytt värde för %1 eller . för inget &lt;%2&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for CANNOSCALE &lt;&quot;%1&quot;&gt;: </source>
-        <translation type="unfinished">Nuevo valor para CANNOSCALE &lt;&quot;%1&quot;&gt;: </translation>
+        <translation>Ange nytt värde för CANNOSCALE &lt;&quot;%1&quot;&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for CECOLOR &lt;&quot;%1&quot;&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de CECOLOR &lt;&quot;%1&quot;&gt;: </translation>
+        <translation>Ange nytt värde för CECOLOR &lt;&quot;%1&quot;&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for CELTYPE &lt;&quot;</source>
@@ -8154,15 +8154,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for CELWEIGHT &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de CELWEIGHT &lt;%1&gt;: </translation>
+        <translation>Ange nytt värde för CELWEIGHT &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for CETRANSPARENCY &lt;&quot;%1&quot;&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de CETRANSPARENCY &lt;&quot;%1&quot;&gt;: </translation>
+        <translation>Ange nytt värde för CETRANSPARENCY &lt;&quot;%1&quot;&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for DIMLAYER, or . for use current &lt;use current&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de DIMLAYER, o . para usar la actual &lt;usar actual&gt;: </translation>
+        <translation>Ange nytt värde för DIMLAYER eller . för aktuellt &lt;use current&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for FILLMODE &lt;</source>
@@ -8178,11 +8178,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for IMAGEFRAME [0 hidden/1 shown and plotted/2 shown only] &lt;1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de IMAGEFRAME [0 oculto/1 visible y trazado/2 solo visible] &lt;1&gt;: </translation>
+        <translation>Ange nytt värde för IMAGEFRAME [0 dolt/1 visas och plottas/2 visas endast] &lt;1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for INSUNITS &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de INSUNITS &lt;%1&gt;: </translation>
+        <translation>Ange nytt värde för INSUNITS &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for LWDISPLAY &lt;</source>
@@ -8210,11 +8210,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for OFFSETGAPTYPE &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de OFFSETGAPTYPE &lt;%1&gt;: </translation>
+        <translation>Ange nytt värde för OFFSETGAPTYPE &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for OSMODE &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de OSMODE &lt;%1&gt;: </translation>
+        <translation>Ange nytt värde för OSMODE &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for PDMODE &lt;</source>
@@ -8246,15 +8246,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for PICKSTYLE &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de PICKSTYLE &lt;%1&gt;: </translation>
+        <translation>Ange nytt värde för PICKSTYLE &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for PLINEWID &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de PLINEWID &lt;%1&gt;: </translation>
+        <translation>Ange nytt värde för PLINEWID &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for SELECTSIMILARMODE &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de SELECTSIMILARMODE &lt;%1&gt;: </translation>
+        <translation>Ange nytt värde för SELECTSIMILARMODE &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for TEXTEDITMODE &lt;</source>
@@ -8270,11 +8270,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for TEXTSIZE &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de TEXTSIZE &lt;%1&gt;: </translation>
+        <translation>Ange nytt värde för TEXTSIZE &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for WSCURRENT &lt;&quot;%1&quot;&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de WSCURRENT &lt;&quot;%1&quot;&gt;: </translation>
+        <translation>Ange nytt värde för WSCURRENT &lt;&quot;%1&quot;&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for dimension variable &lt;%1&gt;: </source>
@@ -8286,11 +8286,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for legacy snap behavior [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor para el forzado de cursor heredado [Sí/No] &lt;No&gt;: </translation>
+        <translation>Ange nytt värde för äldre objektfångstbeteende [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Enter next line of annotation text: </source>
-        <translation type="unfinished">Indique la línea siguiente del texto de anotación: </translation>
+        <translation>Ange nästa rad i annoteringstexten: </translation>
     </message>
     <message>
         <source>Enter next point or [Close/Undo]: </source>
@@ -8318,7 +8318,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter number of actions or [All/Last]: </source>
-        <translation type="unfinished">Indique el número de acciones o [Todas/Final]: </translation>
+        <translation>Ange antal åtgärder eller [All/Last]: </translation>
     </message>
     <message>
         <source>Enter number of columns &lt;%1&gt;: </source>
@@ -8326,23 +8326,23 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter number of columns or [Auto] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el número de columnas o [Auto] &lt;%1&gt;: </translation>
+        <translation>Ange antal kolumner eller [Auto] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter number of data rows or [Auto] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el número de filas de datos o [Auto] &lt;%1&gt;: </translation>
+        <translation>Ange antal datarader eller [Auto] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter number of digits to right of decimal point (0 to 8) &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el número de dígitos a la derecha del punto decimal (0 a 8) &lt;%1&gt;: </translation>
+        <translation>Ange antal decimaler (0 till 8) &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter number of fractional places for display of angles (0 to 8) &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el número de decimales para mostrar los ángulos (0 a 8) &lt;%1&gt;: </translation>
+        <translation>Ange antal decimaler för visning av vinklar (0 till 8) &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter number of items to array: </source>
-        <translation type="unfinished">Indique el número de elementos de la matriz: </translation>
+        <translation>Ange antal objekt i matrisen: </translation>
     </message>
     <message>
         <source>Enter number of sides &lt;%1&gt;: </source>
@@ -8350,31 +8350,31 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter object ordering option [Above objects/Under objects/Front/Back] &lt;Back&gt;: </source>
-        <translation type="unfinished">Indique una opción de orden de objetos [Encima de objetos/Debajo de objetos/Frente/deTrás] &lt;deTrás&gt;: </translation>
+        <translation>Ange objektordning [Above objects/Under objects/Front/Back] &lt;Back&gt;: </translation>
     </message>
     <message>
         <source>Enter object position number to reorder (0 is first): </source>
-        <translation type="unfinished">Indique el número de posición del objeto que reordenar (0 es el primero): </translation>
+        <translation>Ange objektets nya ordningsnummer (0 är först): </translation>
     </message>
     <message>
         <source>Enter object type to rename [Block/Dimstyle/LAyer/LType/Material/multileadeRstyle/Plotstyle/textStyle/Tablestyle/Ucs/VPort/View]: </source>
-        <translation type="unfinished">Indique el tipo de objeto que renombrar [Bloque/estilo de Cota/CApa/Tipo de línea/Material/estilo de directRiz múltiple/estilo de traZado/estilo de teXto/estilo de tabLa/Scp/Ventana gráfica/VIsta]: </translation>
+        <translation>Ange objekttyp att byta namn på [Block/Dimstyle/LAyer/LType/Material/multileadeRstyle/Plotstyle/textStyle/Tablestyle/Ucs/VPort/View]: </translation>
     </message>
     <message>
         <source>Enter obliquing angle (press ENTER for none): </source>
-        <translation type="unfinished">Indique el ángulo de oblicuidad (pulse INTRO para ninguno): </translation>
+        <translation>Ange lutningsvinkel (tryck på RETUR för ingen): </translation>
     </message>
     <message>
         <source>Enter offset factor relative to text height &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el factor de desfase relativo a la altura del texto &lt;%1&gt;: </translation>
+        <translation>Ange förskjutningsfaktor relativt texthöjden &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter old %1 name: </source>
-        <translation type="unfinished">Indique el nombre anterior (%1): </translation>
+        <translation>Ange tidigare namn på %1: </translation>
     </message>
     <message>
         <source>Enter old layer name: </source>
-        <translation type="unfinished">Indique el nombre anterior de la capa: </translation>
+        <translation>Ange tidigare lagernamn: </translation>
     </message>
     <message>
         <source>Enter option [Display/ON/OFF/Reset]: </source>
@@ -8386,27 +8386,27 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter parameter name &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nombre del parámetro &lt;%1&gt;: </translation>
+        <translation>Ange parameternamn &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter parameter name: </source>
-        <translation type="unfinished">Nombre del parámetro: </translation>
+        <translation>Ange parameternamn: </translation>
     </message>
     <message>
         <source>Enter parameter type [pOint/Linear/Rotation/Flip/Visibility/Delete]: </source>
-        <translation type="unfinished">Indique el tipo de parámetro [Punto/Lineal/Giro/volTear/Visibilidad/Suprimir]: </translation>
+        <translation>Ange parametertyp [pOint/Linear/Rotation/Flip/Visibility/Delete]: </translation>
     </message>
     <message>
         <source>Enter path method [Divide/Measure] &lt;</source>
-        <translation type="unfinished">Indique el método de trayectoria [Dividir/Graduar] &lt;</translation>
+        <translation>Ange banmetod [Divide/Measure] &lt;</translation>
     </message>
     <message>
         <source>Enter path type [Full/Relative/None]: </source>
-        <translation type="unfinished">Indique el tipo de ruta [Completa/Relativa/Ninguna]: </translation>
+        <translation>Ange bantyp [Full/Relative/None]: </translation>
     </message>
     <message>
         <source>Enter percentage length &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique la longitud porcentual &lt;%1&gt;: </translation>
+        <translation>Ange längd i procent &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter point display mode (PDMODE) &lt;</source>
@@ -8426,39 +8426,39 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter polyline linetype generation option [ON/OFF] &lt;Off&gt;: </source>
-        <translation type="unfinished">Indique una opción de generación de tipo de línea en polilíneas [ACT/DES] &lt;DES&gt;: </translation>
+        <translation>Ange generering av polylinjens linjetyp [ON/OFF] &lt;Off&gt;: </translation>
     </message>
     <message>
         <source>Enter property to change [Color/LAyer/LType/ltScale/LWeight]: </source>
-        <translation type="unfinished">Indique la propiedad que cambiar [Color/CApa/Tipo de línea/Escala de tipo de línea/Grosor]: </translation>
+        <translation>Ange egenskap att ändra [Color/LAyer/LType/ltScale/LWeight]: </translation>
     </message>
     <message>
         <source>Enter rectangle length &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique la longitud del rectángulo &lt;%1&gt;: </translation>
+        <translation>Ange rektangelns längd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter rectangle width &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique la anchura del rectángulo &lt;%1&gt;: </translation>
+        <translation>Ange rektangelns bredd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter red, green and blue, 0 to 255 each.</source>
-        <translation type="unfinished">Indique rojo, verde y azul, de 0 a 255 cada uno.</translation>
+        <translation>Ange rött, grönt och blått, 0 till 255 vardera.</translation>
     </message>
     <message>
         <source>Enter reference type [Attachment/Overlay]: </source>
-        <translation type="unfinished">Indique el tipo de referencia [Enlace/Superposición]: </translation>
+        <translation>Ange referenstyp [Attachment/Overlay]: </translation>
     </message>
     <message>
         <source>Enter script file name: </source>
-        <translation type="unfinished">Indique el nombre del archivo de script: </translation>
+        <translation>Ange skriptfilens namn: </translation>
     </message>
     <message>
         <source>Enter search string &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique la cadena que buscar &lt;%1&gt;: </translation>
+        <translation>Ange söksträng &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter search string: </source>
-        <translation type="unfinished">Indique la cadena que buscar: </translation>
+        <translation>Ange söksträng: </translation>
     </message>
     <message>
         <source>Enter shape option [Round/Angular/None] &lt;</source>
@@ -8486,7 +8486,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter snap grid style [Standard/Isometric] &lt;S&gt;: </source>
-        <translation type="unfinished">Indique el estilo de la rejilla de forzcursor [Estándar/Isométrico] &lt;E&gt;: </translation>
+        <translation>Ange fångstrutnätets stil [Standard/Isometric] &lt;S&gt;: </translation>
     </message>
     <message>
         <source>Enter snap type [Polar/Grid] &lt;</source>
@@ -8502,7 +8502,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter some text to place along the arc.</source>
-        <translation type="unfinished">Escriba un texto para colocarlo a lo largo del arco.</translation>
+        <translation>Ange text att placera längs bågen.</translation>
     </message>
     <message>
         <source>Enter spline creation method [Fit/CV] &lt;</source>
@@ -8526,7 +8526,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter table style name to make current or [?] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique nombre de estilo de tabla que definir como actual o [?] &lt;%1&gt;: </translation>
+        <translation>Ange tabellstilens namn att göra aktuellt eller [?] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter text style name &lt;current&gt;: </source>
@@ -8534,27 +8534,27 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter text: </source>
-        <translation type="unfinished">Escriba el texto: </translation>
+        <translation>Ange text: </translation>
     </message>
     <message>
         <source>Enter the colour as r,g,b (0-255 each).</source>
-        <translation type="unfinished">Indique el color como r,g,b (0-255 cada uno).</translation>
+        <translation>Ange färgen som r,g,b (0–255 vardera).</translation>
     </message>
     <message>
         <source>Enter the dash (positive), gap (negative) and dot (0) lengths, separated by commas.</source>
-        <translation type="unfinished">Indique las longitudes de trazo (positivo), espacio (negativo) y punto (0), separadas por comas.</translation>
+        <translation>Ange längden på streck (positiv), mellanrum (negativ) och punkt (0), åtskilda med kommatecken.</translation>
     </message>
     <message>
         <source>Enter the distance between columns (|||): </source>
-        <translation type="unfinished">Indique la distancia entre columnas (|||): </translation>
+        <translation>Ange avståndet mellan kolumnerna (|||): </translation>
     </message>
     <message>
         <source>Enter the distance between rows or specify unit cell (---): </source>
-        <translation type="unfinished">Indique la distancia entre filas o precise la celda unitaria (---): </translation>
+        <translation>Ange avståndet mellan raderna eller ange enhetscell (---): </translation>
     </message>
     <message>
         <source>Enter the maximum number of blocks per row &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el número máximo de bloques por fila &lt;%1&gt;: </translation>
+        <translation>Ange maximalt antal block per rad &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter the maximum points for leader line (0 for no limit) &lt;%1&gt;: </source>
@@ -8566,79 +8566,79 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter the name of a block.</source>
-        <translation type="unfinished">Indique el nombre de un bloque.</translation>
+        <translation>Ange namnet på ett block.</translation>
     </message>
     <message>
         <source>Enter the name of the block to be replaced: </source>
-        <translation type="unfinished">Indique el nombre del bloque que se va a sustituir: </translation>
+        <translation>Ange namnet på blocket som ska ersättas: </translation>
     </message>
     <message>
         <source>Enter the name of the replacement block: </source>
-        <translation type="unfinished">Indique el nombre del bloque de sustitución: </translation>
+        <translation>Ange namnet på ersättningsblocket: </translation>
     </message>
     <message>
         <source>Enter the number of columns (|||) &lt;1&gt;: </source>
-        <translation type="unfinished">Indique el número de columnas (|||) &lt;1&gt;: </translation>
+        <translation>Ange antal kolumner (|||) &lt;1&gt;: </translation>
     </message>
     <message>
         <source>Enter the number of items in the array: </source>
-        <translation type="unfinished">Indique el número de elementos de la matriz: </translation>
+        <translation>Ange antal objekt i matrisen: </translation>
     </message>
     <message>
         <source>Enter the number of rows (---) &lt;1&gt;: </source>
-        <translation type="unfinished">Indique el número de filas (---) &lt;1&gt;: </translation>
+        <translation>Ange antal rader (---) &lt;1&gt;: </translation>
     </message>
     <message>
         <source>Enter the number of segments or [Block]: </source>
-        <translation type="unfinished">Indique el número de segmentos o [Bloque]: </translation>
+        <translation>Ange antal segment eller [Block]: </translation>
     </message>
     <message>
         <source>Enter the number of segments: </source>
-        <translation type="unfinished">Indique el número de segmentos: </translation>
+        <translation>Ange antal segment: </translation>
     </message>
     <message>
         <source>Enter the properties of the objects, with commas between them, or [?/Blocks] &lt;Layer,Length,Area&gt;: </source>
-        <translation type="unfinished">Escriba las propiedades de los objetos, separadas por comas, o [?/Bloques] &lt;Layer,Length,Area&gt;: </translation>
+        <translation>Ange objektens egenskaper åtskilda med kommatecken eller [?/Blocks] &lt;Layer,Length,Area&gt;: </translation>
     </message>
     <message>
         <source>Enter the replacement text, or Enter to find only: </source>
-        <translation type="unfinished">Escriba el texto de sustitución, o pulse Intro solo para buscar: </translation>
+        <translation>Ange ersättningstexten eller tryck på Retur för att endast söka: </translation>
     </message>
     <message>
         <source>Enter the starting number, or the starting number and the increment, as whole numbers.</source>
-        <translation type="unfinished">Indique el número inicial, o el número inicial y el incremento, como números enteros.</translation>
+        <translation>Ange startnumret eller startnumret och steget som heltal.</translation>
     </message>
     <message>
         <source>Enter the text the numbers replace.</source>
-        <translation type="unfinished">Indique el texto que sustituyen los números.</translation>
+        <translation>Ange texten som numren ersätter.</translation>
     </message>
     <message>
         <source>Enter the text to find: </source>
-        <translation type="unfinished">Escriba el texto que desea buscar: </translation>
+        <translation>Ange texten att söka efter: </translation>
     </message>
     <message>
         <source>Enter the type of array [Rectangular/Polar] &lt;R&gt;: </source>
-        <translation type="unfinished">Indique el tipo de matriz [Rectangular/Polar] &lt;R&gt;: </translation>
+        <translation>Ange matristyp [Rectangular/Polar] &lt;R&gt;: </translation>
     </message>
     <message>
         <source>Enter three values from 0 to 255, separated by commas.</source>
-        <translation type="unfinished">Indique tres valores de 0 a 255, separados por comas.</translation>
+        <translation>Ange tre värden från 0 till 255, åtskilda med kommatecken.</translation>
     </message>
     <message>
         <source>Enter title block name(s): </source>
-        <translation type="unfinished">Indique el nombre del cajetín o cajetines: </translation>
+        <translation>Ange namn på namnruteblock: </translation>
     </message>
     <message>
         <source>Enter tolerance location: </source>
-        <translation type="unfinished">Precise la ubicación de la tolerancia: </translation>
+        <translation>Ange toleransens placering: </translation>
     </message>
     <message>
         <source>Enter transparency value (0-90): </source>
-        <translation type="unfinished">Indique el valor de transparencia (0-90): </translation>
+        <translation>Ange genomskinlighetsvärde (0–90): </translation>
     </message>
     <message>
         <source>Enter transparency value [ByLayer/ByBlock] &lt;ByLayer&gt;: </source>
-        <translation type="unfinished">Indique el valor de transparencia [ByLayer/ByBlock] &lt;ByLayer&gt;: </translation>
+        <translation>Ange genomskinlighetsvärde [ByLayer/ByBlock] &lt;ByLayer&gt;: </translation>
     </message>
     <message>
         <source>Enter trim method [Distance/Angle] &lt;</source>
@@ -8654,79 +8654,79 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter type of boundary object [Region/Polyline] &lt;Polyline&gt;: </source>
-        <translation type="unfinished">Indique el tipo de objeto de contorno [Región/Polilínea] &lt;Polilínea&gt;: </translation>
+        <translation>Ange typ av gränsobjekt [Region/Polyline] &lt;Polyline&gt;: </translation>
     </message>
     <message>
         <source>Enter type of dimension editing [Home/New/Rotate/Oblique] &lt;Home&gt;: </source>
-        <translation type="unfinished">Indique el tipo de edición de cota [Inicio/Nuevo/Girar/Oblicuo] &lt;Inicio&gt;: </translation>
+        <translation>Ange typ av måttredigering [Home/New/Rotate/Oblique] &lt;Home&gt;: </translation>
     </message>
     <message>
         <source>Enter type of ray casting [Nearest/+X/-X/+Y/-Y/Angle] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el tipo de proyección de rayo [Cercano/+X/-X/+Y/-Y/áNgulo] &lt;%1&gt;: </translation>
+        <translation>Ange typ av strålkastning [Nearest/+X/-X/+Y/-Y/Angle] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter type of unused objects to purge [Blocks/Dimstyles/Groups/LAyers/Tablestyles/Images/textSTyles/Zero-length geometry/Empty text objects/All] &lt;All&gt;: </source>
-        <translation type="unfinished">Indique el tipo de objetos no utilizados que limpiar [Bloques/Estilos de cota/Grupos/CApas/estilos de TAbla/Imágenes/estilos de teXto/geometría de Longitud cero/Objetos de texto vacíos/TOdo] &lt;TOdo&gt;: </translation>
+        <translation>Ange typ av oanvända objekt att rensa bort [Blocks/Dimstyles/Groups/LAyers/Tablestyles/Images/textSTyles/Zero-length geometry/Empty text objects/All] &lt;All&gt;: </translation>
     </message>
     <message>
         <source>Enter value or [Auto] &lt;Auto&gt;: </source>
-        <translation type="unfinished">Indique un valor o [Auto] &lt;Auto&gt;: </translation>
+        <translation>Ange värde eller [Auto] &lt;Auto&gt;: </translation>
     </message>
     <message>
         <source>Enter value, expression or name=value &lt;as measured&gt;: </source>
-        <translation type="unfinished">Escriba un valor, una expresión o nombre=valor &lt;lo medido&gt;: </translation>
+        <translation>Ange värde, uttryck eller namn=värde &lt;as measured&gt;: </translation>
     </message>
     <message>
         <source>Enter view name to delete: </source>
-        <translation type="unfinished">Indique el nombre de la vista que desea suprimir: </translation>
+        <translation>Ange vynamnet att ta bort: </translation>
     </message>
     <message>
         <source>Enter view name to restore: </source>
-        <translation type="unfinished">Indique el nombre de la vista que desea restituir: </translation>
+        <translation>Ange vynamnet att återställa: </translation>
     </message>
     <message>
         <source>Enter view name to save: </source>
-        <translation type="unfinished">Indique el nombre de la vista que desea guardar: </translation>
+        <translation>Ange vynamnet att spara: </translation>
     </message>
     <message>
         <source>Enter viewport scale (paper mm per model unit, e.g. 0.5 for 1:2): </source>
-        <translation type="unfinished">Indique la escala de la ventana gráfica (mm de papel por unidad del modelo, p. ej. 0.5 para 1:2): </translation>
+        <translation>Ange visningsportens skala (mm på papper per modellenhet, t.ex. 0,5 för 1:2): </translation>
     </message>
     <message>
         <source>Enter workspace option [setCurrent/SAveas/Rename/Delete/?] &lt;setCurrent&gt;: </source>
-        <translation type="unfinished">Indique opción de espacio de trabajo [definir Actual/Guardar como/Renombrar/Suprimir/?] &lt;definir Actual&gt;: </translation>
+        <translation>Ange arbetsytealternativ [setCurrent/SAveas/Rename/Delete/?] &lt;setCurrent&gt;: </translation>
     </message>
     <message>
         <source>Enter xref name to bind, or * for all: </source>
-        <translation type="unfinished">Indique el nombre de la refX que desea unir, o * para todas: </translation>
+        <translation>Ange namnet på externreferensen att binda eller * för alla: </translation>
     </message>
     <message>
         <source>Enter xref name to change, or * for all: </source>
-        <translation type="unfinished">Indique el nombre de la refX que desea cambiar, o * para todas: </translation>
+        <translation>Ange namnet på externreferensen att ändra eller * för alla: </translation>
     </message>
     <message>
         <source>Enter xref name to detach: </source>
-        <translation type="unfinished">Indique el nombre de la refX que desea desenlazar: </translation>
+        <translation>Ange namnet på externreferensen att koppla från: </translation>
     </message>
     <message>
         <source>Enter xref name to edit its path: </source>
-        <translation type="unfinished">Indique el nombre de la refX cuya ruta desea editar: </translation>
+        <translation>Ange namnet på externreferensen vars sökväg ska redigeras: </translation>
     </message>
     <message>
         <source>Enter xref name to reload &lt;all&gt;: </source>
-        <translation type="unfinished">Indique el nombre de la refX que desea recargar &lt;todas&gt;: </translation>
+        <translation>Ange namnet på externreferensen att läsa om &lt;all&gt;: </translation>
     </message>
     <message>
         <source>Enter xref name to unload, or * for all: </source>
-        <translation type="unfinished">Indique el nombre de la refX que desea descargar, o * para todas: </translation>
+        <translation>Ange namnet på externreferensen att avlasta eller * för alla: </translation>
     </message>
     <message>
         <source>Erase polyline? [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">¿Borrar polilínea? [Sí/No] &lt;No&gt;: </translation>
+        <translation>Radera polylinjen? [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Erase source object after offsetting? [Yes/No] &lt;</source>
-        <translation type="unfinished">¿Borrar el objeto original tras el desfase? [Sí/No] &lt;</translation>
+        <translation>Radera källobjektet efter förskjutning? [Yes/No] &lt;</translation>
     </message>
     <message>
         <source>Erase source object after offsetting? [Yes/No] &lt;No&gt;: </source>
