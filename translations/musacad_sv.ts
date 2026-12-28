@@ -17245,323 +17245,323 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>Diameter Dimension</source>
-        <translation type="unfinished">Cota de diámetro</translation>
+        <translation>Diametermått</translation>
     </message>
     <message>
         <source>Dimension Styles</source>
-        <translation type="unfinished">Estilos de cota</translation>
+        <translation>Måttstilar</translation>
     </message>
     <message>
         <source>Display</source>
-        <translation type="unfinished">Visualización</translation>
+        <translation>Visning</translation>
     </message>
     <message>
         <source>Dot</source>
-        <translation type="unfinished">Punto</translation>
+        <translation>Punkt</translation>
     </message>
     <message>
         <source>Drawing</source>
-        <translation type="unfinished">Dibujo</translation>
+        <translation>Ritning</translation>
     </message>
     <message>
         <source>Dynamic</source>
-        <translation type="unfinished">Dinámico</translation>
+        <translation>Dynamisk</translation>
     </message>
     <message>
         <source>Elevation</source>
-        <translation type="unfinished">Elevación</translation>
+        <translation>Höjdläge</translation>
     </message>
     <message>
         <source>End</source>
-        <translation type="unfinished">Final</translation>
+        <translation>Slut</translation>
     </message>
     <message>
         <source>End X</source>
-        <translation type="unfinished">X final</translation>
+        <translation>Slut X</translation>
     </message>
     <message>
         <source>End Y</source>
-        <translation type="unfinished">Y final</translation>
+        <translation>Slut Y</translation>
     </message>
     <message>
         <source>End angle</source>
-        <translation type="unfinished">Ángulo final</translation>
+        <translation>Slutvinkel</translation>
     </message>
     <message>
         <source>Endpoint</source>
-        <translation type="unfinished">Punto final</translation>
+        <translation>Ändpunkt</translation>
     </message>
     <message>
         <source>Engineering</source>
-        <translation type="unfinished">Ingeniería</translation>
+        <translation>Ingenjörsenheter</translation>
     </message>
     <message>
         <source>Entity</source>
-        <translation type="unfinished">Entidad</translation>
+        <translation>Objekt</translation>
     </message>
     <message>
         <source>Ext line color</source>
-        <translation type="unfinished">Color de líneas ref.</translation>
+        <translation>Hjälplinjens färg</translation>
     </message>
     <message>
         <source>Extension</source>
-        <translation type="unfinished">Extensión</translation>
+        <translation>Förlängning</translation>
     </message>
     <message>
         <source>Extents</source>
-        <translation type="unfinished">Extensión</translation>
+        <translation>Utsträckning</translation>
     </message>
     <message>
         <source>Feet</source>
-        <translation type="unfinished">Pies</translation>
+        <translation>Fot</translation>
     </message>
     <message>
         <source>Filename only</source>
-        <translation type="unfinished">Solo nombre de archivo</translation>
+        <translation>Endast filnamn</translation>
     </message>
     <message>
         <source>Filename, no extension</source>
-        <translation type="unfinished">Nombre de archivo sin extensión</translation>
+        <translation>Filnamn utan filändelse</translation>
     </message>
     <message>
         <source>First capital</source>
-        <translation type="unfinished">Primera en mayúscula</translation>
+        <translation>Första versal</translation>
     </message>
     <message>
         <source>Flatness</source>
-        <translation type="unfinished">Planitud</translation>
+        <translation>Planhet</translation>
     </message>
     <message>
         <source>Font</source>
-        <translation type="unfinished">Tipo de letra</translation>
+        <translation>Teckensnitt</translation>
     </message>
     <message>
         <source>Fractional</source>
-        <translation type="unfinished">Fraccionario</translation>
+        <translation>Bråk</translation>
     </message>
     <message>
         <source>From</source>
-        <translation type="unfinished">Desde</translation>
+        <translation>Från</translation>
     </message>
     <message>
         <source>General</source>
-        <translation type="unfinished">General</translation>
+        <translation>Allmänt</translation>
     </message>
     <message>
         <source>Geometry</source>
-        <translation type="unfinished">Geometría</translation>
+        <translation>Geometri</translation>
     </message>
     <message>
         <source>Gigameters</source>
-        <translation type="unfinished">Gigámetros</translation>
+        <translation>Gigameter</translation>
     </message>
     <message>
         <source>Global width</source>
-        <translation type="unfinished">Grosor global</translation>
+        <translation>Global bredd</translation>
     </message>
     <message>
         <source>Grads</source>
-        <translation type="unfinished">Grados centesimales</translation>
+        <translation>Nygrader</translation>
     </message>
     <message>
         <source>Green</source>
-        <translation type="unfinished">Verde</translation>
+        <translation>Grön</translation>
     </message>
     <message>
         <source>Grid</source>
-        <translation type="unfinished">Rejilla</translation>
+        <translation>Rutnät</translation>
     </message>
     <message>
         <source>Hectometers</source>
-        <translation type="unfinished">Hectómetros</translation>
+        <translation>Hektometer</translation>
     </message>
     <message>
         <source>Height</source>
-        <translation type="unfinished">Altura</translation>
+        <translation>Höjd</translation>
     </message>
     <message>
         <source>Image</source>
-        <translation type="unfinished">Imagen</translation>
+        <translation>Bild</translation>
     </message>
     <message>
         <source>Images</source>
-        <translation type="unfinished">Imágenes</translation>
+        <translation>Bilder</translation>
     </message>
     <message>
         <source>Inches</source>
-        <translation type="unfinished">Pulgadas</translation>
+        <translation>Tum</translation>
     </message>
     <message>
         <source>Insertion</source>
-        <translation type="unfinished">Inserción</translation>
+        <translation>Insättning</translation>
     </message>
     <message>
         <source>Intersection</source>
-        <translation type="unfinished">Intersección</translation>
+        <translation>Skärningspunkt</translation>
     </message>
     <message>
         <source>Isoplane Left</source>
-        <translation type="unfinished">Isoplano izquierdo</translation>
+        <translation>Isoplan vänster</translation>
     </message>
     <message>
         <source>Isoplane Right</source>
-        <translation type="unfinished">Isoplano derecho</translation>
+        <translation>Isoplan höger</translation>
     </message>
     <message>
         <source>Isoplane Top</source>
-        <translation type="unfinished">Isoplano superior</translation>
+        <translation>Isoplan överst</translation>
     </message>
     <message>
         <source>Item count</source>
-        <translation type="unfinished">Número de elementos</translation>
+        <translation>Antal objekt</translation>
     </message>
     <message>
         <source>Justify</source>
-        <translation type="unfinished">Justificar</translation>
+        <translation>Justera</translation>
     </message>
     <message>
         <source>Kilometers</source>
-        <translation type="unfinished">Kilómetros</translation>
+        <translation>Kilometer</translation>
     </message>
     <message>
         <source>Layer</source>
-        <translation type="unfinished">Capa</translation>
+        <translation>Lager</translation>
     </message>
     <message>
         <source>Least material condition (L)</source>
-        <translation type="unfinished">Condición de material mínimo (L)</translation>
+        <translation>Minsta materialvillkor (L)</translation>
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished">Izquierda</translation>
+        <translation>Vänster</translation>
     </message>
     <message>
         <source>Length</source>
-        <translation type="unfinished">Longitud</translation>
+        <translation>Längd</translation>
     </message>
     <message>
         <source>Light years</source>
-        <translation type="unfinished">Años luz</translation>
+        <translation>Ljusår</translation>
     </message>
     <message>
         <source>Line color</source>
-        <translation type="unfinished">Color de línea</translation>
+        <translation>Linjefärg</translation>
     </message>
     <message>
         <source>Line spacing</source>
-        <translation type="unfinished">Interlineado</translation>
+        <translation>Radavstånd</translation>
     </message>
     <message>
         <source>Linear Dimension</source>
-        <translation type="unfinished">Cota lineal</translation>
+        <translation>Linjärt mått</translation>
     </message>
     <message>
         <source>Linetype</source>
-        <translation type="unfinished">Tipo de línea</translation>
+        <translation>Linjetyp</translation>
     </message>
     <message>
         <source>Linetype scale</source>
-        <translation type="unfinished">Escala de tipo de línea</translation>
+        <translation>Linjetypsskala</translation>
     </message>
     <message>
         <source>Lineweight</source>
-        <translation type="unfinished">Grosor de línea</translation>
+        <translation>Linjetjocklek</translation>
     </message>
     <message>
         <source>Lower deviation</source>
-        <translation type="unfinished">Desviación inferior</translation>
+        <translation>Undre avvikelse</translation>
     </message>
     <message>
         <source>Lowercase</source>
-        <translation type="unfinished">Minúsculas</translation>
+        <translation>Gemener</translation>
     </message>
     <message>
         <source>Magenta</source>
-        <translation type="unfinished">Magenta</translation>
+        <translation>Magenta</translation>
     </message>
     <message>
         <source>Major radius</source>
-        <translation type="unfinished">Radio mayor</translation>
+        <translation>Stor radie</translation>
     </message>
     <message>
         <source>Mask color</source>
-        <translation type="unfinished">Color de la máscara</translation>
+        <translation>Maskfärg</translation>
     </message>
     <message>
         <source>Mask offset</source>
-        <translation type="unfinished">Margen de la máscara</translation>
+        <translation>Maskförskjutning</translation>
     </message>
     <message>
         <source>Maximum material condition (M)</source>
-        <translation type="unfinished">Condición de material máximo (M)</translation>
+        <translation>Största materialvillkor (M)</translation>
     </message>
     <message>
         <source>Meters</source>
-        <translation type="unfinished">Metros</translation>
+        <translation>Meter</translation>
     </message>
     <message>
         <source>Meters, from millimeters</source>
-        <translation type="unfinished">Metros, desde milímetros</translation>
+        <translation>Meter, från millimeter</translation>
     </message>
     <message>
         <source>Microinches</source>
-        <translation type="unfinished">Micropulgadas</translation>
+        <translation>Mikrotum</translation>
     </message>
     <message>
         <source>Microns</source>
-        <translation type="unfinished">Micras</translation>
+        <translation>Mikrometer</translation>
     </message>
     <message>
         <source>Mid Between 2 Points</source>
-        <translation type="unfinished">Punto medio entre 2 puntos</translation>
+        <translation>Mitt mellan två punkter</translation>
     </message>
     <message>
         <source>Midpoint</source>
-        <translation type="unfinished">Punto medio</translation>
+        <translation>Mittpunkt</translation>
     </message>
     <message>
         <source>Miles</source>
-        <translation type="unfinished">Millas</translation>
+        <translation>Engelska mil</translation>
     </message>
     <message>
         <source>Millimeters</source>
-        <translation type="unfinished">Milímetros</translation>
+        <translation>Millimeter</translation>
     </message>
     <message>
         <source>Mils</source>
-        <translation type="unfinished">Milésimas de pulgada</translation>
+        <translation>Mil (tusendels tum)</translation>
     </message>
     <message>
         <source>Minor radius</source>
-        <translation type="unfinished">Radio menor</translation>
+        <translation>Liten radie</translation>
     </message>
     <message>
         <source>Move Down</source>
-        <translation type="unfinished">Bajar</translation>
+        <translation>Flytta ned</translation>
     </message>
     <message>
         <source>Move Up</source>
-        <translation type="unfinished">Subir</translation>
+        <translation>Flytta upp</translation>
     </message>
     <message>
         <source>Multiple</source>
-        <translation type="unfinished">Múltiple</translation>
+        <translation>Flera</translation>
     </message>
     <message>
         <source>Nanometers</source>
-        <translation type="unfinished">Nanómetros</translation>
+        <translation>Nanometer</translation>
     </message>
     <message>
         <source>Nearest</source>
-        <translation type="unfinished">Cercano</translation>
+        <translation>Närmaste</translation>
     </message>
     <message>
         <source>New...</source>
-        <translation type="unfinished">Nuevo...</translation>
+        <translation>Ny ...</translation>
     </message>
     <message>
         <source>Node</source>
-        <translation type="unfinished">Nodo</translation>
+        <translation>Nod</translation>
     </message>
     <message>
         <source>None</source>
@@ -17569,83 +17569,83 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>Object Snap Tracking</source>
-        <translation type="unfinished">Rastreo de referencia a objetos</translation>
+        <translation>Objektfångstspårning</translation>
     </message>
     <message>
         <source>Origin</source>
-        <translation type="unfinished">Origen</translation>
+        <translation>Origo</translation>
     </message>
     <message>
         <source>Ortho</source>
-        <translation type="unfinished">Orto</translation>
+        <translation>Orto</translation>
     </message>
     <message>
         <source>Parallel</source>
-        <translation type="unfinished">Paralela</translation>
+        <translation>Parallell</translation>
     </message>
     <message>
         <source>Parallelism</source>
-        <translation type="unfinished">Paralelismo</translation>
+        <translation>Parallellitet</translation>
     </message>
     <message>
         <source>Parsecs</source>
-        <translation type="unfinished">Pársecs</translation>
+        <translation>Parsec</translation>
     </message>
     <message>
         <source>Path and filename</source>
-        <translation type="unfinished">Ruta y nombre de archivo</translation>
+        <translation>Sökväg och filnamn</translation>
     </message>
     <message>
         <source>Perimeter</source>
-        <translation type="unfinished">Perímetro</translation>
+        <translation>Omkrets</translation>
     </message>
     <message>
         <source>Perpendicular</source>
-        <translation type="unfinished">Perpendicular</translation>
+        <translation>Vinkelrät</translation>
     </message>
     <message>
         <source>Perpendicularity</source>
-        <translation type="unfinished">Perpendicularidad</translation>
+        <translation>Vinkelräthet</translation>
     </message>
     <message>
         <source>Polar</source>
-        <translation type="unfinished">Polar</translation>
+        <translation>Polär</translation>
     </message>
     <message>
         <source>Position</source>
-        <translation type="unfinished">Posición</translation>
+        <translation>Position</translation>
     </message>
     <message>
         <source>Position X</source>
-        <translation type="unfinished">Posición X</translation>
+        <translation>Position X</translation>
     </message>
     <message>
         <source>Position Y</source>
-        <translation type="unfinished">Posición Y</translation>
+        <translation>Position Y</translation>
     </message>
     <message>
         <source>Precision</source>
-        <translation type="unfinished">Precisión</translation>
+        <translation>Precision</translation>
     </message>
     <message>
         <source>Profile of a line</source>
-        <translation type="unfinished">Perfil de una línea</translation>
+        <translation>En linjes profil</translation>
     </message>
     <message>
         <source>Profile of a surface</source>
-        <translation type="unfinished">Perfil de una superficie</translation>
+        <translation>En ytas profil</translation>
     </message>
     <message>
         <source>Quadrant</source>
-        <translation type="unfinished">Cuadrante</translation>
+        <translation>Kvadrant</translation>
     </message>
     <message>
         <source>Radians</source>
-        <translation type="unfinished">Radianes</translation>
+        <translation>Radianer</translation>
     </message>
     <message>
         <source>Radius Dimension</source>
-        <translation type="unfinished">Cota de radio</translation>
+        <translation>Radiemått</translation>
     </message>
     <message>
         <source>Rectangular</source>
@@ -18306,7 +18306,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Engineering</source>
-        <translation type="unfinished">Ingeniería</translation>
+        <translation>Ingenjörsenheter</translation>
     </message>
     <message>
         <source>Architectural</source>
@@ -18314,7 +18314,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Fractional</source>
-        <translation type="unfinished">Fraccionario</translation>
+        <translation>Bråk</translation>
     </message>
     <message>
         <source>Horizontal</source>
@@ -18374,7 +18374,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Radians</source>
-        <translation type="unfinished">Radianes</translation>
+        <translation>Radianer</translation>
     </message>
     <message>
         <source>As linear</source>
@@ -18534,7 +18534,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>New...</source>
-        <translation type="unfinished">Nuevo...</translation>
+        <translation>Ny ...</translation>
     </message>
     <message>
         <source>Modify...</source>
@@ -18826,11 +18826,11 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Extents</source>
-        <translation type="unfinished">Extensión</translation>
+        <translation>Utsträckning</translation>
     </message>
     <message>
         <source>Display</source>
-        <translation type="unfinished">Visualización</translation>
+        <translation>Visning</translation>
     </message>
     <message>
         <source>Last plot window</source>
@@ -18982,11 +18982,11 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Linetype</source>
-        <translation type="unfinished">Tipo de línea</translation>
+        <translation>Linjetyp</translation>
     </message>
     <message>
         <source>Lineweight</source>
-        <translation type="unfinished">Grosor de línea</translation>
+        <translation>Linjetjocklek</translation>
     </message>
     <message>
         <source>Plot</source>
@@ -19122,7 +19122,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>From</source>
-        <translation type="unfinished">Desde</translation>
+        <translation>Från</translation>
     </message>
     <message>
         <source>All objects</source>
@@ -19237,7 +19237,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Height</source>
-        <translation type="unfinished">Altura</translation>
+        <translation>Höjd</translation>
     </message>
     <message>
         <source>Edit the contents of the selected text.</source>
@@ -19301,7 +19301,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Layer</source>
-        <translation type="unfinished">Capa</translation>
+        <translation>Lager</translation>
     </message>
     <message>
         <source>Linetype Scale</source>
@@ -19561,7 +19561,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>General</source>
-        <translation type="unfinished">General</translation>
+        <translation>Allmänt</translation>
     </message>
     <message>
         <source>Title:</source>
@@ -19633,7 +19633,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Length</source>
-        <translation type="unfinished">Longitud</translation>
+        <translation>Längd</translation>
     </message>
     <message>
         <source>Type:</source>
@@ -19645,7 +19645,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Grads</source>
-        <translation type="unfinished">Grados centesimales</translation>
+        <translation>Nygrader</translation>
     </message>
     <message>
         <source>Surveyor&apos;s Units</source>
@@ -20049,7 +20049,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Dot</source>
-        <translation type="unfinished">Punto</translation>
+        <translation>Punkt</translation>
     </message>
     <message>
         <source>Straight</source>
@@ -20141,7 +20141,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>End</source>
-        <translation type="unfinished">Final</translation>
+        <translation>Slut</translation>
     </message>
     <message>
         <source>Line:</source>
@@ -20169,7 +20169,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Green</source>
-        <translation type="unfinished">Verde</translation>
+        <translation>Grön</translation>
     </message>
     <message>
         <source>Cyan</source>
@@ -20181,7 +20181,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Magenta</source>
-        <translation type="unfinished">Magenta</translation>
+        <translation>Magenta</translation>
     </message>
     <message>
         <source>Fill color:</source>
@@ -20947,11 +20947,11 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Move Up</source>
-        <translation type="unfinished">Subir</translation>
+        <translation>Flytta upp</translation>
     </message>
     <message>
         <source>Move Down</source>
-        <translation type="unfinished">Bajar</translation>
+        <translation>Flytta ned</translation>
     </message>
     <message>
         <source>Apply changes to existing references (sync values by tag)</source>
@@ -21763,7 +21763,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Drawing</source>
-        <translation type="unfinished">Dibujo</translation>
+        <translation>Ritning</translation>
     </message>
     <message>
         <source>Double-click a sheet to name it. The name is its file&apos;s when each sheet has a file.</source>
@@ -22003,7 +22003,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Font</source>
-        <translation type="unfinished">Tipo de letra</translation>
+        <translation>Teckensnitt</translation>
     </message>
     <message>
         <source>Height </source>
@@ -22327,7 +22327,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Left</source>
-        <translation type="unfinished">Izquierda</translation>
+        <translation>Vänster</translation>
     </message>
     <message>
         <source>Center</source>
