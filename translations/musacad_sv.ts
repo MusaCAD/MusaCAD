@@ -18068,35 +18068,35 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>VisibilityState%1</source>
-        <translation type="unfinished">EstadoVisibilidad%1</translation>
+        <translation>VisibilityState%1</translation>
     </message>
     <message>
         <source>Leave the objects as they are in the current state</source>
-        <translation type="unfinished">Dejar los objetos como están en el estado actual</translation>
+        <translation>Lämna objekten som de är i det aktuella tillståndet</translation>
     </message>
     <message>
         <source>Hide all the objects</source>
-        <translation type="unfinished">Ocultar todos los objetos</translation>
+        <translation>Dölj alla objekt</translation>
     </message>
     <message>
         <source>Show all the objects</source>
-        <translation type="unfinished">Mostrar todos los objetos</translation>
+        <translation>Visa alla objekt</translation>
     </message>
     <message>
         <source>In the new state:</source>
-        <translation type="unfinished">En el nuevo estado:</translation>
+        <translation>I det nya tillståndet:</translation>
     </message>
     <message>
         <source>Rename Visibility State</source>
-        <translation type="unfinished">Renombrar estado de visibilidad</translation>
+        <translation>Byt namn på synlighetstillstånd</translation>
     </message>
     <message>
         <source>New name:</source>
-        <translation type="unfinished">Nuevo nombre:</translation>
+        <translation>Nytt namn:</translation>
     </message>
     <message>
         <source>Select Colour...</source>
-        <translation type="unfinished">Seleccionar color...</translation>
+        <translation>Välj färg ...</translation>
     </message>
     <message>
         <source>Select Colour</source>
@@ -18107,130 +18107,130 @@ Hyperlänkbas: %6</translation>
 Arrowheads: %3, %4
 Values like %5 and %6
 %7</source>
-        <translation type="unfinished">Texto de altura %1, %2 la línea de cota
-Puntas de flecha: %3, %4
-Valores como %5 y %6
+        <translation>Text %1 hög, %2 måttlinjen
+Pilspetsar: %3, %4
+Värden som %5 och %6
 %7</translation>
     </message>
     <message>
         <source>above</source>
-        <translation type="unfinished">encima</translation>
+        <translation>ovanför</translation>
     </message>
     <message>
         <source>centred on</source>
-        <translation type="unfinished">centrado en</translation>
+        <translation>centrerad på</translation>
     </message>
     <message>
         <source>Colour:</source>
-        <translation type="unfinished">Color:</translation>
+        <translation>Färg:</translation>
     </message>
     <message>
         <source>Lineweight:</source>
-        <translation type="unfinished">Grosor de línea:</translation>
+        <translation>Linjetjocklek:</translation>
     </message>
     <message>
         <source>Extend beyond dim lines:</source>
-        <translation type="unfinished">Extender más allá de líneas de cota:</translation>
+        <translation>Förläng förbi måttlinjer:</translation>
     </message>
     <message>
         <source>Offset from origin:</source>
-        <translation type="unfinished">Desfase desde el origen:</translation>
+        <translation>Avstånd från ursprunget:</translation>
     </message>
     <message>
         <source>Dimension lines</source>
-        <translation type="unfinished">Líneas de cota</translation>
+        <translation>Måttlinjer</translation>
     </message>
     <message>
         <source>Extension lines</source>
-        <translation type="unfinished">Líneas de referencia</translation>
+        <translation>Hjälplinjer</translation>
     </message>
     <message>
         <source>Lines</source>
-        <translation type="unfinished">Líneas</translation>
+        <translation>Linjer</translation>
     </message>
     <message>
         <source>Arrowheads:</source>
-        <translation type="unfinished">Puntas de flecha:</translation>
+        <translation>Pilspetsar:</translation>
     </message>
     <message>
         <source>Arrow size:</source>
-        <translation type="unfinished">Tamaño de flecha:</translation>
+        <translation>Pilstorlek:</translation>
     </message>
     <message>
         <source>Leaders and multileaders drawn in this style use these arrowheads.</source>
-        <translation type="unfinished">Las directrices y directrices múltiples dibujadas con este estilo usan estas puntas de flecha.</translation>
+        <translation>Hänvisningar och multihänvisningar som ritas med den här stilen använder dessa pilspetsar.</translation>
     </message>
     <message>
         <source>Arrowheads</source>
-        <translation type="unfinished">Puntas de flecha</translation>
+        <translation>Pilspetsar</translation>
     </message>
     <message>
         <source>Symbols and Arrows</source>
-        <translation type="unfinished">Símbolos y flechas</translation>
+        <translation>Symboler och pilar</translation>
     </message>
     <message>
         <source>Centered</source>
-        <translation type="unfinished">Centrado</translation>
+        <translation>Centrerad</translation>
     </message>
     <message>
         <source>Above</source>
-        <translation type="unfinished">Encima</translation>
+        <translation>Ovanför</translation>
     </message>
     <message>
         <source>Outside</source>
-        <translation type="unfinished">Exterior</translation>
+        <translation>Utanför</translation>
     </message>
     <message>
         <source>Below</source>
-        <translation type="unfinished">Debajo</translation>
+        <translation>Nedanför</translation>
     </message>
     <message>
         <source>Text height:</source>
-        <translation type="unfinished">Altura del texto:</translation>
+        <translation>Texthöjd:</translation>
     </message>
     <message>
         <source>Text colour:</source>
-        <translation type="unfinished">Color del texto:</translation>
+        <translation>Textfärg:</translation>
     </message>
     <message>
         <source>At Ext Line 1</source>
-        <translation type="unfinished">En línea ref. 1</translation>
+        <translation>Vid hjälplinje 1</translation>
     </message>
     <message>
         <source>At Ext Line 2</source>
-        <translation type="unfinished">En línea ref. 2</translation>
+        <translation>Vid hjälplinje 2</translation>
     </message>
     <message>
         <source>Over Ext Line 1</source>
-        <translation type="unfinished">Sobre línea de ref. 1</translation>
+        <translation>Över hjälplinje 1</translation>
     </message>
     <message>
         <source>Over Ext Line 2</source>
-        <translation type="unfinished">Sobre línea de ref. 2</translation>
+        <translation>Över hjälplinje 2</translation>
     </message>
     <message>
         <source>Left-to-Right</source>
-        <translation type="unfinished">De izquierda a derecha</translation>
+        <translation>Vänster till höger</translation>
     </message>
     <message>
         <source>Right-to-Left</source>
-        <translation type="unfinished">De derecha a izquierda</translation>
+        <translation>Höger till vänster</translation>
     </message>
     <message>
         <source>Vertical:</source>
-        <translation type="unfinished">Vertical:</translation>
+        <translation>Vertikal:</translation>
     </message>
     <message>
         <source>Horizontal:</source>
-        <translation type="unfinished">Horizontal:</translation>
+        <translation>Horisontell:</translation>
     </message>
     <message>
         <source>View Direction:</source>
-        <translation type="unfinished">Dirección de vista:</translation>
+        <translation>Vyriktning:</translation>
     </message>
     <message>
         <source>Text appearance</source>
-        <translation type="unfinished">Apariencia del texto</translation>
+        <translation>Textutseende</translation>
     </message>
     <message>
         <source>Text placement</source>
@@ -18242,35 +18242,35 @@ Valores como %5 y %6
     </message>
     <message>
         <source>When the text does not fit between the extension lines:</source>
-        <translation type="unfinished">Cuando el texto no cabe entre las líneas de referencia:</translation>
+        <translation>När texten inte ryms mellan hjälplinjerna:</translation>
     </message>
     <message>
         <source>Move the text outside (best fit)</source>
-        <translation type="unfinished">Colocar el texto fuera (mejor ajuste)</translation>
+        <translation>Flytta texten utanför (bästa placering)</translation>
     </message>
     <message>
         <source>Always keep the text between the extension lines</source>
-        <translation type="unfinished">Mantener siempre el texto entre las líneas de referencia</translation>
+        <translation>Behåll alltid texten mellan hjälplinjerna</translation>
     </message>
     <message>
         <source>Always place the text outside</source>
-        <translation type="unfinished">Colocar siempre el texto fuera</translation>
+        <translation>Placera alltid texten utanför</translation>
     </message>
     <message>
         <source>When the text is moved from where it would be, place it:</source>
-        <translation type="unfinished">Cuando el texto se mueve de su posición, colocarlo:</translation>
+        <translation>När texten flyttas från sin ursprungliga plats, placera den:</translation>
     </message>
     <message>
         <source>Beside the dimension line (the line moves with it)</source>
-        <translation type="unfinished">Junto a la línea de cota (la línea se mueve con él)</translation>
+        <translation>Bredvid måttlinjen (linjen flyttas med texten)</translation>
     </message>
     <message>
         <source>Over the dimension line, with a leader</source>
-        <translation type="unfinished">Sobre la línea de cota, con directriz</translation>
+        <translation>Över måttlinjen, med hänvisningslinje</translation>
     </message>
     <message>
         <source>Over the dimension line, without a leader</source>
-        <translation type="unfinished">Sobre la línea de cota, sin directriz</translation>
+        <translation>Över måttlinjen, utan hänvisningslinje</translation>
     </message>
     <message>
         <source>Annotative</source>
@@ -18278,23 +18278,23 @@ Valores como %5 y %6
     </message>
     <message>
         <source>New dimensions and leaders of the style have its sizes on paper, at every annotation scale.</source>
-        <translation type="unfinished">Las cotas y directrices nuevas del estilo tienen sus tamaños en el papel, con cualquier escala de anotación.</translation>
+        <translation>Nya mått och hänvisningar med stilen får dess storlekar på papperet vid varje annoteringsskala.</translation>
     </message>
     <message>
         <source>Fit options</source>
-        <translation type="unfinished">Opciones de ajuste</translation>
+        <translation>Anpassningsalternativ</translation>
     </message>
     <message>
         <source>Fit</source>
-        <translation type="unfinished">Ajustar</translation>
+        <translation>Anpassa</translation>
     </message>
     <message>
         <source>&apos;.&apos; (Period)</source>
-        <translation type="unfinished">&apos;.&apos; (punto)</translation>
+        <translation>&apos;.&apos; (punkt)</translation>
     </message>
     <message>
         <source>&apos;,&apos; (Comma)</source>
-        <translation type="unfinished">&apos;,&apos; (coma)</translation>
+        <translation>&apos;,&apos; (komma)</translation>
     </message>
     <message>
         <source>Scientific</source>
@@ -18318,59 +18318,59 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Horizontal</source>
-        <translation type="unfinished">Horizontal</translation>
+        <translation>Horisontell</translation>
     </message>
     <message>
         <source>Diagonal</source>
-        <translation type="unfinished">Diagonal</translation>
+        <translation>Diagonal</translation>
     </message>
     <message>
         <source>Not stacked</source>
-        <translation type="unfinished">Sin apilar</translation>
+        <translation>Inte staplade</translation>
     </message>
     <message>
         <source>Unit format:</source>
-        <translation type="unfinished">Formato de unidades:</translation>
+        <translation>Enhetsformat:</translation>
     </message>
     <message>
         <source>Precision:</source>
-        <translation type="unfinished">Precisión:</translation>
+        <translation>Precision:</translation>
     </message>
     <message>
         <source>Fraction format:</source>
-        <translation type="unfinished">Formato de fracción:</translation>
+        <translation>Bråkformat:</translation>
     </message>
     <message>
         <source>Decimal separator:</source>
-        <translation type="unfinished">Separador decimal:</translation>
+        <translation>Decimaltecken:</translation>
     </message>
     <message>
         <source>Round off:</source>
-        <translation type="unfinished">Redondeo:</translation>
+        <translation>Avrunda:</translation>
     </message>
     <message>
         <source>Prefix:</source>
-        <translation type="unfinished">Prefijo:</translation>
+        <translation>Prefix:</translation>
     </message>
     <message>
         <source>Suffix:</source>
-        <translation type="unfinished">Sufijo:</translation>
+        <translation>Suffix:</translation>
     </message>
     <message>
         <source>Measurement scale factor:</source>
-        <translation type="unfinished">Factor de escala de medida:</translation>
+        <translation>Mätskalfaktor:</translation>
     </message>
     <message>
         <source>Decimal Degrees</source>
-        <translation type="unfinished">Grados decimales</translation>
+        <translation>Decimalgrader</translation>
     </message>
     <message>
         <source>Degrees Minutes Seconds</source>
-        <translation type="unfinished">Grados minutos segundos</translation>
+        <translation>Grader minuter sekunder</translation>
     </message>
     <message>
         <source>Gradians</source>
-        <translation type="unfinished">Gradianes</translation>
+        <translation>Nygrader</translation>
     </message>
     <message>
         <source>Radians</source>
@@ -18378,71 +18378,71 @@ Valores como %5 y %6
     </message>
     <message>
         <source>As linear</source>
-        <translation type="unfinished">Como las lineales</translation>
+        <translation>Som linjärt</translation>
     </message>
     <message>
         <source>Units format:</source>
-        <translation type="unfinished">Formato de unidades:</translation>
+        <translation>Enhetsformat:</translation>
     </message>
     <message>
         <source>Leading  (0.50 reads .50)</source>
-        <translation type="unfinished">Iniciales  (0.50 se lee .50)</translation>
+        <translation>Inledande (0.50 visas som .50)</translation>
     </message>
     <message>
         <source>Trailing  (12.50 reads 12.5)</source>
-        <translation type="unfinished">Finales  (12.50 se lee 12.5)</translation>
+        <translation>Avslutande (12.50 visas som 12.5)</translation>
     </message>
     <message>
         <source>0 feet  (0&apos;-6&quot; reads 6&quot;)</source>
-        <translation type="unfinished">0 pies  (0&apos;-6&quot; se lee 6&quot;)</translation>
+        <translation>0 fot (0&apos;-6&quot; visas som 6&quot;)</translation>
     </message>
     <message>
         <source>0 inches  (1&apos;-0&quot; reads 1&apos;)</source>
-        <translation type="unfinished">0 pulgadas  (1&apos;-0&quot; se lee 1&apos;)</translation>
+        <translation>0 tum (1&apos;-0&quot; visas som 1&apos;)</translation>
     </message>
     <message>
         <source>Linear dimensions</source>
-        <translation type="unfinished">Cotas lineales</translation>
+        <translation>Linjärt mått</translation>
     </message>
     <message>
         <source>Zero suppression</source>
-        <translation type="unfinished">Supresión de ceros</translation>
+        <translation>Nollundertryckning</translation>
     </message>
     <message>
         <source>Angular dimensions</source>
-        <translation type="unfinished">Cotas angulares</translation>
+        <translation>Vinkelmått</translation>
     </message>
     <message>
         <source>Primary Units</source>
-        <translation type="unfinished">Unidades principales</translation>
+        <translation>Primära enheter</translation>
     </message>
     <message>
         <source>Display alternate units</source>
-        <translation type="unfinished">Mostrar unidades alternativas</translation>
+        <translation>Visa alternativa enheter</translation>
     </message>
     <message>
         <source>After primary value</source>
-        <translation type="unfinished">Después del valor principal</translation>
+        <translation>Efter primärvärdet</translation>
     </message>
     <message>
         <source>Below primary value</source>
-        <translation type="unfinished">Debajo del valor principal</translation>
+        <translation>Under primärvärdet</translation>
     </message>
     <message>
         <source>Multiplier for alt units:</source>
-        <translation type="unfinished">Multiplicador para unidades alt.:</translation>
+        <translation>Multiplikator för alternativa enheter:</translation>
     </message>
     <message>
         <source>Round distances to:</source>
-        <translation type="unfinished">Redondear distancias a:</translation>
+        <translation>Avrunda avstånd till:</translation>
     </message>
     <message>
         <source>Placement:</source>
-        <translation type="unfinished">Colocación:</translation>
+        <translation>Placering:</translation>
     </message>
     <message>
         <source>Alternate units</source>
-        <translation type="unfinished">Unidades alternativas</translation>
+        <translation>Alternativa enheter</translation>
     </message>
     <message>
         <source>Alternate units format</source>
@@ -18450,7 +18450,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Alternate Units</source>
-        <translation type="unfinished">Unidades alternativas</translation>
+        <translation>Alternativa enheter</translation>
     </message>
     <message>
         <source>None</source>
@@ -18458,47 +18458,47 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Symmetrical</source>
-        <translation type="unfinished">Simétrico</translation>
+        <translation>Symmetrisk</translation>
     </message>
     <message>
         <source>Deviation</source>
-        <translation type="unfinished">Desviación</translation>
+        <translation>Avvikelse</translation>
     </message>
     <message>
         <source>Limits</source>
-        <translation type="unfinished">Límites</translation>
+        <translation>Gränsvärden</translation>
     </message>
     <message>
         <source>Basic</source>
-        <translation type="unfinished">Básico</translation>
+        <translation>Grundläggande</translation>
     </message>
     <message>
         <source>As the primary units</source>
-        <translation type="unfinished">Como las unidades principales</translation>
+        <translation>Som primära enheter</translation>
     </message>
     <message>
         <source>Method:</source>
-        <translation type="unfinished">Método:</translation>
+        <translation>Metod:</translation>
     </message>
     <message>
         <source>Upper value:</source>
-        <translation type="unfinished">Valor superior:</translation>
+        <translation>Övre värde:</translation>
     </message>
     <message>
         <source>Lower value:</source>
-        <translation type="unfinished">Valor inferior:</translation>
+        <translation>Nedre värde:</translation>
     </message>
     <message>
         <source>Scaling for height:</source>
-        <translation type="unfinished">Escala para la altura:</translation>
+        <translation>Skalning för höjd:</translation>
     </message>
     <message>
         <source>Tolerance format</source>
-        <translation type="unfinished">Formato de tolerancia</translation>
+        <translation>Toleransformat</translation>
     </message>
     <message>
         <source>Tolerances</source>
-        <translation type="unfinished">Tolerancias</translation>
+        <translation>Toleranser</translation>
     </message>
     <message>
         <source>Preview</source>
@@ -18506,23 +18506,23 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Dimension Style Manager</source>
-        <translation type="unfinished">Administrador de estilos de cota</translation>
+        <translation>Hanteraren för måttstilar</translation>
     </message>
     <message>
         <source>Styles</source>
-        <translation type="unfinished">Estilos</translation>
+        <translation>Stilar</translation>
     </message>
     <message>
         <source>All styles</source>
-        <translation type="unfinished">Todos los estilos</translation>
+        <translation>Alla stilar</translation>
     </message>
     <message>
         <source>Styles in use</source>
-        <translation type="unfinished">Estilos en uso</translation>
+        <translation>Stilar som används</translation>
     </message>
     <message>
         <source>List:</source>
-        <translation type="unfinished">Lista:</translation>
+        <translation>Lista:</translation>
     </message>
     <message>
         <source>Description</source>
