@@ -6826,7 +6826,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a block name.</source>
-        <translation type="unfinished">Indique un nombre de bloque.</translation>
+        <translation>Ange ett blocknamn.</translation>
     </message>
     <message>
         <source>Enter a choice from 1 to 5.</source>
@@ -6886,11 +6886,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a distance greater than 0.</source>
-        <translation type="unfinished">Indique una distancia mayor que 0.</translation>
+        <translation>Ange ett avstånd större än 0.</translation>
     </message>
     <message>
         <source>Enter a distance of zero or more.</source>
-        <translation type="unfinished">Indique una distancia de cero o más.</translation>
+        <translation>Ange ett avstånd på minst noll.</translation>
     </message>
     <message>
         <source>Enter a group description: </source>
@@ -6962,7 +6962,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a number.</source>
-        <translation type="unfinished">Indique un número.</translation>
+        <translation>Ange ett tal.</translation>
     </message>
     <message>
         <source>Enter a page setup name &lt;none&gt;: </source>
@@ -7002,7 +7002,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a positive height.</source>
-        <translation type="unfinished">Indique una altura positiva.</translation>
+        <translation>Ange en positiv höjd.</translation>
     </message>
     <message>
         <source>Enter a positive segment length.</source>
@@ -7106,7 +7106,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a width of zero or more.</source>
-        <translation type="unfinished">Indique una anchura de cero o más.</translation>
+        <translation>Ange en bredd på minst noll.</translation>
     </message>
     <message>
         <source>Enter action type [</source>
@@ -7134,7 +7134,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter an angle in degrees.</source>
-        <translation type="unfinished">Indique un ángulo en grados.</translation>
+        <translation>Ange en vinkel i grader.</translation>
     </message>
     <message>
         <source>Enter an annotation option [Tolerance/Copy/Block/None/Mtext] &lt;Mtext&gt;: </source>
@@ -7394,7 +7394,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter base point &lt;%1,%2,0.0000&gt;: </source>
-        <translation type="unfinished">Indique el punto base &lt;%1,%2,0.0000&gt;: </translation>
+        <translation>Ange baspunkt &lt;%1,%2,0.0000&gt;: </translation>
     </message>
     <message>
         <source>Enter bind type [Bind/Insert] &lt;Bind&gt;: </source>
@@ -8314,7 +8314,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter next point: </source>
-        <translation type="unfinished">Precise punto siguiente: </translation>
+        <translation>Ange nästa punkt: </translation>
     </message>
     <message>
         <source>Enter number of actions or [All/Last]: </source>
@@ -11912,123 +11912,123 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Requires a distance of 0 or more.</source>
-        <translation type="unfinished">Requiere una distancia de 0 o más.</translation>
+        <translation>Kräver ett avstånd på minst 0.</translation>
     </message>
     <message>
         <source>Requires a distance of zero or more.</source>
-        <translation type="unfinished">Requiere una distancia de cero o más.</translation>
+        <translation>Kräver ett avstånd på minst noll.</translation>
     </message>
     <message>
         <source>Requires a distance.</source>
-        <translation type="unfinished">Requiere una distancia.</translation>
+        <translation>Kräver ett avstånd.</translation>
     </message>
     <message>
         <source>Requires a finite number.</source>
-        <translation type="unfinished">Requiere un número finito.</translation>
+        <translation>Kräver ett ändligt tal.</translation>
     </message>
     <message>
         <source>Requires a lineweight from 0 to 2.11 mm, or BYLAYER.</source>
-        <translation type="unfinished">Requiere un grosor de línea de 0 a 2.11 mm, o BYLAYER.</translation>
+        <translation>Kräver en linjebredd från 0 till 2,11 mm eller BYLAYER.</translation>
     </message>
     <message>
         <source>Requires a lineweight from 0 to 2.11 mm.</source>
-        <translation type="unfinished">Requiere un grosor de línea de 0 a 2.11 mm.</translation>
+        <translation>Kräver en linjebredd från 0 till 2,11 mm.</translation>
     </message>
     <message>
         <source>Requires a nonzero angle.</source>
-        <translation type="unfinished">Requiere un ángulo distinto de cero.</translation>
+        <translation>Kräver en vinkel som inte är noll.</translation>
     </message>
     <message>
         <source>Requires a number, 0 or more.</source>
-        <translation type="unfinished">Requiere un número, 0 o más.</translation>
+        <translation>Kräver ett tal på minst 0.</translation>
     </message>
     <message>
         <source>Requires a number.</source>
-        <translation type="unfinished">Requiere un número.</translation>
+        <translation>Kräver ett tal.</translation>
     </message>
     <message>
         <source>Requires a numeric scale.</source>
-        <translation type="unfinished">Requiere una escala numérica.</translation>
+        <translation>Kräver en numerisk skala.</translation>
     </message>
     <message>
         <source>Requires a numeric value.</source>
-        <translation type="unfinished">Requiere un valor numérico.</translation>
+        <translation>Kräver ett numeriskt värde.</translation>
     </message>
     <message>
         <source>Requires a point, a scale factor (nX or nXP), or an option keyword.</source>
-        <translation type="unfinished">Requiere un punto, un factor de escala (nX o nXP) o una palabra clave de opción.</translation>
+        <translation>Kräver en punkt, en skalfaktor (nX eller nXP) eller ett alternativnyckelord.</translation>
     </message>
     <message>
         <source>Requires a point, or a distance with the cursor showing the direction.</source>
-        <translation type="unfinished">Requiere un punto, o una distancia con el cursor indicando la dirección.</translation>
+        <translation>Kräver en punkt eller ett avstånd med markören som visar riktningen.</translation>
     </message>
     <message>
         <source>Requires a positive distance.</source>
-        <translation type="unfinished">Requiere una distancia positiva.</translation>
+        <translation>Kräver ett positivt avstånd.</translation>
     </message>
     <message>
         <source>Requires a positive height.</source>
-        <translation type="unfinished">Requiere una altura positiva.</translation>
+        <translation>Kräver en positiv höjd.</translation>
     </message>
     <message>
         <source>Requires a positive integer within the supported range.</source>
-        <translation type="unfinished">Requiere un entero positivo dentro del intervalo admitido.</translation>
+        <translation>Kräver ett positivt heltal inom det tillåtna intervallet.</translation>
     </message>
     <message>
         <source>Requires a positive integer.</source>
-        <translation type="unfinished">Requiere un entero positivo.</translation>
+        <translation>Kräver ett positivt heltal.</translation>
     </message>
     <message>
         <source>Requires a positive length.</source>
-        <translation type="unfinished">Requiere una longitud positiva.</translation>
+        <translation>Kräver en positiv längd.</translation>
     </message>
     <message>
         <source>Requires a positive magnification (nX) or height.</source>
-        <translation type="unfinished">Requiere una ampliación positiva (nX) o una altura.</translation>
+        <translation>Kräver en positiv förstoring (nX) eller höjd.</translation>
     </message>
     <message>
         <source>Requires a positive number.</source>
-        <translation type="unfinished">Requiere un número positivo.</translation>
+        <translation>Kräver ett positivt tal.</translation>
     </message>
     <message>
         <source>Requires a positive scale factor.</source>
-        <translation type="unfinished">Requiere un factor de escala positivo.</translation>
+        <translation>Kräver en positiv skalfaktor.</translation>
     </message>
     <message>
         <source>Requires a positive scale.</source>
-        <translation type="unfinished">Requiere una escala positiva.</translation>
+        <translation>Kräver en positiv skala.</translation>
     </message>
     <message>
         <source>Requires a positive size.</source>
-        <translation type="unfinished">Requiere un tamaño positivo.</translation>
+        <translation>Kräver en positiv storlek.</translation>
     </message>
     <message>
         <source>Requires a positive spacing, ON, OFF or an option.</source>
-        <translation type="unfinished">Requiere un espaciado positivo, ON, OFF o una opción.</translation>
+        <translation>Kräver ett positivt avstånd, ON, OFF eller ett alternativ.</translation>
     </message>
     <message>
         <source>Requires a positive spacing.</source>
-        <translation type="unfinished">Requiere un espaciado positivo.</translation>
+        <translation>Kräver ett positivt avstånd.</translation>
     </message>
     <message>
         <source>Requires a positive value.</source>
-        <translation type="unfinished">Requiere un valor positivo.</translation>
+        <translation>Kräver ett positivt värde.</translation>
     </message>
     <message>
         <source>Requires a positive whole number, All or Last.</source>
-        <translation type="unfinished">Requiere un número entero positivo, All o Last.</translation>
+        <translation>Kräver ett positivt heltal, All eller Last.</translation>
     </message>
     <message>
         <source>Requires a precision from 0 to 99.</source>
-        <translation type="unfinished">Requiere una precisión de 0 a 99.</translation>
+        <translation>Kräver en precision från 0 till 99.</translation>
     </message>
     <message>
         <source>Requires a radius greater than zero.</source>
-        <translation type="unfinished">Requiere un radio mayor que cero.</translation>
+        <translation>Kräver en radie större än noll.</translation>
     </message>
     <message>
         <source>Requires a scale factor (nX or nXP).</source>
-        <translation type="unfinished">Requiere un factor de escala (nX o nXP).</translation>
+        <translation>Kräver en skalfaktor (nX eller nXP).</translation>
     </message>
     <message>
         <source>Requires a size: drawing units, or 0 or less for a size on screen.</source>
@@ -12040,11 +12040,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Requires a spacing of zero or more.</source>
-        <translation type="unfinished">Requiere un espaciado de cero o más.</translation>
+        <translation>Kräver ett avstånd på minst noll.</translation>
     </message>
     <message>
         <source>Requires a valid angle.</source>
-        <translation type="unfinished">Requiere un ángulo válido.</translation>
+        <translation>Kräver en giltig vinkel.</translation>
     </message>
     <message>
         <source>Requires a value from 0 to 5000.</source>
@@ -12052,23 +12052,23 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Requires a value of 0 or more.</source>
-        <translation type="unfinished">Requiere un valor de 0 o más.</translation>
+        <translation>Kräver ett värde på minst 0.</translation>
     </message>
     <message>
         <source>Requires a whole number from %1 to %2.</source>
-        <translation type="unfinished">Requiere un número entero de %1 a %2.</translation>
+        <translation>Kräver ett heltal från %1 till %2.</translation>
     </message>
     <message>
         <source>Requires a whole number from 0 to 90.</source>
-        <translation type="unfinished">Requiere un número entero de 0 a 90.</translation>
+        <translation>Kräver ett heltal från 0 till 90.</translation>
     </message>
     <message>
         <source>Requires a whole number from 1 to 100.</source>
-        <translation type="unfinished">Requiere un número entero de 1 a 100.</translation>
+        <translation>Kräver ett heltal från 1 till 100.</translation>
     </message>
     <message>
         <source>Requires a whole number from 1 to 500.</source>
-        <translation type="unfinished">Requiere un número entero de 1 a 500.</translation>
+        <translation>Kräver ett heltal från 1 till 500.</translation>
     </message>
     <message>
         <source>Requires a whole number from 2 to 99, or 0 for no limit.</source>
@@ -12076,67 +12076,67 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Requires a whole number from 2 to 99.</source>
-        <translation type="unfinished">Requiere un número entero de 2 a 99.</translation>
+        <translation>Kräver ett heltal från 2 till 99.</translation>
     </message>
     <message>
         <source>Requires a whole number.</source>
-        <translation type="unfinished">Se necesita un número entero.</translation>
+        <translation>Kräver ett heltal.</translation>
     </message>
     <message>
         <source>Requires a width of 0 or more.</source>
-        <translation type="unfinished">Requiere una anchura de 0 o más.</translation>
+        <translation>Kräver en bredd på minst 0.</translation>
     </message>
     <message>
         <source>Requires a width of zero or more.</source>
-        <translation type="unfinished">Requiere una anchura de cero o más.</translation>
+        <translation>Kräver en bredd på minst noll.</translation>
     </message>
     <message>
         <source>Requires an angle between -360 and 360, not 0.</source>
-        <translation type="unfinished">Requiere un ángulo entre -360 y 360, distinto de 0.</translation>
+        <translation>Kräver en vinkel mellan -360 och 360, skild från 0.</translation>
     </message>
     <message>
         <source>Requires an angle greater than 0, up to 360.</source>
-        <translation type="unfinished">Requiere un ángulo mayor que 0, hasta 360.</translation>
+        <translation>Kräver en vinkel större än 0 och högst 360.</translation>
     </message>
     <message>
         <source>Requires an angle in degrees.</source>
-        <translation type="unfinished">Requiere un ángulo en grados.</translation>
+        <translation>Kräver en vinkel i grader.</translation>
     </message>
     <message>
         <source>Requires an angle.</source>
-        <translation type="unfinished">Requiere un ángulo.</translation>
+        <translation>Kräver en vinkel.</translation>
     </message>
     <message>
         <source>Requires an integer between %1 and %2.</source>
-        <translation type="unfinished">Requiere un entero entre %1 y %2.</translation>
+        <translation>Kräver ett heltal mellan %1 och %2.</translation>
     </message>
     <message>
         <source>Requires an integer between 0 and 1.</source>
-        <translation type="unfinished">Requiere un entero entre 0 y 1.</translation>
+        <translation>Kräver ett heltal mellan 0 och 1.</translation>
     </message>
     <message>
         <source>Requires an integer between 0 and 15.</source>
-        <translation type="unfinished">Requiere un entero entre 0 y 15.</translation>
+        <translation>Kräver ett heltal mellan 0 och 15.</translation>
     </message>
     <message>
         <source>Requires an integer between 0 and 2.</source>
-        <translation type="unfinished">Requiere un entero entre 0 y 2.</translation>
+        <translation>Kräver ett heltal mellan 0 och 2.</translation>
     </message>
     <message>
         <source>Requires an integer between 0 and 24.</source>
-        <translation type="unfinished">Requiere un entero entre 0 y 24.</translation>
+        <translation>Kräver ett heltal mellan 0 och 24.</translation>
     </message>
     <message>
         <source>Requires an integer between 0 and 32767.</source>
-        <translation type="unfinished">Requiere un entero entre 0 y 32767.</translation>
+        <translation>Kräver ett heltal mellan 0 och 32767.</translation>
     </message>
     <message>
         <source>Requires an integer between 0 and 63.</source>
-        <translation type="unfinished">Requiere un entero entre 0 y 63.</translation>
+        <translation>Kräver ett heltal mellan 0 och 63.</translation>
     </message>
     <message>
         <source>Requires an integer between 3 and 1024.</source>
-        <translation type="unfinished">Requiere un entero entre 3 y 1024.</translation>
+        <translation>Kräver ett heltal mellan 3 och 1024.</translation>
     </message>
     <message>
         <source>Requires an integer of 2 or more.</source>
@@ -12148,11 +12148,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Requires an integer value.</source>
-        <translation type="unfinished">Requiere un valor entero.</translation>
+        <translation>Kräver ett heltalsvärde.</translation>
     </message>
     <message>
         <source>Requires an offset of zero or more.</source>
-        <translation type="unfinished">Requiere un desfase de cero o más.</translation>
+        <translation>Kräver en förskjutning på minst noll.</translation>
     </message>
     <message>
         <source>Requires angles separated by semicolons, or . for none.</source>
@@ -12160,27 +12160,27 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Requires numeric distance or second point.</source>
-        <translation type="unfinished">Requiere una distancia numérica o un segundo punto.</translation>
+        <translation>Kräver ett numeriskt avstånd eller en andra punkt.</translation>
     </message>
     <message>
         <source>Requires numeric distance or two points.</source>
-        <translation type="unfinished">Requiere una distancia numérica o dos puntos.</translation>
+        <translation>Kräver ett numeriskt avstånd eller två punkter.</translation>
     </message>
     <message>
         <source>Requires numeric distance.</source>
-        <translation type="unfinished">Requiere una distancia numérica.</translation>
+        <translation>Kräver ett numeriskt avstånd.</translation>
     </message>
     <message>
         <source>Requires valid numeric angle or second point.</source>
-        <translation type="unfinished">Requiere un ángulo numérico válido o un segundo punto.</translation>
+        <translation>Kräver en giltig numerisk vinkel eller en andra punkt.</translation>
     </message>
     <message>
         <source>Requires valid numeric angle or two points.</source>
-        <translation type="unfinished">Requiere un ángulo numérico válido o dos puntos.</translation>
+        <translation>Kräver en giltig numerisk vinkel eller två punkter.</translation>
     </message>
     <message>
         <source>Requires valid numeric angle.</source>
-        <translation type="unfinished">Requiere un ángulo numérico válido.</translation>
+        <translation>Kräver en giltig numerisk vinkel.</translation>
     </message>
     <message>
         <source>Reset Model space limits (limits checking off):</source>
@@ -12564,31 +12564,31 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select a block reference.</source>
-        <translation type="unfinished">Designe una referencia a bloque.</translation>
+        <translation>Välj en blockreferens.</translation>
     </message>
     <message>
         <source>Select a block reference: </source>
-        <translation type="unfinished">Designe una referencia a bloque: </translation>
+        <translation>Välj en blockreferens: </translation>
     </message>
     <message>
         <source>Select a block: </source>
-        <translation type="unfinished">Designe un bloque: </translation>
+        <translation>Välj ett block: </translation>
     </message>
     <message>
         <source>Select a center mark or a centerline.</source>
-        <translation type="unfinished">Seleccione una marca de centro o una línea de centro.</translation>
+        <translation>Välj ett centrumtecken eller en centrumlinje.</translation>
     </message>
     <message>
         <source>Select a circle or an arc.</source>
-        <translation type="unfinished">Designe un círculo o un arco.</translation>
+        <translation>Välj en cirkel eller en båge.</translation>
     </message>
     <message>
         <source>Select a closed polyline, circle, ellipse or closed spline.</source>
-        <translation type="unfinished">Designe una polilínea cerrada, un círculo, una elipse o una spline cerrada.</translation>
+        <translation>Välj en sluten polylinje, cirkel, ellips eller sluten spline.</translation>
     </message>
     <message>
         <source>Select a closed polyline: </source>
-        <translation type="unfinished">Designe una polilínea cerrada: </translation>
+        <translation>Välj en sluten polylinje: </translation>
     </message>
     <message>
         <source>Select a content type [Block/Mtext/None] &lt;</source>
@@ -12608,7 +12608,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select a dimension.</source>
-        <translation type="unfinished">Designe una cota.</translation>
+        <translation>Välj ett mått.</translation>
     </message>
     <message>
         <source>Select a leader type [Straight/sPline/None] &lt;</source>
@@ -12628,47 +12628,47 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select a line object.</source>
-        <translation type="unfinished">Designe un objeto de línea.</translation>
+        <translation>Välj ett linjeobjekt.</translation>
     </message>
     <message>
         <source>Select a line object: </source>
-        <translation type="unfinished">Designe un objeto de línea: </translation>
+        <translation>Välj ett linjeobjekt: </translation>
     </message>
     <message>
         <source>Select a line or an arc.</source>
-        <translation type="unfinished">Designe una línea o un arco.</translation>
+        <translation>Välj en linje eller en båge.</translation>
     </message>
     <message>
         <source>Select a line, arc, circle, or polyline segment.</source>
-        <translation type="unfinished">Designe una línea, arco, círculo o segmento de polilínea.</translation>
+        <translation>Välj en linje, båge, cirkel eller ett polylinjesegment.</translation>
     </message>
     <message>
         <source>Select a line.</source>
-        <translation type="unfinished">Designe una línea.</translation>
+        <translation>Välj en linje.</translation>
     </message>
     <message>
         <source>Select a linear or aligned dimension.</source>
-        <translation type="unfinished">Designe una cota lineal o alineada.</translation>
+        <translation>Välj ett linjärt eller justerat mått.</translation>
     </message>
     <message>
         <source>Select a multileader to align to.</source>
-        <translation type="unfinished">Designe una directriz múltiple con la que alinear.</translation>
+        <translation>Välj en flerdelad hänvisning att justera mot.</translation>
     </message>
     <message>
         <source>Select a multileader.</source>
-        <translation type="unfinished">Designe una directriz múltiple.</translation>
+        <translation>Välj en flerdelad hänvisning.</translation>
     </message>
     <message>
         <source>Select a second line.</source>
-        <translation type="unfinished">Designe una segunda línea.</translation>
+        <translation>Välj en andra linje.</translation>
     </message>
     <message>
         <source>Select a single-line text.</source>
-        <translation type="unfinished">Designe un texto de una sola línea.</translation>
+        <translation>Välj en enradig text.</translation>
     </message>
     <message>
         <source>Select a spline.</source>
-        <translation type="unfinished">Designe una spline.</translation>
+        <translation>Välj en spline.</translation>
     </message>
     <message>
         <source>Select a text object with the desired height: </source>
@@ -12680,7 +12680,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select a viewport.</source>
-        <translation type="unfinished">Designe una ventana gráfica.</translation>
+        <translation>Välj en visningsport.</translation>
     </message>
     <message>
         <source>Select an annotation object or [Undo/Mode]: </source>
@@ -12688,23 +12688,23 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select an arc or a circle.</source>
-        <translation type="unfinished">Designe un arco o un círculo.</translation>
+        <translation>Välj en båge eller en cirkel.</translation>
     </message>
     <message>
         <source>Select an arc or circle.</source>
-        <translation type="unfinished">Designe un arco o círculo.</translation>
+        <translation>Välj en båge eller cirkel.</translation>
     </message>
     <message>
         <source>Select an arc.</source>
-        <translation type="unfinished">Designe un arco.</translation>
+        <translation>Välj en båge.</translation>
     </message>
     <message>
         <source>Select an arc: </source>
-        <translation type="unfinished">Designe un arco: </translation>
+        <translation>Välj en båge: </translation>
     </message>
     <message>
         <source>Select an object inside a block reference.</source>
-        <translation type="unfinished">Designe un objeto dentro de una referencia a bloque.</translation>
+        <translation>Välj ett objekt i en blockreferens.</translation>
     </message>
     <message>
         <source>Select an object on the layer to be frozen or [Undo]: </source>
@@ -12736,7 +12736,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select an object that crosses the dimension.</source>
-        <translation type="unfinished">Designe un objeto que cruce la cota.</translation>
+        <translation>Välj ett objekt som korsar måttet.</translation>
     </message>
     <message>
         <source>Select an object to change or [Undo]: </source>
@@ -12744,7 +12744,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select an object to change: </source>
-        <translation type="unfinished">Designe un objeto que cambiar: </translation>
+        <translation>Välj ett objekt att ändra: </translation>
     </message>
     <message>
         <source>Select an object to measure or [DElta/Percent/Total/DYnamic] &lt;</source>
@@ -12764,7 +12764,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select arc or circle &lt;next&gt;: </source>
-        <translation type="unfinished">Designe arco o círculo &lt;siguiente&gt;: </translation>
+        <translation>Välj båge eller cirkel &lt;next&gt;: </translation>
     </message>
     <message>
         <source>Select arc or circle or [Lines] &lt;mark only&gt;: </source>
@@ -12776,7 +12776,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select arc or circle: </source>
-        <translation type="unfinished">Designe arco o círculo: </translation>
+        <translation>Välj båge eller cirkel: </translation>
     </message>
     <message>
         <source>Select arc or polyline arc segment: </source>
@@ -12804,7 +12804,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select array: </source>
-        <translation type="unfinished">Seleccione una matriz: </translation>
+        <translation>Välj matris: </translation>
     </message>
     <message>
         <source>Select at least one region to subtract from and one to subtract.</source>
@@ -12816,7 +12816,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select base dimension: </source>
-        <translation type="unfinished">Designe la cota base: </translation>
+        <translation>Välj basmått: </translation>
     </message>
     <message>
         <source>Select block or attribute [Block name]: </source>
@@ -12824,7 +12824,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select block reference: </source>
-        <translation type="unfinished">Designe una referencia a bloque: </translation>
+        <translation>Välj blockreferens: </translation>
     </message>
     <message>
         <source>Select boundary edges ...</source>
@@ -12864,7 +12864,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select continued dimension: </source>
-        <translation type="unfinished">Designe la cota continua: </translation>
+        <translation>Välj fortsatt måttsättning: </translation>
     </message>
     <message>
         <source>Select cutting edges ...</source>
@@ -12880,31 +12880,31 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select dimension: </source>
-        <translation type="unfinished">Designe una cota: </translation>
+        <translation>Välj mått: </translation>
     </message>
     <message>
         <source>Select dimensions to align: </source>
-        <translation type="unfinished">Designe las cotas que alinear: </translation>
+        <translation>Välj mått att justera: </translation>
     </message>
     <message>
         <source>Select dimensions to disassociate: </source>
-        <translation type="unfinished">Designe las cotas que desasociar: </translation>
+        <translation>Välj mått att frikoppla: </translation>
     </message>
     <message>
         <source>Select dimensions to distribute: </source>
-        <translation type="unfinished">Designe las cotas que distribuir: </translation>
+        <translation>Välj mått att fördela: </translation>
     </message>
     <message>
         <source>Select dimensions to reassociate: </source>
-        <translation type="unfinished">Designe las cotas que reasociar: </translation>
+        <translation>Välj mått att återkoppla: </translation>
     </message>
     <message>
         <source>Select dimensions to space: </source>
-        <translation type="unfinished">Designe las cotas que espaciar: </translation>
+        <translation>Välj mått att placera med mellanrum: </translation>
     </message>
     <message>
         <source>Select dimensions: </source>
-        <translation type="unfinished">Designe cotas: </translation>
+        <translation>Välj mått: </translation>
     </message>
     <message>
         <source>Select dominant viewport &lt;current&gt;: </source>
@@ -12924,7 +12924,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select first line: </source>
-        <translation type="unfinished">Designe la primera línea: </translation>
+        <translation>Välj första linjen: </translation>
     </message>
     <message>
         <source>Select first mline</source>
@@ -12952,11 +12952,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select first object: </source>
-        <translation type="unfinished">Seleccione el primer objeto: </translation>
+        <translation>Välj första objektet: </translation>
     </message>
     <message>
         <source>Select geometry to dimension: </source>
-        <translation type="unfinished">Designe la geometría que acotar: </translation>
+        <translation>Välj geometri att måttsätta: </translation>
     </message>
     <message>
         <source>Select grip to edit array or [ASsociative/Base point/COUnt/Spacing/COLumns/Rows/Levels/eXit]&lt;eXit&gt;: </source>
@@ -12976,15 +12976,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select hatch object: </source>
-        <translation type="unfinished">Designe un objeto de sombreado: </translation>
+        <translation>Välj skrafferat objekt: </translation>
     </message>
     <message>
         <source>Select image to clip: </source>
-        <translation type="unfinished">Designe la imagen que delimitar: </translation>
+        <translation>Välj bild att beskära: </translation>
     </message>
     <message>
         <source>Select jog to remove: </source>
-        <translation type="unfinished">Designe el recodo que quitar: </translation>
+        <translation>Välj knäcke att ta bort: </translation>
     </message>
     <message>
         <source>Select lines, arcs, open polylines, splines or elliptical arcs.</source>
@@ -13008,19 +13008,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select multileaders: </source>
-        <translation type="unfinished">Designe directrices múltiples: </translation>
+        <translation>Välj flerdelade hänvisningar: </translation>
     </message>
     <message>
         <source>Select nested objects to copy: </source>
-        <translation type="unfinished">Designe los objetos anidados que copiar: </translation>
+        <translation>Välj nästlade objekt att kopiera: </translation>
     </message>
     <message>
         <source>Select new datum point: </source>
-        <translation type="unfinished">Precise el nuevo punto de origen: </translation>
+        <translation>Välj ny referenspunkt: </translation>
     </message>
     <message>
         <source>Select object &lt;next&gt;: </source>
-        <translation type="unfinished">Designe objeto &lt;siguiente&gt;: </translation>
+        <translation>Välj objekt &lt;next&gt;: </translation>
     </message>
     <message>
         <source>Select object on destination layer or [Name] &lt;Name&gt;: </source>
@@ -13064,15 +13064,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select object to clip viewport: </source>
-        <translation type="unfinished">Designe el objeto para delimitar la ventana gráfica: </translation>
+        <translation>Välj objekt att beskära visningsporten med: </translation>
     </message>
     <message>
         <source>Select object to dimension: </source>
-        <translation type="unfinished">Designe el objeto que acotar: </translation>
+        <translation>Välj objekt att måttsätta: </translation>
     </message>
     <message>
         <source>Select object to divide: </source>
-        <translation type="unfinished">Designe el objeto que dividir: </translation>
+        <translation>Välj objekt att dela: </translation>
     </message>
     <message>
         <source>Select object to extend or shift-select to trim or [</source>
@@ -13084,7 +13084,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select object to measure: </source>
-        <translation type="unfinished">Designe objeto a medir: </translation>
+        <translation>Välj objekt att mäta: </translation>
     </message>
     <message>
         <source>Select object to offset or [Exit/Undo] &lt;Exit&gt;: </source>
@@ -13100,11 +13100,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select object whose layer will become current: </source>
-        <translation type="unfinished">Designe el objeto cuya capa pasará a ser la actual: </translation>
+        <translation>Välj objekt vars lager ska bli aktuellt: </translation>
     </message>
     <message>
         <source>Select object: </source>
-        <translation type="unfinished">Designe objeto: </translation>
+        <translation>Välj objekt: </translation>
     </message>
     <message>
         <source>Select objects first, then ARRAY.</source>
@@ -13152,7 +13152,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select objects to add to group: </source>
-        <translation type="unfinished">Designe objetos para añadir al grupo: </translation>
+        <translation>Välj objekt att lägga till i gruppen: </translation>
     </message>
     <message>
         <source>Select objects to be changed to the current layer: </source>
@@ -13160,15 +13160,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select objects to be changed: </source>
-        <translation type="unfinished">Designe objetos a cambiar: </translation>
+        <translation>Välj objekt att ändra: </translation>
     </message>
     <message>
         <source>Select objects to convert to 2d: </source>
-        <translation type="unfinished">Designe objetos para convertir a 2D: </translation>
+        <translation>Välj objekt att konvertera till 2D: </translation>
     </message>
     <message>
         <source>Select objects to copy: </source>
-        <translation type="unfinished">Designe objetos a copiar: </translation>
+        <translation>Välj objekt att kopiera: </translation>
     </message>
     <message>
         <source>Select objects to erase or &lt;exit&gt;: </source>
@@ -13176,19 +13176,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select objects to hide: </source>
-        <translation type="unfinished">Designe objetos a ocultar: </translation>
+        <translation>Välj objekt att dölja: </translation>
     </message>
     <message>
         <source>Select objects to join: </source>
-        <translation type="unfinished">Designe objetos a juntar: </translation>
+        <translation>Välj objekt att sammanfoga: </translation>
     </message>
     <message>
         <source>Select objects to make visible: </source>
-        <translation type="unfinished">Designe objetos para hacer visibles: </translation>
+        <translation>Välj objekt att visa: </translation>
     </message>
     <message>
         <source>Select objects to remove from group: </source>
-        <translation type="unfinished">Designe objetos para quitar del grupo: </translation>
+        <translation>Välj objekt att ta bort från gruppen: </translation>
     </message>
     <message>
         <source>Select objects to stretch by crossing-window or crossing-polygon...</source>
@@ -13200,7 +13200,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select objects: </source>
-        <translation type="unfinished">Designe objetos: </translation>
+        <translation>Välj objekt: </translation>
     </message>
     <message>
         <source>Select one associative array. ARRAY makes them; -ARRAY and older arrays are separate objects.</source>
@@ -13212,7 +13212,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select path curve: </source>
-        <translation type="unfinished">Designe curva de camino: </translation>
+        <translation>Välj banans kurva: </translation>
     </message>
     <message>
         <source>Select polyline or [Multiple]: </source>
@@ -13220,11 +13220,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select polyline: </source>
-        <translation type="unfinished">Designe polilínea: </translation>
+        <translation>Välj polylinje: </translation>
     </message>
     <message>
         <source>Select reference objects: </source>
-        <translation type="unfinished">Designe objetos de referencia: </translation>
+        <translation>Välj referensobjekt: </translation>
     </message>
     <message>
         <source>Select reference: </source>
@@ -13260,7 +13260,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select second point: </source>
-        <translation type="unfinished">Designe segundo punto: </translation>
+        <translation>Välj andra punkten: </translation>
     </message>
     <message>
         <source>Select source object or multiple objects to join at once: </source>
@@ -13476,11 +13476,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify a direction away from the multileader.</source>
-        <translation type="unfinished">Precise una dirección que se aleje de la directriz múltiple.</translation>
+        <translation>Ange en riktning bort från den flerdelade hänvisningen.</translation>
     </message>
     <message>
         <source>Specify a point for the new stretch first.</source>
-        <translation type="unfinished">Precise primero un punto para el nuevo estiramiento.</translation>
+        <translation>Ange först en punkt för den nya sträckningen.</translation>
     </message>
     <message>
         <source>Specify a point or [Hor/Ver/Ang/Bisect/Offset]: </source>
@@ -13488,7 +13488,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify a point: </source>
-        <translation type="unfinished">Precise un punto: </translation>
+        <translation>Ange en punkt: </translation>
     </message>
     <message>
         <source>Specify a precision &lt;10&gt;: </source>
@@ -13524,11 +13524,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify an internal point: </source>
-        <translation type="unfinished">Precise un punto interior: </translation>
+        <translation>Ange en inre punkt: </translation>
     </message>
     <message>
         <source>Specify angle end point: </source>
-        <translation type="unfinished">Precise punto final del ángulo: </translation>
+        <translation>Ange vinkelns slutpunkt: </translation>
     </message>
     <message>
         <source>Specify angle for crosshatch lines &lt;%1&gt;: </source>
@@ -13536,7 +13536,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify angle for dimension text: </source>
-        <translation type="unfinished">Precise ángulo del texto de cota: </translation>
+        <translation>Ange vinkel för måtttexten: </translation>
     </message>
     <message>
         <source>Specify angle of dimension line &lt;0&gt;: </source>
@@ -13544,23 +13544,23 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify angle of dimension text: </source>
-        <translation type="unfinished">Precise ángulo del texto de cota: </translation>
+        <translation>Ange måtttextens vinkel: </translation>
     </message>
     <message>
         <source>Specify angle start point: </source>
-        <translation type="unfinished">Precise punto inicial del ángulo: </translation>
+        <translation>Ange vinkelns startpunkt: </translation>
     </message>
     <message>
         <source>Specify angle vertex &lt;next&gt;: </source>
-        <translation type="unfinished">Precise vértice del ángulo &lt;siguiente&gt;: </translation>
+        <translation>Ange vinkelspets &lt;next&gt;: </translation>
     </message>
     <message>
         <source>Specify angle vertex point: </source>
-        <translation type="unfinished">Precise punto de vértice del ángulo: </translation>
+        <translation>Ange vinkelns spets: </translation>
     </message>
     <message>
         <source>Specify angle vertex: </source>
-        <translation type="unfinished">Precise vértice del ángulo: </translation>
+        <translation>Ange vinkelspets: </translation>
     </message>
     <message>
         <source>Specify arc length dimension location, or [Mtext/Text/Angle/Partial/</source>
@@ -13588,7 +13588,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify base point of objects: </source>
-        <translation type="unfinished">Precise punto base de los objetos: </translation>
+        <translation>Ange objektens baspunkt: </translation>
     </message>
     <message>
         <source>Specify base point of reflection line or [Name]: </source>
@@ -13624,11 +13624,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify base point or displacement: </source>
-        <translation type="unfinished">Precise punto base o desplazamiento: </translation>
+        <translation>Ange baspunkt eller förskjutning: </translation>
     </message>
     <message>
         <source>Specify base point: </source>
-        <translation type="unfinished">Precise punto base: </translation>
+        <translation>Ange baspunkt: </translation>
     </message>
     <message>
         <source>Specify block scale &lt;%1&gt;: </source>
@@ -13636,7 +13636,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify break point: </source>
-        <translation type="unfinished">Precise punto de partición: </translation>
+        <translation>Ange brottpunkt: </translation>
     </message>
     <message>
         <source>Specify candidate set for boundary [New/Everything] &lt;</source>
@@ -13652,7 +13652,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify center location override: </source>
-        <translation type="unfinished">Precise nueva posición del centro: </translation>
+        <translation>Ange ersättande mittpunktsläge: </translation>
     </message>
     <message>
         <source>Specify center of donut or &lt;exit&gt;: </source>
@@ -13660,15 +13660,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify center of ellipse: </source>
-        <translation type="unfinished">Precise centro de la elipse: </translation>
+        <translation>Ange ellipsens mittpunkt: </translation>
     </message>
     <message>
         <source>Specify center of elliptical arc: </source>
-        <translation type="unfinished">Precise centro del arco elíptico: </translation>
+        <translation>Ange ellipsbågens mittpunkt: </translation>
     </message>
     <message>
         <source>Specify center of isocircle: </source>
-        <translation type="unfinished">Precise centro del isocírculo: </translation>
+        <translation>Ange isocirkelns mittpunkt: </translation>
     </message>
     <message>
         <source>Specify center of polygon or [Edge]: </source>
@@ -13684,7 +13684,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify center point of arc: </source>
-        <translation type="unfinished">Precise centro del arco: </translation>
+        <translation>Ange bågens mittpunkt: </translation>
     </message>
     <message>
         <source>Specify center point of array or [Base point/Axis of rotation]: </source>
@@ -13696,11 +13696,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify center point of array: </source>
-        <translation type="unfinished">Precise centro de la matriz: </translation>
+        <translation>Ange matrisens mittpunkt: </translation>
     </message>
     <message>
         <source>Specify center point: </source>
-        <translation type="unfinished">Precise punto central: </translation>
+        <translation>Ange mittpunkt: </translation>
     </message>
     <message>
         <source>Specify chamfer angle from the first line &lt;%1&gt;: </source>
@@ -13748,7 +13748,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify control point to move: </source>
-        <translation type="unfinished">Precise el punto de control que desea desplazar: </translation>
+        <translation>Ange kontrollpunkt att flytta: </translation>
     </message>
     <message>
         <source>Specify corner of viewport or [ON/OFF/Fit/Scale/Center/Lock/Object/Polygonal] &lt;Fit&gt;: </source>
@@ -13760,7 +13760,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify datum symbol location: </source>
-        <translation type="unfinished">Precise posición del símbolo de referencia: </translation>
+        <translation>Ange referenssymbolens placering: </translation>
     </message>
     <message>
         <source>Specify default rotation angle &lt;0&gt;: </source>
@@ -13772,7 +13772,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify diameter of isocircle: </source>
-        <translation type="unfinished">Precise diámetro del isocírculo: </translation>
+        <translation>Ange isocirkelns diameter: </translation>
     </message>
     <message>
         <source>Specify dimension arc line location or [Mtext/Text/Angle/Quadrant]: </source>
@@ -13792,7 +13792,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify dimension line location: </source>
-        <translation type="unfinished">Precise la posición de la línea de cota: </translation>
+        <translation>Ange måttlinjens placering: </translation>
     </message>
     <message>
         <source>Specify dimension line position, or [Continuous/Staggered/Baseline/Ordinate/Radius/Diameter/datumPoint/Edit/seTtings] &lt;</source>
@@ -13808,11 +13808,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify direction of vertex tangent: </source>
-        <translation type="unfinished">Precise dirección de la tangente del vértice: </translation>
+        <translation>Ange hörnpunktens tangentriktning: </translation>
     </message>
     <message>
         <source>Specify direction: </source>
-        <translation type="unfinished">Precise dirección: </translation>
+        <translation>Ange riktning: </translation>
     </message>
     <message>
         <source>Specify displacement %1: </source>
@@ -13820,7 +13820,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify displacement &lt;0,0&gt;: </source>
-        <translation type="unfinished">Precise desplazamiento &lt;0,0&gt;: </translation>
+        <translation>Ange förskjutning &lt;0,0&gt;: </translation>
     </message>
     <message>
         <source>Specify distance to other axis or [Rotation]: </source>
@@ -13844,7 +13844,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify end point of arc: </source>
-        <translation type="unfinished">Precise punto final del arco: </translation>
+        <translation>Ange bågens slutpunkt: </translation>
     </message>
     <message>
         <source>Specify end point or [Start point]: </source>
@@ -13852,11 +13852,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify end point: </source>
-        <translation type="unfinished">Precise punto final: </translation>
+        <translation>Ange slutpunkt: </translation>
     </message>
     <message>
         <source>Specify end tangent: </source>
-        <translation type="unfinished">Precise tangente final: </translation>
+        <translation>Ange sluttangent: </translation>
     </message>
     <message>
         <source>Specify ending half-width &lt;%1&gt;: </source>
@@ -13900,11 +13900,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify endpoint of arc: </source>
-        <translation type="unfinished">Precise punto final del arco: </translation>
+        <translation>Ange bågens slutpunkt: </translation>
     </message>
     <message>
         <source>Specify endpoint of axis: </source>
-        <translation type="unfinished">Precise punto final del eje: </translation>
+        <translation>Ange axelns slutpunkt: </translation>
     </message>
     <message>
         <source>Specify endpoint of line or [Undo]: </source>
@@ -13912,19 +13912,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify endpoint of reflection line: </source>
-        <translation type="unfinished">Precise punto final de la línea de reflexión: </translation>
+        <translation>Ange spegellinjens slutpunkt: </translation>
     </message>
     <message>
         <source>Specify endpoint: </source>
-        <translation type="unfinished">Precise punto final: </translation>
+        <translation>Ange slutpunkt: </translation>
     </message>
     <message>
         <source>Specify feature location &lt;next&gt;: </source>
-        <translation type="unfinished">Precise posición del elemento &lt;siguiente&gt;: </translation>
+        <translation>Ange detaljens placering &lt;next&gt;: </translation>
     </message>
     <message>
         <source>Specify feature location: </source>
-        <translation type="unfinished">Precise posición del elemento: </translation>
+        <translation>Ange detaljens placering: </translation>
     </message>
     <message>
         <source>Specify fillet radius &lt;%1&gt;: </source>
@@ -13936,23 +13936,23 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first alignment point in model space: </source>
-        <translation type="unfinished">Precise primer punto de alineación en el espacio modelo: </translation>
+        <translation>Ange första justeringspunkten i modellutrymmet: </translation>
     </message>
     <message>
         <source>Specify first alignment point in paper space: </source>
-        <translation type="unfinished">Precise primer punto de alineación en el espacio papel: </translation>
+        <translation>Ange första justeringspunkten i pappersutrymmet: </translation>
     </message>
     <message>
         <source>Specify first angle endpoint &lt;next&gt;: </source>
-        <translation type="unfinished">Precise primer punto final del ángulo &lt;siguiente&gt;: </translation>
+        <translation>Ange vinkelns första slutpunkt &lt;next&gt;: </translation>
     </message>
     <message>
         <source>Specify first angle endpoint: </source>
-        <translation type="unfinished">Precise primer punto final del ángulo: </translation>
+        <translation>Ange vinkelns första slutpunkt: </translation>
     </message>
     <message>
         <source>Specify first break point: </source>
-        <translation type="unfinished">Precise primer punto de partición: </translation>
+        <translation>Ange första brottpunkten: </translation>
     </message>
     <message>
         <source>Specify first chamfer distance &lt;%1&gt;: </source>
@@ -13968,15 +13968,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first corner of stretch frame: </source>
-        <translation type="unfinished">Precise primera esquina del marco de estiramiento: </translation>
+        <translation>Ange sträckramens första hörn: </translation>
     </message>
     <message>
         <source>Specify first corner of unit cell: </source>
-        <translation type="unfinished">Precise primera esquina de la celda unitaria: </translation>
+        <translation>Ange enhetscellens första hörn: </translation>
     </message>
     <message>
         <source>Specify first corner point</source>
-        <translation type="unfinished">Precise primer punto de esquina</translation>
+        <translation>Ange första hörnpunkten</translation>
     </message>
     <message>
         <source>Specify first corner point or [Object/Add area/Subtract area] &lt;Object&gt;: </source>
@@ -13992,7 +13992,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first corner point: </source>
-        <translation type="unfinished">Precise primer punto de esquina: </translation>
+        <translation>Ange första hörnpunkten: </translation>
     </message>
     <message>
         <source>Specify first corner, then the opposite corner of the view.</source>
@@ -14000,19 +14000,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first corner: </source>
-        <translation type="unfinished">Precise primera esquina: </translation>
+        <translation>Ange första hörnet: </translation>
     </message>
     <message>
         <source>Specify first destination point: </source>
-        <translation type="unfinished">Precise primer punto de destino: </translation>
+        <translation>Ange första målpunkten: </translation>
     </message>
     <message>
         <source>Specify first end point of circle&apos;s diameter: </source>
-        <translation type="unfinished">Precise primer punto final del diámetro del círculo: </translation>
+        <translation>Ange första ändpunkten på cirkelns diameter: </translation>
     </message>
     <message>
         <source>Specify first endpoint of edge: </source>
-        <translation type="unfinished">Precise primer punto final del lado: </translation>
+        <translation>Ange kantens första slutpunkt: </translation>
     </message>
     <message>
         <source>Specify first extension line origin or &lt;select object&gt;: </source>
@@ -14028,7 +14028,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first fence point: </source>
-        <translation type="unfinished">Precise primer punto de borde: </translation>
+        <translation>Ange första punkten för stängselurvalet: </translation>
     </message>
     <message>
         <source>Specify first leader point, or [Settings] &lt;Settings&gt;: </source>
@@ -14040,7 +14040,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first point for arc length dimension: </source>
-        <translation type="unfinished">Precise primer punto de la cota de longitud de arco: </translation>
+        <translation>Ange första punkten för båglängdsmåttet: </translation>
     </message>
     <message>
         <source>Specify first point for breakline or [Block/Size/Extension]: </source>
@@ -14048,7 +14048,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first point of mirror line: </source>
-        <translation type="unfinished">Precise primer punto de la línea de simetría: </translation>
+        <translation>Ange spegellinjens första punkt: </translation>
     </message>
     <message>
         <source>Specify first point of tangent vector or [Normal]: </source>
@@ -14056,7 +14056,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first point on circle: </source>
-        <translation type="unfinished">Precise primer punto del círculo: </translation>
+        <translation>Ange första punkten på cirkeln: </translation>
     </message>
     <message>
         <source>Specify first point or [Frames/Polyline] &lt;Polyline&gt;: </source>
@@ -14084,11 +14084,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first point: </source>
-        <translation type="unfinished">Precise primer punto: </translation>
+        <translation>Ange första punkten </translation>
     </message>
     <message>
         <source>Specify first source point: </source>
-        <translation type="unfinished">Precise primer punto de origen: </translation>
+        <translation>Ange första källpunkten: </translation>
     </message>
     <message>
         <source>Specify fit tolerance &lt;%1&gt;: </source>
@@ -14124,11 +14124,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify height &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise altura &lt;%1&gt;: </translation>
+        <translation>Ange höjd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify height: </source>
-        <translation type="unfinished">Precise altura: </translation>
+        <translation>Ange höjd: </translation>
     </message>
     <message>
         <source>Specify horizontal spacing &lt;%1&gt;: </source>
@@ -14144,7 +14144,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify included angle: </source>
-        <translation type="unfinished">Precise ángulo incluido: </translation>
+        <translation>Ange innesluten vinkel: </translation>
     </message>
     <message>
         <source>Specify insertion base point of new Block: </source>
@@ -14152,11 +14152,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify insertion base point: </source>
-        <translation type="unfinished">Precise punto base de inserción: </translation>
+        <translation>Ange infogningens baspunkt: </translation>
     </message>
     <message>
         <source>Specify insertion point &lt;0,0&gt;: </source>
-        <translation type="unfinished">Precise punto de inserción &lt;0,0&gt;: </translation>
+        <translation>Ange infogningspunkt &lt;0,0&gt;: </translation>
     </message>
     <message>
         <source>Specify insertion point or [Scale/X/Y/Z/Rotate]: </source>
@@ -14168,7 +14168,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify insertion point: </source>
-        <translation type="unfinished">Precise punto de inserción: </translation>
+        <translation>Ange infogningspunkt: </translation>
     </message>
     <message>
         <source>Specify inside diameter of donut &lt;%1&gt;: </source>
@@ -14184,11 +14184,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify jog location: </source>
-        <translation type="unfinished">Precise posición del recodo: </translation>
+        <translation>Ange placering av knäcket: </translation>
     </message>
     <message>
         <source>Specify key point on source objects as base point: </source>
-        <translation type="unfinished">Precise punto clave en los objetos de origen como punto base: </translation>
+        <translation>Ange nyckelpunkt på källobjekten som baspunkt: </translation>
     </message>
     <message>
         <source>Specify leader arrowhead location or [Remove leaders]: </source>
@@ -14200,7 +14200,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify leader arrowhead location: </source>
-        <translation type="unfinished">Precise posición de la punta de flecha de directriz: </translation>
+        <translation>Ange hänvisningspilens placering: </translation>
     </message>
     <message>
         <source>Specify leader endpoint or [Xdatum/Ydatum/Mtext/Text/Angle]: </source>
@@ -14212,11 +14212,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify leader landing location: </source>
-        <translation type="unfinished">Precise posición del apoyo de directriz: </translation>
+        <translation>Ange hänvisningslinjens anslutningspunkt: </translation>
     </message>
     <message>
         <source>Specify leader start point: </source>
-        <translation type="unfinished">Precise punto inicial de directriz: </translation>
+        <translation>Ange hänvisningslinjens startpunkt: </translation>
     </message>
     <message>
         <source>Specify leaders to remove or [Add leaders]: </source>
@@ -14232,11 +14232,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify length of chord: </source>
-        <translation type="unfinished">Precise longitud de la cuerda: </translation>
+        <translation>Ange kordans längd: </translation>
     </message>
     <message>
         <source>Specify length of line: </source>
-        <translation type="unfinished">Precise longitud de la línea: </translation>
+        <translation>Ange linjens längd: </translation>
     </message>
     <message>
         <source>Specify length of segment or [Block]: </source>
@@ -14244,7 +14244,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify length of segment: </source>
-        <translation type="unfinished">Precise longitud del segmento: </translation>
+        <translation>Ange segmentets längd: </translation>
     </message>
     <message>
         <source>Specify line width for rectangles &lt;%1&gt;: </source>
@@ -14268,7 +14268,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify location for new vertex: </source>
-        <translation type="unfinished">Precise posición del nuevo vértice: </translation>
+        <translation>Ange den nya hörnpunktens placering: </translation>
     </message>
     <message>
         <source>Specify location of the text or [leader arrowHead first/leader Landing first/Options] &lt;Options&gt;: </source>
@@ -14296,27 +14296,27 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify new angle &lt;0&gt;: </source>
-        <translation type="unfinished">Precise nuevo ángulo &lt;0&gt;: </translation>
+        <translation>Ange ny vinkel &lt;0&gt;: </translation>
     </message>
     <message>
         <source>Specify new block insertion point &lt;no change&gt;: </source>
-        <translation type="unfinished">Precise nuevo punto de inserción del bloque &lt;sin cambios&gt;: </translation>
+        <translation>Ange ny infogningspunkt för blocket &lt;no change&gt;: </translation>
     </message>
     <message>
         <source>Specify new block rotation angle &lt;no change&gt;: </source>
-        <translation type="unfinished">Precise nuevo ángulo de rotación del bloque &lt;sin cambios&gt;: </translation>
+        <translation>Ange ny rotationsvinkel för blocket &lt;no change&gt;: </translation>
     </message>
     <message>
         <source>Specify new end point: </source>
-        <translation type="unfinished">Precise nuevo punto final: </translation>
+        <translation>Ange ny slutpunkt: </translation>
     </message>
     <message>
         <source>Specify new height &lt;no change&gt;: </source>
-        <translation type="unfinished">Precise nueva altura &lt;sin cambios&gt;: </translation>
+        <translation>Ange ny höjd &lt;no change&gt;: </translation>
     </message>
     <message>
         <source>Specify new length &lt;1.0000&gt;: </source>
-        <translation type="unfinished">Precise nueva longitud &lt;1.0000&gt;: </translation>
+        <translation>Ange ny längd &lt;1.0000&gt;: </translation>
     </message>
     <message>
         <source>Specify new length or [Points] &lt;%1&gt;: </source>
@@ -14324,11 +14324,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify new length: </source>
-        <translation type="unfinished">Precise nueva longitud: </translation>
+        <translation>Ange ny längd: </translation>
     </message>
     <message>
         <source>Specify new linetype scale &lt;1.0000&gt;: </source>
-        <translation type="unfinished">Precise nueva escala de tipo de línea &lt;1.0000&gt;: </translation>
+        <translation>Ange ny linjetypsskala &lt;1.0000&gt;: </translation>
     </message>
     <message>
         <source>Specify new location for dimension text or [Left/Right/Center/Home/Angle]: </source>
@@ -14336,11 +14336,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify new location for marked vertex: </source>
-        <translation type="unfinished">Precise nueva posición del vértice marcado: </translation>
+        <translation>Ange ny placering för den markerade hörnpunkten: </translation>
     </message>
     <message>
         <source>Specify new location: </source>
-        <translation type="unfinished">Precise nueva posición: </translation>
+        <translation>Ange ny placering: </translation>
     </message>
     <message>
         <source>Specify new model height or [Paper height/Match object/Scale factor] &lt;%1&gt;: </source>
@@ -14348,19 +14348,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify new rotation angle &lt;no change&gt;: </source>
-        <translation type="unfinished">Precise nuevo ángulo de rotación &lt;sin cambios&gt;: </translation>
+        <translation>Ange ny rotationsvinkel &lt;no change&gt;: </translation>
     </message>
     <message>
         <source>Specify new starting point: </source>
-        <translation type="unfinished">Precise nuevo punto inicial: </translation>
+        <translation>Ange ny startpunkt: </translation>
     </message>
     <message>
         <source>Specify new text insertion point &lt;no change&gt;: </source>
-        <translation type="unfinished">Precise nuevo punto de inserción del texto &lt;sin cambios&gt;: </translation>
+        <translation>Ange ny infogningspunkt för texten &lt;no change&gt;: </translation>
     </message>
     <message>
         <source>Specify new width for all segments: </source>
-        <translation type="unfinished">Precise nuevo grosor para todos los segmentos: </translation>
+        <translation>Ange ny bredd för alla segment: </translation>
     </message>
     <message>
         <source>Specify next fence point or [Undo]: </source>
@@ -14424,7 +14424,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify next point: </source>
-        <translation type="unfinished">Precise punto siguiente: </translation>
+        <translation>Ange nästa punkt: </translation>
     </message>
     <message>
         <source>Specify object type to use for mask [Wipeout/3dface/Solid] &lt;Wipeout&gt;: </source>
@@ -14820,7 +14820,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify second point: </source>
-        <translation type="unfinished">Precise segundo punto: </translation>
+        <translation>Ange andra punkten: </translation>
     </message>
     <message>
         <source>Specify second source point or &lt;continue&gt;: </source>
@@ -14868,7 +14868,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify start point</source>
-        <translation type="unfinished">Precise punto inicial</translation>
+        <translation>Ange startpunkt</translation>
     </message>
     <message>
         <source>Specify start point for new boundary or &lt;Accept&gt;: </source>
@@ -14900,7 +14900,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify start point: </source>
-        <translation type="unfinished">Precise punto inicial: </translation>
+        <translation>Ange startpunkt: </translation>
     </message>
     <message>
         <source>Specify start tangent: </source>
@@ -19789,7 +19789,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Select object</source>
-        <translation type="unfinished">Designe un objeto</translation>
+        <translation>Välj objekt</translation>
     </message>
     <message>
         <source>Insert property</source>
@@ -20429,7 +20429,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Specify insertion point</source>
-        <translation type="unfinished">Precise punto de inserción</translation>
+        <translation>Ange infogningspunkt</translation>
     </message>
     <message>
         <source>Specify window</source>
