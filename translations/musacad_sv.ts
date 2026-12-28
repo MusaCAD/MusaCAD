@@ -5512,31 +5512,31 @@ visibilidad</translation>
     </message>
     <message>
         <source>Create a series of straight-line segments (Close, Undo; Enter continues the last line or arc).</source>
-        <translation type="unfinished">Crea una serie de segmentos rectos (Cerrar, Deshacer; Intro continúa la última línea o arco).</translation>
+        <translation>Skapa en följd av raka linjesegment (Close, Undo. Retur fortsätter den senaste linjen eller bågen).</translation>
     </message>
     <message>
         <source>Create a single-line text object.</source>
-        <translation type="unfinished">Crea un objeto de texto de una línea.</translation>
+        <translation>Skapa ett enradigt textobjekt.</translation>
     </message>
     <message>
         <source>Create an angular dimension between two lines.</source>
-        <translation type="unfinished">Crea una cota angular entre dos líneas.</translation>
+        <translation>Skapa en vinkelmåttsättning mellan två linjer.</translation>
     </message>
     <message>
         <source>Create an arc length dimension.</source>
-        <translation type="unfinished">Crea una cota de longitud de arco.</translation>
+        <translation>Skapa en båglängdsmåttsättning.</translation>
     </message>
     <message>
         <source>Create an ordinate (X or Y datum) dimension.</source>
-        <translation type="unfinished">Crea una cota por coordenadas (X o Y respecto al origen).</translation>
+        <translation>Skapa en koordinatmåttsättning (X- eller Y-referens).</translation>
     </message>
     <message>
         <source>Create and change dimension styles: text, arrows, units and colours, and the current style.</source>
-        <translation type="unfinished">Crea y modifica estilos de cota: texto, flechas, unidades y colores, y el estilo actual.</translation>
+        <translation>Skapa och ändra måttstilar: text, pilar, enheter och färger samt aktuell stil.</translation>
     </message>
     <message>
         <source>Create or change a named text style and make it current.</source>
-        <translation type="unfinished">Crea o modifica un estilo de texto con nombre y lo hace actual.</translation>
+        <translation>Skapa eller ändra en namngiven textstil och gör den aktuell.</translation>
     </message>
     <message>
         <source>Create separate hatches? [Yes/No] &lt;%1&gt;: </source>
@@ -5544,7 +5544,7 @@ visibilidad</translation>
     </message>
     <message>
         <source>Create, change and set the current table style.</source>
-        <translation type="unfinished">Crea, modifica y define el estilo de tabla actual.</translation>
+        <translation>Skapa, ändra och välj aktuell tabellstil.</translation>
     </message>
     <message>
         <source>Current active settings:</source>
@@ -5800,7 +5800,7 @@ visibilidad</translation>
     </message>
     <message>
         <source>Center Mark</source>
-        <translation type="unfinished">Marca de centro</translation>
+        <translation>Centrummarkering</translation>
     </message>
     <message>
         <source>Center marks and centerlines no longer follow the objects they are of.</source>
@@ -5868,7 +5868,7 @@ visibilidad</translation>
     </message>
     <message>
         <source>Customize the user interface: keyboard shortcuts of your own for any command, and command aliases.</source>
-        <translation type="unfinished">Personaliza la interfaz de usuario: atajos de teclado propios para cualquier comando y alias de comandos.</translation>
+        <translation>Anpassa användargränssnittet med egna kortkommandon för valfritt kommando och kommandoalias.</translation>
     </message>
     <message>
         <source>Cut All</source>
@@ -5880,11 +5880,11 @@ visibilidad</translation>
     </message>
     <message>
         <source>Cut the selected objects to the clipboard (Ctrl+X).</source>
-        <translation type="unfinished">Corta los objetos designados al portapapeles (Ctrl+X).</translation>
+        <translation>Klipp ut markerade objekt till urklipp (Ctrl+X).</translation>
     </message>
     <message>
         <source>Cut the selected objects to the clipboard with a base point to paste them by.</source>
-        <translation type="unfinished">Corta los objetos designados al portapapeles con un punto base para pegarlos.</translation>
+        <translation>Klipp ut markerade objekt till urklipp med en baspunkt för inklistringen.</translation>
     </message>
     <message>
         <source>DATUM missing letter line</source>
@@ -6004,7 +6004,7 @@ visibilidad</translation>
     </message>
     <message>
         <source>Data extraction on the command line.</source>
-        <translation type="unfinished">Extracción de datos en la línea de comandos.</translation>
+        <translation>Dataextraktion på kommandoraden.</translation>
     </message>
     <message>
         <source>Data link &quot;%1&quot; deleted.</source>
@@ -6056,7 +6056,7 @@ visibilidad</translation>
     </message>
     <message>
         <source>Define a block attribute: modes, tag, prompt, default value and text placement.</source>
-        <translation type="unfinished">Define un atributo de bloque: modos, identificador, solicitud, valor por defecto y posición del texto.</translation>
+        <translation>Definiera ett blockattribut: lägen, tagg, uppmaning, standardvärde och textplacering.</translation>
     </message>
     <message>
         <source>Degree must be between 1 and 10.</source>
@@ -6068,15 +6068,15 @@ visibilidad</translation>
     </message>
     <message>
         <source>Delete duplicate objects and combine overlapping collinear lines.</source>
-        <translation type="unfinished">Suprime los objetos duplicados y combina las líneas colineales superpuestas.</translation>
+        <translation>Ta bort dubblettobjekt och kombinera överlappande kollineära linjer.</translation>
     </message>
     <message>
         <source>Delete selected objects from the drawing.</source>
-        <translation type="unfinished">Borra los objetos designados del dibujo.</translation>
+        <translation>Ta bort markerade objekt från ritningen.</translation>
     </message>
     <message>
         <source>Delete the objects on layers.</source>
-        <translation type="unfinished">Borra los objetos de las capas.</translation>
+        <translation>Ta bort objekten på lagren.</translation>
     </message>
     <message>
         <source>Deleted: nothing to trim it to.</source>
@@ -6148,15 +6148,15 @@ visibilidad</translation>
     </message>
     <message>
         <source>Dimension the selected geometry at once: a chain, staggered, from a baseline, ordinates, radii or diameters.</source>
-        <translation type="unfinished">Acota de una vez la geometría designada: en cadena, escalonada, desde línea base, por coordenadas, radios o diámetros.</translation>
+        <translation>Måttsätt den markerade geometrin på en gång: kedja, förskjutna mått, baslinje, koordinater, radier eller diametrar.</translation>
     </message>
     <message>
         <source>Dimensions follow the objects they measure again.</source>
-        <translation type="unfinished">Las cotas vuelven a seguir a los objetos que miden.</translation>
+        <translation>Måttsättningarna följer åter objekten de mäter.</translation>
     </message>
     <message>
         <source>Dimensions no longer follow the objects they measure.</source>
-        <translation type="unfinished">Las cotas ya no siguen a los objetos que miden.</translation>
+        <translation>Måttsättningarna följer inte längre objekten de mäter.</translation>
     </message>
     <message>
         <source>Direction for angle 0:</source>
@@ -6164,7 +6164,7 @@ visibilidad</translation>
     </message>
     <message>
         <source>Discard test changes and return to the Block Editor.</source>
-        <translation type="unfinished">Descarta los cambios de la prueba y vuelve al Editor de bloques.</translation>
+        <translation>Förkasta teständringarna och återgå till blockredigeraren.</translation>
     </message>
     <message>
         <source>Display grid beyond Limits [Yes/No] &lt;</source>
@@ -6188,7 +6188,7 @@ visibilidad</translation>
     </message>
     <message>
         <source>Dissolve a group.</source>
-        <translation type="unfinished">Disuelve un grupo.</translation>
+        <translation>Lös upp en grupp.</translation>
     </message>
     <message>
         <source>Distance = %1</source>
@@ -6206,7 +6206,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Distribute copies evenly along a path curve.</source>
-        <translation type="unfinished">Distribuye copias uniformemente a lo largo de una curva de camino.</translation>
+        <translation>Fördela kopior jämnt längs en bankurva.</translation>
     </message>
     <message>
         <source>Distribute works on parallel linear and aligned dimensions.</source>
@@ -6282,99 +6282,99 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Draw a break line: a polyline with a zigzag break symbol.</source>
-        <translation type="unfinished">Dibuja una línea de rotura: una polilínea con un símbolo de rotura en zigzag.</translation>
+        <translation>Rita en brottlinje, en polylinje med en sicksackmarkering för brottet.</translation>
     </message>
     <message>
         <source>Draw a circle by centre and radius or diameter, two or three points, or tangent to objects.</source>
-        <translation type="unfinished">Dibuja un círculo por centro y radio o diámetro, dos o tres puntos, o tangente a objetos.</translation>
+        <translation>Rita en cirkel med centrum och radie eller diameter, två eller tre punkter, eller tangent till objekt.</translation>
     </message>
     <message>
         <source>Draw a connected sequence of line and arc segments as one object (Arc, Close, Length, Undo).</source>
-        <translation type="unfinished">Dibuja una secuencia de segmentos de línea y arco como un solo objeto (Arco, Cerrar, Longitud, Deshacer).</translation>
+        <translation>Rita sammanhängande linje- och bågsegment som ett objekt (Arc, Close, Length, Undo).</translation>
     </message>
     <message>
         <source>Draw a filled ring (or disc) from inside/outside diameters.</source>
-        <translation type="unfinished">Dibuja un anillo (o disco) relleno a partir de los diámetros interior y exterior.</translation>
+        <translation>Rita en fylld ring eller skiva från inner- och ytterdiameter.</translation>
     </message>
     <message>
         <source>Draw a leader line with an arrowhead and annotation.</source>
-        <translation type="unfinished">Dibuja una directriz con punta de flecha y anotación.</translation>
+        <translation>Rita en hänvisningslinje med pilspets och annotering.</translation>
     </message>
     <message>
         <source>Draw a multileader: an arrowhead, a leader line and a landing, and its text.</source>
-        <translation type="unfinished">Dibuja una directriz múltiple: punta de flecha, línea directriz, rellano y su texto.</translation>
+        <translation>Rita en flerdelad hänvisning med pilspets, hänvisningslinje, anslutning och text.</translation>
     </message>
     <message>
         <source>Draw a multiline: parallel lines along a path, in a multiline style ([Justification/Scale/STyle]).</source>
-        <translation type="unfinished">Dibuja una línea múltiple: líneas paralelas a lo largo de un camino, con un estilo de línea múltiple ([Justificar/Escala/eStilo]).</translation>
+        <translation>Rita parallella linjer längs en bana i en flerdelslinjestil ([Justification/Scale/STyle]).</translation>
     </message>
     <message>
         <source>Draw a quick leader with an arrowhead and annotation.</source>
-        <translation type="unfinished">Dibuja una directriz rápida con punta de flecha y anotación.</translation>
+        <translation>Rita en snabb hänvisning med pilspets och annotering.</translation>
     </message>
     <message>
         <source>Draw a rectangle from two opposite corners.</source>
-        <translation type="unfinished">Dibuja un rectángulo a partir de dos esquinas opuestas.</translation>
+        <translation>Rita en rektangel från två motstående hörn.</translation>
     </message>
     <message>
         <source>Draw a regular polygon by centre or by one edge.</source>
-        <translation type="unfinished">Dibuja un polígono regular por el centro o por una arista.</translation>
+        <translation>Rita en regelbunden polygon från centrum eller en kant.</translation>
     </message>
     <message>
         <source>Draw a revision cloud, or turn an object into one.</source>
-        <translation type="unfinished">Dibuja una nube de revisión o convierte un objeto en una.</translation>
+        <translation>Rita ett revisionsmoln eller omvandla ett objekt till ett sådant.</translation>
     </message>
     <message>
         <source>Draw a semi-infinite construction line.</source>
-        <translation type="unfinished">Dibuja una línea auxiliar semiinfinita.</translation>
+        <translation>Rita en halv-oändlig konstruktionslinje.</translation>
     </message>
     <message>
         <source>Draw a spline through fit points or by control vertices.</source>
-        <translation type="unfinished">Dibuja una spline por puntos de ajuste o por vértices de control.</translation>
+        <translation>Rita en spline genom anpassningspunkter eller med kontrollhörn.</translation>
     </message>
     <message>
         <source>Draw an arc by three points, or from a start, centre or end with an angle, chord, direction or radius.</source>
-        <translation type="unfinished">Dibuja un arco por tres puntos, o a partir de inicio, centro o final con ángulo, cuerda, dirección o radio.</translation>
+        <translation>Rita en båge genom tre punkter eller från start, centrum eller slut med vinkel, korda, riktning eller radie.</translation>
     </message>
     <message>
         <source>Draw an ellipse or an elliptical arc.</source>
-        <translation type="unfinished">Dibuja una elipse o un arco elíptico.</translation>
+        <translation>Rita en ellips eller en elliptisk båge.</translation>
     </message>
     <message>
         <source>Draw an infinite construction line.</source>
-        <translation type="unfinished">Dibuja una línea auxiliar infinita.</translation>
+        <translation>Rita en oändlig konstruktionslinje.</translation>
     </message>
     <message>
         <source>Draw an object of the kind picked, on its layer and with its colour, linetype and lineweight.</source>
-        <translation type="unfinished">Dibuja un objeto del mismo tipo que el designado, en su capa y con su color, tipo y grosor de línea.</translation>
+        <translation>Rita ett objekt av vald typ på dess lager och med dess färg, linjetyp och linjetjocklek.</translation>
     </message>
     <message>
         <source>Draw every hatch under everything else.</source>
-        <translation type="unfinished">Dibuja todos los sombreados por debajo de todo lo demás.</translation>
+        <translation>Rita alla skrafferingar under allt annat.</translation>
     </message>
     <message>
         <source>Draw filled triangles and quadrilaterals.</source>
-        <translation type="unfinished">Dibuja triángulos y cuadriláteros rellenos.</translation>
+        <translation>Rita fyllda trianglar och fyrhörningar.</translation>
     </message>
     <message>
         <source>Draw freehand: press and drag; each stroke becomes lines, a polyline or a spline.</source>
-        <translation type="unfinished">Dibuja a mano alzada: pulse y arrastre; cada trazo se convierte en líneas, una polilínea o una spline.</translation>
+        <translation>Rita på fri hand: tryck och dra. Varje streck blir linjer, en polylinje eller en spline.</translation>
     </message>
     <message>
         <source>Draw the centre line between two lines.</source>
-        <translation type="unfinished">Dibuja la línea de eje entre dos líneas.</translation>
+        <translation>Rita centrumlinjen mellan två linjer.</translation>
     </message>
     <message>
         <source>Draw the drawing&apos;s text, dimensions or leaders over everything else.</source>
-        <translation type="unfinished">Dibuja el texto, las cotas o las directrices del dibujo por encima de todo lo demás.</translation>
+        <translation>Rita ritningens text, måttsättningar eller hänvisningar över allt annat.</translation>
     </message>
     <message>
         <source>Draw the objects selected over or under the rest: Front, Back, or above or under objects you pick.</source>
-        <translation type="unfinished">Dibuja los objetos designados por encima o por debajo del resto: al frente, al fondo, o sobre o bajo los objetos que designe.</translation>
+        <translation>Rita de markerade objekten över eller under resten: främst, längst bak eller över eller under objekt som du väljer.</translation>
     </message>
     <message>
         <source>Draw wide line segments (a polyline with a width).</source>
-        <translation type="unfinished">Dibuja segmentos de línea anchos (una polilínea con grosor).</translation>
+        <translation>Rita breda linjesegment (en polylinje med bredd).</translation>
     </message>
     <message>
         <source>Drawing closed.</source>
@@ -6394,19 +6394,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Drive the angle between two lines.</source>
-        <translation type="unfinished">Controla el ángulo entre dos líneas.</translation>
+        <translation>Styr vinkeln mellan två linjer.</translation>
     </message>
     <message>
         <source>Drive the diameter of a circle or an arc.</source>
-        <translation type="unfinished">Controla el diámetro de un círculo o un arco.</translation>
+        <translation>Styr diametern på en cirkel eller båge.</translation>
     </message>
     <message>
         <source>Drive the distance between two points, or the length of a line.</source>
-        <translation type="unfinished">Controla la distancia entre dos puntos, o la longitud de una línea.</translation>
+        <translation>Styr avståndet mellan två punkter eller längden på en linje.</translation>
     </message>
     <message>
         <source>Drive the horizontal distance between two points.</source>
-        <translation type="unfinished">Controla la distancia horizontal entre dos puntos.</translation>
+        <translation>Styr det horisontella avståndet mellan två punkter.</translation>
     </message>
     <message>
         <source>Drive the horizontal or vertical distance between two points.</source>
@@ -19317,7 +19317,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Dimension</source>
-        <translation type="unfinished">Cota</translation>
+        <translation>Måttsättning</translation>
     </message>
     <message>
         <source>Hatch</source>
@@ -20401,7 +20401,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Data</source>
-        <translation type="unfinished">Datos</translation>
+        <translation>Data</translation>
     </message>
     <message>
         <source>Insert Table</source>
@@ -20703,7 +20703,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Angular</source>
-        <translation type="unfinished">Angular</translation>
+        <translation>Vinkel</translation>
     </message>
     <message>
         <source>Label/Inspection rate</source>
@@ -22331,7 +22331,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Center</source>
-        <translation type="unfinished">Centro</translation>
+        <translation>Centrum</translation>
     </message>
     <message>
         <source>Right</source>
@@ -22339,7 +22339,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Aligned</source>
-        <translation type="unfinished">Alineada</translation>
+        <translation>Justerad</translation>
     </message>
     <message>
         <source>Middle</source>
