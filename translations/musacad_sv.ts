@@ -5120,23 +5120,23 @@ tillstånd</translation>
     </message>
     <message>
         <source>Chamfer: select a 2D polyline.</source>
-        <translation type="unfinished">Chaflán: designe una polilínea 2D.</translation>
+        <translation>Fasa: välj en 2D-polylinje.</translation>
     </message>
     <message>
         <source>Chamfer: the angle is too large for that corner.</source>
-        <translation type="unfinished">Chaflán: el ángulo es demasiado grande para esa esquina.</translation>
+        <translation>Fasa: vinkeln är för stor för hörnet.</translation>
     </message>
     <message>
         <source>Chamfer: the distances fit none of the polyline&apos;s corners.</source>
-        <translation type="unfinished">Chaflán: las distancias no caben en ninguna esquina de la polilínea.</translation>
+        <translation>Fasa: avstånden passar inget av polylinjens hörn.</translation>
     </message>
     <message>
         <source>Chamfer: the two lines are parallel.</source>
-        <translation type="unfinished">Chaflán: las dos líneas son paralelas.</translation>
+        <translation>Fasa: de två linjerna är parallella.</translation>
     </message>
     <message>
         <source>Chamfered.</source>
-        <translation type="unfinished">Achaflanado.</translation>
+        <translation>Fasat.</translation>
     </message>
     <message>
         <source>Change a system variable by its name.</source>
@@ -5184,7 +5184,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>Characteristic (e.g. \U+2316 position, \U+27C2 perpendicularity): </source>
-        <translation type="unfinished">Característica (p. ej., \U+2316 posición, \U+27C2 perpendicularidad): </translation>
+        <translation>Karaktäristisk symbol (t.ex. \U+2316 läge, \U+27C2 vinkelrät): </translation>
     </message>
     <message>
         <source>Check the drawing for bad references and structure; optionally fix them.</source>
@@ -5196,19 +5196,19 @@ tillstånd</translation>
     </message>
     <message>
         <source>Checking for updates...</source>
-        <translation type="unfinished">Buscando actualizaciones...</translation>
+        <translation>Söker efter uppdateringar ...</translation>
     </message>
     <message>
         <source>Circle does not exist.</source>
-        <translation type="unfinished">El círculo no existe.</translation>
+        <translation>Cirkeln finns inte.</translation>
     </message>
     <message>
         <source>Circle: radius %1</source>
-        <translation type="unfinished">Círculo: radio %1</translation>
+        <translation>Cirkel: radie %1</translation>
     </message>
     <message>
         <source>Click an object to measure, or [Distance/Radius/Angle/ARea/Volume/Mode/eXit] &lt;eXit&gt;: </source>
-        <translation type="unfinished">Haga clic en un objeto para medirlo, o [Distancia/Radio/aNgulo/ARea/Volumen/Modo/Salir] &lt;Salir&gt;: </translation>
+        <translation>Klicka på ett objekt att mäta eller [Distance/Radius/Angle/ARea/Volume/Mode/eXit] &lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Clip an image to a rectangular or polygonal boundary, or delete, switch on or off its boundary.</source>
@@ -5216,35 +5216,35 @@ tillstånd</translation>
     </message>
     <message>
         <source>Clipboard is empty.</source>
-        <translation type="unfinished">El portapapeles está vacío.</translation>
+        <translation>Urklipp är tomt.</translation>
     </message>
     <message>
         <source>Clipped %1.</source>
-        <translation type="unfinished">%1 delimitado.</translation>
+        <translation>Klippte %1.</translation>
     </message>
     <message>
         <source>Clipping boundary deleted from %1.</source>
-        <translation type="unfinished">Contorno delimitador suprimido de %1.</translation>
+        <translation>Klippgränsen borttagen från %1.</translation>
     </message>
     <message>
         <source>Clipping boundary deleted.</source>
-        <translation type="unfinished">Contorno delimitador suprimido.</translation>
+        <translation>Klippgränsen borttagen.</translation>
     </message>
     <message>
         <source>Clipping off (the boundary is kept).</source>
-        <translation type="unfinished">Delimitación desactivada (se conserva el contorno).</translation>
+        <translation>Klippning av (gränsen behålls).</translation>
     </message>
     <message>
         <source>Clipping off for %1.</source>
-        <translation type="unfinished">Delimitación desactivada para %1.</translation>
+        <translation>Klippning av för %1.</translation>
     </message>
     <message>
         <source>Clipping on for %1.</source>
-        <translation type="unfinished">Delimitación activada para %1.</translation>
+        <translation>Klippning på för %1.</translation>
     </message>
     <message>
         <source>Clipping on.</source>
-        <translation type="unfinished">Delimitación activada.</translation>
+        <translation>Klippning på.</translation>
     </message>
     <message>
         <source>Close every open drawing.</source>
@@ -5252,11 +5252,11 @@ tillstånd</translation>
     </message>
     <message>
         <source>Close needs at least three points.</source>
-        <translation type="unfinished">Cerrar necesita al menos tres puntos.</translation>
+        <translation>Stängning kräver minst tre punkter.</translation>
     </message>
     <message>
         <source>Close the Block Editor (BCLOSE) before saving: the drawing&apos;s other objects are hidden while it is open.</source>
-        <translation type="unfinished">Cierre el Editor de bloques (BCLOSE) antes de guardar: los demás objetos del dibujo están ocultos mientras está abierto.</translation>
+        <translation>Stäng blockredigeraren (BCLOSE) före sparning. Ritningens övriga objekt är dolda medan den är öppen.</translation>
     </message>
     <message>
         <source>Close the Block Editor, saving the block or not.</source>
@@ -5268,11 +5268,11 @@ tillstånd</translation>
     </message>
     <message>
         <source>Close the block test (BCLOSETEST) before editing or saving the definition.</source>
-        <translation type="unfinished">Cierre la prueba de bloque (BCLOSETEST) antes de editar o guardar la definición.</translation>
+        <translation>Stäng blocktestet (BCLOSETEST) innan du redigerar eller sparar definitionen.</translation>
     </message>
     <message>
         <source>Close the block test (BCLOSETEST) before saving or changing drawings.</source>
-        <translation type="unfinished">Cierre la prueba de bloque (BCLOSETEST) antes de guardar o cambiar de dibujo.</translation>
+        <translation>Stäng blocktestet (BCLOSETEST) innan du sparar eller byter ritning.</translation>
     </message>
     <message>
         <source>Close the drawing in front.</source>
@@ -5280,19 +5280,19 @@ tillstånd</translation>
     </message>
     <message>
         <source>Closed Cross</source>
-        <translation type="unfinished">Cruz cerrada</translation>
+        <translation>Slutet kors</translation>
     </message>
     <message>
         <source>Closed Tee</source>
-        <translation type="unfinished">T cerrada</translation>
+        <translation>Sluten T-koppling</translation>
     </message>
     <message>
         <source>Closed cross made.</source>
-        <translation type="unfinished">Cruz cerrada creada.</translation>
+        <translation>Slutet kors skapat.</translation>
     </message>
     <message>
         <source>Closed polyline created.</source>
-        <translation type="unfinished">Polilínea cerrada creada.</translation>
+        <translation>Sluten polylinje skapad.</translation>
     </message>
     <message>
         <source>Closed polylines round the area enclosing a point, and its islands.</source>
@@ -5300,7 +5300,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>Closed tee made.</source>
-        <translation type="unfinished">T cerrada creada.</translation>
+        <translation>Sluten T-koppling skapad.</translation>
     </message>
     <message>
         <source>Collects multileaders with blocks into one, the blocks in a row, a column or rows.</source>
@@ -5308,55 +5308,55 @@ tillstånd</translation>
     </message>
     <message>
         <source>Color books are not available; use a colour number or Truecolor.</source>
-        <translation type="unfinished">Los catálogos de colores no están disponibles; use un número de color o Truecolor.</translation>
+        <translation>Färgböcker är inte tillgängliga. Använd ett färgnummer eller Truecolor.</translation>
     </message>
     <message>
         <source>Colour override applied.</source>
-        <translation type="unfinished">Modificación de color aplicada.</translation>
+        <translation>Åsidosatt färg tillämpad.</translation>
     </message>
     <message>
         <source>Colour set to ByLayer.</source>
-        <translation type="unfinished">Color definido como ByLayer.</translation>
+        <translation>Färg inställd på ByLayer.</translation>
     </message>
     <message>
         <source>Comma delimited (*.csv)</source>
-        <translation type="unfinished">Delimitado por comas (*.csv)</translation>
+        <translation>Kommaseparerad (*.csv)</translation>
     </message>
     <message>
         <source>Command: </source>
-        <translation type="unfinished">Comando: </translation>
+        <translation>Kommando: </translation>
     </message>
     <message>
         <source>Command: %1</source>
-        <translation type="unfinished">Comando: %1</translation>
+        <translation>Kommando: %1</translation>
     </message>
     <message>
         <source>Compare hatches? [Yes/No] &lt;</source>
-        <translation type="unfinished">¿Comparar sombreados? [Sí/No] &lt;</translation>
+        <translation>Jämför skrafferingar? [Yes/No] &lt;</translation>
     </message>
     <message>
         <source>Compare hatches? [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">¿Comparar sombreados? [Sí/No] &lt;No&gt;: </translation>
+        <translation>Jämför skrafferingar? [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Compare hatches? [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">¿Comparar sombreados? [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>Jämför skrafferingar? [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>Compare text? [Yes/No] &lt;</source>
-        <translation type="unfinished">¿Comparar texto? [Sí/No] &lt;</translation>
+        <translation>Jämför text? [Yes/No] &lt;</translation>
     </message>
     <message>
         <source>Compare text? [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">¿Comparar texto? [Sí/No] &lt;No&gt;: </translation>
+        <translation>Jämför text? [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Compare text? [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">¿Comparar texto? [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>Jämför text? [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>Construction line</source>
-        <translation type="unfinished">Línea auxiliar</translation>
+        <translation>Konstruktionslinje</translation>
     </message>
     <message>
         <source>Continue a dimension chain from the last dimension&apos;s second extension line.</source>
@@ -5364,19 +5364,19 @@ tillstånd</translation>
     </message>
     <message>
         <source>Continued dimension added.</source>
-        <translation type="unfinished">Cota continua añadida.</translation>
+        <translation>Fortsättningsmått tillagt.</translation>
     </message>
     <message>
         <source>Control point added.</source>
-        <translation type="unfinished">Punto de control añadido.</translation>
+        <translation>Kontrollpunkt tillagd.</translation>
     </message>
     <message>
         <source>Control point deleted.</source>
-        <translation type="unfinished">Punto de control suprimido.</translation>
+        <translation>Kontrollpunkt borttagen.</translation>
     </message>
     <message>
         <source>Control point moved.</source>
-        <translation type="unfinished">Punto de control desplazado.</translation>
+        <translation>Kontrollpunkt flyttad.</translation>
     </message>
     <message>
         <source>Convert the selected single-line text to one multiline text.</source>
@@ -5384,27 +5384,27 @@ tillstånd</translation>
     </message>
     <message>
         <source>Converted to a polyline.</source>
-        <translation type="unfinished">Convertido en polilínea.</translation>
+        <translation>Konverterat till en polylinje.</translation>
     </message>
     <message>
         <source>Converted to a revision cloud of %1 arcs.</source>
-        <translation type="unfinished">Convertido en una nube de revisión de %1 arcos.</translation>
+        <translation>Konverterat till ett ändringsmoln med %1 bågar.</translation>
     </message>
     <message>
         <source>Converted to a spline.</source>
-        <translation type="unfinished">Convertido en spline.</translation>
+        <translation>Konverterat till en spline.</translation>
     </message>
     <message>
         <source>Copied.</source>
-        <translation type="unfinished">Copiado.</translation>
+        <translation>Kopierat.</translation>
     </message>
     <message>
         <source>Copy mode off.</source>
-        <translation type="unfinished">Modo de copia desactivado.</translation>
+        <translation>Kopieringsläge av.</translation>
     </message>
     <message>
         <source>Copy mode on: the next ones are copies.</source>
-        <translation type="unfinished">Modo de copia activado: los siguientes son copias.</translation>
+        <translation>Kopieringsläge på: följande objekt är kopior.</translation>
     </message>
     <message>
         <source>Copy objects out of a block reference, leaving the reference as it is.</source>
@@ -5416,7 +5416,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>Copy placed.</source>
-        <translation type="unfinished">Copia colocada.</translation>
+        <translation>Kopia placerad.</translation>
     </message>
     <message>
         <source>Copy properties from a source object to one or more target objects.</source>
@@ -5432,27 +5432,27 @@ tillstånd</translation>
     </message>
     <message>
         <source>Corner Joint</source>
-        <translation type="unfinished">Unión en esquina</translation>
+        <translation>Hörnfog</translation>
     </message>
     <message>
         <source>Corner joint made.</source>
-        <translation type="unfinished">Unión en esquina creada.</translation>
+        <translation>Hörnfog skapad.</translation>
     </message>
     <message>
         <source>Could not dimension that object -- </source>
-        <translation type="unfinished">No se ha podido acotar ese objeto -- </translation>
+        <translation>Kunde inte måttsätta objektet – </translation>
     </message>
     <message>
         <source>Could not dimension that object -- %1.</source>
-        <translation type="unfinished">No se ha podido acotar ese objeto -- %1.</translation>
+        <translation>Kunde inte måttsätta objektet – %1.</translation>
     </message>
     <message>
         <source>Could not finish: %1</source>
-        <translation type="unfinished">No se ha podido terminar: %1</translation>
+        <translation>Kunde inte slutföra: %1</translation>
     </message>
     <message>
         <source>Could not write %1.</source>
-        <translation type="unfinished">No se ha podido escribir %1.</translation>
+        <translation>Kunde inte skriva %1.</translation>
     </message>
     <message>
         <source>Create a circular pattern of copies about a centre point.</source>
@@ -5540,7 +5540,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>Create separate hatches? [Yes/No] &lt;%1&gt;: </source>
-        <translation type="unfinished">¿Crear sombreados independientes? [Sí/No] &lt;%1&gt;: </translation>
+        <translation>Skapa separata skrafferingar? [Yes/No] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Create, change and set the current table style.</source>
@@ -5548,171 +5548,171 @@ tillstånd</translation>
     </message>
     <message>
         <source>Current active settings:</source>
-        <translation type="unfinished">Parámetros actuales:</translation>
+        <translation>Aktuella aktiva inställningar:</translation>
     </message>
     <message>
         <source>Current attribute modes: Invisible=</source>
-        <translation type="unfinished">Modos de atributo actuales: Invisible=</translation>
+        <translation>Aktuella attributlägen: Invisible=</translation>
     </message>
     <message>
         <source>Current attribute modes: Invisible=%1 Constant=%2 Verify=%3 Preset=%4</source>
-        <translation type="unfinished">Modos de atributo actuales: Invisible=%1 Constante=%2 Verificar=%3 Predefinido=%4</translation>
+        <translation>Aktuella attributlägen: Invisible=%1 Constant=%2 Verify=%3 Preset=%4</translation>
     </message>
     <message>
         <source>Current dimension style: %1</source>
-        <translation type="unfinished">Estilo de cota actual: %1</translation>
+        <translation>Aktuell måttstil: %1</translation>
     </message>
     <message>
         <source>Current isoplane: </source>
-        <translation type="unfinished">Isoplano actual: </translation>
+        <translation>Aktuellt isoplan: </translation>
     </message>
     <message>
         <source>Current isoplane: %1</source>
-        <translation type="unfinished">Isoplano actual: %1</translation>
+        <translation>Aktuellt isoplan: %1</translation>
     </message>
     <message>
         <source>Current line-width is %1</source>
-        <translation type="unfinished">El grosor de línea actual es %1</translation>
+        <translation>Aktuell linjebredd är %1</translation>
     </message>
     <message>
         <source>Current lineweight: %1</source>
-        <translation type="unfinished">Grosor de línea actual: %1</translation>
+        <translation>Aktuell linjetjocklek: %1</translation>
     </message>
     <message>
         <source>Current mode: </source>
-        <translation type="unfinished">Modo actual: </translation>
+        <translation>Aktuellt läge: </translation>
     </message>
     <message>
         <source>Current mode: %1</source>
-        <translation type="unfinished">Modo actual: %1</translation>
+        <translation>Aktuellt läge: %1</translation>
     </message>
     <message>
         <source>Current osnap modes: %1</source>
-        <translation type="unfinished">Modos de refent actuales: %1</translation>
+        <translation>Aktuella objektfångstlägen: %1</translation>
     </message>
     <message>
         <source>Current positive angle in UCS:  ANGDIR=</source>
-        <translation type="unfinished">Ángulo positivo actual en SCP:  ANGDIR=</translation>
+        <translation>Aktuell positiv vinkel i UCS:  ANGDIR=</translation>
     </message>
     <message>
         <source>Current positive angle in UCS:  ANGDIR=clockwise  ANGBASE=%1</source>
-        <translation type="unfinished">Ángulo positivo actual en SCP:  ANGDIR=horario  ANGBASE=%1</translation>
+        <translation>Aktuell positiv vinkel i UCS:  ANGDIR=medurs  ANGBASE=%1</translation>
     </message>
     <message>
         <source>Current positive angle in UCS:  ANGDIR=counterclockwise  ANGBASE=%1</source>
-        <translation type="unfinished">Ángulo positivo actual en SCP:  ANGDIR=antihorario  ANGBASE=%1</translation>
+        <translation>Aktuell positiv vinkel i UCS:  ANGDIR=moturs  ANGBASE=%1</translation>
     </message>
     <message>
         <source>Current rectangle modes:%1</source>
-        <translation type="unfinished">Modos de rectángulo actuales:%1</translation>
+        <translation>Aktuella rektangellägen:%1</translation>
     </message>
     <message>
         <source>Current setting: Continuity = </source>
-        <translation type="unfinished">Parámetro actual: Continuidad = </translation>
+        <translation>Aktuell inställning: Kontinuitet = </translation>
     </message>
     <message>
         <source>Current setting: Continuity = Smooth</source>
-        <translation type="unfinished">Parámetro actual: Continuidad = Suave</translation>
+        <translation>Aktuell inställning: Kontinuitet = Mjuk</translation>
     </message>
     <message>
         <source>Current setting: Continuity = Tangent</source>
-        <translation type="unfinished">Parámetro actual: Continuidad = Tangente</translation>
+        <translation>Aktuell inställning: Kontinuitet = Tangentiell</translation>
     </message>
     <message>
         <source>Current settings: Copy mode = </source>
-        <translation type="unfinished">Parámetros actuales: Modo de copia = </translation>
+        <translation>Aktuella inställningar: Kopieringsläge = </translation>
     </message>
     <message>
         <source>Current settings: Copy mode = Multiple</source>
-        <translation type="unfinished">Parámetros actuales: Modo de copia = Múltiple</translation>
+        <translation>Aktuella inställningar: Kopieringsläge = Flera</translation>
     </message>
     <message>
         <source>Current settings: Copy mode = Single</source>
-        <translation type="unfinished">Parámetros actuales: Modo de copia = Sencillo</translation>
+        <translation>Aktuella inställningar: Kopieringsläge = Enstaka</translation>
     </message>
     <message>
         <source>Current settings: Edit mode = </source>
-        <translation type="unfinished">Parámetros actuales: Modo de edición = </translation>
+        <translation>Aktuella inställningar: Redigeringsläge = </translation>
     </message>
     <message>
         <source>Current settings: Edit mode = Multiple</source>
-        <translation type="unfinished">Parámetros actuales: Modo de edición = Múltiple</translation>
+        <translation>Aktuella inställningar: Redigeringsläge = Flera</translation>
     </message>
     <message>
         <source>Current settings: Edit mode = Single</source>
-        <translation type="unfinished">Parámetros actuales: Modo de edición = Sencillo</translation>
+        <translation>Aktuella inställningar: Redigeringsläge = Enstaka</translation>
     </message>
     <message>
         <source>Current settings: Erase source=</source>
-        <translation type="unfinished">Parámetros actuales: Borrar origen=</translation>
+        <translation>Aktuella inställningar: Radera källa=</translation>
     </message>
     <message>
         <source>Current settings: Erase source=No  Layer=Current  OFFSETGAPTYPE=%1</source>
-        <translation type="unfinished">Parámetros actuales: Borrar origen=No  Capa=Actual  OFFSETGAPTYPE=%1</translation>
+        <translation>Aktuella inställningar: Radera källa=Nej  Lager=Aktuellt  OFFSETGAPTYPE=%1</translation>
     </message>
     <message>
         <source>Current settings: Erase source=No  Layer=Source  OFFSETGAPTYPE=%1</source>
-        <translation type="unfinished">Parámetros actuales: Borrar origen=No  Capa=Origen  OFFSETGAPTYPE=%1</translation>
+        <translation>Aktuella inställningar: Radera källa=Nej  Lager=Källa  OFFSETGAPTYPE=%1</translation>
     </message>
     <message>
         <source>Current settings: Erase source=Yes  Layer=Current  OFFSETGAPTYPE=%1</source>
-        <translation type="unfinished">Parámetros actuales: Borrar origen=Sí  Capa=Actual  OFFSETGAPTYPE=%1</translation>
+        <translation>Aktuella inställningar: Radera källa=Ja  Lager=Aktuellt  OFFSETGAPTYPE=%1</translation>
     </message>
     <message>
         <source>Current settings: Erase source=Yes  Layer=Source  OFFSETGAPTYPE=%1</source>
-        <translation type="unfinished">Parámetros actuales: Borrar origen=Sí  Capa=Origen  OFFSETGAPTYPE=%1</translation>
+        <translation>Aktuella inställningar: Radera källa=Ja  Lager=Källa  OFFSETGAPTYPE=%1</translation>
     </message>
     <message>
         <source>Current settings: Justification = </source>
-        <translation type="unfinished">Parámetros actuales: Justificación = </translation>
+        <translation>Aktuella inställningar: Justering = </translation>
     </message>
     <message>
         <source>Current settings: Justification = %1, Scale = %2, Style = %3</source>
-        <translation type="unfinished">Parámetros actuales: Justificación = %1, Escala = %2, Estilo = %3</translation>
+        <translation>Aktuella inställningar: Justering = %1, Skala = %2, Stil = %3</translation>
     </message>
     <message>
         <source>Current settings: Method=CV   Degree=%1</source>
-        <translation type="unfinished">Parámetros actuales: Método=CV   Grado=%1</translation>
+        <translation>Aktuella inställningar: Metod=CV   Grad=%1</translation>
     </message>
     <message>
         <source>Current settings: Method=Fit   Knots=</source>
-        <translation type="unfinished">Parámetros actuales: Método=Ajuste   Nodos=</translation>
+        <translation>Aktuella inställningar: Metod=Anpassning   Knutar=</translation>
     </message>
     <message>
         <source>Current settings: Method=Fit   Knots=%1</source>
-        <translation type="unfinished">Parámetros actuales: Método=Ajuste   Nodos=%1</translation>
+        <translation>Aktuella inställningar: Metod=Anpassning   Knutar=%1</translation>
     </message>
     <message>
         <source>Current settings: Mode = </source>
-        <translation type="unfinished">Parámetros actuales: Modo = </translation>
+        <translation>Aktuella inställningar: Läge = </translation>
     </message>
     <message>
         <source>Current settings: Mode = NOTRIM, Radius = %1</source>
-        <translation type="unfinished">Parámetros actuales: Modo = NOTRIM, Radio = %1</translation>
+        <translation>Aktuella inställningar: Läge = NOTRIM, Radie = %1</translation>
     </message>
     <message>
         <source>Current settings: Mode = TRIM, Radius = %1</source>
-        <translation type="unfinished">Parámetros actuales: Modo = TRIM, Radio = %1</translation>
+        <translation>Aktuella inställningar: Läge = TRIM, Radie = %1</translation>
     </message>
     <message>
         <source>Current settings: Offset factor = %1, Mask type = Wipeout</source>
-        <translation type="unfinished">Parámetros actuales: Factor de desfase = %1, Tipo de máscara = Cobertura</translation>
+        <translation>Aktuella inställningar: Förskjutningsfaktor = %1, Masktyp = Täckning</translation>
     </message>
     <message>
         <source>Current settings: Projection=</source>
-        <translation type="unfinished">Parámetros actuales: Proyección=</translation>
+        <translation>Aktuella inställningar: Projektion=</translation>
     </message>
     <message>
         <source>Current settings: Projection=%1, Edge=Extend, Mode=Quick</source>
-        <translation type="unfinished">Parámetros actuales: Proyección=%1, Arista=Alargar, Modo=Rápido</translation>
+        <translation>Aktuella inställningar: Projektion=%1, Kant=Förläng, Läge=Snabbt</translation>
     </message>
     <message>
         <source>Current settings: Projection=%1, Edge=Extend, Mode=Standard</source>
-        <translation type="unfinished">Parámetros actuales: Proyección=%1, Arista=Alargar, Modo=Estándar</translation>
+        <translation>Aktuella inställningar: Projektion=%1, Kant=Förläng, Läge=Standard</translation>
     </message>
     <message>
         <source>Current settings: Projection=%1, Edge=None, Mode=Quick</source>
-        <translation type="unfinished">Parámetros actuales: Proyección=%1, Arista=Ninguna, Modo=Rápido</translation>
+        <translation>Aktuella inställningar: Projektion=%1, Kant=Ingen, Läge=Snabbt</translation>
     </message>
     <message>
         <source>Current settings: Projection=%1, Edge=None, Mode=Standard</source>
@@ -18758,7 +18758,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Could not write %1.</source>
-        <translation type="unfinished">No se ha podido escribir %1.</translation>
+        <translation>Kunde inte skriva %1.</translation>
     </message>
     <message>
         <source>Downloading %1…</source>
