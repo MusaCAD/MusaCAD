@@ -8730,19 +8730,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Erase source object after offsetting? [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">¿Borrar el objeto original tras el desfase? [Sí/No] &lt;No&gt;: </translation>
+        <translation>Radera källobjektet efter förskjutning? [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Erase source object after offsetting? [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">¿Borrar el objeto original tras el desfase? [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>Radera källobjektet efter förskjutning? [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>Erase source objects? [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">¿Borrar los objetos originales? [Sí/No] &lt;No&gt;: </translation>
+        <translation>Radera källobjekten? [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Erased selection.</source>
-        <translation type="unfinished">Selección borrada.</translation>
+        <translation>Markeringen raderad.</translation>
     </message>
     <message>
         <source>Evaluate an expression: arithmetic, sin/cos/tan, sqrt, [x,y] points, dist, ang, vec, cvunit.</source>
@@ -8750,19 +8750,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Every layer counts as reconciled: new layers are not tracked.</source>
-        <translation type="unfinished">Todas las capas cuentan como conciliadas: no se hace seguimiento de las capas nuevas.</translation>
+        <translation>Alla lager räknas som avstämda. Nya lager spåras inte.</translation>
     </message>
     <message>
         <source>Exactly is not available yet: the lines are spaced At least.</source>
-        <translation type="unfinished">Exactamente aún no está disponible: las líneas se espacian con Mínimo.</translation>
+        <translation>Exakt är ännu inte tillgängligt. Linjerna har minst det angivna avståndet.</translation>
     </message>
     <message>
         <source>Existing styles of the same name [Keep/Overwrite] &lt;Keep&gt;: </source>
-        <translation type="unfinished">Estilos existentes con el mismo nombre [Conservar/Sobrescribir] &lt;Conservar&gt;: </translation>
+        <translation>Befintliga stilar med samma namn [Keep/Overwrite] &lt;Keep&gt;: </translation>
     </message>
     <message>
         <source>Expects a point or Window/Last/Crossing/BOX/ALL/Fence/WPolygon/CPolygon/Group/Add/Remove/Multiple/Previous/Undo/AUto/SIngle</source>
-        <translation type="unfinished">Se espera un punto o Window/Last/Crossing/BOX/ALL/Fence/WPolygon/CPolygon/Group/Add/Remove/Multiple/Previous/Undo/AUto/SIngle</translation>
+        <translation>Väntar på en punkt eller Window/Last/Crossing/BOX/ALL/Fence/WPolygon/CPolygon/Group/Add/Remove/Multiple/Previous/Undo/AUto/SIngle</translation>
     </message>
     <message>
         <source>Explode blocks, keeping their attribute values as text.</source>
@@ -8770,7 +8770,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Export filename: </source>
-        <translation type="unfinished">Nombre del archivo de exportación: </translation>
+        <translation>Filnamn för export: </translation>
     </message>
     <message>
         <source>Export the drawing to a DWG file.</source>
@@ -8778,11 +8778,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Exported %1.</source>
-        <translation type="unfinished">Se ha exportado %1.</translation>
+        <translation>Exporterade %1.</translation>
     </message>
     <message>
         <source>Exported DWG: %1</source>
-        <translation type="unfinished">DWG exportado: %1</translation>
+        <translation>Exporterade DWG: %1</translation>
     </message>
     <message>
         <source>Extend objects to meet the edges of other objects.</source>
@@ -8790,59 +8790,59 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Extend: a closed polyline has no open end.</source>
-        <translation type="unfinished">Alargar: una polilínea cerrada no tiene extremo abierto.</translation>
+        <translation>Förläng: en sluten polylinje har ingen öppen ände.</translation>
     </message>
     <message>
         <source>Extend: a closed spline has no open end.</source>
-        <translation type="unfinished">Alargar: una spline cerrada no tiene extremo abierto.</translation>
+        <translation>Förläng: en sluten spline har ingen öppen ände.</translation>
     </message>
     <message>
         <source>Extend: a whole ellipse has no end to extend.</source>
-        <translation type="unfinished">Alargar: una elipse completa no tiene extremo que alargar.</translation>
+        <translation>Förläng: en hel ellips har ingen ände att förlänga.</translation>
     </message>
     <message>
         <source>Extend: no boundary ahead of that end.</source>
-        <translation type="unfinished">Alargar: no hay ningún contorno más allá de ese extremo.</translation>
+        <translation>Förläng: ingen gräns framför den änden.</translation>
     </message>
     <message>
         <source>Extend: nothing along the %1 reaches a boundary.</source>
-        <translation type="unfinished">Alargar: nada llega a un contorno siguiendo %1.</translation>
+        <translation>Förläng: inget längs %1 når en gräns.</translation>
     </message>
     <message>
         <source>Extend: nothing under the pick.</source>
-        <translation type="unfinished">Alargar: no hay nada en el punto designado.</translation>
+        <translation>Förläng: inget under markören.</translation>
     </message>
     <message>
         <source>Extend: only lines, arcs, elliptical arcs, splines and open polylines can be extended.</source>
-        <translation type="unfinished">Alargar: solo se pueden alargar líneas, arcos, arcos elípticos, splines y polilíneas abiertas.</translation>
+        <translation>Förläng: endast linjer, bågar, elliptiska bågar, splines och öppna polylinjer kan förlängas.</translation>
     </message>
     <message>
         <source>Extend: that spline&apos;s end cannot be extended.</source>
-        <translation type="unfinished">Alargar: el extremo de esa spline no se puede alargar.</translation>
+        <translation>Förläng: den splinens ände kan inte förlängas.</translation>
     </message>
     <message>
         <source>Extended %1 object.</source>
-        <translation type="unfinished">Se ha alargado %1 objeto.</translation>
+        <translation>%1 objekt förlängt.</translation>
     </message>
     <message>
         <source>Extended %1 objects.</source>
-        <translation type="unfinished">Se han alargado %1 objetos.</translation>
+        <translation>%1 objekt förlängda.</translation>
     </message>
     <message>
         <source>Extended.</source>
-        <translation type="unfinished">Alargado.</translation>
+        <translation>Förlängt.</translation>
     </message>
     <message>
         <source>Extension beyond the dimension line</source>
-        <translation type="unfinished">Extensión más allá de la línea de cota</translation>
+        <translation>Förlängning förbi måttlinjen</translation>
     </message>
     <message>
         <source>Extension line colour</source>
-        <translation type="unfinished">Color de línea de referencia</translation>
+        <translation>Förlängningslinjens färg</translation>
     </message>
     <message>
         <source>Extension line offset</source>
-        <translation type="unfinished">Desfase de línea de referencia</translation>
+        <translation>Förlängningslinjens avstånd</translation>
     </message>
     <message>
         <source>External references: attach or overlay a drawing as a block that follows its file; bind, detach, path, reload, unload, ?.</source>
@@ -8850,39 +8850,39 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>FCF missing cell line</source>
-        <translation type="unfinished">Falta la línea de celda de FCF</translation>
+        <translation>FCF saknar cellrad</translation>
     </message>
     <message>
         <source>FCF override block malformed</source>
-        <translation type="unfinished">Bloque de modificaciones de FCF mal formado</translation>
+        <translation>Ogiltigt FCF-åsidosättningsblock</translation>
     </message>
     <message>
         <source>FCF record malformed</source>
-        <translation type="unfinished">Registro FCF mal formado</translation>
+        <translation>Ogiltig FCF-post</translation>
     </message>
     <message>
         <source>FIELD: no object found at that point.</source>
-        <translation type="unfinished">FIELD: no se ha encontrado ningún objeto en ese punto.</translation>
+        <translation>FIELD: inget objekt hittades vid den punkten.</translation>
     </message>
     <message>
         <source>FIELD: the drawing has no number left to name another object by.</source>
-        <translation type="unfinished">FIELD: al dibujo no le quedan números para nombrar otro objeto.</translation>
+        <translation>FIELD: ritningen har inga lediga nummer för fler objektnamn.</translation>
     </message>
     <message>
         <source>FILTER needs the Quick Select dialog, which is not available here.</source>
-        <translation type="unfinished">FILTER necesita el cuadro de diálogo Selección rápida, que no está disponible aquí.</translation>
+        <translation>FILTER kräver dialogrutan Snabbval, som inte är tillgänglig här.</translation>
     </message>
     <message>
         <source>Feature control frame</source>
-        <translation type="unfinished">Marco de control de característica</translation>
+        <translation>Toleransram</translation>
     </message>
     <message>
         <source>Feature control frame placed.</source>
-        <translation type="unfinished">Marco de control de característica colocado.</translation>
+        <translation>Toleransram placerad.</translation>
     </message>
     <message>
         <source>Field placed; it updates on the next regen.</source>
-        <translation type="unfinished">Campo colocado; se actualiza en la próxima regeneración.</translation>
+        <translation>Fält placerat. Det uppdateras vid nästa omgenerering.</translation>
     </message>
     <message>
         <source>Fill an area with copies of a block or an image side by side, or with a wipeout.</source>
@@ -8898,107 +8898,107 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Fill angle</source>
-        <translation type="unfinished">Ángulo de relleno</translation>
+        <translation>Fyllningsvinkel</translation>
     </message>
     <message>
         <source>Fill entire path</source>
-        <translation type="unfinished">Rellenar todo el camino</translation>
+        <translation>Fyll hela banan</translation>
     </message>
     <message>
         <source>Fill mode off: wide polylines are outlined and hatches are hidden.</source>
-        <translation type="unfinished">Modo de relleno desactivado: las polilíneas anchas se muestran en contorno y los sombreados se ocultan.</translation>
+        <translation>Fyllningsläge av: breda polylinjer visas med konturer och skrafferingar döljs.</translation>
     </message>
     <message>
         <source>Fill mode on: wide polylines, solids and hatches are filled.</source>
-        <translation type="unfinished">Modo de relleno activado: se rellenan las polilíneas anchas, los sólidos y los sombreados.</translation>
+        <translation>Fyllningsläge på: breda polylinjer, solider och skrafferingar fylls.</translation>
     </message>
     <message>
         <source>Fillet radius too large for this rectangle: drawn with square corners.</source>
-        <translation type="unfinished">Radio de empalme demasiado grande para este rectángulo: dibujado con esquinas rectas.</translation>
+        <translation>Avrundningsradien är för stor för rektangeln. Den ritas med räta hörn.</translation>
     </message>
     <message>
         <source>Fillet: a radius greater than 0 is needed for a polyline.</source>
-        <translation type="unfinished">Empalme: se necesita un radio mayor que 0 para una polilínea.</translation>
+        <translation>Avrunda: en polylinje kräver en radie större än 0.</translation>
     </message>
     <message>
         <source>Fillet: a radius greater than 0 is needed to fillet a curve.</source>
-        <translation type="unfinished">Empalme: se necesita un radio mayor que 0 para empalmar una curva.</translation>
+        <translation>Avrunda: en kurva kräver en radie större än 0.</translation>
     </message>
     <message>
         <source>Fillet: no arc of that radius is tangent to both objects.</source>
-        <translation type="unfinished">Empalme: ningún arco con ese radio es tangente a ambos objetos.</translation>
+        <translation>Avrunda: ingen båge med den radien tangerar båda objekten.</translation>
     </message>
     <message>
         <source>Fillet: nothing to add with radius 0 in No trim mode.</source>
-        <translation type="unfinished">Empalme: nada que añadir con radio 0 en el modo No recortar.</translation>
+        <translation>Avrunda: inget att lägga till med radie 0 i läget utan trimning.</translation>
     </message>
     <message>
         <source>Fillet: pick an end segment of an open polyline.</source>
-        <translation type="unfinished">Empalme: designe un segmento final de una polilínea abierta.</translation>
+        <translation>Avrunda: välj ett ändsegment på en öppen polylinje.</translation>
     </message>
     <message>
         <source>Fillet: pick an end segment of the polyline.</source>
-        <translation type="unfinished">Empalme: designe un segmento final de la polilínea.</translation>
+        <translation>Avrunda: välj ett ändsegment på polylinjen.</translation>
     </message>
     <message>
         <source>Fillet: pick the polyline&apos;s segment nearer the corner end.</source>
-        <translation type="unfinished">Empalme: designe el segmento de la polilínea más cercano al extremo de la esquina.</translation>
+        <translation>Avrunda: välj polylinjesegmentet närmast hörnets ände.</translation>
     </message>
     <message>
         <source>Fillet: pick two adjacent edges of the polyline.</source>
-        <translation type="unfinished">Empalme: designe dos aristas adyacentes de la polilínea.</translation>
+        <translation>Avrunda: välj två intilliggande kanter på polylinjen.</translation>
     </message>
     <message>
         <source>Fillet: pick two edges.</source>
-        <translation type="unfinished">Empalme: designe dos aristas.</translation>
+        <translation>Avrunda: välj två kanter.</translation>
     </message>
     <message>
         <source>Fillet: pick two lines, arcs or circles, or two adjacent edges of one polyline.</source>
-        <translation type="unfinished">Empalme: designe dos líneas, arcos o círculos, o dos aristas adyacentes de una polilínea.</translation>
+        <translation>Avrunda: välj två linjer, bågar eller cirklar, eller två intilliggande kanter på en polylinje.</translation>
     </message>
     <message>
         <source>Fillet: pick two lines.</source>
-        <translation type="unfinished">Empalme: designe dos líneas.</translation>
+        <translation>Avrunda: välj två linjer.</translation>
     </message>
     <message>
         <source>Fillet: radius too large for that corner.</source>
-        <translation type="unfinished">Empalme: radio demasiado grande para esa esquina.</translation>
+        <translation>Avrunda: radien är för stor för hörnet.</translation>
     </message>
     <message>
         <source>Fillet: radius too large for these lines.</source>
-        <translation type="unfinished">Empalme: radio demasiado grande para estas líneas.</translation>
+        <translation>Avrunda: radien är för stor för dessa linjer.</translation>
     </message>
     <message>
         <source>Fillet: radius too large for these segments.</source>
-        <translation type="unfinished">Empalme: radio demasiado grande para estos segmentos.</translation>
+        <translation>Avrunda: radien är för stor för dessa segment.</translation>
     </message>
     <message>
         <source>Fillet: select a 2D polyline.</source>
-        <translation type="unfinished">Empalme: designe una polilínea 2D.</translation>
+        <translation>Avrunda: välj en 2D-polylinje.</translation>
     </message>
     <message>
         <source>Fillet: the polyline&apos;s end segment is an arc; pick a straight one.</source>
-        <translation type="unfinished">Empalme: el segmento final de la polilínea es un arco; designe uno recto.</translation>
+        <translation>Avrunda: polylinjens ändsegment är en båge. Välj ett rakt segment.</translation>
     </message>
     <message>
         <source>Fillet: the radius fits none of the polyline&apos;s corners.</source>
-        <translation type="unfinished">Empalme: el radio no cabe en ninguna esquina de la polilínea.</translation>
+        <translation>Avrunda: radien passar inget av polylinjens hörn.</translation>
     </message>
     <message>
         <source>Fillet: the two lines are collinear.</source>
-        <translation type="unfinished">Empalme: las dos líneas son colineales.</translation>
+        <translation>Avrunda: de två linjerna ligger på samma räta linje.</translation>
     </message>
     <message>
         <source>Fillet: the two lines are parallel.</source>
-        <translation type="unfinished">Empalme: las dos líneas son paralelas.</translation>
+        <translation>Avrunda: de två linjerna är parallella.</translation>
     </message>
     <message>
         <source>Fillet: the two segments are parallel.</source>
-        <translation type="unfinished">Empalme: los dos segmentos son paralelos.</translation>
+        <translation>Avrunda: de två segmenten är parallella.</translation>
     </message>
     <message>
         <source>Filleted.</source>
-        <translation type="unfinished">Empalmado.</translation>
+        <translation>Avrundat.</translation>
     </message>
     <message>
         <source>Find text in the drawing and replace it.</source>
@@ -9010,11 +9010,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Find where [Selection/Entire drawing] &lt;Entire drawing&gt;: </source>
-        <translation type="unfinished">Dónde buscar [Selección/Todo el dibujo] &lt;Todo el dibujo&gt;: </translation>
+        <translation>Sök var [Selection/Entire drawing] &lt;Entire drawing&gt;: </translation>
     </message>
     <message>
         <source>Find whole words only [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">¿Buscar solo palabras completas? [Sí/No] &lt;No&gt;: </translation>
+        <translation>Sök endast hela ord [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Finish editing the source objects of an array, saving the changes or not.</source>
@@ -9022,39 +9022,39 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>First polygon point or pick/drag cursor: </source>
-        <translation type="unfinished">Primer punto del polígono o designe/arrastre el cursor: </translation>
+        <translation>Första polygonpunkten eller välj/dra markören: </translation>
     </message>
     <message>
         <source>Fix any errors detected? [Yes/No] &lt;N&gt;: </source>
-        <translation type="unfinished">¿Corregir los errores detectados? [Sí/No] &lt;N&gt;: </translation>
+        <translation>Rätta alla upptäckta fel? [Yes/No] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>Flip Arrow is for linear, aligned, radial, diameter and angular dimensions.</source>
-        <translation type="unfinished">Voltear flecha es para cotas lineales, alineadas, radiales, de diámetro y angulares.</translation>
+        <translation>Vänd pil gäller linjära, justerade, radiella, diameter- och vinkelmått.</translation>
     </message>
     <message>
         <source>Flip state</source>
-        <translation type="unfinished">Estado de volteo</translation>
+        <translation>Vänd läge</translation>
     </message>
     <message>
         <source>Flip/Delete] &lt;Flip&gt;: </source>
-        <translation type="unfinished">Voltear/Suprimir] &lt;Voltear&gt;: </translation>
+        <translation>Flip/Delete] &lt;Flip&gt;: </translation>
     </message>
     <message>
         <source>Follow Dynamic UCS [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">¿Seguir el SCP dinámico? [Sí/No] &lt;No&gt;: </translation>
+        <translation>Följ dynamiskt UCS [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Found %1 match in %2; they are selected.</source>
-        <translation type="unfinished">Se ha encontrado %1 coincidencia en %2; está seleccionada.</translation>
+        <translation>Hittade %1 träff i %2. Den är markerad.</translation>
     </message>
     <message>
         <source>Found %1 matches in %2; they are selected.</source>
-        <translation type="unfinished">Se han encontrado %1 coincidencias en %2; están seleccionadas.</translation>
+        <translation>Hittade %1 träffar i %2. De är markerade.</translation>
     </message>
     <message>
         <source>Fractions: 0 horizontal, 1 diagonal, 2 not stacked</source>
-        <translation type="unfinished">Fracciones: 0 horizontal, 1 diagonal, 2 sin apilar</translation>
+        <translation>Bråktal: 0 horisontella, 1 diagonala, 2 ej staplade</translation>
     </message>
     <message>
         <source>Freeze the layer of each object picked.</source>
@@ -9062,11 +9062,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Frozen per viewport -- %1.</source>
-        <translation type="unfinished">Inutilizadas por ventana gráfica: %1.</translation>
+        <translation>Fryst per visningsport – %1.</translation>
     </message>
     <message>
         <source>Geometric Center</source>
-        <translation type="unfinished">Centro geométrico</translation>
+        <translation>Geometriskt centrum</translation>
     </message>
     <message>
         <source>Give a block&apos;s references its attributes as they are now; the values they have are kept.</source>
@@ -9090,19 +9090,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Group &quot;%1&quot; already exists.</source>
-        <translation type="unfinished">El grupo &quot;%1&quot; ya existe.</translation>
+        <translation>Gruppen &quot;%1&quot; finns redan.</translation>
     </message>
     <message>
         <source>Group &quot;%1&quot; exploded.</source>
-        <translation type="unfinished">Grupo &quot;%1&quot; descompuesto.</translation>
+        <translation>Gruppen &quot;%1&quot; exploderad.</translation>
     </message>
     <message>
         <source>Group &quot;%1&quot; has been created.</source>
-        <translation type="unfinished">Se ha creado el grupo &quot;%1&quot;.</translation>
+        <translation>Gruppen &quot;%1&quot; har skapats.</translation>
     </message>
     <message>
         <source>Group name          Selectable  Objects  Description</source>
-        <translation type="unfinished">Nombre de grupo     Selecc.     Objetos  Descripción</translation>
+        <translation>Gruppnamn          Valbar  Objekt  Beskrivning</translation>
     </message>
     <message>
         <source>Group options from the command line: ?, Order, Add, Remove, Explode, REName, Selectable, Create.</source>
@@ -9110,43 +9110,43 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Group: nothing selected.</source>
-        <translation type="unfinished">Grupo: no hay nada seleccionado.</translation>
+        <translation>Grupp: inget valt.</translation>
     </message>
     <message>
         <source>HATCH colour malformed</source>
-        <translation type="unfinished">Color de HATCH mal formado</translation>
+        <translation>Ogiltig HATCH-färg</translation>
     </message>
     <message>
         <source>HATCH fields malformed</source>
-        <translation type="unfinished">Campos de HATCH mal formados</translation>
+        <translation>Ogiltiga HATCH-fält</translation>
     </message>
     <message>
         <source>HATCH header malformed</source>
-        <translation type="unfinished">Cabecera de HATCH mal formada</translation>
+        <translation>Ogiltigt HATCH-huvud</translation>
     </message>
     <message>
         <source>HATCH loop count malformed</source>
-        <translation type="unfinished">Número de bucles de HATCH mal formado</translation>
+        <translation>Ogiltigt HATCH-slingantal</translation>
     </message>
     <message>
         <source>HATCH missing pattern line</source>
-        <translation type="unfinished">Falta la línea de patrón de HATCH</translation>
+        <translation>HATCH saknar mönsterrad</translation>
     </message>
     <message>
         <source>HATCH vertex malformed</source>
-        <translation type="unfinished">Vértice de HATCH mal formado</translation>
+        <translation>Ogiltig HATCH-hörnpunkt</translation>
     </message>
     <message>
         <source>HATCHISO without a HATCH</source>
-        <translation type="unfinished">HATCHISO sin HATCH</translation>
+        <translation>HATCHISO utan HATCH</translation>
     </message>
     <message>
         <source>HATCHNOASSOC without a HATCH</source>
-        <translation type="unfinished">HATCHNOASSOC sin HATCH</translation>
+        <translation>HATCHNOASSOC utan HATCH</translation>
     </message>
     <message>
         <source>HIDEOBJECTS: nothing selected.</source>
-        <translation type="unfinished">HIDEOBJECTS: no hay nada seleccionado.</translation>
+        <translation>HIDEOBJECTS: inget valt.</translation>
     </message>
     <message>
         <source>Hatch at the command line: an internal point or the selected boundaries, with Properties.</source>
@@ -9154,15 +9154,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Hatch created.</source>
-        <translation type="unfinished">Sombreado creado.</translation>
+        <translation>Skraffering skapad.</translation>
     </message>
     <message>
         <source>Hatch origin set.</source>
-        <translation type="unfinished">Origen del sombreado definido.</translation>
+        <translation>Skrafferingens ursprung inställt.</translation>
     </message>
     <message>
         <source>Hidden __ __ __ __ (shorter)</source>
-        <translation type="unfinished">Oculta __ __ __ __ (más corta)</translation>
+        <translation>Dold __ __ __ __ (kortare)</translation>
     </message>
     <message>
         <source>Hide everything but the selected objects until UNISOLATEOBJECTS.</source>
@@ -9170,11 +9170,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Hide for</source>
-        <translation type="unfinished">Ocultar para</translation>
+        <translation>Dölj för</translation>
     </message>
     <message>
         <source>Hide for current state or all visibility states [Current/All] &lt;Current&gt;: </source>
-        <translation type="unfinished">Ocultar para el estado actual o todos los estados de visibilidad [Actual/Todos] &lt;Actual&gt;: </translation>
+        <translation>Dölj för aktuellt tillstånd eller alla synlighetstillstånd [Current/All] &lt;Current&gt;: </translation>
     </message>
     <message>
         <source>Hide objects in the current visibility state of the block, or in every one.</source>
@@ -9186,7 +9186,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Horizontal distance</source>
-        <translation type="unfinished">Distancia horizontal</translation>
+        <translation>Horisontellt avstånd</translation>
     </message>
     <message>
         <source>How a selection box is drawn: 0 click and click, 1 press and drag, 2 both (press-and-drag is a lasso).</source>
@@ -9202,31 +9202,31 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>IMAGE record malformed</source>
-        <translation type="unfinished">Registro IMAGE mal formado</translation>
+        <translation>Ogiltig IMAGE-post</translation>
     </message>
     <message>
         <source>IMAGE/WIPEOUT frames are toggled OFF.</source>
-        <translation type="unfinished">Los marcos IMAGE/WIPEOUT están desactivados.</translation>
+        <translation>IMAGE/WIPEOUT-ramar är avstängda.</translation>
     </message>
     <message>
         <source>IMAGE/WIPEOUT frames are toggled ON.</source>
-        <translation type="unfinished">Los marcos IMAGE/WIPEOUT están activados.</translation>
+        <translation>IMAGE/WIPEOUT-ramar är påslagna.</translation>
     </message>
     <message>
         <source>IMAGEATTACH: &quot;%1&quot; is not a readable image.</source>
-        <translation type="unfinished">IMAGEATTACH: &quot;%1&quot; no es una imagen legible.</translation>
+        <translation>IMAGEATTACH: &quot;%1&quot; är inte en läsbar bild.</translation>
     </message>
     <message>
         <source>IMAGEATTACH: &quot;%1&quot; is too large to embed (the limit is %2 MB); save the drawing and attach it from the drawing&apos;s folder instead.</source>
-        <translation type="unfinished">IMAGEATTACH: &quot;%1&quot; es demasiado grande para incrustarlo (el límite es %2 MB); guarde el dibujo y enlace la imagen desde la carpeta del dibujo.</translation>
+        <translation>IMAGEATTACH: &quot;%1&quot; är för stor för att bäddas in (gränsen är %2 MB). Spara ritningen och bifoga bilden från ritningens mapp i stället.</translation>
     </message>
     <message>
         <source>IMAGEATTACH: cannot read &quot;%1&quot;.</source>
-        <translation type="unfinished">IMAGEATTACH: no se puede leer &quot;%1&quot;.</translation>
+        <translation>IMAGEATTACH: kan inte läsa &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>IMAGEATTACH: no image decoder is available in this build.</source>
-        <translation type="unfinished">IMAGEATTACH: esta compilación no incluye ningún descodificador de imágenes.</translation>
+        <translation>IMAGEATTACH: ingen bildavkodare är tillgänglig i detta bygge.</translation>
     </message>
     <message>
         <source>IMAGECLIP record malformed</source>
