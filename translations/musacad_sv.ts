@@ -415,7 +415,7 @@ automáticamente</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Cerrar</translation>
+        <translation>Stäng</translation>
     </message>
     <message>
         <source>Close Block
@@ -491,7 +491,7 @@ de bloque</translation>
     </message>
     <message>
         <source>Continue</source>
-        <translation type="unfinished">Continuar</translation>
+        <translation>Fortsätt</translation>
     </message>
     <message>
         <source>Continue a dimension chain from the last dimension&apos;s second extension line.</source>
@@ -507,7 +507,7 @@ de bloque</translation>
     </message>
     <message>
         <source>Copy</source>
-        <translation type="unfinished">Copiar</translation>
+        <translation>Kopiera</translation>
     </message>
     <message>
         <source>Copy Clip</source>
@@ -547,7 +547,7 @@ de bloque</translation>
     </message>
     <message>
         <source>Create</source>
-        <translation type="unfinished">Crear</translation>
+        <translation>Skapa</translation>
     </message>
     <message>
         <source>Create Block</source>
@@ -651,7 +651,7 @@ de bloque</translation>
     </message>
     <message>
         <source>Cut</source>
-        <translation type="unfinished">Cortar</translation>
+        <translation>Klipp ut</translation>
     </message>
     <message>
         <source>Cut the selected objects to the clipboard (Ctrl+X).</source>
@@ -947,7 +947,7 @@ restricciones</translation>
     </message>
     <message>
         <source>Edit</source>
-        <translation type="unfinished">Editar</translation>
+        <translation>Redigera</translation>
     </message>
     <message>
         <source>Edit Aliases</source>
@@ -1247,7 +1247,7 @@ texto</translation>
     </message>
     <message>
         <source>Home</source>
-        <translation type="unfinished">Inicio</translation>
+        <translation>Hem</translation>
     </message>
     <message>
         <source>How a selection box is drawn: 0 click and click, 1 press and drag, 2 both (press-and-drag is a lasso).</source>
@@ -1803,7 +1803,7 @@ navegación</translation>
     </message>
     <message>
         <source>Open</source>
-        <translation type="unfinished">Abrir</translation>
+        <translation>Öppna</translation>
     </message>
     <message>
         <source>Open a drawing.</source>
@@ -1913,7 +1913,7 @@ de parámetros</translation>
     </message>
     <message>
         <source>Paste</source>
-        <translation type="unfinished">Pegar</translation>
+        <translation>Klistra in</translation>
     </message>
     <message>
         <source>Paste copied objects as one block at a point.</source>
@@ -2027,7 +2027,7 @@ puntos</translation>
     </message>
     <message>
         <source>Previous</source>
-        <translation type="unfinished">Anterior</translation>
+        <translation>Föregående</translation>
     </message>
     <message>
         <source>Previous Change</source>
@@ -2147,7 +2147,7 @@ puntos</translation>
     </message>
     <message>
         <source>Reload</source>
-        <translation type="unfinished">Recargar</translation>
+        <translation>Läs in på nytt</translation>
     </message>
     <message>
         <source>Remove Leader</source>
@@ -2239,7 +2239,7 @@ script</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished">Guardar</translation>
+        <translation>Spara</translation>
     </message>
     <message>
         <source>Save As</source>
@@ -3177,7 +3177,7 @@ visibilidad</translation>
     <message>
         <source>English</source>
         <extracomment>The name of this language, in the language itself: &quot;Français&quot;, &quot;Deutsch&quot;. The list of languages shows it.</extracomment>
-        <translation type="unfinished">Español</translation>
+        <translation>Engelska</translation>
     </message>
 </context>
 <context>
@@ -11796,7 +11796,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Redo</source>
-        <translation type="unfinished">Rehacer</translation>
+        <translation>Gör om</translation>
     </message>
     <message>
         <source>Redo several undone steps, or all of them.</source>
@@ -16190,7 +16190,7 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Undo</source>
-        <translation type="unfinished">Deshacer</translation>
+        <translation>Ångra</translation>
     </message>
     <message>
         <source>Undo last segment</source>
@@ -17233,7 +17233,7 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Suprimir</translation>
+        <translation>Ta bort</translation>
     </message>
     <message>
         <source>Delta X</source>
@@ -17565,7 +17565,7 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished">Ninguno</translation>
+        <translation>Ingen</translation>
     </message>
     <message>
         <source>Object Snap Tracking</source>
@@ -17837,7 +17837,7 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Type</source>
-        <translation type="unfinished">Tipo</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <source>Unitless</source>
@@ -18000,7 +18000,7 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Copy</source>
-        <translation type="unfinished">Copiar</translation>
+        <translation>Kopiera</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -18020,7 +18020,7 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>About</source>
-        <translation type="unfinished">Acerca de</translation>
+        <translation>Om</translation>
     </message>
     <message>
         <source>Build</source>
@@ -18040,7 +18040,7 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Privacy</source>
-        <translation type="unfinished">Privacidad</translation>
+        <translation>Integritet</translation>
     </message>
     <message>
         <source>Visibility States</source>
@@ -18454,7 +18454,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished">Ninguno</translation>
+        <translation>Ingen</translation>
     </message>
     <message>
         <source>Symmetrical</source>
@@ -18526,7 +18526,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Description</source>
-        <translation type="unfinished">Descripción</translation>
+        <translation>Beskrivning</translation>
     </message>
     <message>
         <source>Set Current</source>
@@ -18546,11 +18546,11 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished">Suprimir</translation>
+        <translation>Ta bort</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Cerrar</translation>
+        <translation>Stäng</translation>
     </message>
     <message>
         <source>The current style: new dimensions are drawn in it.</source>
@@ -18866,7 +18866,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Size</source>
-        <translation type="unfinished">Tamaño</translation>
+        <translation>Storlek</translation>
     </message>
     <message>
         <source>Export…</source>
@@ -18902,7 +18902,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>All</source>
-        <translation type="unfinished">Todo</translation>
+        <translation>Alla</translation>
     </message>
     <message>
         <source>All Used Layers</source>
@@ -18970,7 +18970,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Name</source>
-        <translation type="unfinished">Nombre</translation>
+        <translation>Namn</translation>
     </message>
     <message>
         <source>On</source>
@@ -19245,7 +19245,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished">Ayuda</translation>
+        <translation>Hjälp</translation>
     </message>
     <message>
         <source>Next isoplane</source>
@@ -19265,11 +19265,11 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Open</source>
-        <translation type="unfinished">Abrir</translation>
+        <translation>Öppna</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished">Guardar</translation>
+        <translation>Spara</translation>
     </message>
     <message>
         <source>Attach image</source>
@@ -19437,7 +19437,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Apply</source>
-        <translation type="unfinished">Aplicar</translation>
+        <translation>Verkställ</translation>
     </message>
     <message>
         <source>OK</source>
@@ -19497,7 +19497,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Clear</source>
-        <translation type="unfinished">Borrar</translation>
+        <translation>Rensa</translation>
     </message>
     <message>
         <source>Backspace</source>
@@ -19617,7 +19617,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Add</source>
-        <translation type="unfinished">Añadir</translation>
+        <translation>Lägg till</translation>
     </message>
     <message>
         <source>Property</source>
@@ -19897,7 +19897,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished">Eliminar</translation>
+        <translation>Ta bort</translation>
     </message>
     <message>
         <source>%1 is used by %2. Give it to %3?</source>
@@ -20269,7 +20269,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Default</source>
-        <translation type="unfinished">Por defecto</translation>
+        <translation>Standard</translation>
     </message>
     <message>
         <source>Units for Listing</source>
@@ -20301,7 +20301,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Details</source>
-        <translation type="unfinished">Detalles</translation>
+        <translation>Detaljer</translation>
     </message>
     <message>
         <source>Global scale factor:</source>
@@ -20393,7 +20393,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Title</source>
-        <translation type="unfinished">Título</translation>
+        <translation>Titel</translation>
     </message>
     <message>
         <source>Header</source>
@@ -21367,11 +21367,11 @@ ODA File Converter es un programa independiente publicado según los términos p
     </message>
     <message>
         <source>Download</source>
-        <translation type="unfinished">Descargar</translation>
+        <translation>Hämta</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Cancelar</translation>
+        <translation>Avbryt</translation>
     </message>
     <message>
         <source>Downloading… %1 of %2 MB</source>
@@ -21575,7 +21575,7 @@ flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD<
     </message>
     <message>
         <source>File</source>
-        <translation type="unfinished">Archivo</translation>
+        <translation>Fil</translation>
     </message>
     <message>
         <source>Not saved yet</source>
@@ -21651,11 +21651,11 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Options</source>
-        <translation type="unfinished">Opciones</translation>
+        <translation>Alternativ</translation>
     </message>
     <message>
         <source>Language</source>
-        <translation type="unfinished">Idioma</translation>
+        <translation>Språk</translation>
     </message>
     <message>
         <source>The system&apos;s</source>
@@ -21687,7 +21687,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Files</source>
-        <translation type="unfinished">Archivos</translation>
+        <translation>Filer</translation>
     </message>
     <message>
         <source>Choose Default Programs…</source>
@@ -22159,11 +22159,11 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Undo</source>
-        <translation type="unfinished">Deshacer</translation>
+        <translation>Ångra</translation>
     </message>
     <message>
         <source>Redo</source>
-        <translation type="unfinished">Rehacer</translation>
+        <translation>Gör om</translation>
     </message>
     <message>
         <source>Ctrl+Enter to save · Esc to cancel</source>
@@ -22511,7 +22511,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Exit</source>
-        <translation type="unfinished">Salir</translation>
+        <translation>Avsluta</translation>
     </message>
     <message>
         <source>More Commands...</source>
@@ -22843,7 +22843,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Type</source>
-        <translation type="unfinished">Tipo</translation>
+        <translation>Typ</translation>
     </message>
     <message>
         <source>Used by</source>
@@ -23031,7 +23031,7 @@ Descarga %2</translation>
     </message>
     <message>
         <source>Refresh</source>
-        <translation type="unfinished">Actualizar lista</translation>
+        <translation>Uppdatera</translation>
     </message>
     <message>
         <source>It cannot be used: %1.</source>
@@ -23187,11 +23187,11 @@ Descarga %2</translation>
     </message>
     <message>
         <source>Cut</source>
-        <translation type="unfinished">Cortar</translation>
+        <translation>Klipp ut</translation>
     </message>
     <message>
         <source>Paste</source>
-        <translation type="unfinished">Pegar</translation>
+        <translation>Klistra in</translation>
     </message>
     <message>
         <source>Isolate</source>
