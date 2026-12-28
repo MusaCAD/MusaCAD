@@ -9718,19 +9718,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Layer state %1 saved.</source>
-        <translation type="unfinished">Estado de capas %1 guardado.</translation>
+        <translation>Lagertillstånd %1 sparat.</translation>
     </message>
     <message>
         <source>Layer state renamed to %1.</source>
-        <translation type="unfinished">Estado de capas renombrado como %1.</translation>
+        <translation>Lagertillstånd omdöpt till %1.</translation>
     </message>
     <message>
         <source>Layer states:</source>
-        <translation type="unfinished">Estados de capas:</translation>
+        <translation>Lagertillstånd:</translation>
     </message>
     <message>
         <source>Layer states: -LAYERSTATE on the command line, LAYERSTATE for the Layer States Manager.</source>
-        <translation type="unfinished">Estados de capas: -LAYERSTATE en la línea de comandos, LAYERSTATE para el Administrador de estados de capas.</translation>
+        <translation>Lagertillstånd: -LAYERSTATE på kommandoraden, LAYERSTATE för hanteraren för lagertillstånd.</translation>
     </message>
     <message>
         <source>Layer transparency on screen: 1 shown, 0 every object opaque (TPY on the status bar).</source>
@@ -9746,39 +9746,39 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Layers carry no materials here: drawings are 2D.</source>
-        <translation type="unfinished">Aquí las capas no llevan materiales: los dibujos son 2D.</translation>
+        <translation>Lager har inga material här. Ritningarna är tvådimensionella.</translation>
     </message>
     <message>
         <source>Layers isolated by LAYISO have been restored.</source>
-        <translation type="unfinished">Se han restaurado las capas aisladas con LAYISO.</translation>
+        <translation>Lager som isolerats med LAYISO har återställts.</translation>
     </message>
     <message>
         <source>Layout &quot;%1&quot; copied from &quot;%2&quot; (%3 object(s)).</source>
-        <translation type="unfinished">Presentación &quot;%1&quot; copiada de &quot;%2&quot; (objetos: %3).</translation>
+        <translation>Layout &quot;%1&quot; kopierad från &quot;%2&quot; (%3 objekt).</translation>
     </message>
     <message>
         <source>Layout &quot;%1&quot; created.</source>
-        <translation type="unfinished">Presentación &quot;%1&quot; creada.</translation>
+        <translation>Layout &quot;%1&quot; skapad.</translation>
     </message>
     <message>
         <source>Layout &quot;%1&quot; deleted.</source>
-        <translation type="unfinished">Presentación &quot;%1&quot; suprimida.</translation>
+        <translation>Layout &quot;%1&quot; raderad.</translation>
     </message>
     <message>
         <source>Layout &quot;%1&quot; merged into &quot;%2&quot; (%3 object(s)).</source>
-        <translation type="unfinished">Presentación &quot;%1&quot; fusionada en &quot;%2&quot; (objetos: %3).</translation>
+        <translation>Layout &quot;%1&quot; sammanfogad med &quot;%2&quot; (%3 objekt).</translation>
     </message>
     <message>
         <source>Layout &quot;%1&quot; renamed to &quot;%2&quot;.</source>
-        <translation type="unfinished">Presentación &quot;%1&quot; renombrada como &quot;%2&quot;.</translation>
+        <translation>Layout &quot;%1&quot; omdöpt till &quot;%2&quot;.</translation>
     </message>
     <message>
         <source>Layout &quot;%1&quot;.</source>
-        <translation type="unfinished">Presentación &quot;%1&quot;.</translation>
+        <translation>Layout &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Layout &quot;&quot;.</source>
-        <translation type="unfinished">Presentación &quot;&quot;.</translation>
+        <translation>Layout &quot;&quot;.</translation>
     </message>
     <message>
         <source>Layouts (paper space sheets): Copy, Delete, New, Rename, Set, ?.</source>
@@ -9786,127 +9786,127 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Layouts: %1</source>
-        <translation type="unfinished">Presentaciones: %1</translation>
+        <translation>Layouter: %1</translation>
     </message>
     <message>
         <source>Leader Settings need the drawing window.</source>
-        <translation type="unfinished">Los parámetros de directriz necesitan la ventana de dibujo.</translation>
+        <translation>Inställningarna för hänvisningar kräver ritningsfönstret.</translation>
     </message>
     <message>
         <source>Leader placed.</source>
-        <translation type="unfinished">Directriz colocada.</translation>
+        <translation>Hänvisning placerad.</translation>
     </message>
     <message>
         <source>Left, Right and Center</source>
-        <translation type="unfinished">Izquierda, derecha y centro</translation>
+        <translation>Vänster, Höger och Mitten</translation>
     </message>
     <message>
         <source>Legacy snap behaviour is not available; the cursor snaps only at a point prompt.</source>
-        <translation type="unfinished">El forzado de cursor heredado no está disponible; el cursor solo se fuerza en una solicitud de punto.</translation>
+        <translation>Äldre objektfångstbeteende är inte tillgängligt. Markören fångar endast när en punkt efterfrågas.</translation>
     </message>
     <message>
         <source>Length change</source>
-        <translation type="unfinished">Cambio de longitud</translation>
+        <translation>Längdändring</translation>
     </message>
     <message>
         <source>Length changed from %1 to %2.</source>
-        <translation type="unfinished">Longitud cambiada de %1 a %2.</translation>
+        <translation>Längden ändrad från %1 till %2.</translation>
     </message>
     <message>
         <source>Lengthen: Angle is for arcs; a line has a length.</source>
-        <translation type="unfinished">Longitud: Ángulo es para arcos; una línea tiene una longitud.</translation>
+        <translation>Förläng: Vinkel gäller bågar. En linje har en längd.</translation>
     </message>
     <message>
         <source>Lengthen: Angle is for arcs; a spline has a length.</source>
-        <translation type="unfinished">Longitud: Ángulo es para arcos; una spline tiene una longitud.</translation>
+        <translation>Förläng: Vinkel gäller bågar. En spline har en längd.</translation>
     </message>
     <message>
         <source>Lengthen: Angle is for arcs; an elliptical arc has a length.</source>
-        <translation type="unfinished">Longitud: Ángulo es para arcos; un arco elíptico tiene una longitud.</translation>
+        <translation>Förläng: Vinkel gäller bågar. En elliptisk båge har en längd.</translation>
     </message>
     <message>
         <source>Lengthen: Angle is for arcs; that end segment is straight.</source>
-        <translation type="unfinished">Longitud: Ángulo es para arcos; ese segmento final es recto.</translation>
+        <translation>Förläng: Vinkel gäller bågar. Det ändsegmentet är rakt.</translation>
     </message>
     <message>
         <source>Lengthen: a closed polyline has no end to move.</source>
-        <translation type="unfinished">Longitud: una polilínea cerrada no tiene extremo que mover.</translation>
+        <translation>Förläng: en sluten polylinje har ingen ände att flytta.</translation>
     </message>
     <message>
         <source>Lengthen: a closed spline has no end to move.</source>
-        <translation type="unfinished">Longitud: una spline cerrada no tiene extremo que mover.</translation>
+        <translation>Förläng: en sluten spline har ingen ände att flytta.</translation>
     </message>
     <message>
         <source>Lengthen: a construction line is already infinite.</source>
-        <translation type="unfinished">Longitud: una línea auxiliar ya es infinita.</translation>
+        <translation>Förläng: en konstruktionslinje är redan oändlig.</translation>
     </message>
     <message>
         <source>Lengthen: a whole ellipse has no end to move.</source>
-        <translation type="unfinished">Longitud: una elipse completa no tiene extremo que mover.</translation>
+        <translation>Förläng: en hel ellips har ingen ände att flytta.</translation>
     </message>
     <message>
         <source>Lengthen: no curve under the pick.</source>
-        <translation type="unfinished">Longitud: no hay ninguna curva en el punto designado.</translation>
+        <translation>Förläng: ingen kurva under markören.</translation>
     </message>
     <message>
         <source>Lengthen: only lines, arcs, polylines, elliptical arcs and splines have an end to move.</source>
-        <translation type="unfinished">Longitud: solo las líneas, arcos, polilíneas, arcos elípticos y splines tienen un extremo que mover.</translation>
+        <translation>Förläng: endast linjer, bågar, polylinjer, elliptiska bågar och splines har en ände att flytta.</translation>
     </message>
     <message>
         <source>Lengthen: that arc has no length.</source>
-        <translation type="unfinished">Longitud: ese arco no tiene longitud.</translation>
+        <translation>Förläng: bågen saknar längd.</translation>
     </message>
     <message>
         <source>Lengthen: that end segment has no length.</source>
-        <translation type="unfinished">Longitud: ese segmento final no tiene longitud.</translation>
+        <translation>Förläng: ändsegmentet saknar längd.</translation>
     </message>
     <message>
         <source>Lengthen: that length does not fit the ellipse.</source>
-        <translation type="unfinished">Longitud: esa longitud no cabe en la elipse.</translation>
+        <translation>Förläng: längden passar inte ellipsen.</translation>
     </message>
     <message>
         <source>Lengthen: that line has no length.</source>
-        <translation type="unfinished">Longitud: esa línea no tiene longitud.</translation>
+        <translation>Förläng: linjen saknar längd.</translation>
     </message>
     <message>
         <source>Lengthen: that spline has no length.</source>
-        <translation type="unfinished">Longitud: esa spline no tiene longitud.</translation>
+        <translation>Förläng: splinen saknar längd.</translation>
     </message>
     <message>
         <source>Lengthen: that spline&apos;s end cannot be moved.</source>
-        <translation type="unfinished">Longitud: el extremo de esa spline no se puede mover.</translation>
+        <translation>Förläng: splinens ände kan inte flyttas.</translation>
     </message>
     <message>
         <source>Lengthen: that would leave nothing of the end segment, or close it on itself.</source>
-        <translation type="unfinished">Longitud: eso no dejaría nada del segmento final, o lo cerraría sobre sí mismo.</translation>
+        <translation>Förläng: det skulle inte lämna något av ändsegmentet eller skulle sluta det mot sig självt.</translation>
     </message>
     <message>
         <source>Lengthen: that would leave nothing of the end segment.</source>
-        <translation type="unfinished">Longitud: eso no dejaría nada del segmento final.</translation>
+        <translation>Förläng: inget skulle återstå av ändsegmentet.</translation>
     </message>
     <message>
         <source>Lengthen: that would leave nothing of the object.</source>
-        <translation type="unfinished">Longitud: eso no dejaría nada del objeto.</translation>
+        <translation>Förläng: inget skulle återstå av objektet.</translation>
     </message>
     <message>
         <source>Levels stack the array in Z: a 2D drawing keeps one level.</source>
-        <translation type="unfinished">Los niveles apilan la matriz en Z: un dibujo 2D mantiene un solo nivel.</translation>
+        <translation>Nivåer staplar matrisen i Z. En 2D-ritning har en nivå.</translation>
     </message>
     <message>
         <source>Limits checking off.</source>
-        <translation type="unfinished">Comprobación de límites desactivada.</translation>
+        <translation>Gränskontroll av.</translation>
     </message>
     <message>
         <source>Limits checking on.</source>
-        <translation type="unfinished">Comprobación de límites activada.</translation>
+        <translation>Gränskontroll på.</translation>
     </message>
     <message>
         <source>Limits set.</source>
-        <translation type="unfinished">Límites definidos.</translation>
+        <translation>Gränser inställda.</translation>
     </message>
     <message>
         <source>Line %1: %2</source>
-        <translation type="unfinished">Línea %1: %2</translation>
+        <translation>Rad %1: %2</translation>
     </message>
     <message>
         <source>Line layout viewports up with a master viewport, at its scale.</source>
@@ -9918,59 +9918,59 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Linear display format &lt;%1&gt;: </source>
-        <translation type="unfinished">Formato de visualización lineal &lt;%1&gt;: </translation>
+        <translation>Visningsformat för längd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Linear display format:</source>
-        <translation type="unfinished">Formato de visualización lineal:</translation>
+        <translation>Visningsformat för längd:</translation>
     </message>
     <message>
         <source>Linear display precision &lt;%1&gt;: </source>
-        <translation type="unfinished">Precisión de visualización lineal &lt;%1&gt;: </translation>
+        <translation>Visningsprecision för längd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Linear units: 1 scientific, 2 decimal, 3 engineering, 4 architectural, 5 fractional</source>
-        <translation type="unfinished">Unidades lineales: 1 científicas, 2 decimales, 3 de ingeniería, 4 arquitectónicas, 5 fraccionarias</translation>
+        <translation>Längdenheter: 1 vetenskapliga, 2 decimala, 3 ingenjörs-, 4 arkitektur-, 5 bråktal</translation>
     </message>
     <message>
         <source>Linetype %1 created and loaded.</source>
-        <translation type="unfinished">Tipo de línea %1 creado y cargado.</translation>
+        <translation>Linjetyp %1 skapad och inläst.</translation>
     </message>
     <message>
         <source>Linetype %1 is already loaded.</source>
-        <translation type="unfinished">El tipo de línea %1 ya está cargado.</translation>
+        <translation>Linjetyp %1 är redan inläst.</translation>
     </message>
     <message>
         <source>Linetype %1 is already loaded.  Reload it? &lt;Y&gt;: </source>
-        <translation type="unfinished">El tipo de línea %1 ya está cargado.  ¿Recargarlo? &lt;S&gt;: </translation>
+        <translation>Linjetyp %1 är redan inläst. Läsa in den igen? &lt;Y&gt;: </translation>
     </message>
     <message>
         <source>Linetype %1 is built in.</source>
-        <translation type="unfinished">El tipo de línea %1 viene integrado.</translation>
+        <translation>Linjetyp %1 är inbyggd.</translation>
     </message>
     <message>
         <source>Linetype %1 is not loaded: %2.</source>
-        <translation type="unfinished">El tipo de línea %1 no está cargado: %2.</translation>
+        <translation>Linjetyp %1 är inte inläst: %2.</translation>
     </message>
     <message>
         <source>Linetype %1 loaded.</source>
-        <translation type="unfinished">Tipo de línea %1 cargado.</translation>
+        <translation>Linjetyp %1 inläst.</translation>
     </message>
     <message>
         <source>Linetype %1 not loaded: a drawing loads at most %2.</source>
-        <translation type="unfinished">No se ha cargado el tipo de línea %1: un dibujo carga como máximo %2.</translation>
+        <translation>Linjetyp %1 inte inläst. En ritning läser in högst %2.</translation>
     </message>
     <message>
         <source>Linetype files (*.lin);;All files (*)</source>
-        <translation type="unfinished">Archivos de tipos de línea (*.lin);;Todos los archivos (*)</translation>
+        <translation>Linjetypsfiler (*.lin);;Alla filer (*)</translation>
     </message>
     <message>
         <source>Linetype generation off.</source>
-        <translation type="unfinished">Generación de tipo de línea desactivada.</translation>
+        <translation>Generering av linjetyp av.</translation>
     </message>
     <message>
         <source>Linetype generation on.</source>
-        <translation type="unfinished">Generación de tipo de línea activada.</translation>
+        <translation>Generering av linjetyp på.</translation>
     </message>
     <message>
         <source>Linetypes on the command line: ? lists them, Load brings them from a .lin file, Create makes one, Set makes one current.</source>
@@ -9978,7 +9978,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Linetypes: BYLAYER, %1</source>
-        <translation type="unfinished">Tipos de línea: BYLAYER, %1</translation>
+        <translation>Linjetyper: BYLAYER, %1</translation>
     </message>
     <message>
         <source>Lineweights shown on screen or not (LWT on the status bar).</source>
@@ -9998,7 +9998,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Loaded multiline styles:</source>
-        <translation type="unfinished">Estilos de línea múltiple cargados:</translation>
+        <translation>Inlästa flerradsstilar:</translation>
     </message>
     <message>
         <source>Lock the layer of the object picked.</source>
@@ -10006,55 +10006,55 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Look for frames [Any/Block/Layer] &lt;Any&gt;: </source>
-        <translation type="unfinished">Buscar marcos [cualQuiera/Bloque/Capa] &lt;cualQuiera&gt;: </translation>
+        <translation>Leta efter ramar [Any/Block/Layer] &lt;Any&gt;: </translation>
     </message>
     <message>
         <source>MATCHPROP: no source object found.</source>
-        <translation type="unfinished">MATCHPROP: no se ha encontrado ningún objeto de origen.</translation>
+        <translation>MATCHPROP: inget källobjekt hittades.</translation>
     </message>
     <message>
         <source>MATCHPROP: nothing selectable in the current selection.</source>
-        <translation type="unfinished">MATCHPROP: no hay nada que se pueda designar en la selección actual.</translation>
+        <translation>MATCHPROP: inget valbart i den aktuella markeringen.</translation>
     </message>
     <message>
         <source>MATCHPROP: select a source object first.</source>
-        <translation type="unfinished">MATCHPROP: designe primero un objeto de origen.</translation>
+        <translation>MATCHPROP: välj först ett källobjekt.</translation>
     </message>
     <message>
         <source>MATCHPROP: source = selection -- pick destination objects.</source>
-        <translation type="unfinished">MATCHPROP: origen = selección -- designe los objetos de destino.</translation>
+        <translation>MATCHPROP: källa = markering – välj målobjekt.</translation>
     </message>
     <message>
         <source>MATCHPROP: source selected -- pick destination objects.</source>
-        <translation type="unfinished">MATCHPROP: origen designado -- designe los objetos de destino.</translation>
+        <translation>MATCHPROP: källa vald – välj målobjekt.</translation>
     </message>
     <message>
         <source>MEASUREGEOM: no object found at that point.</source>
-        <translation type="unfinished">MEASUREGEOM: no se ha encontrado ningún objeto en ese punto.</translation>
+        <translation>MEASUREGEOM: inget objekt hittades vid den punkten.</translation>
     </message>
     <message>
         <source>MLEADER header malformed</source>
-        <translation type="unfinished">Cabecera de MLEADER mal formada</translation>
+        <translation>Ogiltigt MLEADER-huvud</translation>
     </message>
     <message>
         <source>MLEADER missing content line</source>
-        <translation type="unfinished">Falta la línea de contenido de MLEADER</translation>
+        <translation>MLEADER saknar innehållsrad</translation>
     </message>
     <message>
         <source>MLEADER missing font line</source>
-        <translation type="unfinished">Falta la línea de fuente de MLEADER</translation>
+        <translation>MLEADER saknar teckensnittsrad</translation>
     </message>
     <message>
         <source>MLEADER override block malformed</source>
-        <translation type="unfinished">Bloque de modificaciones de MLEADER mal formado</translation>
+        <translation>Ogiltigt MLEADER-åsidosättningsblock</translation>
     </message>
     <message>
         <source>MLEADER record malformed</source>
-        <translation type="unfinished">Registro MLEADER mal formado</translation>
+        <translation>Ogiltig MLEADER-post</translation>
     </message>
     <message>
         <source>MLEADERBLOCK missing block name</source>
-        <translation type="unfinished">Falta el nombre de bloque de MLEADERBLOCK</translation>
+        <translation>MLEADERBLOCK saknar blocknamn</translation>
     </message>
     <message>
         <source>MLEDIT on the command line: [CC/OC/MC/CT/OT/MT/CJ/AV/DV/CS/CA/WA].</source>
@@ -10062,31 +10062,31 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>MLEDIT: a multiline keeps two vertices at least (three when closed).</source>
-        <translation type="unfinished">MLEDIT: una línea múltiple conserva al menos dos vértices (tres si está cerrada).</translation>
+        <translation>MLEDIT: en flerradslinje måste ha minst två hörnpunkter (tre om den är sluten).</translation>
     </message>
     <message>
         <source>MLEDIT: select a multiline.</source>
-        <translation type="unfinished">MLEDIT: designe una línea múltiple.</translation>
+        <translation>MLEDIT: välj en flerradslinje.</translation>
     </message>
     <message>
         <source>MLEDIT: select a second multiline.</source>
-        <translation type="unfinished">MLEDIT: designe una segunda línea múltiple.</translation>
+        <translation>MLEDIT: välj en andra flerradslinje.</translation>
     </message>
     <message>
         <source>MLEDIT: select the multilines along their lines.</source>
-        <translation type="unfinished">MLEDIT: designe las líneas múltiples sobre sus líneas.</translation>
+        <translation>MLEDIT: välj flerradslinjerna längs deras linjer.</translation>
     </message>
     <message>
         <source>MLEDIT: the multilines are parallel.</source>
-        <translation type="unfinished">MLEDIT: las líneas múltiples son paralelas.</translation>
+        <translation>MLEDIT: flerradslinjerna är parallella.</translation>
     </message>
     <message>
         <source>MLEDIT: the multilines do not cross.</source>
-        <translation type="unfinished">MLEDIT: las líneas múltiples no se cruzan.</translation>
+        <translation>MLEDIT: flerradslinjerna korsar inte varandra.</translation>
     </message>
     <message>
         <source>MLEDIT: there is a vertex there already.</source>
-        <translation type="unfinished">MLEDIT: ya hay un vértice ahí.</translation>
+        <translation>MLEDIT: det finns redan en hörnpunkt där.</translation>
     </message>
     <message>
         <source>MLINE&apos;s justification: 0 Top, 1 Zero, 2 Bottom.</source>
@@ -10098,51 +10098,51 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>MSPACE works on a layout with a viewport (double-click inside one).</source>
-        <translation type="unfinished">MSPACE funciona en una presentación con una ventana gráfica (haga doble clic dentro de una).</translation>
+        <translation>MSPACE fungerar på en layout med en visningsport (dubbelklicka inuti en).</translation>
     </message>
     <message>
         <source>MSPACE: no viewport there.</source>
-        <translation type="unfinished">MSPACE: no hay ninguna ventana gráfica ahí.</translation>
+        <translation>MSPACE: ingen visningsport där.</translation>
     </message>
     <message>
         <source>MTEXT missing content line</source>
-        <translation type="unfinished">Falta la línea de contenido de MTEXT</translation>
+        <translation>MTEXT saknar innehållsrad</translation>
     </message>
     <message>
         <source>MTEXT missing font line</source>
-        <translation type="unfinished">Falta la línea de fuente de MTEXT</translation>
+        <translation>MTEXT saknar teckensnittsrad</translation>
     </message>
     <message>
         <source>MTEXT record malformed</source>
-        <translation type="unfinished">Registro MTEXT mal formado</translation>
+        <translation>Ogiltig MTEXT-post</translation>
     </message>
     <message>
         <source>MText placed.</source>
-        <translation type="unfinished">MText colocado.</translation>
+        <translation>Flerradstext placerad.</translation>
     </message>
     <message>
         <source>MText: </source>
-        <translation type="unfinished">MText: </translation>
+        <translation>Flerradstext: </translation>
     </message>
     <message>
         <source>MULTIPLE cannot repeat itself. Enter another command.</source>
-        <translation type="unfinished">MULTIPLE no puede repetirse a sí mismo. Indique otro comando.</translation>
+        <translation>MULTIPLE kan inte upprepa sig självt. Ange ett annat kommando.</translation>
     </message>
     <message>
         <source>MVIEW works on a layout: pick a layout tab (or LAYOUT Set) first.</source>
-        <translation type="unfinished">MVIEW funciona en una presentación: elija primero una ficha de presentación (o LAYOUT Definir).</translation>
+        <translation>MVIEW fungerar på en layout. Välj först en layoutflik (eller LAYOUT Set).</translation>
     </message>
     <message>
         <source>MVIEW: the viewport needs a real width and height.</source>
-        <translation type="unfinished">MVIEW: la ventana gráfica necesita anchura y altura reales.</translation>
+        <translation>MVIEW: visningsporten behöver en reell bredd och höjd.</translation>
     </message>
     <message>
         <source>MVIEW: viewports are made on a layout (switch with a layout tab or LAYOUT).</source>
-        <translation type="unfinished">MVIEW: las ventanas gráficas se crean en una presentación (cambie con una ficha de presentación o LAYOUT).</translation>
+        <translation>MVIEW: visningsportar skapas på en layout. Byt med en layoutflik eller LAYOUT.</translation>
     </message>
     <message>
         <source>Maintain Z direction of items? [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">¿Mantener la dirección Z de los elementos? [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>Behåll objektens Z-riktning? [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>Make a workspace current, or save, rename, delete or list them.</source>
@@ -10158,7 +10158,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Make takes one layer name.</source>
-        <translation type="unfinished">Crear admite un solo nombre de capa.</translation>
+        <translation>Make tar ett lagernamn.</translation>
     </message>
     <message>
         <source>Make the layer of the object picked the current layer.</source>
@@ -10178,31 +10178,31 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Make visible for</source>
-        <translation type="unfinished">Hacer visible para</translation>
+        <translation>Gör synligt för</translation>
     </message>
     <message>
         <source>Make visible for current state or all visibility states [Current/All] &lt;Current&gt;: </source>
-        <translation type="unfinished">Hacer visible para el estado actual o todos los estados de visibilidad [Actual/Todos] &lt;Actual&gt;: </translation>
+        <translation>Gör synligt för aktuellt tillstånd eller alla synlighetstillstånd [Current/All] &lt;Current&gt;: </translation>
     </message>
     <message>
         <source>Malformed DXF: dangling group code (truncated file).</source>
-        <translation type="unfinished">DXF mal formado: código de grupo suelto (archivo truncado).</translation>
+        <translation>Ogiltig DXF: gruppkod utan efterföljande värde (avkortad fil).</translation>
     </message>
     <message>
         <source>Malformed DXF: expected a numeric group code.</source>
-        <translation type="unfinished">DXF mal formado: se esperaba un código de grupo numérico.</translation>
+        <translation>Ogiltig DXF: en numerisk gruppkod förväntades.</translation>
     </message>
     <message>
         <source>Malformed coordinate (expected numeric x,y).</source>
-        <translation type="unfinished">Coordenada mal formada (se esperaba x,y numéricos).</translation>
+        <translation>Ogiltig koordinat (numeriska x,y förväntades).</translation>
     </message>
     <message>
         <source>Malformed coordinate (expected x,y).</source>
-        <translation type="unfinished">Coordenada mal formada (se esperaba x,y).</translation>
+        <translation>Ogiltig koordinat (x,y förväntades).</translation>
     </message>
     <message>
         <source>Malformed polar coordinate (expected @dist&lt;angle).</source>
-        <translation type="unfinished">Coordenada polar mal formada (se esperaba @dist&lt;ángulo).</translation>
+        <translation>Ogiltig polär koordinat (@avstånd&lt;vinkel förväntades).</translation>
     </message>
     <message>
         <source>Mark a curve at set intervals with points.</source>
@@ -20333,7 +20333,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Linetype files (*.lin);;All files (*)</source>
-        <translation type="unfinished">Archivos de tipos de línea (*.lin);;Todos los archivos (*)</translation>
+        <translation>Linjetypsfiler (*.lin);;Alla filer (*)</translation>
     </message>
     <message>
         <source>Leader Settings</source>
