@@ -21815,167 +21815,167 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>One name, or several with commas between them. * and ? stand for any letters.</source>
-        <translation type="unfinished">Un nombre, o varios separados por comas. * y ? valen por cualquier letra.</translation>
+        <translation>Ett namn eller flera åtskilda med kommatecken. * och ? ersätter valfria bokstäver.</translation>
     </message>
     <message>
         <source>In rows, from the top left</source>
-        <translation type="unfinished">Por filas, desde arriba a la izquierda</translation>
+        <translation>I rader, från övre vänstra hörnet</translation>
     </message>
     <message>
         <source>In columns, from the top left</source>
-        <translation type="unfinished">Por columnas, desde arriba a la izquierda</translation>
+        <translation>I kolumner, från övre vänstra hörnet</translation>
     </message>
     <message>
         <source>As they were drawn</source>
-        <translation type="unfinished">Como se dibujaron</translation>
+        <translation>I den ordning de ritades</translation>
     </message>
     <message>
         <source>Order</source>
-        <translation type="unfinished">Orden</translation>
+        <translation>Ordning</translation>
     </message>
     <message>
         <source>Last sheet first</source>
-        <translation type="unfinished">La última hoja primero</translation>
+        <translation>Sista bladet först</translation>
     </message>
     <message>
         <source>The size of each frame</source>
-        <translation type="unfinished">El tamaño de cada marco</translation>
+        <translation>Storlek för varje ram</translation>
     </message>
     <message>
         <source>%1, to fit</source>
-        <translation type="unfinished">%1, ajustado</translation>
+        <translation>%1, för anpassning</translation>
     </message>
     <message>
         <source>The size of each frame finds the paper and the scale the sheet was drawn for.</source>
-        <translation type="unfinished">El tamaño de cada marco indica el papel y la escala para los que se dibujó la hoja.</translation>
+        <translation>Storleken på varje ram avgör papperet och skalan som bladet ritades för.</translation>
     </message>
     <message>
         <source>Name sheets by</source>
-        <translation type="unfinished">Nombrar las hojas por</translation>
+        <translation>Namnge blad efter</translation>
     </message>
     <message>
         <source>The layouts too</source>
-        <translation type="unfinished">También las presentaciones</translation>
+        <translation>Även layouterna</translation>
     </message>
     <message>
         <source>One PDF file</source>
-        <translation type="unfinished">Un archivo PDF</translation>
+        <translation>En PDF-fil</translation>
     </message>
     <message>
         <source>A PDF file for each sheet</source>
-        <translation type="unfinished">Un archivo PDF por hoja</translation>
+        <translation>En PDF-fil per blad</translation>
     </message>
     <message>
         <source>To</source>
-        <translation type="unfinished">En</translation>
+        <translation>Till</translation>
     </message>
     <message>
         <source>For the sheets that have no page setup of their own.</source>
-        <translation type="unfinished">Para las hojas que no tienen una configuración de página propia.</translation>
+        <translation>För blad som saknar egna sidinställningar.</translation>
     </message>
     <message>
         <source>Publish...</source>
-        <translation type="unfinished">Publicar...</translation>
+        <translation>Publicera ...</translation>
     </message>
     <message>
         <source>Block names</source>
-        <translation type="unfinished">Nombres de bloque</translation>
+        <translation>Blocknamn</translation>
     </message>
     <message>
         <source>Layer names</source>
-        <translation type="unfinished">Nombres de capa</translation>
+        <translation>Lagernamn</translation>
     </message>
     <message>
         <source>Number or title found in the frame</source>
-        <translation type="unfinished">Número o título que haya en el marco</translation>
+        <translation>Nummer eller titel i ramen</translation>
     </message>
     <message>
         <source>No frame shaped like a sheet of paper was found. Name the title block, or the layer the frames are on, under Look for.</source>
-        <translation type="unfinished">No se encontró ningún marco con forma de hoja de papel. Indique el cajetín, o la capa de los marcos, en Buscar.</translation>
+        <translation>Ingen ram med ett pappersarks form hittades. Ange namnruteblocket eller lagret som ramarna ligger på under Leta efter.</translation>
     </message>
     <message>
         <source>No frame was found by that name.</source>
-        <translation type="unfinished">No se encontró ningún marco con ese nombre.</translation>
+        <translation>Ingen ram med det namnet hittades.</translation>
     </message>
     <message>
         <source>%1 of %2 sheets</source>
-        <translation type="unfinished">%1 de %2 hojas</translation>
+        <translation>%1 av %2 blad</translation>
     </message>
     <message>
         <source>Reading %1…</source>
-        <translation type="unfinished">Leyendo %1…</translation>
+        <translation>Läser %1 …</translation>
     </message>
     <message>
         <source>These drawings could not be read:</source>
-        <translation type="unfinished">No se pudieron leer estos dibujos:</translation>
+        <translation>Dessa ritningar kunde inte läsas:</translation>
     </message>
     <message>
         <source>Publish to PDF</source>
-        <translation type="unfinished">Publicar en PDF</translation>
+        <translation>Publicera till PDF</translation>
     </message>
     <message>
         <source>PDF (*.pdf)</source>
-        <translation type="unfinished">PDF (*.pdf)</translation>
+        <translation>PDF (*.pdf)</translation>
     </message>
     <message>
         <source>Folder for the PDF files</source>
-        <translation type="unfinished">Carpeta para los archivos PDF</translation>
+        <translation>Mapp för PDF-filerna</translation>
     </message>
     <message>
         <source>and %1 more</source>
-        <translation type="unfinished">y %1 más</translation>
+        <translation>och %1 till</translation>
     </message>
     <message>
         <source>These files are there already. Replace them?</source>
-        <translation type="unfinished">Estos archivos ya existen. ¿Reemplazarlos?</translation>
+        <translation>Dessa filer finns redan. Ersätta dem?</translation>
     </message>
     <message>
         <source>Publishing…</source>
-        <translation type="unfinished">Publicando…</translation>
+        <translation>Publicerar …</translation>
     </message>
     <message>
         <source>Sheet %1 of %2: %3</source>
-        <translation type="unfinished">Hoja %1 de %2: %3</translation>
+        <translation>Blad %1 av %2: %3</translation>
     </message>
     <message>
         <source>Publish: %1</source>
-        <translation type="unfinished">Publicar: %1</translation>
+        <translation>Publicera: %1</translation>
     </message>
     <message>
         <source>Nothing to plot.</source>
-        <translation type="unfinished">No hay nada que trazar.</translation>
+        <translation>Inget att plotta.</translation>
     </message>
     <message>
         <source>Preparing plot…</source>
-        <translation type="unfinished">Preparando trazado…</translation>
+        <translation>Förbereder plottning …</translation>
     </message>
     <message>
         <source>Plot to PDF</source>
-        <translation type="unfinished">Trazar a PDF</translation>
+        <translation>Plotta till PDF</translation>
     </message>
     <message>
         <source>Plotting…</source>
-        <translation type="unfinished">Trazando…</translation>
+        <translation>Plottar …</translation>
     </message>
     <message>
         <source>Printer not found: </source>
-        <translation type="unfinished">Impresora no encontrada: </translation>
+        <translation>Skrivaren hittades inte: </translation>
     </message>
     <message>
         <source>Printing…</source>
-        <translation type="unfinished">Imprimiendo…</translation>
+        <translation>Skriver ut …</translation>
     </message>
     <message>
         <source>The printer rejected the page size.</source>
-        <translation type="unfinished">La impresora ha rechazado el tamaño de página.</translation>
+        <translation>Skrivaren nekade sidstorleken.</translation>
     </message>
     <message>
         <source>Printing failed.</source>
-        <translation type="unfinished">Error al imprimir.</translation>
+        <translation>Utskriften misslyckades.</translation>
     </message>
     <message>
         <source>Plot Preview</source>
-        <translation type="unfinished">Vista preliminar</translation>
+        <translation>Förhandsgranska plottning</translation>
     </message>
     <message>
         <source>Zoom In</source>
@@ -21987,15 +21987,15 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>Plot…</source>
-        <translation type="unfinished">Trazar…</translation>
+        <translation>Plotta …</translation>
     </message>
     <message>
         <source>Save Page Setup</source>
-        <translation type="unfinished">Guardar configuración de página</translation>
+        <translation>Spara sidinställning</translation>
     </message>
     <message>
         <source>Setup1</source>
-        <translation type="unfinished">Configuración1</translation>
+        <translation>Inställning1</translation>
     </message>
     <message>
         <source>Text Editor</source>
@@ -22007,155 +22007,155 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>Height </source>
-        <translation type="unfinished">Altura </translation>
+        <translation>Höjd </translation>
     </message>
     <message>
         <source>Height of the selected characters in drawing units</source>
-        <translation type="unfinished">Altura de los caracteres designados en unidades de dibujo</translation>
+        <translation>De valda tecknens höjd i ritningsenheter</translation>
     </message>
     <message>
         <source>Justification</source>
-        <translation type="unfinished">Justificación</translation>
+        <translation>Justering</translation>
     </message>
     <message>
         <source>Justification: where the text sits in its box</source>
-        <translation type="unfinished">Justificación: dónde se sitúa el texto en su cuadro</translation>
+        <translation>Justering: var texten placeras i sin ruta</translation>
     </message>
     <message>
         <source>Top Left</source>
-        <translation type="unfinished">Superior izquierda</translation>
+        <translation>Överst till vänster</translation>
     </message>
     <message>
         <source>Top Center</source>
-        <translation type="unfinished">Superior centro</translation>
+        <translation>Överst i mitten</translation>
     </message>
     <message>
         <source>Top Right</source>
-        <translation type="unfinished">Superior derecha</translation>
+        <translation>Överst till höger</translation>
     </message>
     <message>
         <source>Middle Left</source>
-        <translation type="unfinished">Medio izquierda</translation>
+        <translation>Mitten till vänster</translation>
     </message>
     <message>
         <source>Middle Center</source>
-        <translation type="unfinished">Medio centro</translation>
+        <translation>Mitten</translation>
     </message>
     <message>
         <source>Middle Right</source>
-        <translation type="unfinished">Medio derecha</translation>
+        <translation>Mitten till höger</translation>
     </message>
     <message>
         <source>Bottom Left</source>
-        <translation type="unfinished">Inferior izquierda</translation>
+        <translation>Nederst till vänster</translation>
     </message>
     <message>
         <source>Bottom Center</source>
-        <translation type="unfinished">Inferior centro</translation>
+        <translation>Nederst i mitten</translation>
     </message>
     <message>
         <source>Bottom Right</source>
-        <translation type="unfinished">Inferior derecha</translation>
+        <translation>Nederst till höger</translation>
     </message>
     <message>
         <source>Source</source>
-        <translation type="unfinished">Origen</translation>
+        <translation>Källa</translation>
     </message>
     <message>
         <source>Edit MTEXT formatting codes</source>
-        <translation type="unfinished">Editar códigos de formato de MTEXT</translation>
+        <translation>Redigera MTEXT-formateringskoder</translation>
     </message>
     <message>
         <source>This text contains formatting that cannot yet be edited visually.</source>
-        <translation type="unfinished">Este texto contiene formato que todavía no se puede editar visualmente.</translation>
+        <translation>Texten innehåller formatering som ännu inte kan redigeras visuellt.</translation>
     </message>
     <message>
         <source>Bold</source>
-        <translation type="unfinished">Negrita</translation>
+        <translation>Fet</translation>
     </message>
     <message>
         <source>Italic</source>
-        <translation type="unfinished">Cursiva</translation>
+        <translation>Kursiv</translation>
     </message>
     <message>
         <source>Underline</source>
-        <translation type="unfinished">Subrayado</translation>
+        <translation>Understruken</translation>
     </message>
     <message>
         <source>Overline</source>
-        <translation type="unfinished">Suprarrayado</translation>
+        <translation>Överlinje</translation>
     </message>
     <message>
         <source>Strikethrough</source>
-        <translation type="unfinished">Tachado</translation>
+        <translation>Genomstruken</translation>
     </message>
     <message>
         <source>Color…</source>
-        <translation type="unfinished">Color…</translation>
+        <translation>Färg …</translation>
     </message>
     <message>
         <source>Text Color</source>
-        <translation type="unfinished">Color del texto</translation>
+        <translation>Textfärg</translation>
     </message>
     <message>
         <source>Symbol</source>
-        <translation type="unfinished">Símbolo</translation>
+        <translation>Symbol</translation>
     </message>
     <message>
         <source>Diameter  Ø</source>
-        <translation type="unfinished">Diámetro  Ø</translation>
+        <translation>Diameter  Ø</translation>
     </message>
     <message>
         <source>Degree  °</source>
-        <translation type="unfinished">Grado  °</translation>
+        <translation>Grad  °</translation>
     </message>
     <message>
         <source>Plus/minus  ±</source>
-        <translation type="unfinished">Más/menos  ±</translation>
+        <translation>Plus/minus  ±</translation>
     </message>
     <message>
         <source>Stack</source>
-        <translation type="unfinished">Apilar</translation>
+        <translation>Stapla</translation>
     </message>
     <message>
         <source>Stack the selected text: 1/2 with a bar, 1#2 with a slash, +0.1^-0.1 as a tolerance. Press again to undo it.</source>
-        <translation type="unfinished">Apila el texto seleccionado: 1/2 con una barra, 1#2 con una diagonal, +0.1^-0.1 como tolerancia. Púlselo de nuevo para deshacerlo.</translation>
+        <translation>Stapla den valda texten: 1/2 med ett bråkstreck, 1#2 med ett snedstreck, +0.1^-0.1 som tolerans. Tryck igen för att ångra.</translation>
     </message>
     <message>
         <source>Field...</source>
-        <translation type="unfinished">Campo...</translation>
+        <translation>Fält ...</translation>
     </message>
     <message>
         <source>Paragraph</source>
-        <translation type="unfinished">Párrafo</translation>
+        <translation>Stycke</translation>
     </message>
     <message>
         <source>Align as the text</source>
-        <translation type="unfinished">Alinear como el texto</translation>
+        <translation>Justera som texten</translation>
     </message>
     <message>
         <source>Justified</source>
-        <translation type="unfinished">Justificado</translation>
+        <translation>Marginaljusterad</translation>
     </message>
     <message>
         <source>Bullets</source>
-        <translation type="unfinished">Viñetas</translation>
+        <translation>Punktlista</translation>
     </message>
     <message>
         <source>Numbers</source>
-        <translation type="unfinished">Números</translation>
+        <translation>Nummerlista</translation>
     </message>
     <message>
         <source>No list</source>
-        <translation type="unfinished">Sin lista</translation>
+        <translation>Ingen lista</translation>
     </message>
     <message>
         <source>Column break</source>
-        <translation type="unfinished">Salto de columna</translation>
+        <translation>Kolumnbrytning</translation>
     </message>
     <message>
         <source>Indents...</source>
-        <translation type="unfinished">Sangrías...</translation>
+        <translation>Indrag ...</translation>
     </message>
     <message>
         <source>Undo</source>
@@ -22167,75 +22167,75 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>Ctrl+Enter to save · Esc to cancel</source>
-        <translation type="unfinished">Ctrl+Intro para guardar · Esc para cancelar</translation>
+        <translation>Ctrl+Retur för att spara · Esc för att avbryta</translation>
     </message>
     <message>
         <source>Close Text Editor</source>
-        <translation type="unfinished">Cerrar editor de texto</translation>
+        <translation>Stäng textredigeraren</translation>
     </message>
     <message>
         <source>Select a text such as 1/2, 1#2 or +0.1^-0.1 to stack it.</source>
-        <translation type="unfinished">Seleccione un texto como 1/2, 1#2 o +0.1^-0.1 para apilarlo.</translation>
+        <translation>Välj text som 1/2, 1#2 eller +0.1^-0.1 för att stapla den.</translation>
     </message>
     <message>
         <source>Left indent</source>
-        <translation type="unfinished">Sangría izquierda</translation>
+        <translation>Vänster indrag</translation>
     </message>
     <message>
         <source>First line, from there</source>
-        <translation type="unfinished">Primera línea, desde ahí</translation>
+        <translation>Första raden, därifrån</translation>
     </message>
     <message>
         <source>Right indent</source>
-        <translation type="unfinished">Sangría derecha</translation>
+        <translation>Höger indrag</translation>
     </message>
     <message>
         <source>In drawing units, for the selected paragraphs.</source>
-        <translation type="unfinished">En unidades de dibujo, para los párrafos seleccionados.</translation>
+        <translation>I ritningsenheter, för de valda styckena.</translation>
     </message>
     <message>
         <source>Edit formatting codes here. Clear Source to return to visual editing.</source>
-        <translation type="unfinished">Edite aquí los códigos de formato. Borre Origen para volver a la edición visual.</translation>
+        <translation>Redigera formateringskoder här. Rensa Källa för att återgå till visuell redigering.</translation>
     </message>
     <message>
         <source>PDF File…</source>
-        <translation type="unfinished">Archivo PDF…</translation>
+        <translation>PDF-fil …</translation>
     </message>
     <message>
         <source>Printer/plotter</source>
-        <translation type="unfinished">Impresora/trazador</translation>
+        <translation>Skrivare/plotter</translation>
     </message>
     <message>
         <source>Paper size</source>
-        <translation type="unfinished">Tamaño de papel</translation>
+        <translation>Pappersstorlek</translation>
     </message>
     <message>
         <source>Pick Window &lt;</source>
-        <translation type="unfinished">Designar ventana &lt;</translation>
+        <translation>Välj fönster &lt;</translation>
     </message>
     <message>
         <source>Plot area</source>
-        <translation type="unfinished">Área de trazado</translation>
+        <translation>Plottningsområde</translation>
     </message>
     <message>
         <source>inches</source>
-        <translation type="unfinished">pulgadas</translation>
+        <translation>tum</translation>
     </message>
     <message>
         <source>The scale and the offset in millimetres or inches.</source>
-        <translation type="unfinished">La escala y el desfase en milímetros o pulgadas.</translation>
+        <translation>Skalan och förskjutningen i millimeter eller tum.</translation>
     </message>
     <message>
         <source>units</source>
-        <translation type="unfinished">unidades</translation>
+        <translation>enheter</translation>
     </message>
     <message>
         <source>Center the plot</source>
-        <translation type="unfinished">Centrar el trazado</translation>
+        <translation>Centrera plottningen</translation>
     </message>
     <message>
         <source>Plot object lineweights</source>
-        <translation type="unfinished">Trazar grosores de línea de objetos</translation>
+        <translation>Plotta objektens linjetjocklekar</translation>
     </message>
     <message>
         <source>Edit...</source>
