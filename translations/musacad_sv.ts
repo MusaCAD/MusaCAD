@@ -23091,95 +23091,95 @@ Hämtningar %2</translation>
     </message>
     <message>
         <source>The download is %1 bytes; the release says %2. It was not run.</source>
-        <translation type="unfinished">La descarga tiene %1 bytes; la versión publicada indica %2. No se ha ejecutado.</translation>
+        <translation>Hämtningen är %1 byte. Utgåvan anger %2. Den kördes inte.</translation>
     </message>
     <message>
         <source>Could not read the download to check it.</source>
-        <translation type="unfinished">No se pudo leer la descarga para comprobarla.</translation>
+        <translation>Kunde inte läsa den hämtade filen för att kontrollera den.</translation>
     </message>
     <message>
         <source>The download&apos;s SHA-256 does not match the one the release published. It was not run.</source>
-        <translation type="unfinished">El SHA-256 de la descarga no coincide con el que publicó la versión. No se ha ejecutado.</translation>
+        <translation>Filens SHA-256 stämmer inte med den som utgåvan publicerade. Den kördes inte.</translation>
     </message>
     <message>
         <source>The download is not a Windows program. It was not run.</source>
-        <translation type="unfinished">La descarga no es un programa de Windows. No se ha ejecutado.</translation>
+        <translation>Den hämtade filen är inget Windows-program. Den kördes inte.</translation>
     </message>
     <message>
         <source>The download says it is version &quot;%1&quot;, not the %2 the release announced. It was not run.</source>
-        <translation type="unfinished">La descarga indica que es la versión &quot;%1&quot;, no la %2 anunciada en la publicación. No se ha ejecutado.</translation>
+        <translation>Den hämtade filen anger version &quot;%1&quot;, inte %2 som utgåvan annonserade. Den kördes inte.</translation>
     </message>
     <message>
         <source>unknown</source>
-        <translation type="unfinished">desconocido</translation>
+        <translation>okänd</translation>
     </message>
     <message>
         <source>This copy of Musa CAD is signed, but the downloaded installer carries no valid signature. It was not run.</source>
-        <translation type="unfinished">Esta copia de Musa CAD está firmada, pero el instalador descargado no tiene una firma válida. No se ha ejecutado.</translation>
+        <translation>Den här kopian av Musa CAD är signerad, men det hämtade installationsprogrammet saknar giltig signatur. Det kördes inte.</translation>
     </message>
     <message>
         <source>In-place updates are only supported on Windows.</source>
-        <translation type="unfinished">La actualización de la instalación actual solo es posible en Windows.</translation>
+        <translation>Uppdatering på plats stöds endast i Windows.</translation>
     </message>
     <message>
         <source>The installation folder&apos;s name cannot be passed to the installer.</source>
-        <translation type="unfinished">No se puede pasar al instalador el nombre de la carpeta de instalación.</translation>
+        <translation>Installationsmappens namn kan inte skickas till installationsprogrammet.</translation>
     </message>
     <message>
         <source>The update was not allowed to run as administrator, so nothing was changed.</source>
-        <translation type="unfinished">No se ha permitido ejecutar la actualización como administrador, por lo que no se ha cambiado nada.</translation>
+        <translation>Uppdateringen fick inte köras som administratör, så inget ändrades.</translation>
     </message>
     <message>
         <source>The installer could not be started (Windows error %1).</source>
-        <translation type="unfinished">No se ha podido iniciar el instalador (error de Windows %1).</translation>
+        <translation>Installationsprogrammet kunde inte startas (Windows-fel %1).</translation>
     </message>
     <message>
         <source>This copy of Musa CAD cannot update itself; download the new version from %1.</source>
-        <translation type="unfinished">Esta copia de Musa CAD no puede actualizarse sola; descargue la nueva versión de %1.</translation>
+        <translation>Den här kopian av Musa CAD kan inte uppdatera sig själv. Hämta den nya versionen från %1.</translation>
     </message>
     <message>
         <source>The release carries no installer for this computer.</source>
-        <translation type="unfinished">La versión publicada no incluye un instalador para este equipo.</translation>
+        <translation>Utgåvan innehåller inget installationsprogram för den här datorn.</translation>
     </message>
     <message>
         <source>The update is not hosted where Musa CAD releases live; it was not downloaded.</source>
-        <translation type="unfinished">La actualización no está alojada donde se publican las versiones de Musa CAD; no se ha descargado.</translation>
+        <translation>Uppdateringen finns inte där Musa CAD:s utgåvor publiceras. Den hämtades inte.</translation>
     </message>
     <message>
         <source>This build of Musa CAD cannot make secure (https) connections. Download the new version from %1.</source>
-        <translation type="unfinished">Esta compilación de Musa CAD no puede establecer conexiones seguras (https). Descargue la nueva versión de %1.</translation>
+        <translation>Det här bygget av Musa CAD kan inte upprätta säkra (https) anslutningar. Hämta den nya versionen från %1.</translation>
     </message>
     <message>
         <source>Reading the release&apos;s checksum…</source>
-        <translation type="unfinished">Leyendo la suma de comprobación de la versión…</translation>
+        <translation>Läser utgåvans kontrollsumma …</translation>
     </message>
     <message>
         <source>The release&apos;s checksum could not be read: %1</source>
-        <translation type="unfinished">No se ha podido leer la suma de comprobación de la versión: %1</translation>
+        <translation>Utgåvans kontrollsumma kunde inte läsas: %1</translation>
     </message>
     <message>
         <source>The release&apos;s checksum file names no SHA-256 for %1.</source>
-        <translation type="unfinished">El archivo de sumas de comprobación de la versión no indica ningún SHA-256 para %1.</translation>
+        <translation>Utgåvans kontrollsummefil anger ingen SHA-256 för %1.</translation>
     </message>
     <message>
         <source>The download server answered %1 for %2.</source>
-        <translation type="unfinished">El servidor de descargas respondió %1 para %2.</translation>
+        <translation>Hämtningsservern svarade %1 för %2.</translation>
     </message>
     <message>
         <source>Could not place the download at %1.</source>
-        <translation type="unfinished">No se pudo colocar la descarga en %1.</translation>
+        <translation>Kunde inte placera den hämtade filen i %1.</translation>
     </message>
     <message>
         <source>Checking the download…</source>
-        <translation type="unfinished">Comprobando la descarga…</translation>
+        <translation>Kontrollerar den hämtade filen …</translation>
     </message>
     <message>
         <source>Repeat %1</source>
-        <translation type="unfinished">Repetir %1</translation>
+        <translation>Upprepa %1</translation>
     </message>
     <message>
         <source>Recent Input</source>
-        <translation type="unfinished">Entradas recientes</translation>
+        <translation>Senaste inmatningar</translation>
     </message>
     <message>
         <source>Clipboard</source>
@@ -23199,15 +23199,15 @@ Hämtningar %2</translation>
     </message>
     <message>
         <source>Isolate Objects</source>
-        <translation type="unfinished">Aislar objetos</translation>
+        <translation>Isolera objekt</translation>
     </message>
     <message>
         <source>Hide Objects</source>
-        <translation type="unfinished">Ocultar objetos</translation>
+        <translation>Dölj objekt</translation>
     </message>
     <message>
         <source>End Object Isolation</source>
-        <translation type="unfinished">Finalizar aislamiento de objetos</translation>
+        <translation>Avsluta objektisolering</translation>
     </message>
     <message>
         <source>Erase</source>
@@ -23219,25 +23219,25 @@ Hämtningar %2</translation>
     </message>
     <message>
         <source>Quick Select…</source>
-        <translation type="unfinished">Selección rápida…</translation>
+        <translation>Snabbval …</translation>
     </message>
     <message>
         <source>Deselect All</source>
-        <translation type="unfinished">Anular toda la selección</translation>
+        <translation>Avmarkera alla</translation>
     </message>
     <message>
         <source>Osnap Settings…</source>
-        <translation type="unfinished">Parámetros de refent…</translation>
+        <translation>Objektfångstinställningar …</translation>
     </message>
     <message>
         <source>Musa CAD&apos;s viewport needs OpenGL 4.1 Core, and this system provides OpenGL %1.%2</source>
-        <translation type="unfinished">La ventana gráfica de Musa CAD necesita OpenGL 4.1 Core y este sistema ofrece OpenGL %1.%2</translation>
+        <translation>Musa CAD:s visningsport kräver OpenGL 4.1 Core och systemet tillhandahåller OpenGL %1.%2</translation>
     </message>
     <message>
         <source>Musa CAD supports the OpenGL 4.1 Core profile provided by macOS. This session could not provide a compatible context; try a local desktop session and check for macOS updates.
 
 </source>
-        <translation type="unfinished">Musa CAD es compatible con el perfil OpenGL 4.1 Core que ofrece macOS. Esta sesión no pudo proporcionar un contexto compatible; pruebe una sesión de escritorio local y busque actualizaciones de macOS.
+        <translation>Musa CAD stöder OpenGL 4.1 Core-profilen som macOS tillhandahåller. Den här sessionen kunde inte tillhandahålla en kompatibel kontext. Prova en lokal skrivbordssession och sök efter macOS-uppdateringar.
 
 </translation>
     </message>
@@ -23245,7 +23245,7 @@ Hämtningar %2</translation>
         <source>A current graphics driver, or a GPU that supports OpenGL 4.1, is what it takes; on a virtual machine, enable 3D acceleration.
 
 </source>
-        <translation type="unfinished">Se necesita un controlador gráfico actual o una GPU compatible con OpenGL 4.1; en una máquina virtual, active la aceleración 3D.
+        <translation>Det krävs en aktuell grafikdrivrutin eller ett grafikkort som stöder OpenGL 4.1. Aktivera 3D-acceleration i en virtuell maskin.
 
 </translation>
     </message>
@@ -23253,17 +23253,17 @@ Hämtningar %2</translation>
         <source>The command line works without the viewport: `musacad --check &lt;drawing&gt;` and `musacad --plot &lt;drawing&gt; &lt;out.pdf&gt;`.
 
 Musa CAD will close now.</source>
-        <translation type="unfinished">La línea de comandos funciona sin la ventana gráfica: `musacad --check &lt;drawing&gt;` y `musacad --plot &lt;drawing&gt; &lt;out.pdf&gt;`.
+        <translation>Kommandoraden fungerar utan visningsporten: `musacad --check &lt;drawing&gt;` och `musacad --plot &lt;drawing&gt; &lt;out.pdf&gt;`.
 
-Musa CAD se cerrará ahora.</translation>
+Musa CAD stängs nu.</translation>
     </message>
     <message>
         <source>no OpenGL context</source>
-        <translation type="unfinished">no hay contexto OpenGL</translation>
+        <translation>ingen OpenGL-kontext</translation>
     </message>
     <message>
         <source>OpenGL functions unavailable</source>
-        <translation type="unfinished">Funciones de OpenGL no disponibles</translation>
+        <translation>OpenGL-funktioner otillgängliga</translation>
     </message>
     <message>
         <source>Zoom Extents</source>
@@ -23283,7 +23283,7 @@ Musa CAD se cerrará ahora.</translation>
     </message>
     <message>
         <source>Stretch Vertex</source>
-        <translation type="unfinished">Estirar vértice</translation>
+        <translation>Sträck hörnpunkt</translation>
     </message>
     <message>
         <source>Add Vertex</source>
@@ -23291,15 +23291,15 @@ Musa CAD se cerrará ahora.</translation>
     </message>
     <message>
         <source>Remove Vertex</source>
-        <translation type="unfinished">Eliminar vértice</translation>
+        <translation>Ta bort hörnpunkt</translation>
     </message>
     <message>
         <source>Convert to Arc</source>
-        <translation type="unfinished">Convertir en arco</translation>
+        <translation>Konvertera till båge</translation>
     </message>
     <message>
         <source>Convert to Line</source>
-        <translation type="unfinished">Convertir en línea</translation>
+        <translation>Konvertera till linje</translation>
     </message>
     <message>
         <source>Radius</source>
@@ -23311,119 +23311,119 @@ Musa CAD se cerrará ahora.</translation>
     </message>
     <message>
         <source>Move with Dim Line</source>
-        <translation type="unfinished">Mover con línea de cota</translation>
+        <translation>Flytta med måttlinjen</translation>
     </message>
     <message>
         <source>Move Text Only</source>
-        <translation type="unfinished">Desplazar solo texto</translation>
+        <translation>Flytta endast text</translation>
     </message>
     <message>
         <source>Move with Leader</source>
-        <translation type="unfinished">Mover con directriz</translation>
+        <translation>Flytta med hänvisning</translation>
     </message>
     <message>
         <source>Above Dim Line</source>
-        <translation type="unfinished">Sobre línea de cota</translation>
+        <translation>Ovanför måttlinjen</translation>
     </message>
     <message>
         <source>Center Vertically</source>
-        <translation type="unfinished">Centrar verticalmente</translation>
+        <translation>Centrera vertikalt</translation>
     </message>
     <message>
         <source>Reset Text Position</source>
-        <translation type="unfinished">Restablecer posición del texto</translation>
+        <translation>Återställ textposition</translation>
     </message>
     <message>
         <source>Continue Dimension</source>
-        <translation type="unfinished">Continuar cota</translation>
+        <translation>Fortsätt mått</translation>
     </message>
     <message>
         <source>Baseline Dimension</source>
-        <translation type="unfinished">Cota de línea base</translation>
+        <translation>Basmått</translation>
     </message>
     <message>
         <source>Flip Arrow</source>
-        <translation type="unfinished">Voltear flecha</translation>
+        <translation>Vänd pil</translation>
     </message>
     <message>
         <source>Tab  switch field   ·   Enter  accept</source>
-        <translation type="unfinished">Tab  cambiar de campo   ·   Intro  aceptar</translation>
+        <translation>Tabb  byt fält   ·   Retur  godkänn</translation>
     </message>
     <message>
         <source>Enter  accept</source>
-        <translation type="unfinished">Intro  aceptar</translation>
+        <translation>Retur  godkänn</translation>
     </message>
     <message>
         <source>↓  options</source>
-        <translation type="unfinished">↓  opciones</translation>
+        <translation>↓  alternativ</translation>
     </message>
     <message>
         <source>Type a value</source>
-        <translation type="unfinished">Escriba un valor</translation>
+        <translation>Skriv ett värde</translation>
     </message>
     <message>
         <source>%1 is another program, so it was left as it is.</source>
-        <translation type="unfinished">%1 es otro programa, así que se dejó como está.</translation>
+        <translation>%1 är ett annat program och lämnades därför oförändrat.</translation>
     </message>
     <message>
         <source>Plot Style Table Editor</source>
-        <translation type="unfinished">Editor de tablas de estilos de trazado</translation>
+        <translation>Redigerare för plottningsstilstabeller</translation>
     </message>
     <message>
         <source>Plot Style Table Editor - %1</source>
-        <translation type="unfinished">Editor de tablas de estilos de trazado - %1</translation>
+        <translation>Redigerare för plottningsstilstabeller – %1</translation>
     </message>
     <message>
         <source>Color %1</source>
-        <translation type="unfinished">Color %1</translation>
+        <translation>Färg %1</translation>
     </message>
     <message>
         <source>Use object color</source>
-        <translation type="unfinished">Usar el color del objeto</translation>
+        <translation>Använd objektets färg</translation>
     </message>
     <message>
         <source>Black</source>
-        <translation type="unfinished">Negro</translation>
+        <translation>Svart</translation>
     </message>
     <message>
         <source>Select Color...</source>
-        <translation type="unfinished">Seleccionar color...</translation>
+        <translation>Välj färg ...</translation>
     </message>
     <message>
         <source>Convert to grayscale</source>
-        <translation type="unfinished">Convertir a escala de grises</translation>
+        <translation>Konvertera till gråskala</translation>
     </message>
     <message>
         <source>How strong the color is printed. 100 % is the full color, 0 % is white.</source>
-        <translation type="unfinished">Con qué intensidad se imprime el color. 100 % es el color completo, 0 % es blanco.</translation>
+        <translation>Hur starkt färgen skrivs ut. 100 % är full färg, 0 % är vitt.</translation>
     </message>
     <message>
         <source>Screening</source>
-        <translation type="unfinished">Tramado</translation>
+        <translation>Rasterton</translation>
     </message>
     <message>
         <source>Use object lineweight</source>
-        <translation type="unfinished">Usar el grosor de línea del objeto</translation>
+        <translation>Använd objektets linjetjocklek</translation>
     </message>
     <message>
         <source>Use object end style</source>
-        <translation type="unfinished">Usar el extremo del objeto</translation>
+        <translation>Använd objektets ändstil</translation>
     </message>
     <message>
         <source>Butt</source>
-        <translation type="unfinished">Plano</translation>
+        <translation>Stum</translation>
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished">Cuadrado</translation>
+        <translation>Fyrkantig</translation>
     </message>
     <message>
         <source>Line end style</source>
-        <translation type="unfinished">Extremo de línea</translation>
+        <translation>Linjeändens stil</translation>
     </message>
     <message>
         <source>The settings are for all the colors selected in the list.</source>
-        <translation type="unfinished">Los valores son para todos los colores seleccionados en la lista.</translation>
+        <translation>Inställningarna gäller alla färger som valts i listan.</translation>
     </message>
     <message>
         <source>Select Color... (%1, %2, %3)</source>
@@ -23435,107 +23435,107 @@ Musa CAD se cerrará ahora.</translation>
     </message>
     <message>
         <source>A plot style table says how each color plots: in which color, how strong and how wide. Choose one in the Plot window. AutoCAD&apos;s .ctb files can be used here too.</source>
-        <translation type="unfinished">Una tabla de estilos de trazado indica cómo se traza cada color: en qué color, con qué intensidad y con qué grosor. Elija una en la ventana Trazar. Aquí también se pueden usar los archivos .ctb de AutoCAD.</translation>
+        <translation>En plottningsstilstabell anger hur varje färg plottas, med vilken färg, styrka och bredd. Välj en i plottningsfönstret. AutoCAD:s .ctb-filer kan också användas här.</translation>
     </message>
     <message>
         <source>Name of the plot style table:</source>
-        <translation type="unfinished">Nombre de la tabla de estilos de trazado:</translation>
+        <translation>Plottningsstilstabellens namn:</translation>
     </message>
     <message>
         <source>The name cannot have / \ or : in it.</source>
-        <translation type="unfinished">El nombre no puede tener /, \ ni :.</translation>
+        <translation>Namnet får inte innehålla / \\ eller :.</translation>
     </message>
     <message>
         <source>There is already a plot style table named %1.</source>
-        <translation type="unfinished">Ya hay una tabla de estilos de trazado llamada %1.</translation>
+        <translation>Det finns redan en plottningsstilstabell med namnet %1.</translation>
     </message>
     <message>
         <source>Copy...</source>
-        <translation type="unfinished">Copiar...</translation>
+        <translation>Kopiera ...</translation>
     </message>
     <message>
         <source>New Plot Style Table</source>
-        <translation type="unfinished">Nueva tabla de estilos de trazado</translation>
+        <translation>Ny plottningsstilstabell</translation>
     </message>
     <message>
         <source>My plot styles</source>
-        <translation type="unfinished">Mis estilos de trazado</translation>
+        <translation>Mina plottningsstilar</translation>
     </message>
     <message>
         <source>Copy Plot Style Table</source>
-        <translation type="unfinished">Copiar tabla de estilos de trazado</translation>
+        <translation>Kopiera plottningsstilstabell</translation>
     </message>
     <message>
         <source>%1 copy</source>
-        <translation type="unfinished">Copia de %1</translation>
+        <translation>%1 kopia</translation>
     </message>
     <message>
         <source>Import Plot Style Table</source>
-        <translation type="unfinished">Importar tabla de estilos de trazado</translation>
+        <translation>Importera plottningsstilstabell</translation>
     </message>
     <message>
         <source>Plot style tables (*.ctb)</source>
-        <translation type="unfinished">Tablas de estilos de trazado (*.ctb)</translation>
+        <translation>Plottningsstilstabeller (*.ctb)</translation>
     </message>
     <message>
         <source>This table has named plot styles (.stb). Only tables by color (.ctb) can be used.</source>
-        <translation type="unfinished">Esta tabla tiene estilos de trazado con nombre (.stb). Solo se pueden usar tablas por color (.ctb).</translation>
+        <translation>Tabellen har namngivna plottningsstilar (.stb). Endast färgberoende tabeller (.ctb) kan användas.</translation>
     </message>
     <message>
         <source>%1 is already there. Replace it?</source>
-        <translation type="unfinished">%1 ya está ahí. ¿Reemplazarla?</translation>
+        <translation>%1 finns redan. Ersätta den?</translation>
     </message>
     <message>
         <source>Delete %1?</source>
-        <translation type="unfinished">¿Eliminar %1?</translation>
+        <translation>Ta bort %1?</translation>
     </message>
     <message>
         <source>The name cannot be empty or have &lt; &gt; : &quot; / \ | ? * in it.</source>
-        <translation type="unfinished">El nombre no puede estar vacío ni contener &lt; &gt; : &quot; / \ | ? *</translation>
+        <translation>Namnet får inte vara tomt eller innehålla &lt; &gt; : &quot; / \\ | ? *.</translation>
     </message>
     <message>
         <source>The plotter could not be saved: %1</source>
-        <translation type="unfinished">No se pudo guardar el trazador: %1</translation>
+        <translation>Plottern kunde inte sparas: %1</translation>
     </message>
     <message>
         <source>New Plotter</source>
-        <translation type="unfinished">Nuevo trazador</translation>
+        <translation>Ny plotter</translation>
     </message>
     <message>
         <source>Plotter - %1</source>
-        <translation type="unfinished">Trazador - %1</translation>
+        <translation>Plotter – %1</translation>
     </message>
     <message>
         <source>Plots to</source>
-        <translation type="unfinished">Traza en</translation>
+        <translation>Plottar till</translation>
     </message>
     <message>
         <source>Paper sizes of its own, in millimeters:</source>
-        <translation type="unfinished">Tamaños de papel propios, en milímetros:</translation>
+        <translation>Egna pappersstorlekar i millimeter:</translation>
     </message>
     <message>
         <source>Custom %1</source>
-        <translation type="unfinished">Personalizado %1</translation>
+        <translation>Anpassad %1</translation>
     </message>
     <message>
         <source>A line of 100 mm that plots 99.5 mm long needs 100.503 %.</source>
-        <translation type="unfinished">Una línea de 100 mm que se traza con 99,5 mm necesita 100,503 %.</translation>
+        <translation>En linje på 100 mm som plottas 99,5 mm lång kräver 100,503 %.</translation>
     </message>
     <message>
         <source>Correct the width by</source>
-        <translation type="unfinished">Corregir el ancho a</translation>
+        <translation>Justera bredden med</translation>
     </message>
     <message>
         <source>Correct the height by</source>
-        <translation type="unfinished">Corregir el alto a</translation>
+        <translation>Justera höjden med</translation>
     </message>
     <message>
         <source>Each paper size needs a name of its own.</source>
-        <translation type="unfinished">Cada tamaño de papel necesita un nombre propio.</translation>
+        <translation>Varje pappersstorlek behöver ett eget namn.</translation>
     </message>
     <message>
         <source>There is already a plotter named %1.</source>
-        <translation type="unfinished">Ya existe un trazador llamado %1.</translation>
+        <translation>Det finns redan en plotter med namnet %1.</translation>
     </message>
     <message>
         <source>Plotter Manager</source>
@@ -23543,11 +23543,11 @@ Musa CAD se cerrará ahora.</translation>
     </message>
     <message>
         <source>A plotter is a printer, or PDF files, with paper sizes of its own. Choose it under Printer/plotter in the Plot window. Paper sizes added to PDF are there for every PDF.</source>
-        <translation type="unfinished">Un trazador es una impresora, o archivos PDF, con tamaños de papel propios. Elíjalo en Impresora/trazador en la ventana Trazar. Los tamaños añadidos a PDF sirven para todos los PDF.</translation>
+        <translation>En plotter är en skrivare eller PDF-filer med egna pappersstorlekar. Välj den under Skrivare/plotter i plottningsfönstret. Pappersstorlekar som läggs till för PDF finns för alla PDF-filer.</translation>
     </message>
     <message>
         <source>Delete the plotter %1?</source>
-        <translation type="unfinished">¿Eliminar el trazador %1?</translation>
+        <translation>Ta bort plottern %1?</translation>
     </message>
     <message>
         <source>Modules</source>
@@ -23555,79 +23555,79 @@ Musa CAD se cerrará ahora.</translation>
     </message>
     <message>
         <source>A module adds commands for one kind of work, with its own place on the ribbon. It can draw, but it cannot reach your files or the network.</source>
-        <translation type="unfinished">Un módulo añade comandos para un tipo de trabajo, con su propio lugar en la cinta. Puede dibujar, pero no puede acceder a sus archivos ni a la red.</translation>
+        <translation>En modul lägger till kommandon för en viss sorts arbete, med en egen plats i menyfliksområdet. Den kan rita men kan inte nå dina filer eller nätverket.</translation>
     </message>
     <message>
         <source>Install from File...</source>
-        <translation type="unfinished">Instalar desde archivo...</translation>
+        <translation>Installera från fil ...</translation>
     </message>
     <message>
         <source>Start Musa CAD again to use the change.</source>
-        <translation type="unfinished">Vuelva a iniciar Musa CAD para usar el cambio.</translation>
+        <translation>Starta om Musa CAD för att använda ändringen.</translation>
     </message>
     <message>
         <source>No modules are installed.</source>
-        <translation type="unfinished">No hay módulos instalados.</translation>
+        <translation>Inga moduler är installerade.</translation>
     </message>
     <message>
         <source>Commands: %1</source>
-        <translation type="unfinished">Comandos: %1</translation>
+        <translation>Kommandon: %1</translation>
     </message>
     <message>
         <source>adds objects</source>
-        <translation type="unfinished">añade objetos</translation>
+        <translation>lägger till objekt</translation>
     </message>
     <message>
         <source>In your drawing: %1</source>
-        <translation type="unfinished">En su dibujo: %1</translation>
+        <translation>I din ritning: %1</translation>
     </message>
     <message>
         <source>nothing</source>
-        <translation type="unfinished">nada</translation>
+        <translation>inget</translation>
     </message>
     <message>
         <source>Author: %1</source>
-        <translation type="unfinished">Autor: %1</translation>
+        <translation>Författare: %1</translation>
     </message>
     <message>
         <source>License: %1</source>
-        <translation type="unfinished">Licencia: %1</translation>
+        <translation>Licens: %1</translation>
     </message>
     <message>
         <source>Installed</source>
-        <translation type="unfinished">Instalados</translation>
+        <translation>Installerad</translation>
     </message>
     <message>
         <source>Install a Module</source>
-        <translation type="unfinished">Instalar un módulo</translation>
+        <translation>Installera en modul</translation>
     </message>
     <message>
         <source>Modules (*.zip)</source>
-        <translation type="unfinished">Módulos (*.zip)</translation>
+        <translation>Moduler (*.zip)</translation>
     </message>
     <message>
         <source>Install %1?</source>
-        <translation type="unfinished">¿Instalar %1?</translation>
+        <translation>Installera %1?</translation>
     </message>
     <message>
         <source>Available</source>
-        <translation type="unfinished">Disponibles</translation>
+        <translation>Tillgänglig</translation>
     </message>
     <message>
         <source>The module was not installed: %1.</source>
-        <translation type="unfinished">El módulo no se ha instalado: %1.</translation>
+        <translation>Modulen installerades inte: %1.</translation>
     </message>
     <message>
         <source>Remove %1?</source>
-        <translation type="unfinished">¿Quitar %1?</translation>
+        <translation>Ta bort %1?</translation>
     </message>
     <message>
         <source>reads objects</source>
-        <translation type="unfinished">lee objetos</translation>
+        <translation>läser objekt</translation>
     </message>
     <message>
         <source>erases objects</source>
-        <translation type="unfinished">borra objetos</translation>
+        <translation>raderar objekt</translation>
     </message>
 </context>
 </TS>
