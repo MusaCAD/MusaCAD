@@ -4208,19 +4208,19 @@ tillstånd</translation>
     </message>
     <message>
         <source>A feature control frame carries at most five cells.</source>
-        <translation type="unfinished">Un marco de control de elementos admite como máximo cinco celdas.</translation>
+        <translation>En toleransram får innehålla högst fem rutor.</translation>
     </message>
     <message>
         <source>A feature control frame needs at least a characteristic symbol.</source>
-        <translation type="unfinished">Un marco de control de elementos necesita al menos un símbolo de característica.</translation>
+        <translation>En toleransram behöver minst en karaktäristisk symbol.</translation>
     </message>
     <message>
         <source>A file name is required (~ opens the file dialog).</source>
-        <translation type="unfinished">Se necesita un nombre de archivo (~ abre el cuadro de diálogo de archivos).</translation>
+        <translation>Ett filnamn krävs (~ öppnar filväljaren).</translation>
     </message>
     <message>
         <source>A file name is required.</source>
-        <translation type="unfinished">Se necesita un nombre de archivo.</translation>
+        <translation>Ett filnamn krävs.</translation>
     </message>
     <message>
         <source>A geometric relation that objects keep: parallel, tangent, equal and others.</source>
@@ -4228,91 +4228,91 @@ tillstånd</translation>
     </message>
     <message>
         <source>A group name is needed.</source>
-        <translation type="unfinished">Se necesita un nombre de grupo.</translation>
+        <translation>Ett gruppnamn krävs.</translation>
     </message>
     <message>
         <source>A group needs a name.</source>
-        <translation type="unfinished">Un grupo necesita un nombre.</translation>
+        <translation>En grupp behöver ett namn.</translation>
     </message>
     <message>
         <source>A layer cannot be merged into itself.</source>
-        <translation type="unfinished">Una capa no se puede fusionar consigo misma.</translation>
+        <translation>Ett lager kan inte sammanfogas med sig självt.</translation>
     </message>
     <message>
         <source>A layer named &quot;%1&quot; already exists.</source>
-        <translation type="unfinished">Ya existe una capa llamada &quot;%1&quot;.</translation>
+        <translation>Ett lager med namnet &quot;%1&quot; finns redan.</translation>
     </message>
     <message>
         <source>A layer state named %1 already exists.</source>
-        <translation type="unfinished">Ya existe un estado de capa llamado %1.</translation>
+        <translation>Ett lagertillstånd med namnet %1 finns redan.</translation>
     </message>
     <message>
         <source>A layer state needs a name.</source>
-        <translation type="unfinished">Un estado de capa necesita un nombre.</translation>
+        <translation>Ett lagertillstånd behöver ett namn.</translation>
     </message>
     <message>
         <source>A layout name is required.</source>
-        <translation type="unfinished">Se necesita un nombre de presentación.</translation>
+        <translation>Ett layoutnamn krävs.</translation>
     </message>
     <message>
         <source>A multileader keeps one leader.</source>
-        <translation type="unfinished">Una directriz múltiple conserva una directriz.</translation>
+        <translation>En multihänvisning behåller en hänvisning.</translation>
     </message>
     <message>
         <source>A multileader style needs a name.</source>
-        <translation type="unfinished">Un estilo de directriz múltiple necesita un nombre.</translation>
+        <translation>En stil för multihänvisningar behöver ett namn.</translation>
     </message>
     <message>
         <source>A multileader takes no more leaders.</source>
-        <translation type="unfinished">Una directriz múltiple no admite más directrices.</translation>
+        <translation>En multihänvisning kan inte ta emot fler hänvisningar.</translation>
     </message>
     <message>
         <source>A multiline style needs a name.</source>
-        <translation type="unfinished">Un estilo de línea múltiple necesita un nombre.</translation>
+        <translation>En flerradsstil behöver ett namn.</translation>
     </message>
     <message>
         <source>A multiline style needs at least one element.</source>
-        <translation type="unfinished">Un estilo de línea múltiple necesita al menos un elemento.</translation>
+        <translation>En flerradsstil behöver minst ett element.</translation>
     </message>
     <message>
         <source>A name is required.</source>
-        <translation type="unfinished">Se necesita un nombre.</translation>
+        <translation>Ett namn krävs.</translation>
     </message>
     <message>
         <source>A name starts with a letter and has letters, digits and _ only.</source>
-        <translation type="unfinished">Un nombre empieza por una letra y solo tiene letras, dígitos y _.</translation>
+        <translation>Ett namn börjar med en bokstav och får bara innehålla bokstäver, siffror och _.</translation>
     </message>
     <message>
         <source>A number or an expression is required.</source>
-        <translation type="unfinished">Se necesita un número o una expresión.</translation>
+        <translation>Ett tal eller ett uttryck krävs.</translation>
     </message>
     <message>
         <source>A page setup is given to a layout: make a layout current first.</source>
-        <translation type="unfinished">Una configuración de página se asigna a una presentación: primero haga actual una presentación.</translation>
+        <translation>En sidinställning tilldelas en layout. Gör först en layout aktuell.</translation>
     </message>
     <message>
         <source>A polygonal boundary needs at least three points.</source>
-        <translation type="unfinished">Un contorno poligonal necesita al menos tres puntos.</translation>
+        <translation>En polygonal gräns behöver minst tre punkter.</translation>
     </message>
     <message>
         <source>A polyline keeps at least two vertices.</source>
-        <translation type="unfinished">Una polilínea conserva al menos dos vértices.</translation>
+        <translation>En polylinje måste ha minst två hörnpunkter.</translation>
     </message>
     <message>
         <source>A quote in a CSV cell must be inside a quoted cell.</source>
-        <translation type="unfinished">Una comilla en una celda CSV debe estar dentro de una celda entre comillas.</translation>
+        <translation>Ett citattecken i en CSV-cell måste stå i en citerad cell.</translation>
     </message>
     <message>
         <source>A quoted CSV cell is incomplete.</source>
-        <translation type="unfinished">Una celda CSV entre comillas está incompleta.</translation>
+        <translation>En citerad CSV-cell är ofullständig.</translation>
     </message>
     <message>
         <source>A reference is already being edited; REFCLOSE it first.</source>
-        <translation type="unfinished">Ya se está editando una referencia; primero ciérrela con REFCLOSE.</translation>
+        <translation>En referens redigeras redan. Kör REFCLOSE först.</translation>
     </message>
     <message>
         <source>A reference is being edited: REFCLOSE it first.</source>
-        <translation type="unfinished">Se está editando una referencia: primero ciérrela con REFCLOSE.</translation>
+        <translation>En referens redigeras. Kör REFCLOSE först.</translation>
     </message>
     <message>
         <source>A spline joining the ends of two objects, tangent (or smooth) to both.</source>
@@ -4320,23 +4320,23 @@ tillstånd</translation>
     </message>
     <message>
         <source>A spline needs at least two points.</source>
-        <translation type="unfinished">Una spline necesita al menos dos puntos.</translation>
+        <translation>En spline behöver minst två punkter.</translation>
     </message>
     <message>
         <source>A spline of degree %1 keeps %2 control points.</source>
-        <translation type="unfinished">Una spline de grado %1 conserva %2 puntos de control.</translation>
+        <translation>En spline av grad %1 har %2 kontrollpunkter.</translation>
     </message>
     <message>
         <source>A table style needs a name.</source>
-        <translation type="unfinished">Un estilo de tabla necesita un nombre.</translation>
+        <translation>En tabellstil behöver ett namn.</translation>
     </message>
     <message>
         <source>A tag is required and cannot contain spaces.</source>
-        <translation type="unfinished">Se necesita un identificador y no puede contener espacios.</translation>
+        <translation>En tagg krävs och får inte innehålla blanksteg.</translation>
     </message>
     <message>
         <source>A view name is required.</source>
-        <translation type="unfinished">Se necesita un nombre de vista.</translation>
+        <translation>Ett vynamn krävs.</translation>
     </message>
     <message>
         <source>A viewport on the layout showing model space: two corners, Fit, a polygon or an object; ON, OFF, Scale, Center, Lock.</source>
@@ -4344,79 +4344,79 @@ tillstånd</translation>
     </message>
     <message>
         <source>A visibility parameter keeps at least one state.</source>
-        <translation type="unfinished">Un parámetro de visibilidad conserva al menos un estado.</translation>
+        <translation>En synlighetsparameter måste ha minst ett tillstånd.</translation>
     </message>
     <message>
         <source>A visibility parameter takes no action: BVHIDE and BVSHOW say what its states show.</source>
-        <translation type="unfinished">Un parámetro de visibilidad no admite acciones: BVHIDE y BVSHOW indican lo que muestran sus estados.</translation>
+        <translation>En synlighetsparameter utför ingen åtgärd. BVHIDE och BVSHOW styr vad dess tillstånd visar.</translation>
     </message>
     <message>
         <source>A visibility state needs a name.</source>
-        <translation type="unfinished">Un estado de visibilidad necesita un nombre.</translation>
+        <translation>Ett synlighetstillstånd behöver ett namn.</translation>
     </message>
     <message>
         <source>A wipeout needs at least three points.</source>
-        <translation type="unfinished">Una cobertura necesita al menos tres puntos.</translation>
+        <translation>En täckning behöver minst tre punkter.</translation>
     </message>
     <message>
         <source>ADDSELECTED does not draw that kind of object.</source>
-        <translation type="unfinished">ADDSELECTED no dibuja ese tipo de objeto.</translation>
+        <translation>ADDSELECTED ritar inte den typen av objekt.</translation>
     </message>
     <message>
         <source>ALIGNSPACE aligns a viewport on a layout: switch to a layout tab first.</source>
-        <translation type="unfinished">ALIGNSPACE alinea una ventana gráfica en una presentación: cambie primero a una ficha de presentación.</translation>
+        <translation>ALIGNSPACE justerar en visningsport på en layout. Byt först till en layoutflik.</translation>
     </message>
     <message>
         <source>ARC record malformed</source>
-        <translation type="unfinished">Registro ARC mal formado</translation>
+        <translation>Ogiltig bågpost</translation>
     </message>
     <message>
         <source>AREA: no object found at that point.</source>
-        <translation type="unfinished">AREA: no se ha encontrado ningún objeto en ese punto.</translation>
+        <translation>AREA: inget objekt hittades vid den punkten.</translation>
     </message>
     <message>
         <source>AREA: that object has no measurable extent.</source>
-        <translation type="unfinished">AREA: ese objeto no tiene una extensión medible.</translation>
+        <translation>AREA: objektet har ingen mätbar utsträckning.</translation>
     </message>
     <message>
         <source>ATTDEF missing a line (tag, font, prompt, default)</source>
-        <translation type="unfinished">A ATTDEF le falta una línea (identificador, fuente, mensaje, valor por defecto)</translation>
+        <translation>ATTDEF saknar en rad (tagg, teckensnitt, uppmaning, standardvärde)</translation>
     </message>
     <message>
         <source>ATTDEF record malformed</source>
-        <translation type="unfinished">Registro ATTDEF mal formado</translation>
+        <translation>Ogiltig ATTDEF-post</translation>
     </message>
     <message>
         <source>ATTIN: %1 does not start with HANDLE and BLOCKNAME columns.</source>
-        <translation type="unfinished">ATTIN: %1 no empieza con las columnas HANDLE y BLOCKNAME.</translation>
+        <translation>ATTIN: %1 börjar inte med kolumnerna HANDLE och BLOCKNAME.</translation>
     </message>
     <message>
         <source>ATTIN: %1 is empty.</source>
-        <translation type="unfinished">ATTIN: %1 está vacío.</translation>
+        <translation>ATTIN: %1 är tom.</translation>
     </message>
     <message>
         <source>ATTIN: cannot read %1.</source>
-        <translation type="unfinished">ATTIN: no se puede leer %1.</translation>
+        <translation>ATTIN: kan inte läsa %1.</translation>
     </message>
     <message>
         <source>ATTOUT: could not write %1.</source>
-        <translation type="unfinished">ATTOUT: no se ha podido escribir %1.</translation>
+        <translation>ATTOUT: kunde inte skriva %1.</translation>
     </message>
     <message>
         <source>ATTSYNC block %1? [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">¿Aplicar ATTSYNC al bloque %1? [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>ATTSYNC block %1? [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>ATTSYNC complete.</source>
-        <translation type="unfinished">ATTSYNC completado.</translation>
+        <translation>ATTSYNC slutförd.</translation>
     </message>
     <message>
         <source>ATTSYNC: that is not a block reference.</source>
-        <translation type="unfinished">ATTSYNC: eso no es una referencia a bloque.</translation>
+        <translation>ATTSYNC: det är ingen blockreferens.</translation>
     </message>
     <message>
         <source>Access violation (invalid memory access)</source>
-        <translation type="unfinished">Infracción de acceso (acceso a memoria no válido)</translation>
+        <translation>Åtkomstfel (ogiltig minnesåtkomst)</translation>
     </message>
     <message>
         <source>Add Leader: another leader for a multileader, to its landing.</source>
@@ -4424,7 +4424,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>Add Vertex</source>
-        <translation type="unfinished">Añadir vértice</translation>
+        <translation>Lägg till hörnpunkt</translation>
     </message>
     <message>
         <source>Add a jog to a linear or aligned dimension&apos;s line, or take one away.</source>
@@ -4436,7 +4436,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>Add inspection data or [Remove] &lt;Add&gt;: </source>
-        <translation type="unfinished">Añada datos de inspección o [Quitar] &lt;Añadir&gt;: </translation>
+        <translation>Lägg till inspektionsdata eller [Remove] &lt;Add&gt;: </translation>
     </message>
     <message>
         <source>Add leaders to a multileader, or take leaders away from it.</source>
@@ -4448,7 +4448,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>Add objects to the block before testing it.</source>
-        <translation type="unfinished">Añada objetos al bloque antes de probarlo.</translation>
+        <translation>Lägg till objekt i blocket innan du testar det.</translation>
     </message>
     <message>
         <source>Add objects to, or remove them from, the working set of the reference being edited.</source>
@@ -4460,7 +4460,7 @@ tillstånd</translation>
     </message>
     <message>
         <source>Add vertex: pick a segment or an inner vertex.</source>
-        <translation type="unfinished">Añadir vértice: designe un segmento o un vértice interior.</translation>
+        <translation>Lägg till hörnpunkt: välj ett segment eller en inre hörnpunkt.</translation>
     </message>
     <message>
         <source>Additional polar tracking angles, separated by semicolons.</source>
@@ -4468,115 +4468,115 @@ tillstånd</translation>
     </message>
     <message>
         <source>Align arrayed items to the path? [Yes/No] &lt;</source>
-        <translation type="unfinished">¿Alinear los elementos de la matriz con el camino? [Sí/No] &lt;</translation>
+        <translation>Justera matrisobjekten längs banan? [Yes/No] &lt;</translation>
     </message>
     <message>
         <source>Align block with object? [Yes/No] &lt;Y&gt;: </source>
-        <translation type="unfinished">¿Alinear bloque con objeto? [Sí/No] &lt;S&gt;: </translation>
+        <translation>Justera blocket mot objektet? [Yes/No] &lt;Y&gt;: </translation>
     </message>
     <message>
         <source>Align: the two source points and the two destination points must differ.</source>
-        <translation type="unfinished">Alinear: los dos puntos de origen y los dos de destino deben ser distintos.</translation>
+        <translation>Justera: de två källpunkterna och de två målpunkterna måste skilja sig åt.</translation>
     </message>
     <message>
         <source>Aligned %1 object.</source>
-        <translation type="unfinished">Se ha alineado %1 objeto.</translation>
+        <translation>%1 objekt justerat.</translation>
     </message>
     <message>
         <source>Aligned %1 objects.</source>
-        <translation type="unfinished">Se han alineado %1 objetos.</translation>
+        <translation>%1 objekt justerade.</translation>
     </message>
     <message>
         <source>All layers have been thawed.</source>
-        <translation type="unfinished">Se han reutilizado todas las capas.</translation>
+        <translation>Alla lager har tinats upp.</translation>
     </message>
     <message>
         <source>All layers have been turned on.</source>
-        <translation type="unfinished">Se han activado todas las capas.</translation>
+        <translation>Alla lager har aktiverats.</translation>
     </message>
     <message>
         <source>All segments already undone.</source>
-        <translation type="unfinished">Ya se han deshecho todos los segmentos.</translation>
+        <translation>Alla segment har redan ångrats.</translation>
     </message>
     <message>
         <source>Allow subdivision below grid spacing [Yes/No] &lt;</source>
-        <translation type="unfinished">Permitir subdivisión por debajo del intervalo de rejilla [Sí/No] &lt;</translation>
+        <translation>Tillåt indelning under rutnätsavståndet [Yes/No] &lt;</translation>
     </message>
     <message>
         <source>Allow subdivision below grid spacing [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">Permitir subdivisión por debajo del intervalo de rejilla [Sí/No] &lt;No&gt;: </translation>
+        <translation>Tillåt indelning under rutnätsavståndet [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Allow subdivision below grid spacing [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">Permitir subdivisión por debajo del intervalo de rejilla [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>Tillåt indelning under rutnätsavståndet [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>Already editing model space through a viewport; PSPACE returns to the sheet.</source>
-        <translation type="unfinished">Ya se está editando el espacio modelo a través de una ventana gráfica; PSPACE vuelve al plano.</translation>
+        <translation>Redigerar redan modellutrymmet genom en visningsport. PSPACE återgår till bladet.</translation>
     </message>
     <message>
         <source>Already in paper space.</source>
-        <translation type="unfinished">Ya está en el espacio papel.</translation>
+        <translation>Redan i pappersutrymmet.</translation>
     </message>
     <message>
         <source>Alternate units decimal places</source>
-        <translation type="unfinished">Decimales de unidades alternativas</translation>
+        <translation>Decimaler för alternativa enheter</translation>
     </message>
     <message>
         <source>Alternate units format</source>
-        <translation type="unfinished">Formato de unidades alternativas</translation>
+        <translation>Format för alternativa enheter</translation>
     </message>
     <message>
         <source>Alternate units multiplier</source>
-        <translation type="unfinished">Multiplicador de unidades alternativas</translation>
+        <translation>Multiplikator för alternativa enheter</translation>
     </message>
     <message>
         <source>Alternate units shown</source>
-        <translation type="unfinished">Unidades alternativas visibles</translation>
+        <translation>Alternativa enheter visas</translation>
     </message>
     <message>
         <source>Ambiguous: enter PA for path or PO for polar.</source>
-        <translation type="unfinished">Ambiguo: indique TR para trayectoria o PO para polar.</translation>
+        <translation>Tvetydigt: ange PA för bana eller PO för polär.</translation>
     </message>
     <message>
         <source>An axis of rotation is for 3D: a 2D array turns about a centre point.</source>
-        <translation type="unfinished">Un eje de rotación es para 3D: una matriz 2D gira alrededor de un punto central.</translation>
+        <translation>En rotationsaxel gäller 3D. En 2D-matris roterar kring en mittpunkt.</translation>
     </message>
     <message>
         <source>An xref name is required.</source>
-        <translation type="unfinished">Se necesita un nombre de refX.</translation>
+        <translation>Ett namn på den externa referensen krävs.</translation>
     </message>
     <message>
         <source>Angle = %1</source>
-        <translation type="unfinished">Ángulo = %1</translation>
+        <translation>Vinkel = %1</translation>
     </message>
     <message>
         <source>Angle between items (+=ccw, -=cw): </source>
-        <translation type="unfinished">Ángulo entre elementos (+=antihorario, -=horario): </translation>
+        <translation>Vinkel mellan objekten (+=moturs, -=medurs): </translation>
     </message>
     <message>
         <source>Angle between items: </source>
-        <translation type="unfinished">Ángulo entre elementos: </translation>
+        <translation>Vinkel mellan objekten: </translation>
     </message>
     <message>
         <source>Angle change</source>
-        <translation type="unfinished">Cambio de ángulo</translation>
+        <translation>Vinkeländring</translation>
     </message>
     <message>
         <source>Angle constraints are not available yet.</source>
-        <translation type="unfinished">Las restricciones angulares aún no están disponibles.</translation>
+        <translation>Vinkelbegränsningar är ännu inte tillgängliga.</translation>
     </message>
     <message>
         <source>Angles: 0 degrees, 1 deg/min/sec, 2 grads, 3 radians</source>
-        <translation type="unfinished">Ángulos: 0 grados, 1 grados/min/seg, 2 grados centesimales, 3 radianes</translation>
+        <translation>Vinklar: 0 grader, 1 grad/min/sek, 2 nygrader, 3 radianer</translation>
     </message>
     <message>
         <source>Angular decimal places (-1 as DIMDEC)</source>
-        <translation type="unfinished">Decimales angulares (-1 como DIMDEC)</translation>
+        <translation>Vinkelns decimaler (-1 som DIMDEC)</translation>
     </message>
     <message>
         <source>Angular dimension placed.</source>
-        <translation type="unfinished">Cota angular colocada.</translation>
+        <translation>Vinkelmått placerat.</translation>
     </message>
     <message>
         <source>Another boundary for a layout viewport: a closed object or a polygon; Delete for a rectangle.</source>
@@ -4584,75 +4584,75 @@ tillstånd</translation>
     </message>
     <message>
         <source>Another multileader style is called &quot;%1&quot;.</source>
-        <translation type="unfinished">Otro estilo de directriz múltiple se llama &quot;%1&quot;.</translation>
+        <translation>En annan stil för multihänvisningar heter &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Another table style is called &quot;%1&quot;.</source>
-        <translation type="unfinished">Otro estilo de tabla se llama &quot;%1&quot;.</translation>
+        <translation>En annan tabellstil heter &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Apparent Intersection</source>
-        <translation type="unfinished">Intersección ficticia</translation>
+        <translation>Skenbar skärningspunkt</translation>
     </message>
     <message>
         <source>Arc converted to a circle.</source>
-        <translation type="unfinished">Arco convertido en círculo.</translation>
+        <translation>Bågen konverterad till en cirkel.</translation>
     </message>
     <message>
         <source>Arc segments are not available in a drawn boundary yet; its sides are straight.</source>
-        <translation type="unfinished">Los segmentos de arco aún no están disponibles en un contorno dibujado; sus lados son rectos.</translation>
+        <translation>Bågsegment är ännu inte tillgängliga i en ritad gräns. Dess sidor är raka.</translation>
     </message>
     <message>
         <source>Array bounds exceeded</source>
-        <translation type="unfinished">Se han superado los límites de la matriz</translation>
+        <translation>Matrisens gränser överskridna</translation>
     </message>
     <message>
         <source>Array coordinates, spacing and angles must be finite numbers.</source>
-        <translation type="unfinished">Las coordenadas, el espaciado y los ángulos de la matriz deben ser números finitos.</translation>
+        <translation>Matrisens koordinater, avstånd och vinklar måste vara ändliga tal.</translation>
     </message>
     <message>
         <source>Array created: %1 copies.</source>
-        <translation type="unfinished">Matriz creada: %1 copias.</translation>
+        <translation>Matris skapad: %1 kopior.</translation>
     </message>
     <message>
         <source>Array exceeds the limit of 100,000 objects. Reduce the item count or increase the spacing.</source>
-        <translation type="unfinished">La matriz supera el límite de 100,000 objetos. Reduzca el número de elementos o aumente el espaciado.</translation>
+        <translation>Matrisen överskrider gränsen på 100 000 objekt. Minska antalet objekt eller öka avståndet.</translation>
     </message>
     <message>
         <source>Array spacing and angles must be finite numbers.</source>
-        <translation type="unfinished">El espaciado y los ángulos de la matriz deben ser números finitos.</translation>
+        <translation>Matrisens avstånd och vinklar måste vara ändliga tal.</translation>
     </message>
     <message>
         <source>Array spacing and angles must be finite numbers; path spacing cannot be negative.</source>
-        <translation type="unfinished">El espaciado y los ángulos de la matriz deben ser números finitos; el espaciado de trayectoria no puede ser negativo.</translation>
+        <translation>Matrisens avstånd och vinklar måste vara ändliga tal. Banaavståndet får inte vara negativt.</translation>
     </message>
     <message>
         <source>Array spacing must be a finite number.</source>
-        <translation type="unfinished">El espaciado de la matriz debe ser un número finito.</translation>
+        <translation>Matrisens avstånd måste vara ett ändligt tal.</translation>
     </message>
     <message>
         <source>Array: a 1x1 array adds nothing.</source>
-        <translation type="unfinished">Matriz: una matriz 1x1 no añade nada.</translation>
+        <translation>Matris: en matris på 1x1 tillför inget.</translation>
     </message>
     <message>
         <source>Arrow size</source>
-        <translation type="unfinished">Tamaño de flecha</translation>
+        <translation>Pilstorlek</translation>
     </message>
     <message>
         <source>Arrowhead: 0 filled, 1 tick, 2 open, 3 dot</source>
-        <translation type="unfinished">Punta de flecha: 0 rellena, 1 marca, 2 abierta, 3 punto</translation>
+        <translation>Pilspets: 0 fylld, 1 streck, 2 öppen, 3 punkt</translation>
     </message>
     <message>
         <source>Associate hatch with new boundary? [Yes/No] &lt;N&gt;: </source>
-        <translation type="unfinished">¿Asociar sombreado al nuevo contorno? [Sí/No] &lt;N&gt;: </translation>
+        <translation>Koppla skrafferingen till den nya gränsen? [Yes/No] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>Associative dimension priority [Endpoint/Intersection] &lt;</source>
-        <translation type="unfinished">Prioridad de cota asociativa [Puntofinal/Intersección] &lt;</translation>
+        <translation>Prioritet för associativa mått [Endpoint/Intersection] &lt;</translation>
     </message>
     <message>
         <source>Associative dimension priority [Endpoint/Intersection] &lt;Endpoint&gt;: </source>
-        <translation type="unfinished">Prioridad de cota asociativa [Puntofinal/Intersección] &lt;Puntofinal&gt;: </translation>
+        <translation>Prioritet för associativa mått [Endpoint/Intersection] &lt;Endpoint&gt;: </translation>
     </message>
     <message>
         <source>Associative dimension priority [Endpoint/Intersection] &lt;Intersection&gt;: </source>
@@ -18446,7 +18446,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Alternate units format</source>
-        <translation type="unfinished">Formato de unidades alternativas</translation>
+        <translation>Format för alternativa enheter</translation>
     </message>
     <message>
         <source>Alternate Units</source>
@@ -23287,7 +23287,7 @@ Musa CAD se cerrará ahora.</translation>
     </message>
     <message>
         <source>Add Vertex</source>
-        <translation type="unfinished">Añadir vértice</translation>
+        <translation>Lägg till hörnpunkt</translation>
     </message>
     <message>
         <source>Remove Vertex</source>
