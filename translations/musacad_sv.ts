@@ -7490,11 +7490,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter destination layout name or [Current] &lt;Current&gt;: </source>
-        <translation type="unfinished">Indique el nombre de la presentación de destino o [Actual] &lt;Actual&gt;: </translation>
+        <translation>Ange mållayoutens namn eller [Current] &lt;Current&gt;: </translation>
     </message>
     <message>
         <source>Enter dimension text (&lt;&gt; for the measurement) &lt;&lt;&gt;&gt;: </source>
-        <translation type="unfinished">Indique el texto de cota (&lt;&gt; para la medida) &lt;&lt;&gt;&gt;: </translation>
+        <translation>Ange måtttext (&lt;&gt; för mätvärdet) &lt;&lt;&gt;&gt;: </translation>
     </message>
     <message>
         <source>Enter dimension text (&lt;&gt; for the measurement): </source>
@@ -7502,11 +7502,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter dimension text &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el texto de cota &lt;%1&gt;: </translation>
+        <translation>Ange måtttext &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter dimension variable name to override or [Clear overrides]: </source>
-        <translation type="unfinished">Indique el nombre de la variable de cota que modificar o [Borrar modificaciones]: </translation>
+        <translation>Ange namnet på måttvariabeln att åsidosätta eller [Clear overrides]: </translation>
     </message>
     <message>
         <source>Enter dimension variable name to override: </source>
@@ -7514,7 +7514,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter direction for angle 0 &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique la dirección del ángulo 0 &lt;%1&gt;: </translation>
+        <translation>Ange riktning för vinkel 0 &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter distance increment &lt;0: any&gt;: </source>
@@ -7526,11 +7526,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter distance value set type [None/List/Increment] &lt;None&gt;: </source>
-        <translation type="unfinished">Indique el tipo de conjunto de valores de distancia [Ninguno/Lista/Incremento] &lt;Ninguno&gt;: </translation>
+        <translation>Ange typ av avståndsvärdesuppsättning [None/List/Increment] &lt;None&gt;: </translation>
     </message>
     <message>
         <source>Enter draw order [do Not assign/send to Back/bring to Front/send beHind boundary/bring in front of bounDary] &lt;send beHind boundary&gt;: </source>
-        <translation type="unfinished">Indique el orden de objetos [No asignar/enviar Detrás/traer al Frente/enviar detrás del Contorno/traer delante del conTorno] &lt;enviar detrás del Contorno&gt;: </translation>
+        <translation>Ange ritordning [do Not assign/send to Back/bring to Front/send beHind boundary/bring in front of bounDary] &lt;send beHind boundary&gt;: </translation>
     </message>
     <message>
         <source>Enter drawing file name (~ for the file dialog): </source>
@@ -7546,19 +7546,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter field name [Date/Time/Filename/Login]: </source>
-        <translation type="unfinished">Indique el nombre del campo [Fecha/Hora/Nombre de archivo/Inicio de sesión]: </translation>
+        <translation>Ange fältnamn [Date/Time/Filename/Login]: </translation>
     </message>
     <message>
         <source>Enter file name (.pdf) or a folder for a PDF each &lt;same name as the drawing, .pdf&gt;: </source>
-        <translation type="unfinished">Indique el nombre del archivo (.pdf) o una carpeta para un PDF por hoja &lt;el nombre del dibujo, .pdf&gt;: </translation>
+        <translation>Ange filnamn (.pdf) eller en mapp för en PDF per ritning &lt;samma namn som ritningen, .pdf&gt;: </translation>
     </message>
     <message>
         <source>Enter file name (.pdf, .svg, .png or .jpg) &lt;same name as the drawing, .pdf&gt;: </source>
-        <translation type="unfinished">Indique el nombre del archivo (.pdf, .svg, .png o .jpg) &lt;mismo nombre que el dibujo, .pdf&gt;: </translation>
+        <translation>Ange filnamn (.pdf, .svg, .png eller .jpg) &lt;samma namn som ritningen, .pdf&gt;: </translation>
     </message>
     <message>
         <source>Enter file name to export &lt;%1.las&gt;: </source>
-        <translation type="unfinished">Indique el nombre del archivo que exportar &lt;%1.las&gt;: </translation>
+        <translation>Ange filnamn att exportera &lt;%1.las&gt;: </translation>
     </message>
     <message>
         <source>Enter file name to import: </source>
@@ -7574,19 +7574,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter first line of annotation text or &lt;options&gt;: </source>
-        <translation type="unfinished">Indique la primera línea del texto de anotación o &lt;opciones&gt;: </translation>
+        <translation>Ange första raden i annoteringstexten eller &lt;options&gt;: </translation>
     </message>
     <message>
         <source>Enter fuzz distance or [Jointype] &lt;0.0000&gt;: </source>
-        <translation type="unfinished">Indique la distancia de aproximación o [Tipo de unión] &lt;0.0000&gt;: </translation>
+        <translation>Ange toleransavstånd eller [Jointype] &lt;0.0000&gt;: </translation>
     </message>
     <message>
         <source>Enter gradient pattern name or [?] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nombre del patrón de degradado o [?] &lt;%1&gt;: </translation>
+        <translation>Ange gradientmönstrets namn eller [?] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter group name or [?]: </source>
-        <translation type="unfinished">Indique el nombre del grupo o [?]: </translation>
+        <translation>Ange gruppnamn eller [?]: </translation>
     </message>
     <message>
         <source>Enter group name: </source>
@@ -7594,7 +7594,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter hatch option [Disassociate/Style/Properties/DRaw order/ADd boundaries/Remove boundaries/recreate Boundary/ASsociative/separate Hatches/Origin/ANnotative/hatch COlor/LAyer/Transparency] &lt;Properties&gt;: </source>
-        <translation type="unfinished">Indique una opción de sombreado [Desasociar/Estilo/Propiedades/ORden de objetos/AGregar contornos/Quitar contornos/recrear Contorno/ASociativo/Sombreados separados/oriGen/ANotativo/COlor de sombreado/CApa/Transparencia] &lt;Propiedades&gt;: </translation>
+        <translation>Ange skrafferingens alternativ [Disassociate/Style/Properties/DRaw order/ADd boundaries/Remove boundaries/recreate Boundary/ASsociative/separate Hatches/Origin/ANnotative/hatch COlor/LAyer/Transparency] &lt;Properties&gt;: </translation>
     </message>
     <message>
         <source>Enter hatching style [Ignore/Outer/Normal] &lt;</source>
@@ -7614,7 +7614,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter image clipping option [ON/OFF/Delete/New boundary] &lt;New&gt;: </source>
-        <translation type="unfinished">Indique una opción de delimitación de imagen [ACT/DES/Suprimir/Nuevo contorno] &lt;Nuevo&gt;: </translation>
+        <translation>Ange klippalternativ för bilden [ON/OFF/Delete/New boundary] &lt;New&gt;: </translation>
     </message>
     <message>
         <source>Enter image file name (~ for the file dialog): </source>
@@ -7666,7 +7666,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter justification type [Top/Zero/Bottom] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el tipo de justificación [Superior/Cero/Inferior] &lt;%1&gt;: </translation>
+        <translation>Ange justeringstyp [Top/Zero/Bottom] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter knot parameterization [Chord/Square root/Uniform] &lt;</source>
@@ -7690,35 +7690,35 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter layer name or [. (use current)] &lt;use current&gt;: </source>
-        <translation type="unfinished">Indique el nombre de la capa o [. (usar actual)] &lt;usar actual&gt;: </translation>
+        <translation>Ange lagernamn eller [. (använd aktuellt)] &lt;use current&gt;: </translation>
     </message>
     <message>
         <source>Enter layer name or select object &lt;use current&gt;: </source>
-        <translation type="unfinished">Indique el nombre de la capa o designe un objeto &lt;usar actual&gt;: </translation>
+        <translation>Ange lagernamn eller välj objekt &lt;use current&gt;: </translation>
     </message>
     <message>
         <source>Enter layer name to make current or &lt;select object&gt;: </source>
-        <translation type="unfinished">Indique el nombre de la capa que hacer actual o &lt;designar objeto&gt;: </translation>
+        <translation>Ange lagernamn att göra aktuellt eller &lt;select object&gt;: </translation>
     </message>
     <message>
         <source>Enter layer name(s) for this plot preference &lt;current&gt;: </source>
-        <translation type="unfinished">Indique los nombres de capa para esta preferencia de trazado &lt;actual&gt;: </translation>
+        <translation>Ange lagernamn för detta plottningsalternativ &lt;current&gt;: </translation>
     </message>
     <message>
         <source>Enter layer name(s) to change viewport visibility or &lt;select objects&gt;: </source>
-        <translation type="unfinished">Indique los nombres de capa cuya visibilidad en ventana gráfica cambiar o &lt;designar objetos&gt;: </translation>
+        <translation>Ange lagernamn för att ändra synlighet i visningsportar eller &lt;select objects&gt;: </translation>
     </message>
     <message>
         <source>Enter layer name(s) to freeze or &lt;select objects&gt;: </source>
-        <translation type="unfinished">Indique los nombres de capa que inutilizar o &lt;designar objetos&gt;: </translation>
+        <translation>Ange lagernamn att frysa eller &lt;select objects&gt;: </translation>
     </message>
     <message>
         <source>Enter layer name(s) to list &lt;*&gt;: </source>
-        <translation type="unfinished">Indique los nombres de capa que listar &lt;*&gt;: </translation>
+        <translation>Ange lagernamn att lista &lt;*&gt;: </translation>
     </message>
     <message>
         <source>Enter layer name(s) to thaw or &lt;select objects&gt;: </source>
-        <translation type="unfinished">Indique los nombres de capa que reutilizar o &lt;designar objetos&gt;: </translation>
+        <translation>Ange lagernamn att tina eller &lt;select objects&gt;: </translation>
     </message>
     <message>
         <source>Enter layer name(s): </source>
@@ -7742,7 +7742,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter layers to leave out, with commas between them &lt;none&gt;: </source>
-        <translation type="unfinished">Indique las capas que se deben excluir, separadas por comas &lt;ninguna&gt;: </translation>
+        <translation>Ange lager att utelämna, åtskilda med kommatecken &lt;none&gt;: </translation>
     </message>
     <message>
         <source>Enter layout name for copy: </source>
@@ -7750,11 +7750,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter layout name(s) to merge, separated by commas, or [*] &lt;*&gt;: </source>
-        <translation type="unfinished">Indique los nombres de las presentaciones que fusionar, separados por comas, o [*] &lt;*&gt;: </translation>
+        <translation>Ange layouterna att sammanfoga, åtskilda med kommatecken, eller [*] &lt;*&gt;: </translation>
     </message>
     <message>
         <source>Enter layout option [Copy/Delete/New/Rename/Set/?] &lt;Set&gt;: </source>
-        <translation type="unfinished">Indique una opción de presentación [Copiar/Suprimir/Nueva/Renombrar/Establecer/?] &lt;Establecer&gt;: </translation>
+        <translation>Ange layoutalternativ [Copy/Delete/New/Rename/Set/?] &lt;Set&gt;: </translation>
     </message>
     <message>
         <source>Enter layout to make current (or Model) &lt;%1&gt;: </source>
@@ -7766,27 +7766,27 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter leader format option [Spline/STraight/Arrow/None] &lt;Exit&gt;: </source>
-        <translation type="unfinished">Indique una opción de formato de directriz [Spline/Recta/Flecha/Ninguna] &lt;Salir&gt;: </translation>
+        <translation>Ange formatalternativ för hänvisningen [Spline/STraight/Arrow/None] &lt;Exit&gt;: </translation>
     </message>
     <message>
         <source>Enter line spacing factor or distance &lt;%1x&gt;: </source>
-        <translation type="unfinished">Indique el factor o la distancia de interlineado &lt;%1x&gt;: </translation>
+        <translation>Ange radavståndsfaktor eller avstånd &lt;%1x&gt;: </translation>
     </message>
     <message>
         <source>Enter line spacing type [At least/Exactly] &lt;At least&gt;: </source>
-        <translation type="unfinished">Indique el tipo de interlineado [Mínimo/Exacto] &lt;Mínimo&gt;: </translation>
+        <translation>Ange typ av radavstånd [At least/Exactly] &lt;At least&gt;: </translation>
     </message>
     <message>
         <source>Enter linetype pattern (on next line):</source>
-        <translation type="unfinished">Indique el patrón del tipo de línea (en la línea siguiente):</translation>
+        <translation>Ange linjetypsmönster (på nästa rad):</translation>
     </message>
     <message>
         <source>Enter linetype(s) to list &lt;*&gt;: </source>
-        <translation type="unfinished">Indique los tipos de línea que listar &lt;*&gt;: </translation>
+        <translation>Ange linjetyper att lista &lt;*&gt;: </translation>
     </message>
     <message>
         <source>Enter linetype(s) to load: </source>
-        <translation type="unfinished">Indique los tipos de línea que cargar: </translation>
+        <translation>Ange linjetyper att läsa in: </translation>
     </message>
     <message>
         <source>Enter lineweight (0.0mm - 2.11mm): </source>
@@ -7802,39 +7802,39 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter list of object snap modes &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique la lista de modos de referencia a objetos &lt;%1&gt;: </translation>
+        <translation>Ange en lista med objektfångstlägen &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter magnification or height &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique la ampliación o la altura &lt;%1&gt;: </translation>
+        <translation>Ange förstoring eller höjd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter maximum angle &lt;0: none&gt;: </source>
-        <translation type="unfinished">Indique el ángulo máximo &lt;0: ninguno&gt;: </translation>
+        <translation>Ange högsta vinkel &lt;0: ingen&gt;: </translation>
     </message>
     <message>
         <source>Enter maximum distance &lt;0: none&gt;: </source>
-        <translation type="unfinished">Indique la distancia máxima &lt;0: ninguna&gt;: </translation>
+        <translation>Ange största avstånd &lt;0: inget&gt;: </translation>
     </message>
     <message>
         <source>Enter minimum angle &lt;0: none&gt;: </source>
-        <translation type="unfinished">Indique el ángulo mínimo &lt;0: ninguno&gt;: </translation>
+        <translation>Ange minsta vinkel &lt;0: ingen&gt;: </translation>
     </message>
     <message>
         <source>Enter minimum distance &lt;0: none&gt;: </source>
-        <translation type="unfinished">Indique la distancia mínima &lt;0: ninguna&gt;: </translation>
+        <translation>Ange minsta avstånd &lt;0: inget&gt;: </translation>
     </message>
     <message>
         <source>Enter mline editing option [CC/OC/MC/CT/OT/MT/CJ/AV/DV/CS/CA/WA]: </source>
-        <translation type="unfinished">Indique una opción de edición de líneas múltiples [CC/OC/MC/CT/OT/MT/CJ/AV/DV/CS/CA/WA]: </translation>
+        <translation>Ange redigeringsalternativ för flerradslinjen [CC/OC/MC/CT/OT/MT/CJ/AV/DV/CS/CA/WA]: </translation>
     </message>
     <message>
         <source>Enter mline scale &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique la escala de línea múltiple &lt;%1&gt;: </translation>
+        <translation>Ange flerradslinjens skala &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter mline style name or [?]: </source>
-        <translation type="unfinished">Indique el nombre del estilo de línea múltiple o [?]: </translation>
+        <translation>Ange flerradsstilens namn eller [?]: </translation>
     </message>
     <message>
         <source>Enter mode [ON/OFF/Display but not plot] &lt;ON&gt;: </source>
@@ -7854,7 +7854,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter name for new dimension style or [?]: </source>
-        <translation type="unfinished">Indique el nombre del nuevo estilo de cota o [?]: </translation>
+        <translation>Ange namn på den nya måttstilen eller [?]: </translation>
     </message>
     <message>
         <source>Enter name for new layer (becomes the current layer): </source>
@@ -7866,223 +7866,223 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter name list for new layer(s): </source>
-        <translation type="unfinished">Indique la lista de nombres de las nuevas capas: </translation>
+        <translation>Ange namn på nya lager: </translation>
     </message>
     <message>
         <source>Enter name list of layer(s) for %1 &lt;current&gt;: </source>
-        <translation type="unfinished">Indique la lista de nombres de capas para %1 &lt;actual&gt;: </translation>
+        <translation>Ange namn på lager för %1 &lt;current&gt;: </translation>
     </message>
     <message>
         <source>Enter name list of layer(s) to apply the description to &lt;current&gt;: </source>
-        <translation type="unfinished">Indique la lista de nombres de capas a las que aplicar la descripción &lt;actual&gt;: </translation>
+        <translation>Ange namn på lager som ska få beskrivningen &lt;current&gt;: </translation>
     </message>
     <message>
         <source>Enter name list of layer(s) to freeze: </source>
-        <translation type="unfinished">Indique la lista de nombres de capas que inutilizar: </translation>
+        <translation>Ange namn på lager att frysa: </translation>
     </message>
     <message>
         <source>Enter name list of layer(s) to lock &lt;current&gt;: </source>
-        <translation type="unfinished">Indique la lista de nombres de capas que bloquear &lt;actual&gt;: </translation>
+        <translation>Ange namn på lager att låsa &lt;current&gt;: </translation>
     </message>
     <message>
         <source>Enter name list of layer(s) to thaw: </source>
-        <translation type="unfinished">Indique la lista de nombres de capas que reutilizar: </translation>
+        <translation>Ange namn på lager att tina: </translation>
     </message>
     <message>
         <source>Enter name list of layer(s) to turn On: </source>
-        <translation type="unfinished">Indique la lista de nombres de capas que activar: </translation>
+        <translation>Ange namn på lager att aktivera: </translation>
     </message>
     <message>
         <source>Enter name list of layer(s) to turn off &lt;current&gt;: </source>
-        <translation type="unfinished">Indique la lista de nombres de capas que desactivar &lt;actual&gt;: </translation>
+        <translation>Ange namn på lager att inaktivera &lt;current&gt;: </translation>
     </message>
     <message>
         <source>Enter name list of layer(s) to unlock &lt;current&gt;: </source>
-        <translation type="unfinished">Indique la lista de nombres de capas que desbloquear &lt;actual&gt;: </translation>
+        <translation>Ange namn på lager att låsa upp &lt;current&gt;: </translation>
     </message>
     <message>
         <source>Enter name of DXF file &lt;same name as the drawing&gt;: </source>
-        <translation type="unfinished">Indique el nombre del archivo DXF &lt;mismo nombre que el dibujo&gt;: </translation>
+        <translation>Ange DXF-filens namn &lt;samma namn som ritningen&gt;: </translation>
     </message>
     <message>
         <source>Enter name of DXF file to open: </source>
-        <translation type="unfinished">Indique el nombre del archivo DXF que abrir: </translation>
+        <translation>Ange namnet på DXF-filen att öppna: </translation>
     </message>
     <message>
         <source>Enter name of PDF file &lt;same name as the drawing&gt;: </source>
-        <translation type="unfinished">Indique el nombre del archivo PDF &lt;mismo nombre que el dibujo&gt;: </translation>
+        <translation>Ange PDF-filens namn &lt;samma namn som ritningen&gt;: </translation>
     </message>
     <message>
         <source>Enter name of SVG file &lt;same name as the drawing&gt;: </source>
-        <translation type="unfinished">Indique el nombre del archivo SVG &lt;mismo nombre que el dibujo&gt;: </translation>
+        <translation>Ange SVG-filens namn &lt;samma namn som ritningen&gt;: </translation>
     </message>
     <message>
         <source>Enter name of UCS to restore: </source>
-        <translation type="unfinished">Nombre del SCP que se va a restituir: </translation>
+        <translation>Ange namnet på UCS att återställa: </translation>
     </message>
     <message>
         <source>Enter name of ZIP file, or of a folder &lt;same name as the drawing, .zip&gt;: </source>
-        <translation type="unfinished">Indique el nombre del archivo ZIP, o de una carpeta &lt;mismo nombre que el dibujo, .zip&gt;: </translation>
+        <translation>Ange ZIP-filens namn eller namnet på en mapp &lt;samma namn som ritningen, .zip&gt;: </translation>
     </message>
     <message>
         <source>Enter name of block to insert: </source>
-        <translation type="unfinished">Indique el nombre del bloque que insertar: </translation>
+        <translation>Ange namnet på blocket att infoga: </translation>
     </message>
     <message>
         <source>Enter name of block to sync or [?]: </source>
-        <translation type="unfinished">Indique el nombre del bloque que sincronizar o [?]: </translation>
+        <translation>Ange namnet på blocket att synkronisera eller [?]: </translation>
     </message>
     <message>
         <source>Enter name of drawing to open: </source>
-        <translation type="unfinished">Indique el nombre del dibujo que abrir: </translation>
+        <translation>Ange namnet på ritningen att öppna: </translation>
     </message>
     <message>
         <source>Enter name of existing block or [?/* (whole drawing)] &lt;*&gt;: </source>
-        <translation type="unfinished">Indique el nombre de un bloque existente o [?/* (todo el dibujo)] &lt;*&gt;: </translation>
+        <translation>Ange ett befintligt blocks namn eller [?/* (hela ritningen)] &lt;*&gt;: </translation>
     </message>
     <message>
         <source>Enter name of image file &lt;same name as the drawing&gt;: </source>
-        <translation type="unfinished">Indique el nombre del archivo de imagen &lt;mismo nombre que el dibujo&gt;: </translation>
+        <translation>Ange bildfilens namn &lt;samma namn som ritningen&gt;: </translation>
     </message>
     <message>
         <source>Enter name of layer state to delete or [?]: </source>
-        <translation type="unfinished">Indique el nombre del estado de capa que suprimir o [?]: </translation>
+        <translation>Ange namnet på lagertillståndet att ta bort eller [?]: </translation>
     </message>
     <message>
         <source>Enter name of layer state to export or [?]: </source>
-        <translation type="unfinished">Indique el nombre del estado de capa que exportar o [?]: </translation>
+        <translation>Ange namnet på lagertillståndet att exportera eller [?]: </translation>
     </message>
     <message>
         <source>Enter name of layer state to rename or [?]: </source>
-        <translation type="unfinished">Indique el nombre del estado de capa que renombrar o [?]: </translation>
+        <translation>Ange namnet på lagertillståndet att byta namn på eller [?]: </translation>
     </message>
     <message>
         <source>Enter name of layer state to restore or [?]: </source>
-        <translation type="unfinished">Indique el nombre del estado de capa que restaurar o [?]: </translation>
+        <translation>Ange namnet på lagertillståndet att återställa eller [?]: </translation>
     </message>
     <message>
         <source>Enter name of layout to copy: </source>
-        <translation type="unfinished">Indique el nombre de la presentación que copiar: </translation>
+        <translation>Ange namnet på layouten att kopiera: </translation>
     </message>
     <message>
         <source>Enter name of layout to delete: </source>
-        <translation type="unfinished">Indique el nombre de la presentación que suprimir: </translation>
+        <translation>Ange namnet på layouten att ta bort: </translation>
     </message>
     <message>
         <source>Enter name of layout to rename: </source>
-        <translation type="unfinished">Indique el nombre de la presentación que renombrar: </translation>
+        <translation>Ange namnet på layouten att byta namn på: </translation>
     </message>
     <message>
         <source>Enter name of linetype file to search &lt;musacad.lin&gt;: </source>
-        <translation type="unfinished">Indique el nombre del archivo de tipos de línea donde buscar &lt;musacad.lin&gt;: </translation>
+        <translation>Ange linjetypsfilen att söka i &lt;musacad.lin&gt;: </translation>
     </message>
     <message>
         <source>Enter name of linetype to create: </source>
-        <translation type="unfinished">Indique el nombre del tipo de línea que crear: </translation>
+        <translation>Ange namnet på linjetypen att skapa: </translation>
     </message>
     <message>
         <source>Enter name of new visibility state: </source>
-        <translation type="unfinished">Indique el nombre del nuevo estado de visibilidad: </translation>
+        <translation>Ange det nya synlighetstillståndets namn: </translation>
     </message>
     <message>
         <source>Enter name of parameter to delete: </source>
-        <translation type="unfinished">Indique el nombre del parámetro que suprimir: </translation>
+        <translation>Ange namnet på parametern att ta bort: </translation>
     </message>
     <message>
         <source>Enter name of text style or [?] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nombre del estilo de texto o [?] &lt;%1&gt;: </translation>
+        <translation>Ange textstilens namn eller [?] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter name of viewport configuration to delete: </source>
-        <translation type="unfinished">Indique el nombre de la configuración de ventanas gráficas que suprimir: </translation>
+        <translation>Ange visningsportskonfigurationen att ta bort: </translation>
     </message>
     <message>
         <source>Enter name of viewport configuration to restore: </source>
-        <translation type="unfinished">Indique el nombre de la configuración de ventanas gráficas que restaurar: </translation>
+        <translation>Ange visningsportskonfigurationen att återställa: </translation>
     </message>
     <message>
         <source>Enter name of visibility state to delete: </source>
-        <translation type="unfinished">Indique el nombre del estado de visibilidad que suprimir: </translation>
+        <translation>Ange namnet på synlighetstillståndet att ta bort: </translation>
     </message>
     <message>
         <source>Enter name of visibility state to make current: </source>
-        <translation type="unfinished">Indique el nombre del estado de visibilidad que hacer actual: </translation>
+        <translation>Ange namnet på synlighetstillståndet att göra aktuellt: </translation>
     </message>
     <message>
         <source>Enter name of visibility state to rename: </source>
-        <translation type="unfinished">Indique el nombre del estado de visibilidad que renombrar: </translation>
+        <translation>Ange namnet på synlighetstillståndet att byta namn på: </translation>
     </message>
     <message>
         <source>Enter name of workspace to delete [?]: </source>
-        <translation type="unfinished">Indique el nombre del espacio de trabajo que suprimir [?]: </translation>
+        <translation>Ange namnet på arbetsytan att ta bort [?]: </translation>
     </message>
     <message>
         <source>Enter name of workspace to make current [?] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nombre del espacio de trabajo que hacer actual [?] &lt;%1&gt;: </translation>
+        <translation>Ange namnet på arbetsytan att göra aktuell [?] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter name of workspace to rename [?]: </source>
-        <translation type="unfinished">Indique el nombre del espacio de trabajo que renombrar [?]: </translation>
+        <translation>Ange namnet på arbetsytan att byta namn på [?]: </translation>
     </message>
     <message>
         <source>Enter name of workspace to save [?] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nombre del espacio de trabajo que guardar [?] &lt;%1&gt;: </translation>
+        <translation>Ange namnet på arbetsytan att spara [?] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter name to save current UCS: </source>
-        <translation type="unfinished">Nombre para guardar el SCP actual: </translation>
+        <translation>Ange namnet att spara aktuellt UCS under: </translation>
     </message>
     <message>
         <source>Enter name(s) of UCS to delete &lt;none&gt;: </source>
-        <translation type="unfinished">Nombre(s) de los SCP que se van a suprimir &lt;ninguno&gt;: </translation>
+        <translation>Ange namn på UCS att ta bort &lt;none&gt;: </translation>
     </message>
     <message>
         <source>Enter name(s) of new layers frozen in all viewports: </source>
-        <translation type="unfinished">Indique los nombres de las nuevas capas inutilizadas en todas las ventanas gráficas: </translation>
+        <translation>Ange namn på nya lager som är frysta i alla visningsportar: </translation>
     </message>
     <message>
         <source>Enter name(s) to purge &lt;*&gt;: </source>
-        <translation type="unfinished">Indique los nombres que limpiar &lt;*&gt;: </translation>
+        <translation>Ange namn att rensa bort &lt;*&gt;: </translation>
     </message>
     <message>
         <source>Enter new %1 name: </source>
-        <translation type="unfinished">Indique el nuevo nombre (%1): </translation>
+        <translation>Ange nytt namn på %1: </translation>
     </message>
     <message>
         <source>Enter new attribute value: </source>
-        <translation type="unfinished">Indique el nuevo valor del atributo: </translation>
+        <translation>Ange nytt attributvärde: </translation>
     </message>
     <message>
         <source>Enter new color [Truecolor] &lt;BYLAYER&gt;: </source>
-        <translation type="unfinished">Indique el nuevo color [Truecolor] &lt;BYLAYER&gt;: </translation>
+        <translation>Ange ny färg [Truecolor] &lt;BYLAYER&gt;: </translation>
     </message>
     <message>
         <source>Enter new color for hatch objects or [. (use current)] &lt;BYLAYER&gt;: </source>
-        <translation type="unfinished">Indique el nuevo color para los sombreados o [. (usar actual)] &lt;BYLAYER&gt;: </translation>
+        <translation>Ange ny färg för skrafferingsobjekt eller [. (använd aktuell)] &lt;BYLAYER&gt;: </translation>
     </message>
     <message>
         <source>Enter new color for new hatch objects or [. (use current)] &lt;use current&gt;: </source>
-        <translation type="unfinished">Indique el nuevo color para los nuevos sombreados o [. (usar actual)] &lt;usar actual&gt;: </translation>
+        <translation>Ange ny färg för nya skrafferingsobjekt eller [. (använd aktuell)] &lt;use current&gt;: </translation>
     </message>
     <message>
         <source>Enter new layer name: </source>
-        <translation type="unfinished">Indique el nuevo nombre de capa: </translation>
+        <translation>Ange nytt lagernamn: </translation>
     </message>
     <message>
         <source>Enter new layer state name: </source>
-        <translation type="unfinished">Indique el nombre del nuevo estado de capa: </translation>
+        <translation>Ange nytt namn på lagertillståndet: </translation>
     </message>
     <message>
         <source>Enter new layout name: </source>
-        <translation type="unfinished">Indique el nuevo nombre de presentación: </translation>
+        <translation>Ange nytt layoutnamn: </translation>
     </message>
     <message>
         <source>Enter new linetype name [Continuous/Dashed/Center/Hidden] &lt;BYLAYER&gt;: </source>
-        <translation type="unfinished">Indique el nuevo nombre de tipo de línea [Continuous/Dashed/CEnter/Hidden] &lt;BYLAYER&gt;: </translation>
+        <translation>Ange ny linjetyp [Continuous/Dashed/Center/Hidden] &lt;BYLAYER&gt;: </translation>
     </message>
     <message>
         <source>Enter new linetype scale factor &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo factor de escala de tipo de línea &lt;%1&gt;: </translation>
+        <translation>Ange ny linjetypsskala &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter new lineweight in mm &lt;BYLAYER&gt;: </source>
