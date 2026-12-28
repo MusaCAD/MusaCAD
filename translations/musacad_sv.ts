@@ -2579,411 +2579,411 @@ fyllning</translation>
     </message>
     <message>
         <source>Take in the dimension styles of a file DIMEX wrote.</source>
-        <translation type="unfinished">Incorporar los estilos de cota de un archivo escrito por DIMEX.</translation>
+        <translation>Läs in måttstilarna från en fil som DIMEX skrev.</translation>
     </message>
     <message>
         <source>Take regions away from others.</source>
-        <translation type="unfinished">Quita unas regiones de otras.</translation>
+        <translation>Subtrahera regioner från andra.</translation>
     </message>
     <message>
         <source>Take the drawing to another unit, scaling its objects to match.</source>
-        <translation type="unfinished">Pasar el dibujo a otra unidad, cambiando la escala de sus objetos en consecuencia.</translation>
+        <translation>Byt enhet för ritningen och skala objekten så att de passar.</translation>
     </message>
     <message>
         <source>Take the text overrides off dimensions so they show their measurements again.</source>
-        <translation type="unfinished">Quitar las modificaciones de texto de las cotas para que vuelvan a mostrar sus medidas.</translation>
+        <translation>Ta bort ersättningstexterna på måttsättningarna så att de visar sina mått igen.</translation>
     </message>
     <message>
         <source>Tan, Tan, Radius</source>
-        <translation type="unfinished">Tan, tan, radio</translation>
+        <translation>Tangera, tangera, radie</translation>
     </message>
     <message>
         <source>Tan, Tan, Tan</source>
-        <translation type="unfinished">Tan, tan, tan</translation>
+        <translation>Tangera, tangera, tangera</translation>
     </message>
     <message>
         <source>Test Block</source>
-        <translation type="unfinished">Probar bloque</translation>
+        <translation>Testa block</translation>
     </message>
     <message>
         <source>Test
 Block</source>
-        <translation type="unfinished">Probar
-bloque</translation>
+        <translation>Testa
+block</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="unfinished">Texto</translation>
+        <translation>Text</translation>
     </message>
     <message>
         <source>Text Editor</source>
-        <translation type="unfinished">Editor de texto</translation>
+        <translation>Textredigerare</translation>
     </message>
     <message>
         <source>Text Style</source>
-        <translation type="unfinished">Estilo de texto</translation>
+        <translation>Textstil</translation>
     </message>
     <message>
         <source>Text styles at the command line: name, font, height, width factor and oblique angle.</source>
-        <translation type="unfinished">Estilos de texto en la línea de comandos: nombre, tipo de letra, altura, factor de anchura y ángulo de oblicuidad.</translation>
+        <translation>Textstilar på kommandoraden: namn, teckensnitt, höjd, breddfaktor och snedställningsvinkel.</translation>
     </message>
     <message>
         <source>Thaw All Layers</source>
-        <translation type="unfinished">Reutilizar todas las capas</translation>
+        <translation>Tina alla lager</translation>
     </message>
     <message>
         <source>Thaw every layer.</source>
-        <translation type="unfinished">Reutilizar todas las capas.</translation>
+        <translation>Tina alla lager.</translation>
     </message>
     <message>
         <source>The 3D object snaps: 2 vertex, 4 midpoint on edge, 8 centre of face, 16 knot, 32 perpendicular, 64 nearest to face; 1 all off (F4).</source>
-        <translation type="unfinished">Las referencias a objetos 3D: 2 vértice, 4 punto medio de arista, 8 centro de cara, 16 nodo, 32 perpendicular, 64 cercano a cara; 1 todas desactivadas (F4).</translation>
+        <translation>Objektfångst i 3D: 2 hörnpunkt, 4 kantmittpunkt, 8 ytcentrum, 16 knut, 32 vinkelrätt, 64 närmast ytan, 1 alla av (F4).</translation>
     </message>
     <message>
         <source>The Linetype Manager: the linetypes, the current one, the linetype scales, and Load... from a .lin file.</source>
-        <translation type="unfinished">El Administrador de tipos de línea: los tipos de línea, el actual, las escalas de tipo de línea y Cargar... desde un archivo .lin.</translation>
+        <translation>Linjetypshanteraren: linjetyperna, den aktuella typen, deras skalor och Load... från en .lin-fil.</translation>
     </message>
     <message>
         <source>The Parameters Manager: named values and expressions behind the dimensional constraints.</source>
-        <translation type="unfinished">El Administrador de parámetros: los valores con nombre y las expresiones de las restricciones por cota.</translation>
+        <translation>Parameterhanteraren: namngivna värden och uttryck bakom måttbegränsningarna.</translation>
     </message>
     <message>
         <source>The PolarSnap distance.</source>
-        <translation type="unfinished">La distancia de PolarSnap.</translation>
+        <translation>Avståndet för PolarSnap.</translation>
     </message>
     <message>
         <source>The annotation scale: annotative text, dimensions and symbols are sized for it.</source>
-        <translation type="unfinished">La escala de anotación: los textos, cotas y símbolos anotativos toman su tamaño de ella.</translation>
+        <translation>Annoteringsskalan: annotativ text, måttsättningar och symboler anpassas till den.</translation>
     </message>
     <message>
         <source>The area and perimeter of an object or of picked points (Arc, Length, Undo), with Add and Subtract running totals.</source>
-        <translation type="unfinished">El área y el perímetro de un objeto o de puntos designados (Arco, Longitud, desHacer), con totales acumulados al Añadir y Sustraer.</translation>
+        <translation>Arean och omkretsen för ett objekt eller valda punkter (Arc, Length, Undo), med löpande summor för Add och Subtract.</translation>
     </message>
     <message>
         <source>The area, perimeter, bounding box, centroid, moments of inertia and radii of gyration of closed shapes.</source>
-        <translation type="unfinished">El área, el perímetro, el rectángulo delimitador, el centroide, los momentos de inercia y los radios de giro de formas cerradas.</translation>
+        <translation>Area, omkrets, begränsningsruta, tyngdpunkt, tröghetsmoment och tröghetsradier för slutna former.</translation>
     </message>
     <message>
         <source>The block&apos;s visibility states at the command line.</source>
-        <translation type="unfinished">Los estados de visibilidad del bloque en la línea de comandos.</translation>
+        <translation>Blockets synlighetstillstånd på kommandoraden.</translation>
     </message>
     <message>
         <source>The block&apos;s visibility states: make, rename, order and delete them.</source>
-        <translation type="unfinished">Los estados de visibilidad del bloque: crearlos, renombrarlos, ordenarlos y eliminarlos.</translation>
+        <translation>Blockets synlighetstillstånd: skapa, byt namn på, ordna och ta bort dem.</translation>
     </message>
     <message>
         <source>The calculator palette: a number pad, scientific functions and unit conversion.</source>
-        <translation type="unfinished">La paleta de la calculadora: teclado numérico, funciones científicas y conversión de unidades.</translation>
+        <translation>Kalkylatorpaletten: siffertangenter, vetenskapliga funktioner och enhetsomvandling.</translation>
     </message>
     <message>
         <source>The colour new objects take, on the command line.</source>
-        <translation type="unfinished">El color de los objetos nuevos, en la línea de comandos.</translation>
+        <translation>Färgen nya objekt får, på kommandoraden.</translation>
     </message>
     <message>
         <source>The colour new objects take: BYLAYER, BYBLOCK, a colour number or name.</source>
-        <translation type="unfinished">El color de los objetos nuevos: BYLAYER, BYBLOCK, un número o un nombre de color.</translation>
+        <translation>Färgen nya objekt får: BYLAYER, BYBLOCK, färgnummer eller namn.</translation>
     </message>
     <message>
         <source>The colour new objects take: the Select Color window.</source>
-        <translation type="unfinished">El color de los objetos nuevos: la ventana Seleccionar color.</translation>
+        <translation>Färgen nya objekt får: fönstret Välj färg.</translation>
     </message>
     <message>
         <source>The colour of a grip picked, an AutoCAD colour number (1 to 255).</source>
-        <translation type="unfinished">El color de un pinzamiento seleccionado, un número de color de AutoCAD (de 1 a 255).</translation>
+        <translation>Färgen för ett valt grepp, ett AutoCAD-färgnummer (1 till 255).</translation>
     </message>
     <message>
         <source>The colour of a grip under the cursor, an AutoCAD colour number (1 to 255).</source>
-        <translation type="unfinished">El color de un pinzamiento bajo el cursor, un número de color de AutoCAD (de 1 a 255).</translation>
+        <translation>Färgen för ett grepp under markören, ett AutoCAD-färgnummer (1 till 255).</translation>
     </message>
     <message>
         <source>The colour of the grips, an AutoCAD colour number (1 to 255).</source>
-        <translation type="unfinished">El color de los pinzamientos, un número de color de AutoCAD (de 1 a 255).</translation>
+        <translation>Greppens färg, ett AutoCAD-färgnummer (1 till 255).</translation>
     </message>
     <message>
         <source>The current time, the drawing&apos;s creation and last-saved times, the total editing time and the elapsed timer.</source>
-        <translation type="unfinished">La hora actual, las horas de creación y del último guardado del dibujo, el tiempo total de edición y el cronómetro.</translation>
+        <translation>Aktuell tid, ritningens tid för skapande och senaste sparande, total redigeringstid och förfluten tid.</translation>
     </message>
     <message>
         <source>The current workspace.</source>
-        <translation type="unfinished">El espacio de trabajo actual.</translation>
+        <translation>Den aktuella arbetsytan.</translation>
     </message>
     <message>
         <source>The distance OFFSET offers; a negative value offers Through.</source>
-        <translation type="unfinished">La distancia que propone OFFSET; un valor negativo propone Punto a atravesar.</translation>
+        <translation>Avståndet som OFFSET föreslår. Ett negativt värde föreslår Through.</translation>
     </message>
     <message>
         <source>The drawing seen from above, its extents in view.</source>
-        <translation type="unfinished">El dibujo visto desde arriba, con toda su extensión a la vista.</translation>
+        <translation>Ritningen sedd uppifrån med hela dess utsträckning i vyn.</translation>
     </message>
     <message>
         <source>The drawing unit blocks and images are scaled to on insertion (0 unitless, 4 millimeters, 1 inches ...).</source>
-        <translation type="unfinished">La unidad de dibujo a la que se ajusta la escala de bloques e imágenes al insertarlos (0 sin unidades, 4 milímetros, 1 pulgadas ...).</translation>
+        <translation>Ritningsenheten som block och bilder skalas till vid infogning (0 enhetslös, 4 millimeter, 1 tum …).</translation>
     </message>
     <message>
         <source>The drawing&apos;s limits, and whether points outside them are refused.</source>
-        <translation type="unfinished">Los límites del dibujo, y si se rechazan los puntos fuera de ellos.</translation>
+        <translation>Ritningens gränser och om punkter utanför dem avvisas.</translation>
     </message>
     <message>
         <source>The drawing&apos;s object count, extents, drafting modes and current settings.</source>
-        <translation type="unfinished">El número de objetos del dibujo, su extensión, los modos de dibujo y los parámetros actuales.</translation>
+        <translation>Ritningens objektantal, utsträckning, ritlägen och aktuella inställningar.</translation>
     </message>
     <message>
         <source>The drawing&apos;s properties: title, subject, author, keywords, comments and custom fields, with its statistics.</source>
-        <translation type="unfinished">Las propiedades del dibujo: título, asunto, autor, palabras clave, comentarios y campos personalizados, con sus estadísticas.</translation>
+        <translation>Ritningens egenskaper: titel, ämne, författare, nyckelord, kommentarer och anpassade fält, samt statistik.</translation>
     </message>
     <message>
         <source>The fields a grip&apos;s stretch shows: 1 the resulting length, 2 the length change, 4 the absolute angle, 8 the angle change, 16 an arc&apos;s radius (31).</source>
-        <translation type="unfinished">Los campos que muestra el estirado de un pinzamiento: 1 la longitud resultante, 2 el cambio de longitud, 4 el ángulo absoluto, 8 el cambio de ángulo, 16 el radio de un arco (31).</translation>
+        <translation>Fälten som visas när ett grepp sträcks: 1 resulterande längd, 2 längdändring, 4 absolut vinkel, 8 vinkeländring, 16 en båges radie (31).</translation>
     </message>
     <message>
         <source>The height TEXT offers for new text.</source>
-        <translation type="unfinished">La altura que propone TEXT para el texto nuevo.</translation>
+        <translation>Höjden som TEXT föreslår för ny text.</translation>
     </message>
     <message>
         <source>The isometric plane: Left, Top or Right (F5 cycles them).</source>
-        <translation type="unfinished">El plano isométrico: Izquierdo, Superior o Derecho (F5 alterna entre ellos).</translation>
+        <translation>Det isometriska planet: Left, Top eller Right (F5 växlar mellan dem).</translation>
     </message>
     <message>
         <source>The layer new dimensions go on; . for the current layer.</source>
-        <translation type="unfinished">La capa en la que se crean las cotas nuevas; . para la capa actual.</translation>
+        <translation>Lagret för nya måttsättningar, . för aktuellt lager.</translation>
     </message>
     <message>
         <source>The linetype new objects take.</source>
-        <translation type="unfinished">El tipo de línea de los objetos nuevos.</translation>
+        <translation>Linjetypen som nya objekt får.</translation>
     </message>
     <message>
         <source>The linetype scale new objects are created with.</source>
-        <translation type="unfinished">La escala de tipo de línea con la que se crean los objetos nuevos.</translation>
+        <translation>Linjetypsskalan som nya objekt skapas med.</translation>
     </message>
     <message>
         <source>The lineweight new objects take, and whether lineweights show: Lineweight Settings.</source>
-        <translation type="unfinished">El grosor de línea de los objetos nuevos, y si se muestran los grosores: Parámetros de grosor de línea.</translation>
+        <translation>Linjetjockleken som nya objekt får och om linjetjocklekar visas: Lineweight Settings.</translation>
     </message>
     <message>
         <source>The lineweight new objects take, on the command line.</source>
-        <translation type="unfinished">El grosor de línea de los objetos nuevos, en la línea de comandos.</translation>
+        <translation>Linjetjockleken som nya objekt får, på kommandoraden.</translation>
     </message>
     <message>
         <source>The lineweight new objects take: -1 ByLayer, -3 Default, or hundredths of a millimetre.</source>
-        <translation type="unfinished">El grosor de línea de los objetos nuevos: -1 ByLayer, -3 Por defecto, o centésimas de milímetro.</translation>
+        <translation>Linjetjockleken som nya objekt får: -1 ByLayer, -3 Default eller hundradels millimeter.</translation>
     </message>
     <message>
         <source>The minutes between automatic saves of the drawings with unsaved changes (0 to 600; 0: off).</source>
-        <translation type="unfinished">Los minutos entre guardados automáticos de los dibujos con cambios sin guardar (de 0 a 600; 0: desactivado).</translation>
+        <translation>Minuter mellan automatiska sparningar av ritningar med osparade ändringar (0 till 600, 0 av).</translation>
     </message>
     <message>
         <source>The pick aperture in pixels (0 to 50).</source>
-        <translation type="unfinished">La abertura de designación en píxeles (de 0 a 50).</translation>
+        <translation>Valrutan i pixlar (0 till 50).</translation>
     </message>
     <message>
         <source>The point display mode and size (PDMODE and PDSIZE).</source>
-        <translation type="unfinished">El modo de visualización y el tamaño de los puntos (PDMODE y PDSIZE).</translation>
+        <translation>Visningsläge och storlek för punkter (PDMODE och PDSIZE).</translation>
     </message>
     <message>
         <source>The polar tracking increment angle, in degrees.</source>
-        <translation type="unfinished">El ángulo de incremento del rastreo polar, en grados.</translation>
+        <translation>Stegvinkeln för polär spårning i grader.</translation>
     </message>
     <message>
         <source>The radius FILLET uses.</source>
-        <translation type="unfinished">El radio que utiliza FILLET.</translation>
+        <translation>Radien som FILLET använder.</translation>
     </message>
     <message>
         <source>The running object snaps as a bit sum (1 END, 2 MID, 4 CEN, 8 NOD, 16 QUA, 32 INT, ...).</source>
-        <translation type="unfinished">Las referencias a objetos activas como suma de bits (1 END, 2 MID, 4 CEN, 8 NOD, 16 QUA, 32 INT, ...).</translation>
+        <translation>Löpande objektfångst som bitsumma (1 END, 2 MID, 4 CEN, 8 NOD, 16 QUA, 32 INT, …).</translation>
     </message>
     <message>
         <source>The size of a grip, in pixels from its centre to its edge (1 to 255).</source>
-        <translation type="unfinished">El tamaño de un pinzamiento, en píxeles desde el centro hasta el borde (de 1 a 255).</translation>
+        <translation>Ett grepps storlek i pixlar från mitten till kanten (1 till 255).</translation>
     </message>
     <message>
         <source>The size of point markers: in drawing units, or 0 or less for a size on screen.</source>
-        <translation type="unfinished">El tamaño de los marcadores de punto: en unidades de dibujo, o 0 o menos para un tamaño en pantalla.</translation>
+        <translation>Punktmarkeringarnas storlek i ritningsenheter, eller 0 eller mindre för en storlek på skärmen.</translation>
     </message>
     <message>
         <source>The snap type: 0 the snap grid, 1 PolarSnap.</source>
-        <translation type="unfinished">El tipo de forzcursor: 0 la rejilla de forzcursor, 1 PolarSnap.</translation>
+        <translation>Fästningstypen: 0 fästningsrutnätet, 1 PolarSnap.</translation>
     </message>
     <message>
         <source>The straight pieces a segment of a spline-fit polyline is drawn with (PEDIT Spline).</source>
-        <translation type="unfinished">Los tramos rectos con los que se dibuja cada segmento de una polilínea ajustada a spline (PEDIT Spline).</translation>
+        <translation>De raka segment som ett segment i en splineanpassad polylinje ritas med (PEDIT Spline).</translation>
     </message>
     <message>
         <source>The transparency new objects take: ByLayer, ByBlock, or 0 to 90 percent.</source>
-        <translation type="unfinished">La transparencia de los objetos nuevos: ByLayer, ByBlock o de 0 a 90 por ciento.</translation>
+        <translation>Genomskinligheten som nya objekt får: ByLayer, ByBlock eller 0 till 90 procent.</translation>
     </message>
     <message>
         <source>The units a unitless drawing inserted or attached is taken to be in.</source>
-        <translation type="unfinished">Las unidades en las que se considera un dibujo sin unidades insertado o enlazado.</translation>
+        <translation>Enheten som en enhetslös ritning som infogas eller bifogas antas ha.</translation>
     </message>
     <message>
         <source>The units this drawing is taken to be in, when it is unitless, for inserts and xrefs.</source>
-        <translation type="unfinished">Las unidades en las que se considera este dibujo, cuando no tiene unidades, para inserciones y refX.</translation>
+        <translation>Enheten som denna ritning antas ha när den är enhetslös, för infogningar och externa referenser.</translation>
     </message>
     <message>
         <source>The width new polylines start with.</source>
-        <translation type="unfinished">La anchura inicial de las polilíneas nuevas.</translation>
+        <translation>Bredden som nya polylinjer börjar med.</translation>
     </message>
     <message>
         <source>Three: Above</source>
-        <translation type="unfinished">Tres: arriba</translation>
+        <translation>Tre: ovanför</translation>
     </message>
     <message>
         <source>Three: Below</source>
-        <translation type="unfinished">Tres: abajo</translation>
+        <translation>Tre: nedanför</translation>
     </message>
     <message>
         <source>Three: Horizontal</source>
-        <translation type="unfinished">Tres: horizontal</translation>
+        <translation>Tre: vågrätt</translation>
     </message>
     <message>
         <source>Three: Left</source>
-        <translation type="unfinished">Tres: izquierda</translation>
+        <translation>Tre: vänster</translation>
     </message>
     <message>
         <source>Three: Right</source>
-        <translation type="unfinished">Tres: derecha</translation>
+        <translation>Tre: höger</translation>
     </message>
     <message>
         <source>Three: Vertical</source>
-        <translation type="unfinished">Tres: vertical</translation>
+        <translation>Tre: lodrätt</translation>
     </message>
     <message>
         <source>Tiled model-space viewports: split the current one in 2, 3 or 4; SIngle; Join; Save, Restore, Delete and ? for named configurations.</source>
-        <translation type="unfinished">Ventanas gráficas en mosaico del espacio modelo: dividir la actual en 2, 3 o 4; Única; Juntar; Guardar, Restablecer, Eliminar y ? para las configuraciones con nombre.</translation>
+        <translation>Kaklade visningsrutor i modellutrymmet: dela den aktuella i 2, 3 eller 4, SIngle, Join, samt Save, Restore, Delete och ? för namngivna konfigurationer.</translation>
     </message>
     <message>
         <source>Tolerance</source>
-        <translation type="unfinished">Tolerancia</translation>
+        <translation>Tolerans</translation>
     </message>
     <message>
         <source>Tool Palettes</source>
-        <translation type="unfinished">Paletas de herramientas</translation>
+        <translation>Verktygspaletter</translation>
     </message>
     <message>
         <source>Tool
 Palettes</source>
-        <translation type="unfinished">Paletas de
-herramientas</translation>
+        <translation>Verktygs-
+paletter</translation>
     </message>
     <message>
         <source>Track the cursor along paths through the object snap points it has rested on.</source>
-        <translation type="unfinished">Rastrear el cursor por trayectorias que pasan por los puntos de referencia a objetos sobre los que se ha detenido.</translation>
+        <translation>Spåra markören längs vägar genom objektfångstpunkter som den har stannat vid.</translation>
     </message>
     <message>
         <source>Track the cursor along the polar angles (the dropdown sets the increment).</source>
-        <translation type="unfinished">Rastrear el cursor por los ángulos polares (la lista desplegable define el incremento).</translation>
+        <translation>Spåra markören längs de polära vinklarna (listrutan anger steget).</translation>
     </message>
     <message>
         <source>Trim</source>
-        <translation type="unfinished">Recortar</translation>
+        <translation>Trimma</translation>
     </message>
     <message>
         <source>Trim everything crossing a cutting edge on one side of it.</source>
-        <translation type="unfinished">Recortar todo lo que cruza una arista de corte por uno de sus lados.</translation>
+        <translation>Trimma allt som korsar en skärkant på ena sidan om den.</translation>
     </message>
     <message>
         <source>Trim objects to meet the edges of other objects.</source>
-        <translation type="unfinished">Recortar objetos para que coincidan con las aristas de otros objetos.</translation>
+        <translation>Trimma objekt så att de möter andra objekts kanter.</translation>
     </message>
     <message>
         <source>Try the current block in a temporary session without changing its definition.</source>
-        <translation type="unfinished">Probar el bloque actual en una sesión temporal sin cambiar su definición.</translation>
+        <translation>Prova det aktuella blocket i en tillfällig session utan att ändra definitionen.</translation>
     </message>
     <message>
         <source>Turn All Layers On</source>
-        <translation type="unfinished">Activar todas las capas</translation>
+        <translation>Slå på alla lager</translation>
     </message>
     <message>
         <source>Turn back on the layers the last LAYISO turned off.</source>
-        <translation type="unfinished">Volver a activar las capas que desactivó el último LAYISO.</translation>
+        <translation>Slå på lagren som det senaste LAYISO stängde av.</translation>
     </message>
     <message>
         <source>Turn off every layer but those of the selected objects.</source>
-        <translation type="unfinished">Desactivar todas las capas salvo las de los objetos designados.</translation>
+        <translation>Stäng av alla lager utom dem som de valda objekten ligger på.</translation>
     </message>
     <message>
         <source>Turn off the layer of each object picked.</source>
-        <translation type="unfinished">Desactivar la capa de cada objeto designado.</translation>
+        <translation>Stäng av lagret för varje valt objekt.</translation>
     </message>
     <message>
         <source>Turn on every layer.</source>
-        <translation type="unfinished">Activar todas las capas.</translation>
+        <translation>Slå på alla lager.</translation>
     </message>
     <message>
         <source>Turn orthogonal drawing on or off (F8).</source>
-        <translation type="unfinished">Activar o desactivar el dibujo ortogonal (F8).</translation>
+        <translation>Slå på eller av ortogonal ritning (F8).</translation>
     </message>
     <message>
         <source>Turn text into polylines: the strokes of its letters, or their outlines in a TrueType font.</source>
-        <translation type="unfinished">Convertir texto en polilíneas: los trazos de sus letras, o sus contornos en un tipo de letra TrueType.</translation>
+        <translation>Gör om text till polylinjer: bokstävernas streck eller deras konturer i ett TrueType-teckensnitt.</translation>
     </message>
     <message>
         <source>Turn the frames of wipeouts and images off, or on again.</source>
-        <translation type="unfinished">Desactivar los marcos de coberturas e imágenes, o activarlos de nuevo.</translation>
+        <translation>Stäng av eller slå på ramar för täckningsytor och bilder.</translation>
     </message>
     <message>
         <source>Two: Horizontal</source>
-        <translation type="unfinished">Dos: horizontal</translation>
+        <translation>Två: vågrätt</translation>
     </message>
     <message>
         <source>Two: Vertical</source>
-        <translation type="unfinished">Dos: vertical</translation>
+        <translation>Två: lodrätt</translation>
     </message>
     <message>
         <source>UCS</source>
-        <translation type="unfinished">SCP</translation>
+        <translation>UCS</translation>
     </message>
     <message>
         <source>UCS
 Icon</source>
-        <translation type="unfinished">Icono
-SCP</translation>
+        <translation>UCS-
+ikon</translation>
     </message>
     <message>
         <source>Ungroup</source>
-        <translation type="unfinished">Desagrupar</translation>
+        <translation>Dela upp grupp</translation>
     </message>
     <message>
         <source>Union</source>
-        <translation type="unfinished">Unión</translation>
+        <translation>Union</translation>
     </message>
     <message>
         <source>Unisolate</source>
-        <translation type="unfinished">Desaislar</translation>
+        <translation>Återställ isolering</translation>
     </message>
     <message>
         <source>Unload</source>
-        <translation type="unfinished">Descargar</translation>
+        <translation>Läs ur</translation>
     </message>
     <message>
         <source>Unlock</source>
-        <translation type="unfinished">Desbloquear</translation>
+        <translation>Lås upp</translation>
     </message>
     <message>
         <source>Unlock the layer of the object picked.</source>
-        <translation type="unfinished">Desbloquear la capa del objeto designado.</translation>
+        <translation>Lås upp lagret för det valda objektet.</translation>
     </message>
     <message>
         <source>Update Fields</source>
-        <translation type="unfinished">Actualizar campos</translation>
+        <translation>Uppdatera fält</translation>
     </message>
     <message>
         <source>Upload to Source</source>
-        <translation type="unfinished">Cargar en el origen</translation>
+        <translation>Ladda upp till källa</translation>
     </message>
     <message>
         <source>User
 Interface</source>
-        <translation type="unfinished">Interfaz de
-usuario</translation>
+        <translation>Användar-
+gränssnitt</translation>
     </message>
     <message>
         <source>Utilities</source>
-        <translation type="unfinished">Utilidades</translation>
+        <translation>Verktyg</translation>
     </message>
     <message>
         <source>View</source>
-        <translation type="unfinished">Vista</translation>
+        <translation>Visa</translation>
     </message>
     <message>
         <source>View Manager</source>
@@ -15248,19 +15248,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Take in the dimension styles of a file DIMEX wrote.</source>
-        <translation type="unfinished">Incorporar los estilos de cota de un archivo escrito por DIMEX.</translation>
+        <translation>Läs in måttstilarna från en fil som DIMEX skrev.</translation>
     </message>
     <message>
         <source>Take regions away from others.</source>
-        <translation type="unfinished">Quita unas regiones de otras.</translation>
+        <translation>Subtrahera regioner från andra.</translation>
     </message>
     <message>
         <source>Take the drawing to another unit, scaling its objects to match.</source>
-        <translation type="unfinished">Pasar el dibujo a otra unidad, cambiando la escala de sus objetos en consecuencia.</translation>
+        <translation>Byt enhet för ritningen och skala objekten så att de passar.</translation>
     </message>
     <message>
         <source>Take the text overrides off dimensions so they show their measurements again.</source>
-        <translation type="unfinished">Quitar las modificaciones de texto de las cotas para que vuelvan a mostrar sus medidas.</translation>
+        <translation>Ta bort ersättningstexterna på måttsättningarna så att de visar sina mått igen.</translation>
     </message>
     <message>
         <source>Tangent set.</source>
@@ -15328,7 +15328,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Text styles at the command line: name, font, height, width factor and oblique angle.</source>
-        <translation type="unfinished">Estilos de texto en la línea de comandos: nombre, tipo de letra, altura, factor de anchura y ángulo de oblicuidad.</translation>
+        <translation>Textstilar på kommandoraden: namn, teckensnitt, höjd, breddfaktor och snedställningsvinkel.</translation>
     </message>
     <message>
         <source>Text styles:</source>
@@ -15412,11 +15412,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Thaw every layer.</source>
-        <translation type="unfinished">Reutilizar todas las capas.</translation>
+        <translation>Tina alla lager.</translation>
     </message>
     <message>
         <source>The 3D object snaps: 2 vertex, 4 midpoint on edge, 8 centre of face, 16 knot, 32 perpendicular, 64 nearest to face; 1 all off (F4).</source>
-        <translation type="unfinished">Las referencias a objetos 3D: 2 vértice, 4 punto medio de arista, 8 centro de cara, 16 nodo, 32 perpendicular, 64 cercano a cara; 1 todas desactivadas (F4).</translation>
+        <translation>Objektfångst i 3D: 2 hörnpunkt, 4 kantmittpunkt, 8 ytcentrum, 16 knut, 32 vinkelrätt, 64 närmast ytan, 1 alla av (F4).</translation>
     </message>
     <message>
         <source>The Block Editor is not open (BEDIT first).</source>
@@ -15436,15 +15436,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The Linetype Manager: the linetypes, the current one, the linetype scales, and Load... from a .lin file.</source>
-        <translation type="unfinished">El Administrador de tipos de línea: los tipos de línea, el actual, las escalas de tipo de línea y Cargar... desde un archivo .lin.</translation>
+        <translation>Linjetypshanteraren: linjetyperna, den aktuella typen, deras skalor och Load... från en .lin-fil.</translation>
     </message>
     <message>
         <source>The Parameters Manager: named values and expressions behind the dimensional constraints.</source>
-        <translation type="unfinished">El Administrador de parámetros: los valores con nombre y las expresiones de las restricciones por cota.</translation>
+        <translation>Parameterhanteraren: namngivna värden och uttryck bakom måttbegränsningarna.</translation>
     </message>
     <message>
         <source>The PolarSnap distance.</source>
-        <translation type="unfinished">La distancia de PolarSnap.</translation>
+        <translation>Avståndet för PolarSnap.</translation>
     </message>
     <message>
         <source>The angle &quot;%1&quot; must be less than 180.</source>
@@ -15452,15 +15452,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The annotation scale: annotative text, dimensions and symbols are sized for it.</source>
-        <translation type="unfinished">La escala de anotación: los textos, cotas y símbolos anotativos toman su tamaño de ella.</translation>
+        <translation>Annoteringsskalan: annotativ text, måttsättningar och symboler anpassas till den.</translation>
     </message>
     <message>
         <source>The area and perimeter of an object or of picked points (Arc, Length, Undo), with Add and Subtract running totals.</source>
-        <translation type="unfinished">El área y el perímetro de un objeto o de puntos designados (Arco, Longitud, desHacer), con totales acumulados al Añadir y Sustraer.</translation>
+        <translation>Arean och omkretsen för ett objekt eller valda punkter (Arc, Length, Undo), med löpande summor för Add och Subtract.</translation>
     </message>
     <message>
         <source>The area, perimeter, bounding box, centroid, moments of inertia and radii of gyration of closed shapes.</source>
-        <translation type="unfinished">El área, el perímetro, el rectángulo delimitador, el centroide, los momentos de inercia y los radios de giro de formas cerradas.</translation>
+        <translation>Area, omkrets, begränsningsruta, tyngdpunkt, tröghetsmoment och tröghetsradier för slutna former.</translation>
     </message>
     <message>
         <source>The array would have more than %1 objects.</source>
@@ -15500,11 +15500,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The block&apos;s visibility states at the command line.</source>
-        <translation type="unfinished">Los estados de visibilidad del bloque en la línea de comandos.</translation>
+        <translation>Blockets synlighetstillstånd på kommandoraden.</translation>
     </message>
     <message>
         <source>The block&apos;s visibility states: make, rename, order and delete them.</source>
-        <translation type="unfinished">Los estados de visibilidad del bloque: crearlos, renombrarlos, ordenarlos y eliminarlos.</translation>
+        <translation>Blockets synlighetstillstånd: skapa, byt namn på, ordna och ta bort dem.</translation>
     </message>
     <message>
         <source>The boundary must have an area and not cross itself.</source>
@@ -15512,7 +15512,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The calculator palette: a number pad, scientific functions and unit conversion.</source>
-        <translation type="unfinished">La paleta de la calculadora: teclado numérico, funciones científicas y conversión de unidades.</translation>
+        <translation>Kalkylatorpaletten: siffertangenter, vetenskapliga funktioner och enhetsomvandling.</translation>
     </message>
     <message>
         <source>The clipboard&apos;s drawing could not be read.</source>
@@ -15524,27 +15524,27 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The colour new objects take, on the command line.</source>
-        <translation type="unfinished">El color de los objetos nuevos, en la línea de comandos.</translation>
+        <translation>Färgen nya objekt får, på kommandoraden.</translation>
     </message>
     <message>
         <source>The colour new objects take: BYLAYER, BYBLOCK, a colour number or name.</source>
-        <translation type="unfinished">El color de los objetos nuevos: BYLAYER, BYBLOCK, un número o un nombre de color.</translation>
+        <translation>Färgen nya objekt får: BYLAYER, BYBLOCK, färgnummer eller namn.</translation>
     </message>
     <message>
         <source>The colour new objects take: the Select Color window.</source>
-        <translation type="unfinished">El color de los objetos nuevos: la ventana Seleccionar color.</translation>
+        <translation>Färgen nya objekt får: fönstret Välj färg.</translation>
     </message>
     <message>
         <source>The colour of a grip picked, an AutoCAD colour number (1 to 255).</source>
-        <translation type="unfinished">El color de un pinzamiento seleccionado, un número de color de AutoCAD (de 1 a 255).</translation>
+        <translation>Färgen för ett valt grepp, ett AutoCAD-färgnummer (1 till 255).</translation>
     </message>
     <message>
         <source>The colour of a grip under the cursor, an AutoCAD colour number (1 to 255).</source>
-        <translation type="unfinished">El color de un pinzamiento bajo el cursor, un número de color de AutoCAD (de 1 a 255).</translation>
+        <translation>Färgen för ett grepp under markören, ett AutoCAD-färgnummer (1 till 255).</translation>
     </message>
     <message>
         <source>The colour of the grips, an AutoCAD colour number (1 to 255).</source>
-        <translation type="unfinished">El color de los pinzamientos, un número de color de AutoCAD (de 1 a 255).</translation>
+        <translation>Greppens färg, ett AutoCAD-färgnummer (1 till 255).</translation>
     </message>
     <message>
         <source>The command reference: https://github.com/MusaCAD/MusaCAD/blob/main/docs/COMMANDS.md</source>
@@ -15584,7 +15584,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The current time, the drawing&apos;s creation and last-saved times, the total editing time and the elapsed timer.</source>
-        <translation type="unfinished">La hora actual, las horas de creación y del último guardado del dibujo, el tiempo total de edición y el cronómetro.</translation>
+        <translation>Aktuell tid, ritningens tid för skapande och senaste sparande, total redigeringstid och förfluten tid.</translation>
     </message>
     <message>
         <source>The current view is not available here.</source>
@@ -15596,7 +15596,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The current workspace.</source>
-        <translation type="unfinished">El espacio de trabajo actual.</translation>
+        <translation>Den aktuella arbetsytan.</translation>
     </message>
     <message>
         <source>The dimension selected is not a linear, aligned, ordinate or angular dimension.</source>
@@ -15604,7 +15604,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The distance OFFSET offers; a negative value offers Through.</source>
-        <translation type="unfinished">La distancia que propone OFFSET; un valor negativo propone Punto a atravesar.</translation>
+        <translation>Avståndet som OFFSET föreslår. Ett negativt värde föreslår Through.</translation>
     </message>
     <message>
         <source>The drawing changed while the module worked. Nothing was changed.</source>
@@ -15636,19 +15636,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The drawing seen from above, its extents in view.</source>
-        <translation type="unfinished">El dibujo visto desde arriba, con toda su extensión a la vista.</translation>
+        <translation>Ritningen sedd uppifrån med hela dess utsträckning i vyn.</translation>
     </message>
     <message>
         <source>The drawing unit blocks and images are scaled to on insertion (0 unitless, 4 millimeters, 1 inches ...).</source>
-        <translation type="unfinished">La unidad de dibujo a la que se ajusta la escala de bloques e imágenes al insertarlos (0 sin unidades, 4 milímetros, 1 pulgadas ...).</translation>
+        <translation>Ritningsenheten som block och bilder skalas till vid infogning (0 enhetslös, 4 millimeter, 1 tum …).</translation>
     </message>
     <message>
         <source>The drawing&apos;s limits, and whether points outside them are refused.</source>
-        <translation type="unfinished">Los límites del dibujo, y si se rechazan los puntos fuera de ellos.</translation>
+        <translation>Ritningens gränser och om punkter utanför dem avvisas.</translation>
     </message>
     <message>
         <source>The drawing&apos;s object count, extents, drafting modes and current settings.</source>
-        <translation type="unfinished">El número de objetos del dibujo, su extensión, los modos de dibujo y los parámetros actuales.</translation>
+        <translation>Ritningens objektantal, utsträckning, ritlägen och aktuella inställningar.</translation>
     </message>
     <message>
         <source>The drawing&apos;s own files are in that folder: choose another one.</source>
@@ -15656,7 +15656,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The drawing&apos;s properties: title, subject, author, keywords, comments and custom fields, with its statistics.</source>
-        <translation type="unfinished">Las propiedades del dibujo: título, asunto, autor, palabras clave, comentarios y campos personalizados, con sus estadísticas.</translation>
+        <translation>Ritningens egenskaper: titel, ämne, författare, nyckelord, kommentarer och anpassade fält, samt statistik.</translation>
     </message>
     <message>
         <source>The end point must lie past the start of the text.</source>
@@ -15664,7 +15664,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The fields a grip&apos;s stretch shows: 1 the resulting length, 2 the length change, 4 the absolute angle, 8 the angle change, 16 an arc&apos;s radius (31).</source>
-        <translation type="unfinished">Los campos que muestra el estirado de un pinzamiento: 1 la longitud resultante, 2 el cambio de longitud, 4 el ángulo absoluto, 8 el cambio de ángulo, 16 el radio de un arco (31).</translation>
+        <translation>Fälten som visas när ett grepp sträcks: 1 resulterande längd, 2 längdändring, 4 absolut vinkel, 8 vinkeländring, 16 en båges radie (31).</translation>
     </message>
     <message>
         <source>The files are too large for one ZIP file: choose a folder.</source>
@@ -15684,7 +15684,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The height TEXT offers for new text.</source>
-        <translation type="unfinished">La altura que propone TEXT para el texto nuevo.</translation>
+        <translation>Höjden som TEXT föreslår för ny text.</translation>
     </message>
     <message>
         <source>The image is outside the drawing&apos;s folder: embedding it instead.</source>
@@ -15692,7 +15692,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The isometric plane: Left, Top or Right (F5 cycles them).</source>
-        <translation type="unfinished">El plano isométrico: Izquierdo, Superior o Derecho (F5 alterna entre ellos).</translation>
+        <translation>Det isometriska planet: Left, Top eller Right (F5 växlar mellan dem).</translation>
     </message>
     <message>
         <source>The items would go more than once around.</source>
@@ -15700,7 +15700,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The layer new dimensions go on; . for the current layer.</source>
-        <translation type="unfinished">La capa en la que se crean las cotas nuevas; . para la capa actual.</translation>
+        <translation>Lagret för nya måttsättningar, . för aktuellt lager.</translation>
     </message>
     <message>
         <source>The lines have no length.</source>
@@ -15708,23 +15708,23 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The linetype new objects take.</source>
-        <translation type="unfinished">El tipo de línea de los objetos nuevos.</translation>
+        <translation>Linjetypen som nya objekt får.</translation>
     </message>
     <message>
         <source>The linetype scale new objects are created with.</source>
-        <translation type="unfinished">La escala de tipo de línea con la que se crean los objetos nuevos.</translation>
+        <translation>Linjetypsskalan som nya objekt skapas med.</translation>
     </message>
     <message>
         <source>The lineweight new objects take, and whether lineweights show: Lineweight Settings.</source>
-        <translation type="unfinished">El grosor de línea de los objetos nuevos, y si se muestran los grosores: Parámetros de grosor de línea.</translation>
+        <translation>Linjetjockleken som nya objekt får och om linjetjocklekar visas: Lineweight Settings.</translation>
     </message>
     <message>
         <source>The lineweight new objects take, on the command line.</source>
-        <translation type="unfinished">El grosor de línea de los objetos nuevos, en la línea de comandos.</translation>
+        <translation>Linjetjockleken som nya objekt får, på kommandoraden.</translation>
     </message>
     <message>
         <source>The lineweight new objects take: -1 ByLayer, -3 Default, or hundredths of a millimetre.</source>
-        <translation type="unfinished">El grosor de línea de los objetos nuevos: -1 ByLayer, -3 Por defecto, o centésimas de milímetro.</translation>
+        <translation>Linjetjockleken som nya objekt får: -1 ByLayer, -3 Default eller hundradels millimeter.</translation>
     </message>
     <message>
         <source>The maximum must be at least the minimum length.</source>
@@ -15736,7 +15736,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The minutes between automatic saves of the drawings with unsaved changes (0 to 600; 0: off).</source>
-        <translation type="unfinished">Los minutos entre guardados automáticos de los dibujos con cambios sin guardar (de 0 a 600; 0: desactivado).</translation>
+        <translation>Minuter mellan automatiska sparningar av ritningar med osparade ändringar (0 till 600, 0 av).</translation>
     </message>
     <message>
         <source>The mirror line needs two different points.</source>
@@ -15788,7 +15788,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The pick aperture in pixels (0 to 50).</source>
-        <translation type="unfinished">La abertura de designación en píxeles (de 0 a 50).</translation>
+        <translation>Valrutan i pixlar (0 till 50).</translation>
     </message>
     <message>
         <source>The plot style table %1 is missing or cannot be read. The colors plot as they are.</source>
@@ -15800,7 +15800,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The point display mode and size (PDMODE and PDSIZE).</source>
-        <translation type="unfinished">El modo de visualización y el tamaño de los puntos (PDMODE y PDSIZE).</translation>
+        <translation>Visningsläge och storlek för punkter (PDMODE och PDSIZE).</translation>
     </message>
     <message>
         <source>The point is the origin. Specify another one.</source>
@@ -15808,11 +15808,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The polar tracking increment angle, in degrees.</source>
-        <translation type="unfinished">El ángulo de incremento del rastreo polar, en grados.</translation>
+        <translation>Stegvinkeln för polär spårning i grader.</translation>
     </message>
     <message>
         <source>The radius FILLET uses.</source>
-        <translation type="unfinished">El radio que utiliza FILLET.</translation>
+        <translation>Radien som FILLET använder.</translation>
     </message>
     <message>
         <source>The radius must be greater than zero.</source>
@@ -15820,7 +15820,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The running object snaps as a bit sum (1 END, 2 MID, 4 CEN, 8 NOD, 16 QUA, 32 INT, ...).</source>
-        <translation type="unfinished">Las referencias a objetos activas como suma de bits (1 END, 2 MID, 4 CEN, 8 NOD, 16 QUA, 32 INT, ...).</translation>
+        <translation>Löpande objektfångst som bitsumma (1 END, 2 MID, 4 CEN, 8 NOD, 16 QUA, 32 INT, …).</translation>
     </message>
     <message>
         <source>The selected viewports do not form a rectangle.</source>
@@ -15832,15 +15832,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The size of a grip, in pixels from its centre to its edge (1 to 255).</source>
-        <translation type="unfinished">El tamaño de un pinzamiento, en píxeles desde el centro hasta el borde (de 1 a 255).</translation>
+        <translation>Ett grepps storlek i pixlar från mitten till kanten (1 till 255).</translation>
     </message>
     <message>
         <source>The size of point markers: in drawing units, or 0 or less for a size on screen.</source>
-        <translation type="unfinished">El tamaño de los marcadores de punto: en unidades de dibujo, o 0 o menos para un tamaño en pantalla.</translation>
+        <translation>Punktmarkeringarnas storlek i ritningsenheter, eller 0 eller mindre för en storlek på skärmen.</translation>
     </message>
     <message>
         <source>The snap type: 0 the snap grid, 1 PolarSnap.</source>
-        <translation type="unfinished">El tipo de forzcursor: 0 la rejilla de forzcursor, 1 PolarSnap.</translation>
+        <translation>Fästningstypen: 0 fästningsrutnätet, 1 PolarSnap.</translation>
     </message>
     <message>
         <source>The spline could not be converted.</source>
@@ -15848,7 +15848,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The straight pieces a segment of a spline-fit polyline is drawn with (PEDIT Spline).</source>
-        <translation type="unfinished">Los tramos rectos con los que se dibuja cada segmento de una polilínea ajustada a spline (PEDIT Spline).</translation>
+        <translation>De raka segment som ett segment i en splineanpassad polylinje ritas med (PEDIT Spline).</translation>
     </message>
     <message>
         <source>The style is annotative.</source>
@@ -15872,7 +15872,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The transparency new objects take: ByLayer, ByBlock, or 0 to 90 percent.</source>
-        <translation type="unfinished">La transparencia de los objetos nuevos: ByLayer, ByBlock o de 0 a 90 por ciento.</translation>
+        <translation>Genomskinligheten som nya objekt får: ByLayer, ByBlock eller 0 till 90 procent.</translation>
     </message>
     <message>
         <source>The two directions are opposite: no bisector.</source>
@@ -15908,11 +15908,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The units a unitless drawing inserted or attached is taken to be in.</source>
-        <translation type="unfinished">Las unidades en las que se considera un dibujo sin unidades insertado o enlazado.</translation>
+        <translation>Enheten som en enhetslös ritning som infogas eller bifogas antas ha.</translation>
     </message>
     <message>
         <source>The units this drawing is taken to be in, when it is unitless, for inserts and xrefs.</source>
-        <translation type="unfinished">Las unidades en las que se considera este dibujo, cuando no tiene unidades, para inserciones y refX.</translation>
+        <translation>Enheten som denna ritning antas ha när den är enhetslös, för infogningar och externa referenser.</translation>
     </message>
     <message>
         <source>The upper right corner must be above and to the right of the lower left.</source>
@@ -15936,7 +15936,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>The width new polylines start with.</source>
-        <translation type="unfinished">La anchura inicial de las polilíneas nuevas.</translation>
+        <translation>Bredden som nya polylinjer börjar med.</translation>
     </message>
     <message>
         <source>The xrefs are unloaded. XREF Reload with a name loads one again.</source>
@@ -16000,7 +16000,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Tiled model-space viewports: split the current one in 2, 3 or 4; SIngle; Join; Save, Restore, Delete and ? for named configurations.</source>
-        <translation type="unfinished">Ventanas gráficas en mosaico del espacio modelo: dividir la actual en 2, 3 o 4; Única; Juntar; Guardar, Restablecer, Eliminar y ? para las configuraciones con nombre.</translation>
+        <translation>Kaklade visningsrutor i modellutrymmet: dela den aktuella i 2, 3 eller 4, SIngle, Join, samt Save, Restore, Delete och ? för namngivna konfigurationer.</translation>
     </message>
     <message>
         <source>Title: %1
@@ -16038,11 +16038,11 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Trim everything crossing a cutting edge on one side of it.</source>
-        <translation type="unfinished">Recortar todo lo que cruza una arista de corte por uno de sus lados.</translation>
+        <translation>Trimma allt som korsar en skärkant på ena sidan om den.</translation>
     </message>
     <message>
         <source>Trim objects to meet the edges of other objects.</source>
-        <translation type="unfinished">Recortar objetos para que coincidan con las aristas de otros objetos.</translation>
+        <translation>Trimma objekt så att de möter andra objekts kanter.</translation>
     </message>
     <message>
         <source>Trim: a circle needs two crossing edges to trim between.</source>
@@ -16102,7 +16102,7 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Try the current block in a temporary session without changing its definition.</source>
-        <translation type="unfinished">Probar el bloque actual en una sesión temporal sin cambiar su definición.</translation>
+        <translation>Prova det aktuella blocket i en tillfällig session utan att ändra definitionen.</translation>
     </message>
     <message>
         <source>Turn adaptive behavior on [Yes/No] &lt;</source>
@@ -16118,31 +16118,31 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Turn back on the layers the last LAYISO turned off.</source>
-        <translation type="unfinished">Volver a activar las capas que desactivó el último LAYISO.</translation>
+        <translation>Slå på lagren som det senaste LAYISO stängde av.</translation>
     </message>
     <message>
         <source>Turn off every layer but those of the selected objects.</source>
-        <translation type="unfinished">Desactivar todas las capas salvo las de los objetos designados.</translation>
+        <translation>Stäng av alla lager utom dem som de valda objekten ligger på.</translation>
     </message>
     <message>
         <source>Turn off the layer of each object picked.</source>
-        <translation type="unfinished">Desactivar la capa de cada objeto designado.</translation>
+        <translation>Stäng av lagret för varje valt objekt.</translation>
     </message>
     <message>
         <source>Turn on every layer.</source>
-        <translation type="unfinished">Activar todas las capas.</translation>
+        <translation>Slå på alla lager.</translation>
     </message>
     <message>
         <source>Turn orthogonal drawing on or off (F8).</source>
-        <translation type="unfinished">Activar o desactivar el dibujo ortogonal (F8).</translation>
+        <translation>Slå på eller av ortogonal ritning (F8).</translation>
     </message>
     <message>
         <source>Turn text into polylines: the strokes of its letters, or their outlines in a TrueType font.</source>
-        <translation type="unfinished">Convertir texto en polilíneas: los trazos de sus letras, o sus contornos en un tipo de letra TrueType.</translation>
+        <translation>Gör om text till polylinjer: bokstävernas streck eller deras konturer i ett TrueType-teckensnitt.</translation>
     </message>
     <message>
         <source>Turn the frames of wipeouts and images off, or on again.</source>
-        <translation type="unfinished">Desactivar los marcos de coberturas e imágenes, o activarlos de nuevo.</translation>
+        <translation>Stäng av eller slå på ramar för täckningsytor och bilder.</translation>
     </message>
     <message>
         <source>Type = </source>
@@ -16258,7 +16258,7 @@ Base de hipervínculo: %6</translation>
     </message>
     <message>
         <source>Unlock the layer of the object picked.</source>
-        <translation type="unfinished">Desbloquear la capa del objeto designado.</translation>
+        <translation>Lås upp lagret för det valda objektet.</translation>
     </message>
     <message>
         <source>Unsupported file format version %1.</source>
@@ -18238,7 +18238,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Text</source>
-        <translation type="unfinished">Texto</translation>
+        <translation>Text</translation>
     </message>
     <message>
         <source>When the text does not fit between the extension lines:</source>
@@ -20549,7 +20549,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Tool Palettes</source>
-        <translation type="unfinished">Paletas de herramientas</translation>
+        <translation>Verktygspaletter</translation>
     </message>
     <message>
         <source>Hatches and Fills</source>
@@ -20763,7 +20763,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Text Style</source>
-        <translation type="unfinished">Estilo de texto</translation>
+        <translation>Textstil</translation>
     </message>
     <message>
         <source>0: the height is asked for each text.</source>
@@ -21999,7 +21999,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Text Editor</source>
-        <translation type="unfinished">Editor de texto</translation>
+        <translation>Textredigerare</translation>
     </message>
     <message>
         <source>Font</source>
