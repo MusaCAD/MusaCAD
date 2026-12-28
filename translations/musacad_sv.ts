@@ -10226,11 +10226,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Match INSUNITS to drawing units? [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">¿Igualar INSUNITS a las unidades del dibujo? [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>Anpassa INSUNITS till ritningsenheterna? [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>Match case [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">¿Coincidir mayúsculas y minúsculas? [Sí/No] &lt;No&gt;: </translation>
+        <translation>Matcha skiftläge [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Measure Distance, Radius, Angle, ARea or Volume, or click objects in Quick mode.</source>
@@ -10242,31 +10242,31 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Measure: no curve under the pick.</source>
-        <translation type="unfinished">Graduar: no hay ninguna curva en el punto designado.</translation>
+        <translation>Mät: ingen kurva under markören.</translation>
     </message>
     <message>
         <source>Measure: the segment length is longer than the curve.</source>
-        <translation type="unfinished">Graduar: la longitud del segmento es mayor que la curva.</translation>
+        <translation>Mät: segmentlängden är större än kurvans längd.</translation>
     </message>
     <message>
         <source>Measure: the segment length must be positive.</source>
-        <translation type="unfinished">Graduar: la longitud del segmento debe ser positiva.</translation>
+        <translation>Mät: segmentlängden måste vara positiv.</translation>
     </message>
     <message>
         <source>Measured: </source>
-        <translation type="unfinished">Medido: </translation>
+        <translation>Mätt: </translation>
     </message>
     <message>
         <source>Measured: %1 blocks placed.</source>
-        <translation type="unfinished">Graduado: %1 bloques colocados.</translation>
+        <translation>Mätt: %1 block placerade.</translation>
     </message>
     <message>
         <source>Measured: %1 points placed.</source>
-        <translation type="unfinished">Graduado: %1 puntos colocados.</translation>
+        <translation>Mätt: %1 punkter placerade.</translation>
     </message>
     <message>
         <source>Measurement scale factor</source>
-        <translation type="unfinished">Factor de escala de medida</translation>
+        <translation>Mätskalfaktor</translation>
     </message>
     <message>
         <source>Merge layers: their objects moved to a target layer.</source>
@@ -10278,27 +10278,27 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Merged Cross</source>
-        <translation type="unfinished">Cruz fusionada</translation>
+        <translation>Sammanfogat kors</translation>
     </message>
     <message>
         <source>Merged Tee</source>
-        <translation type="unfinished">T fusionada</translation>
+        <translation>Sammanfogad T-koppling</translation>
     </message>
     <message>
         <source>Merged cross made.</source>
-        <translation type="unfinished">Cruz fusionada creada.</translation>
+        <translation>Sammanfogat kors skapat.</translation>
     </message>
     <message>
         <source>Merged tee made.</source>
-        <translation type="unfinished">T fusionada creada.</translation>
+        <translation>Sammanfogad T-koppling skapad.</translation>
     </message>
     <message>
         <source>Minimum arc length: %1   Maximum arc length: %2   Style: %3   Type: %4</source>
-        <translation type="unfinished">Longitud de arco mínima: %1   Longitud de arco máxima: %2   Estilo: %3   Tipo: %4</translation>
+        <translation>Minsta båglängd: %1   Största båglängd: %2   Stil: %3   Typ: %4</translation>
     </message>
     <message>
         <source>PDMODE=%1  PDSIZE=%2</source>
-        <translation type="unfinished">PDMODE=%1  PDSIZE=%2</translation>
+        <translation>PDMODE=%1  PDSIZE=%2</translation>
     </message>
     <message>
         <source>Plot every sheet found by its frame, from the command line: what to look for and the PDF or folder.</source>
@@ -10310,27 +10310,27 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Plotted %1 sheet to %2.</source>
-        <translation type="unfinished">Se trazó %1 hoja en %2.</translation>
+        <translation>Plottade %1 blad till %2.</translation>
     </message>
     <message>
         <source>Plotted %1 sheets to %2.</source>
-        <translation type="unfinished">Se trazaron %1 hojas en %2.</translation>
+        <translation>Plottade %1 blad till %2.</translation>
     </message>
     <message>
         <source>Polar array created: %1 copies.%2</source>
-        <translation type="unfinished">Matriz polar creada: %1 copias.%2</translation>
+        <translation>Polär matris skapad: %1 kopior.%2</translation>
     </message>
     <message>
         <source>Polar array created: %1 items, %2 rows.</source>
-        <translation type="unfinished">Matriz polar creada: %1 elementos, %2 filas.</translation>
+        <translation>Polär matris skapad: %1 objekt, %2 rader.</translation>
     </message>
     <message>
         <source>Polar array created: %1 items.</source>
-        <translation type="unfinished">Matriz polar creada: %1 elementos.</translation>
+        <translation>Polär matris skapad: %1 objekt.</translation>
     </message>
     <message>
         <source>Region created. Area = %1,  Perimeter = %2</source>
-        <translation type="unfinished">Región creada. Área = %1,  Perímetro = %2</translation>
+        <translation>Region skapad. Area = %1,  Omkrets = %2</translation>
     </message>
     <message>
         <source>Specify height of text or [Annotative] &lt;</source>
@@ -10350,27 +10350,27 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Viewport aligned: scale %1.</source>
-        <translation type="unfinished">Ventana gráfica alineada: escala %1.</translation>
+        <translation>Visningsport justerad: skala %1.</translation>
     </message>
     <message>
         <source>Mirrored (source erased).</source>
-        <translation type="unfinished">Simetría aplicada (original borrado).</translation>
+        <translation>Speglat (källan raderad).</translation>
     </message>
     <message>
         <source>An object is on a locked layer (%1). Nothing was changed.</source>
-        <translation type="unfinished">Un objeto está en una capa bloqueada (%1). No se ha cambiado nada.</translation>
+        <translation>Ett objekt ligger på ett låst lager (%1). Inget ändrades.</translation>
     </message>
     <message>
         <source>Another drawing is in front now. Nothing was changed.</source>
-        <translation type="unfinished">Ahora hay otro dibujo delante. No se ha cambiado nada.</translation>
+        <translation>En annan ritning är nu främst. Inget ändrades.</translation>
     </message>
     <message>
         <source>Enter DXF version [R12/2000/2004/2007/2010/2013/2018] &lt;2000&gt;: </source>
-        <translation type="unfinished">Indique la versión de DXF [R12/2000/2004/2007/2010/2013/2018] &lt;2000&gt;: </translation>
+        <translation>Ange DXF-version [R12/2000/2004/2007/2010/2013/2018] &lt;2000&gt;: </translation>
     </message>
     <message>
         <source>Extract from [Drawing/Selection/Properties] &lt;Drawing&gt;: </source>
-        <translation type="unfinished">Extraer de [Dibujo/Selección/Propiedades] &lt;Dibujo&gt;: </translation>
+        <translation>Extrahera från [Drawing/Selection/Properties] &lt;Drawing&gt;: </translation>
     </message>
     <message>
         <source>Install, see and remove modules, which add commands for one kind of work.</source>
@@ -10378,7 +10378,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>MASSPROP: select regions or closed objects (circles, closed polylines, ellipses or closed splines).</source>
-        <translation type="unfinished">MASSPROP: seleccione regiones u objetos cerrados (círculos, polilíneas, elipses o splines cerradas).</translation>
+        <translation>MASSPROP: välj regioner eller slutna objekt (cirklar, slutna polylinjer, ellipser eller slutna splines).</translation>
     </message>
     <message>
         <source>Make a center mark or centerline follow a circle, an arc or two lines.</source>
@@ -10398,19 +10398,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Mirrored.</source>
-        <translation type="unfinished">Simetría aplicada.</translation>
+        <translation>Speglat.</translation>
     </message>
     <message>
         <source>Model space</source>
-        <translation type="unfinished">Espacio modelo</translation>
+        <translation>Modellutrymme</translation>
     </message>
     <message>
         <source>Model space through the viewport: what you draw and edit is the model; PSPACE returns to the sheet with the view you leave.</source>
-        <translation type="unfinished">Espacio modelo a través de la ventana gráfica: lo que dibuja y edita es el modelo; PSPACE vuelve al plano con la vista que deje.</translation>
+        <translation>Modellutrymme genom visningsporten. Det du ritar och redigerar tillhör modellen. PSPACE återgår till bladet med den vy du lämnar.</translation>
     </message>
     <message>
         <source>Model space.</source>
-        <translation type="unfinished">Espacio modelo.</translation>
+        <translation>Modellutrymme.</translation>
     </message>
     <message>
         <source>Move or rotate a dimension&apos;s text, or slide it Left, Right or to the Center.</source>
@@ -10450,87 +10450,87 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Moved selection to layer.</source>
-        <translation type="unfinished">Selección desplazada a la capa.</translation>
+        <translation>Markeringen flyttad till lager.</translation>
     </message>
     <message>
         <source>Moved text: 0 with its dimension line, 1 with a leader, 2 alone</source>
-        <translation type="unfinished">Texto desplazado: 0 con su línea de cota, 1 con directriz, 2 solo</translation>
+        <translation>Flyttad text: 0 med måttlinjen, 1 med en hänvisning, 2 ensam</translation>
     </message>
     <message>
         <source>Moved.</source>
-        <translation type="unfinished">Desplazado.</translation>
+        <translation>Flyttat.</translation>
     </message>
     <message>
         <source>Multileader placed.</source>
-        <translation type="unfinished">Directriz múltiple colocada.</translation>
+        <translation>Multihänvisning placerad.</translation>
     </message>
     <message>
         <source>Multileader style %1 added.</source>
-        <translation type="unfinished">Estilo de directriz múltiple %1 añadido.</translation>
+        <translation>Multihänvisningsstil %1 tillagd.</translation>
     </message>
     <message>
         <source>Multileader style %1 already exists.</source>
-        <translation type="unfinished">El estilo de directriz múltiple %1 ya existe.</translation>
+        <translation>Multihänvisningsstil %1 finns redan.</translation>
     </message>
     <message>
         <source>Multileader style %1 cannot be deleted: it is Standard or the current style.</source>
-        <translation type="unfinished">No se puede suprimir el estilo de directriz múltiple %1: es Standard o el estilo actual.</translation>
+        <translation>Multihänvisningsstil %1 kan inte tas bort. Det är Standard eller den aktuella stilen.</translation>
     </message>
     <message>
         <source>Multileader style %1 cannot be deleted: multileaders are drawn with it.</source>
-        <translation type="unfinished">No se puede suprimir el estilo de directriz múltiple %1: hay directrices múltiples dibujadas con él.</translation>
+        <translation>Multihänvisningsstil %1 kan inte tas bort. Den används av multihänvisningar.</translation>
     </message>
     <message>
         <source>Multileader style %1 deleted.</source>
-        <translation type="unfinished">Estilo de directriz múltiple %1 suprimido.</translation>
+        <translation>Multihänvisningsstil %1 borttagen.</translation>
     </message>
     <message>
         <source>Multileader style %1 not found.</source>
-        <translation type="unfinished">No se ha encontrado el estilo de directriz múltiple %1.</translation>
+        <translation>Multihänvisningsstil %1 hittades inte.</translation>
     </message>
     <message>
         <source>Multileader style &quot;%1&quot; changed.</source>
-        <translation type="unfinished">Estilo de directriz múltiple &quot;%1&quot; cambiado.</translation>
+        <translation>Multihänvisningsstil &quot;%1&quot; ändrad.</translation>
     </message>
     <message>
         <source>Multileader style &quot;%1&quot; changed. %2 multileader updated.</source>
-        <translation type="unfinished">Estilo de directriz múltiple &quot;%1&quot; cambiado. %2 directriz múltiple actualizada.</translation>
+        <translation>Multihänvisningsstil &quot;%1&quot; ändrad. %2 multihänvisning uppdaterad.</translation>
     </message>
     <message>
         <source>Multileader style &quot;%1&quot; changed. %2 multileaders updated.</source>
-        <translation type="unfinished">Estilo de directriz múltiple &quot;%1&quot; cambiado. %2 directrices múltiples actualizadas.</translation>
+        <translation>Multihänvisningsstil &quot;%1&quot; ändrad. %2 multihänvisningar uppdaterade.</translation>
     </message>
     <message>
         <source>Multiline cut.</source>
-        <translation type="unfinished">Línea múltiple cortada.</translation>
+        <translation>Flerradslinje klippt.</translation>
     </message>
     <message>
         <source>Multiline style %1 added.</source>
-        <translation type="unfinished">Estilo de línea múltiple %1 añadido.</translation>
+        <translation>Flerradsstil %1 tillagd.</translation>
     </message>
     <message>
         <source>Multiline style %1 cannot be deleted: it is STANDARD, the current style or in use.</source>
-        <translation type="unfinished">No se puede suprimir el estilo de línea múltiple %1: es STANDARD, el estilo actual o está en uso.</translation>
+        <translation>Flerradsstil %1 kan inte tas bort. Den är STANDARD, aktuell eller används.</translation>
     </message>
     <message>
         <source>Multiline style %1 cannot be renamed to &quot;%2&quot;.</source>
-        <translation type="unfinished">No se puede renombrar el estilo de línea múltiple %1 como &quot;%2&quot;.</translation>
+        <translation>Flerradsstil %1 kan inte döpas om till &quot;%2&quot;.</translation>
     </message>
     <message>
         <source>Multiline style %1 changed.</source>
-        <translation type="unfinished">Estilo de línea múltiple %1 cambiado.</translation>
+        <translation>Flerradsstil %1 ändrad.</translation>
     </message>
     <message>
         <source>Multiline style %1 deleted.</source>
-        <translation type="unfinished">Estilo de línea múltiple %1 suprimido.</translation>
+        <translation>Flerradsstil %1 borttagen.</translation>
     </message>
     <message>
         <source>Multiline style %1 not found.</source>
-        <translation type="unfinished">No se ha encontrado el estilo de línea múltiple %1.</translation>
+        <translation>Flerradsstil %1 hittades inte.</translation>
     </message>
     <message>
         <source>Multiline style %1 renamed to &quot;%2&quot;.</source>
-        <translation type="unfinished">Estilo de línea múltiple %1 renombrado como &quot;%2&quot;.</translation>
+        <translation>Flerradsstil %1 omdöpt till &quot;%2&quot;.</translation>
     </message>
     <message>
         <source>Multiline text at the command line, line by line until an empty line.</source>
@@ -10538,31 +10538,31 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Multiline welded.</source>
-        <translation type="unfinished">Línea múltiple soldada.</translation>
+        <translation>Flerradslinjer sammanfogade.</translation>
     </message>
     <message>
         <source>Multilines Edit Tools</source>
-        <translation type="unfinished">Herramientas de edición de líneas múltiples</translation>
+        <translation>Verktyg för redigering av flerradslinjer</translation>
     </message>
     <message>
         <source>Musa CAD</source>
-        <translation type="unfinished">Musa CAD</translation>
+        <translation>Musa CAD</translation>
     </message>
     <message>
         <source>NAVBAR needs the drawing window.</source>
-        <translation type="unfinished">NAVBAR necesita la ventana de dibujo.</translation>
+        <translation>NAVBAR behöver ritningsfönstret.</translation>
     </message>
     <message>
         <source>NEWVIEW needs the drawing window.</source>
-        <translation type="unfinished">NEWVIEW necesita la ventana de dibujo.</translation>
+        <translation>NEWVIEW behöver ritningsfönstret.</translation>
     </message>
     <message>
         <source>NOPLOT record malformed</source>
-        <translation type="unfinished">Registro NOPLOT mal formado</translation>
+        <translation>Ogiltig NOPLOT-post</translation>
     </message>
     <message>
         <source>Name           Description</source>
-        <translation type="unfinished">Nombre         Descripción</translation>
+        <translation>Namn           Beskrivning</translation>
     </message>
     <message>
         <source>Name, change and delete page setups, and choose the one PLOT starts from.</source>
@@ -10570,7 +10570,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Named dimension styles:</source>
-        <translation type="unfinished">Estilos de cota guardados:</translation>
+        <translation>Namngivna måttstilar:</translation>
     </message>
     <message>
         <source>Named layer states at the command line.</source>
@@ -10582,119 +10582,119 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Need at least 2 points to close.</source>
-        <translation type="unfinished">Se necesitan al menos 2 puntos para cerrar.</translation>
+        <translation>Minst 2 punkter krävs för att stänga.</translation>
     </message>
     <message>
         <source>New block has no attributes.</source>
-        <translation type="unfinished">El bloque nuevo no tiene atributos.</translation>
+        <translation>Det nya blocket saknar attribut.</translation>
     </message>
     <message>
         <source>New color [Truecolor]: </source>
-        <translation type="unfinished">Nuevo color [Truecolor]: </translation>
+        <translation>Ny färg [Truecolor]: </translation>
     </message>
     <message>
         <source>New dimensions go on layer &quot;%1&quot;.</source>
-        <translation type="unfinished">Las cotas nuevas van a la capa &quot;%1&quot;.</translation>
+        <translation>Nya mått placeras på lager &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>New dimensions go on the current layer.</source>
-        <translation type="unfinished">Las cotas nuevas van a la capa actual.</translation>
+        <translation>Nya mått placeras på det aktuella lagret.</translation>
     </message>
     <message>
         <source>New drawing.</source>
-        <translation type="unfinished">Dibujo nuevo.</translation>
+        <translation>Ny ritning.</translation>
     </message>
     <message>
         <source>New style.</source>
-        <translation type="unfinished">Estilo nuevo.</translation>
+        <translation>Ny stil.</translation>
     </message>
     <message>
         <source>No %1 found for specified point.</source>
-        <translation type="unfinished">No se ha encontrado %1 para el punto precisado.</translation>
+        <translation>Inget %1 hittades för angiven punkt.</translation>
     </message>
     <message>
         <source>No attribute tagged &quot;%1&quot; on that block.</source>
-        <translation type="unfinished">Ese bloque no tiene ningún atributo con el identificador &quot;%1&quot;.</translation>
+        <translation>Inget attribut med taggen &quot;%1&quot; på blocket.</translation>
     </message>
     <message>
         <source>No base dimension found.</source>
-        <translation type="unfinished">No se ha encontrado ninguna cota base.</translation>
+        <translation>Inget basmått hittades.</translation>
     </message>
     <message>
         <source>No block has attributes.</source>
-        <translation type="unfinished">Ningún bloque tiene atributos.</translation>
+        <translation>Inget block har attribut.</translation>
     </message>
     <message>
         <source>No block named &quot;%1&quot;.</source>
-        <translation type="unfinished">No hay ningún bloque llamado &quot;%1&quot;.</translation>
+        <translation>Inget block med namnet &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>No block of that name has attributes.</source>
-        <translation type="unfinished">Ningún bloque con ese nombre tiene atributos.</translation>
+        <translation>Inget block med det namnet har attribut.</translation>
     </message>
     <message>
         <source>No block reference with attributes there.</source>
-        <translation type="unfinished">Ahí no hay ninguna referencia a bloque con atributos.</translation>
+        <translation>Ingen blockreferens med attribut där.</translation>
     </message>
     <message>
         <source>No block references to extract.</source>
-        <translation type="unfinished">No hay referencias a bloque que extraer.</translation>
+        <translation>Inga blockreferenser att extrahera.</translation>
     </message>
     <message>
         <source>No block references with attributes selected.</source>
-        <translation type="unfinished">No se ha designado ninguna referencia a bloque con atributos.</translation>
+        <translation>Inga blockreferenser med attribut valda.</translation>
     </message>
     <message>
         <source>No block test is open (BTESTBLOCK first).</source>
-        <translation type="unfinished">No hay ninguna prueba de bloque abierta (primero BTESTBLOCK).</translation>
+        <translation>Inget blocktest är öppet. Kör BTESTBLOCK först.</translation>
     </message>
     <message>
         <source>No blocks defined.</source>
-        <translation type="unfinished">No hay bloques definidos.</translation>
+        <translation>Inga block definierade.</translation>
     </message>
     <message>
         <source>No blocks in this drawing.</source>
-        <translation type="unfinished">No hay bloques en este dibujo.</translation>
+        <translation>Inga block i ritningen.</translation>
     </message>
     <message>
         <source>No boundary of the hatch there.</source>
-        <translation type="unfinished">Ahí no hay ningún contorno del sombreado.</translation>
+        <translation>Ingen gräns för skrafferingen där.</translation>
     </message>
     <message>
         <source>No closed boundary found round that point.</source>
-        <translation type="unfinished">No se ha encontrado ningún contorno cerrado alrededor de ese punto.</translation>
+        <translation>Ingen sluten gräns hittades runt den punkten.</translation>
     </message>
     <message>
         <source>No data links in this drawing.</source>
-        <translation type="unfinished">No hay vínculos de datos en este dibujo.</translation>
+        <translation>Inga datalänkar i ritningen.</translation>
     </message>
     <message>
         <source>No dimension found.</source>
-        <translation type="unfinished">No se ha encontrado ninguna cota.</translation>
+        <translation>Inget mått hittades.</translation>
     </message>
     <message>
         <source>No dimension style is called &quot;%1&quot;.</source>
-        <translation type="unfinished">No hay ningún estilo de cota llamado &quot;%1&quot;.</translation>
+        <translation>Ingen måttstil heter &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>No dimensions selected.</source>
-        <translation type="unfinished">No se ha designado ninguna cota.</translation>
+        <translation>Inga mått valda.</translation>
     </message>
     <message>
         <source>No direction to continue from: give a Second pt first.</source>
-        <translation type="unfinished">No hay dirección desde la que continuar: indique antes un Segundo punto.</translation>
+        <translation>Ingen riktning att fortsätta från. Ange först en andra punkt.</translation>
     </message>
     <message>
         <source>No dynamic block changed from its own values was selected.</source>
-        <translation type="unfinished">No se ha designado ningún bloque dinámico cambiado respecto a sus valores propios.</translation>
+        <translation>Inget dynamiskt block som ändrats från sina egna värden valdes.</translation>
     </message>
     <message>
         <source>No editable text there.</source>
-        <translation type="unfinished">Ahí no hay texto editable.</translation>
+        <translation>Ingen redigerbar text där.</translation>
     </message>
     <message>
         <source>No extend</source>
-        <translation type="unfinished">No alargar</translation>
+        <translation>Ingen förlängning</translation>
     </message>
     <message>
         <source>No grips when more objects than this are selected (0: grips however many).</source>
@@ -10702,43 +10702,43 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>No group named &quot;%1&quot;.</source>
-        <translation type="unfinished">No hay ningún grupo llamado &quot;%1&quot;.</translation>
+        <translation>Ingen grupp med namnet &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>No groups defined.</source>
-        <translation type="unfinished">No hay grupos definidos.</translation>
+        <translation>Inga grupper definierade.</translation>
     </message>
     <message>
         <source>No hatch selected.</source>
-        <translation type="unfinished">No se ha designado ningún sombreado.</translation>
+        <translation>Ingen skraffering vald.</translation>
     </message>
     <message>
         <source>No hatch to remove boundaries from: pick an internal point first.</source>
-        <translation type="unfinished">No hay sombreado del que quitar contornos: designe primero un punto interno.</translation>
+        <translation>Ingen skraffering att ta bort gränser från. Välj först en inre punkt.</translation>
     </message>
     <message>
         <source>No hatches to send to the back.</source>
-        <translation type="unfinished">No hay sombreados que enviar detrás.</translation>
+        <translation>Inga skrafferingar att flytta till bakgrunden.</translation>
     </message>
     <message>
         <source>No hidden objects.</source>
-        <translation type="unfinished">No hay objetos ocultos.</translation>
+        <translation>Inga dolda objekt.</translation>
     </message>
     <message>
         <source>No layer named.</source>
-        <translation type="unfinished">No se ha indicado ninguna capa.</translation>
+        <translation>Inget lager med det namnet.</translation>
     </message>
     <message>
         <source>No layer names given.</source>
-        <translation type="unfinished">No se han indicado nombres de capa.</translation>
+        <translation>Inga lagernamn angivna.</translation>
     </message>
     <message>
         <source>No layer states saved.</source>
-        <translation type="unfinished">No hay estados de capas guardados.</translation>
+        <translation>Inga lagertillstånd sparade.</translation>
     </message>
     <message>
         <source>No layers found to delete.</source>
-        <translation type="unfinished">No se han encontrado capas que suprimir.</translation>
+        <translation>Inga lager hittades att ta bort.</translation>
     </message>
     <message>
         <source>No layers found to merge.</source>
@@ -21615,7 +21615,7 @@ flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD<
     </message>
     <message>
         <source>Musa CAD</source>
-        <translation type="unfinished">Musa CAD</translation>
+        <translation>Musa CAD</translation>
     </message>
     <message>
         <source>Use the musacad command in Terminal?
