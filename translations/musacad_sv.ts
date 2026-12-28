@@ -17649,191 +17649,191 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>Rectangular</source>
-        <translation type="unfinished">Rectangular</translation>
+        <translation>Rektangulär</translation>
     </message>
     <message>
         <source>Red</source>
-        <translation type="unfinished">Rojo</translation>
+        <translation>Röd</translation>
     </message>
     <message>
         <source>Regardless of feature size (S)</source>
-        <translation type="unfinished">Independiente del tamaño del elemento (S)</translation>
+        <translation>Oavsett formelementets storlek (S)</translation>
     </message>
     <message>
         <source>Rename...</source>
-        <translation type="unfinished">Renombrar...</translation>
+        <translation>Byt namn ...</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished">Derecha</translation>
+        <translation>Höger</translation>
     </message>
     <message>
         <source>Rotate items</source>
-        <translation type="unfinished">Girar elementos</translation>
+        <translation>Rotera objekt</translation>
     </message>
     <message>
         <source>Rotation (deg)</source>
-        <translation type="unfinished">Rotación (grados)</translation>
+        <translation>Rotation (grader)</translation>
     </message>
     <message>
         <source>Row spacing (Y)</source>
-        <translation type="unfinished">Separación entre filas (Y)</translation>
+        <translation>Radavstånd (Y)</translation>
     </message>
     <message>
         <source>Rows</source>
-        <translation type="unfinished">Filas</translation>
+        <translation>Rader</translation>
     </message>
     <message>
         <source>Scale factor</source>
-        <translation type="unfinished">Factor de escala</translation>
+        <translation>Skalfaktor</translation>
     </message>
     <message>
         <source>Scientific</source>
-        <translation type="unfinished">Científico</translation>
+        <translation>Vetenskaplig</translation>
     </message>
     <message>
         <source>Set Current</source>
-        <translation type="unfinished">Definir actual</translation>
+        <translation>Gör aktuell</translation>
     </message>
     <message>
         <source>Single Line Text</source>
-        <translation type="unfinished">Texto en una línea</translation>
+        <translation>Enradstext</translation>
     </message>
     <message>
         <source>Size X</source>
-        <translation type="unfinished">Tamaño X</translation>
+        <translation>Storlek X</translation>
     </message>
     <message>
         <source>Size Y</source>
-        <translation type="unfinished">Tamaño Y</translation>
+        <translation>Storlek Y</translation>
     </message>
     <message>
         <source>Snap</source>
-        <translation type="unfinished">Forzcursor</translation>
+        <translation>Fångst</translation>
     </message>
     <message>
         <source>Square feet, from inches</source>
-        <translation type="unfinished">Pies cuadrados, a partir de pulgadas</translation>
+        <translation>Kvadratfot, från tum</translation>
     </message>
     <message>
         <source>Square meters, from millimeters</source>
-        <translation type="unfinished">Metros cuadrados, a partir de milímetros</translation>
+        <translation>Kvadratmeter, från millimeter</translation>
     </message>
     <message>
         <source>Start</source>
-        <translation type="unfinished">Inicio</translation>
+        <translation>Start</translation>
     </message>
     <message>
         <source>Start X</source>
-        <translation type="unfinished">X inicial</translation>
+        <translation>Start X</translation>
     </message>
     <message>
         <source>Start Y</source>
-        <translation type="unfinished">Y inicial</translation>
+        <translation>Start Y</translation>
     </message>
     <message>
         <source>Start angle</source>
-        <translation type="unfinished">Ángulo inicial</translation>
+        <translation>Startvinkel</translation>
     </message>
     <message>
         <source>Static</source>
-        <translation type="unfinished">Estático</translation>
+        <translation>Statisk</translation>
     </message>
     <message>
         <source>Straightness</source>
-        <translation type="unfinished">Rectitud</translation>
+        <translation>Räthet</translation>
     </message>
     <message>
         <source>Style</source>
-        <translation type="unfinished">Estilo</translation>
+        <translation>Stil</translation>
     </message>
     <message>
         <source>Surveyor</source>
-        <translation type="unfinished">Topográficas</translation>
+        <translation>Lantmäteri</translation>
     </message>
     <message>
         <source>Symmetry</source>
-        <translation type="unfinished">Simetría</translation>
+        <translation>Symmetri</translation>
     </message>
     <message>
         <source>Table Styles</source>
-        <translation type="unfinished">Estilos de tabla</translation>
+        <translation>Tabellstilar</translation>
     </message>
     <message>
         <source>Tangent</source>
-        <translation type="unfinished">Tangente</translation>
+        <translation>Tangent</translation>
     </message>
     <message>
         <source>Text Styles</source>
-        <translation type="unfinished">Estilos de texto</translation>
+        <translation>Textstilar</translation>
     </message>
     <message>
         <source>Text color</source>
-        <translation type="unfinished">Color del texto</translation>
+        <translation>Textfärg</translation>
     </message>
     <message>
         <source>Text fit</source>
-        <translation type="unfinished">Ajuste del texto</translation>
+        <translation>Textanpassning</translation>
     </message>
     <message>
         <source>Text moved</source>
-        <translation type="unfinished">Texto movido</translation>
+        <translation>Text flyttad</translation>
     </message>
     <message>
         <source>Text override</source>
-        <translation type="unfinished">Modificación de texto</translation>
+        <translation>Åsidosatt text</translation>
     </message>
     <message>
         <source>Text placement</source>
-        <translation type="unfinished">Ubicación del texto</translation>
+        <translation>Textplacering</translation>
     </message>
     <message>
         <source>Text prefix</source>
-        <translation type="unfinished">Prefijo del texto</translation>
+        <translation>Textprefix</translation>
     </message>
     <message>
         <source>Text suffix</source>
-        <translation type="unfinished">Sufijo del texto</translation>
+        <translation>Textsuffix</translation>
     </message>
     <message>
         <source>Thickness</source>
-        <translation type="unfinished">Grosor</translation>
+        <translation>Tjocklek</translation>
     </message>
     <message>
         <source>Thousands, 1,000.00</source>
-        <translation type="unfinished">Millares, 1,000.00</translation>
+        <translation>Tusental, 1 000,00</translation>
     </message>
     <message>
         <source>Title case</source>
-        <translation type="unfinished">Tipo título</translation>
+        <translation>Rubrikformat</translation>
     </message>
     <message>
         <source>Top</source>
-        <translation type="unfinished">Superior</translation>
+        <translation>Överst</translation>
     </message>
     <message>
         <source>Total angle</source>
-        <translation type="unfinished">Ángulo total</translation>
+        <translation>Total vinkel</translation>
     </message>
     <message>
         <source>Total area</source>
-        <translation type="unfinished">Área total</translation>
+        <translation>Total area</translation>
     </message>
     <message>
         <source>Total length</source>
-        <translation type="unfinished">Longitud total</translation>
+        <translation>Total längd</translation>
     </message>
     <message>
         <source>Total runout</source>
-        <translation type="unfinished">Alabeo total</translation>
+        <translation>Totalt kast</translation>
     </message>
     <message>
         <source>Totals</source>
-        <translation type="unfinished">Totales</translation>
+        <translation>Summor</translation>
     </message>
     <message>
         <source>Transparency</source>
-        <translation type="unfinished">Transparencia</translation>
+        <translation>Genomskinlighet</translation>
     </message>
     <message>
         <source>Type</source>
@@ -17841,162 +17841,162 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>Unitless</source>
-        <translation type="unfinished">Sin unidades</translation>
+        <translation>Enhetslös</translation>
     </message>
     <message>
         <source>Upper deviation</source>
-        <translation type="unfinished">Desviación superior</translation>
+        <translation>Övre avvikelse</translation>
     </message>
     <message>
         <source>Uppercase</source>
-        <translation type="unfinished">Mayúsculas</translation>
+        <translation>Versaler</translation>
     </message>
     <message>
         <source>Vertices</source>
-        <translation type="unfinished">Vértices</translation>
+        <translation>Hörnpunkter</translation>
     </message>
     <message>
         <source>Viewport</source>
-        <translation type="unfinished">Ventana gráfica</translation>
+        <translation>Visningsport</translation>
     </message>
     <message>
         <source>White</source>
-        <translation type="unfinished">Blanco</translation>
+        <translation>Vit</translation>
     </message>
     <message>
         <source>Width</source>
-        <translation type="unfinished">Anchura</translation>
+        <translation>Bredd</translation>
     </message>
     <message>
         <source>Width factor</source>
-        <translation type="unfinished">Factor de anchura</translation>
+        <translation>Breddfaktor</translation>
     </message>
     <message>
         <source>Window</source>
-        <translation type="unfinished">Ventana</translation>
+        <translation>Fönster</translation>
     </message>
     <message>
         <source>Windows installer</source>
-        <translation type="unfinished">Instalador de Windows</translation>
+        <translation>Windows-installationsprogram</translation>
     </message>
     <message>
         <source>Yards</source>
-        <translation type="unfinished">Yardas</translation>
+        <translation>Yard</translation>
     </message>
     <message>
         <source>Yellow</source>
-        <translation type="unfinished">Amarillo</translation>
+        <translation>Gul</translation>
     </message>
 </context>
 <context>
     <name>Text</name>
     <message>
         <source>Author and maintainer</source>
-        <translation type="unfinished">Autor y responsable del mantenimiento</translation>
+        <translation>Upphovsperson och underhållare</translation>
     </message>
     <message>
         <source>Contributors</source>
-        <translation type="unfinished">Colaboradores</translation>
+        <translation>Bidragsgivare</translation>
     </message>
     <message>
         <source>Thank you to everyone who sends code, reports problems, writes documentation, translates and supports Musa CAD.</source>
-        <translation type="unfinished">Gracias a todos los que envían código, informan de problemas, escriben documentación, traducen y apoyan Musa CAD.</translation>
+        <translation>Tack till alla som skickar kod, rapporterar problem, skriver dokumentation, översätter och stöder Musa CAD.</translation>
     </message>
     <message>
         <source>Everyone who has contributed</source>
-        <translation type="unfinished">Todos los que han colaborado</translation>
+        <translation>Alla som har bidragit</translation>
     </message>
     <message>
         <source>Take part</source>
-        <translation type="unfinished">Participar</translation>
+        <translation>Delta</translation>
     </message>
     <message>
         <source>Contribute code or a translation</source>
-        <translation type="unfinished">Contribuir con código o una traducción</translation>
+        <translation>Bidra med kod eller en översättning</translation>
     </message>
     <message>
         <source>Support the project</source>
-        <translation type="unfinished">Apoyar el proyecto</translation>
+        <translation>Stöd projektet</translation>
     </message>
     <message>
         <source>Musa CAD uses these programs and libraries. Each has a license of its own.</source>
-        <translation type="unfinished">Musa CAD usa estos programas y bibliotecas. Cada uno tiene su propia licencia.</translation>
+        <translation>Musa CAD använder dessa program och bibliotek. Var och en har en egen licens.</translation>
     </message>
     <message>
         <source>Windows, text, printing and networking</source>
-        <translation type="unfinished">Ventanas, texto, impresión y redes</translation>
+        <translation>Fönster, text, utskrift och nätverk</translation>
     </message>
     <message>
         <source>Open Design Alliance terms</source>
-        <translation type="unfinished">Términos de Open Design Alliance</translation>
+        <translation>Open Design Alliances villkor</translation>
     </message>
     <message>
         <source>Optional and separate: reads and writes DWG</source>
-        <translation type="unfinished">Opcional y aparte: lee y escribe DWG</translation>
+        <translation>Valfritt och separat. Läser och skriver DWG.</translation>
     </message>
     <message>
         <source>Microsoft terms</source>
-        <translation type="unfinished">Términos de Microsoft</translation>
+        <translation>Microsofts villkor</translation>
     </message>
     <message>
         <source>Runs the program</source>
-        <translation type="unfinished">Ejecuta el programa</translation>
+        <translation>Kör programmet</translation>
     </message>
     <message>
         <source>Packages also hold the libraries that Qt itself needs.</source>
-        <translation type="unfinished">Los paquetes incluyen además las bibliotecas que necesita el propio Qt.</translation>
+        <translation>Paketen innehåller också de bibliotek som Qt behöver.</translation>
     </message>
     <message>
         <source>The full list, with licenses</source>
-        <translation type="unfinished">La lista completa, con las licencias</translation>
+        <translation>Hela listan med licenser</translation>
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished">Versión %1</translation>
+        <translation>Version %1</translation>
     </message>
     <message>
         <source>Free and open source 2D CAD for technical, architectural and engineering drawings.</source>
-        <translation type="unfinished">CAD 2D libre y de código abierto para dibujos técnicos, de arquitectura e ingeniería.</translation>
+        <translation>Fri 2D-CAD med öppen källkod för tekniska ritningar, arkitektritningar och ingenjörsritningar.</translation>
     </message>
     <message>
         <source>Documentation</source>
-        <translation type="unfinished">Documentación</translation>
+        <translation>Dokumentation</translation>
     </message>
     <message>
         <source>Source code</source>
-        <translation type="unfinished">Código fuente</translation>
+        <translation>Källkod</translation>
     </message>
     <message>
         <source>Report a problem</source>
-        <translation type="unfinished">Informar de un problema</translation>
+        <translation>Rapportera ett problem</translation>
     </message>
     <message>
         <source>Privacy policy</source>
-        <translation type="unfinished">Política de privacidad</translation>
+        <translation>Integritetspolicy</translation>
     </message>
     <message>
         <source>Terms of use</source>
-        <translation type="unfinished">Condiciones de uso</translation>
+        <translation>Användningsvillkor</translation>
     </message>
     <message>
         <source>Report a security problem</source>
-        <translation type="unfinished">Informar de un problema de seguridad</translation>
+        <translation>Rapportera ett säkerhetsproblem</translation>
     </message>
     <message>
         <source>© 2026 Pranay Kiran, %1&lt;br&gt;GNU LGPL-3.0-or-later</source>
-        <translation type="unfinished">© 2026 Pranay Kiran, %1&lt;br&gt;GNU LGPL-3.0-or-later</translation>
+        <translation>© 2026 Pranay Kiran, %1&lt;br&gt;GNU LGPL-3.0-or-later</translation>
     </message>
     <message>
         <source>Musa CAD contributors</source>
-        <translation type="unfinished">Colaboradores de Musa CAD</translation>
+        <translation>Musa CAD:s bidragsgivare</translation>
     </message>
     <message>
         <source>AutoCAD is a registered trademark of Autodesk, Inc. Musa CAD is an independent project, not affiliated with or endorsed by Autodesk.</source>
-        <translation type="unfinished">AutoCAD es una marca registrada de Autodesk, Inc. Musa CAD es un proyecto independiente, sin afiliación ni respaldo de Autodesk.</translation>
+        <translation>AutoCAD är ett registrerat varumärke som tillhör Autodesk, Inc. Musa CAD är ett oberoende projekt utan koppling till eller godkännande från Autodesk.</translation>
     </message>
     <message>
         <source>Add these lines when you report a problem.</source>
-        <translation type="unfinished">Añada estas líneas cuando informe de un problema.</translation>
+        <translation>Lägg till dessa rader när du rapporterar ett problem.</translation>
     </message>
     <message>
         <source>Copy</source>
@@ -18004,19 +18004,19 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>Copied</source>
-        <translation type="unfinished">Copiado</translation>
+        <translation>Kopierat</translation>
     </message>
     <message>
         <source>Musa CAD is free software. You can use, share and change it under the GNU Lesser General Public License, version 3 or any later version. What you draw with it is yours.</source>
-        <translation type="unfinished">Musa CAD es software libre. Puede usarlo, compartirlo y modificarlo según la Licencia Pública General Reducida de GNU, versión 3 o cualquier versión posterior. Lo que dibuje con él es suyo.</translation>
+        <translation>Musa CAD är fri programvara. Du får använda, dela och ändra den enligt GNU Lesser General Public License, version 3 eller senare. Det du ritar med den tillhör dig.</translation>
     </message>
     <message>
         <source>It comes with no warranty. Check your work, especially dimensions and anything converted from another format, before anyone builds from it, and keep backups.</source>
-        <translation type="unfinished">Se ofrece sin ninguna garantía. Revise su trabajo, sobre todo las cotas y todo lo convertido desde otro formato, antes de que nadie construya a partir de él, y guarde copias de seguridad.</translation>
+        <translation>Programmet tillhandahålls utan garanti. Kontrollera arbetet, särskilt mått och sådant som konverterats från andra format, innan någon bygger efter det. Spara säkerhetskopior.</translation>
     </message>
     <message>
         <source>About Musa CAD</source>
-        <translation type="unfinished">Acerca de Musa CAD</translation>
+        <translation>Om Musa CAD</translation>
     </message>
     <message>
         <source>About</source>
@@ -18024,19 +18024,19 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>Build</source>
-        <translation type="unfinished">Compilación</translation>
+        <translation>Byggversion</translation>
     </message>
     <message>
         <source>Credits</source>
-        <translation type="unfinished">Créditos</translation>
+        <translation>Medverkande</translation>
     </message>
     <message>
         <source>Libraries</source>
-        <translation type="unfinished">Bibliotecas</translation>
+        <translation>Bibliotek</translation>
     </message>
     <message>
         <source>License</source>
-        <translation type="unfinished">Licencia</translation>
+        <translation>Licens</translation>
     </message>
     <message>
         <source>Privacy</source>
@@ -18044,27 +18044,27 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>Visibility States</source>
-        <translation type="unfinished">Estados de visibilidad</translation>
+        <translation>Synlighetstillstånd</translation>
     </message>
     <message>
         <source>Visibility states:</source>
-        <translation type="unfinished">Estados de visibilidad:</translation>
+        <translation>Synlighetstillstånd:</translation>
     </message>
     <message>
         <source>BVHIDE and BVSHOW hide and show objects in the current state.</source>
-        <translation type="unfinished">BVHIDE y BVSHOW ocultan y muestran objetos en el estado actual.</translation>
+        <translation>BVHIDE och BVSHOW döljer och visar objekt i det aktuella tillståndet.</translation>
     </message>
     <message>
         <source>The current state</source>
-        <translation type="unfinished">El estado actual</translation>
+        <translation>Det aktuella tillståndet</translation>
     </message>
     <message>
         <source>New Visibility State</source>
-        <translation type="unfinished">Nuevo estado de visibilidad</translation>
+        <translation>Nytt synlighetstillstånd</translation>
     </message>
     <message>
         <source>Visibility state name:</source>
-        <translation type="unfinished">Nombre del estado de visibilidad:</translation>
+        <translation>Namn på synlighetstillstånd:</translation>
     </message>
     <message>
         <source>VisibilityState%1</source>
@@ -18234,7 +18234,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Text placement</source>
-        <translation type="unfinished">Ubicación del texto</translation>
+        <translation>Textplacering</translation>
     </message>
     <message>
         <source>Text</source>
@@ -18298,7 +18298,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Scientific</source>
-        <translation type="unfinished">Científico</translation>
+        <translation>Vetenskaplig</translation>
     </message>
     <message>
         <source>Decimal</source>
@@ -18530,7 +18530,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Set Current</source>
-        <translation type="unfinished">Definir actual</translation>
+        <translation>Gör aktuell</translation>
     </message>
     <message>
         <source>New...</source>
@@ -18542,7 +18542,7 @@ Valores como %5 y %6
     </message>
     <message>
         <source>Rename...</source>
-        <translation type="unfinished">Renombrar...</translation>
+        <translation>Byt namn ...</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -18842,7 +18842,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Width</source>
-        <translation type="unfinished">Anchura</translation>
+        <translation>Bredd</translation>
     </message>
     <message>
         <source>Resolution</source>
@@ -18850,7 +18850,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>White</source>
-        <translation type="unfinished">Blanco</translation>
+        <translation>Vit</translation>
     </message>
     <message>
         <source>Dark</source>
@@ -19002,7 +19002,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Transparency</source>
-        <translation type="unfinished">Transparencia</translation>
+        <translation>Genomskinlighet</translation>
     </message>
     <message>
         <source>Plot Style</source>
@@ -19309,7 +19309,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Thickness</source>
-        <translation type="unfinished">Grosor</translation>
+        <translation>Tjocklek</translation>
     </message>
     <message>
         <source>Special Properties</source>
@@ -19329,7 +19329,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Viewport</source>
-        <translation type="unfinished">Ventana gráfica</translation>
+        <translation>Visningsport</translation>
     </message>
     <message>
         <source>Table</source>
@@ -20137,7 +20137,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Start</source>
-        <translation type="unfinished">Inicio</translation>
+        <translation>Start</translation>
     </message>
     <message>
         <source>End</source>
@@ -20161,11 +20161,11 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Red</source>
-        <translation type="unfinished">Rojo</translation>
+        <translation>Röd</translation>
     </message>
     <message>
         <source>Yellow</source>
-        <translation type="unfinished">Amarillo</translation>
+        <translation>Gul</translation>
     </message>
     <message>
         <source>Green</source>
@@ -20661,7 +20661,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Window</source>
-        <translation type="unfinished">Ventana</translation>
+        <translation>Fönster</translation>
     </message>
     <message>
         <source>Fit to paper</source>
@@ -22335,7 +22335,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished">Derecha</translation>
+        <translation>Höger</translation>
     </message>
     <message>
         <source>Aligned</source>
