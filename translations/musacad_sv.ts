@@ -11892,23 +11892,23 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Requires -1, -3 or 0 to 211.</source>
-        <translation type="unfinished">Requiere -1, -3 o de 0 a 211.</translation>
+        <translation>Kräver -1, -3 eller 0 till 211.</translation>
     </message>
     <message>
         <source>Requires 0 or 1.</source>
-        <translation type="unfinished">Requiere 0 o 1.</translation>
+        <translation>Kräver 0 eller 1.</translation>
     </message>
     <message>
         <source>Requires 0, 1, 2, 3 or 4, with 32 or 64 added for a circle or a square round it.</source>
-        <translation type="unfinished">Requiere 0, 1, 2, 3 o 4, sumando 32 o 64 para rodearlo con un círculo o un cuadrado.</translation>
+        <translation>Kräver 0, 1, 2, 3 eller 4, med 32 eller 64 tillagt för en cirkel eller en ruta runt den.</translation>
     </message>
     <message>
         <source>Requires ByLayer, ByBlock, or an integer between 0 and 90.</source>
-        <translation type="unfinished">Requiere ByLayer, ByBlock o un entero entre 0 y 90.</translation>
+        <translation>Kräver ByLayer, ByBlock eller ett heltal mellan 0 och 90.</translation>
     </message>
     <message>
         <source>Requires a distance of 0 or more, or Auto.</source>
-        <translation type="unfinished">Requiere una distancia de 0 o más, o Auto.</translation>
+        <translation>Kräver ett avstånd på minst 0 eller Auto.</translation>
     </message>
     <message>
         <source>Requires a distance of 0 or more.</source>
@@ -12032,11 +12032,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Requires a size: drawing units, or 0 or less for a size on screen.</source>
-        <translation type="unfinished">Requiere un tamaño: unidades de dibujo, o 0 o menos para un tamaño en pantalla.</translation>
+        <translation>Kräver en storlek i ritenheter eller 0 eller mindre för en storlek på skärmen.</translation>
     </message>
     <message>
         <source>Requires a spacing of zero or more, ON, OFF or an option.</source>
-        <translation type="unfinished">Requiere un espaciado de cero o más, ON, OFF o una opción.</translation>
+        <translation>Kräver ett avstånd på minst noll, ON, OFF eller ett alternativ.</translation>
     </message>
     <message>
         <source>Requires a spacing of zero or more.</source>
@@ -12048,7 +12048,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Requires a value from 0 to 5000.</source>
-        <translation type="unfinished">Requiere un valor de 0 a 5000.</translation>
+        <translation>Kräver ett värde från 0 till 5000.</translation>
     </message>
     <message>
         <source>Requires a value of 0 or more.</source>
@@ -12072,7 +12072,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Requires a whole number from 2 to 99, or 0 for no limit.</source>
-        <translation type="unfinished">Requiere un número entero de 2 a 99, o 0 sin límite.</translation>
+        <translation>Kräver ett heltal från 2 till 99 eller 0 för obegränsat.</translation>
     </message>
     <message>
         <source>Requires a whole number from 2 to 99.</source>
@@ -12140,11 +12140,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Requires an integer of 2 or more.</source>
-        <translation type="unfinished">Requiere un entero de 2 o más.</translation>
+        <translation>Kräver ett heltal på minst 2.</translation>
     </message>
     <message>
         <source>Requires an integer value of 2 or more.</source>
-        <translation type="unfinished">Requiere un valor entero de 2 o más.</translation>
+        <translation>Kräver ett heltalsvärde på minst 2.</translation>
     </message>
     <message>
         <source>Requires an integer value.</source>
@@ -12156,7 +12156,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Requires angles separated by semicolons, or . for none.</source>
-        <translation type="unfinished">Requiere ángulos separados por punto y coma, o . para ninguno.</translation>
+        <translation>Kräver vinklar avgränsade med semikolon eller punkt för inga vinklar.</translation>
     </message>
     <message>
         <source>Requires numeric distance or second point.</source>
