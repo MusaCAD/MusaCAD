@@ -12828,7 +12828,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Select boundary edges ...</source>
-        <translation type="unfinished">Designe aristas de contorno ...</translation>
+        <translation>Välj gränskanter ...</translation>
     </message>
     <message>
         <source>Select by object type and property (the Quick Select dialog).</source>
@@ -12868,7 +12868,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Select cutting edges ...</source>
-        <translation type="unfinished">Designe aristas de corte ...</translation>
+        <translation>Välj skärkanter ...</translation>
     </message>
     <message>
         <source>Select destination object(s) or [Settings]: </source>
@@ -13108,19 +13108,19 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Select objects first, then ARRAY.</source>
-        <translation type="unfinished">Designe primero los objetos y luego use ARRAY.</translation>
+        <translation>Välj först objekt, kör sedan ARRAY.</translation>
     </message>
     <message>
         <source>Select objects first, then Rotate.</source>
-        <translation type="unfinished">Designe primero los objetos y luego Girar.</translation>
+        <translation>Välj först objekt, kör sedan Rotate.</translation>
     </message>
     <message>
         <source>Select objects first, then Scale.</source>
-        <translation type="unfinished">Designe primero los objetos y luego Escala.</translation>
+        <translation>Välj först objekt, kör sedan Scale.</translation>
     </message>
     <message>
         <source>Select objects for new Block...</source>
-        <translation type="unfinished">Designe objetos para el bloque nuevo...</translation>
+        <translation>Välj objekt för det nya blocket ...</translation>
     </message>
     <message>
         <source>Select objects on the layer(s) to be isolated: </source>
@@ -13192,7 +13192,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Select objects to stretch by crossing-window or crossing-polygon...</source>
-        <translation type="unfinished">Designe objetos a estirar mediante ventana de captura o polígono de captura...</translation>
+        <translation>Välj objekt att sträcka med ett korsningsfönster eller en korsningspolygon ...</translation>
     </message>
     <message>
         <source>Select objects with AutoCAD&apos;s keywords (Window, Crossing, Fence, WPolygon, ALL, Last, Previous ...); the set stays for the next command.</source>
@@ -13204,7 +13204,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Select one associative array. ARRAY makes them; -ARRAY and older arrays are separate objects.</source>
-        <translation type="unfinished">Seleccione una matriz asociativa. ARRAY las crea; las de -ARRAY y las antiguas son objetos independientes.</translation>
+        <translation>Välj en associativ matris. ARRAY skapar sådana. -ARRAY och äldre matriser är separata objekt.</translation>
     </message>
     <message>
         <source>Select parameter (or enter its name): </source>
@@ -13288,7 +13288,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Select the hatch and set Annotative in Properties to keep its pattern one size on paper.</source>
-        <translation type="unfinished">Seleccione el sombreado y active Anotativo en Propiedades para que su patrón tenga un solo tamaño en el papel.</translation>
+        <translation>Välj skrafferingen och aktivera Annotativ i Egenskaper för att behålla mönstrets storlek på papperet.</translation>
     </message>
     <message>
         <source>Select the viewport to list the scale: </source>
@@ -13328,11 +13328,11 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Selected object near picked point.</source>
-        <translation type="unfinished">Se ha designado un objeto cercano al punto indicado.</translation>
+        <translation>Objekt valt nära den angivna punkten.</translation>
     </message>
     <message>
         <source>Sent to printer: %1</source>
-        <translation type="unfinished">Enviado a la impresora: %1</translation>
+        <translation>Skickat till skrivaren: %1</translation>
     </message>
     <message>
         <source>Set a dimension variable of the current dimension style.</source>
@@ -13340,7 +13340,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Set takes one layer name.</source>
-        <translation type="unfinished">Definir admite un solo nombre de capa.</translation>
+        <translation>Set tar ett lagernamn.</translation>
     </message>
     <message>
         <source>Set the display format and precision of lengths and angles (the Drawing Units dialog).</source>
@@ -13372,7 +13372,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Shadow display</source>
-        <translation type="unfinished">Visualización de sombras</translation>
+        <translation>Skuggvisning</translation>
     </message>
     <message>
         <source>Show objects hidden in the current visibility state of the block, or in every one.</source>
@@ -13416,35 +13416,35 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Single viewport.</source>
-        <translation type="unfinished">Una sola ventana gráfica.</translation>
+        <translation>En visningsport.</translation>
     </message>
     <message>
         <source>Snap resolution is       X: </source>
-        <translation type="unfinished">La resolución de forzcursor es       X: </translation>
+        <translation>Fångstupplösningen är       X: </translation>
     </message>
     <message>
         <source>Solid hatch created.</source>
-        <translation type="unfinished">Sombreado sólido creado.</translation>
+        <translation>Solid skraffering skapad.</translation>
     </message>
     <message>
         <source>Solid line</source>
-        <translation type="unfinished">Línea continua</translation>
+        <translation>Heldragen linje</translation>
     </message>
     <message>
         <source>Sort selected objects by [X/Y/Select-order] &lt;</source>
-        <translation type="unfinished">Ordenar objetos designados por [X/Y/Orden de designación] &lt;</translation>
+        <translation>Sortera valda objekt efter [X/Y/Select-order] &lt;</translation>
     </message>
     <message>
         <source>Sort selected objects by [X/Y/Select-order] &lt;Select-order&gt;: </source>
-        <translation type="unfinished">Ordenar objetos designados por [X/Y/Orden de designación] &lt;Orden de designación&gt;: </translation>
+        <translation>Sortera valda objekt efter [X/Y/Select-order] &lt;Select-order&gt;: </translation>
     </message>
     <message>
         <source>Sort selected objects by [X/Y/Select-order] &lt;X&gt;: </source>
-        <translation type="unfinished">Ordenar objetos designados por [X/Y/Orden de designación] &lt;X&gt;: </translation>
+        <translation>Sortera valda objekt efter [X/Y/Select-order] &lt;X&gt;: </translation>
     </message>
     <message>
         <source>Sort selected objects by [X/Y/Select-order] &lt;Y&gt;: </source>
-        <translation type="unfinished">Ordenar objetos designados por [X/Y/Orden de designación] &lt;Y&gt;: </translation>
+        <translation>Sortera valda objekt efter [X/Y/Select-order] &lt;Y&gt;: </translation>
     </message>
     <message>
         <source>Space parallel dimensions evenly from a base dimension, or line them up with it.</source>
@@ -13756,7 +13756,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Specify corner of window, enter a scale factor (nX or nXP), or [All/Center/Dynamic/Extents/Previous/Scale/Window/Object] &lt;real time&gt;: </source>
-        <translation type="unfinished">Precise esquina de la ventana, indique un factor de escala (nX o nXP) o [Todo/Centro/Dinámico/eXtensión/Previo/Escala/Ventana/Objeto] &lt;tiempo real&gt;: </translation>
+        <translation>Ange ett hörn i fönstret, en skalfaktor (nX eller nXP) eller [All/Center/Dynamic/Extents/Previous/Scale/Window/Object] &lt;real time&gt;: </translation>
     </message>
     <message>
         <source>Specify datum symbol location: </source>
@@ -13996,7 +13996,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Specify first corner, then the opposite corner of the view.</source>
-        <translation type="unfinished">Precise la primera esquina y luego la esquina opuesta de la vista.</translation>
+        <translation>Ange först ett hörn, sedan det motsatta hörnet i vyn.</translation>
     </message>
     <message>
         <source>Specify first corner: </source>
@@ -14724,7 +14724,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Specify second end point of circle&apos;s diameter: </source>
-        <translation type="unfinished">Precise segundo punto final del diámetro del círculo: </translation>
+        <translation>Ange den andra ändpunkten för cirkelns diameter: </translation>
     </message>
     <message>
         <source>Specify second endpoint of edge: </source>
@@ -14888,7 +14888,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Specify start point of text or [Justify/Style]: </source>
-        <translation type="unfinished">Precise punto inicial del texto o [Justificar/Estilo]: </translation>
+        <translation>Ange textens startpunkt eller [Justify/Style]: </translation>
     </message>
     <message>
         <source>Specify start point or [Justification/Scale/STyle]: </source>
@@ -14904,31 +14904,31 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Specify start tangent: </source>
-        <translation type="unfinished">Precise tangente inicial: </translation>
+        <translation>Ange starttangenten: </translation>
     </message>
     <message>
         <source>Specify starting half-width &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise mitad de grosor inicial &lt;%1&gt;: </translation>
+        <translation>Ange startens halva bredd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify starting number and increment (Start,increment) &lt;%1,%2&gt;: </source>
-        <translation type="unfinished">Precise número inicial e incremento (Inicio,incremento) &lt;%1,%2&gt;: </translation>
+        <translation>Ange startnummer och steg (Start,increment) &lt;%1,%2&gt;: </translation>
     </message>
     <message>
         <source>Specify starting width &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise grosor inicial &lt;%1&gt;: </translation>
+        <translation>Ange startbredd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify starting width for next segment &lt;0.0000&gt;: </source>
-        <translation type="unfinished">Precise grosor inicial del siguiente segmento &lt;0.0000&gt;: </translation>
+        <translation>Ange startbredd för nästa segment &lt;0.0000&gt;: </translation>
     </message>
     <message>
         <source>Specify stretch point or [Base point/Copy/Undo/eXit]: </source>
-        <translation type="unfinished">Precise punto de estiramiento o [punto Base/Copiar/desHacer/Salir]: </translation>
+        <translation>Ange sträckpunkt eller [Base point/Copy/Undo/eXit]: </translation>
     </message>
     <message>
         <source>Specify tangent direction for the start point of arc (hold Ctrl to switch direction): </source>
-        <translation type="unfinished">Precise dirección tangente del punto inicial del arco (mantenga Ctrl para cambiar la dirección): </translation>
+        <translation>Ange tangentriktning för bågens startpunkt (håll ned Ctrl för att byta riktning): </translation>
     </message>
     <message>
         <source>Specify text height &lt;%1&gt;: </source>
@@ -14936,79 +14936,79 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Specify text width &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise anchura del texto &lt;%1&gt;: </translation>
+        <translation>Ange textbredd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify the angle to fill (+=ccw, -=cw) &lt;360&gt;: </source>
-        <translation type="unfinished">Precise ángulo a rellenar (+=antihorario, -=horario) &lt;360&gt;: </translation>
+        <translation>Ange vinkeln att fylla (+=moturs, -=medurs) &lt;360&gt;: </translation>
     </message>
     <message>
         <source>Specify the baseline offset distance &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise distancia de desfase de la línea base &lt;%1&gt;: </translation>
+        <translation>Ange baslinjens förskjutningsavstånd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify the distance between columns (|||): </source>
-        <translation type="unfinished">Precise distancia entre columnas (|||): </translation>
+        <translation>Ange avståndet mellan kolumnerna (|||): </translation>
     </message>
     <message>
         <source>Specify the elevation for rectangles &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise elevación para rectángulos &lt;%1&gt;: </translation>
+        <translation>Ange höjdläget för rektanglarna &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify the horizontal spacing(X) &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise intervalo horizontal(X) &lt;%1&gt;: </translation>
+        <translation>Ange det horisontella avståndet (X) &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify the incrementing elevation between rows or [Expression] &lt;0&gt;: </source>
-        <translation type="unfinished">Precise elevación incremental entre filas o [Expresión] &lt;0&gt;: </translation>
+        <translation>Ange höjdökningen mellan raderna eller [Expression] &lt;0&gt;: </translation>
     </message>
     <message>
         <source>Specify the model point to show at the viewport&apos;s centre: </source>
-        <translation type="unfinished">Precise el punto del modelo que se mostrará en el centro de la ventana gráfica: </translation>
+        <translation>Ange modellpunkten som ska visas i visningsportens mitt: </translation>
     </message>
     <message>
         <source>Specify the new angle or [Points] &lt;0&gt;: </source>
-        <translation type="unfinished">Precise nuevo ángulo o [Puntos] &lt;0&gt;: </translation>
+        <translation>Ange den nya vinkeln eller [Points] &lt;0&gt;: </translation>
     </message>
     <message>
         <source>Specify the number of grid divisions per major grid line &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise número de divisiones de rejilla por línea principal &lt;%1&gt;: </translation>
+        <translation>Ange antalet indelningar per huvudlinje i rutnätet &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify the reference angle &lt;0&gt;: </source>
-        <translation type="unfinished">Precise ángulo de referencia &lt;0&gt;: </translation>
+        <translation>Ange referensvinkeln &lt;0&gt;: </translation>
     </message>
     <message>
         <source>Specify the side to trim on:</source>
-        <translation type="unfinished">Precise el lado a recortar:</translation>
+        <translation>Ange sidan att trimma på:</translation>
     </message>
     <message>
         <source>Specify the tangent direction for the start point of arc: </source>
-        <translation type="unfinished">Precise dirección tangente del punto inicial del arco: </translation>
+        <translation>Ange tangentriktningen för bågens startpunkt: </translation>
     </message>
     <message>
         <source>Specify the vertical spacing(Y) &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise intervalo vertical(Y) &lt;%1&gt;: </translation>
+        <translation>Ange det vertikala avståndet (Y) &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify thickness for rectangles &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise espesor para rectángulos &lt;%1&gt;: </translation>
+        <translation>Ange tjockleken för rektanglarna &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify third destination point: </source>
-        <translation type="unfinished">Precise tercer punto de destino: </translation>
+        <translation>Ange den tredje målpunkten: </translation>
     </message>
     <message>
         <source>Specify third point on circle: </source>
-        <translation type="unfinished">Precise tercer punto del círculo: </translation>
+        <translation>Ange den tredje punkten på cirkeln: </translation>
     </message>
     <message>
         <source>Specify third point: </source>
-        <translation type="unfinished">Precise tercer punto: </translation>
+        <translation>Ange den tredje punkten: </translation>
     </message>
     <message>
         <source>Specify third source point or &lt;continue&gt;: </source>
-        <translation type="unfinished">Precise tercer punto de origen o &lt;continuar&gt;: </translation>
+        <translation>Ange den tredje källpunkten eller &lt;continue&gt;: </translation>
     </message>
     <message>
         <source>Specify through point or [Exit/Multiple/Undo] &lt;Exit&gt;: </source>
@@ -15020,11 +15020,11 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Specify through point: </source>
-        <translation type="unfinished">Precise punto a atravesar: </translation>
+        <translation>Ange genomgångspunkten: </translation>
     </message>
     <message>
         <source>Specify tolerance &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise tolerancia &lt;%1&gt;: </translation>
+        <translation>Ange tolerans &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify total angle &lt;</source>
@@ -15036,47 +15036,47 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Specify total length or [Angle] &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise longitud total o [áNgulo] &lt;%1&gt;: </translation>
+        <translation>Ange total längd eller [Angle] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify trace width &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise grosor de traza &lt;%1&gt;: </translation>
+        <translation>Ange spårbredd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify two points apart, and select multileaders.</source>
-        <translation type="unfinished">Precise dos puntos separados y designe directrices múltiples.</translation>
+        <translation>Ange två åtskilda punkter och välj multihänvisningar.</translation>
     </message>
     <message>
         <source>Specify upper right corner &lt;%1,%2&gt;: </source>
-        <translation type="unfinished">Precise esquina superior derecha &lt;%1,%2&gt;: </translation>
+        <translation>Ange övre högra hörnet &lt;%1,%2&gt;: </translation>
     </message>
     <message>
         <source>Specify vertical spacing &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise intervalo vertical &lt;%1&gt;: </translation>
+        <translation>Ange det vertikala avståndet &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify width factor &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise factor de anchura &lt;%1&gt;: </translation>
+        <translation>Ange breddfaktor &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify width for rectangles &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise anchura para rectángulos &lt;%1&gt;: </translation>
+        <translation>Ange bredden för rektanglarna &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify width: </source>
-        <translation type="unfinished">Precise anchura: </translation>
+        <translation>Ange bredd: </translation>
     </message>
     <message>
         <source>Specify wrap width or [Number]: </source>
-        <translation type="unfinished">Precise anchura de ajuste o [Número]: </translation>
+        <translation>Ange radbrytningsbredd eller [Number]: </translation>
     </message>
     <message>
         <source>Spline fit.</source>
-        <translation type="unfinished">Spline ajustada.</translation>
+        <translation>Spline anpassad.</translation>
     </message>
     <message>
         <source>Spline reversed.</source>
-        <translation type="unfinished">Spline invertida.</translation>
+        <translation>Splinens riktning vänd.</translation>
     </message>
     <message>
         <source>Split a curve at one point, leaving no gap.</source>
@@ -15084,11 +15084,11 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Split into %1 objects.</source>
-        <translation type="unfinished">Dividido en %1 objetos.</translation>
+        <translation>Delat i %1 objekt.</translation>
     </message>
     <message>
         <source>Square root</source>
-        <translation type="unfinished">Raíz cuadrada</translation>
+        <translation>Kvadratrot</translation>
     </message>
     <message>
         <source>Stack dimensions from a common first extension line.</source>
@@ -15096,11 +15096,11 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Stack overflow</source>
-        <translation type="unfinished">Desbordamiento de pila</translation>
+        <translation>Stacköverskridning</translation>
     </message>
     <message>
         <source>Standard keeps its name.</source>
-        <translation type="unfinished">Standard conserva su nombre.</translation>
+        <translation>Standard behåller sitt namn.</translation>
     </message>
     <message>
         <source>Start a new drawing.</source>
@@ -15108,7 +15108,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Straightened.</source>
-        <translation type="unfinished">Enderezado.</translation>
+        <translation>Rätat ut.</translation>
     </message>
     <message>
         <source>Stretch or shrink a text between two points by its width factor.</source>
@@ -15116,15 +15116,15 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Stretched %1 object.</source>
-        <translation type="unfinished">%1 objeto estirado.</translation>
+        <translation>Sträckte %1 objekt.</translation>
     </message>
     <message>
         <source>Stretched %1 objects.</source>
-        <translation type="unfinished">%1 objetos estirados.</translation>
+        <translation>Sträckte %1 objekt.</translation>
     </message>
     <message>
         <source>Superhatch made: %1 object(s), grouped.</source>
-        <translation type="unfinished">Supersombreado creado: %1 objeto(s), agrupados.</translation>
+        <translation>Superhatch skapad: %1 objekt, grupperade.</translation>
     </message>
     <message>
         <source>Switch to model space.</source>
@@ -15136,55 +15136,55 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Systems of angle measure:      (Examples)</source>
-        <translation type="unfinished">Sistemas de medida de ángulos:      (Ejemplos)</translation>
+        <translation>System för vinkelmätning:      (Exempel)</translation>
     </message>
     <message>
         <source>TABLE cell count exceeds file contents.</source>
-        <translation type="unfinished">El número de celdas de TABLE supera el contenido del archivo.</translation>
+        <translation>TABLE-cellantalet överskrider filinnehållet.</translation>
     </message>
     <message>
         <source>TABLE cell metadata malformed</source>
-        <translation type="unfinished">Metadatos de celda TABLE mal formados</translation>
+        <translation>Ogiltiga TABLE-cellmetadata</translation>
     </message>
     <message>
         <source>TABLE dimensions must be between 1 and 65535.</source>
-        <translation type="unfinished">Las dimensiones de TABLE deben estar entre 1 y 65535.</translation>
+        <translation>TABLE-måtten måste vara mellan 1 och 65535.</translation>
     </message>
     <message>
         <source>TABLE missing cell line</source>
-        <translation type="unfinished">TABLE: falta la línea de celda</translation>
+        <translation>TABLE saknar cellrad</translation>
     </message>
     <message>
         <source>TABLE missing cell text line</source>
-        <translation type="unfinished">TABLE: falta la línea de texto de celda</translation>
+        <translation>TABLE saknar celltextrad</translation>
     </message>
     <message>
         <source>TABLE record malformed</source>
-        <translation type="unfinished">Registro TABLE mal formado</translation>
+        <translation>Ogiltig TABLE-post</translation>
     </message>
     <message>
         <source>TABLE size line malformed</source>
-        <translation type="unfinished">Línea de tamaño de TABLE mal formada</translation>
+        <translation>Ogiltig TABLE-storleksrad</translation>
     </message>
     <message>
         <source>TEXT missing content line</source>
-        <translation type="unfinished">TEXT: falta la línea de contenido</translation>
+        <translation>TEXT saknar innehållsrad</translation>
     </message>
     <message>
         <source>TEXT missing font line</source>
-        <translation type="unfinished">TEXT: falta la línea de tipo de letra</translation>
+        <translation>TEXT saknar teckensnittsrad</translation>
     </message>
     <message>
         <source>TEXT params malformed</source>
-        <translation type="unfinished">Parámetros de TEXT mal formados</translation>
+        <translation>Ogiltiga TEXT-parametrar</translation>
     </message>
     <message>
         <source>TEXT placement malformed</source>
-        <translation type="unfinished">Posición de TEXT mal formada</translation>
+        <translation>Ogiltig TEXT-placering</translation>
     </message>
     <message>
         <source>TEXT style malformed</source>
-        <translation type="unfinished">Estilo TEXT mal formado</translation>
+        <translation>Ogiltig TEXT-stil</translation>
     </message>
     <message>
         <source>TRIM and EXTEND&apos;s mode: 1 Quick (every object an edge), 0 Standard (edges chosen first).</source>
@@ -15196,55 +15196,55 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>TXT2MTXT: no single-line text in the selection.</source>
-        <translation type="unfinished">TXT2MTXT: no hay texto de una línea en la selección.</translation>
+        <translation>TXT2MTXT: ingen enradstext i markeringen.</translation>
     </message>
     <message>
         <source>Table cell edited.</source>
-        <translation type="unfinished">Celda de tabla editada.</translation>
+        <translation>Tabellcell redigerad.</translation>
     </message>
     <message>
         <source>Table exported to %1.</source>
-        <translation type="unfinished">Tabla exportada a %1.</translation>
+        <translation>Tabell exporterad till %1.</translation>
     </message>
     <message>
         <source>Table from data link &quot;%1&quot;: %2 rows, %3 columns.</source>
-        <translation type="unfinished">Tabla del vínculo de datos &quot;%1&quot;: %2 filas, %3 columnas.</translation>
+        <translation>Tabell från datalänken &quot;%1&quot;: %2 rader, %3 kolumner.</translation>
     </message>
     <message>
         <source>Table placed. Double-click a cell to edit it.</source>
-        <translation type="unfinished">Tabla colocada. Haga doble clic en una celda para editarla.</translation>
+        <translation>Tabell placerad. Dubbelklicka på en cell för att redigera den.</translation>
     </message>
     <message>
         <source>Table style</source>
-        <translation type="unfinished">Estilo de tabla</translation>
+        <translation>Tabellstil</translation>
     </message>
     <message>
         <source>Table style %1 added.</source>
-        <translation type="unfinished">Estilo de tabla %1 añadido.</translation>
+        <translation>Tabellstil %1 tillagd.</translation>
     </message>
     <message>
         <source>Table style %1 already exists.</source>
-        <translation type="unfinished">El estilo de tabla %1 ya existe.</translation>
+        <translation>Tabellstil %1 finns redan.</translation>
     </message>
     <message>
         <source>Table style %1 cannot be deleted: it is Standard, the current style or in use.</source>
-        <translation type="unfinished">No se puede suprimir el estilo de tabla %1: es Standard, el estilo actual o está en uso.</translation>
+        <translation>Tabellstil %1 kan inte tas bort. Den är Standard, aktuell eller används.</translation>
     </message>
     <message>
         <source>Table style %1 deleted.</source>
-        <translation type="unfinished">Estilo de tabla %1 suprimido.</translation>
+        <translation>Tabellstil %1 borttagen.</translation>
     </message>
     <message>
         <source>Table style %1 not found.</source>
-        <translation type="unfinished">No se encuentra el estilo de tabla %1.</translation>
+        <translation>Tabellstil %1 hittades inte.</translation>
     </message>
     <message>
         <source>Table style &quot;%1&quot; changed.</source>
-        <translation type="unfinished">Estilo de tabla &quot;%1&quot; modificado.</translation>
+        <translation>Tabellstil &quot;%1&quot; ändrad.</translation>
     </message>
     <message>
         <source>Table styles:</source>
-        <translation type="unfinished">Estilos de tabla:</translation>
+        <translation>Tabellstilar:</translation>
     </message>
     <message>
         <source>Take in the dimension styles of a file DIMEX wrote.</source>
@@ -15264,11 +15264,11 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Tangent set.</source>
-        <translation type="unfinished">Tangente definida.</translation>
+        <translation>Tangent inställd.</translation>
     </message>
     <message>
         <source>Target layer not found.</source>
-        <translation type="unfinished">No se encuentra la capa de destino.</translation>
+        <translation>Mållagret hittades inte.</translation>
     </message>
     <message>
         <source>Temporary track point</source>
@@ -19341,7 +19341,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Shadow display</source>
-        <translation type="unfinished">Visualización de sombras</translation>
+        <translation>Skuggvisning</translation>
     </message>
     <message>
         <source>Multileader</source>
