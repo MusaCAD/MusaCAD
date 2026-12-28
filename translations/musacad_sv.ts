@@ -2167,75 +2167,75 @@ punkter</translation>
     </message>
     <message>
         <source>Repeat a command until Esc (MULTIPLE POINT places point after point).</source>
-        <translation type="unfinished">Repite un comando hasta pulsar Esc (MULTIPLE POINT coloca un punto tras otro).</translation>
+        <translation>Upprepa ett kommando tills Esc trycks ned (MULTIPLE POINT placerar punkt efter punkt).</translation>
     </message>
     <message>
         <source>Replace every reference of one block by another, at the command line.</source>
-        <translation type="unfinished">Sustituye todas las referencias de un bloque por otro, en la línea de comandos.</translation>
+        <translation>Ersätt alla referenser till ett block med ett annat på kommandoraden.</translation>
     </message>
     <message>
         <source>Replace every reference of one block by another.</source>
-        <translation type="unfinished">Sustituye todas las referencias de un bloque por otro.</translation>
+        <translation>Ersätt alla referenser till ett block med ett annat.</translation>
     </message>
     <message>
         <source>Report the coordinates of a point.</source>
-        <translation type="unfinished">Informar de las coordenadas de un punto.</translation>
+        <translation>Rapportera en punkts koordinater.</translation>
     </message>
     <message>
         <source>Report the scale of a layout viewport.</source>
-        <translation type="unfinished">Informar de la escala de una ventana gráfica de presentación.</translation>
+        <translation>Rapportera en layoutvisningsrutas skala.</translation>
     </message>
     <message>
         <source>Resize selected objects uniformly about a base point.</source>
-        <translation type="unfinished">Cambiar de tamaño los objetos designados de forma uniforme respecto a un punto base.</translation>
+        <translation>Ändra storleken på valda objekt likformigt kring en baspunkt.</translation>
     </message>
     <message>
         <source>Restore View</source>
-        <translation type="unfinished">Restablecer vista</translation>
+        <translation>Återställ vy</translation>
     </message>
     <message>
         <source>Reverse the most recent action.</source>
-        <translation type="unfinished">Deshacer la última acción.</translation>
+        <translation>Vänd den senaste åtgärden.</translation>
     </message>
     <message>
         <source>Revision Cloud</source>
-        <translation type="unfinished">Nube de revisión</translation>
+        <translation>Revisionsmoln</translation>
     </message>
     <message>
         <source>Revision
 Cloud</source>
-        <translation type="unfinished">Nube de
-revisión</translation>
+        <translation>Revision
+moln</translation>
     </message>
     <message>
         <source>Rollover and box preview highlighting: 0 off, 1 when no command is active, 2 when a command asks, 3 both.</source>
-        <translation type="unfinished">Resaltado al pasar el cursor y en la ventana de selección: 0 desactivado, 1 sin ningún comando activo, 2 cuando un comando lo pide, 3 ambos.</translation>
+        <translation>Förhandsmarkering vid hovring och fönsterval: 0 av, 1 när inget kommando är aktivt, 2 när ett kommando frågar, 3 båda.</translation>
     </message>
     <message>
         <source>Rotate</source>
-        <translation type="unfinished">Girar</translation>
+        <translation>Rotera</translation>
     </message>
     <message>
         <source>Rotate selected objects around a base point.</source>
-        <translation type="unfinished">Girar los objetos designados alrededor de un punto base.</translation>
+        <translation>Rotera valda objekt kring en baspunkt.</translation>
     </message>
     <message>
         <source>Round corners between two intersecting lines, arcs, or polylines.</source>
-        <translation type="unfinished">Redondear las esquinas entre dos líneas, arcos o polilíneas que se cortan.</translation>
+        <translation>Runda hörnen mellan två skärande linjer, bågar eller polylinjer.</translation>
     </message>
     <message>
         <source>Run a script: a .scr text file of commands, as they are typed.</source>
-        <translation type="unfinished">Ejecutar un script: un archivo de texto .scr con comandos, tal como se escriben.</translation>
+        <translation>Kör ett skript: en .scr-textfil med kommandon i inmatningsordning.</translation>
     </message>
     <message>
         <source>Run the last script again from its start.</source>
-        <translation type="unfinished">Ejecutar de nuevo el último script desde el principio.</translation>
+        <translation>Kör det senaste skriptet igen från början.</translation>
     </message>
     <message>
         <source>Run
 Script</source>
-        <translation type="unfinished">Ejecutar
-script</translation>
+        <translation>Kör
+skript</translation>
     </message>
     <message>
         <source>Save</source>
@@ -2243,339 +2243,339 @@ script</translation>
     </message>
     <message>
         <source>Save As</source>
-        <translation type="unfinished">Guardar como</translation>
+        <translation>Spara som</translation>
     </message>
     <message>
         <source>Save View</source>
-        <translation type="unfinished">Guardar vista</translation>
+        <translation>Spara vy</translation>
     </message>
     <message>
         <source>Save the block in the Block Editor, which stays open.</source>
-        <translation type="unfinished">Guardar el bloque en el Editor de bloques, que permanece abierto.</translation>
+        <translation>Spara blocket i blockredigeraren, som förblir öppen.</translation>
     </message>
     <message>
         <source>Save the current view under a name.</source>
-        <translation type="unfinished">Guardar la vista actual con un nombre.</translation>
+        <translation>Spara den aktuella vyn under ett namn.</translation>
     </message>
     <message>
         <source>Save the drawing under a name you choose.</source>
-        <translation type="unfinished">Guardar el dibujo con el nombre que elija.</translation>
+        <translation>Spara ritningen under ett namn du väljer.</translation>
     </message>
     <message>
         <source>Save the drawing under its name (Save As the first time).</source>
-        <translation type="unfinished">Guardar el dibujo con su nombre (Guardar como la primera vez).</translation>
+        <translation>Spara ritningen under dess namn (Spara som första gången).</translation>
     </message>
     <message>
         <source>Save the drawing, a part of it or the layout in front as a JPEG image.</source>
-        <translation type="unfinished">Guardar el dibujo, una parte o la presentación que está delante como imagen JPEG.</translation>
+        <translation>Spara ritningen, en del av den eller den främre layouten som en JPEG-bild.</translation>
     </message>
     <message>
         <source>Save the drawing, a part of it or the layout in front as a PNG image.</source>
-        <translation type="unfinished">Guardar el dibujo, una parte o la presentación que está delante como imagen PNG.</translation>
+        <translation>Spara ritningen, en del av den eller den främre layouten som en PNG-bild.</translation>
     </message>
     <message>
         <source>Save the drawing, a part of it or the layout in front as an SVG file, in millimetres.</source>
-        <translation type="unfinished">Guardar el dibujo, una parte o la presentación que está delante como archivo SVG, en milímetros.</translation>
+        <translation>Spara ritningen, en del av den eller den främre layouten som en SVG-fil i millimeter.</translation>
     </message>
     <message>
         <source>Save the layout in front, or the model, as a PDF file.</source>
-        <translation type="unfinished">Guardar la presentación que está delante, o el modelo, como archivo PDF.</translation>
+        <translation>Spara den främre layouten eller modellen som en PDF-fil.</translation>
     </message>
     <message>
         <source>Save the palettes, the ribbon and the Quick Access Toolbar as they are, as a workspace.</source>
-        <translation type="unfinished">Guardar las paletas, la cinta y la barra de herramientas de acceso rápido tal como están, como espacio de trabajo.</translation>
+        <translation>Spara paletterna, menyfliksområdet och verktygsfältet Snabbåtkomst i deras nuvarande skick som en arbetsyta.</translation>
     </message>
     <message>
         <source>Save the working set back into the block definition, or discard the changes.</source>
-        <translation type="unfinished">Guardar el conjunto de trabajo en la definición del bloque, o descartar los cambios.</translation>
+        <translation>Spara arbetsuppsättningen i blockdefinitionen eller förkasta ändringarna.</translation>
     </message>
     <message>
         <source>Save, restore or delete named views.</source>
-        <translation type="unfinished">Guardar, restablecer o eliminar vistas guardadas.</translation>
+        <translation>Spara, återställ eller ta bort namngivna vyer.</translation>
     </message>
     <message>
         <source>Save, restore or list dimension styles at the command line.</source>
-        <translation type="unfinished">Guardar, restablecer o listar estilos de cota en la línea de comandos.</translation>
+        <translation>Spara, återställ eller lista måttstilar på kommandoraden.</translation>
     </message>
     <message>
         <source>Save, restore, rename and delete named layer states.</source>
-        <translation type="unfinished">Guardar, restablecer, renombrar y eliminar estados de capas con nombre.</translation>
+        <translation>Spara, återställ, byt namn på och ta bort namngivna lagertillstånd.</translation>
     </message>
     <message>
         <source>Save
 Block</source>
-        <translation type="unfinished">Guardar
-bloque</translation>
+        <translation>Spara
+block</translation>
     </message>
     <message>
         <source>Say what a parameter does to the block&apos;s objects: move, stretch, scale, array, rotate or flip them.</source>
-        <translation type="unfinished">Indicar qué hace un parámetro con los objetos del bloque: desplazarlos, estirarlos, escalarlos, ponerlos en matriz, girarlos o voltearlos.</translation>
+        <translation>Ange hur en parameter påverkar blockets objekt: flytta, sträck ut, skala, skapa matris, rotera eller vänd dem.</translation>
     </message>
     <message>
         <source>Scale</source>
-        <translation type="unfinished">Escala</translation>
+        <translation>Skala</translation>
     </message>
     <message>
         <source>Scale the selected text, each about a point of its own.</source>
-        <translation type="unfinished">Cambiar la escala del texto designado, cada uno respecto a un punto propio.</translation>
+        <translation>Skala de valda texterna, var och en kring en egen punkt.</translation>
     </message>
     <message>
         <source>Select by object type and property (the Quick Select dialog).</source>
-        <translation type="unfinished">Designar por tipo de objeto y propiedad (el cuadro de diálogo Selección rápida).</translation>
+        <translation>Välj efter objekttyp och egenskap (dialogrutan Snabbmarkering).</translation>
     </message>
     <message>
         <source>Select by several type and property conditions at once.</source>
-        <translation type="unfinished">Designar mediante varias condiciones de tipo y propiedades a la vez.</translation>
+        <translation>Välj efter flera typ- och egenskapsvillkor samtidigt.</translation>
     </message>
     <message>
         <source>Select every object of the same kind and properties as the selected ones (SELECTSIMILARMODE).</source>
-        <translation type="unfinished">Designar todos los objetos del mismo tipo y propiedades que los designados (SELECTSIMILARMODE).</translation>
+        <translation>Välj alla objekt av samma typ och med samma egenskaper som de valda (SELECTSIMILARMODE).</translation>
     </message>
     <message>
         <source>Select objects with AutoCAD&apos;s keywords (Window, Crossing, Fence, WPolygon, ALL, Last, Previous ...); the set stays for the next command.</source>
-        <translation type="unfinished">Designar objetos con las palabras clave de AutoCAD (Ventana, Captura, Borde, PolígonoV, Todo, Último, Previo ...); el conjunto se conserva para el comando siguiente.</translation>
+        <translation>Välj objekt med AutoCADs nyckelord (Window, Crossing, Fence, WPolygon, ALL, Last, Previous …). Uppsättningen behålls för nästa kommando.</translation>
     </message>
     <message>
         <source>Selection cycling (Ctrl+W): a pick over objects on top of one another offers the list (SELECTIONCYCLING).</source>
-        <translation type="unfinished">Selección cíclica (Ctrl+W): al designar sobre objetos superpuestos se muestra la lista (SELECTIONCYCLING).</translation>
+        <translation>Växla mellan markeringar (Ctrl+W): ett val över överlappande objekt visar listan (SELECTIONCYCLING).</translation>
     </message>
     <message>
         <source>Send Hatches to Back</source>
-        <translation type="unfinished">Enviar sombreados detrás</translation>
+        <translation>Skicka skrafferingar längst bak</translation>
     </message>
     <message>
         <source>Send Under Objects</source>
-        <translation type="unfinished">Enviar debajo de objetos</translation>
+        <translation>Skicka under objekt</translation>
     </message>
     <message>
         <source>Send to Back</source>
-        <translation type="unfinished">Enviar detrás</translation>
+        <translation>Skicka längst bak</translation>
     </message>
     <message>
         <source>Set Base Point</source>
-        <translation type="unfinished">Definir punto base</translation>
+        <translation>Ange baspunkt</translation>
     </message>
     <message>
         <source>Set a dimension variable of the current dimension style.</source>
-        <translation type="unfinished">Definir una variable de acotación del estilo de cota actual.</translation>
+        <translation>Ange en måttvariabel för den aktuella måttstilen.</translation>
     </message>
     <message>
         <source>Set the display format and precision of lengths and angles (the Drawing Units dialog).</source>
-        <translation type="unfinished">Definir el formato de visualización y la precisión de longitudes y ángulos (el cuadro de diálogo Unidades de dibujo).</translation>
+        <translation>Ange visningsformat och precision för längder och vinklar (dialogrutan Ritningsenheter).</translation>
     </message>
     <message>
         <source>Set the drawing&apos;s insertion base point: where it sits when inserted into another drawing.</source>
-        <translation type="unfinished">Definir el punto base de inserción del dibujo: dónde se sitúa al insertarlo en otro dibujo.</translation>
+        <translation>Ange ritningens infogningsbaspunkt, alltså var den hamnar när den infogas i en annan ritning.</translation>
     </message>
     <message>
         <source>Set the elevation and thickness of the selected polylines to 0.</source>
-        <translation type="unfinished">Poner a 0 la elevación y el grosor de las polilíneas designadas.</translation>
+        <translation>Sätt höjd och tjocklek för valda polylinjer till 0.</translation>
     </message>
     <message>
         <source>Set the global linetype scale factor.</source>
-        <translation type="unfinished">Definir el factor de escala global de los tipos de línea.</translation>
+        <translation>Ange den globala linjetypsskalans faktor.</translation>
     </message>
     <message>
         <source>Set the running object snaps from a list of modes.</source>
-        <translation type="unfinished">Definir las referencias a objetos activas a partir de una lista de modos.</translation>
+        <translation>Ange löpande objektfångst från en lista med lägen.</translation>
     </message>
     <message>
         <source>Set the snap spacing, or turn grid snap on or off (F9).</source>
-        <translation type="unfinished">Definir el intervalo de forzcursor, o activarlo o desactivarlo (F9).</translation>
+        <translation>Ange fästningsavståndet eller slå på eller av rutnätsfästning (F9).</translation>
     </message>
     <message>
         <source>Set the units from the command line: the numbered format tables, angle base and direction.</source>
-        <translation type="unfinished">Definir las unidades desde la línea de comandos: las tablas numeradas de formatos, el ángulo base y el sentido.</translation>
+        <translation>Ange enheterna från kommandoraden: de numrerade formattabellerna, vinkelns bas och riktning.</translation>
     </message>
     <message>
         <source>Show and plot frames</source>
-        <translation type="unfinished">Mostrar y trazar marcos</translation>
+        <translation>Visa och plotta ramar</translation>
     </message>
     <message>
         <source>Show command input and prompts at the cursor (Dynamic Input).</source>
-        <translation type="unfinished">Mostrar la entrada de comandos y las solicitudes junto al cursor (entrada dinámica).</translation>
+        <translation>Visa kommandoinmatning och uppmaningar vid markören (dynamisk inmatning).</translation>
     </message>
     <message>
         <source>Show frames, do not plot</source>
-        <translation type="unfinished">Mostrar marcos, sin trazarlos</translation>
+        <translation>Visa ramar, plotta inte</translation>
     </message>
     <message>
         <source>Show lineweights on screen (LWDISPLAY).</source>
-        <translation type="unfinished">Mostrar los grosores de línea en pantalla (LWDISPLAY).</translation>
+        <translation>Visa linjetjocklekar på skärmen (LWDISPLAY).</translation>
     </message>
     <message>
         <source>Show objects hidden in the current visibility state of the block, or in every one.</source>
-        <translation type="unfinished">Mostrar los objetos ocultos en el estado de visibilidad actual del bloque, o en todos.</translation>
+        <translation>Visa objekt som dolts i blockets aktuella synlighetstillstånd eller i alla tillstånd.</translation>
     </message>
     <message>
         <source>Show only part of a block reference or xref: a boundary, ON, OFF, Delete.</source>
-        <translation type="unfinished">Mostrar solo parte de una referencia a bloque o refX: un contorno, ACT, DES, Eliminar.</translation>
+        <translation>Visa bara en del av en blockreferens eller extern referens: gräns, ON, OFF, Delete.</translation>
     </message>
     <message>
         <source>Show only the layers chosen in a list, one or several at a time.</source>
-        <translation type="unfinished">Mostrar solo las capas elegidas en una lista, una o varias a la vez.</translation>
+        <translation>Visa bara de lager som valts i en lista, ett eller flera åt gången.</translation>
     </message>
     <message>
         <source>Show or hide the UCS icon, at the origin or in the lower-left corner.</source>
-        <translation type="unfinished">Mostrar u ocultar el icono del SCP, en el origen o en la esquina inferior izquierda.</translation>
+        <translation>Visa eller dölj UCS-ikonen vid origo eller i nedre vänstra hörnet.</translation>
     </message>
     <message>
         <source>Show or hide the grid (F7).</source>
-        <translation type="unfinished">Mostrar u ocultar la rejilla (F7).</translation>
+        <translation>Visa eller dölj rutnätet (F7).</translation>
     </message>
     <message>
         <source>Show or hide the marks of the geometric constraints.</source>
-        <translation type="unfinished">Muestra u oculta las marcas de las restricciones geométricas.</translation>
+        <translation>Visa eller dölj markeringarna för geometriska begränsningar.</translation>
     </message>
     <message>
         <source>Show or hide the navigation bar: Pan and the Zoom tools at the drawing&apos;s right edge.</source>
-        <translation type="unfinished">Mostrar u ocultar la barra de navegación: las herramientas Encuadre y Zoom en el borde derecho del dibujo.</translation>
+        <translation>Visa eller dölj navigeringsraden med panorering och zoomverktyg vid ritningens högra kant.</translation>
     </message>
     <message>
         <source>Show the layers&apos; transparency on screen (TRANSPARENCYDISPLAY).</source>
-        <translation type="unfinished">Mostrar la transparencia de las capas en pantalla (TRANSPARENCYDISPLAY).</translation>
+        <translation>Visa lagrens genomskinlighet på skärmen (TRANSPARENCYDISPLAY).</translation>
     </message>
     <message>
         <source>Show the objects ISOLATEOBJECTS or HIDEOBJECTS hid.</source>
-        <translation type="unfinished">Mostrar los objetos que ocultaron ISOLATEOBJECTS o HIDEOBJECTS.</translation>
+        <translation>Visa de objekt som ISOLATEOBJECTS eller HIDEOBJECTS dolde.</translation>
     </message>
     <message>
         <source>Show the plot as it will come out, with the last plot&apos;s settings.</source>
-        <translation type="unfinished">Mostrar el trazado tal como saldrá, con los parámetros del último trazado.</translation>
+        <translation>Visa utskriftsförhandsgranskningen med senaste utskriftens inställningar.</translation>
     </message>
     <message>
         <source>Show what changed between this drawing and another, in a drawing of its own.</source>
-        <translation type="unfinished">Mostrar los cambios entre este dibujo y otro, en un dibujo aparte.</translation>
+        <translation>Visa skillnaderna mellan denna och en annan ritning i en egen ritning.</translation>
     </message>
     <message>
         <source>Single</source>
-        <translation type="unfinished">Sencillo</translation>
+        <translation>Enkel</translation>
     </message>
     <message>
         <source>Single Line</source>
-        <translation type="unfinished">Una línea</translation>
+        <translation>Enkel linje</translation>
     </message>
     <message>
         <source>Smart Plot</source>
-        <translation type="unfinished">Trazado inteligente</translation>
+        <translation>Smart plottning</translation>
     </message>
     <message>
         <source>Snap the cursor to grid increments.</source>
-        <translation type="unfinished">Forzar el cursor a los incrementos de la rejilla.</translation>
+        <translation>Fäst markören vid rutnätets steg.</translation>
     </message>
     <message>
         <source>Snap the cursor to precise points on existing objects (endpoint, midpoint, center, ...).</source>
-        <translation type="unfinished">Ajustar el cursor a puntos precisos de objetos existentes (punto final, punto medio, centro, ...).</translation>
+        <translation>Fäst markören vid exakta punkter på befintliga objekt (slutpunkt, mittpunkt, centrum …).</translation>
     </message>
     <message>
         <source>Snap to the vertices, edges and faces of 3D objects.</source>
-        <translation type="unfinished">Referencia a vértices, aristas y caras de objetos 3D.</translation>
+        <translation>Fäst vid hörn, kanter och ytor på 3D-objekt.</translation>
     </message>
     <message>
         <source>Solid
 Fill</source>
-        <translation type="unfinished">Relleno
-sólido</translation>
+        <translation>Enfärgad
+fyllning</translation>
     </message>
     <message>
         <source>Space parallel dimensions evenly from a base dimension, or line them up with it.</source>
-        <translation type="unfinished">Separar uniformemente cotas paralelas a partir de una cota base, o alinearlas con ella.</translation>
+        <translation>Fördela parallella mått jämnt från ett basmått eller rada upp dem med det.</translation>
     </message>
     <message>
         <source>Spline</source>
-        <translation type="unfinished">Spline</translation>
+        <translation>Spline</translation>
     </message>
     <message>
         <source>Spline CV</source>
-        <translation type="unfinished">Spline por VC</translation>
+        <translation>Spline med kontrollpunkter</translation>
     </message>
     <message>
         <source>Spline Fit</source>
-        <translation type="unfinished">Spline de ajuste</translation>
+        <translation>Anpassa spline</translation>
     </message>
     <message>
         <source>Split a curve at one point, leaving no gap.</source>
-        <translation type="unfinished">Partir una curva en un punto, sin dejar hueco.</translation>
+        <translation>Dela en kurva vid en punkt utan att lämna en lucka.</translation>
     </message>
     <message>
         <source>Stack dimensions from a common first extension line.</source>
-        <translation type="unfinished">Apilar cotas a partir de una primera línea de referencia común.</translation>
+        <translation>Stapla måttsättningar från en gemensam första hjälplinje.</translation>
     </message>
     <message>
         <source>Start a new drawing.</source>
-        <translation type="unfinished">Iniciar un dibujo nuevo.</translation>
+        <translation>Starta en ny ritning.</translation>
     </message>
     <message>
         <source>Start, Center, Angle</source>
-        <translation type="unfinished">Inicio, centro, ángulo</translation>
+        <translation>Start, centrum, vinkel</translation>
     </message>
     <message>
         <source>Start, Center, End</source>
-        <translation type="unfinished">Inicio, centro, fin</translation>
+        <translation>Start, centrum, slut</translation>
     </message>
     <message>
         <source>Start, Center, Length</source>
-        <translation type="unfinished">Inicio, centro, longitud</translation>
+        <translation>Start, centrum, längd</translation>
     </message>
     <message>
         <source>Start, End, Angle</source>
-        <translation type="unfinished">Inicio, fin, ángulo</translation>
+        <translation>Start, slut, vinkel</translation>
     </message>
     <message>
         <source>Start, End, Direction</source>
-        <translation type="unfinished">Inicio, fin, dirección</translation>
+        <translation>Start, slut, riktning</translation>
     </message>
     <message>
         <source>Start, End, Radius</source>
-        <translation type="unfinished">Inicio, fin, radio</translation>
+        <translation>Start, slut, radie</translation>
     </message>
     <message>
         <source>Status Bar</source>
-        <translation type="unfinished">Barra de estado</translation>
+        <translation>Statusfält</translation>
     </message>
     <message>
         <source>Stretch</source>
-        <translation type="unfinished">Estirar</translation>
+        <translation>Sträck ut</translation>
     </message>
     <message>
         <source>Stretch or shrink a text between two points by its width factor.</source>
-        <translation type="unfinished">Estirar o comprimir un texto entre dos puntos mediante su factor de anchura.</translation>
+        <translation>Sträck ut eller krymp en text mellan två punkter med dess breddfaktor.</translation>
     </message>
     <message>
         <source>Subtract</source>
-        <translation type="unfinished">Diferencia</translation>
+        <translation>Subtrahera</translation>
     </message>
     <message>
         <source>Switch to model space.</source>
-        <translation type="unfinished">Cambiar al espacio modelo.</translation>
+        <translation>Växla till modellutrymmet.</translation>
     </message>
     <message>
         <source>Switch to paper space (the first layout).</source>
-        <translation type="unfinished">Cambiar al espacio papel (la primera presentación).</translation>
+        <translation>Växla till pappersutrymmet (första layouten).</translation>
     </message>
     <message>
         <source>Synchronize</source>
-        <translation type="unfinished">Sincronizar</translation>
+        <translation>Synkronisera</translation>
     </message>
     <message>
         <source>TRIM and EXTEND&apos;s mode: 1 Quick (every object an edge), 0 Standard (edges chosen first).</source>
-        <translation type="unfinished">Modo de TRIM y EXTEND: 1 Rápido (todos los objetos son aristas), 0 Estándar (primero se eligen las aristas).</translation>
+        <translation>TRIM:s och EXTEND:s läge: 1 Quick (alla objekt är kanter), 0 Standard (välj kanter först).</translation>
     </message>
     <message>
         <source>TRIM and EXTEND&apos;s projection: 0 None, 1 UCS, 2 View (a 2D drawing is the same in all three).</source>
-        <translation type="unfinished">Proyección de TRIM y EXTEND: 0 Ninguna, 1 SCP, 2 Vista (en un dibujo 2D las tres dan el mismo resultado).</translation>
+        <translation>TRIM:s och EXTEND:s projektion: 0 None, 1 UCS, 2 View (en 2D-ritning är likadan i alla tre).</translation>
     </message>
     <message>
         <source>Table</source>
-        <translation type="unfinished">Tabla</translation>
+        <translation>Tabell</translation>
     </message>
     <message>
         <source>Table Style</source>
-        <translation type="unfinished">Estilo de tabla</translation>
+        <translation>Tabellstil</translation>
     </message>
     <message>
         <source>Tables</source>
-        <translation type="unfinished">Tablas</translation>
+        <translation>Tabeller</translation>
     </message>
     <message>
         <source>Take in the dimension styles of a file DIMEX wrote.</source>
@@ -11860,15 +11860,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Repeat a command until Esc (MULTIPLE POINT places point after point).</source>
-        <translation type="unfinished">Repite un comando hasta pulsar Esc (MULTIPLE POINT coloca un punto tras otro).</translation>
+        <translation>Upprepa ett kommando tills Esc trycks ned (MULTIPLE POINT placerar punkt efter punkt).</translation>
     </message>
     <message>
         <source>Replace every reference of one block by another, at the command line.</source>
-        <translation type="unfinished">Sustituye todas las referencias de un bloque por otro, en la línea de comandos.</translation>
+        <translation>Ersätt alla referenser till ett block med ett annat på kommandoraden.</translation>
     </message>
     <message>
         <source>Replace every reference of one block by another.</source>
-        <translation type="unfinished">Sustituye todas las referencias de un bloque por otro.</translation>
+        <translation>Ersätt alla referenser till ett block med ett annat.</translation>
     </message>
     <message>
         <source>Replaced %1 match in %2.</source>
@@ -11884,11 +11884,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Report the coordinates of a point.</source>
-        <translation type="unfinished">Informar de las coordenadas de un punto.</translation>
+        <translation>Rapportera en punkts koordinater.</translation>
     </message>
     <message>
         <source>Report the scale of a layout viewport.</source>
-        <translation type="unfinished">Informar de la escala de una ventana gráfica de presentación.</translation>
+        <translation>Rapportera en layoutvisningsrutas skala.</translation>
     </message>
     <message>
         <source>Requires -1, -3 or 0 to 211.</source>
@@ -12192,7 +12192,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Resize selected objects uniformly about a base point.</source>
-        <translation type="unfinished">Cambiar de tamaño los objetos designados de forma uniforme respecto a un punto base.</translation>
+        <translation>Ändra storleken på valda objekt likformigt kring en baspunkt.</translation>
     </message>
     <message>
         <source>Restored previous layer states.</source>
@@ -12224,7 +12224,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Reverse the most recent action.</source>
-        <translation type="unfinished">Deshacer la última acción.</translation>
+        <translation>Vänd den senaste åtgärden.</translation>
     </message>
     <message>
         <source>Reversed the arc direction.</source>
@@ -12280,7 +12280,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Rollover and box preview highlighting: 0 off, 1 when no command is active, 2 when a command asks, 3 both.</source>
-        <translation type="unfinished">Resaltado al pasar el cursor y en la ventana de selección: 0 desactivado, 1 sin ningún comando activo, 2 cuando un comando lo pide, 3 ambos.</translation>
+        <translation>Förhandsmarkering vid hovring och fönsterval: 0 av, 1 när inget kommando är aktivt, 2 när ett kommando frågar, 3 båda.</translation>
     </message>
     <message>
         <source>Rotate arrayed items? [Yes/No] &lt;</source>
@@ -12292,7 +12292,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Rotate selected objects around a base point.</source>
-        <translation type="unfinished">Girar los objetos designados alrededor de un punto base.</translation>
+        <translation>Rotera valda objekt kring en baspunkt.</translation>
     </message>
     <message>
         <source>Rotate/Delete] &lt;Rotate&gt;: </source>
@@ -12320,7 +12320,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Round corners between two intersecting lines, arcs, or polylines.</source>
-        <translation type="unfinished">Redondear las esquinas entre dos líneas, arcos o polilíneas que se cortan.</translation>
+        <translation>Runda hörnen mellan två skärande linjer, bågar eller polylinjer.</translation>
     </message>
     <message>
         <source>Rounding of alternate units</source>
@@ -12332,11 +12332,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Run a script: a .scr text file of commands, as they are typed.</source>
-        <translation type="unfinished">Ejecutar un script: un archivo de texto .scr con comandos, tal como se escriben.</translation>
+        <translation>Kör ett skript: en .scr-textfil med kommandon i inmatningsordning.</translation>
     </message>
     <message>
         <source>Run the last script again from its start.</source>
-        <translation type="unfinished">Ejecutar de nuevo el último script desde el principio.</translation>
+        <translation>Kör det senaste skriptet igen från början.</translation>
     </message>
     <message>
         <source>SCALETEXT: no text in the selection.</source>
@@ -12408,55 +12408,55 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Save the block in the Block Editor, which stays open.</source>
-        <translation type="unfinished">Guardar el bloque en el Editor de bloques, que permanece abierto.</translation>
+        <translation>Spara blocket i blockredigeraren, som förblir öppen.</translation>
     </message>
     <message>
         <source>Save the current view under a name.</source>
-        <translation type="unfinished">Guardar la vista actual con un nombre.</translation>
+        <translation>Spara den aktuella vyn under ett namn.</translation>
     </message>
     <message>
         <source>Save the drawing under a name you choose.</source>
-        <translation type="unfinished">Guardar el dibujo con el nombre que elija.</translation>
+        <translation>Spara ritningen under ett namn du väljer.</translation>
     </message>
     <message>
         <source>Save the drawing under its name (Save As the first time).</source>
-        <translation type="unfinished">Guardar el dibujo con su nombre (Guardar como la primera vez).</translation>
+        <translation>Spara ritningen under dess namn (Spara som första gången).</translation>
     </message>
     <message>
         <source>Save the drawing, a part of it or the layout in front as a JPEG image.</source>
-        <translation type="unfinished">Guardar el dibujo, una parte o la presentación que está delante como imagen JPEG.</translation>
+        <translation>Spara ritningen, en del av den eller den främre layouten som en JPEG-bild.</translation>
     </message>
     <message>
         <source>Save the drawing, a part of it or the layout in front as a PNG image.</source>
-        <translation type="unfinished">Guardar el dibujo, una parte o la presentación que está delante como imagen PNG.</translation>
+        <translation>Spara ritningen, en del av den eller den främre layouten som en PNG-bild.</translation>
     </message>
     <message>
         <source>Save the drawing, a part of it or the layout in front as an SVG file, in millimetres.</source>
-        <translation type="unfinished">Guardar el dibujo, una parte o la presentación que está delante como archivo SVG, en milímetros.</translation>
+        <translation>Spara ritningen, en del av den eller den främre layouten som en SVG-fil i millimeter.</translation>
     </message>
     <message>
         <source>Save the layout in front, or the model, as a PDF file.</source>
-        <translation type="unfinished">Guardar la presentación que está delante, o el modelo, como archivo PDF.</translation>
+        <translation>Spara den främre layouten eller modellen som en PDF-fil.</translation>
     </message>
     <message>
         <source>Save the palettes, the ribbon and the Quick Access Toolbar as they are, as a workspace.</source>
-        <translation type="unfinished">Guardar las paletas, la cinta y la barra de herramientas de acceso rápido tal como están, como espacio de trabajo.</translation>
+        <translation>Spara paletterna, menyfliksområdet och verktygsfältet Snabbåtkomst i deras nuvarande skick som en arbetsyta.</translation>
     </message>
     <message>
         <source>Save the working set back into the block definition, or discard the changes.</source>
-        <translation type="unfinished">Guardar el conjunto de trabajo en la definición del bloque, o descartar los cambios.</translation>
+        <translation>Spara arbetsuppsättningen i blockdefinitionen eller förkasta ändringarna.</translation>
     </message>
     <message>
         <source>Save, restore or delete named views.</source>
-        <translation type="unfinished">Guardar, restablecer o eliminar vistas guardadas.</translation>
+        <translation>Spara, återställ eller ta bort namngivna vyer.</translation>
     </message>
     <message>
         <source>Save, restore or list dimension styles at the command line.</source>
-        <translation type="unfinished">Guardar, restablecer o listar estilos de cota en la línea de comandos.</translation>
+        <translation>Spara, återställ eller lista måttstilar på kommandoraden.</translation>
     </message>
     <message>
         <source>Save, restore, rename and delete named layer states.</source>
-        <translation type="unfinished">Guardar, restablecer, renombrar y eliminar estados de capas con nombre.</translation>
+        <translation>Spara, återställ, byt namn på och ta bort namngivna lagertillstånd.</translation>
     </message>
     <message>
         <source>Saved coordinate systems:</source>
@@ -12476,7 +12476,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Say what a parameter does to the block&apos;s objects: move, stretch, scale, array, rotate or flip them.</source>
-        <translation type="unfinished">Indicar qué hace un parámetro con los objetos del bloque: desplazarlos, estirarlos, escalarlos, ponerlos en matriz, girarlos o voltearlos.</translation>
+        <translation>Ange hur en parameter påverkar blockets objekt: flytta, sträck ut, skala, skapa matris, rotera eller vänd dem.</translation>
     </message>
     <message>
         <source>Scale factor must be positive.</source>
@@ -12500,7 +12500,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Scale the selected text, each about a point of its own.</source>
-        <translation type="unfinished">Cambiar la escala del texto designado, cada uno respecto a un punto propio.</translation>
+        <translation>Skala de valda texterna, var och en kring en egen punkt.</translation>
     </message>
     <message>
         <source>Scaled a copy.</source>
@@ -12832,11 +12832,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select by object type and property (the Quick Select dialog).</source>
-        <translation type="unfinished">Designar por tipo de objeto y propiedad (el cuadro de diálogo Selección rápida).</translation>
+        <translation>Välj efter objekttyp och egenskap (dialogrutan Snabbmarkering).</translation>
     </message>
     <message>
         <source>Select by several type and property conditions at once.</source>
-        <translation type="unfinished">Designar mediante varias condiciones de tipo y propiedades a la vez.</translation>
+        <translation>Välj efter flera typ- och egenskapsvillkor samtidigt.</translation>
     </message>
     <message>
         <source>Select center mark or centerline to reassociate: </source>
@@ -12916,7 +12916,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select every object of the same kind and properties as the selected ones (SELECTSIMILARMODE).</source>
-        <translation type="unfinished">Designar todos los objetos del mismo tipo y propiedades que los designados (SELECTSIMILARMODE).</translation>
+        <translation>Välj alla objekt av samma typ och med samma egenskaper som de valda (SELECTSIMILARMODE).</translation>
     </message>
     <message>
         <source>Select first line or [Undo/Polyline/Distance/Angle/Trim/mEthod/Multiple]: </source>
@@ -13196,7 +13196,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Select objects with AutoCAD&apos;s keywords (Window, Crossing, Fence, WPolygon, ALL, Last, Previous ...); the set stays for the next command.</source>
-        <translation type="unfinished">Designar objetos con las palabras clave de AutoCAD (Ventana, Captura, Borde, PolígonoV, Todo, Último, Previo ...); el conjunto se conserva para el comando siguiente.</translation>
+        <translation>Välj objekt med AutoCADs nyckelord (Window, Crossing, Fence, WPolygon, ALL, Last, Previous …). Uppsättningen behålls för nästa kommando.</translation>
     </message>
     <message>
         <source>Select objects: </source>
@@ -13336,7 +13336,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Set a dimension variable of the current dimension style.</source>
-        <translation type="unfinished">Definir una variable de acotación del estilo de cota actual.</translation>
+        <translation>Ange en måttvariabel för den aktuella måttstilen.</translation>
     </message>
     <message>
         <source>Set takes one layer name.</source>
@@ -13344,31 +13344,31 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Set the display format and precision of lengths and angles (the Drawing Units dialog).</source>
-        <translation type="unfinished">Definir el formato de visualización y la precisión de longitudes y ángulos (el cuadro de diálogo Unidades de dibujo).</translation>
+        <translation>Ange visningsformat och precision för längder och vinklar (dialogrutan Ritningsenheter).</translation>
     </message>
     <message>
         <source>Set the drawing&apos;s insertion base point: where it sits when inserted into another drawing.</source>
-        <translation type="unfinished">Definir el punto base de inserción del dibujo: dónde se sitúa al insertarlo en otro dibujo.</translation>
+        <translation>Ange ritningens infogningsbaspunkt, alltså var den hamnar när den infogas i en annan ritning.</translation>
     </message>
     <message>
         <source>Set the elevation and thickness of the selected polylines to 0.</source>
-        <translation type="unfinished">Poner a 0 la elevación y el grosor de las polilíneas designadas.</translation>
+        <translation>Sätt höjd och tjocklek för valda polylinjer till 0.</translation>
     </message>
     <message>
         <source>Set the global linetype scale factor.</source>
-        <translation type="unfinished">Definir el factor de escala global de los tipos de línea.</translation>
+        <translation>Ange den globala linjetypsskalans faktor.</translation>
     </message>
     <message>
         <source>Set the running object snaps from a list of modes.</source>
-        <translation type="unfinished">Definir las referencias a objetos activas a partir de una lista de modos.</translation>
+        <translation>Ange löpande objektfångst från en lista med lägen.</translation>
     </message>
     <message>
         <source>Set the snap spacing, or turn grid snap on or off (F9).</source>
-        <translation type="unfinished">Definir el intervalo de forzcursor, o activarlo o desactivarlo (F9).</translation>
+        <translation>Ange fästningsavståndet eller slå på eller av rutnätsfästning (F9).</translation>
     </message>
     <message>
         <source>Set the units from the command line: the numbered format tables, angle base and direction.</source>
-        <translation type="unfinished">Definir las unidades desde la línea de comandos: las tablas numeradas de formatos, el ángulo base y el sentido.</translation>
+        <translation>Ange enheterna från kommandoraden: de numrerade formattabellerna, vinkelns bas och riktning.</translation>
     </message>
     <message>
         <source>Shadow display</source>
@@ -13376,43 +13376,43 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Show objects hidden in the current visibility state of the block, or in every one.</source>
-        <translation type="unfinished">Mostrar los objetos ocultos en el estado de visibilidad actual del bloque, o en todos.</translation>
+        <translation>Visa objekt som dolts i blockets aktuella synlighetstillstånd eller i alla tillstånd.</translation>
     </message>
     <message>
         <source>Show only part of a block reference or xref: a boundary, ON, OFF, Delete.</source>
-        <translation type="unfinished">Mostrar solo parte de una referencia a bloque o refX: un contorno, ACT, DES, Eliminar.</translation>
+        <translation>Visa bara en del av en blockreferens eller extern referens: gräns, ON, OFF, Delete.</translation>
     </message>
     <message>
         <source>Show only the layers chosen in a list, one or several at a time.</source>
-        <translation type="unfinished">Mostrar solo las capas elegidas en una lista, una o varias a la vez.</translation>
+        <translation>Visa bara de lager som valts i en lista, ett eller flera åt gången.</translation>
     </message>
     <message>
         <source>Show or hide the UCS icon, at the origin or in the lower-left corner.</source>
-        <translation type="unfinished">Mostrar u ocultar el icono del SCP, en el origen o en la esquina inferior izquierda.</translation>
+        <translation>Visa eller dölj UCS-ikonen vid origo eller i nedre vänstra hörnet.</translation>
     </message>
     <message>
         <source>Show or hide the grid (F7).</source>
-        <translation type="unfinished">Mostrar u ocultar la rejilla (F7).</translation>
+        <translation>Visa eller dölj rutnätet (F7).</translation>
     </message>
     <message>
         <source>Show or hide the marks of the geometric constraints.</source>
-        <translation type="unfinished">Muestra u oculta las marcas de las restricciones geométricas.</translation>
+        <translation>Visa eller dölj markeringarna för geometriska begränsningar.</translation>
     </message>
     <message>
         <source>Show or hide the navigation bar: Pan and the Zoom tools at the drawing&apos;s right edge.</source>
-        <translation type="unfinished">Mostrar u ocultar la barra de navegación: las herramientas Encuadre y Zoom en el borde derecho del dibujo.</translation>
+        <translation>Visa eller dölj navigeringsraden med panorering och zoomverktyg vid ritningens högra kant.</translation>
     </message>
     <message>
         <source>Show the objects ISOLATEOBJECTS or HIDEOBJECTS hid.</source>
-        <translation type="unfinished">Mostrar los objetos que ocultaron ISOLATEOBJECTS o HIDEOBJECTS.</translation>
+        <translation>Visa de objekt som ISOLATEOBJECTS eller HIDEOBJECTS dolde.</translation>
     </message>
     <message>
         <source>Show the plot as it will come out, with the last plot&apos;s settings.</source>
-        <translation type="unfinished">Mostrar el trazado tal como saldrá, con los parámetros del último trazado.</translation>
+        <translation>Visa utskriftsförhandsgranskningen med senaste utskriftens inställningar.</translation>
     </message>
     <message>
         <source>Show what changed between this drawing and another, in a drawing of its own.</source>
-        <translation type="unfinished">Mostrar los cambios entre este dibujo y otro, en un dibujo aparte.</translation>
+        <translation>Visa skillnaderna mellan denna och en annan ritning i en egen ritning.</translation>
     </message>
     <message>
         <source>Single viewport.</source>
@@ -13448,7 +13448,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Space parallel dimensions evenly from a base dimension, or line them up with it.</source>
-        <translation type="unfinished">Separar uniformemente cotas paralelas a partir de una cota base, o alinearlas con ella.</translation>
+        <translation>Fördela parallella mått jämnt från ett basmått eller rada upp dem med det.</translation>
     </message>
     <message>
         <source>Specify %1 scale factor &lt;1&gt;: </source>
@@ -15080,7 +15080,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Split a curve at one point, leaving no gap.</source>
-        <translation type="unfinished">Partir una curva en un punto, sin dejar hueco.</translation>
+        <translation>Dela en kurva vid en punkt utan att lämna en lucka.</translation>
     </message>
     <message>
         <source>Split into %1 objects.</source>
@@ -15092,7 +15092,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Stack dimensions from a common first extension line.</source>
-        <translation type="unfinished">Apilar cotas a partir de una primera línea de referencia común.</translation>
+        <translation>Stapla måttsättningar från en gemensam första hjälplinje.</translation>
     </message>
     <message>
         <source>Stack overflow</source>
@@ -15104,7 +15104,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Start a new drawing.</source>
-        <translation type="unfinished">Iniciar un dibujo nuevo.</translation>
+        <translation>Starta en ny ritning.</translation>
     </message>
     <message>
         <source>Straightened.</source>
@@ -15112,7 +15112,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Stretch or shrink a text between two points by its width factor.</source>
-        <translation type="unfinished">Estirar o comprimir un texto entre dos puntos mediante su factor de anchura.</translation>
+        <translation>Sträck ut eller krymp en text mellan två punkter med dess breddfaktor.</translation>
     </message>
     <message>
         <source>Stretched %1 object.</source>
@@ -15128,11 +15128,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Switch to model space.</source>
-        <translation type="unfinished">Cambiar al espacio modelo.</translation>
+        <translation>Växla till modellutrymmet.</translation>
     </message>
     <message>
         <source>Switch to paper space (the first layout).</source>
-        <translation type="unfinished">Cambiar al espacio papel (la primera presentación).</translation>
+        <translation>Växla till pappersutrymmet (första layouten).</translation>
     </message>
     <message>
         <source>Systems of angle measure:      (Examples)</source>
@@ -15188,11 +15188,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>TRIM and EXTEND&apos;s mode: 1 Quick (every object an edge), 0 Standard (edges chosen first).</source>
-        <translation type="unfinished">Modo de TRIM y EXTEND: 1 Rápido (todos los objetos son aristas), 0 Estándar (primero se eligen las aristas).</translation>
+        <translation>TRIM:s och EXTEND:s läge: 1 Quick (alla objekt är kanter), 0 Standard (välj kanter först).</translation>
     </message>
     <message>
         <source>TRIM and EXTEND&apos;s projection: 0 None, 1 UCS, 2 View (a 2D drawing is the same in all three).</source>
-        <translation type="unfinished">Proyección de TRIM y EXTEND: 0 Ninguna, 1 SCP, 2 Vista (en un dibujo 2D las tres dan el mismo resultado).</translation>
+        <translation>TRIM:s och EXTEND:s projektion: 0 None, 1 UCS, 2 View (en 2D-ritning är likadan i alla tre).</translation>
     </message>
     <message>
         <source>TXT2MTXT: no single-line text in the selection.</source>
@@ -19221,7 +19221,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Scale</source>
-        <translation type="unfinished">Escala</translation>
+        <translation>Skala</translation>
     </message>
     <message>
         <source>Angle</source>
@@ -19333,7 +19333,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Table</source>
-        <translation type="unfinished">Tabla</translation>
+        <translation>Tabell</translation>
     </message>
     <message>
         <source>Material</source>
@@ -19945,7 +19945,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Table Style</source>
-        <translation type="unfinished">Estilo de tabla</translation>
+        <translation>Tabellstil</translation>
     </message>
     <message>
         <source>Current table style: %1</source>
@@ -20057,7 +20057,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>Spline</source>
-        <translation type="unfinished">Spline</translation>
+        <translation>Spline</translation>
     </message>
     <message>
         <source>No limit</source>
@@ -21755,7 +21755,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Smart Plot</source>
-        <translation type="unfinished">Trazado inteligente</translation>
+        <translation>Smart plottning</translation>
     </message>
     <message>
         <source>Sheet</source>
@@ -23279,7 +23279,7 @@ Musa CAD se cerrará ahora.</translation>
     </message>
     <message>
         <source>Stretch</source>
-        <translation type="unfinished">Estirar</translation>
+        <translation>Sträck ut</translation>
     </message>
     <message>
         <source>Stretch Vertex</source>
