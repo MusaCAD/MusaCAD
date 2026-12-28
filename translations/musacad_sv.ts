@@ -11662,15 +11662,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Properties palette toggled.</source>
-        <translation type="unfinished">Paleta de propiedades conmutada.</translation>
+        <translation>Egenskapspanelen växlad.</translation>
     </message>
     <message>
         <source>Property changed.</source>
-        <translation type="unfinished">Propiedad cambiada.</translation>
+        <translation>Egenskap ändrad.</translation>
     </message>
     <message>
         <source>Purge %1 &quot;%2&quot;? [Yes/No/All] &lt;N&gt;: </source>
-        <translation type="unfinished">¿Limpiar %1 &quot;%2&quot;? [Sí/No/Todo] &lt;N&gt;: </translation>
+        <translation>Rensa bort %1 &quot;%2&quot;? [Yes/No/All] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>Purge from the command line: the type, the names (wild cards), and Verify each name.</source>
@@ -11678,7 +11678,7 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Purge: nothing to purge.</source>
-        <translation type="unfinished">Limpiar: no hay nada que limpiar.</translation>
+        <translation>Rensa: inget att rensa bort.</translation>
     </message>
     <message>
         <source>Put a wipeout behind the selected text.</source>
@@ -11702,23 +11702,23 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>QDIM: no circles or arcs selected.</source>
-        <translation type="unfinished">QDIM: no se han designado círculos ni arcos.</translation>
+        <translation>QDIM: inga cirklar eller bågar valda.</translation>
     </message>
     <message>
         <source>QDIM: select geometry with at least two points to dimension.</source>
-        <translation type="unfinished">QDIM: designe geometría con al menos dos puntos para acotar.</translation>
+        <translation>QDIM: välj geometri med minst två punkter att måttsätta.</translation>
     </message>
     <message>
         <source>QDIM: the points are all in one place along that direction.</source>
-        <translation type="unfinished">QDIM: los puntos están todos en el mismo sitio en esa dirección.</translation>
+        <translation>QDIM: alla punkter ligger på samma plats i den riktningen.</translation>
     </message>
     <message>
         <source>QSELECT needs the Quick Select dialog, which is not available here.</source>
-        <translation type="unfinished">QSELECT necesita el cuadro de diálogo Selección rápida, que no está disponible aquí.</translation>
+        <translation>QSELECT kräver dialogrutan Snabbval, som inte är tillgänglig här.</translation>
     </message>
     <message>
         <source>QuickCalc: %1 (copied to the clipboard)</source>
-        <translation type="unfinished">QuickCalc: %1 (copiado al portapapeles)</translation>
+        <translation>QuickCalc: %1 (kopierat till urklipp)</translation>
     </message>
     <message>
         <source>Quit Musa CAD, asking to save what is not saved.</source>
@@ -11726,41 +11726,41 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>REFCLOSE: the block definition is gone; the working set stays as it is.</source>
-        <translation type="unfinished">REFCLOSE: la definición del bloque ya no existe; el conjunto de trabajo se queda como está.</translation>
+        <translation>REFCLOSE: blockdefinitionen finns inte längre. Arbetsmängden lämnas oförändrad.</translation>
     </message>
     <message>
         <source>REFEDIT needs a reference with a positive, uniform scale.</source>
-        <translation type="unfinished">REFEDIT necesita una referencia con una escala positiva y uniforme.</translation>
+        <translation>REFEDIT kräver en referens med positiv, enhetlig skala.</translation>
     </message>
     <message>
         <source>REFEDIT: select a block reference.</source>
-        <translation type="unfinished">REFEDIT: designe una referencia a bloque.</translation>
+        <translation>REFEDIT: välj en blockreferens.</translation>
     </message>
     <message>
         <source>REFEDIT: that reference has nothing to edit.</source>
-        <translation type="unfinished">REFEDIT: esa referencia no tiene nada que editar.</translation>
+        <translation>REFEDIT: den referensen har inget att redigera.</translation>
     </message>
     <message>
         <source>REFEDIT: this is the dynamic block &quot;%1&quot; with values of its own. BEDIT edits the block.</source>
-        <translation type="unfinished">REFEDIT: este es el bloque dinámico &quot;%1&quot; con valores propios. BEDIT edita el bloque.</translation>
+        <translation>REFEDIT: detta är det dynamiska blocket &quot;%1&quot; med egna värden. BEDIT redigerar blocket.</translation>
     </message>
     <message>
         <source>REFSET: nothing selected.</source>
-        <translation type="unfinished">REFSET: no hay nada seleccionado.</translation>
+        <translation>REFSET: inget valt.</translation>
     </message>
     <message>
         <source>RText takes the current text style.</source>
-        <translation type="unfinished">RText toma el estilo de texto actual.</translation>
+        <translation>RText använder den aktuella textstilen.</translation>
     </message>
     <message>
         <source>Radius = %1
 Diameter = %2</source>
-        <translation type="unfinished">Radio = %1
-Diámetro = %2</translation>
+        <translation>Radie = %1
+Diameter = %2</translation>
     </message>
     <message>
         <source>Radius change</source>
-        <translation type="unfinished">Cambio de radio</translation>
+        <translation>Radieändring</translation>
     </message>
     <message>
         <source>Read attribute values back from a file ATTOUT wrote, and set them.</source>
@@ -11776,7 +11776,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Really want to discard all changes to drawing? [Yes/No] &lt;N&gt;: </source>
-        <translation type="unfinished">¿Seguro que desea descartar todos los cambios del dibujo? [Sí/No] &lt;N&gt;: </translation>
+        <translation>Vill du verkligen förkasta alla ändringar i ritningen? [Yes/No] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>Rebuild and redraw the scene.</source>
@@ -11784,11 +11784,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Rectangle created.</source>
-        <translation type="unfinished">Rectángulo creado.</translation>
+        <translation>Rektangel skapad.</translation>
     </message>
     <message>
         <source>Red, Green, Blue: </source>
-        <translation type="unfinished">Rojo, verde, azul: </translation>
+        <translation>Rött, grönt, blått: </translation>
     </message>
     <message>
         <source>Redefine a block from objects with attribute definitions; its references keep their values by tag.</source>
@@ -11812,19 +11812,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Reference &quot;%1&quot; changes discarded.</source>
-        <translation type="unfinished">Cambios de la referencia &quot;%1&quot; descartados.</translation>
+        <translation>Ändringar i referensen &quot;%1&quot; förkastade.</translation>
     </message>
     <message>
         <source>Reference &quot;%1&quot; open for editing: %2 object(s) in the working set. REFSET adds or removes objects; REFCLOSE saves or discards.</source>
-        <translation type="unfinished">Referencia &quot;%1&quot; abierta para edición: %2 objeto(s) en el conjunto de trabajo. REFSET añade o quita objetos; REFCLOSE guarda o descarta.</translation>
+        <translation>Referensen &quot;%1&quot; öppen för redigering: %2 objekt i arbetsmängden. REFSET lägger till eller tar bort objekt. REFCLOSE sparar eller förkastar ändringarna.</translation>
     </message>
     <message>
         <source>Regenerating model.</source>
-        <translation type="unfinished">Regenerando modelo.</translation>
+        <translation>Omberäknar modellen.</translation>
     </message>
     <message>
         <source>Relative Polar</source>
-        <translation type="unfinished">Polar relativo</translation>
+        <translation>Relativ polär</translation>
     </message>
     <message>
         <source>Remove Leader: take a leader away from a multileader.</source>
@@ -11836,11 +11836,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Remove hidden lines? &lt;No&gt;: </source>
-        <translation type="unfinished">¿Quitar líneas ocultas? &lt;No&gt;: </translation>
+        <translation>Ta bort dolda linjer? &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Remove objects: </source>
-        <translation type="unfinished">Quitar objetos: </translation>
+        <translation>Ta bort objekt: </translation>
     </message>
     <message>
         <source>Remove unused layers from the drawing.</source>
@@ -11848,15 +11848,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Remove vertex: pick a vertex grip.</source>
-        <translation type="unfinished">Quitar vértice: designe un pinzamiento de vértice.</translation>
+        <translation>Ta bort hörnpunkt: välj ett hörnpunktshandtag.</translation>
     </message>
     <message>
         <source>Removed the downloaded ODA File Converter.</source>
-        <translation type="unfinished">Se ha quitado el ODA File Converter descargado.</translation>
+        <translation>Den hämtade ODA File Converter borttagen.</translation>
     </message>
     <message>
         <source>Rename takes one layer name.</source>
-        <translation type="unfinished">Renombrar admite un solo nombre de capa.</translation>
+        <translation>Byt namn kräver ett lagernamn.</translation>
     </message>
     <message>
         <source>Repeat a command until Esc (MULTIPLE POINT places point after point).</source>
@@ -11872,15 +11872,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Replaced %1 match in %2.</source>
-        <translation type="unfinished">Se ha sustituido %1 coincidencia en %2.</translation>
+        <translation>Ersatte %1 träff i %2.</translation>
     </message>
     <message>
         <source>Replaced %1 matches in %2.</source>
-        <translation type="unfinished">Se han sustituido %1 coincidencias en %2.</translation>
+        <translation>Ersatte %1 träffar i %2.</translation>
     </message>
     <message>
         <source>Report formats:      (Examples)</source>
-        <translation type="unfinished">Formatos de informe: (Ejemplos)</translation>
+        <translation>Rapportformat:      (Exempel)</translation>
     </message>
     <message>
         <source>Report the coordinates of a point.</source>
@@ -12184,11 +12184,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Reset Model space limits (limits checking off):</source>
-        <translation type="unfinished">Restablecer los límites del espacio modelo (comprobación de límites desactivada):</translation>
+        <translation>Återställ gränserna för modellutrymmet (gränskontroll av):</translation>
     </message>
     <message>
         <source>Reset Model space limits (limits checking on):</source>
-        <translation type="unfinished">Restablecer los límites del espacio modelo (comprobación de límites activada):</translation>
+        <translation>Återställ gränserna för modellutrymmet (gränskontroll på):</translation>
     </message>
     <message>
         <source>Resize selected objects uniformly about a base point.</source>
@@ -12196,31 +12196,31 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Restored previous layer states.</source>
-        <translation type="unfinished">Se han restaurado los estados de capa anteriores.</translation>
+        <translation>Tidigare lagertillstånd återställda.</translation>
     </message>
     <message>
         <source>Retain derived boundaries? [Yes/No] &lt;%1&gt;: </source>
-        <translation type="unfinished">¿Conservar los contornos derivados? [Sí/No] &lt;%1&gt;: </translation>
+        <translation>Behåll härledda gränser? [Yes/No] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Retain polyline boundary? [Yes/No] &lt;</source>
-        <translation type="unfinished">¿Conservar el contorno de polilínea? [Sí/No] &lt;</translation>
+        <translation>Behåll polylinjegränsen? [Yes/No] &lt;</translation>
     </message>
     <message>
         <source>Retain polyline boundary? [Yes/No] &lt;N&gt;: </source>
-        <translation type="unfinished">¿Conservar el contorno de polilínea? [Sí/No] &lt;N&gt;: </translation>
+        <translation>Behåll polylinjegränsen? [Yes/No] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>Retain polyline boundary? [Yes/No] &lt;Y&gt;: </source>
-        <translation type="unfinished">¿Conservar el contorno de polilínea? [Sí/No] &lt;S&gt;: </translation>
+        <translation>Behåll polylinjegränsen? [Yes/No] &lt;Y&gt;: </translation>
     </message>
     <message>
         <source>Reverse direction [Yes/No] &lt;No&gt;: </source>
-        <translation type="unfinished">Invertir dirección [Sí/No] &lt;No&gt;: </translation>
+        <translation>Vänd riktning [Yes/No] &lt;No&gt;: </translation>
     </message>
     <message>
         <source>Reverse direction: no revision cloud is selected.</source>
-        <translation type="unfinished">Invertir dirección: no hay ninguna nube de revisión designada.</translation>
+        <translation>Vänd riktning: inget ändringsmoln valt.</translation>
     </message>
     <message>
         <source>Reverse the most recent action.</source>
@@ -12228,55 +12228,55 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Reversed the arc direction.</source>
-        <translation type="unfinished">Dirección del arco invertida.</translation>
+        <translation>Bågens riktning vänd.</translation>
     </message>
     <message>
         <source>Revision cloud created.</source>
-        <translation type="unfinished">Nube de revisión creada.</translation>
+        <translation>Ändringsmoln skapat.</translation>
     </message>
     <message>
         <source>Revision cloud modified.</source>
-        <translation type="unfinished">Nube de revisión modificada.</translation>
+        <translation>Ändringsmoln ändrat.</translation>
     </message>
     <message>
         <source>Revision cloud: arc length is too large for that object.</source>
-        <translation type="unfinished">Nube de revisión: la longitud de arco es demasiado grande para ese objeto.</translation>
+        <translation>Ändringsmoln: båglängden är för stor för objektet.</translation>
     </message>
     <message>
         <source>Revision cloud: no object under the pick.</source>
-        <translation type="unfinished">Nube de revisión: no hay ningún objeto en el punto designado.</translation>
+        <translation>Ändringsmoln: inget objekt under markören.</translation>
     </message>
     <message>
         <source>Revision cloud: pick a line, arc, circle, polyline or spline to convert.</source>
-        <translation type="unfinished">Nube de revisión: designe una línea, arco, círculo, polilínea o spline para convertir.</translation>
+        <translation>Ändringsmoln: välj en linje, båge, cirkel, polylinje eller spline att konvertera.</translation>
     </message>
     <message>
         <source>Revision cloud: select a polyline to modify.</source>
-        <translation type="unfinished">Nube de revisión: designe una polilínea para modificar.</translation>
+        <translation>Ändringsmoln: välj en polylinje att ändra.</translation>
     </message>
     <message>
         <source>Revision cloud: that object has no length.</source>
-        <translation type="unfinished">Nube de revisión: ese objeto no tiene longitud.</translation>
+        <translation>Ändringsmoln: objektet saknar längd.</translation>
     </message>
     <message>
         <source>Revision cloud: that polyline has no length.</source>
-        <translation type="unfinished">Nube de revisión: esa polilínea no tiene longitud.</translation>
+        <translation>Ändringsmoln: polylinjen saknar längd.</translation>
     </message>
     <message>
         <source>Revision cloud: the arc length is too large for that shape.</source>
-        <translation type="unfinished">Nube de revisión: la longitud de arco es demasiado grande para esa forma.</translation>
+        <translation>Ändringsmoln: båglängden är för stor för formen.</translation>
     </message>
     <message>
         <source>Revision cloud: the arc length is too large for the new stretch.</source>
-        <translation type="unfinished">Nube de revisión: la longitud de arco es demasiado grande para el nuevo tramo.</translation>
+        <translation>Ändringsmoln: båglängden är för stor för det nya avsnittet.</translation>
     </message>
     <message>
         <source>Revision cloud: the new stretch needs two points or more.</source>
-        <translation type="unfinished">Nube de revisión: el nuevo tramo necesita dos puntos o más.</translation>
+        <translation>Ändringsmoln: det nya avsnittet behöver minst två punkter.</translation>
     </message>
     <message>
         <source>Revision cloud: the new stretch starts and ends at the same vertex.</source>
-        <translation type="unfinished">Nube de revisión: el nuevo tramo empieza y termina en el mismo vértice.</translation>
+        <translation>Ändringsmoln: det nya avsnittet börjar och slutar vid samma hörnpunkt.</translation>
     </message>
     <message>
         <source>Rollover and box preview highlighting: 0 off, 1 when no command is active, 2 when a command asks, 3 both.</source>
@@ -12284,11 +12284,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Rotate arrayed items? [Yes/No] &lt;</source>
-        <translation type="unfinished">¿Girar los elementos de la matriz? [Sí/No] &lt;</translation>
+        <translation>Rotera matrisobjekten? [Yes/No] &lt;</translation>
     </message>
     <message>
         <source>Rotate arrayed objects? [Yes/No] &lt;Y&gt;: </source>
-        <translation type="unfinished">¿Girar los objetos de la matriz? [Sí/No] &lt;S&gt;: </translation>
+        <translation>Rotera matrisobjekten? [Yes/No] &lt;Y&gt;: </translation>
     </message>
     <message>
         <source>Rotate selected objects around a base point.</source>
@@ -12296,27 +12296,27 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Rotate/Delete] &lt;Rotate&gt;: </source>
-        <translation type="unfinished">Girar/Suprimir] &lt;Girar&gt;: </translation>
+        <translation>Rotate/Delete] &lt;Rotate&gt;: </translation>
     </message>
     <message>
         <source>Rotated a copy.</source>
-        <translation type="unfinished">Copia girada.</translation>
+        <translation>En kopia roterad.</translation>
     </message>
     <message>
         <source>Rotated.</source>
-        <translation type="unfinished">Girado.</translation>
+        <translation>Roterat.</translation>
     </message>
     <message>
         <source>Rotating a copy of the selected objects.</source>
-        <translation type="unfinished">Girando una copia de los objetos designados.</translation>
+        <translation>Roterar en kopia av de valda objekten.</translation>
     </message>
     <message>
         <source>Rotation angle or [Copy/Base/Move/Scale/Undo] &lt;eXit&gt;: </source>
-        <translation type="unfinished">Ángulo de rotación o [Copiar/Base/Desplazar/Escala/desHacer] &lt;Salir&gt;: </translation>
+        <translation>Rotationsvinkel eller [Copy/Base/Move/Scale/Undo] &lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Rotation must be less than 89.4 degrees.</source>
-        <translation type="unfinished">La rotación debe ser menor de 89.4 grados.</translation>
+        <translation>Rotationen måste vara mindre än 89,4 grader.</translation>
     </message>
     <message>
         <source>Round corners between two intersecting lines, arcs, or polylines.</source>
@@ -12324,11 +12324,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Rounding of alternate units</source>
-        <translation type="unfinished">Redondeo de unidades alternativas</translation>
+        <translation>Avrundning av alternativa enheter</translation>
     </message>
     <message>
         <source>Rounding of lengths (0 none)</source>
-        <translation type="unfinished">Redondeo de longitudes (0 ninguno)</translation>
+        <translation>Avrundning av längder (0 ingen)</translation>
     </message>
     <message>
         <source>Run a script: a .scr text file of commands, as they are typed.</source>
@@ -12340,71 +12340,71 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>SCALETEXT: no text in the selection.</source>
-        <translation type="unfinished">SCALETEXT: no hay texto en la selección.</translation>
+        <translation>SCALETEXT: ingen text i markeringen.</translation>
     </message>
     <message>
         <source>SCALETEXT: pick a text to match.</source>
-        <translation type="unfinished">SCALETEXT: designe un texto que igualar.</translation>
+        <translation>SCALETEXT: välj en text att matcha.</translation>
     </message>
     <message>
         <source>SCALETEXT: the height and the scale factor must be greater than zero.</source>
-        <translation type="unfinished">SCALETEXT: la altura y el factor de escala deben ser mayores que cero.</translation>
+        <translation>SCALETEXT: höjden och skalfaktorn måste vara större än noll.</translation>
     </message>
     <message>
         <source>SCRIPT: %1</source>
-        <translation type="unfinished">SCRIPT: %1</translation>
+        <translation>SCRIPT: %1</translation>
     </message>
     <message>
         <source>SELECTSIMILAR: nothing selected.</source>
-        <translation type="unfinished">SELECTSIMILAR: no hay nada designado.</translation>
+        <translation>SELECTSIMILAR: inget valt.</translation>
     </message>
     <message>
         <source>SIGABRT (the program stopped itself: a failed check or an unhandled exception)</source>
-        <translation type="unfinished">SIGABRT (el programa se detuvo solo: una comprobación fallida o una excepción no controlada)</translation>
+        <translation>SIGABRT (programmet stoppade sig självt på grund av en misslyckad kontroll eller ett ohanterat undantag)</translation>
     </message>
     <message>
         <source>SIGBUS (memory that cannot be reached)</source>
-        <translation type="unfinished">SIGBUS (memoria a la que no se puede acceder)</translation>
+        <translation>SIGBUS (minnet kan inte nås)</translation>
     </message>
     <message>
         <source>SIGFPE (arithmetic error)</source>
-        <translation type="unfinished">SIGFPE (error aritmético)</translation>
+        <translation>SIGFPE (aritmetiskt fel)</translation>
     </message>
     <message>
         <source>SIGILL (illegal instruction)</source>
-        <translation type="unfinished">SIGILL (instrucción no válida)</translation>
+        <translation>SIGILL (otillåten instruktion)</translation>
     </message>
     <message>
         <source>SIGSEGV (invalid memory access)</source>
-        <translation type="unfinished">SIGSEGV (acceso a memoria no válido)</translation>
+        <translation>SIGSEGV (ogiltig minnesåtkomst)</translation>
     </message>
     <message>
         <source>SPLINE control-point count mismatch</source>
-        <translation type="unfinished">El número de puntos de control de SPLINE no coincide</translation>
+        <translation>Antalet SPLINE-kontrollpunkter stämmer inte</translation>
     </message>
     <message>
         <source>SPLINE knots malformed</source>
-        <translation type="unfinished">Nodos de SPLINE mal formados</translation>
+        <translation>Ogiltiga SPLINE-knutar</translation>
     </message>
     <message>
         <source>SPLINE properties malformed</source>
-        <translation type="unfinished">Propiedades de SPLINE mal formadas</translation>
+        <translation>Ogiltiga SPLINE-egenskaper</translation>
     </message>
     <message>
         <source>SPLINE record malformed</source>
-        <translation type="unfinished">Registro SPLINE mal formado</translation>
+        <translation>Ogiltig SPLINE-post</translation>
     </message>
     <message>
         <source>STRETCH moves the grip itself; a base point is for MOVE, ROTATE, SCALE and MIRROR.</source>
-        <translation type="unfinished">STRETCH desplaza el propio pinzamiento; el punto base es para MOVE, ROTATE, SCALE y MIRROR.</translation>
+        <translation>STRETCH flyttar själva handtaget. En baspunkt används för MOVE, ROTATE, SCALE och MIRROR.</translation>
     </message>
     <message>
         <source>Save changes to block? [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">¿Guardar los cambios en el bloque? [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>Spara ändringar i blocket? [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>Save drawing as: </source>
-        <translation type="unfinished">Guardar dibujo como: </translation>
+        <translation>Spara ritning som: </translation>
     </message>
     <message>
         <source>Save the block in the Block Editor, which stays open.</source>
@@ -12460,19 +12460,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Saved coordinate systems:</source>
-        <translation type="unfinished">Sistemas de coordenadas guardados:</translation>
+        <translation>Sparade koordinatsystem:</translation>
     </message>
     <message>
         <source>Saved viewport configurations: %1.</source>
-        <translation type="unfinished">Configuraciones de ventanas gráficas guardadas: %1.</translation>
+        <translation>Sparade visningsportskonfigurationer: %1.</translation>
     </message>
     <message>
         <source>Saved views:</source>
-        <translation type="unfinished">Vistas guardadas:</translation>
+        <translation>Sparade vyer:</translation>
     </message>
     <message>
         <source>Saving as &quot;%1&quot; without %2: the sandbox may write only the name chosen in the dialog.</source>
-        <translation type="unfinished">Guardando como &quot;%1&quot; sin %2: el entorno aislado solo puede escribir el nombre elegido en el cuadro de diálogo.</translation>
+        <translation>Sparar som &quot;%1&quot; utan %2. Sandlådan får endast skriva namnet som valts i dialogrutan.</translation>
     </message>
     <message>
         <source>Say what a parameter does to the block&apos;s objects: move, stretch, scale, array, rotate or flip them.</source>
@@ -12480,23 +12480,23 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Scale factor must be positive.</source>
-        <translation type="unfinished">El factor de escala debe ser positivo.</translation>
+        <translation>Skalfaktorn måste vara positiv.</translation>
     </message>
     <message>
         <source>Scale factor or [Copy/Base/Move/Rotate/Undo] &lt;eXit&gt;: </source>
-        <translation type="unfinished">Factor de escala o [Copiar/Base/Desplazar/Girar/desHacer] &lt;Salir&gt;: </translation>
+        <translation>Skalfaktor eller [Copy/Base/Move/Rotate/Undo] &lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Scale objects based on alignment points? [Yes/No] &lt;N&gt;: </source>
-        <translation type="unfinished">¿Aplicar escala a los objetos según los puntos de alineación? [Sí/No] &lt;N&gt;: </translation>
+        <translation>Skala objekt utifrån justeringspunkter? [Yes/No] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>Scale objects from other drawings upon insert? [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">¿Aplicar escala a los objetos de otros dibujos al insertarlos? [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>Skala objekt från andra ritningar vid infogning? [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>Scale objects in current drawing to reflect change in units? [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">¿Aplicar escala a los objetos del dibujo actual para reflejar el cambio de unidades? [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>Skala objekt i den aktuella ritningen för att återspegla ändrade enheter? [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>Scale the selected text, each about a point of its own.</source>
@@ -12504,39 +12504,39 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Scaled a copy.</source>
-        <translation type="unfinished">Copia escalada.</translation>
+        <translation>En kopia skalad.</translation>
     </message>
     <message>
         <source>Scaled.</source>
-        <translation type="unfinished">Escalado.</translation>
+        <translation>Skalat.</translation>
     </message>
     <message>
         <source>Scaling a copy of the selected objects.</source>
-        <translation type="unfinished">Aplicando escala a una copia de los objetos designados.</translation>
+        <translation>Skalar en kopia av de valda objekten.</translation>
     </message>
     <message>
         <source>Script stopped after line %1. RESUME goes on with it.</source>
-        <translation type="unfinished">Script detenido tras la línea %1. RESUME lo reanuda.</translation>
+        <translation>Skriptet stoppades efter rad %1. RESUME fortsätter körningen.</translation>
     </message>
     <message>
         <source>Script stopped: %1 RESUME goes on with the next entry.</source>
-        <translation type="unfinished">Script detenido: %1 RESUME continúa con la siguiente entrada.</translation>
+        <translation>Skriptet stoppades: %1 RESUME fortsätter med nästa post.</translation>
     </message>
     <message>
         <source>Second point or [Copy/Base/Rotate/Scale/Undo] &lt;eXit&gt;: </source>
-        <translation type="unfinished">Segundo punto o [Copiar/Base/Girar/Escala/desHacer] &lt;Salir&gt;: </translation>
+        <translation>Andra punkten eller [Copy/Base/Rotate/Scale/Undo] &lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Segment converted to a line.</source>
-        <translation type="unfinished">Segmento convertido en línea.</translation>
+        <translation>Segment konverterat till en linje.</translation>
     </message>
     <message>
         <source>Segment converted to an arc.</source>
-        <translation type="unfinished">Segmento convertido en arco.</translation>
+        <translation>Segment konverterat till en båge.</translation>
     </message>
     <message>
         <source>Segment width set.</source>
-        <translation type="unfinished">Anchura de segmento definida.</translation>
+        <translation>Segmentbredd inställd.</translation>
     </message>
     <message>
         <source>Select 2D polyline or [Distance/Angle/mEthod]: </source>
