@@ -19989,19 +19989,19 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Copy of %1</source>
-        <translation type="unfinished">Copia de %1</translation>
+        <translation>Kopia av %1</translation>
     </message>
     <message>
         <source>New Table Style: %1</source>
-        <translation type="unfinished">Nuevo estilo de tabla: %1</translation>
+        <translation>Ny tabellstil: %1</translation>
     </message>
     <message>
         <source>Modify Table Style: %1</source>
-        <translation type="unfinished">Modificar estilo de tabla: %1</translation>
+        <translation>Ändra tabellstil: %1</translation>
     </message>
     <message>
         <source>Edit Block Definition</source>
-        <translation type="unfinished">Editar definición de bloque</translation>
+        <translation>Redigera blockdefinition</translation>
     </message>
     <message>
         <source>The drawing has no blocks.</source>
@@ -20009,35 +20009,35 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Block to edit:</source>
-        <translation type="unfinished">Bloque a editar:</translation>
+        <translation>Block att redigera:</translation>
     </message>
     <message>
         <source>System Variables</source>
-        <translation type="unfinished">Variables de sistema</translation>
+        <translation>Systemvariabler</translation>
     </message>
     <message>
         <source>Show the variables whose name has...</source>
-        <translation type="unfinished">Mostrar las variables cuyo nombre contiene...</translation>
+        <translation>Visa variabler vars namn innehåller ...</translation>
     </message>
     <message>
         <source>Variable</source>
-        <translation type="unfinished">Variable</translation>
+        <translation>Variabel</translation>
     </message>
     <message>
         <source>Double-click a value to change it.</source>
-        <translation type="unfinished">Haga doble clic en un valor para cambiarlo.</translation>
+        <translation>Dubbelklicka på ett värde för att ändra det.</translation>
     </message>
     <message>
         <source>%1 set.</source>
-        <translation type="unfinished">Se ha definido %1.</translation>
+        <translation>%1 inställt.</translation>
     </message>
     <message>
         <source>Multileader Style Manager</source>
-        <translation type="unfinished">Administrador de estilos de directriz múltiple</translation>
+        <translation>Hanterare för multihänvisningsstilar</translation>
     </message>
     <message>
         <source>Current multileader style: %1</source>
-        <translation type="unfinished">Estilo de directriz múltiple actual: %1</translation>
+        <translation>Aktuell multihänvisningsstil: %1</translation>
     </message>
     <message>
         <source>Closed filled</source>
@@ -20053,7 +20053,7 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Straight</source>
-        <translation type="unfinished">Recto</translation>
+        <translation>Rak</translation>
     </message>
     <message>
         <source>Spline</source>
@@ -20065,11 +20065,11 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Automatically include landing</source>
-        <translation type="unfinished">Incluir apoyo automáticamente</translation>
+        <translation>Inkludera automatiskt hänvisningshylla</translation>
     </message>
     <message>
         <source>Mtext</source>
-        <translation type="unfinished">TextoM</translation>
+        <translation>Flerradstext</translation>
     </message>
     <message>
         <source>Block</source>
@@ -20077,63 +20077,63 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Leader type:</source>
-        <translation type="unfinished">Tipo de directriz:</translation>
+        <translation>Typ av hänvisning:</translation>
     </message>
     <message>
         <source>Arrowhead symbol:</source>
-        <translation type="unfinished">Símbolo de punta de flecha:</translation>
+        <translation>Pilspetssymbol:</translation>
     </message>
     <message>
         <source>Arrowhead size:</source>
-        <translation type="unfinished">Tamaño de punta de flecha:</translation>
+        <translation>Pilstorlek:</translation>
     </message>
     <message>
         <source>Maximum leader points:</source>
-        <translation type="unfinished">Máximo de puntos de directriz:</translation>
+        <translation>Maximalt antal hänvisningspunkter:</translation>
     </message>
     <message>
         <source>Landing distance:</source>
-        <translation type="unfinished">Distancia de rellano:</translation>
+        <translation>Hyllans avstånd:</translation>
     </message>
     <message>
         <source>Multileader type:</source>
-        <translation type="unfinished">Tipo de directriz múltiple:</translation>
+        <translation>Typ av multihänvisning:</translation>
     </message>
     <message>
         <source>Source block:</source>
-        <translation type="unfinished">Bloque de origen:</translation>
+        <translation>Källblock:</translation>
     </message>
     <message>
         <source>Landing gap:</source>
-        <translation type="unfinished">Separación de rellano:</translation>
+        <translation>Hyllans mellanrum:</translation>
     </message>
     <message>
         <source>Create New Multileader Style</source>
-        <translation type="unfinished">Crear nuevo estilo de directriz múltiple</translation>
+        <translation>Skapa ny multihänvisningsstil</translation>
     </message>
     <message>
         <source>New Multileader Style: %1</source>
-        <translation type="unfinished">Nuevo estilo de directriz múltiple: %1</translation>
+        <translation>Ny multihänvisningsstil: %1</translation>
     </message>
     <message>
         <source>Modify Multileader Style: %1</source>
-        <translation type="unfinished">Modificar estilo de directriz múltiple: %1</translation>
+        <translation>Ändra multihänvisningsstil: %1</translation>
     </message>
     <message>
         <source>Multiline Style</source>
-        <translation type="unfinished">Estilo de línea múltiple</translation>
+        <translation>Flerradsstil</translation>
     </message>
     <message>
         <source>Current multiline style: %1</source>
-        <translation type="unfinished">Estilo de línea múltiple actual: %1</translation>
+        <translation>Aktuell flerradsstil: %1</translation>
     </message>
     <message>
         <source>Description:</source>
-        <translation type="unfinished">Descripción:</translation>
+        <translation>Beskrivning:</translation>
     </message>
     <message>
         <source>Caps</source>
-        <translation type="unfinished">Extremos</translation>
+        <translation>Ändavslutningar</translation>
     </message>
     <message>
         <source>Start</source>
@@ -20145,19 +20145,19 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Line:</source>
-        <translation type="unfinished">Línea:</translation>
+        <translation>Linje:</translation>
     </message>
     <message>
         <source>Outer arc:</source>
-        <translation type="unfinished">Arco exterior:</translation>
+        <translation>Yttre båge:</translation>
     </message>
     <message>
         <source>Inner arcs:</source>
-        <translation type="unfinished">Arcos interiores:</translation>
+        <translation>Inre bågar:</translation>
     </message>
     <message>
         <source>Angle:</source>
-        <translation type="unfinished">Ángulo:</translation>
+        <translation>Vinkel:</translation>
     </message>
     <message>
         <source>Red</source>
@@ -20185,15 +20185,15 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Fill color:</source>
-        <translation type="unfinished">Color de relleno:</translation>
+        <translation>Fyllningsfärg:</translation>
     </message>
     <message>
         <source>Display joints:</source>
-        <translation type="unfinished">Mostrar uniones:</translation>
+        <translation>Visa fogar:</translation>
     </message>
     <message>
         <source>Elements</source>
-        <translation type="unfinished">Elementos</translation>
+        <translation>Element</translation>
     </message>
     <message>
         <source>Offset</source>
@@ -20201,31 +20201,31 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Ltype</source>
-        <translation type="unfinished">Tipo lín.</translation>
+        <translation>Linjetyp</translation>
     </message>
     <message>
         <source>Rename</source>
-        <translation type="unfinished">Renombrar</translation>
+        <translation>Byt namn</translation>
     </message>
     <message>
         <source>Create New Multiline Style</source>
-        <translation type="unfinished">Crear nuevo estilo de línea múltiple</translation>
+        <translation>Skapa ny flerradsstil</translation>
     </message>
     <message>
         <source>New Multiline Style: %1</source>
-        <translation type="unfinished">Nuevo estilo de línea múltiple: %1</translation>
+        <translation>Ny flerradsstil: %1</translation>
     </message>
     <message>
         <source>Modify Multiline Style: %1</source>
-        <translation type="unfinished">Modificar estilo de línea múltiple: %1</translation>
+        <translation>Ändra flerradsstil: %1</translation>
     </message>
     <message>
         <source>Rename Multiline Style</source>
-        <translation type="unfinished">Renombrar estilo de línea múltiple</translation>
+        <translation>Byt namn på flerradsstil</translation>
     </message>
     <message>
         <source>New name for %1:</source>
-        <translation type="unfinished">Nuevo nombre para %1:</translation>
+        <translation>Nytt namn på %1:</translation>
     </message>
     <message>
         <source>Select Color</source>
@@ -20233,39 +20233,39 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Color: ByLayer</source>
-        <translation type="unfinished">Color: ByLayer</translation>
+        <translation>Färg: ByLayer</translation>
     </message>
     <message>
         <source>Color: %1  (index %2)</source>
-        <translation type="unfinished">Color: %1  (índice %2)</translation>
+        <translation>Färg: %1  (index %2)</translation>
     </message>
     <message>
         <source>Color: %1,%2,%3</source>
-        <translation type="unfinished">Color: %1,%2,%3</translation>
+        <translation>Färg: %1,%2,%3</translation>
     </message>
     <message>
         <source>Index color %1 (%2,%3,%4)</source>
-        <translation type="unfinished">Color de índice %1 (%2,%3,%4)</translation>
+        <translation>Indexfärg %1 (%2,%3,%4)</translation>
     </message>
     <message>
         <source>Index Color</source>
-        <translation type="unfinished">Color de índice</translation>
+        <translation>Indexfärg</translation>
     </message>
     <message>
         <source>True Color</source>
-        <translation type="unfinished">Color verdadero</translation>
+        <translation>Äkta färg</translation>
     </message>
     <message>
         <source>Lineweight Settings</source>
-        <translation type="unfinished">Parámetros de grosor de línea</translation>
+        <translation>Inställningar för linjetjocklek</translation>
     </message>
     <message>
         <source>Inches (in)</source>
-        <translation type="unfinished">Pulgadas (in)</translation>
+        <translation>Tum (in)</translation>
     </message>
     <message>
         <source>Millimeters (mm)</source>
-        <translation type="unfinished">Milímetros (mm)</translation>
+        <translation>Millimeter (mm)</translation>
     </message>
     <message>
         <source>Default</source>
@@ -20273,31 +20273,31 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Units for Listing</source>
-        <translation type="unfinished">Unidades para listados</translation>
+        <translation>Enheter för listning</translation>
     </message>
     <message>
         <source>Display Lineweight</source>
-        <translation type="unfinished">Mostrar grosor de línea</translation>
+        <translation>Visa linjetjocklek</translation>
     </message>
     <message>
         <source>Default: 0.25 mm</source>
-        <translation type="unfinished">Por defecto: 0.25 mm</translation>
+        <translation>Standard: 0,25 mm</translation>
     </message>
     <message>
         <source>Linetype Manager</source>
-        <translation type="unfinished">Administrador de tipos de línea</translation>
+        <translation>Linjetypshanteraren</translation>
     </message>
     <message>
         <source>Appearance / Description</source>
-        <translation type="unfinished">Aspecto / Descripción</translation>
+        <translation>Utseende / Beskrivning</translation>
     </message>
     <message>
         <source>Current Linetype: %1</source>
-        <translation type="unfinished">Tipo de línea actual: %1</translation>
+        <translation>Aktuell linjetyp: %1</translation>
     </message>
     <message>
         <source>Current</source>
-        <translation type="unfinished">Actual</translation>
+        <translation>Aktuell</translation>
     </message>
     <message>
         <source>Details</source>
@@ -20305,27 +20305,27 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Global scale factor:</source>
-        <translation type="unfinished">Factor de escala global:</translation>
+        <translation>Global skalfaktor:</translation>
     </message>
     <message>
         <source>Current object scale:</source>
-        <translation type="unfinished">Escala de objeto actual:</translation>
+        <translation>Aktuell objektsskala:</translation>
     </message>
     <message>
         <source>Load or Reload Linetypes</source>
-        <translation type="unfinished">Cargar o recargar tipos de línea</translation>
+        <translation>Läs in eller läs om linjetyper</translation>
     </message>
     <message>
         <source>File...</source>
-        <translation type="unfinished">Archivo...</translation>
+        <translation>Fil ...</translation>
     </message>
     <message>
         <source>musacad.lin (Musa CAD&apos;s own, acadiso.lin sizes)</source>
-        <translation type="unfinished">musacad.lin (propio de Musa CAD, tamaños de acadiso.lin)</translation>
+        <translation>musacad.lin (Musa CAD:s egen, acadiso.lin-storlekar)</translation>
     </message>
     <message>
         <source>musacad.lin (Musa CAD&apos;s own, acad.lin sizes)</source>
-        <translation type="unfinished">musacad.lin (propio de Musa CAD, tamaños de acad.lin)</translation>
+        <translation>musacad.lin (Musa CAD:s egen, acad.lin-storlekar)</translation>
     </message>
     <message>
         <source>Select Linetype File</source>
@@ -20337,27 +20337,27 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Leader Settings</source>
-        <translation type="unfinished">Parámetros de directriz</translation>
+        <translation>Inställningar för hänvisningar</translation>
     </message>
     <message>
         <source>Annotation Type</source>
-        <translation type="unfinished">Tipo de anotación</translation>
+        <translation>Annoteringstyp</translation>
     </message>
     <message>
         <source>MText</source>
-        <translation type="unfinished">TextoM</translation>
+        <translation>Flerradstext</translation>
     </message>
     <message>
         <source>MText options</source>
-        <translation type="unfinished">Opciones de texto múltiple</translation>
+        <translation>Alternativ för flerradstext</translation>
     </message>
     <message>
         <source>Prompt for width</source>
-        <translation type="unfinished">Solicitar anchura</translation>
+        <translation>Fråga efter bredd</translation>
     </message>
     <message>
         <source>Always left justify</source>
-        <translation type="unfinished">Justificar siempre a la izquierda</translation>
+        <translation>Vänsterjustera alltid</translation>
     </message>
     <message>
         <source>Annotation</source>
@@ -20365,31 +20365,31 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>From the dimension style</source>
-        <translation type="unfinished">Del estilo de cota</translation>
+        <translation>Från måttstilen</translation>
     </message>
     <message>
         <source>Arrowhead:</source>
-        <translation type="unfinished">Punta de flecha:</translation>
+        <translation>Pilspets:</translation>
     </message>
     <message>
         <source>Number of points:</source>
-        <translation type="unfinished">Número de puntos:</translation>
+        <translation>Antal punkter:</translation>
     </message>
     <message>
         <source>Any angle</source>
-        <translation type="unfinished">Cualquier ángulo</translation>
+        <translation>Valfri vinkel</translation>
     </message>
     <message>
         <source>First segment:</source>
-        <translation type="unfinished">Primer segmento:</translation>
+        <translation>Första segmentet:</translation>
     </message>
     <message>
         <source>Second segment:</source>
-        <translation type="unfinished">Segundo segmento:</translation>
+        <translation>Andra segmentet:</translation>
     </message>
     <message>
         <source>Leader Line &amp;&amp; Arrow</source>
-        <translation type="unfinished">Línea directriz y flecha</translation>
+        <translation>Hänvisningslinje &amp;&amp; pil</translation>
     </message>
     <message>
         <source>Title</source>
@@ -20397,7 +20397,7 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Header</source>
-        <translation type="unfinished">Encabezado</translation>
+        <translation>Kolumnhuvud</translation>
     </message>
     <message>
         <source>Data</source>
@@ -20405,27 +20405,27 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Insert Table</source>
-        <translation type="unfinished">Insertar tabla</translation>
+        <translation>Infoga tabell</translation>
     </message>
     <message>
         <source>Table style:</source>
-        <translation type="unfinished">Estilo de tabla:</translation>
+        <translation>Tabellstil:</translation>
     </message>
     <message>
         <source>Start from empty table</source>
-        <translation type="unfinished">Empezar con una tabla vacía</translation>
+        <translation>Börja med tom tabell</translation>
     </message>
     <message>
         <source>From a data link</source>
-        <translation type="unfinished">Desde un vínculo de datos</translation>
+        <translation>Från en datalänk</translation>
     </message>
     <message>
         <source>Data Links...</source>
-        <translation type="unfinished">Vínculos de datos...</translation>
+        <translation>Datalänkar ...</translation>
     </message>
     <message>
         <source>Insert options:</source>
-        <translation type="unfinished">Opciones de inserción:</translation>
+        <translation>Infogningsalternativ:</translation>
     </message>
     <message>
         <source>Specify insertion point</source>
@@ -20433,59 +20433,59 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Specify window</source>
-        <translation type="unfinished">Precise ventana</translation>
+        <translation>Ange fönster</translation>
     </message>
     <message>
         <source>Insertion behavior:</source>
-        <translation type="unfinished">Comportamiento de inserción:</translation>
+        <translation>Infogningsbeteende:</translation>
     </message>
     <message>
         <source> line(s)</source>
-        <translation type="unfinished"> línea(s)</translation>
+        <translation> rad(er)</translation>
     </message>
     <message>
         <source>Columns:</source>
-        <translation type="unfinished">Columnas:</translation>
+        <translation>Kolumner:</translation>
     </message>
     <message>
         <source>Column width:</source>
-        <translation type="unfinished">Anchura de columna:</translation>
+        <translation>Kolumnbredd:</translation>
     </message>
     <message>
         <source>Data rows:</source>
-        <translation type="unfinished">Filas de datos:</translation>
+        <translation>Datarader:</translation>
     </message>
     <message>
         <source>Row height:</source>
-        <translation type="unfinished">Altura de fila:</translation>
+        <translation>Radhöjd:</translation>
     </message>
     <message>
         <source>Set cell styles</source>
-        <translation type="unfinished">Definir estilos de celda</translation>
+        <translation>Ställ in cellstilar</translation>
     </message>
     <message>
         <source>First row cell style:</source>
-        <translation type="unfinished">Estilo de celda de la primera fila:</translation>
+        <translation>Första radens cellstil:</translation>
     </message>
     <message>
         <source>Second row cell style:</source>
-        <translation type="unfinished">Estilo de celda de la segunda fila:</translation>
+        <translation>Andra radens cellstil:</translation>
     </message>
     <message>
         <source>All other row cell styles:</source>
-        <translation type="unfinished">Estilos de celda de las demás filas:</translation>
+        <translation>Cellstilar för alla andra rader:</translation>
     </message>
     <message>
         <source>Data Link Manager</source>
-        <translation type="unfinished">Administrador de vínculos de datos</translation>
+        <translation>Datalänkshanteraren</translation>
     </message>
     <message>
         <source>Data links (Excel workbooks and CSV files):</source>
-        <translation type="unfinished">Vínculos de datos (libros de Excel y archivos CSV):</translation>
+        <translation>Datalänkar (Excel-arbetsböcker och CSV-filer):</translation>
     </message>
     <message>
         <source>File: %1</source>
-        <translation type="unfinished">Archivo: %1</translation>
+        <translation>Fil: %1</translation>
     </message>
     <message>
         <source>Sheet: %1</source>
