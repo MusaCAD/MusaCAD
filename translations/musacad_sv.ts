@@ -11194,15 +11194,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Opening &quot;%1&quot; without its external files: it is not in the folder chosen.</source>
-        <translation type="unfinished">Se abre &quot;%1&quot; sin sus archivos externos: no está en la carpeta elegida.</translation>
+        <translation>Öppnar &quot;%1&quot; utan dess externa filer. Det finns inte i den valda mappen.</translation>
     </message>
     <message>
         <source>Orthographic and UCS views do not apply to a 2D drawing.</source>
-        <translation type="unfinished">Las vistas ortográficas y de SCP no se aplican a un dibujo 2D.</translation>
+        <translation>Ortografiska vyer och UCS-vyer gäller inte en 2D-ritning.</translation>
     </message>
     <message>
         <source>Output to [Table/File/Both] &lt;Table&gt;: </source>
-        <translation type="unfinished">Salida a [Tabla/arChivo/Ambos] &lt;Tabla&gt;: </translation>
+        <translation>Utdata till [Table/File/Both] &lt;Table&gt;: </translation>
     </message>
     <message>
         <source>Overlapping objects under a pick: 2 offers the list (Ctrl+W toggles), 0 picks the nearest.</source>
@@ -11210,27 +11210,27 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Overrides cleared on %1 dimension.</source>
-        <translation type="unfinished">Modificaciones borradas en %1 cota.</translation>
+        <translation>Åsidosättningar rensade på %1 mått.</translation>
     </message>
     <message>
         <source>Overrides cleared on %1 dimensions.</source>
-        <translation type="unfinished">Modificaciones borradas en %1 cotas.</translation>
+        <translation>Åsidosättningar rensade på %1 mått.</translation>
     </message>
     <message>
         <source>Overrides set on %1 dimension.</source>
-        <translation type="unfinished">Modificaciones definidas en %1 cota.</translation>
+        <translation>Åsidosättningar inställda på %1 mått.</translation>
     </message>
     <message>
         <source>Overrides set on %1 dimensions.</source>
-        <translation type="unfinished">Modificaciones definidas en %1 cotas.</translation>
+        <translation>Åsidosättningar inställda på %1 mått.</translation>
     </message>
     <message>
         <source>PASTEBLOCK pastes objects copied from a drawing; the clipboard holds something else.</source>
-        <translation type="unfinished">PASTEBLOCK pega objetos copiados de un dibujo; el portapapeles contiene otra cosa.</translation>
+        <translation>PASTEBLOCK klistrar in objekt kopierade från en ritning. Urklipp innehåller något annat.</translation>
     </message>
     <message>
         <source>PASTEORIG pastes objects copied from a drawing; the clipboard holds something else.</source>
-        <translation type="unfinished">PASTEORIG pega objetos copiados de un dibujo; el portapapeles contiene otra cosa.</translation>
+        <translation>PASTEORIG klistrar in objekt kopierade från en ritning. Urklipp innehåller något annat.</translation>
     </message>
     <message>
         <source>PEDIT Spline&apos;s curve: 5 a quadratic, 6 a cubic B-spline.</source>
@@ -11238,103 +11238,103 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>PEDIT: Fit needs three vertices.</source>
-        <translation type="unfinished">PEDIT: Ajustar necesita tres vértices.</translation>
+        <translation>PEDIT: Fit kräver tre hörnpunkter.</translation>
     </message>
     <message>
         <source>PEDIT: a polyline needs three vertices to close.</source>
-        <translation type="unfinished">PEDIT: una polilínea necesita tres vértices para cerrarse.</translation>
+        <translation>PEDIT: en polylinje behöver tre hörnpunkter för att stängas.</translation>
     </message>
     <message>
         <source>PEDIT: a width cannot be negative.</source>
-        <translation type="unfinished">PEDIT: la anchura no puede ser negativa.</translation>
+        <translation>PEDIT: en bredd kan inte vara negativ.</translation>
     </message>
     <message>
         <source>PEDIT: breaking between the two ends would leave nothing.</source>
-        <translation type="unfinished">PEDIT: partir entre los dos extremos no dejaría nada.</translation>
+        <translation>PEDIT: en brytning mellan de två ändarna skulle inte lämna något kvar.</translation>
     </message>
     <message>
         <source>PEDIT: cannot delete -- too few vertices would remain.</source>
-        <translation type="unfinished">PEDIT: no se puede suprimir; quedarían muy pocos vértices.</translation>
+        <translation>PEDIT: kan inte ta bort – för få hörnpunkter skulle återstå.</translation>
     </message>
     <message>
         <source>PEDIT: mark another vertex to straighten to.</source>
-        <translation type="unfinished">PEDIT: marque otro vértice hasta el que enderezar.</translation>
+        <translation>PEDIT: markera en annan hörnpunkt att räta ut mot.</translation>
     </message>
     <message>
         <source>PEDIT: no polylines, lines or arcs it applies to are selected.</source>
-        <translation type="unfinished">PEDIT: no hay designadas polilíneas, líneas ni arcos a los que se aplique.</translation>
+        <translation>PEDIT: inga tillämpliga polylinjer, linjer eller bågar valda.</translation>
     </message>
     <message>
         <source>PEDIT: no vertex is marked.</source>
-        <translation type="unfinished">PEDIT: no hay ningún vértice marcado.</translation>
+        <translation>PEDIT: ingen hörnpunkt markerad.</translation>
     </message>
     <message>
         <source>PEDIT: not enough vertices for a spline.</source>
-        <translation type="unfinished">PEDIT: no hay suficientes vértices para una spline.</translation>
+        <translation>PEDIT: för få hörnpunkter för en spline.</translation>
     </message>
     <message>
         <source>PEDIT: nothing under the pick.</source>
-        <translation type="unfinished">PEDIT: no hay nada en el punto designado.</translation>
+        <translation>PEDIT: inget under markören.</translation>
     </message>
     <message>
         <source>PEDIT: select a polyline (or a line or arc to convert).</source>
-        <translation type="unfinished">PEDIT: designe una polilínea (o una línea o un arco para convertir).</translation>
+        <translation>PEDIT: välj en polylinje (eller en linje eller båge att konvertera).</translation>
     </message>
     <message>
         <source>PEDIT: the vertex editor works on a polyline.</source>
-        <translation type="unfinished">PEDIT: el editor de vértices funciona sobre una polilínea.</translation>
+        <translation>PEDIT: hörnpunktsredigeraren fungerar på en polylinje.</translation>
     </message>
     <message>
         <source>PEDIT: the width cannot be negative.</source>
-        <translation type="unfinished">PEDIT: la anchura no puede ser negativa.</translation>
+        <translation>PEDIT: bredden kan inte vara negativ.</translation>
     </message>
     <message>
         <source>PEDIT: the width is set on the polyline as drawn; it is no longer fitted.</source>
-        <translation type="unfinished">PEDIT: la anchura se define en la polilínea tal como se dibujó; ya no está ajustada.</translation>
+        <translation>PEDIT: bredden ställs in på den ritade polylinjen. Den är inte längre anpassad.</translation>
     </message>
     <message>
         <source>PEDIT: unknown option.</source>
-        <translation type="unfinished">PEDIT: opción desconocida.</translation>
+        <translation>PEDIT: okänt alternativ.</translation>
     </message>
     <message>
         <source>PEDIT: unknown vertex option.</source>
-        <translation type="unfinished">PEDIT: opción de vértice desconocida.</translation>
+        <translation>PEDIT: okänt hörnpunktsalternativ.</translation>
     </message>
     <message>
         <source>PICKSTYLE = %1.</source>
-        <translation type="unfinished">PICKSTYLE = %1.</translation>
+        <translation>PICKSTYLE = %1.</translation>
     </message>
     <message>
         <source>POINT record malformed</source>
-        <translation type="unfinished">Registro POINT mal formado</translation>
+        <translation>Ogiltig POINT-post</translation>
     </message>
     <message>
         <source>POLYLINE bulge count mismatch</source>
-        <translation type="unfinished">El número de curvaturas de POLYLINE no coincide</translation>
+        <translation>Antalet bågutbuktningar i POLYLINE stämmer inte</translation>
     </message>
     <message>
         <source>POLYLINE elevation malformed</source>
-        <translation type="unfinished">Elevación de POLYLINE mal formada</translation>
+        <translation>Ogiltig POLYLINE-höjd</translation>
     </message>
     <message>
         <source>POLYLINE properties malformed</source>
-        <translation type="unfinished">Propiedades de POLYLINE mal formadas</translation>
+        <translation>Ogiltiga POLYLINE-egenskaper</translation>
     </message>
     <message>
         <source>POLYLINE record malformed</source>
-        <translation type="unfinished">Registro POLYLINE mal formado</translation>
+        <translation>Ogiltig POLYLINE-post</translation>
     </message>
     <message>
         <source>POLYLINE vertex count mismatch</source>
-        <translation type="unfinished">El número de vértices de POLYLINE no coincide</translation>
+        <translation>Antalet POLYLINE-hörnpunkter stämmer inte</translation>
     </message>
     <message>
         <source>POLYLINE width count mismatch</source>
-        <translation type="unfinished">El número de anchuras de POLYLINE no coincide</translation>
+        <translation>Antalet POLYLINE-bredder stämmer inte</translation>
     </message>
     <message>
         <source>PS:MS == 1:%1  Viewport Scale = %2</source>
-        <translation type="unfinished">PS:MS == 1:%1  Escala de ventana gráfica = %2</translation>
+        <translation>PS:MS == 1:%1  Visningsportens skala = %2</translation>
     </message>
     <message>
         <source>Pack the drawing with every file it uses into a folder or a ZIP file.</source>
@@ -11342,35 +11342,35 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Page setup &quot;%1&quot; deleted.</source>
-        <translation type="unfinished">Configuración de página &quot;%1&quot; suprimida.</translation>
+        <translation>Sidinställningen &quot;%1&quot; borttagen.</translation>
     </message>
     <message>
         <source>Page setup &quot;%1&quot; is current for layout &quot;%2&quot;.</source>
-        <translation type="unfinished">La configuración de página &quot;%1&quot; es la actual de la presentación &quot;%2&quot;.</translation>
+        <translation>Sidinställningen &quot;%1&quot; är aktuell för layouten &quot;%2&quot;.</translation>
     </message>
     <message>
         <source>Page setup &quot;%1&quot; is current: PLOT starts from it in model space.</source>
-        <translation type="unfinished">La configuración de página &quot;%1&quot; es la actual: PLOT parte de ella en el espacio modelo.</translation>
+        <translation>Sidinställningen &quot;%1&quot; är aktuell. PLOT utgår från den i modellutrymmet.</translation>
     </message>
     <message>
         <source>Page setup &quot;%1&quot; is unchanged.</source>
-        <translation type="unfinished">La configuración de página &quot;%1&quot; no ha cambiado.</translation>
+        <translation>Sidinställningen &quot;%1&quot; är oförändrad.</translation>
     </message>
     <message>
         <source>Page setup &quot;%1&quot; saved.</source>
-        <translation type="unfinished">Configuración de página &quot;%1&quot; guardada.</translation>
+        <translation>Sidinställningen &quot;%1&quot; sparad.</translation>
     </message>
     <message>
         <source>Page setup &quot;%1&quot;: window is off this drawing -- using Extents.</source>
-        <translation type="unfinished">Configuración de página &quot;%1&quot;: la ventana está fuera de este dibujo; se usa Extensión.</translation>
+        <translation>Sidinställningen &quot;%1&quot;: fönstret ligger utanför ritningen. Använder ritningens utsträckning.</translation>
     </message>
     <message>
         <source>Page setup needs a name, valid paper size and finite plot settings.</source>
-        <translation type="unfinished">La configuración de página necesita un nombre, un tamaño de papel válido y parámetros de trazado finitos.</translation>
+        <translation>Sidinställningen behöver ett namn, en giltig pappersstorlek och ändliga plottningsvärden.</translation>
     </message>
     <message>
         <source>Page setup saved: %1</source>
-        <translation type="unfinished">Configuración de página guardada: %1</translation>
+        <translation>Sidinställning sparad: %1</translation>
     </message>
     <message>
         <source>Pan and scale a layout viewport so points of the model fall on points of the sheet.</source>
@@ -11378,43 +11378,43 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Pan: </source>
-        <translation type="unfinished">Encuadre: </translation>
+        <translation>Panorera: </translation>
     </message>
     <message>
         <source>Paper height applies to annotative objects; none are selected.</source>
-        <translation type="unfinished">La altura en el papel se aplica a objetos anotativos; no hay ninguno designado.</translation>
+        <translation>Pappershöjden gäller annotativa objekt. Inga sådana är valda.</translation>
     </message>
     <message>
         <source>Paper space</source>
-        <translation type="unfinished">Espacio papel</translation>
+        <translation>Pappersutrymme</translation>
     </message>
     <message>
         <source>Paper space.</source>
-        <translation type="unfinished">Espacio papel.</translation>
+        <translation>Pappersutrymme.</translation>
     </message>
     <message>
         <source>Paper space. The viewport is locked, so it keeps its scale and view.</source>
-        <translation type="unfinished">Espacio papel. La ventana gráfica está bloqueada, así que conserva su escala y su vista.</translation>
+        <translation>Pappersutrymme. Visningsporten är låst och behåller sin skala och vy.</translation>
     </message>
     <message>
         <source>Parameter %1 added. BACTION gives it an action.</source>
-        <translation type="unfinished">Parámetro %1 añadido. BACTION le asigna una acción.</translation>
+        <translation>Parameter %1 tillagd. BACTION ger den en åtgärd.</translation>
     </message>
     <message>
         <source>Parameter %1 added. BVSTATE makes its states, BVHIDE hides objects in them.</source>
-        <translation type="unfinished">Parámetro %1 añadido. BVSTATE crea sus estados y BVHIDE oculta objetos en ellos.</translation>
+        <translation>Parameter %1 tillagd. BVSTATE skapar dess tillstånd och BVHIDE döljer objekt i dem.</translation>
     </message>
     <message>
         <source>Parameter %1 and its actions deleted.</source>
-        <translation type="unfinished">Parámetro %1 y sus acciones suprimidos.</translation>
+        <translation>Parameter %1 och dess åtgärder borttagna.</translation>
     </message>
     <message>
         <source>Parameter: %1</source>
-        <translation type="unfinished">Parámetro: %1</translation>
+        <translation>Parameter: %1</translation>
     </message>
     <message>
         <source>Parameters: %1</source>
-        <translation type="unfinished">Parámetros: %1</translation>
+        <translation>Parametrar: %1</translation>
     </message>
     <message>
         <source>Paste copied objects as one block at a point.</source>
@@ -11430,51 +11430,51 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Path array created: %1 copies along the path.</source>
-        <translation type="unfinished">Matriz de camino creada: %1 copias a lo largo del camino.</translation>
+        <translation>Banmatris skapad: %1 kopior längs banan.</translation>
     </message>
     <message>
         <source>Path array created: %1 copies along the path.%2</source>
-        <translation type="unfinished">Matriz de camino creada: %1 copias a lo largo del camino.%2</translation>
+        <translation>Banmatris skapad: %1 kopior längs banan.%2</translation>
     </message>
     <message>
         <source>Path array created: %1 items along the path, %2 rows.</source>
-        <translation type="unfinished">Matriz de camino creada: %1 elementos a lo largo del camino, %2 filas.</translation>
+        <translation>Banmatris skapad: %1 objekt längs banan, %2 rader.</translation>
     </message>
     <message>
         <source>Path array created: %1 items along the path.</source>
-        <translation type="unfinished">Matriz de camino creada: %1 elementos a lo largo del camino.</translation>
+        <translation>Banmatris skapad: %1 objekt längs banan.</translation>
     </message>
     <message>
         <source>Path array: need at least two items.</source>
-        <translation type="unfinished">Matriz de camino: se necesitan al menos dos elementos.</translation>
+        <translation>Banmatris: minst två objekt krävs.</translation>
     </message>
     <message>
         <source>Path array: no curve under the pick.</source>
-        <translation type="unfinished">Matriz de camino: no hay ninguna curva en el punto designado.</translation>
+        <translation>Banmatris: ingen kurva under markören.</translation>
     </message>
     <message>
         <source>Path array: that entity has no length to array along.</source>
-        <translation type="unfinished">Matriz de camino: esa entidad no tiene longitud para distribuir la matriz.</translation>
+        <translation>Banmatris: objektet saknar längd att fördela längs.</translation>
     </message>
     <message>
         <source>Path array: the path curve is part of the selection. Deselect it first.</source>
-        <translation type="unfinished">Matriz de camino: la curva del camino forma parte de la selección. Deselecciónela primero.</translation>
+        <translation>Banmatris: bankurvan ingår i markeringen. Avmarkera den först.</translation>
     </message>
     <message>
         <source>Path changed: </source>
-        <translation type="unfinished">Ruta cambiada: </translation>
+        <translation>Sökväg ändrad: </translation>
     </message>
     <message>
         <source>Path changed: %1.</source>
-        <translation type="unfinished">Ruta cambiada: %1.</translation>
+        <translation>Sökväg ändrad: %1.</translation>
     </message>
     <message>
         <source>Pattern: %1</source>
-        <translation type="unfinished">Patrón: %1</translation>
+        <translation>Mönster: %1</translation>
     </message>
     <message>
         <source>Patterns: SOLID</source>
-        <translation type="unfinished">Patrones: SOLID</translation>
+        <translation>Mönster: SOLID</translation>
     </message>
     <message>
         <source>Pause a script, for a number of milliseconds.</source>
@@ -11482,67 +11482,67 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Pick a block reference that has attributes.</source>
-        <translation type="unfinished">Designe una referencia a bloque que tenga atributos.</translation>
+        <translation>Välj en blockreferens med attribut.</translation>
     </message>
     <message>
         <source>Pick a point inside each area to add.</source>
-        <translation type="unfinished">Designe un punto dentro de cada área que añadir.</translation>
+        <translation>Välj en punkt inuti varje område som ska läggas till.</translation>
     </message>
     <message>
         <source>Pick a point inside the viewport (or on its frame).</source>
-        <translation type="unfinished">Designe un punto dentro de la ventana gráfica (o en su marco).</translation>
+        <translation>Välj en punkt inuti visningsporten (eller på dess ram).</translation>
     </message>
     <message>
         <source>Pick a polyline, line, circle, arc or ellipse for the cutting edge.</source>
-        <translation type="unfinished">Designe una polilínea, línea, círculo, arco o elipse como arista de corte.</translation>
+        <translation>Välj en polylinje, linje, cirkel, båge eller ellips som skärkant.</translation>
     </message>
     <message>
         <source>Pick a segment.</source>
-        <translation type="unfinished">Designe un segmento.</translation>
+        <translation>Välj ett segment.</translation>
     </message>
     <message>
         <source>Pick a side to erase: </source>
-        <translation type="unfinished">Designe el lado que borrar: </translation>
+        <translation>Välj en sida att radera: </translation>
     </message>
     <message>
         <source>Pick a table cell: </source>
-        <translation type="unfinished">Designe una celda de tabla: </translation>
+        <translation>Välj en tabellcell: </translation>
     </message>
     <message>
         <source>Pick an option, or Enter to finish.</source>
-        <translation type="unfinished">Elija una opción, o pulse Intro para terminar.</translation>
+        <translation>Välj ett alternativ eller tryck på Retur för att slutföra.</translation>
     </message>
     <message>
         <source>Pick an option, or Enter to make the array.</source>
-        <translation type="unfinished">Elija una opción o pulse Intro para crear la matriz.</translation>
+        <translation>Välj ett alternativ eller tryck på Retur för att skapa matrisen.</translation>
     </message>
     <message>
         <source>Pick inside a cell to edit it.</source>
-        <translation type="unfinished">Designe dentro de una celda para editarla.</translation>
+        <translation>Välj inuti en cell för att redigera den.</translation>
     </message>
     <message>
         <source>Pick internal point or [Object type]: </source>
-        <translation type="unfinished">Designe un punto interno o [Tipo de objeto]: </translation>
+        <translation>Välj en inre punkt eller [Object type]: </translation>
     </message>
     <message>
         <source>Pick internal point or [Select objects/Undo/seTtings]: </source>
-        <translation type="unfinished">Designe un punto interno o [Designar objetos/desHacer/Parámetros]: </translation>
+        <translation>Välj en inre punkt eller [Select objects/Undo/seTtings]: </translation>
     </message>
     <message>
         <source>Pick internal point or [Select objects/remove Boundaries]: </source>
-        <translation type="unfinished">Designe un punto interno o [Designar objetos/quitar Contornos]: </translation>
+        <translation>Välj en inre punkt eller [Select objects/remove Boundaries]: </translation>
     </message>
     <message>
         <source>Pick objects, type ALL, or press Enter to finish.</source>
-        <translation type="unfinished">Designe objetos, escriba ALL o pulse Intro para terminar.</translation>
+        <translation>Välj objekt, skriv ALL eller tryck på Retur för att slutföra.</translation>
     </message>
     <message>
         <source>Pick the first alignment point inside a viewport, on a layout.</source>
-        <translation type="unfinished">Designe el primer punto de alineación dentro de una ventana gráfica, en una presentación.</translation>
+        <translation>Välj den första justeringspunkten inuti en visningsport på en layout.</translation>
     </message>
     <message>
         <source>Pick the plot window: drag a rectangle in the drawing (Esc to cancel).</source>
-        <translation type="unfinished">Designe la ventana de trazado: arrastre un rectángulo en el dibujo (Esc para cancelar).</translation>
+        <translation>Välj plottningsfönstret genom att dra en rektangel i ritningen (Esc avbryter).</translation>
     </message>
     <message>
         <source>Place a datum feature symbol with its leader triangle.</source>
@@ -11566,23 +11566,23 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Placement of numbers in text [Overwrite/Prefix/Suffix/Find&amp;replace..] &lt;</source>
-        <translation type="unfinished">Colocación de los números en el texto [Sobrescribir/Prefijo/sUfijo/Buscar y reemplazar..] &lt;</translation>
+        <translation>Talens placering i texten [Overwrite/Prefix/Suffix/Find&amp;replace..] &lt;</translation>
     </message>
     <message>
         <source>Placement of numbers in text [Overwrite/Prefix/Suffix/Find&amp;replace..] &lt;Find&amp;replace..&gt;: </source>
-        <translation type="unfinished">Colocación de los números en el texto [Sobrescribir/Prefijo/sUfijo/Buscar y reemplazar..] &lt;Buscar y reemplazar..&gt;: </translation>
+        <translation>Talens placering i texten [Overwrite/Prefix/Suffix/Find&amp;replace..] &lt;Find&amp;replace..&gt;: </translation>
     </message>
     <message>
         <source>Placement of numbers in text [Overwrite/Prefix/Suffix/Find&amp;replace..] &lt;Overwrite&gt;: </source>
-        <translation type="unfinished">Colocación de los números en el texto [Sobrescribir/Prefijo/sUfijo/Buscar y reemplazar..] &lt;Sobrescribir&gt;: </translation>
+        <translation>Talens placering i texten [Overwrite/Prefix/Suffix/Find&amp;replace..] &lt;Overwrite&gt;: </translation>
     </message>
     <message>
         <source>Placement of numbers in text [Overwrite/Prefix/Suffix/Find&amp;replace..] &lt;Prefix&gt;: </source>
-        <translation type="unfinished">Colocación de los números en el texto [Sobrescribir/Prefijo/sUfijo/Buscar y reemplazar..] &lt;Prefijo&gt;: </translation>
+        <translation>Talens placering i texten [Overwrite/Prefix/Suffix/Find&amp;replace..] &lt;Prefix&gt;: </translation>
     </message>
     <message>
         <source>Placement of numbers in text [Overwrite/Prefix/Suffix/Find&amp;replace..] &lt;Suffix&gt;: </source>
-        <translation type="unfinished">Colocación de los números en el texto [Sobrescribir/Prefijo/sUfijo/Buscar y reemplazar..] &lt;sUfijo&gt;: </translation>
+        <translation>Talens placering i texten [Overwrite/Prefix/Suffix/Find&amp;replace..] &lt;Suffix&gt;: </translation>
     </message>
     <message>
         <source>Plot or print the drawing to paper or PDF.</source>
@@ -11594,15 +11594,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Plot: the chosen area was empty or off the drawing -- using Extents instead.</source>
-        <translation type="unfinished">Trazado: el área elegida estaba vacía o fuera del dibujo; se usa Extensión.</translation>
+        <translation>Plotta: det valda området var tomt eller utanför ritningen. Använder ritningens utsträckning i stället.</translation>
     </message>
     <message>
         <source>Plotted to %1.</source>
-        <translation type="unfinished">Trazado en %1.</translation>
+        <translation>Plottade till %1.</translation>
     </message>
     <message>
         <source>Plotted to PDF: %1</source>
-        <translation type="unfinished">Trazado en PDF: %1</translation>
+        <translation>Plottade till PDF: %1</translation>
     </message>
     <message>
         <source>Pointer input shows a next point polar (0, distance&lt;angle) or Cartesian (1, x,y).</source>
@@ -11610,11 +11610,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Polar array created: %1 copies.</source>
-        <translation type="unfinished">Matriz polar creada: %1 copias.</translation>
+        <translation>Polär matris skapad: %1 kopior.</translation>
     </message>
     <message>
         <source>Polar array: need at least two items.</source>
-        <translation type="unfinished">Matriz polar: se necesitan al menos dos elementos.</translation>
+        <translation>Polär matris: minst två objekt krävs.</translation>
     </message>
     <message>
         <source>Polar tracking: 1 relative angles, 2 object snap tracking along every polar angle, 4 additional angles.</source>
@@ -11622,43 +11622,43 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Polygon created.</source>
-        <translation type="unfinished">Polígono creado.</translation>
+        <translation>Polygon skapad.</translation>
     </message>
     <message>
         <source>Polyline created (%1 vertices).</source>
-        <translation type="unfinished">Polilínea creada (vértices: %1).</translation>
+        <translation>Polylinje skapad (%1 hörnpunkter).</translation>
     </message>
     <message>
         <source>Positions run from 0 to %1.</source>
-        <translation type="unfinished">Las posiciones van de 0 a %1.</translation>
+        <translation>Positionerna går från 0 till %1.</translation>
     </message>
     <message>
         <source>Press Enter to compare or [Tolerance/tEXt/Hatches/Layers]: </source>
-        <translation type="unfinished">Pulse Intro para comparar o [Tolerancia/teXto/Sombreados/Capas]: </translation>
+        <translation>Tryck på Retur för att jämföra eller [Tolerance/tEXt/Hatches/Layers]: </translation>
     </message>
     <message>
         <source>Press and drag to sketch, or enter Type, increment or toLerance.</source>
-        <translation type="unfinished">Mantenga pulsado y arrastre para hacer un boceto, o indique Tipo, incremento o toLerancia.</translation>
+        <translation>Tryck och dra för att skissa eller ange Type, increment eller toLerance.</translation>
     </message>
     <message>
         <source>Process all of them? [Yes/No] &lt;Yes&gt;: </source>
-        <translation type="unfinished">¿Procesarlos todos? [Sí/No] &lt;Sí&gt;: </translation>
+        <translation>Bearbeta alla? [Yes/No] &lt;Yes&gt;: </translation>
     </message>
     <message>
         <source>Properties changed on %1 object.</source>
-        <translation type="unfinished">Propiedades cambiadas en %1 objeto.</translation>
+        <translation>Egenskaper ändrade på %1 objekt.</translation>
     </message>
     <message>
         <source>Properties changed on %1 objects.</source>
-        <translation type="unfinished">Propiedades cambiadas en %1 objetos.</translation>
+        <translation>Egenskaper ändrade på %1 objekt.</translation>
     </message>
     <message>
         <source>Properties matched to %1 object(s).</source>
-        <translation type="unfinished">Propiedades igualadas en %1 objeto(s).</translation>
+        <translation>Egenskaper matchade till %1 objekt.</translation>
     </message>
     <message>
         <source>Properties matched.</source>
-        <translation type="unfinished">Propiedades igualadas.</translation>
+        <translation>Egenskaper matchade.</translation>
     </message>
     <message>
         <source>Properties palette toggled.</source>
