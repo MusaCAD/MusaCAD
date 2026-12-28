@@ -20489,63 +20489,63 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Sheet: %1</source>
-        <translation type="unfinished">Plano: %1</translation>
+        <translation>Blad: %1</translation>
     </message>
     <message>
         <source>Cells: %1</source>
-        <translation type="unfinished">Celdas: %1</translation>
+        <translation>Celler: %1</translation>
     </message>
     <message>
         <source>all</source>
-        <translation type="unfinished">todo</translation>
+        <translation>alla</translation>
     </message>
     <message>
         <source>Link Options</source>
-        <translation type="unfinished">Opciones de vínculo</translation>
+        <translation>Länkalternativ</translation>
     </message>
     <message>
         <source>Select the Excel sheet to link to:</source>
-        <translation type="unfinished">Seleccione la hoja de Excel con la que vincular:</translation>
+        <translation>Välj Excel-bladet att länka till:</translation>
     </message>
     <message>
         <source>Link entire sheet</source>
-        <translation type="unfinished">Vincular toda la hoja</translation>
+        <translation>Länka hela bladet</translation>
     </message>
     <message>
         <source>Link entire file</source>
-        <translation type="unfinished">Vincular todo el archivo</translation>
+        <translation>Länka hela filen</translation>
     </message>
     <message>
         <source>Link to range:</source>
-        <translation type="unfinished">Vincular al rango:</translation>
+        <translation>Länka till område:</translation>
     </message>
     <message>
         <source>Data File</source>
-        <translation type="unfinished">Archivo de datos</translation>
+        <translation>Datafil</translation>
     </message>
     <message>
         <source>Data files (*.xlsx *.csv);;Excel workbooks (*.xlsx);;CSV files (*.csv);;Text files (*.txt);;All files (*)</source>
-        <translation type="unfinished">Archivos de datos (*.xlsx *.csv);;Libros de Excel (*.xlsx);;Archivos CSV (*.csv);;Archivos de texto (*.txt);;Todos los archivos (*)</translation>
+        <translation>Datafiler (*.xlsx *.csv);;Excel-arbetsböcker (*.xlsx);;CSV-filer (*.csv);;Textfiler (*.txt);;Alla filer (*)</translation>
     </message>
     <message>
         <source>New Data Link...</source>
-        <translation type="unfinished">Nuevo vínculo de datos...</translation>
+        <translation>Ny datalänk ...</translation>
     </message>
     <message>
         <source>Change File...</source>
-        <translation type="unfinished">Cambiar archivo...</translation>
+        <translation>Byt fil ...</translation>
     </message>
     <message>
         <source>Link Options...</source>
-        <translation type="unfinished">Opciones de vínculo...</translation>
+        <translation>Länkalternativ ...</translation>
     </message>
     <message>
         <source>New Data Link</source>
-        <translation type="unfinished">Nuevo vínculo de datos</translation>
+        <translation>Ny datalänk</translation>
     </message>
     <message>
         <source>There is a data link named &quot;%1&quot; already.</source>
-        <translation type="unfinished">Ya existe un vínculo de datos llamado &quot;%1&quot;.</translation>
+        <translation>Det finns redan en datalänk med namnet &quot;%1&quot;.</translation>
     </message>
     <message>
         <source>Tool Palettes</source>
@@ -20553,7 +20553,7 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Hatches and Fills</source>
-        <translation type="unfinished">Sombreados y rellenos</translation>
+        <translation>Skrafferingar och fyllningar</translation>
     </message>
     <message>
         <source>Blocks</source>
@@ -20561,7 +20561,7 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Save Workspace</source>
-        <translation type="unfinished">Guardar espacio de trabajo</translation>
+        <translation>Spara arbetsyta</translation>
     </message>
     <message>
         <source>&quot;%1&quot; is built in: save the workspace under another name.</source>
@@ -20569,15 +20569,15 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Workspace &quot;%1&quot; already exists. Replace it?</source>
-        <translation type="unfinished">El espacio de trabajo &quot;%1&quot; ya existe. ¿Reemplazarlo?</translation>
+        <translation>Arbetsytan &quot;%1&quot; finns redan. Ersätta den?</translation>
     </message>
     <message>
         <source>Workspace Switching</source>
-        <translation type="unfinished">Cambio de espacio de trabajo</translation>
+        <translation>Växling mellan arbetsytor</translation>
     </message>
     <message>
         <source>Save Current As…</source>
-        <translation type="unfinished">Guardar actual como…</translation>
+        <translation>Spara aktuell som …</translation>
     </message>
     <message>
         <source>Page Setup Manager</source>
@@ -20585,71 +20585,71 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>No page setups: New names the plot settings you choose.</source>
-        <translation type="unfinished">No hay configuraciones de página: Nuevo da nombre a los parámetros de trazado que elija.</translation>
+        <translation>Inga sidinställningar. Ny ger de valda plottningsinställningarna ett namn.</translation>
     </message>
     <message>
         <source>Current: %1</source>
-        <translation type="unfinished">Actual: %1</translation>
+        <translation>Aktuell: %1</translation>
     </message>
     <message>
         <source>Page Setup - %1</source>
-        <translation type="unfinished">Configurar página - %1</translation>
+        <translation>Sidinställning – %1</translation>
     </message>
     <message>
         <source>Import...</source>
-        <translation type="unfinished">Importar...</translation>
+        <translation>Importera ...</translation>
     </message>
     <message>
         <source>New Page Setup</source>
-        <translation type="unfinished">Nueva configuración de página</translation>
+        <translation>Ny sidinställning</translation>
     </message>
     <message>
         <source>New page setup name:</source>
-        <translation type="unfinished">Nombre de la nueva configuración de página:</translation>
+        <translation>Namn på ny sidinställning:</translation>
     </message>
     <message>
         <source>Setup%1</source>
-        <translation type="unfinished">Configuración%1</translation>
+        <translation>Inställning%1</translation>
     </message>
     <message>
         <source>Import Page Setups</source>
-        <translation type="unfinished">Importar configuraciones de página</translation>
+        <translation>Importera sidinställningar</translation>
     </message>
     <message>
         <source>Musa CAD drawings (*.musa)</source>
-        <translation type="unfinished">Dibujos de Musa CAD (*.musa)</translation>
+        <translation>Musa CAD-ritningar (*.musa)</translation>
     </message>
     <message>
         <source>The source drawing contains invalid page setup settings.</source>
-        <translation type="unfinished">El dibujo de origen contiene parámetros de configuración de página no válidos.</translation>
+        <translation>Källritningen innehåller ogiltiga sidinställningar.</translation>
     </message>
     <message>
         <source>The source drawing has no named page setups.</source>
-        <translation type="unfinished">El dibujo de origen no tiene configuraciones de página con nombre.</translation>
+        <translation>Källritningen saknar namngivna sidinställningar.</translation>
     </message>
     <message>
         <source>Source drawing: %1</source>
-        <translation type="unfinished">Dibujo de origen: %1</translation>
+        <translation>Källritning: %1</translation>
     </message>
     <message>
         <source>Device</source>
-        <translation type="unfinished">Dispositivo</translation>
+        <translation>Enhet</translation>
     </message>
     <message>
         <source>Paper</source>
-        <translation type="unfinished">Papel</translation>
+        <translation>Papper</translation>
     </message>
     <message>
         <source>Orientation</source>
-        <translation type="unfinished">Orientación</translation>
+        <translation>Orientering</translation>
     </message>
     <message>
         <source>Landscape</source>
-        <translation type="unfinished">Horizontal</translation>
+        <translation>Liggande</translation>
     </message>
     <message>
         <source>Portrait</source>
-        <translation type="unfinished">Vertical</translation>
+        <translation>Stående</translation>
     </message>
     <message>
         <source>Import</source>
@@ -20665,41 +20665,41 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Fit to paper</source>
-        <translation type="unfinished">Ajustar al papel</translation>
+        <translation>Anpassa till papperet</translation>
     </message>
     <message>
         <source>%1 × %2 mm · %3 · %4
 %5 page setup(s) selected</source>
-        <translation type="unfinished">%1 × %2 mm · %3 · %4
-%5 configuración(es) de página seleccionada(s)</translation>
+        <translation>%1 × %2 mm · %3 · %4
+%5 sidinställningar valda</translation>
     </message>
     <message>
         <source>Replace Page Setups</source>
-        <translation type="unfinished">Reemplazar configuraciones de página</translation>
+        <translation>Ersätt sidinställningar</translation>
     </message>
     <message>
         <source>Replace these existing page setups?
 
 %1</source>
-        <translation type="unfinished">¿Reemplazar estas configuraciones de página existentes?
+        <translation>Ersätta dessa befintliga sidinställningar?
 
 %1</translation>
     </message>
     <message>
         <source>Replace</source>
-        <translation type="unfinished">Reemplazar</translation>
+        <translation>Ersätt</translation>
     </message>
     <message>
         <source>Inspection Dimension</source>
-        <translation type="unfinished">Cota de inspección</translation>
+        <translation>Inspektionsmått</translation>
     </message>
     <message>
         <source>Shape</source>
-        <translation type="unfinished">Forma</translation>
+        <translation>Form</translation>
     </message>
     <message>
         <source>Round</source>
-        <translation type="unfinished">Redondo</translation>
+        <translation>Rund</translation>
     </message>
     <message>
         <source>Angular</source>
@@ -20707,59 +20707,59 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Label/Inspection rate</source>
-        <translation type="unfinished">Etiqueta/Frecuencia de inspección</translation>
+        <translation>Etikett/Inspektionsfrekvens</translation>
     </message>
     <message>
         <source>Label</source>
-        <translation type="unfinished">Etiqueta</translation>
+        <translation>Etikett</translation>
     </message>
     <message>
         <source>Inspection rate</source>
-        <translation type="unfinished">Frecuencia de inspección</translation>
+        <translation>Inspektionsfrekvens</translation>
     </message>
     <message>
         <source>Remove Inspection</source>
-        <translation type="unfinished">Quitar inspección</translation>
+        <translation>Ta bort inspektion</translation>
     </message>
     <message>
         <source>Layer States Manager</source>
-        <translation type="unfinished">Administrador de estados de capas</translation>
+        <translation>Hanterare för lagertillstånd</translation>
     </message>
     <message>
         <source>No layer states: New saves every layer&apos;s settings as they are now.</source>
-        <translation type="unfinished">No hay estados de capas: Nuevo guarda los parámetros actuales de todas las capas.</translation>
+        <translation>Inga lagertillstånd. Ny sparar alla lagers aktuella inställningar.</translation>
     </message>
     <message>
         <source>Restore</source>
-        <translation type="unfinished">Restablecer</translation>
+        <translation>Återställ</translation>
     </message>
     <message>
         <source>Export...</source>
-        <translation type="unfinished">Exportar...</translation>
+        <translation>Exportera ...</translation>
     </message>
     <message>
         <source>Import Layer State</source>
-        <translation type="unfinished">Importar estado de capas</translation>
+        <translation>Importera lagertillstånd</translation>
     </message>
     <message>
         <source>Layer states (*.las)</source>
-        <translation type="unfinished">Estados de capas (*.las)</translation>
+        <translation>Lagertillstånd (*.las)</translation>
     </message>
     <message>
         <source>Export Layer State</source>
-        <translation type="unfinished">Exportar estado de capas</translation>
+        <translation>Exportera lagertillstånd</translation>
     </message>
     <message>
         <source>New Layer State</source>
-        <translation type="unfinished">Nuevo estado de capas</translation>
+        <translation>Nytt lagertillstånd</translation>
     </message>
     <message>
         <source>Layer state name:</source>
-        <translation type="unfinished">Nombre del estado de capas:</translation>
+        <translation>Namn på lagertillstånd:</translation>
     </message>
     <message>
         <source>Rename Layer State</source>
-        <translation type="unfinished">Renombrar estado de capas</translation>
+        <translation>Byt namn på lagertillstånd</translation>
     </message>
     <message>
         <source>Text Style</source>
@@ -20767,135 +20767,135 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>0: the height is asked for each text.</source>
-        <translation type="unfinished">0: la altura se pide para cada texto.</translation>
+        <translation>0: höjden efterfrågas för varje text.</translation>
     </message>
     <message>
         <source>Font name:</source>
-        <translation type="unfinished">Nombre del tipo de letra:</translation>
+        <translation>Teckensnittsnamn:</translation>
     </message>
     <message>
         <source>New text of the style has its height on paper, at every annotation scale.</source>
-        <translation type="unfinished">El texto nuevo del estilo tiene su altura en el papel, con cualquier escala de anotación.</translation>
+        <translation>Ny text med stilen får sin höjd på papperet vid varje annoteringsskala.</translation>
     </message>
     <message>
         <source>Width factor:</source>
-        <translation type="unfinished">Factor de anchura:</translation>
+        <translation>Breddfaktor:</translation>
     </message>
     <message>
         <source>Oblique angle:</source>
-        <translation type="unfinished">Ángulo de oblicuidad:</translation>
+        <translation>Lutningsvinkel:</translation>
     </message>
     <message>
         <source>Upside down</source>
-        <translation type="unfinished">Cabeza abajo</translation>
+        <translation>Upp och ned</translation>
     </message>
     <message>
         <source>Backwards</source>
-        <translation type="unfinished">Al revés</translation>
+        <translation>Baklänges</translation>
     </message>
     <message>
         <source>Effects:</source>
-        <translation type="unfinished">Efectos:</translation>
+        <translation>Effekter:</translation>
     </message>
     <message>
         <source>Vertical</source>
-        <translation type="unfinished">Vertical</translation>
+        <translation>Vertikal</translation>
     </message>
     <message>
         <source>The letters one below the other. Only with the stroke font.</source>
-        <translation type="unfinished">Las letras una debajo de otra. Solo con el tipo de letra de trazos.</translation>
+        <translation>Bokstäverna under varandra. Endast med streckteckensnittet.</translation>
     </message>
     <message>
         <source>Styles:</source>
-        <translation type="unfinished">Estilos:</translation>
+        <translation>Stilar:</translation>
     </message>
     <message>
         <source>Current text style: %1</source>
-        <translation type="unfinished">Estilo de texto actual: %1</translation>
+        <translation>Aktuell textstil: %1</translation>
     </message>
     <message>
         <source>New Text Style</source>
-        <translation type="unfinished">Nuevo estilo de texto</translation>
+        <translation>Ny textstil</translation>
     </message>
     <message>
         <source>Style name:</source>
-        <translation type="unfinished">Nombre de estilo:</translation>
+        <translation>Stilnamn:</translation>
     </message>
     <message>
         <source>Style1</source>
-        <translation type="unfinished">Estilo1</translation>
+        <translation>Stil1</translation>
     </message>
     <message>
         <source>A text style named %1 already exists.</source>
-        <translation type="unfinished">Ya existe un estilo de texto llamado %1.</translation>
+        <translation>En textstil med namnet %1 finns redan.</translation>
     </message>
     <message>
         <source>Standard cannot be deleted.</source>
-        <translation type="unfinished">Standard no se puede eliminar.</translation>
+        <translation>Standard kan inte tas bort.</translation>
     </message>
     <message>
         <source>%1 is the current style or text uses it, so it stays.</source>
-        <translation type="unfinished">%1 se mantiene porque es el estilo actual o hay texto que lo usa.</translation>
+        <translation>%1 är den aktuella stilen eller används av text och behålls därför.</translation>
     </message>
     <message>
         <source>LayerWalk - %1 layers</source>
-        <translation type="unfinished">LayerWalk - capas: %1</translation>
+        <translation>Lagervisning – %1 lager</translation>
     </message>
     <message>
         <source>Restore on exit</source>
-        <translation type="unfinished">Restablecer al salir</translation>
+        <translation>Återställ vid avslut</translation>
     </message>
     <message>
         <source>Only the layers selected here are shown. Ctrl and Shift select several.</source>
-        <translation type="unfinished">Solo se muestran las capas designadas aquí. Ctrl y Mayús permiten designar varias.</translation>
+        <translation>Endast de lager som väljs här visas. Använd Ctrl och Skift för att välja flera.</translation>
     </message>
     <message>
         <source>Find and Replace</source>
-        <translation type="unfinished">Buscar y reemplazar</translation>
+        <translation>Sök och ersätt</translation>
     </message>
     <message>
         <source>Find what:</source>
-        <translation type="unfinished">Buscar:</translation>
+        <translation>Sök efter:</translation>
     </message>
     <message>
         <source>Replace with:</source>
-        <translation type="unfinished">Reemplazar con:</translation>
+        <translation>Ersätt med:</translation>
     </message>
     <message>
         <source>Find where:</source>
-        <translation type="unfinished">Buscar en:</translation>
+        <translation>Sök var:</translation>
     </message>
     <message>
         <source>Match case</source>
-        <translation type="unfinished">Coincidir mayúsculas y minúsculas</translation>
+        <translation>Matcha skiftläge</translation>
     </message>
     <message>
         <source>Find whole words only</source>
-        <translation type="unfinished">Solo palabras completas</translation>
+        <translation>Sök endast hela ord</translation>
     </message>
     <message>
         <source>Searches text, multiline text, leaders, table cells, block attributes and dimension text.</source>
-        <translation type="unfinished">Busca en texto, texto de líneas múltiples, directrices, celdas de tabla, atributos de bloque y texto de cota.</translation>
+        <translation>Söker i text, flerradstext, hänvisningar, tabellceller, blockattribut och måtttext.</translation>
     </message>
     <message>
         <source>Find</source>
-        <translation type="unfinished">Buscar</translation>
+        <translation>Sök</translation>
     </message>
     <message>
         <source>Replace All</source>
-        <translation type="unfinished">Reemplazar todo</translation>
+        <translation>Ersätt alla</translation>
     </message>
     <message>
         <source>The pasted image could not be stored in %1.</source>
-        <translation type="unfinished">No se ha podido almacenar la imagen pegada en %1.</translation>
+        <translation>Den inklistrade bilden kunde inte sparas i %1.</translation>
     </message>
     <message>
         <source>Edit Table Cell</source>
-        <translation type="unfinished">Editar celda de tabla</translation>
+        <translation>Redigera tabellcell</translation>
     </message>
     <message>
         <source>Cell text</source>
-        <translation type="unfinished">Texto de celda</translation>
+        <translation>Celltext</translation>
     </message>
     <message>
         <source>Edit Text</source>
@@ -20903,27 +20903,27 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Enhanced Attribute Editor</source>
-        <translation type="unfinished">Editor de atributos mejorado</translation>
+        <translation>Utökad attributredigerare</translation>
     </message>
     <message>
         <source>Tag</source>
-        <translation type="unfinished">Identificador</translation>
+        <translation>Tagg</translation>
     </message>
     <message>
         <source>Prompt</source>
-        <translation type="unfinished">Solicitud</translation>
+        <translation>Uppmaning</translation>
     </message>
     <message>
         <source>Constant attribute (BATTMAN changes its value).</source>
-        <translation type="unfinished">Atributo constante (BATTMAN cambia su valor).</translation>
+        <translation>Konstant attribut (BATTMAN ändrar dess värde).</translation>
     </message>
     <message>
         <source>Block: %1</source>
-        <translation type="unfinished">Bloque: %1</translation>
+        <translation>Block: %1</translation>
     </message>
     <message>
         <source>Block: %1    Tag: %2</source>
-        <translation type="unfinished">Bloque: %1    Etiqueta: %2</translation>
+        <translation>Block: %1    Tagg: %2</translation>
     </message>
     <message>
         <source>Block Attribute Manager</source>
@@ -20931,11 +20931,11 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>This drawing has no blocks with attributes.</source>
-        <translation type="unfinished">Este dibujo no tiene bloques con atributos.</translation>
+        <translation>Ritningen saknar block med attribut.</translation>
     </message>
     <message>
         <source>Block:</source>
-        <translation type="unfinished">Bloque:</translation>
+        <translation>Block:</translation>
     </message>
     <message>
         <source>Modes</source>
