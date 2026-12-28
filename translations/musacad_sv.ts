@@ -19170,9 +19170,9 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message numerus="yes">
         <source>%n row(s)</source>
-        <translation type="unfinished">
-            <numerusform>%n fila</numerusform>
-            <numerusform>%n filas</numerusform>
+        <translation>
+            <numerusform>%n rad</numerusform>
+            <numerusform>%n rader</numerusform>
         </translation>
     </message>
     <message>
