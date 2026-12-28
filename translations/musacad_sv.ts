@@ -19038,15 +19038,15 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Properties Filter%1</source>
-        <translation type="unfinished">Filtro de propiedades%1</translation>
+        <translation>Egenskapsfilter%1</translation>
     </message>
     <message>
         <source>e.g. A-* (empty: any)</source>
-        <translation type="unfinished">p. ej. A-* (vacío: cualquiera)</translation>
+        <translation>t.ex. A-* (tomt: alla)</translation>
     </message>
     <message>
         <source>Any</source>
-        <translation type="unfinished">Cualquiera</translation>
+        <translation>Alla</translation>
     </message>
     <message>
         <source>Off</source>
@@ -19054,51 +19054,51 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Plotted</source>
-        <translation type="unfinished">Se traza</translation>
+        <translation>Plottas</translation>
     </message>
     <message>
         <source>Not plotted</source>
-        <translation type="unfinished">No se traza</translation>
+        <translation>Plottas inte</translation>
     </message>
     <message>
         <source>Layer name:</source>
-        <translation type="unfinished">Nombre de capa:</translation>
+        <translation>Lagernamn:</translation>
     </message>
     <message>
         <source>On:</source>
-        <translation type="unfinished">Activado:</translation>
+        <translation>På:</translation>
     </message>
     <message>
         <source>Freeze:</source>
-        <translation type="unfinished">Inutilizar:</translation>
+        <translation>Frys:</translation>
     </message>
     <message>
         <source>Lock:</source>
-        <translation type="unfinished">Bloquear:</translation>
+        <translation>Lås:</translation>
     </message>
     <message>
         <source>Plot:</source>
-        <translation type="unfinished">Trazar:</translation>
+        <translation>Plotta:</translation>
     </message>
     <message>
         <source>The built-in filters cannot be deleted; pick a group filter.</source>
-        <translation type="unfinished">Los filtros integrados no se pueden eliminar; designe un filtro de grupo.</translation>
+        <translation>De inbyggda filtren kan inte tas bort. Välj ett gruppfilter.</translation>
     </message>
     <message>
         <source>Freeze per viewport: MSPACE into a viewport first.</source>
-        <translation type="unfinished">Inutilizar por ventana gráfica: primero entre en una ventana con MSPACE.</translation>
+        <translation>Frys per visningsport: kör först MSPACE i en visningsport.</translation>
     </message>
     <message>
         <source>Layer Colour</source>
-        <translation type="unfinished">Color de capa</translation>
+        <translation>Lagerfärg</translation>
     </message>
     <message>
         <source>How see-through the layer&apos;s objects are on screen, 0 to 90 percent.</source>
-        <translation type="unfinished">Transparencia en pantalla de los objetos de la capa, de 0 a 90 por ciento.</translation>
+        <translation>Hur genomskinliga lagrets objekt är på skärmen, 0 till 90 procent.</translation>
     </message>
     <message>
         <source>Colour-dependent plot styles: the layer plots as its colour does.</source>
-        <translation type="unfinished">Estilos de trazado dependientes del color: la capa se traza según su color.</translation>
+        <translation>Färgberoende plottningsstilar. Lagret plottas enligt sin färg.</translation>
     </message>
     <message>
         <source>Command Line</source>
@@ -19106,19 +19106,19 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Musa CAD cannot draw on this system</source>
-        <translation type="unfinished">Musa CAD no puede dibujar en este sistema</translation>
+        <translation>Musa CAD kan inte rita på det här systemet</translation>
     </message>
     <message>
         <source>Data Extraction</source>
-        <translation type="unfinished">Extracción de datos</translation>
+        <translation>Dataextraktion</translation>
     </message>
     <message>
         <source>The whole drawing</source>
-        <translation type="unfinished">Todo el dibujo</translation>
+        <translation>Hela ritningen</translation>
     </message>
     <message>
         <source>The selected objects</source>
-        <translation type="unfinished">Los objetos seleccionados</translation>
+        <translation>De valda objekten</translation>
     </message>
     <message>
         <source>From</source>
@@ -19126,7 +19126,7 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>All objects</source>
-        <translation type="unfinished">Todos los objetos</translation>
+        <translation>Alla objekt</translation>
     </message>
     <message>
         <source>Properties</source>
@@ -19134,27 +19134,27 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Block attributes</source>
-        <translation type="unfinished">Atributos de bloque</translation>
+        <translation>Blockattribut</translation>
     </message>
     <message>
         <source>Count equal rows as one</source>
-        <translation type="unfinished">Contar las filas iguales como una</translation>
+        <translation>Räkna lika rader som en</translation>
     </message>
     <message>
         <source>Lengths and areas are added up.</source>
-        <translation type="unfinished">Las longitudes y las áreas se suman.</translation>
+        <translation>Längder och areor summeras.</translation>
     </message>
     <message>
         <source>Place a table in the drawing</source>
-        <translation type="unfinished">Insertar una tabla en el dibujo</translation>
+        <translation>Placera en tabell i ritningen</translation>
     </message>
     <message>
         <source>Write a CSV file</source>
-        <translation type="unfinished">Escribir un archivo CSV</translation>
+        <translation>Skriv en CSV-fil</translation>
     </message>
     <message>
         <source>Browse...</source>
-        <translation type="unfinished">Examinar...</translation>
+        <translation>Bläddra ...</translation>
     </message>
     <message>
         <source>CSV (comma delimited) (*.csv)</source>
@@ -19162,11 +19162,11 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Nothing to extract.</source>
-        <translation type="unfinished">No hay nada que extraer.</translation>
+        <translation>Inget att extrahera.</translation>
     </message>
     <message>
         <source>%1 rows. The first %2 are shown.</source>
-        <translation type="unfinished">%1 filas. Se muestran las primeras %2.</translation>
+        <translation>%1 rader. De första %2 visas.</translation>
     </message>
     <message numerus="yes">
         <source>%n row(s)</source>
@@ -19177,47 +19177,47 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Save Settings...</source>
-        <translation type="unfinished">Guardar configuración...</translation>
+        <translation>Spara inställningar ...</translation>
     </message>
     <message>
         <source>Load Settings...</source>
-        <translation type="unfinished">Cargar configuración...</translation>
+        <translation>Läs in inställningar ...</translation>
     </message>
     <message>
         <source>Data extraction settings (*.json)</source>
-        <translation type="unfinished">Configuración de extracción de datos (*.json)</translation>
+        <translation>Inställningar för dataextraktion (*.json)</translation>
     </message>
     <message>
         <source>Save Settings</source>
-        <translation type="unfinished">Guardar configuración</translation>
+        <translation>Spara inställningar</translation>
     </message>
     <message>
         <source>The file cannot be written.</source>
-        <translation type="unfinished">No se puede escribir el archivo.</translation>
+        <translation>Filen kan inte skrivas.</translation>
     </message>
     <message>
         <source>Load Settings</source>
-        <translation type="unfinished">Cargar configuración</translation>
+        <translation>Läs in inställningar</translation>
     </message>
     <message>
         <source>This file has no data extraction settings.</source>
-        <translation type="unfinished">Este archivo no tiene una configuración de extracción de datos.</translation>
+        <translation>Filen saknar inställningar för dataextraktion.</translation>
     </message>
     <message>
         <source>Choose a table, a CSV file, or both.</source>
-        <translation type="unfinished">Elija una tabla, un archivo CSV o ambos.</translation>
+        <translation>Välj en tabell, en CSV-fil eller båda.</translation>
     </message>
     <message>
         <source>New drawing (Ctrl+N)</source>
-        <translation type="unfinished">Nuevo dibujo (Ctrl+N)</translation>
+        <translation>Ny ritning (Ctrl+N)</translation>
     </message>
     <message>
         <source>Hatch pattern (applies to the selected hatch).</source>
-        <translation type="unfinished">Patrón de sombreado (se aplica al sombreado designado).</translation>
+        <translation>Skrafferingens mönster (gäller den valda skrafferingen).</translation>
     </message>
     <message>
         <source>Switch the selected hatch to a solid fill.</source>
-        <translation type="unfinished">Cambiar el sombreado designado a relleno sólido.</translation>
+        <translation>Ändra den valda skrafferingen till en solid fyllning.</translation>
     </message>
     <message>
         <source>Scale</source>
@@ -19229,11 +19229,11 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Pick internal points to add their areas to the selected hatch.</source>
-        <translation type="unfinished">Designe puntos internos para añadir sus áreas al sombreado designado.</translation>
+        <translation>Välj inre punkter för att lägga till deras områden i den valda skrafferingen.</translation>
     </message>
     <message>
         <source>Text font (applies to the selected text).</source>
-        <translation type="unfinished">Tipo de letra del texto (se aplica al texto seleccionado).</translation>
+        <translation>Textens teckensnitt (gäller den valda texten).</translation>
     </message>
     <message>
         <source>Height</source>
@@ -19241,7 +19241,7 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Edit the contents of the selected text.</source>
-        <translation type="unfinished">Edita el contenido del texto designado.</translation>
+        <translation>Redigera innehållet i den valda texten.</translation>
     </message>
     <message>
         <source>Help</source>
@@ -19249,19 +19249,19 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Next isoplane</source>
-        <translation type="unfinished">Isoplano siguiente</translation>
+        <translation>Nästa isoplan</translation>
     </message>
     <message>
         <source>Annotation Scale: the scale annotative text, dimensions and symbols are sized for (CANNOSCALE).</source>
-        <translation type="unfinished">Escala de anotación: la escala para la que se dimensionan los textos, cotas y símbolos anotativos (CANNOSCALE).</translation>
+        <translation>Annoteringsskala: skalan som annotativ text, mått och symboler dimensioneras för (CANNOSCALE).</translation>
     </message>
     <message>
         <source>Custom...</source>
-        <translation type="unfinished">Personalizar...</translation>
+        <translation>Anpassad ...</translation>
     </message>
     <message>
         <source>Settings…</source>
-        <translation type="unfinished">Parámetros…</translation>
+        <translation>Inställningar …</translation>
     </message>
     <message>
         <source>Open</source>
@@ -19273,31 +19273,31 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Attach image</source>
-        <translation type="unfinished">Enlazar imagen</translation>
+        <translation>Bifoga bild</translation>
     </message>
     <message>
         <source>Images (*.png *.jpg *.jpeg *.bmp *.gif *.tif *.tiff);;All files (*)</source>
-        <translation type="unfinished">Imágenes (*.png *.jpg *.jpeg *.bmp *.gif *.tif *.tiff);;Todos los archivos (*)</translation>
+        <translation>Bilder (*.png *.jpg *.jpeg *.bmp *.gif *.tif *.tiff);;Alla filer (*)</translation>
     </message>
     <message>
         <source>&lt;p&gt;Command: &lt;b&gt;%1&lt;/b&gt;</source>
-        <translation type="unfinished">&lt;p&gt;Comando: &lt;b&gt;%1&lt;/b&gt;</translation>
+        <translation>&lt;p&gt;Kommando: &lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
         <source>&lt;br&gt;Typed as: %1</source>
-        <translation type="unfinished">&lt;br&gt;Se escribe: %1</translation>
+        <translation>&lt;br&gt;Angivet som: %1</translation>
     </message>
     <message>
         <source>Property Settings</source>
-        <translation type="unfinished">Parámetros de propiedades</translation>
+        <translation>Egenskapsinställningar</translation>
     </message>
     <message>
         <source>Not yet applicable in Musa CAD</source>
-        <translation type="unfinished">Aún no aplicable en Musa CAD</translation>
+        <translation>Ännu inte tillämpligt i Musa CAD</translation>
     </message>
     <message>
         <source>Basic Properties</source>
-        <translation type="unfinished">Propiedades básicas</translation>
+        <translation>Grundläggande egenskaper</translation>
     </message>
     <message>
         <source>Layer</source>
@@ -19313,7 +19313,7 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Special Properties</source>
-        <translation type="unfinished">Propiedades especiales</translation>
+        <translation>Särskilda egenskaper</translation>
     </message>
     <message>
         <source>Dimension</source>
@@ -19337,7 +19337,7 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Material</source>
-        <translation type="unfinished">Material</translation>
+        <translation>Material</translation>
     </message>
     <message>
         <source>Shadow display</source>
@@ -19353,7 +19353,7 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Object Selection Filters</source>
-        <translation type="unfinished">Filtros de selección de objetos</translation>
+        <translation>Objekturvalsfilter</translation>
     </message>
     <message>
         <source>Quick Select</source>
@@ -19361,79 +19361,79 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Entire drawing</source>
-        <translation type="unfinished">Todo el dibujo</translation>
+        <translation>Hela ritningen</translation>
     </message>
     <message>
         <source>Current selection</source>
-        <translation type="unfinished">Selección actual</translation>
+        <translation>Aktuell markering</translation>
     </message>
     <message>
         <source>Apply to:</source>
-        <translation type="unfinished">Aplicar a:</translation>
+        <translation>Tillämpa på:</translation>
     </message>
     <message>
         <source>Object type:</source>
-        <translation type="unfinished">Tipo de objeto:</translation>
+        <translation>Objekttyp:</translation>
     </message>
     <message>
         <source>(none: the object type alone)</source>
-        <translation type="unfinished">(ninguno: solo el tipo de objeto)</translation>
+        <translation>(ingen: endast objekttypen)</translation>
     </message>
     <message>
         <source>Properties:</source>
-        <translation type="unfinished">Propiedades:</translation>
+        <translation>Egenskaper:</translation>
     </message>
     <message>
         <source>= Equals</source>
-        <translation type="unfinished">= Igual a</translation>
+        <translation>= Lika med</translation>
     </message>
     <message>
         <source>&lt;&gt; Not Equal</source>
-        <translation type="unfinished">&lt;&gt; Distinto de</translation>
+        <translation>&lt;&gt; Inte lika med</translation>
     </message>
     <message>
         <source>&gt; Greater than</source>
-        <translation type="unfinished">&gt; Mayor que</translation>
+        <translation>&gt; Större än</translation>
     </message>
     <message>
         <source>&lt; Less than</source>
-        <translation type="unfinished">&lt; Menor que</translation>
+        <translation>&lt; Mindre än</translation>
     </message>
     <message>
         <source>* Wildcard Match</source>
-        <translation type="unfinished">* Coincidencia con comodín</translation>
+        <translation>* Matcha jokertecken</translation>
     </message>
     <message>
         <source>Operator:</source>
-        <translation type="unfinished">Operador:</translation>
+        <translation>Operator:</translation>
     </message>
     <message>
         <source>Value:</source>
-        <translation type="unfinished">Valor:</translation>
+        <translation>Värde:</translation>
     </message>
     <message>
         <source>How to apply:</source>
-        <translation type="unfinished">Cómo aplicar:</translation>
+        <translation>Hur det ska tillämpas:</translation>
     </message>
     <message>
         <source>Include in new selection set</source>
-        <translation type="unfinished">Incluir en el nuevo conjunto de selección</translation>
+        <translation>Ta med i ny markering</translation>
     </message>
     <message>
         <source>Exclude from new selection set</source>
-        <translation type="unfinished">Excluir del nuevo conjunto de selección</translation>
+        <translation>Uteslut från ny markering</translation>
     </message>
     <message>
         <source>Append to current selection set</source>
-        <translation type="unfinished">Añadir al conjunto de selección actual</translation>
+        <translation>Lägg till i aktuell markering</translation>
     </message>
     <message>
         <source>Conditions (every one must hold):</source>
-        <translation type="unfinished">Condiciones (deben cumplirse todas):</translation>
+        <translation>Villkor (alla måste uppfyllas):</translation>
     </message>
     <message>
         <source>Add to List</source>
-        <translation type="unfinished">Añadir a la lista</translation>
+        <translation>Lägg till i listan</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -19441,7 +19441,7 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>OK</source>
-        <translation type="unfinished">Aceptar</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Purge</source>
@@ -19449,51 +19449,51 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Items not used in drawing:</source>
-        <translation type="unfinished">Elementos no usados en el dibujo:</translation>
+        <translation>Objekt som inte används i ritningen:</translation>
     </message>
     <message>
         <source>(nothing unused)</source>
-        <translation type="unfinished">(nada sin usar)</translation>
+        <translation>(inget oanvänt)</translation>
     </message>
     <message>
         <source>Confirm each item to be purged</source>
-        <translation type="unfinished">Confirmar cada elemento que se va a limpiar</translation>
+        <translation>Bekräfta varje objekt som ska rensas bort</translation>
     </message>
     <message>
         <source>Unnamed Objects</source>
-        <translation type="unfinished">Objetos sin nombre</translation>
+        <translation>Namnlösa objekt</translation>
     </message>
     <message>
         <source>Purge zero-length geometry (%1)</source>
-        <translation type="unfinished">Limpiar geometría de longitud cero (%1)</translation>
+        <translation>Rensa bort geometri med nollängd (%1)</translation>
     </message>
     <message>
         <source>Purge empty text objects (%1)</source>
-        <translation type="unfinished">Limpiar objetos de texto vacíos (%1)</translation>
+        <translation>Rensa bort tomma textobjekt (%1)</translation>
     </message>
     <message>
         <source>Purge Checked Items</source>
-        <translation type="unfinished">Limpiar elementos marcados</translation>
+        <translation>Rensa bort markerade objekt</translation>
     </message>
     <message>
         <source>Purge All</source>
-        <translation type="unfinished">Limpiar todo</translation>
+        <translation>Rensa bort alla</translation>
     </message>
     <message>
         <source>Purge &quot;%1&quot;?</source>
-        <translation type="unfinished">¿Limpiar &quot;%1&quot;?</translation>
+        <translation>Rensa bort &quot;%1&quot;?</translation>
     </message>
     <message>
         <source>QuickCalc</source>
-        <translation type="unfinished">QuickCalc</translation>
+        <translation>Snabbkalkyl</translation>
     </message>
     <message>
         <source>Expression, e.g. 2*(3+4), sin(30), dist([0,0],[3,4]), cvunit(1,inch,mm)</source>
-        <translation type="unfinished">Expresión, p. ej. 2*(3+4), sin(30), dist([0,0],[3,4]), cvunit(1,inch,mm)</translation>
+        <translation>Uttryck, t.ex. 2*(3+4), sin(30), dist([0,0],[3,4]), cvunit(1,inch,mm)</translation>
     </message>
     <message>
         <source>Error: %1</source>
-        <translation type="unfinished">Error: %1</translation>
+        <translation>Fel: %1</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -19501,47 +19501,47 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     </message>
     <message>
         <source>Backspace</source>
-        <translation type="unfinished">Retroceso</translation>
+        <translation>Backsteg</translation>
     </message>
     <message>
         <source>Units Conversion</source>
-        <translation type="unfinished">Conversión de unidades</translation>
+        <translation>Enhetsomvandling</translation>
     </message>
     <message>
         <source>Convert from:</source>
-        <translation type="unfinished">Convertir de:</translation>
+        <translation>Omvandla från:</translation>
     </message>
     <message>
         <source>Convert to:</source>
-        <translation type="unfinished">Convertir a:</translation>
+        <translation>Omvandla till:</translation>
     </message>
     <message>
         <source>Converted value:</source>
-        <translation type="unfinished">Valor convertido:</translation>
+        <translation>Omvandlat värde:</translation>
     </message>
     <message>
         <source>Paste to command line</source>
-        <translation type="unfinished">Pegar en la línea de comandos</translation>
+        <translation>Klistra in på kommandoraden</translation>
     </message>
     <message>
         <source>Type the value into the command line (an active prompt takes it).</source>
-        <translation type="unfinished">Escribir el valor en la línea de comandos (lo recoge la solicitud activa).</translation>
+        <translation>Skriv värdet på kommandoraden (ett aktivt kommando tar emot det).</translation>
     </message>
     <message>
         <source>Feed the value to the running command&apos;s prompt.</source>
-        <translation type="unfinished">Envía el valor a la solicitud del comando en ejecución.</translation>
+        <translation>Skicka värdet till det pågående kommandots inmatning.</translation>
     </message>
     <message>
         <source>Drawing Properties</source>
-        <translation type="unfinished">Propiedades del dibujo</translation>
+        <translation>Ritningsegenskaper</translation>
     </message>
     <message>
         <source>Name:</source>
-        <translation type="unfinished">Nombre:</translation>
+        <translation>Namn:</translation>
     </message>
     <message>
         <source>(not saved yet)</source>
-        <translation type="unfinished">(aún sin guardar)</translation>
+        <translation>(ännu inte sparad)</translation>
     </message>
     <message>
         <source>Location:</source>
