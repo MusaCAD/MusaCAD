@@ -6778,15 +6778,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter Trim mode option [Trim/No trim] &lt;</source>
-        <translation type="unfinished">Indique opción del modo Recortar [Recortar/No recortar] &lt;</translation>
+        <translation>Ange trimningsläge [Trim/No trim] &lt;</translation>
     </message>
     <message>
         <source>Enter Trim mode option [Trim/No trim] &lt;No trim&gt;: </source>
-        <translation type="unfinished">Indique opción del modo Recortar [Recortar/No recortar] &lt;No recortar&gt;: </translation>
+        <translation>Ange trimningsläge [Trim/No trim] &lt;No trim&gt;: </translation>
     </message>
     <message>
         <source>Enter Trim mode option [Trim/No trim] &lt;Trim&gt;: </source>
-        <translation type="unfinished">Indique opción del modo Recortar [Recortar/No recortar] &lt;Recortar&gt;: </translation>
+        <translation>Ange trimningsläge [Trim/No trim] &lt;Trim&gt;: </translation>
     </message>
     <message>
         <source>Enter Trim or No trim.</source>
@@ -6850,23 +6850,23 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a configuration option [Horizontal/Vertical/Above/Below/Left/Right] &lt;Right&gt;: </source>
-        <translation type="unfinished">Indique una opción de configuración [Horizontal/Vertical/Arriba/aBajo/Izquierda/Derecha] &lt;Derecha&gt;: </translation>
+        <translation>Ange ett konfigurationsalternativ [Horizontal/Vertical/Above/Below/Left/Right] &lt;Right&gt;: </translation>
     </message>
     <message>
         <source>Enter a configuration option [Horizontal/Vertical] &lt;Vertical&gt;: </source>
-        <translation type="unfinished">Indique una opción de configuración [Horizontal/Vertical] &lt;Vertical&gt;: </translation>
+        <translation>Ange ett konfigurationsalternativ [Horizontal/Vertical] &lt;Vertical&gt;: </translation>
     </message>
     <message>
         <source>Enter a copy mode option [Single/Multiple] &lt;</source>
-        <translation type="unfinished">Indique una opción de modo de copia [Sencillo/Múltiple] &lt;</translation>
+        <translation>Ange kopieringsläge [Single/Multiple] &lt;</translation>
     </message>
     <message>
         <source>Enter a copy mode option [Single/Multiple] &lt;Multiple&gt;: </source>
-        <translation type="unfinished">Indique una opción de modo de copia [Sencillo/Múltiple] &lt;Múltiple&gt;: </translation>
+        <translation>Ange kopieringsläge [Single/Multiple] &lt;Multiple&gt;: </translation>
     </message>
     <message>
         <source>Enter a copy mode option [Single/Multiple] &lt;Single&gt;: </source>
-        <translation type="unfinished">Indique una opción de modo de copia [Sencillo/Múltiple] &lt;Sencillo&gt;: </translation>
+        <translation>Ange kopieringsläge [Single/Multiple] &lt;Single&gt;: </translation>
     </message>
     <message>
         <source>Enter a diameter of 0 or more.</source>
@@ -6914,11 +6914,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a justification option [Left/Align/Fit/Center/Middle/Right/TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;</source>
-        <translation type="unfinished">Indique una opción de justificación [Izquierda/aLinear/Ajustar/Centro/Medio/Derecha/TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;</translation>
+        <translation>Ange ett justeringsalternativ [Left/Align/Fit/Center/Middle/Right/TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;</translation>
     </message>
     <message>
         <source>Enter a justification option [Left/Align/Fit/Center/Middle/Right/TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique una opción de justificación [Izquierda/aLinear/Ajustar/Centro/Medio/Derecha/TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;%1&gt;: </translation>
+        <translation>Ange ett justeringsalternativ [Left/Align/Fit/Center/Middle/Right/TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter a layout name, Model, or &lt;the one in front&gt;: </source>
@@ -6934,15 +6934,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a mode [Quick/Standard] &lt;</source>
-        <translation type="unfinished">Indique un modo [Rápido/Estándar] &lt;</translation>
+        <translation>Ange ett läge [Quick/Standard] &lt;</translation>
     </message>
     <message>
         <source>Enter a mode [Quick/Standard] &lt;Quick&gt;: </source>
-        <translation type="unfinished">Indique un modo [Rápido/Estándar] &lt;Rápido&gt;: </translation>
+        <translation>Ange ett läge [Quick/Standard] &lt;Quick&gt;: </translation>
     </message>
     <message>
         <source>Enter a mode [Quick/Standard] &lt;Standard&gt;: </source>
-        <translation type="unfinished">Indique un modo [Rápido/Estándar] &lt;Estándar&gt;: </translation>
+        <translation>Ange ett läge [Quick/Standard] &lt;Standard&gt;: </translation>
     </message>
     <message>
         <source>Enter a name for the new dimension style.</source>
@@ -6974,11 +6974,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a pattern name or [?/Solid/User defined/Gradient] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique un nombre de patrón o [?/Sólido/definido por el Usuario/Degradado] &lt;%1&gt;: </translation>
+        <translation>Ange ett mönsternamn eller [?/Solid/User defined/Gradient] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter a pattern name or [?/Solid/User defined] &lt;unchanged&gt;: </source>
-        <translation type="unfinished">Indique un nombre de patrón o [?/Sólido/definido por el Usuario] &lt;sin cambios&gt;: </translation>
+        <translation>Ange ett mönsternamn eller [?/Solid/User defined] &lt;unchanged&gt;: </translation>
     </message>
     <message>
         <source>Enter a pattern type [Block/Wipeout/Select existing] &lt;Block&gt;: </source>
@@ -7010,19 +7010,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a projection option [None/Ucs/View] &lt;</source>
-        <translation type="unfinished">Indique una opción de proyección [Ninguno/Scp/Vista] &lt;</translation>
+        <translation>Ange projektionsalternativ [None/Ucs/View] &lt;</translation>
     </message>
     <message>
         <source>Enter a projection option [None/Ucs/View] &lt;None&gt;: </source>
-        <translation type="unfinished">Indique una opción de proyección [Ninguno/Scp/Vista] &lt;Ninguno&gt;: </translation>
+        <translation>Ange projektionsalternativ [None/Ucs/View] &lt;None&gt;: </translation>
     </message>
     <message>
         <source>Enter a projection option [None/Ucs/View] &lt;Ucs&gt;: </source>
-        <translation type="unfinished">Indique una opción de proyección [Ninguno/Scp/Vista] &lt;Scp&gt;: </translation>
+        <translation>Ange projektionsalternativ [None/Ucs/View] &lt;Ucs&gt;: </translation>
     </message>
     <message>
         <source>Enter a projection option [None/Ucs/View] &lt;View&gt;: </source>
-        <translation type="unfinished">Indique una opción de proyección [Ninguno/Scp/Vista] &lt;Vista&gt;: </translation>
+        <translation>Ange projektionsalternativ [None/Ucs/View] &lt;View&gt;: </translation>
     </message>
     <message>
         <source>Enter a radius of zero or more.</source>
@@ -7050,15 +7050,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a text edit mode option [Single/Multiple] &lt;</source>
-        <translation type="unfinished">Indique una opción de modo de edición de texto [Sencillo/Múltiple] &lt;</translation>
+        <translation>Ange textredigeringsläge [Single/Multiple] &lt;</translation>
     </message>
     <message>
         <source>Enter a text edit mode option [Single/Multiple] &lt;Multiple&gt;: </source>
-        <translation type="unfinished">Indique una opción de modo de edición de texto [Sencillo/Múltiple] &lt;Múltiple&gt;: </translation>
+        <translation>Ange textredigeringsläge [Single/Multiple] &lt;Multiple&gt;: </translation>
     </message>
     <message>
         <source>Enter a text edit mode option [Single/Multiple] &lt;Single&gt;: </source>
-        <translation type="unfinished">Indique una opción de modo de edición de texto [Sencillo/Múltiple] &lt;Sencillo&gt;: </translation>
+        <translation>Ange textredigeringsläge [Single/Multiple] &lt;Single&gt;: </translation>
     </message>
     <message>
         <source>Enter a transparency from 0 to 90, ByLayer or ByBlock.</source>
@@ -7066,15 +7066,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a trim mode option</source>
-        <translation type="unfinished">Indique una opción de modo de recorte</translation>
+        <translation>Ange trimningsläge</translation>
     </message>
     <message>
         <source>Enter a trim mode option [Quick/Standard] &lt;Quick&gt;: </source>
-        <translation type="unfinished">Indique una opción de modo de recorte [Rápido/Estándar] &lt;Rápido&gt;: </translation>
+        <translation>Ange trimningsläge [Quick/Standard] &lt;Quick&gt;: </translation>
     </message>
     <message>
         <source>Enter a trim mode option [Quick/Standard] &lt;Standard&gt;: </source>
-        <translation type="unfinished">Indique una opción de modo de recorte [Rápido/Estándar] &lt;Estándar&gt;: </translation>
+        <translation>Ange trimningsläge [Quick/Standard] &lt;Standard&gt;: </translation>
     </message>
     <message>
         <source>Enter a value from 0 to 20 (0 unitless, 1 inches, 2 feet, 4 millimeters, 5 centimeters, 6 meters ...).</source>
@@ -7090,11 +7090,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter a vertex editing option [Add/Delete/Elevate order/Move/Weight/eXit] &lt;eXit&gt;: </source>
-        <translation type="unfinished">Indique una opción de edición de vértices [Añadir/Suprimir/Elevar orden/Mover/Peso/saLir] &lt;saLir&gt;: </translation>
+        <translation>Ange alternativ för hörnredigering [Add/Delete/Elevate order/Move/Weight/eXit] &lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Enter a vertex editing option [Next/Previous/Break/Insert/Move/Regen/Straighten/Tangent/Width/eXit] &lt;N&gt;: </source>
-        <translation type="unfinished">Indique una opción de edición de vértices [Siguiente/Anterior/Partir/Insertar/Desplazar/Regenerar/Enderezar/Tangente/Grosor/saLir] &lt;S&gt;: </translation>
+        <translation>Ange alternativ för hörnredigering [Next/Previous/Break/Insert/Move/Regen/Straighten/Tangent/Width/eXit] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>Enter a viewport visibility [Frozen/Thawed] &lt;Thawed&gt;: </source>
@@ -7110,23 +7110,23 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter action type [</source>
-        <translation type="unfinished">Indique el tipo de acción [</translation>
+        <translation>Ange åtgärdstyp [</translation>
     </message>
     <message>
         <source>Enter action type [Array/Move/Scale/STretch/MUltiplier/Offset/Delete]: </source>
-        <translation type="unfinished">Indique el tipo de acción [Matriz/Desplazar/Escala/ESTirar/MUltiplicador/DEsfase/Suprimir]: </translation>
+        <translation>Ange åtgärdstyp [Array/Move/Scale/STretch/MUltiplier/Offset/Delete]: </translation>
     </message>
     <message>
         <source>Enter action type [Flip/Delete] &lt;Flip&gt;: </source>
-        <translation type="unfinished">Indique el tipo de acción [Voltear/Suprimir] &lt;Voltear&gt;: </translation>
+        <translation>Ange åtgärdstyp [Flip/Delete] &lt;Flip&gt;: </translation>
     </message>
     <message>
         <source>Enter action type [Move/STretch/MUltiplier/Offset/Delete]: </source>
-        <translation type="unfinished">Indique el tipo de acción [Desplazar/ESTirar/MUltiplicador/DEsfase/Suprimir]: </translation>
+        <translation>Ange åtgärdstyp [Move/STretch/MUltiplier/Offset/Delete]: </translation>
     </message>
     <message>
         <source>Enter action type [Rotate/Delete] &lt;Rotate&gt;: </source>
-        <translation type="unfinished">Indique el tipo de acción [Girar/Suprimir] &lt;Girar&gt;: </translation>
+        <translation>Ange åtgärdstyp [Rotate/Delete] &lt;Rotate&gt;: </translation>
     </message>
     <message>
         <source>Enter an angle between -85 and 85 degrees.</source>
@@ -7146,27 +7146,27 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter an extend mode option</source>
-        <translation type="unfinished">Indique una opción de modo de alargado</translation>
+        <translation>Ange förlängningsläge</translation>
     </message>
     <message>
         <source>Enter an extend mode option [Quick/Standard] &lt;Quick&gt;: </source>
-        <translation type="unfinished">Indique una opción de modo de alargado [Rápido/Estándar] &lt;Rápido&gt;: </translation>
+        <translation>Ange förlängningsläge [Quick/Standard] &lt;Quick&gt;: </translation>
     </message>
     <message>
         <source>Enter an extend mode option [Quick/Standard] &lt;Standard&gt;: </source>
-        <translation type="unfinished">Indique una opción de modo de alargado [Rápido/Estándar] &lt;Estándar&gt;: </translation>
+        <translation>Ange förlängningsläge [Quick/Standard] &lt;Standard&gt;: </translation>
     </message>
     <message>
         <source>Enter an implied edge extension mode [Extend/No extend] &lt;</source>
-        <translation type="unfinished">Indique un modo de extensión de arista implícita [Alargar/No alargar] &lt;</translation>
+        <translation>Ange läge för implicit kantförlängning [Extend/No extend] &lt;</translation>
     </message>
     <message>
         <source>Enter an implied edge extension mode [Extend/No extend] &lt;Extend&gt;: </source>
-        <translation type="unfinished">Indique un modo de extensión de arista implícita [Alargar/No alargar] &lt;Alargar&gt;: </translation>
+        <translation>Ange läge för implicit kantförlängning [Extend/No extend] &lt;Extend&gt;: </translation>
     </message>
     <message>
         <source>Enter an implied edge extension mode [Extend/No extend] &lt;No extend&gt;: </source>
-        <translation type="unfinished">Indique un modo de extensión de arista implícita [Alargar/No alargar] &lt;No alargar&gt;: </translation>
+        <translation>Ange läge för implicit kantförlängning [Extend/No extend] &lt;No extend&gt;: </translation>
     </message>
     <message>
         <source>Enter an included angle in degrees.</source>
@@ -7178,159 +7178,159 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter an option [%1/Join/Width/Edit vertex/Fit/Spline/Decurve/Ltype gen/Reverse/Undo]: </source>
-        <translation type="unfinished">Indique una opción [%1/Juntar/Grosor/Editar vértice/ajUstar/Spline/Quitar curva/generar tipo de Línea/Invertir/Deshacer]: </translation>
+        <translation>Ange ett alternativ [%1/Join/Width/Edit vertex/Fit/Spline/Decurve/Ltype gen/Reverse/Undo]: </translation>
     </message>
     <message>
         <source>Enter an option [%1/Join/Width/Fit/Spline/Decurve/Ltype gen/Reverse/Undo]: </source>
-        <translation type="unfinished">Indique una opción [%1/Juntar/Grosor/ajUstar/Spline/Quitar curva/generar tipo de Línea/Invertir/Deshacer]: </translation>
+        <translation>Ange ett alternativ [%1/Join/Width/Fit/Spline/Decurve/Ltype gen/Reverse/Undo]: </translation>
     </message>
     <message>
         <source>Enter an option [?/Attach/Bind/Detach/Overlay/Path/pAthtype/Reload/Type/Unload] &lt;Attach&gt;: </source>
-        <translation type="unfinished">Indique una opción [?/Enlazar/Unir/Desenlazar/Superponer/rutA/tiPo de ruta/Recargar/Tipo/descarGar] &lt;Enlazar&gt;: </translation>
+        <translation>Ange ett alternativ [?/Attach/Bind/Detach/Overlay/Path/pAthtype/Reload/Type/Unload] &lt;Attach&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [?/Create/Load/Set]: </source>
-        <translation type="unfinished">Indique una opción [?/Crear/carGar/Establecer]: </translation>
+        <translation>Ange ett alternativ [?/Create/Load/Set]: </translation>
     </message>
     <message>
         <source>Enter an option [?/Delete/Orthographic/Restore/Save/Ucs/Window]: </source>
-        <translation type="unfinished">Indique una opción [?/Borrar/Ortogonal/Restaurar/Guardar/Scp/Ventana]: </translation>
+        <translation>Ange ett alternativ [?/Delete/Orthographic/Restore/Save/Ucs/Window]: </translation>
     </message>
     <message>
         <source>Enter an option [?/Freeze/Thaw/Reset/Newfrz/Vpvisdflt]: </source>
-        <translation type="unfinished">Indique una opción [?/Inutilizar/Reutilizar/reStablecer/Nueva inutilizada/Visibilidad por defecto]: </translation>
+        <translation>Ange ett alternativ [?/Freeze/Thaw/Reset/Newfrz/Vpvisdflt]: </translation>
     </message>
     <message>
         <source>Enter an option [?/Make/Set/New/Rename/ON/OFF/Color/Ltype/LWeight/TRansparency/MATerial/Plot/Freeze/Thaw/LOck/Unlock/stAte/Description/rEconcile/Xref]: </source>
-        <translation type="unfinished">Indique una opción [?/Crear/Establecer/Nueva/Renombrar/ACT/DES/COlor/Tipo de línea/Grosor/TRansparencia/MATerial/traZar/Inutilizar/reUtilizar/Bloquear/desbloQuear/eStado/Descripción/reconciLiar/refX]: </translation>
+        <translation>Ange ett alternativ [?/Make/Set/New/Rename/ON/OFF/Color/Ltype/LWeight/TRansparency/MATerial/Plot/Freeze/Thaw/LOck/Unlock/stAte/Description/rEconcile/Xref]: </translation>
     </message>
     <message>
         <source>Enter an option [?/Name/Select] &lt;Select&gt;: </source>
-        <translation type="unfinished">Indique una opción [?/Nombre/Designar] &lt;Designar&gt;: </translation>
+        <translation>Ange ett alternativ [?/Name/Select] &lt;Select&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [?/New/Set/Rename/Delete] &lt;Set&gt;: </source>
-        <translation type="unfinished">Indique una opción [?/Nuevo/Establecer/Renombrar/Suprimir] &lt;Establecer&gt;: </translation>
+        <translation>Ange ett alternativ [?/New/Set/Rename/Delete] &lt;Set&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [?/Save/Restore/Delete/Name/Import/EXport]: </source>
-        <translation type="unfinished">Indique una opción [?/Guardar/Restaurar/Suprimir/Nombre/Importar/EXportar]: </translation>
+        <translation>Ange ett alternativ [?/Save/Restore/Delete/Name/Import/EXport]: </translation>
     </message>
     <message>
         <source>Enter an option [Add objects/Remove objects/REName]: </source>
-        <translation type="unfinished">Indique una opción [Añadir objetos/Quitar objetos/REnombrar]: </translation>
+        <translation>Ange ett alternativ [Add objects/Remove objects/REName]: </translation>
     </message>
     <message>
         <source>Enter an option [Add/Remove] &lt;Add&gt;: </source>
-        <translation type="unfinished">Indique una opción [Añadir/Quitar] &lt;Añadir&gt;: </translation>
+        <translation>Ange ett alternativ [Add/Remove] &lt;Add&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [All/Select/Current] &lt;Current&gt;: </source>
-        <translation type="unfinished">Indique una opción [Todo/Designar/Actual] &lt;Actual&gt;: </translation>
+        <translation>Ange ett alternativ [All/Select/Current] &lt;Current&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Auto/Remove] &lt;Auto&gt;: </source>
-        <translation type="unfinished">Indique una opción [Auto/Quitar] &lt;Auto&gt;: </translation>
+        <translation>Ange ett alternativ [Auto/Remove] &lt;Auto&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Boundary set/Retain boundary/Island detection/Style/Associativity/Gap tolerance/separate Hatches]: </source>
-        <translation type="unfinished">Indique una opción [Conjunto de contornos/coNservar contorno/Detección de islas/Estilo/Asociatividad/Tolerancia de huecos/Sombreados separados]: </translation>
+        <translation>Ange ett alternativ [Boundary set/Retain boundary/Island detection/Style/Associativity/Gap tolerance/separate Hatches]: </translation>
     </message>
     <message>
         <source>Enter an option [Close/Join/Fit data/Edit vertex/convert to Polyline/Reverse/Undo/eXit] &lt;eXit&gt;: </source>
-        <translation type="unfinished">Indique una opción [Cerrar/Juntar/datos de Ajuste/Editar vértice/convertir en Polilínea/Invertir/Deshacer/Salir] &lt;Salir&gt;: </translation>
+        <translation>Ange ett alternativ [Close/Join/Fit data/Edit vertex/convert to Polyline/Reverse/Undo/eXit] &lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Distance/Radius/Angle/ARea/Volume/Quick/Mode/eXit] &lt;eXit&gt;: </source>
-        <translation type="unfinished">Indique una opción [Distancia/Radio/aNgulo/ARea/Volumen/raPido/Modo/Salir] &lt;Salir&gt;: </translation>
+        <translation>Ange ett alternativ [Distance/Radius/Angle/ARea/Volume/Quick/Mode/eXit] &lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Distance/Radius/Angle/ARea/Volume/Quick/Mode] &lt;Distance&gt;: </source>
-        <translation type="unfinished">Indique una opción [Distancia/Radio/aNgulo/ARea/Volumen/raPido/Modo] &lt;Distancia&gt;: </translation>
+        <translation>Ange ett alternativ [Distance/Radius/Angle/ARea/Volume/Quick/Mode] &lt;Distance&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Distribute/make leader segments Parallel/specify Spacing/Use current] &lt;Use current&gt;: </source>
-        <translation type="unfinished">Indique una opción [Distribuir/hacer segmentos de directriz Paralelos/indicar Espaciado/Usar actual] &lt;Usar actual&gt;: </translation>
+        <translation>Ange ett alternativ [Distribute/make leader segments Parallel/specify Spacing/Use current] &lt;Use current&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Hide all/Show all/current Visibility] &lt;Visibility&gt;: </source>
-        <translation type="unfinished">Indique una opción [Ocultar todo/Mostrar todo/Visibilidad actual] &lt;Visibilidad&gt;: </translation>
+        <translation>Ange ett alternativ [Hide all/Show all/current Visibility] &lt;Visibility&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Inscribed in circle/Circumscribed about circle] &lt;</source>
-        <translation type="unfinished">Indique una opción [Inscrito en el círculo/Circunscrito alrededor del círculo] &lt;</translation>
+        <translation>Ange ett alternativ [Inscribed in circle/Circumscribed about circle] &lt;</translation>
     </message>
     <message>
         <source>Enter an option [Inscribed in circle/Circumscribed about circle] &lt;C&gt;: </source>
-        <translation type="unfinished">Indique una opción [Inscrito en el círculo/Circunscrito alrededor del círculo] &lt;C&gt;: </translation>
+        <translation>Ange ett alternativ [Inscribed in circle/Circumscribed about circle] &lt;C&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Inscribed in circle/Circumscribed about circle] &lt;I&gt;: </source>
-        <translation type="unfinished">Indique una opción [Inscrito en el círculo/Circunscrito alrededor del círculo] &lt;I&gt;: </translation>
+        <translation>Ange ett alternativ [Inscribed in circle/Circumscribed about circle] &lt;I&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Leader type/leader lAnding/Content type/Maxpoints/First angle/Second angle/eXit options] &lt;eXit options&gt;: </source>
-        <translation type="unfinished">Indique una opción [Tipo de directriz/Base de directriz/tipo de Contenido/Máximo de puntos/Primer ángulo/Segundo ángulo/saLir de opciones] &lt;saLir de opciones&gt;: </translation>
+        <translation>Ange ett alternativ [Leader type/leader lAnding/Content type/Maxpoints/First angle/Second angle/eXit options] &lt;eXit options&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Next/Previous/Go/eXit] &lt;N&gt;: </source>
-        <translation type="unfinished">Indique una opción [Siguiente/Anterior/Ir/saLir] &lt;S&gt;: </translation>
+        <translation>Ange ett alternativ [Next/Previous/Go/eXit] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [ON/OFF/</source>
-        <translation type="unfinished">Indique una opción [ACT/DES/</translation>
+        <translation>Ange ett alternativ [ON/OFF/</translation>
     </message>
     <message>
         <source>Enter an option [ON/OFF/All/Noorigin/ORigin] &lt;OFF&gt;: </source>
-        <translation type="unfinished">Indique una opción [ACT/DES/Todo/Sin origen/ORigen] &lt;DES&gt;: </translation>
+        <translation>Ange ett alternativ [ON/OFF/All/Noorigin/ORigin] &lt;OFF&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [ON/OFF/All/Noorigin/ORigin] &lt;ON&gt;: </source>
-        <translation type="unfinished">Indique una opción [ACT/DES/Todo/Sin origen/ORigen] &lt;ACT&gt;: </translation>
+        <translation>Ange ett alternativ [ON/OFF/All/Noorigin/ORigin] &lt;ON&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [ON/OFF/Noorigin/ORigin] &lt;OFF&gt;: </source>
-        <translation type="unfinished">Indique una opción [ACT/DES/Sin origen/ORigen] &lt;DES&gt;: </translation>
+        <translation>Ange ett alternativ [ON/OFF/Noorigin/ORigin] &lt;OFF&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [ON/OFF/Noorigin/ORigin] &lt;ON&gt;: </source>
-        <translation type="unfinished">Indique una opción [ACT/DES/Sin origen/ORigen] &lt;ACT&gt;: </translation>
+        <translation>Ange ett alternativ [ON/OFF/Noorigin/ORigin] &lt;ON&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Restore/Save/Delete/?]: </source>
-        <translation type="unfinished">Indique una opción [Restituir/Guardar/Suprimir/?]: </translation>
+        <translation>Ange ett alternativ [Restore/Save/Delete/?]: </translation>
     </message>
     <message>
         <source>Enter an option [Save/Restore/Delete/Join/SIngle/?/2/3/4] &lt;3&gt;: </source>
-        <translation type="unfinished">Indique una opción [Guardar/Restaurar/Suprimir/Juntar/SEncillo/?/2/3/4] &lt;3&gt;: </translation>
+        <translation>Ange ett alternativ [Save/Restore/Delete/Join/SIngle/?/2/3/4] &lt;3&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Show/Hide] &lt;Show&gt;: </source>
-        <translation type="unfinished">Indique una opción [Mostrar/Ocultar] &lt;Mostrar&gt;: </translation>
+        <translation>Ange ett alternativ [Show/Hide] &lt;Show&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Source/Items/Angle between/Fill angle/Rows/ROTate items/eXit] &lt;eXit&gt;: </source>
-        <translation type="unfinished">Indique una opción [Origen/Elementos/Ángulo entre/ángulo de Relleno/Filas/GIrar elementos/Salir] &lt;Salir&gt;: </translation>
+        <translation>Ange ett alternativ [Source/Items/Angle between/Fill angle/Rows/ROTate items/eXit] &lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Source/Method/Items/Rows/Align items/eXit] &lt;eXit&gt;: </source>
-        <translation type="unfinished">Indique una opción [Origen/Método/Elementos/Filas/Alinear elementos/Salir] &lt;Salir&gt;: </translation>
+        <translation>Ange ett alternativ [Source/Method/Items/Rows/Align items/eXit] &lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Source/Rows/Columns/eXit] &lt;eXit&gt;: </source>
-        <translation type="unfinished">Indique una opción [Origen/Filas/Columnas/Salir] &lt;Salir&gt;: </translation>
+        <translation>Ange ett alternativ [Source/Rows/Columns/eXit] &lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Enter an option [Style/Height/Rotation/File/Diesel] &lt;File&gt;: </source>
-        <translation type="unfinished">Indique una opción [Estilo/Altura/Giro/aRchivo/Diesel] &lt;aRchivo&gt;: </translation>
+        <translation>Ange ett alternativ [Style/Height/Rotation/File/Diesel] &lt;File&gt;: </translation>
     </message>
     <message>
         <source>Enter an option to change [Done/tOlerance/combine parTial overlap/combine Endtoend] &lt;done&gt;: </source>
-        <translation type="unfinished">Indique una opción que cambiar [Hecho/tOlerancia/combinar solape parcIal/combinar Extremo con extremo] &lt;hecho&gt;: </translation>
+        <translation>Ange ett alternativ att ändra [Done/tOlerance/combine parTial overlap/combine Endtoend] &lt;done&gt;: </translation>
     </message>
     <message>
         <source>Enter an option to change [Invisible/Constant/Verify/Preset] &lt;done&gt;: </source>
-        <translation type="unfinished">Indique una opción que cambiar [Invisible/Constante/Verificar/Predefinido] &lt;hecho&gt;: </translation>
+        <translation>Ange ett alternativ att ändra [Invisible/Constant/Verify/Preset] &lt;done&gt;: </translation>
     </message>
     <message>
         <source>Enter angle increment &lt;0: any&gt;: </source>
@@ -7402,11 +7402,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter block name or [?] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nombre del bloque o [?] &lt;%1&gt;: </translation>
+        <translation>Ange blocknamn eller [?] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter block name or [?]: </source>
-        <translation type="unfinished">Indique el nombre del bloque o [?]: </translation>
+        <translation>Ange blocknamn eller [?]: </translation>
     </message>
     <message>
         <source>Enter block name: </source>
@@ -7442,15 +7442,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter continuity [Tangent/Smooth] &lt;</source>
-        <translation type="unfinished">Indique la continuidad [Tangente/Suave] &lt;</translation>
+        <translation>Ange kontinuitet [Tangent/Smooth] &lt;</translation>
     </message>
     <message>
         <source>Enter continuity [Tangent/Smooth] &lt;Smooth&gt;: </source>
-        <translation type="unfinished">Indique la continuidad [Tangente/Suave] &lt;Suave&gt;: </translation>
+        <translation>Ange kontinuitet [Tangent/Smooth] &lt;Smooth&gt;: </translation>
     </message>
     <message>
         <source>Enter continuity [Tangent/Smooth] &lt;Tangent&gt;: </source>
-        <translation type="unfinished">Indique la continuidad [Tangente/Suave] &lt;Tangente&gt;: </translation>
+        <translation>Ange kontinuitet [Tangent/Smooth] &lt;Tangent&gt;: </translation>
     </message>
     <message>
         <source>Enter data link name or [?]: </source>
@@ -7474,11 +7474,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter delta angle &lt;</source>
-        <translation type="unfinished">Indique el ángulo delta &lt;</translation>
+        <translation>Ange vinkeländring &lt;</translation>
     </message>
     <message>
         <source>Enter delta angle &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el ángulo delta &lt;%1&gt;: </translation>
+        <translation>Ange vinkeländring &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter delta length or [Angle] &lt;%1&gt;: </source>
@@ -7598,15 +7598,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter hatching style [Ignore/Outer/Normal] &lt;</source>
-        <translation type="unfinished">Indique el estilo de sombreado [Ignorar/Exterior/Normal] &lt;</translation>
+        <translation>Ange skrafferingsstil [Ignore/Outer/Normal] &lt;</translation>
     </message>
     <message>
         <source>Enter hatching style [Ignore/Outer/Normal] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el estilo de sombreado [Ignorar/Exterior/Normal] &lt;%1&gt;: </translation>
+        <translation>Ange skrafferingsstil [Ignore/Outer/Normal] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter hatching style [Ignore/Outer/Normal] &lt;Normal&gt;: </source>
-        <translation type="unfinished">Indique el estilo de sombreado [Ignorar/Exterior/Normal] &lt;Normal&gt;: </translation>
+        <translation>Ange skrafferingsstil [Ignore/Outer/Normal] &lt;Normal&gt;: </translation>
     </message>
     <message>
         <source>Enter how near coordinates must be to be the same: </source>
@@ -7622,47 +7622,47 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter inspection rate &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique la frecuencia de inspección &lt;%1&gt;: </translation>
+        <translation>Ange kontrollfrekvens &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter inspection rate &lt;100%&gt;: </source>
-        <translation type="unfinished">Indique la frecuencia de inspección &lt;100%&gt;: </translation>
+        <translation>Ange kontrollfrekvens &lt;100%&gt;: </translation>
     </message>
     <message>
         <source>Enter isometric drafting option [Orthographic/isoplane Left/isoplane Top/isoplane Right] &lt;</source>
-        <translation type="unfinished">Indique una opción de dibujo isométrico [Ortogonal/isoplano Izquierdo/isoplano Superior/isoplano Derecho] &lt;</translation>
+        <translation>Ange alternativ för isometrisk ritning [Orthographic/isoplane Left/isoplane Top/isoplane Right] &lt;</translation>
     </message>
     <message>
         <source>Enter isometric drafting option [Orthographic/isoplane Left/isoplane Top/isoplane Right] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique una opción de dibujo isométrico [Ortogonal/isoplano Izquierdo/isoplano Superior/isoplano Derecho] &lt;%1&gt;: </translation>
+        <translation>Ange alternativ för isometrisk ritning [Orthographic/isoplane Left/isoplane Top/isoplane Right] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter isometric drafting option [Orthographic/isoplane Left/isoplane Top/isoplane Right] &lt;Orthographic&gt;: </source>
-        <translation type="unfinished">Indique una opción de dibujo isométrico [Ortogonal/isoplano Izquierdo/isoplano Superior/isoplano Derecho] &lt;Ortogonal&gt;: </translation>
+        <translation>Ange alternativ för isometrisk ritning [Orthographic/isoplane Left/isoplane Top/isoplane Right] &lt;Orthographic&gt;: </translation>
     </message>
     <message>
         <source>Enter isometric plane setting [Left/Top/Right] &lt;</source>
-        <translation type="unfinished">Indique el plano isométrico [Izquierdo/Superior/Derecho] &lt;</translation>
+        <translation>Ange isometriskt plan [Left/Top/Right] &lt;</translation>
     </message>
     <message>
         <source>Enter isometric plane setting [Left/Top/Right] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el plano isométrico [Izquierdo/Superior/Derecho] &lt;%1&gt;: </translation>
+        <translation>Ange isometriskt plan [Left/Top/Right] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter join type [Extend/Add/Both] &lt;</source>
-        <translation type="unfinished">Indique el tipo de unión [Extender/Añadir/amBos] &lt;</translation>
+        <translation>Ange sammanfogningstyp [Extend/Add/Both] &lt;</translation>
     </message>
     <message>
         <source>Enter join type [Extend/Add/Both] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el tipo de unión [Extender/Añadir/amBos] &lt;%1&gt;: </translation>
+        <translation>Ange sammanfogningstyp [Extend/Add/Both] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter justification [TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;</source>
-        <translation type="unfinished">Indique la justificación [TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;</translation>
+        <translation>Ange justering [TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;</translation>
     </message>
     <message>
         <source>Enter justification [TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique la justificación [TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;%1&gt;: </translation>
+        <translation>Ange justering [TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter justification type [Top/Zero/Bottom] &lt;%1&gt;: </source>
@@ -7670,19 +7670,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter knot parameterization [Chord/Square root/Uniform] &lt;</source>
-        <translation type="unfinished">Indique la parametrización de nodos [Cuerda/Raíz cuadrada/Uniforme] &lt;</translation>
+        <translation>Ange knutparameterisering [Chord/Square root/Uniform] &lt;</translation>
     </message>
     <message>
         <source>Enter knot parameterization [Chord/Square root/Uniform] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique la parametrización de nodos [Cuerda/Raíz cuadrada/Uniforme] &lt;%1&gt;: </translation>
+        <translation>Ange knutparameterisering [Chord/Square root/Uniform] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter label data or &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique los datos de la etiqueta o &lt;%1&gt;: </translation>
+        <translation>Ange etikettdata eller &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter label data or &lt;None&gt;: </source>
-        <translation type="unfinished">Indique los datos de la etiqueta o &lt;Ninguno&gt;: </translation>
+        <translation>Ange etikettdata eller &lt;None&gt;: </translation>
     </message>
     <message>
         <source>Enter layer description: </source>
@@ -7730,15 +7730,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter layer option for offset objects [Current/Source] &lt;</source>
-        <translation type="unfinished">Indique la capa para los objetos desfasados [Actual/Origen] &lt;</translation>
+        <translation>Ange lageralternativ för förskjutna objekt [Current/Source] &lt;</translation>
     </message>
     <message>
         <source>Enter layer option for offset objects [Current/Source] &lt;Current&gt;: </source>
-        <translation type="unfinished">Indique la capa para los objetos desfasados [Actual/Origen] &lt;Actual&gt;: </translation>
+        <translation>Ange lageralternativ för förskjutna objekt [Current/Source] &lt;Current&gt;: </translation>
     </message>
     <message>
         <source>Enter layer option for offset objects [Current/Source] &lt;Source&gt;: </source>
-        <translation type="unfinished">Indique la capa para los objetos desfasados [Actual/Origen] &lt;Origen&gt;: </translation>
+        <translation>Ange lageralternativ för förskjutna objekt [Current/Source] &lt;Source&gt;: </translation>
     </message>
     <message>
         <source>Enter layers to leave out, with commas between them &lt;none&gt;: </source>
@@ -7758,11 +7758,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter layout to make current (or Model) &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique la presentación que hacer actual (o Model) &lt;%1&gt;: </translation>
+        <translation>Ange layout att aktivera (eller Model) &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter layout to make current (or Model) &lt;Model&gt;: </source>
-        <translation type="unfinished">Indique la presentación que hacer actual (o Model) &lt;Model&gt;: </translation>
+        <translation>Ange layout att aktivera (eller Model) &lt;Model&gt;: </translation>
     </message>
     <message>
         <source>Enter leader format option [Spline/STraight/Arrow/None] &lt;Exit&gt;: </source>
@@ -7838,19 +7838,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter mode [ON/OFF/Display but not plot] &lt;ON&gt;: </source>
-        <translation type="unfinished">Indique el modo [ACT/DES/Visualizar pero no trazar] &lt;ACT&gt;: </translation>
+        <translation>Ange läge [ON/OFF/Display but not plot] &lt;ON&gt;: </translation>
     </message>
     <message>
         <source>Enter mode [ON/OFF] &lt;</source>
-        <translation type="unfinished">Indique el modo [ACT/DES] &lt;</translation>
+        <translation>Ange läge [ON/OFF] &lt;</translation>
     </message>
     <message>
         <source>Enter mode [ON/OFF] &lt;OFF&gt;: </source>
-        <translation type="unfinished">Indique el modo [ACT/DES] &lt;DES&gt;: </translation>
+        <translation>Ange läge [ON/OFF] &lt;OFF&gt;: </translation>
     </message>
     <message>
         <source>Enter mode [ON/OFF] &lt;ON&gt;: </source>
-        <translation type="unfinished">Indique el modo [ACT/DES] &lt;ACT&gt;: </translation>
+        <translation>Ange läge [ON/OFF] &lt;ON&gt;: </translation>
     </message>
     <message>
         <source>Enter name for new dimension style or [?]: </source>
@@ -8118,11 +8118,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for %1 &lt;%2&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de %1 &lt;%2&gt;: </translation>
+        <translation>Ange nytt värde för %1 &lt;%2&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for %1 &lt;&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de %1 &lt;&gt;: </translation>
+        <translation>Ange nytt värde för %1 &lt;&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for %1, or . for none &lt;%2&gt;: </source>
@@ -8138,19 +8138,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for CELTYPE &lt;&quot;</source>
-        <translation type="unfinished">Indique el nuevo valor de CELTYPE &lt;&quot;</translation>
+        <translation>Ange nytt värde för CELTYPE &lt;&quot;</translation>
     </message>
     <message>
         <source>Enter new value for CELTYPE &lt;&quot;%1&quot;&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de CELTYPE &lt;&quot;%1&quot;&gt;: </translation>
+        <translation>Ange nytt värde för CELTYPE &lt;&quot;%1&quot;&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for CELTYPE &lt;&quot;BYBLOCK&quot;&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de CELTYPE &lt;&quot;BYBLOCK&quot;&gt;: </translation>
+        <translation>Ange nytt värde för CELTYPE &lt;&quot;BYBLOCK&quot;&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for CELTYPE &lt;&quot;BYLAYER&quot;&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de CELTYPE &lt;&quot;BYLAYER&quot;&gt;: </translation>
+        <translation>Ange nytt värde för CELTYPE &lt;&quot;BYLAYER&quot;&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for CELWEIGHT &lt;%1&gt;: </source>
@@ -8166,15 +8166,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for FILLMODE &lt;</source>
-        <translation type="unfinished">Indique el nuevo valor de FILLMODE &lt;</translation>
+        <translation>Ange nytt värde för FILLMODE &lt;</translation>
     </message>
     <message>
         <source>Enter new value for FILLMODE &lt;0&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de FILLMODE &lt;0&gt;: </translation>
+        <translation>Ange nytt värde för FILLMODE &lt;0&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for FILLMODE &lt;1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de FILLMODE &lt;1&gt;: </translation>
+        <translation>Ange nytt värde för FILLMODE &lt;1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for IMAGEFRAME [0 hidden/1 shown and plotted/2 shown only] &lt;1&gt;: </source>
@@ -8186,27 +8186,27 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for LWDISPLAY &lt;</source>
-        <translation type="unfinished">Indique el nuevo valor de LWDISPLAY &lt;</translation>
+        <translation>Ange nytt värde för LWDISPLAY &lt;</translation>
     </message>
     <message>
         <source>Enter new value for LWDISPLAY &lt;OFF&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de LWDISPLAY &lt;DES&gt;: </translation>
+        <translation>Ange nytt värde för LWDISPLAY &lt;OFF&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for LWDISPLAY &lt;ON&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de LWDISPLAY &lt;ACT&gt;: </translation>
+        <translation>Ange nytt värde för LWDISPLAY &lt;ON&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for MIRRTEXT &lt;</source>
-        <translation type="unfinished">Indique el nuevo valor de MIRRTEXT &lt;</translation>
+        <translation>Ange nytt värde för MIRRTEXT &lt;</translation>
     </message>
     <message>
         <source>Enter new value for MIRRTEXT &lt;0&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de MIRRTEXT &lt;0&gt;: </translation>
+        <translation>Ange nytt värde för MIRRTEXT &lt;0&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for MIRRTEXT &lt;1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de MIRRTEXT &lt;1&gt;: </translation>
+        <translation>Ange nytt värde för MIRRTEXT &lt;1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for OFFSETGAPTYPE &lt;%1&gt;: </source>
@@ -8218,31 +8218,31 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for PDMODE &lt;</source>
-        <translation type="unfinished">Indique el nuevo valor de PDMODE &lt;</translation>
+        <translation>Ange nytt värde för PDMODE &lt;</translation>
     </message>
     <message>
         <source>Enter new value for PDMODE &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de PDMODE &lt;%1&gt;: </translation>
+        <translation>Ange nytt värde för PDMODE &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for PDSIZE &lt;</source>
-        <translation type="unfinished">Indique el nuevo valor de PDSIZE &lt;</translation>
+        <translation>Ange nytt värde för PDSIZE &lt;</translation>
     </message>
     <message>
         <source>Enter new value for PDSIZE &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de PDSIZE &lt;%1&gt;: </translation>
+        <translation>Ange nytt värde för PDSIZE &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for PELLIPSE &lt;</source>
-        <translation type="unfinished">Indique el nuevo valor de PELLIPSE &lt;</translation>
+        <translation>Ange nytt värde för PELLIPSE &lt;</translation>
     </message>
     <message>
         <source>Enter new value for PELLIPSE &lt;0&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de PELLIPSE &lt;0&gt;: </translation>
+        <translation>Ange nytt värde för PELLIPSE &lt;0&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for PELLIPSE &lt;1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de PELLIPSE &lt;1&gt;: </translation>
+        <translation>Ange nytt värde för PELLIPSE &lt;1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for PICKSTYLE &lt;%1&gt;: </source>
@@ -8258,15 +8258,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for TEXTEDITMODE &lt;</source>
-        <translation type="unfinished">Indique el nuevo valor de TEXTEDITMODE &lt;</translation>
+        <translation>Ange nytt värde för TEXTEDITMODE &lt;</translation>
     </message>
     <message>
         <source>Enter new value for TEXTEDITMODE &lt;0&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de TEXTEDITMODE &lt;0&gt;: </translation>
+        <translation>Ange nytt värde för TEXTEDITMODE &lt;0&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for TEXTEDITMODE &lt;1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de TEXTEDITMODE &lt;1&gt;: </translation>
+        <translation>Ange nytt värde för TEXTEDITMODE &lt;1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for TEXTSIZE &lt;%1&gt;: </source>
@@ -8278,11 +8278,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter new value for dimension variable &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de la variable de cota &lt;%1&gt;: </translation>
+        <translation>Ange nytt värde för måttvariabeln &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for dimension variable &lt;&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de la variable de cota &lt;&gt;: </translation>
+        <translation>Ange nytt värde för måttvariabeln &lt;&gt;: </translation>
     </message>
     <message>
         <source>Enter new value for legacy snap behavior [Yes/No] &lt;No&gt;: </source>
@@ -8294,23 +8294,23 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter next point or [Close/Undo]: </source>
-        <translation type="unfinished">Precise punto siguiente o [Cerrar/Deshacer]: </translation>
+        <translation>Ange nästa punkt eller [Close/Undo]: </translation>
     </message>
     <message>
         <source>Enter next point or [Undo]: </source>
-        <translation type="unfinished">Precise punto siguiente o [Deshacer]: </translation>
+        <translation>Ange nästa punkt eller [Undo]: </translation>
     </message>
     <message>
         <source>Enter next point or [end Tangency/toLerance/Undo/Close]: </source>
-        <translation type="unfinished">Precise punto siguiente o [Tangencia final/toLerancia/Deshacer/Cerrar]: </translation>
+        <translation>Ange nästa punkt eller [end Tangency/toLerance/Undo/Close]: </translation>
     </message>
     <message>
         <source>Enter next point or [end Tangency/toLerance/Undo]: </source>
-        <translation type="unfinished">Precise punto siguiente o [Tangencia final/toLerancia/Deshacer]: </translation>
+        <translation>Ange nästa punkt eller [end Tangency/toLerance/Undo]: </translation>
     </message>
     <message>
         <source>Enter next point or [start Tangency/toLerance]: </source>
-        <translation type="unfinished">Precise punto siguiente o [Tangencia inicial/toLerancia]: </translation>
+        <translation>Ange nästa punkt eller [start Tangency/toLerance]: </translation>
     </message>
     <message>
         <source>Enter next point: </source>
@@ -8378,11 +8378,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter option [Display/ON/OFF/Reset]: </source>
-        <translation type="unfinished">Indique una opción [Visualizar/ACT/DES/Restablecer]: </translation>
+        <translation>Ange alternativ [Display/ON/OFF/Reset]: </translation>
     </message>
     <message>
         <source>Enter option [Save/Discard reference changes] &lt;Save&gt;: </source>
-        <translation type="unfinished">Indique una opción [Guardar/Descartar cambios de la referencia] &lt;Guardar&gt;: </translation>
+        <translation>Ange alternativ [Save/Discard reference changes] &lt;Save&gt;: </translation>
     </message>
     <message>
         <source>Enter parameter name &lt;%1&gt;: </source>
@@ -8410,19 +8410,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter point display mode (PDMODE) &lt;</source>
-        <translation type="unfinished">Indique el modo de visualización de puntos (PDMODE) &lt;</translation>
+        <translation>Ange visningsläge för punkter (PDMODE) &lt;</translation>
     </message>
     <message>
         <source>Enter point display mode (PDMODE) &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el modo de visualización de puntos (PDMODE) &lt;%1&gt;: </translation>
+        <translation>Ange visningsläge för punkter (PDMODE) &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter point size (PDSIZE) &lt;</source>
-        <translation type="unfinished">Indique el tamaño de punto (PDSIZE) &lt;</translation>
+        <translation>Ange punktstorlek (PDSIZE) &lt;</translation>
     </message>
     <message>
         <source>Enter point size (PDSIZE) &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el tamaño de punto (PDSIZE) &lt;%1&gt;: </translation>
+        <translation>Ange punktstorlek (PDSIZE) &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter polyline linetype generation option [ON/OFF] &lt;Off&gt;: </source>
@@ -8462,27 +8462,27 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter shape option [Round/Angular/None] &lt;</source>
-        <translation type="unfinished">Indique una opción de forma [Redondeada/Angular/Ninguna] &lt;</translation>
+        <translation>Ange formalternativ [Round/Angular/None] &lt;</translation>
     </message>
     <message>
         <source>Enter shape option [Round/Angular/None] &lt;Angular&gt;: </source>
-        <translation type="unfinished">Indique una opción de forma [Redondeada/Angular/Ninguna] &lt;Angular&gt;: </translation>
+        <translation>Ange formalternativ [Round/Angular/None] &lt;Angular&gt;: </translation>
     </message>
     <message>
         <source>Enter shape option [Round/Angular/None] &lt;None&gt;: </source>
-        <translation type="unfinished">Indique una opción de forma [Redondeada/Angular/Ninguna] &lt;Ninguna&gt;: </translation>
+        <translation>Ange formalternativ [Round/Angular/None] &lt;None&gt;: </translation>
     </message>
     <message>
         <source>Enter shape option [Round/Angular/None] &lt;Round&gt;: </source>
-        <translation type="unfinished">Indique una opción de forma [Redondeada/Angular/Ninguna] &lt;Redondeada&gt;: </translation>
+        <translation>Ange formalternativ [Round/Angular/None] &lt;Round&gt;: </translation>
     </message>
     <message>
         <source>Enter sketch type [Line/Polyline/Spline] &lt;</source>
-        <translation type="unfinished">Indique el tipo de boceto [Línea/Polilínea/Spline] &lt;</translation>
+        <translation>Ange skisstyp [Line/Polyline/Spline] &lt;</translation>
     </message>
     <message>
         <source>Enter sketch type [Line/Polyline/Spline] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el tipo de boceto [Línea/Polilínea/Spline] &lt;%1&gt;: </translation>
+        <translation>Ange skisstyp [Line/Polyline/Spline] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter snap grid style [Standard/Isometric] &lt;S&gt;: </source>
@@ -8490,15 +8490,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter snap type [Polar/Grid] &lt;</source>
-        <translation type="unfinished">Indique el tipo de forzcursor [Polar/Rejilla] &lt;</translation>
+        <translation>Ange fästtyp [Polar/Grid] &lt;</translation>
     </message>
     <message>
         <source>Enter snap type [Polar/Grid] &lt;Grid&gt;: </source>
-        <translation type="unfinished">Indique el tipo de forzcursor [Polar/Rejilla] &lt;Rejilla&gt;: </translation>
+        <translation>Ange fästtyp [Polar/Grid] &lt;Grid&gt;: </translation>
     </message>
     <message>
         <source>Enter snap type [Polar/Grid] &lt;Polar&gt;: </source>
-        <translation type="unfinished">Indique el tipo de forzcursor [Polar/Rejilla] &lt;Polar&gt;: </translation>
+        <translation>Ange fästtyp [Polar/Grid] &lt;Polar&gt;: </translation>
     </message>
     <message>
         <source>Enter some text to place along the arc.</source>
@@ -8506,23 +8506,23 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter spline creation method [Fit/CV] &lt;</source>
-        <translation type="unfinished">Indique el método de creación de spline [Ajuste/CV] &lt;</translation>
+        <translation>Ange metod för att skapa spline [Fit/CV] &lt;</translation>
     </message>
     <message>
         <source>Enter spline creation method [Fit/CV] &lt;CV&gt;: </source>
-        <translation type="unfinished">Indique el método de creación de spline [Ajuste/CV] &lt;CV&gt;: </translation>
+        <translation>Ange metod för att skapa spline [Fit/CV] &lt;CV&gt;: </translation>
     </message>
     <message>
         <source>Enter spline creation method [Fit/CV] &lt;Fit&gt;: </source>
-        <translation type="unfinished">Indique el método de creación de spline [Ajuste/CV] &lt;Ajuste&gt;: </translation>
+        <translation>Ange metod för att skapa spline [Fit/CV] &lt;Fit&gt;: </translation>
     </message>
     <message>
         <source>Enter style name or [?] &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique nombre de estilo o [?] &lt;%1&gt;: </translation>
+        <translation>Ange stilnamn eller [?] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter style name or [?] &lt;Standard&gt;: </source>
-        <translation type="unfinished">Indique nombre de estilo o [?] &lt;Standard&gt;: </translation>
+        <translation>Ange stilnamn eller [?] &lt;Standard&gt;: </translation>
     </message>
     <message>
         <source>Enter table style name to make current or [?] &lt;%1&gt;: </source>
@@ -8558,11 +8558,11 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter the maximum points for leader line (0 for no limit) &lt;%1&gt;: </source>
-        <translation type="unfinished">Indique el máximo de puntos de la línea directriz (0 sin límite) &lt;%1&gt;: </translation>
+        <translation>Ange högsta antal punkter för hänvisningslinjen (0 för obegränsat) &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Enter the maximum points for leader line (0 for no limit) &lt;No limit&gt;: </source>
-        <translation type="unfinished">Indique el máximo de puntos de la línea directriz (0 sin límite) &lt;Sin límite&gt;: </translation>
+        <translation>Ange högsta antal punkter för hänvisningslinjen (0 för obegränsat) &lt;No limit&gt;: </translation>
     </message>
     <message>
         <source>Enter the name of a block.</source>
@@ -8642,15 +8642,15 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Enter trim method [Distance/Angle] &lt;</source>
-        <translation type="unfinished">Indique el método de recorte [Distancia/áNgulo] &lt;</translation>
+        <translation>Ange trimningsmetod [Distance/Angle] &lt;</translation>
     </message>
     <message>
         <source>Enter trim method [Distance/Angle] &lt;Angle&gt;: </source>
-        <translation type="unfinished">Indique el método de recorte [Distancia/áNgulo] &lt;áNgulo&gt;: </translation>
+        <translation>Ange trimningsmetod [Distance/Angle] &lt;Angle&gt;: </translation>
     </message>
     <message>
         <source>Enter trim method [Distance/Angle] &lt;Distance&gt;: </source>
-        <translation type="unfinished">Indique el método de recorte [Distancia/áNgulo] &lt;Distancia&gt;: </translation>
+        <translation>Ange trimningsmetod [Distance/Angle] &lt;Distance&gt;: </translation>
     </message>
     <message>
         <source>Enter type of boundary object [Region/Polyline] &lt;Polyline&gt;: </source>
@@ -10334,19 +10334,19 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     </message>
     <message>
         <source>Specify height of text or [Annotative] &lt;</source>
-        <translation type="unfinished">Precise la altura del texto o [Anotativo] &lt;</translation>
+        <translation>Ange texthöjd eller [Annotative] &lt;</translation>
     </message>
     <message>
         <source>Specify height of text or [Annotative] &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise la altura del texto o [Anotativo] &lt;%1&gt;: </translation>
+        <translation>Ange texthöjd eller [Annotative] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify maximum length of arc &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise longitud máxima de arco &lt;%1&gt;: </translation>
+        <translation>Ange bågens största längd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify minimum length of arc &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise longitud mínima de arco &lt;%1&gt;: </translation>
+        <translation>Ange bågens minsta längd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Viewport aligned: scale %1.</source>
@@ -13452,27 +13452,27 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify %1 scale factor &lt;1&gt;: </source>
-        <translation type="unfinished">Precise factor de escala %1 &lt;1&gt;: </translation>
+        <translation>Ange skalfaktor för %1 &lt;1&gt;: </translation>
     </message>
     <message>
         <source>Specify X scale factor or [Corner] &lt;1&gt;: </source>
-        <translation type="unfinished">Precise factor de escala X o [Esquina] &lt;1&gt;: </translation>
+        <translation>Ange skalfaktor för X eller [Corner] &lt;1&gt;: </translation>
     </message>
     <message>
         <source>Specify Y scale factor or &lt;use X scale factor&gt;: </source>
-        <translation type="unfinished">Precise factor de escala Y o &lt;usar factor de escala X&gt;: </translation>
+        <translation>Ange skalfaktor för Y eller &lt;use X scale factor&gt;: </translation>
     </message>
     <message>
         <source>Specify Z scale factor or &lt;use X scale factor&gt;: </source>
-        <translation type="unfinished">Precise factor de escala Z o &lt;usar factor de escala X&gt;: </translation>
+        <translation>Ange skalfaktor för Z eller &lt;use X scale factor&gt;: </translation>
     </message>
     <message>
         <source>Specify a boundary gap tolerance value &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise un valor de tolerancia de hueco del contorno &lt;%1&gt;: </translation>
+        <translation>Ange tolerans för mellanrum i gränsen &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify a control point location on the spline &lt;exit&gt;: </source>
-        <translation type="unfinished">Precise una posición de punto de control en la spline &lt;salir&gt;: </translation>
+        <translation>Ange en kontrollpunkts placering på splinen &lt;exit&gt;: </translation>
     </message>
     <message>
         <source>Specify a direction away from the multileader.</source>
@@ -13484,7 +13484,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify a point or [Hor/Ver/Ang/Bisect/Offset]: </source>
-        <translation type="unfinished">Precise un punto o [Hor/Ver/áNg/Bisectriz/Desfase]: </translation>
+        <translation>Ange en punkt eller [Hor/Ver/Ang/Bisect/Offset]: </translation>
     </message>
     <message>
         <source>Specify a point: </source>
@@ -13492,35 +13492,35 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify a precision &lt;10&gt;: </source>
-        <translation type="unfinished">Precise una precisión &lt;10&gt;: </translation>
+        <translation>Ange en precision &lt;10&gt;: </translation>
     </message>
     <message>
         <source>Specify a scale for the pattern &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise una escala para el patrón &lt;%1&gt;: </translation>
+        <translation>Ange en skala för mönstret &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify a scale for the pattern &lt;unchanged&gt;: </source>
-        <translation type="unfinished">Precise una escala para el patrón &lt;sin cambios&gt;: </translation>
+        <translation>Ange en skala för mönstret &lt;unchanged&gt;: </translation>
     </message>
     <message>
         <source>Specify a second extension line origin or [Select/Offset/Undo] &lt;Select&gt;: </source>
-        <translation type="unfinished">Precise origen de una segunda línea de referencia o [Designar/desFase/desHacer] &lt;Designar&gt;: </translation>
+        <translation>Ange den andra hjälplinjens ursprung eller [Select/Offset/Undo] &lt;Select&gt;: </translation>
     </message>
     <message>
         <source>Specify a second extension line origin or [Select/Undo] &lt;Select&gt;: </source>
-        <translation type="unfinished">Precise origen de una segunda línea de referencia o [Designar/desHacer] &lt;Designar&gt;: </translation>
+        <translation>Ange den andra hjälplinjens ursprung eller [Select/Undo] &lt;Select&gt;: </translation>
     </message>
     <message>
         <source>Specify alignment [Fit/Left/Right/Center] &lt;Fit&gt;: </source>
-        <translation type="unfinished">Precise alineación [Ajustar/Izquierda/Derecha/Centro] &lt;Ajustar&gt;: </translation>
+        <translation>Ange justering [Fit/Left/Right/Center] &lt;Fit&gt;: </translation>
     </message>
     <message>
         <source>Specify an angle for the pattern &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise un ángulo para el patrón &lt;%1&gt;: </translation>
+        <translation>Ange en vinkel för mönstret &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify an angle for the pattern &lt;unchanged&gt;: </source>
-        <translation type="unfinished">Precise un ángulo para el patrón &lt;sin cambios&gt;: </translation>
+        <translation>Ange en vinkel för mönstret &lt;unchanged&gt;: </translation>
     </message>
     <message>
         <source>Specify an internal point: </source>
@@ -13532,7 +13532,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify angle for crosshatch lines &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise ángulo de las líneas de rayado &lt;%1&gt;: </translation>
+        <translation>Ange vinkel för skrafferingslinjerna &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify angle for dimension text: </source>
@@ -13540,7 +13540,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify angle of dimension line &lt;0&gt;: </source>
-        <translation type="unfinished">Precise ángulo de la línea de cota &lt;0&gt;: </translation>
+        <translation>Ange måttlinjens vinkel &lt;0&gt;: </translation>
     </message>
     <message>
         <source>Specify angle of dimension text: </source>
@@ -13564,27 +13564,27 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify arc length dimension location, or [Mtext/Text/Angle/Partial/</source>
-        <translation type="unfinished">Precise posición de la cota de longitud de arco, o [textoM/Texto/áNgulo/Parcial/</translation>
+        <translation>Ange placering för båglängdsmåttet eller [Mtext/Text/Angle/Partial/</translation>
     </message>
     <message>
         <source>Specify arc length dimension location, or [Mtext/Text/Angle/Partial/Leader]: </source>
-        <translation type="unfinished">Precise posición de la cota de longitud de arco, o [textoM/Texto/áNgulo/Parcial/Directriz]: </translation>
+        <translation>Ange placering för båglängdsmåttet eller [Mtext/Text/Angle/Partial/Leader]: </translation>
     </message>
     <message>
         <source>Specify arc length dimension location, or [Mtext/Text/Angle/Partial/No leader]: </source>
-        <translation type="unfinished">Precise posición de la cota de longitud de arco, o [textoM/Texto/áNgulo/Parcial/Sin directriz]: </translation>
+        <translation>Ange placering för båglängdsmåttet eller [Mtext/Text/Angle/Partial/No leader]: </translation>
     </message>
     <message>
         <source>Specify axis endpoint of ellipse or [Arc/Center/Isocircle]: </source>
-        <translation type="unfinished">Precise punto final del eje de la elipse o [Arco/Centro/Isocírculo]: </translation>
+        <translation>Ange ellipsaxelns slutpunkt eller [Arc/Center/Isocircle]: </translation>
     </message>
     <message>
         <source>Specify axis endpoint of ellipse or [Arc/Center]: </source>
-        <translation type="unfinished">Precise punto final del eje de la elipse o [Arco/Centro]: </translation>
+        <translation>Ange ellipsaxelns slutpunkt eller [Arc/Center]: </translation>
     </message>
     <message>
         <source>Specify axis endpoint of elliptical arc or [Center]: </source>
-        <translation type="unfinished">Precise punto final del eje del arco elíptico o [Centro]: </translation>
+        <translation>Ange den elliptiska bågens axelslutpunkt eller [Center]: </translation>
     </message>
     <message>
         <source>Specify base point of objects: </source>
@@ -13592,35 +13592,35 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify base point of reflection line or [Name]: </source>
-        <translation type="unfinished">Precise punto base de la línea de reflexión o [Nombre]: </translation>
+        <translation>Ange spegellinjens baspunkt eller [Name]: </translation>
     </message>
     <message>
         <source>Specify base point or [Displacement/eXit] &lt;eXit&gt;: </source>
-        <translation type="unfinished">Precise punto base o [Desplazamiento/Salir] &lt;Salir&gt;: </translation>
+        <translation>Ange baspunkt eller [Displacement/eXit] &lt;eXit&gt;: </translation>
     </message>
     <message>
         <source>Specify base point or [Displacement/mOde] &lt;Displacement&gt;: </source>
-        <translation type="unfinished">Precise punto base o [Desplazamiento/mOdo] &lt;Desplazamiento&gt;: </translation>
+        <translation>Ange baspunkt eller [Displacement/mOde] &lt;Displacement&gt;: </translation>
     </message>
     <message>
         <source>Specify base point or [Displacement] &lt;Displacement&gt;: </source>
-        <translation type="unfinished">Precise punto base o [Desplazamiento] &lt;Desplazamiento&gt;: </translation>
+        <translation>Ange baspunkt eller [Displacement] &lt;Displacement&gt;: </translation>
     </message>
     <message>
         <source>Specify base point or [Key point] &lt;centroid&gt;: </source>
-        <translation type="unfinished">Precise punto base o [punto Clave] &lt;centroide&gt;: </translation>
+        <translation>Ange baspunkt eller [Key point] &lt;centroid&gt;: </translation>
     </message>
     <message>
         <source>Specify base point or [Key point] &lt;end of path curve&gt;: </source>
-        <translation type="unfinished">Precise punto base o [punto Clave] &lt;final de la curva de camino&gt;: </translation>
+        <translation>Ange baspunkt eller [Key point] &lt;end of path curve&gt;: </translation>
     </message>
     <message>
         <source>Specify base point or [Name/Value set]: </source>
-        <translation type="unfinished">Precise punto base o [Nombre/conjunto de Valores]: </translation>
+        <translation>Ange baspunkt eller [Name/Value set]: </translation>
     </message>
     <message>
         <source>Specify base point or displacement, or [Multiple]: </source>
-        <translation type="unfinished">Precise punto base o desplazamiento, o [Múltiple]: </translation>
+        <translation>Ange baspunkt eller förskjutning, eller [Multiple]: </translation>
     </message>
     <message>
         <source>Specify base point or displacement: </source>
@@ -13632,7 +13632,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify block scale &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise escala del bloque &lt;%1&gt;: </translation>
+        <translation>Ange blockets skala &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify break point: </source>
@@ -13640,15 +13640,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify candidate set for boundary [New/Everything] &lt;</source>
-        <translation type="unfinished">Precise conjunto de candidatos para el contorno [Nuevo/Todo] &lt;</translation>
+        <translation>Ange kandidatuppsättning för gränsen [New/Everything] &lt;</translation>
     </message>
     <message>
         <source>Specify candidate set for boundary [New/Everything] &lt;Everything&gt;: </source>
-        <translation type="unfinished">Precise conjunto de candidatos para el contorno [Nuevo/Todo] &lt;Todo&gt;: </translation>
+        <translation>Ange kandidatuppsättning för gränsen [New/Everything] &lt;Everything&gt;: </translation>
     </message>
     <message>
         <source>Specify candidate set for boundary [New/Everything] &lt;New&gt;: </source>
-        <translation type="unfinished">Precise conjunto de candidatos para el contorno [Nuevo/Todo] &lt;Nuevo&gt;: </translation>
+        <translation>Ange kandidatuppsättning för gränsen [New/Everything] &lt;New&gt;: </translation>
     </message>
     <message>
         <source>Specify center location override: </source>
@@ -13656,7 +13656,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify center of donut or &lt;exit&gt;: </source>
-        <translation type="unfinished">Precise centro de la arandela o &lt;salir&gt;: </translation>
+        <translation>Ange ringens mittpunkt eller &lt;exit&gt;: </translation>
     </message>
     <message>
         <source>Specify center of ellipse: </source>
@@ -13672,15 +13672,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify center of polygon or [Edge]: </source>
-        <translation type="unfinished">Precise centro del polígono o [Lado]: </translation>
+        <translation>Ange polygonens mittpunkt eller [Edge]: </translation>
     </message>
     <message>
         <source>Specify center point for circle or [3P/2P/Ttr (tan tan radius)]: </source>
-        <translation type="unfinished">Precise punto central para círculo o [3P/2P/Ttr (tan tan radio)]: </translation>
+        <translation>Ange cirkelns mittpunkt eller [3P/2P/Ttr (tan tan radius)]: </translation>
     </message>
     <message>
         <source>Specify center point of arc (hold Ctrl to switch direction) or [Angle/Direction/Radius]: </source>
-        <translation type="unfinished">Precise centro del arco (mantenga Ctrl para cambiar la dirección) o [áNgulo/Dirección/Radio]: </translation>
+        <translation>Ange bågens mittpunkt (håll Ctrl för att byta riktning) eller [Angle/Direction/Radius]: </translation>
     </message>
     <message>
         <source>Specify center point of arc: </source>
@@ -13688,11 +13688,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify center point of array or [Base point/Axis of rotation]: </source>
-        <translation type="unfinished">Precise centro de la matriz o [punto Base/Eje de rotación]: </translation>
+        <translation>Ange matrisens mittpunkt eller [Base point/Axis of rotation]: </translation>
     </message>
     <message>
         <source>Specify center point of array or [Base]: </source>
-        <translation type="unfinished">Precise centro de la matriz o [Base]: </translation>
+        <translation>Ange matrisens mittpunkt eller [Base]: </translation>
     </message>
     <message>
         <source>Specify center point of array: </source>
@@ -13704,47 +13704,47 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify chamfer angle from the first line &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise ángulo de chaflán desde la primera línea &lt;%1&gt;: </translation>
+        <translation>Ange fasningsvinkel från den första linjen &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify chamfer length on the first line &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise longitud de chaflán en la primera línea &lt;%1&gt;: </translation>
+        <translation>Ange fasningslängd på den första linjen &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify change point or [Properties]: </source>
-        <translation type="unfinished">Precise punto de cambio o [Propiedades]: </translation>
+        <translation>Ange ändringspunkt eller [Properties]: </translation>
     </message>
     <message>
         <source>Specify clipping boundary [Select polyline/Polygonal/Rectangular] &lt;Rectangular&gt;: </source>
-        <translation type="unfinished">Precise contorno delimitador [Designar polilínea/Poligonal/Rectangular] &lt;Rectangular&gt;: </translation>
+        <translation>Ange klippgräns [Select polyline/Polygonal/Rectangular] &lt;Rectangular&gt;: </translation>
     </message>
     <message>
         <source>Specify collected multileader location or [Vertical/Horizontal/Wrap] &lt;</source>
-        <translation type="unfinished">Precise posición de la directriz múltiple recopilada o [Vertical/Horizontal/Ajuste] &lt;</translation>
+        <translation>Ange placering för den samlade hänvisningen eller [Vertical/Horizontal/Wrap] &lt;</translation>
     </message>
     <message>
         <source>Specify collected multileader location or [Vertical/Horizontal/Wrap] &lt;Horizontal&gt;: </source>
-        <translation type="unfinished">Precise posición de la directriz múltiple recopilada o [Vertical/Horizontal/Ajuste] &lt;Horizontal&gt;: </translation>
+        <translation>Ange placering för den samlade hänvisningen eller [Vertical/Horizontal/Wrap] &lt;Horizontal&gt;: </translation>
     </message>
     <message>
         <source>Specify collected multileader location or [Vertical/Horizontal/Wrap] &lt;Vertical&gt;: </source>
-        <translation type="unfinished">Precise posición de la directriz múltiple recopilada o [Vertical/Horizontal/Ajuste] &lt;Vertical&gt;: </translation>
+        <translation>Ange placering för den samlade hänvisningen eller [Vertical/Horizontal/Wrap] &lt;Vertical&gt;: </translation>
     </message>
     <message>
         <source>Specify collected multileader location or [Vertical/Horizontal/Wrap] &lt;Wrap&gt;: </source>
-        <translation type="unfinished">Precise posición de la directriz múltiple recopilada o [Vertical/Horizontal/Ajuste] &lt;Ajuste&gt;: </translation>
+        <translation>Ange placering för den samlade hänvisningen eller [Vertical/Horizontal/Wrap] &lt;Wrap&gt;: </translation>
     </message>
     <message>
         <source>Specify column height &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise la altura de la columna &lt;%1&gt;: </translation>
+        <translation>Ange kolumnhöjd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify column width &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise anchura de columna &lt;%1&gt;: </translation>
+        <translation>Ange kolumnbredd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify control point &lt;exit&gt;: </source>
-        <translation type="unfinished">Precise punto de control &lt;salir&gt;: </translation>
+        <translation>Ange kontrollpunkt &lt;exit&gt;: </translation>
     </message>
     <message>
         <source>Specify control point to move: </source>
@@ -13752,7 +13752,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify corner of viewport or [ON/OFF/Fit/Scale/Center/Lock/Object/Polygonal] &lt;Fit&gt;: </source>
-        <translation type="unfinished">Precise esquina de la ventana gráfica o [ACT/DES/Ajustar/Escala/Centro/Bloquear/Objeto/Poligonal] &lt;Ajustar&gt;: </translation>
+        <translation>Ange visningsportens hörn eller [ON/OFF/Fit/Scale/Center/Lock/Object/Polygonal] &lt;Fit&gt;: </translation>
     </message>
     <message>
         <source>Specify corner of window, enter a scale factor (nX or nXP), or [All/Center/Dynamic/Extents/Previous/Scale/Window/Object] &lt;real time&gt;: </source>
@@ -13764,7 +13764,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify default rotation angle &lt;0&gt;: </source>
-        <translation type="unfinished">Precise ángulo de rotación por defecto &lt;0&gt;: </translation>
+        <translation>Ange standardvinkel för rotation &lt;0&gt;: </translation>
     </message>
     <message>
         <source>Specify diameter of circle%1: </source>
@@ -13776,19 +13776,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify dimension arc line location or [Mtext/Text/Angle/Quadrant]: </source>
-        <translation type="unfinished">Precise posición del arco de cota o [textoM/Texto/áNgulo/Cuadrante]: </translation>
+        <translation>Ange måttbågens placering eller [Mtext/Text/Angle/Quadrant]: </translation>
     </message>
     <message>
         <source>Specify dimension line location or [Mtext/Text/Angle/Horizontal/Vertical/Rotated]: </source>
-        <translation type="unfinished">Precise posición de la línea de cota o [textoM/Texto/áNgulo/Horizontal/Vertical/Girada]: </translation>
+        <translation>Ange måttlinjens placering eller [Mtext/Text/Angle/Horizontal/Vertical/Rotated]: </translation>
     </message>
     <message>
         <source>Specify dimension line location or [Mtext/Text/Angle]: </source>
-        <translation type="unfinished">Precise posición de la línea de cota o [textoM/Texto/áNgulo]: </translation>
+        <translation>Ange måttlinjens placering eller [Mtext/Text/Angle]: </translation>
     </message>
     <message>
         <source>Specify dimension line location or second line for angle [Mtext/Text/Angle]: </source>
-        <translation type="unfinished">Precise posición de la línea de cota o segunda línea para el ángulo [textoM/Texto/áNgulo]: </translation>
+        <translation>Ange måttlinjens placering eller den andra linjen för vinkeln [Mtext/Text/Angle]: </translation>
     </message>
     <message>
         <source>Specify dimension line location: </source>
@@ -13796,15 +13796,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify dimension line position, or [Continuous/Staggered/Baseline/Ordinate/Radius/Diameter/datumPoint/Edit/seTtings] &lt;</source>
-        <translation type="unfinished">Precise posición de la línea de cota, o [Continua/Alternada/línea de Base/cOordenada/Radio/Diámetro/Punto de referencia/Editar/paráMetros] &lt;</translation>
+        <translation>Ange måttlinjens position eller [Continuous/Staggered/Baseline/Ordinate/Radius/Diameter/datumPoint/Edit/seTtings] &lt;</translation>
     </message>
     <message>
         <source>Specify dimension line position, or [Continuous/Staggered/Baseline/Ordinate/Radius/Diameter/datumPoint/Edit/seTtings] &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise posición de la línea de cota, o [Continua/Alternada/línea de Base/cOordenada/Radio/Diámetro/Punto de referencia/Editar/paráMetros] &lt;%1&gt;: </translation>
+        <translation>Ange måttlinjens position eller [Continuous/Staggered/Baseline/Ordinate/Radius/Diameter/datumPoint/Edit/seTtings] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify direction of chord for arc &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise dirección de la cuerda del arco &lt;%1&gt;: </translation>
+        <translation>Ange kordans riktning för bågen &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify direction of vertex tangent: </source>
@@ -13824,19 +13824,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify distance to other axis or [Rotation]: </source>
-        <translation type="unfinished">Precise distancia al otro eje o [Rotación]: </translation>
+        <translation>Ange avståndet till den andra axeln eller [Rotation]: </translation>
     </message>
     <message>
         <source>Specify end angle or [Parameter/Included angle]: </source>
-        <translation type="unfinished">Precise ángulo final o [Parámetro/ángulo Incluido]: </translation>
+        <translation>Ange slutvinkel eller [Parameter/Included angle]: </translation>
     </message>
     <message>
         <source>Specify end parameter or [Angle/Included angle]: </source>
-        <translation type="unfinished">Precise parámetro final o [áNgulo/ángulo Incluido]: </translation>
+        <translation>Ange slutparameter eller [Angle/Included angle]: </translation>
     </message>
     <message>
         <source>Specify end point of arc (hold Ctrl to switch direction) or [Angle/chord Length]: </source>
-        <translation type="unfinished">Precise punto final del arco (mantenga Ctrl para cambiar la dirección) o [áNgulo/Longitud de cuerda]: </translation>
+        <translation>Ange bågens slutpunkt (håll Ctrl för att byta riktning) eller [Angle/chord Length]: </translation>
     </message>
     <message>
         <source>Specify end point of arc (hold Ctrl to switch direction): </source>
@@ -13848,7 +13848,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify end point or [Start point]: </source>
-        <translation type="unfinished">Precise punto final o [Punto inicial]: </translation>
+        <translation>Ange slutpunkt eller [Start point]: </translation>
     </message>
     <message>
         <source>Specify end point: </source>
@@ -13860,43 +13860,43 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify ending half-width &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise mitad de grosor final &lt;%1&gt;: </translation>
+        <translation>Ange slutlig halvbredd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify ending width &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise grosor final &lt;%1&gt;: </translation>
+        <translation>Ange slutbredd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify ending width for next segment &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise grosor final del siguiente segmento &lt;%1&gt;: </translation>
+        <translation>Ange slutbredd för nästa segment &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify endpoint of arc (hold Ctrl to switch direction) or [Angle/CEnter/CLose/Direction/Halfwidth/Line/Radius/Second pt/Undo/Width]: </source>
-        <translation type="unfinished">Precise punto final del arco (mantenga Ctrl para cambiar la dirección) o [áNgulo/CEntro/CeRrar/Dirección/Mitad de grosor/Línea/Radio/Segundo pt/desHacer/Grosor]: </translation>
+        <translation>Ange bågens slutpunkt (håll Ctrl för att byta riktning) eller [Angle/CEnter/CLose/Direction/Halfwidth/Line/Radius/Second pt/Undo/Width]: </translation>
     </message>
     <message>
         <source>Specify endpoint of arc (hold Ctrl to switch direction) or [Angle/Length]: </source>
-        <translation type="unfinished">Precise punto final del arco (mantenga Ctrl para cambiar la dirección) o [áNgulo/Longitud]: </translation>
+        <translation>Ange bågens slutpunkt (håll Ctrl för att byta riktning) eller [Angle/Length]: </translation>
     </message>
     <message>
         <source>Specify endpoint of arc (hold Ctrl to switch direction) or [Angle]: </source>
-        <translation type="unfinished">Precise punto final del arco (mantenga Ctrl para cambiar la dirección) o [áNgulo]: </translation>
+        <translation>Ange bågens slutpunkt (håll Ctrl för att byta riktning) eller [Angle]: </translation>
     </message>
     <message>
         <source>Specify endpoint of arc (hold Ctrl to switch direction) or [CEnter/Radius]: </source>
-        <translation type="unfinished">Precise punto final del arco (mantenga Ctrl para cambiar la dirección) o [CEntro/Radio]: </translation>
+        <translation>Ange bågens slutpunkt (håll Ctrl för att byta riktning) eller [CEnter/Radius]: </translation>
     </message>
     <message>
         <source>Specify endpoint of arc or [CLose/Line/Second pt/Undo]: </source>
-        <translation type="unfinished">Precise punto final del arco o [CErrar/Línea/Segundo pt/desHacer]: </translation>
+        <translation>Ange bågens slutpunkt eller [CLose/Line/Second pt/Undo]: </translation>
     </message>
     <message>
         <source>Specify endpoint of arc or [Line/Second pt/Undo]: </source>
-        <translation type="unfinished">Precise punto final del arco o [Línea/Segundo pt/desHacer]: </translation>
+        <translation>Ange bågens slutpunkt eller [Line/Second pt/Undo]: </translation>
     </message>
     <message>
         <source>Specify endpoint of arc or [Second pt/Line/Undo]: </source>
-        <translation type="unfinished">Precise punto final del arco o [Segundo pt/Línea/desHacer]: </translation>
+        <translation>Ange bågens slutpunkt eller [Second pt/Line/Undo]: </translation>
     </message>
     <message>
         <source>Specify endpoint of arc: </source>
@@ -13908,7 +13908,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify endpoint of line or [Undo]: </source>
-        <translation type="unfinished">Precise punto final de la línea o [desHacer]: </translation>
+        <translation>Ange linjens slutpunkt eller [Undo]: </translation>
     </message>
     <message>
         <source>Specify endpoint of reflection line: </source>
@@ -13928,11 +13928,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify fillet radius &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise radio de empalme &lt;%1&gt;: </translation>
+        <translation>Ange avrundningsradie &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify fillet radius for rectangles &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise radio de empalme para rectángulos &lt;%1&gt;: </translation>
+        <translation>Ange avrundningsradie för rektanglar &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify first alignment point in model space: </source>
@@ -13956,15 +13956,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first chamfer distance &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise primera distancia de chaflán &lt;%1&gt;: </translation>
+        <translation>Ange det första fasningsavståndet &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify first chamfer distance for rectangles &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise primera distancia de chaflán para rectángulos &lt;%1&gt;: </translation>
+        <translation>Ange det första fasningsavståndet för rektanglar &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify first constraint point or [Object] &lt;Object&gt;: </source>
-        <translation type="unfinished">Precise el primer punto de restricción o [Objeto] &lt;Objeto&gt;: </translation>
+        <translation>Ange den första begränsningspunkten eller [Object] &lt;Object&gt;: </translation>
     </message>
     <message>
         <source>Specify first corner of stretch frame: </source>
@@ -13980,15 +13980,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first corner point or [Object/Add area/Subtract area] &lt;Object&gt;: </source>
-        <translation type="unfinished">Precise primer punto de esquina o [Objeto/Añadir área/Restar área] &lt;Objeto&gt;: </translation>
+        <translation>Ange det första hörnet eller [Object/Add area/Subtract area] &lt;Object&gt;: </translation>
     </message>
     <message>
         <source>Specify first corner point or [Object/Add area/eXit] &lt;Object&gt;: </source>
-        <translation type="unfinished">Precise primer punto de esquina o [Objeto/Añadir área/Salir] &lt;Objeto&gt;: </translation>
+        <translation>Ange det första hörnet eller [Object/Add area/eXit] &lt;Object&gt;: </translation>
     </message>
     <message>
         <source>Specify first corner point or [Object/Subtract area/eXit] &lt;Object&gt;: </source>
-        <translation type="unfinished">Precise primer punto de esquina o [Objeto/Restar área/Salir] &lt;Objeto&gt;: </translation>
+        <translation>Ange det första hörnet eller [Object/Subtract area/eXit] &lt;Object&gt;: </translation>
     </message>
     <message>
         <source>Specify first corner point: </source>
@@ -14016,11 +14016,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first extension line origin or &lt;select object&gt;: </source>
-        <translation type="unfinished">Precise origen de la primera línea de referencia o &lt;designar objeto&gt;: </translation>
+        <translation>Ange den första hjälplinjens ursprung eller &lt;select object&gt;: </translation>
     </message>
     <message>
         <source>Specify first extension line origin or [Select object] &lt;next&gt;: </source>
-        <translation type="unfinished">Precise origen de la primera línea de referencia o [Designar objeto] &lt;siguiente&gt;: </translation>
+        <translation>Ange den första hjälplinjens ursprung eller [Select object] &lt;next&gt;: </translation>
     </message>
     <message>
         <source>Specify first fence point or pick/drag cursor: </source>
@@ -14036,7 +14036,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first point</source>
-        <translation type="unfinished">Precise primer punto</translation>
+        <translation>Ange den första punkten</translation>
     </message>
     <message>
         <source>Specify first point for arc length dimension: </source>
@@ -14044,7 +14044,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first point for breakline or [Block/Size/Extension]: </source>
-        <translation type="unfinished">Precise primer punto de la línea de ruptura o [Bloque/Tamaño/Extensión]: </translation>
+        <translation>Ange den första punkten för brottlinjen eller [Block/Size/Extension]: </translation>
     </message>
     <message>
         <source>Specify first point of mirror line: </source>
@@ -14052,7 +14052,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first point of tangent vector or [Normal]: </source>
-        <translation type="unfinished">Precise primer punto del vector tangente o [Normal]: </translation>
+        <translation>Ange den första punkten för tangentvektorn eller [Normal]: </translation>
     </message>
     <message>
         <source>Specify first point on circle: </source>
@@ -14060,27 +14060,27 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify first point or [Frames/Polyline] &lt;Polyline&gt;: </source>
-        <translation type="unfinished">Precise primer punto o [Marcos/Polilínea] &lt;Polilínea&gt;: </translation>
+        <translation>Ange den första punkten eller [Frames/Polyline] &lt;Polyline&gt;: </translation>
     </message>
     <message>
         <source>Specify first point or [Method/Degree/Object]: </source>
-        <translation type="unfinished">Precise primer punto o [Método/Grado/Objeto]: </translation>
+        <translation>Ange den första punkten eller [Method/Degree/Object]: </translation>
     </message>
     <message>
         <source>Specify first point or [Method/Knots/Object]: </source>
-        <translation type="unfinished">Precise primer punto o [Método/Nodos/Objeto]: </translation>
+        <translation>Ange den första punkten eller [Method/Knots/Object]: </translation>
     </message>
     <message>
         <source>Specify first point or [Multiple points]: </source>
-        <translation type="unfinished">Precise primer punto o [Múltiples puntos]: </translation>
+        <translation>Ange den första punkten eller [Multiple points]: </translation>
     </message>
     <message>
         <source>Specify first point or [Object] &lt;Object&gt;: </source>
-        <translation type="unfinished">Precise el primer punto o [Objeto] &lt;Objeto&gt;: </translation>
+        <translation>Ange den första punkten eller [Object] &lt;Object&gt;: </translation>
     </message>
     <message>
         <source>Specify first point or [Options]: </source>
-        <translation type="unfinished">Precise primer punto o [Opciones]: </translation>
+        <translation>Ange den första punkten eller [Options]: </translation>
     </message>
     <message>
         <source>Specify first point: </source>
@@ -14092,23 +14092,23 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify fit tolerance &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise tolerancia de ajuste &lt;%1&gt;: </translation>
+        <translation>Ange anpassningstolerans &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify fourth point or &lt;exit&gt;: </source>
-        <translation type="unfinished">Precise cuarto punto o &lt;salir&gt;: </translation>
+        <translation>Ange den fjärde punkten eller &lt;exit&gt;: </translation>
     </message>
     <message>
         <source>Specify full font name or font filename (TTF or SHX) &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise nombre completo del tipo de letra o del archivo de tipo de letra (TTF o SHX) &lt;%1&gt;: </translation>
+        <translation>Ange fullständigt typsnittsnamn eller typsnittsfilens namn (TTF eller SHX) &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify full font name or font filename (TTF or SHX) &lt;txt&gt;: </source>
-        <translation type="unfinished">Precise nombre completo del tipo de letra o del archivo de tipo de letra (TTF o SHX) &lt;txt&gt;: </translation>
+        <translation>Ange fullständigt typsnittsnamn eller typsnittsfilens namn (TTF eller SHX) &lt;txt&gt;: </translation>
     </message>
     <message>
         <source>Specify gradient angle &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise ángulo del degradado &lt;%1&gt;: </translation>
+        <translation>Ange gradientvinkel &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify grid spacing(X) or [ON/OFF/Snap/Major/aDaptive/Limits/Follow/Aspect] &lt;%1&gt;: </source>
@@ -14116,11 +14116,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify gutter width &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise la separación entre columnas &lt;%1&gt;: </translation>
+        <translation>Ange spaltbredd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify height &lt;</source>
-        <translation type="unfinished">Precise la altura &lt;</translation>
+        <translation>Ange höjd &lt;</translation>
     </message>
     <message>
         <source>Specify height &lt;%1&gt;: </source>
@@ -14132,7 +14132,7 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify horizontal spacing &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise intervalo horizontal &lt;%1&gt;: </translation>
+        <translation>Ange horisontellt avstånd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify included angle (hold Ctrl to switch direction): </source>
@@ -14160,11 +14160,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify insertion point or [Scale/X/Y/Z/Rotate]: </source>
-        <translation type="unfinished">Precise punto de inserción o [Escala/X/Y/Z/Girar]: </translation>
+        <translation>Ange insättningspunkt eller [Scale/X/Y/Z/Rotate]: </translation>
     </message>
     <message>
         <source>Specify insertion point or [Style/Width/Height]: </source>
-        <translation type="unfinished">Precise punto de inserción o [Estilo/aNchura/Altura]: </translation>
+        <translation>Ange insättningspunkt eller [Style/Width/Height]: </translation>
     </message>
     <message>
         <source>Specify insertion point: </source>
@@ -14192,11 +14192,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify leader arrowhead location or [Remove leaders]: </source>
-        <translation type="unfinished">Precise posición de la punta de flecha de directriz o [Eliminar directrices]: </translation>
+        <translation>Ange pilspetsens placering eller [Remove leaders]: </translation>
     </message>
     <message>
         <source>Specify leader arrowhead location or [leader Landing first/Content first/Options] &lt;Options&gt;: </source>
-        <translation type="unfinished">Precise posición de la punta de flecha de directriz o [primero Apoyo de directriz/primero Contenido/Opciones] &lt;Opciones&gt;: </translation>
+        <translation>Ange pilspetsens placering eller [leader Landing first/Content first/Options] &lt;Options&gt;: </translation>
     </message>
     <message>
         <source>Specify leader arrowhead location: </source>
@@ -14252,15 +14252,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify linetype name or [?] &lt;</source>
-        <translation type="unfinished">Precise nombre de tipo de línea o [?] &lt;</translation>
+        <translation>Ange linjetypens namn eller [?] &lt;</translation>
     </message>
     <message>
         <source>Specify linetype name or [?] &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise nombre de tipo de línea o [?] &lt;%1&gt;: </translation>
+        <translation>Ange linjetypens namn eller [?] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify linetype name or [?] &lt;BYLAYER&gt;: </source>
-        <translation type="unfinished">Precise nombre de tipo de línea o [?] &lt;BYLAYER&gt;: </translation>
+        <translation>Ange linjetypens namn eller [?] &lt;BYLAYER&gt;: </translation>
     </message>
     <message>
         <source>Specify location for break symbol &lt;Midpoint&gt;: </source>
@@ -14280,15 +14280,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify method of distribution [Equal/Offset] &lt;</source>
-        <translation type="unfinished">Precise método de distribución [Igual/Desfase] &lt;</translation>
+        <translation>Ange fördelningsmetod [Equal/Offset] &lt;</translation>
     </message>
     <message>
         <source>Specify method of distribution [Equal/Offset] &lt;Equal&gt;: </source>
-        <translation type="unfinished">Precise método de distribución [Igual/Desfase] &lt;Igual&gt;: </translation>
+        <translation>Ange fördelningsmetod [Equal/Offset] &lt;Equal&gt;: </translation>
     </message>
     <message>
         <source>Specify method of distribution [Equal/Offset] &lt;Offset&gt;: </source>
-        <translation type="unfinished">Precise método de distribución [Igual/Desfase] &lt;Desfase&gt;: </translation>
+        <translation>Ange fördelningsmetod [Equal/Offset] &lt;Offset&gt;: </translation>
     </message>
     <message>
         <source>Specify move point or [Base point/Copy/Undo/eXit]: </source>
@@ -14372,55 +14372,55 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify next point or [Annotation/Format/Undo] &lt;Annotation&gt;: </source>
-        <translation type="unfinished">Precise punto siguiente o [Anotación/Formato/desHacer] &lt;Anotación&gt;: </translation>
+        <translation>Ange nästa punkt eller [Annotation/Format/Undo] &lt;Annotation&gt;: </translation>
     </message>
     <message>
         <source>Specify next point or [Arc/Close/Halfwidth/Length/Undo/Width]: </source>
-        <translation type="unfinished">Precise punto siguiente o [Arco/Cerrar/Mitad de grosor/Longitud/desHacer/Grosor]: </translation>
+        <translation>Ange nästa punkt eller [Arc/Close/Halfwidth/Length/Undo/Width]: </translation>
     </message>
     <message>
         <source>Specify next point or [Arc/Close/Length/Undo]: </source>
-        <translation type="unfinished">Precise punto siguiente o [Arco/Cerrar/Longitud/desHacer]: </translation>
+        <translation>Ange nästa punkt eller [Arc/Close/Length/Undo]: </translation>
     </message>
     <message>
         <source>Specify next point or [Arc/Close/Undo] &lt;Close&gt;: </source>
-        <translation type="unfinished">Precise punto siguiente o [Arco/Cerrar/desHacer] &lt;Cerrar&gt;: </translation>
+        <translation>Ange nästa punkt eller [Arc/Close/Undo] &lt;Close&gt;: </translation>
     </message>
     <message>
         <source>Specify next point or [Arc/Halfwidth/Length/Undo/Width]: </source>
-        <translation type="unfinished">Precise punto siguiente o [Arco/Mitad de grosor/Longitud/desHacer/Grosor]: </translation>
+        <translation>Ange nästa punkt eller [Arc/Halfwidth/Length/Undo/Width]: </translation>
     </message>
     <message>
         <source>Specify next point or [Arc/Length/Undo/Total] &lt;Total&gt;: </source>
-        <translation type="unfinished">Precise punto siguiente o [Arco/Longitud/desHacer/Total] &lt;Total&gt;: </translation>
+        <translation>Ange nästa punkt eller [Arc/Length/Undo/Total] &lt;Total&gt;: </translation>
     </message>
     <message>
         <source>Specify next point or [Arc/Length/Undo]: </source>
-        <translation type="unfinished">Precise punto siguiente o [Arco/Longitud/desHacer]: </translation>
+        <translation>Ange nästa punkt eller [Arc/Length/Undo]: </translation>
     </message>
     <message>
         <source>Specify next point or [Arc/Undo]: </source>
-        <translation type="unfinished">Precise punto siguiente o [Arco/desHacer]: </translation>
+        <translation>Ange nästa punkt eller [Arc/Undo]: </translation>
     </message>
     <message>
         <source>Specify next point or [Close/Undo]: </source>
-        <translation type="unfinished">Precise punto siguiente o [Cerrar/desHacer]: </translation>
+        <translation>Ange nästa punkt eller [Close/Undo]: </translation>
     </message>
     <message>
         <source>Specify next point or [Length/Undo/Total] &lt;Total&gt;: </source>
-        <translation type="unfinished">Precise punto siguiente o [Longitud/desHacer/Total] &lt;Total&gt;: </translation>
+        <translation>Ange nästa punkt eller [Length/Undo/Total] &lt;Total&gt;: </translation>
     </message>
     <message>
         <source>Specify next point or [Undo/Close] &lt;Close&gt;: </source>
-        <translation type="unfinished">Precise punto siguiente o [desHacer/Cerrar] &lt;Cerrar&gt;: </translation>
+        <translation>Ange nästa punkt eller [Undo/Close] &lt;Close&gt;: </translation>
     </message>
     <message>
         <source>Specify next point or [Undo] (Enter closes): </source>
-        <translation type="unfinished">Precise punto siguiente o [desHacer] (Intro cierra): </translation>
+        <translation>Ange nästa punkt eller [Undo] (Enter closes): </translation>
     </message>
     <message>
         <source>Specify next point or [Undo]: </source>
-        <translation type="unfinished">Precise punto siguiente o [desHacer]: </translation>
+        <translation>Ange nästa punkt eller [Undo]: </translation>
     </message>
     <message>
         <source>Specify next point: </source>
@@ -14440,19 +14440,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify offset distance or [Through/Erase/Layer] &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise distancia de desfase o [Través/Borrar/Capa] &lt;%1&gt;: </translation>
+        <translation>Ange förskjutningsavstånd eller [Through/Erase/Layer] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify offset distance or [Through/Erase/Layer] &lt;Through&gt;: </source>
-        <translation type="unfinished">Precise distancia de desfase o [Través/Borrar/Capa] &lt;Través&gt;: </translation>
+        <translation>Ange förskjutningsavstånd eller [Through/Erase/Layer] &lt;Through&gt;: </translation>
     </message>
     <message>
         <source>Specify offset distance or [Through] &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise distancia de desfase o [Través] &lt;%1&gt;: </translation>
+        <translation>Ange förskjutningsavstånd eller [Through] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify offset distance or [Through] &lt;Through&gt;: </source>
-        <translation type="unfinished">Precise distancia de desfase o [Través] &lt;Través&gt;: </translation>
+        <translation>Ange förskjutningsavstånd eller [Through] &lt;Through&gt;: </translation>
     </message>
     <message>
         <source>Specify offset from arc &lt;0&gt;: </source>
@@ -14500,19 +14500,19 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify paper height &lt;</source>
-        <translation type="unfinished">Precise la altura en el papel &lt;</translation>
+        <translation>Ange pappershöjd &lt;</translation>
     </message>
     <message>
         <source>Specify paper height &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise la altura en el papel &lt;%1&gt;: </translation>
+        <translation>Ange pappershöjd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify paper text height or [Annotative] &lt;</source>
-        <translation type="unfinished">Precise la altura del texto en el papel o [Anotativo] &lt;</translation>
+        <translation>Ange texthöjd på papper eller [Annotative] &lt;</translation>
     </message>
     <message>
         <source>Specify paper text height or [Annotative] &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise la altura del texto en el papel o [Anotativo] &lt;%1&gt;: </translation>
+        <translation>Ange texthöjd på papper eller [Annotative] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify parameter location or [Name]: </source>
@@ -14536,11 +14536,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify point on side to offset or [Exit/Multiple/Undo] &lt;Exit&gt;: </source>
-        <translation type="unfinished">Precise punto en el lado del desfase o [Salir/Múltiple/desHacer] &lt;Salir&gt;: </translation>
+        <translation>Ange en punkt på sidan att förskjuta åt eller [Exit/Multiple/Undo] &lt;Exit&gt;: </translation>
     </message>
     <message>
         <source>Specify point on side to offset or [Exit/Undo] &lt;Exit&gt;: </source>
-        <translation type="unfinished">Precise punto en el lado del desfase o [Salir/desHacer] &lt;Salir&gt;: </translation>
+        <translation>Ange en punkt på sidan att förskjuta åt eller [Exit/Undo] &lt;Exit&gt;: </translation>
     </message>
     <message>
         <source>Specify point on the feature: </source>
@@ -14600,15 +14600,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify reference length &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise longitud de referencia &lt;%1&gt;: </translation>
+        <translation>Ange referenslängd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify reference length &lt;1.0000&gt;: </source>
-        <translation type="unfinished">Precise longitud de referencia &lt;1.0000&gt;: </translation>
+        <translation>Ange referenslängd &lt;1.0000&gt;: </translation>
     </message>
     <message>
         <source>Specify reference length &lt;1&gt;: </source>
-        <translation type="unfinished">Precise longitud de referencia &lt;1&gt;: </translation>
+        <translation>Ange referenslängd &lt;1&gt;: </translation>
     </message>
     <message>
         <source>Specify rotation angle &lt;%1&gt;: </source>
@@ -14624,23 +14624,23 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify rotation angle of text &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise ángulo de rotación del texto &lt;%1&gt;: </translation>
+        <translation>Ange textens rotationsvinkel &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify rotation angle of text &lt;0&gt;: </source>
-        <translation type="unfinished">Precise ángulo de rotación del texto &lt;0&gt;: </translation>
+        <translation>Ange textens rotationsvinkel &lt;0&gt;: </translation>
     </message>
     <message>
         <source>Specify rotation angle or [Base point/Copy/Undo/Reference/eXit]: </source>
-        <translation type="unfinished">Precise ángulo de rotación o [punto Base/Copiar/desHacer/Referencia/Salir]: </translation>
+        <translation>Ange rotationsvinkel eller [Base point/Copy/Undo/Reference/eXit]: </translation>
     </message>
     <message>
         <source>Specify rotation angle or [Copy/Reference] &lt;0&gt;: </source>
-        <translation type="unfinished">Precise ángulo de rotación o [Copiar/Referencia] &lt;0&gt;: </translation>
+        <translation>Ange rotationsvinkel eller [Copy/Reference] &lt;0&gt;: </translation>
     </message>
     <message>
         <source>Specify rotation angle or [Pick points] &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise ángulo de rotación o [Designar puntos] &lt;%1&gt;: </translation>
+        <translation>Ange rotationsvinkel eller [Pick points] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify rotation around major axis: </source>
@@ -14664,15 +14664,15 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify scale factor or [Base point/Copy/Undo/Reference/eXit]: </source>
-        <translation type="unfinished">Precise factor de escala o [punto Base/Copiar/desHacer/Referencia/Salir]: </translation>
+        <translation>Ange skalfaktor eller [Base point/Copy/Undo/Reference/eXit]: </translation>
     </message>
     <message>
         <source>Specify scale factor or [Copy/Reference]: </source>
-        <translation type="unfinished">Precise factor de escala o [Copiar/Referencia]: </translation>
+        <translation>Ange skalfaktor eller [Copy/Reference]: </translation>
     </message>
     <message>
         <source>Specify scale factor or [Reference] &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise factor de escala o [Referencia] &lt;%1&gt;: </translation>
+        <translation>Ange skalfaktor eller [Reference] &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify second alignment point in model space or &lt;continue&gt;: </source>
@@ -14788,35 +14788,35 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify second point or &lt;use first point as displacement&gt;: </source>
-        <translation type="unfinished">Precise segundo punto o &lt;usar primer punto como desplazamiento&gt;: </translation>
+        <translation>Ange den andra punkten eller &lt;use first point as displacement&gt;: </translation>
     </message>
     <message>
         <source>Specify second point or [Array/Exit/Undo] &lt;Exit&gt;: </source>
-        <translation type="unfinished">Precise segundo punto o [Matriz/Salir/desHacer] &lt;Salir&gt;: </translation>
+        <translation>Ange den andra punkten eller [Array/Exit/Undo] &lt;Exit&gt;: </translation>
     </message>
     <message>
         <source>Specify second point or [Array] &lt;use first point as displacement&gt;: </source>
-        <translation type="unfinished">Precise segundo punto o [Matriz] &lt;usar primer punto como desplazamiento&gt;: </translation>
+        <translation>Ange den andra punkten eller [Array] &lt;use first point as displacement&gt;: </translation>
     </message>
     <message>
         <source>Specify second point or [Array]: </source>
-        <translation type="unfinished">Precise segundo punto o [Matriz]: </translation>
+        <translation>Ange den andra punkten eller [Array]: </translation>
     </message>
     <message>
         <source>Specify second point or [Base point/Copy/Undo/eXit]: </source>
-        <translation type="unfinished">Precise segundo punto o [punto Base/Copiar/desHacer/Salir]: </translation>
+        <translation>Ange den andra punkten eller [Base point/Copy/Undo/eXit]: </translation>
     </message>
     <message>
         <source>Specify second point or [Fit]: </source>
-        <translation type="unfinished">Precise segundo punto o [Ajustar]: </translation>
+        <translation>Ange den andra punkten eller [Fit]: </translation>
     </message>
     <message>
         <source>Specify second point or [Multiple points]: </source>
-        <translation type="unfinished">Precise segundo punto o [Múltiples puntos]: </translation>
+        <translation>Ange den andra punkten eller [Multiple points]: </translation>
     </message>
     <message>
         <source>Specify second point or [Object] &lt;Object&gt;: </source>
-        <translation type="unfinished">Precise el segundo punto o [Objeto] &lt;Objeto&gt;: </translation>
+        <translation>Ange den andra punkten eller [Object] &lt;Object&gt;: </translation>
     </message>
     <message>
         <source>Specify second point: </source>
@@ -14844,11 +14844,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify spacing</source>
-        <translation type="unfinished">Precise intervalo</translation>
+        <translation>Ange avstånd</translation>
     </message>
     <message>
         <source>Specify spacing &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise intervalo &lt;%1&gt;: </translation>
+        <translation>Ange avstånd &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify spacing between the lines &lt;%1&gt;: </source>
@@ -14892,11 +14892,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify start point or [Justification/Scale/STyle]: </source>
-        <translation type="unfinished">Precise punto inicial o [Justificación/Escala/EStilo]: </translation>
+        <translation>Ange startpunkt eller [Justification/Scale/STyle]: </translation>
     </message>
     <message>
         <source>Specify start point or [Name/Value set]: </source>
-        <translation type="unfinished">Precise punto inicial o [Nombre/conjunto de Valores]: </translation>
+        <translation>Ange startpunkt eller [Name/Value set]: </translation>
     </message>
     <message>
         <source>Specify start point: </source>
@@ -15012,11 +15012,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify through point or [Exit/Multiple/Undo] &lt;Exit&gt;: </source>
-        <translation type="unfinished">Precise punto a atravesar o [Salir/Múltiple/desHacer] &lt;Salir&gt;: </translation>
+        <translation>Ange genomgångspunkt eller [Exit/Multiple/Undo] &lt;Exit&gt;: </translation>
     </message>
     <message>
         <source>Specify through point or [Exit/Undo] &lt;Exit&gt;: </source>
-        <translation type="unfinished">Precise punto a atravesar o [Salir/desHacer] &lt;Salir&gt;: </translation>
+        <translation>Ange genomgångspunkt eller [Exit/Undo] &lt;Exit&gt;: </translation>
     </message>
     <message>
         <source>Specify through point: </source>
@@ -15028,11 +15028,11 @@ Diámetro = %2</translation>
     </message>
     <message>
         <source>Specify total angle &lt;</source>
-        <translation type="unfinished">Precise ángulo total &lt;</translation>
+        <translation>Ange total vinkel &lt;</translation>
     </message>
     <message>
         <source>Specify total angle &lt;%1&gt;: </source>
-        <translation type="unfinished">Precise ángulo total &lt;%1&gt;: </translation>
+        <translation>Ange total vinkel &lt;%1&gt;: </translation>
     </message>
     <message>
         <source>Specify total length or [Angle] &lt;%1&gt;: </source>
