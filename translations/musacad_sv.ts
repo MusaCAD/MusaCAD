@@ -22239,91 +22239,91 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>Edit...</source>
-        <translation type="unfinished">Editar...</translation>
+        <translation>Redigera ...</translation>
     </message>
     <message>
         <source>Edit the plot style table, or open the Plot Style Manager to make one.</source>
-        <translation type="unfinished">Edita la tabla de estilos de trazado, o abre el Administrador de estilos de trazado para crear una.</translation>
+        <translation>Redigera plottningsstilstabellen eller öppna hanteraren för plottningsstilar för att skapa en.</translation>
     </message>
     <message>
         <source>Monochrome (all black)</source>
-        <translation type="unfinished">Monocromo (todo negro)</translation>
+        <translation>Monokrom (allt svart)</translation>
     </message>
     <message>
         <source>Grayscale</source>
-        <translation type="unfinished">Escala de grises</translation>
+        <translation>Gråskala</translation>
     </message>
     <message>
         <source>%1 (missing)</source>
-        <translation type="unfinished">%1 (falta)</translation>
+        <translation>%1 (saknas)</translation>
     </message>
     <message>
         <source>Plot style (CTB)</source>
-        <translation type="unfinished">Estilo de trazado (CTB)</translation>
+        <translation>Plottningsstil (CTB)</translation>
     </message>
     <message>
         <source>Copies</source>
-        <translation type="unfinished">Copias</translation>
+        <translation>Kopior</translation>
     </message>
     <message>
         <source>Page setup</source>
-        <translation type="unfinished">Configuración de página</translation>
+        <translation>Sidinställning</translation>
     </message>
     <message>
         <source>Preview…</source>
-        <translation type="unfinished">Vista previa…</translation>
+        <translation>Förhandsvisa …</translation>
     </message>
     <message>
         <source>No selection  (current layer: %1)</source>
-        <translation type="unfinished">Sin selección  (capa actual: %1)</translation>
+        <translation>Ingen markering  (aktuellt lager: %1)</translation>
     </message>
     <message>
         <source>Edit text…</source>
-        <translation type="unfinished">Editar texto…</translation>
+        <translation>Redigera text …</translation>
     </message>
     <message>
         <source>Edit contents</source>
-        <translation type="unfinished">Editar contenido</translation>
+        <translation>Redigera innehåll</translation>
     </message>
     <message>
         <source>Select color</source>
-        <translation type="unfinished">Seleccionar color</translation>
+        <translation>Välj färg</translation>
     </message>
     <message>
         <source>Filled</source>
-        <translation type="unfinished">Relleno</translation>
+        <translation>Fylld</translation>
     </message>
     <message>
         <source>Tick</source>
-        <translation type="unfinished">Marca</translation>
+        <translation>Snedstreck</translation>
     </message>
     <message>
         <source>Auto (fit)</source>
-        <translation type="unfinished">Auto (ajustar)</translation>
+        <translation>Automatiskt (anpassa)</translation>
     </message>
     <message>
         <source>Always inside</source>
-        <translation type="unfinished">Siempre dentro</translation>
+        <translation>Alltid inuti</translation>
     </message>
     <message>
         <source>Always outside</source>
-        <translation type="unfinished">Siempre fuera</translation>
+        <translation>Alltid utanför</translation>
     </message>
     <message>
         <source>Symmetric (±)</source>
-        <translation type="unfinished">Simétrica (±)</translation>
+        <translation>Symmetrisk (±)</translation>
     </message>
     <message>
         <source>Limits (stacked)</source>
-        <translation type="unfinished">Límites (apilados)</translation>
+        <translation>Gränsvärden (staplade)</translation>
     </message>
     <message>
         <source>Basic (boxed)</source>
-        <translation type="unfinished">Básica (recuadrada)</translation>
+        <translation>Grundläggande (inramad)</translation>
     </message>
     <message>
         <source>Reference (parenthesised)</source>
-        <translation type="unfinished">De referencia (entre paréntesis)</translation>
+        <translation>Referens (inom parentes)</translation>
     </message>
     <message>
         <source>Left</source>
@@ -22343,127 +22343,127 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>Middle</source>
-        <translation type="unfinished">Medio</translation>
+        <translation>Mitten</translation>
     </message>
     <message>
         <source>Top left</source>
-        <translation type="unfinished">Superior izquierda</translation>
+        <translation>Överst till vänster</translation>
     </message>
     <message>
         <source>Top center</source>
-        <translation type="unfinished">Superior centro</translation>
+        <translation>Överst i mitten</translation>
     </message>
     <message>
         <source>Top right</source>
-        <translation type="unfinished">Superior derecha</translation>
+        <translation>Överst till höger</translation>
     </message>
     <message>
         <source>Middle left</source>
-        <translation type="unfinished">Medio izquierda</translation>
+        <translation>Mitten till vänster</translation>
     </message>
     <message>
         <source>Middle center</source>
-        <translation type="unfinished">Medio centro</translation>
+        <translation>Mitten i mitten</translation>
     </message>
     <message>
         <source>Middle right</source>
-        <translation type="unfinished">Medio derecha</translation>
+        <translation>Mitten till höger</translation>
     </message>
     <message>
         <source>Bottom left</source>
-        <translation type="unfinished">Inferior izquierda</translation>
+        <translation>Nederst till vänster</translation>
     </message>
     <message>
         <source>Bottom center</source>
-        <translation type="unfinished">Inferior centro</translation>
+        <translation>Nederst i mitten</translation>
     </message>
     <message>
         <source>Bottom right</source>
-        <translation type="unfinished">Inferior derecha</translation>
+        <translation>Nederst till höger</translation>
     </message>
     <message>
         <source>Customize Quick Access Toolbar</source>
-        <translation type="unfinished">Personalizar la barra de herramientas de acceso rápido</translation>
+        <translation>Anpassa verktygsfältet för snabbåtkomst</translation>
     </message>
     <message>
         <source>Choose additional commands for the Quick Access Toolbar.</source>
-        <translation type="unfinished">Elija más comandos para la barra de herramientas de acceso rápido.</translation>
+        <translation>Välj ytterligare kommandon för verktygsfältet för snabbåtkomst.</translation>
     </message>
     <message>
         <source>Additional commands</source>
-        <translation type="unfinished">Comandos adicionales</translation>
+        <translation>Ytterligare kommandon</translation>
     </message>
     <message>
         <source>%1 commands selected</source>
-        <translation type="unfinished">Comandos designados: %1</translation>
+        <translation>%1 kommandon valda</translation>
     </message>
     <message>
         <source>Drag the title away to float the panel.</source>
-        <translation type="unfinished">Arrastre el título para dejar flotante el grupo.</translation>
+        <translation>Dra bort titeln för att låta panelen flyta fritt.</translation>
     </message>
     <message>
         <source>%1 (coming soon)</source>
-        <translation type="unfinished">%1 (próximamente)</translation>
+        <translation>%1 (kommer snart)</translation>
     </message>
     <message>
         <source>More %1 tools</source>
-        <translation type="unfinished">Más herramientas: %1</translation>
+        <translation>Fler verktyg för %1</translation>
     </message>
     <message>
         <source>Application menu</source>
-        <translation type="unfinished">Menú de aplicación</translation>
+        <translation>Programmeny</translation>
     </message>
     <message>
         <source>Minimize the ribbon to its tabs (or double-click a tab).</source>
-        <translation type="unfinished">Minimiza la cinta a sus fichas (o haga doble clic en una ficha).</translation>
+        <translation>Minimera menyfliksområdet till flikarna (eller dubbelklicka på en flik).</translation>
     </message>
     <message>
         <source>Show Tabs</source>
-        <translation type="unfinished">Mostrar fichas</translation>
+        <translation>Visa flikar</translation>
     </message>
     <message>
         <source>Show Panels</source>
-        <translation type="unfinished">Mostrar grupos</translation>
+        <translation>Visa paneler</translation>
     </message>
     <message>
         <source>Minimize to tabs.</source>
-        <translation type="unfinished">Minimizar a fichas.</translation>
+        <translation>Minimera till flikar.</translation>
     </message>
     <message>
         <source>Minimize to panel titles.</source>
-        <translation type="unfinished">Minimizar a títulos de grupo.</translation>
+        <translation>Minimera till panelrubriker.</translation>
     </message>
     <message>
         <source>Minimize to panel buttons.</source>
-        <translation type="unfinished">Minimizar a botones de grupo.</translation>
+        <translation>Minimera till panelknappar.</translation>
     </message>
     <message>
         <source>Show the full ribbon.</source>
-        <translation type="unfinished">Mostrar la cinta completa.</translation>
+        <translation>Visa hela menyfliksområdet.</translation>
     </message>
     <message>
         <source>Show the ribbon&apos;s panels again (or click a tab).</source>
-        <translation type="unfinished">Mostrar de nuevo los grupos de la cinta (o haga clic en una ficha).</translation>
+        <translation>Visa menyfliksområdets paneler igen (eller klicka på en flik).</translation>
     </message>
     <message>
         <source>Return Panels to Ribbon</source>
-        <translation type="unfinished">Devolver grupos a la cinta</translation>
+        <translation>Återför paneler till menyfliksområdet</translation>
     </message>
     <message>
         <source>New, Open, Save, Import, Export, Plot and Options (Alt+F)</source>
-        <translation type="unfinished">Nuevo, Abrir, Guardar, Importar, Exportar, Trazar y Opciones (Alt+F)</translation>
+        <translation>Ny, Öppna, Spara, Importera, Exportera, Plotta och Alternativ (Alt+F)</translation>
     </message>
     <message>
         <source>Parameters Manager</source>
-        <translation type="unfinished">Administrador de parámetros</translation>
+        <translation>Parameterhanteraren</translation>
     </message>
     <message>
         <source>The values behind the dimensional constraints. An expression can use other names: width/2 + 10.</source>
-        <translation type="unfinished">Los valores de las restricciones por cota. Una expresión puede usar otros nombres: width/2 + 10.</translation>
+        <translation>Värdena bakom måttvillkoren. Ett uttryck kan använda andra namn, till exempel width/2 + 10.</translation>
     </message>
     <message>
         <source>Expression</source>
-        <translation type="unfinished">Expresión</translation>
+        <translation>Uttryck</translation>
     </message>
     <message>
         <source>New</source>
@@ -22471,11 +22471,11 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>Belongs to a dimension in the drawing.</source>
-        <translation type="unfinished">Pertenece a una cota del dibujo.</translation>
+        <translation>Hör till ett mått i ritningen.</translation>
     </message>
     <message>
         <source>Open…</source>
-        <translation type="unfinished">Abrir…</translation>
+        <translation>Öppna …</translation>
     </message>
     <message>
         <source>Export</source>
@@ -22483,31 +22483,31 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>PDF (Plot)…</source>
-        <translation type="unfinished">PDF (trazar)…</translation>
+        <translation>PDF (plotta) …</translation>
     </message>
     <message>
         <source>Image…</source>
-        <translation type="unfinished">Imagen…</translation>
+        <translation>Bild …</translation>
     </message>
     <message>
         <source>SVG…</source>
-        <translation type="unfinished">SVG…</translation>
+        <translation>SVG …</translation>
     </message>
     <message>
         <source>Options…</source>
-        <translation type="unfinished">Opciones…</translation>
+        <translation>Alternativ …</translation>
     </message>
     <message>
         <source>Check for Updates…</source>
-        <translation type="unfinished">Buscar actualizaciones…</translation>
+        <translation>Sök efter uppdateringar …</translation>
     </message>
     <message>
         <source>Save Bug Report…</source>
-        <translation type="unfinished">Guardar informe de error…</translation>
+        <translation>Spara felrapport …</translation>
     </message>
     <message>
         <source>About Musa CAD…</source>
-        <translation type="unfinished">Acerca de Musa CAD…</translation>
+        <translation>Om Musa CAD …</translation>
     </message>
     <message>
         <source>Exit</source>
@@ -22515,155 +22515,155 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
     </message>
     <message>
         <source>More Commands...</source>
-        <translation type="unfinished">Más comandos...</translation>
+        <translation>Fler kommandon ...</translation>
     </message>
     <message>
         <source>Show Below the Ribbon</source>
-        <translation type="unfinished">Mostrar bajo la cinta</translation>
+        <translation>Visa nedanför menyfliksområdet</translation>
     </message>
     <message>
         <source>No blocks in this drawing</source>
-        <translation type="unfinished">No hay bloques en este dibujo</translation>
+        <translation>Inga block i ritningen</translation>
     </message>
     <message>
         <source>Rotate by value…</source>
-        <translation type="unfinished">Girar por valor…</translation>
+        <translation>Rotera med värde …</translation>
     </message>
     <message>
         <source>Scale by value…</source>
-        <translation type="unfinished">Escalar por valor…</translation>
+        <translation>Skala med värde …</translation>
     </message>
     <message>
         <source>Create and edit dimension styles.</source>
-        <translation type="unfinished">Crea y edita estilos de cota.</translation>
+        <translation>Skapa och redigera måttstilar.</translation>
     </message>
     <message>
         <source>Open the Layer Properties manager.</source>
-        <translation type="unfinished">Abre el administrador de propiedades de capas.</translation>
+        <translation>Öppna lagerhanteraren.</translation>
     </message>
     <message>
         <source>Current layer. In the list, click a layer&apos;s bulb, sun or padlock to turn it off, freeze it or lock it there and then.</source>
-        <translation type="unfinished">Capa actual. En la lista, haga clic en la bombilla, el sol o el candado de una capa para desactivarla, inutilizarla o bloquearla ahí mismo.</translation>
+        <translation>Aktuellt lager. Klicka på ett lagers glödlampa, sol eller hänglås i listan för att direkt stänga av, frysa eller låsa det.</translation>
     </message>
     <message>
         <source>Object colour: the selection&apos;s, or what new objects get (ByLayer or an override).</source>
-        <translation type="unfinished">Color de los objetos: el de la selección, o el que reciben los objetos nuevos (ByLayer o uno propio).</translation>
+        <translation>Objektfärg: markeringens färg eller den som nya objekt får (ByLayer eller en åsidosatt färg).</translation>
     </message>
     <message>
         <source>Linetype: the selection&apos;s, or what new objects get.</source>
-        <translation type="unfinished">Tipo de línea: el de la selección, o el que reciben los objetos nuevos.</translation>
+        <translation>Linjetyp: markeringens eller den som nya objekt får.</translation>
     </message>
     <message>
         <source>Lineweight: the selection&apos;s, or what new objects get.</source>
-        <translation type="unfinished">Grosor de línea: el de la selección, o el que reciben los objetos nuevos.</translation>
+        <translation>Linjetjocklek: markeringens eller den som nya objekt får.</translation>
     </message>
     <message>
         <source>Toggle display of lineweights (LWDISPLAY).</source>
-        <translation type="unfinished">Activa o desactiva la visualización de los grosores de línea (LWDISPLAY).</translation>
+        <translation>Visa eller dölj linjetjocklekar (LWDISPLAY).</translation>
     </message>
     <message>
         <source>Whether picking one member selects its whole group (PICKSTYLE).</source>
-        <translation type="unfinished">Indica si al designar un miembro se selecciona todo su grupo (PICKSTYLE).</translation>
+        <translation>Om hela objektgruppen väljs när du väljer en medlem (PICKSTYLE).</translation>
     </message>
     <message>
         <source>&lt;b&gt;PASTECLIP (Ctrl+V)&lt;/b&gt;&lt;br&gt;Paste what the clipboard holds at a point: objects from any Musa CAD window, an image, or text.</source>
-        <translation type="unfinished">&lt;b&gt;PASTECLIP (Ctrl+V)&lt;/b&gt;&lt;br&gt;Pega en un punto el contenido del portapapeles: objetos de cualquier ventana de Musa CAD, una imagen o texto.</translation>
+        <translation>&lt;b&gt;PASTECLIP (Ctrl+V)&lt;/b&gt;&lt;br&gt;Klistra in urklippets innehåll vid en punkt. Det kan vara objekt från valfritt Musa CAD-fönster, en bild eller text.</translation>
     </message>
     <message>
         <source>&lt;b&gt;CUT (Ctrl+X)&lt;/b&gt;&lt;br&gt;Move the selection to the clipboard.</source>
-        <translation type="unfinished">&lt;b&gt;CUT (Ctrl+X)&lt;/b&gt;&lt;br&gt;Mueve la selección al portapapeles.</translation>
+        <translation>&lt;b&gt;CUT (Ctrl+X)&lt;/b&gt;&lt;br&gt;Klipp ut markeringen till urklipp.</translation>
     </message>
     <message>
         <source>&lt;b&gt;COPYCLIP (Ctrl+C)&lt;/b&gt;&lt;br&gt;Copy the selection to the clipboard, as objects for Musa CAD and a picture for other programs.</source>
-        <translation type="unfinished">&lt;b&gt;COPYCLIP (Ctrl+C)&lt;/b&gt;&lt;br&gt;Copia la selección al portapapeles, como objetos para Musa CAD y como imagen para otros programas.</translation>
+        <translation>&lt;b&gt;COPYCLIP (Ctrl+C)&lt;/b&gt;&lt;br&gt;Kopiera markeringen till urklipp som objekt för Musa CAD och som bild för andra program.</translation>
     </message>
     <message>
         <source>&lt;b&gt;COPYBASE&lt;/b&gt;&lt;br&gt;Copy with a base point: the point a paste puts on the insertion point.</source>
-        <translation type="unfinished">&lt;b&gt;COPYBASE&lt;/b&gt;&lt;br&gt;Copia con un punto base: el punto que se coloca en el punto de inserción al pegar.</translation>
+        <translation>&lt;b&gt;COPYBASE&lt;/b&gt;&lt;br&gt;Kopiera med en baspunkt, den punkt som inklistringen placerar vid insättningspunkten.</translation>
     </message>
     <message>
         <source>&lt;b&gt;INSERT ~&lt;/b&gt;&lt;br&gt;Insert a drawing file as a block, at its base point.</source>
-        <translation type="unfinished">&lt;b&gt;INSERT ~&lt;/b&gt;&lt;br&gt;Inserta un archivo de dibujo como bloque, por su punto base.</translation>
+        <translation>&lt;b&gt;INSERT ~&lt;/b&gt;&lt;br&gt;Infoga en ritningsfil som ett block vid dess baspunkt.</translation>
     </message>
     <message>
         <source>Import geometry from a DXF or DWG file.</source>
-        <translation type="unfinished">Importa geometría de un archivo DXF o DWG.</translation>
+        <translation>Importera geometri från en DXF- eller DWG-fil.</translation>
     </message>
     <message>
         <source>&lt;b&gt;DATALINKUPDATE&lt;/b&gt;&lt;br&gt;Read every linked table again from its file.</source>
-        <translation type="unfinished">&lt;b&gt;DATALINKUPDATE&lt;/b&gt;&lt;br&gt;Vuelve a leer de su archivo todas las tablas vinculadas.</translation>
+        <translation>&lt;b&gt;DATALINKUPDATE&lt;/b&gt;&lt;br&gt;Läs om alla länkade tabeller från deras filer.</translation>
     </message>
     <message>
         <source>&lt;b&gt;DATALINKUPDATE&lt;/b&gt;&lt;br&gt;Write the tables you pick back to their files.</source>
-        <translation type="unfinished">&lt;b&gt;DATALINKUPDATE&lt;/b&gt;&lt;br&gt;Escribe en sus archivos las tablas que designe.</translation>
+        <translation>&lt;b&gt;DATALINKUPDATE&lt;/b&gt;&lt;br&gt;Skriv tillbaka de valda tabellerna till deras filer.</translation>
     </message>
     <message>
         <source>Text Style: the style new text takes.</source>
-        <translation type="unfinished">Estilo de texto: el estilo que recibe el texto nuevo.</translation>
+        <translation>Textstil: den stil ny text får.</translation>
     </message>
     <message>
         <source>Text Height: the height new text takes (TEXTSIZE).</source>
-        <translation type="unfinished">Altura de texto: la altura que recibe el texto nuevo (TEXTSIZE).</translation>
+        <translation>Texthöjd: den höjd ny text får (TEXTSIZE).</translation>
     </message>
     <message>
         <source>Dimension Style: the style new dimensions take.</source>
-        <translation type="unfinished">Estilo de cota: el estilo que reciben las cotas nuevas.</translation>
+        <translation>Måttstil: den stil nya mått får.</translation>
     </message>
     <message>
         <source>Multileader Style: the style new multileaders take.</source>
-        <translation type="unfinished">Estilo de directriz múltiple: el estilo que reciben las directrices múltiples nuevas.</translation>
+        <translation>Multihänvisningsstil: den stil nya multihänvisningar får.</translation>
     </message>
     <message>
         <source>Table Style: the style new tables take.</source>
-        <translation type="unfinished">Estilo de tabla: el estilo que reciben las tablas nuevas.</translation>
+        <translation>Tabellstil: den stil nya tabeller får.</translation>
     </message>
     <message>
         <source>&lt;b&gt;ZOOM (Z)&lt;/b&gt;&lt;br&gt;Zoom in or out to change the view magnification.</source>
-        <translation type="unfinished">&lt;b&gt;ZOOM (Z)&lt;/b&gt;&lt;br&gt;Acerca o aleja la vista para cambiar su ampliación.</translation>
+        <translation>&lt;b&gt;ZOOM (Z)&lt;/b&gt;&lt;br&gt;Zooma in eller ut för att ändra vyns förstoring.</translation>
     </message>
     <message>
         <source>Zoom to show the full drawing extents.</source>
-        <translation type="unfinished">Ajusta el zoom para mostrar todo el dibujo.</translation>
+        <translation>Zooma så att hela ritningen visas.</translation>
     </message>
     <message>
         <source>Navigation Bar</source>
-        <translation type="unfinished">Barra de navegación</translation>
+        <translation>Navigeringsfält</translation>
     </message>
     <message>
         <source>&lt;b&gt;NAVBAR&lt;/b&gt;&lt;br&gt;Show or hide the navigation bar: Pan and the Zoom tools at the drawing&apos;s right edge.</source>
-        <translation type="unfinished">&lt;b&gt;NAVBAR&lt;/b&gt;&lt;br&gt;Muestra u oculta la barra de navegación: Encuadre y las herramientas de zoom en el borde derecho del dibujo.</translation>
+        <translation>&lt;b&gt;NAVBAR&lt;/b&gt;&lt;br&gt;Visa eller dölj navigeringsfältet med panorering och zoomverktyg vid ritningens högra kant.</translation>
     </message>
     <message>
         <source>&lt;b&gt;UCSICON&lt;/b&gt;&lt;br&gt;Show or hide the UCS icon.</source>
-        <translation type="unfinished">&lt;b&gt;UCSICON&lt;/b&gt;&lt;br&gt;Muestra u oculta el icono del SCP.</translation>
+        <translation>&lt;b&gt;UCSICON&lt;/b&gt;&lt;br&gt;Visa eller dölj UCS-ikonen.</translation>
     </message>
     <message>
         <source>&lt;b&gt;UCS World&lt;/b&gt;&lt;br&gt;Back to the drawing&apos;s own coordinate system.</source>
-        <translation type="unfinished">&lt;b&gt;SCP universal&lt;/b&gt;&lt;br&gt;Vuelve al sistema de coordenadas propio del dibujo.</translation>
+        <translation>&lt;b&gt;UCS World&lt;/b&gt;&lt;br&gt;Återgå till ritningens eget koordinatsystem.</translation>
     </message>
     <message>
         <source>&lt;b&gt;UCS Object&lt;/b&gt;&lt;br&gt;Along a line, polyline, text or block.</source>
-        <translation type="unfinished">&lt;b&gt;SCP por objeto&lt;/b&gt;&lt;br&gt;A lo largo de una línea, polilínea, texto o bloque.</translation>
+        <translation>&lt;b&gt;UCS Object&lt;/b&gt;&lt;br&gt;Längs en linje, polylinje, text eller ett block.</translation>
     </message>
     <message>
         <source>&lt;b&gt;UCS Named&lt;/b&gt;&lt;br&gt;Save, restore, list or delete coordinate systems.</source>
-        <translation type="unfinished">&lt;b&gt;SCP guardados&lt;/b&gt;&lt;br&gt;Guarda, restituye, lista o elimina sistemas de coordenadas.</translation>
+        <translation>&lt;b&gt;UCS Named&lt;/b&gt;&lt;br&gt;Spara, återställ, lista eller ta bort koordinatsystem.</translation>
     </message>
     <message>
         <source>Split the model window into tiled viewports, each with its own view (VPORTS). Click a viewport to make it current.</source>
-        <translation type="unfinished">Divide la ventana de modelo en ventanas en mosaico, cada una con su propia vista (VPORTS). Haga clic en una ventana para hacerla actual.</translation>
+        <translation>Dela modellfönstret i visningsportar med varsin vy (VPORTS). Klicka på en visningsport för att göra den aktuell.</translation>
     </message>
     <message>
         <source>&lt;b&gt;PROPERTIES (PR)&lt;/b&gt;&lt;br&gt;Show or hide the Properties palette.</source>
-        <translation type="unfinished">&lt;b&gt;PROPERTIES (PR)&lt;/b&gt;&lt;br&gt;Muestra u oculta la paleta Propiedades.</translation>
+        <translation>&lt;b&gt;PROPERTIES (PR)&lt;/b&gt;&lt;br&gt;Visa eller dölj egenskapspaletten.</translation>
     </message>
     <message>
         <source>&lt;b&gt;TOOLPALETTES (Ctrl+3)&lt;/b&gt;&lt;br&gt;Show or hide the Tool Palettes.</source>
-        <translation type="unfinished">&lt;b&gt;TOOLPALETTES (Ctrl+3)&lt;/b&gt;&lt;br&gt;Muestra u oculta las paletas de herramientas.</translation>
+        <translation>&lt;b&gt;TOOLPALETTES (Ctrl+3)&lt;/b&gt;&lt;br&gt;Visa eller dölj verktygspaletterna.</translation>
     </message>
     <message>
         <source>Show or hide the drawing tabs.</source>
-        <translation type="unfinished">Muestra u oculta las pestañas de los dibujos.</translation>
+        <translation>Visa eller dölj ritningsflikarna.</translation>
     </message>
     <message>
         <source>Show or hide the Model and layout tabs.</source>
