@@ -21359,11 +21359,11 @@ ODA File Converter är ett separat program som publiceras enligt Open Design All
     </message>
     <message>
         <source>&lt;a href=&quot;%1&quot;&gt;The ODA File Converter page at opendesign.com&lt;/a&gt;</source>
-        <translation type="unfinished">&lt;a href=&quot;%1&quot;&gt;La página de ODA File Converter en opendesign.com&lt;/a&gt;</translation>
+        <translation>&lt;a href=&quot;%1&quot;&gt;Sidan för ODA File Converter på opendesign.com&lt;/a&gt;</translation>
     </message>
     <message>
         <source>I accept the Open Design Alliance&apos;s terms for ODA File Converter</source>
-        <translation type="unfinished">Acepto los términos de Open Design Alliance para ODA File Converter</translation>
+        <translation>Jag godkänner Open Design Alliances villkor för ODA File Converter</translation>
     </message>
     <message>
         <source>Download</source>
@@ -21375,83 +21375,83 @@ ODA File Converter är ett separat program som publiceras enligt Open Design All
     </message>
     <message>
         <source>Downloading… %1 of %2 MB</source>
-        <translation type="unfinished">Descargando… %1 de %2 MB</translation>
+        <translation>Hämtar … %1 av %2 MB</translation>
     </message>
     <message>
         <source>Unpacking ODA File Converter…</source>
-        <translation type="unfinished">Descomprimiendo ODA File Converter…</translation>
+        <translation>Packar upp ODA File Converter …</translation>
     </message>
     <message>
         <source>ODA File Converter is installed at %1. DWG import and export use it from now on.</source>
-        <translation type="unfinished">ODA File Converter está instalado en %1. La importación y exportación de DWG lo usan a partir de ahora.</translation>
+        <translation>ODA File Converter är installerad på %1. DWG-import och -export använder den hädanefter.</translation>
     </message>
     <message>
         <source>ODA File Converter %1 is installed at %2. DWG import and export use it from now on.</source>
-        <translation type="unfinished">ODA File Converter %1 está instalado en %2. La importación y exportación de DWG lo usan a partir de ahora.</translation>
+        <translation>ODA File Converter %1 är installerad på %2. DWG-import och -export använder den hädanefter.</translation>
     </message>
     <message>
         <source>DWG Converter Setup</source>
-        <translation type="unfinished">Configuración del convertidor DWG</translation>
+        <translation>Inställningar för DWG-konverterare</translation>
     </message>
     <message>
         <source>DWG import and export run through a separate converter program; Musa CAD never bundles one (it stays LGPL-clean).
   • Download ODA File Converter: Musa CAD fetches the free converter from the Open Design Alliance into its own data directory and sets it up.
   • Or install ODA File Converter (opendesign.com) or LibreDWG (dwg2dxf) yourself and Browse to it, or Auto-detect it on your PATH.</source>
-        <translation type="unfinished">La importación y exportación de DWG se realizan con un programa convertidor aparte; Musa CAD nunca incluye ninguno (así se mantiene conforme a la LGPL).
-  • Descargar ODA File Converter: Musa CAD obtiene el convertidor gratuito de Open Design Alliance, lo guarda en su propio directorio de datos y lo configura.
-  • O instale usted ODA File Converter (opendesign.com) o LibreDWG (dwg2dxf) y búsquelo con Examinar, o detéctelo automáticamente en su PATH.</translation>
+        <translation>DWG-import och -export sker via ett separat konverteringsprogram. Musa CAD inkluderar inget för att förbli förenligt med LGPL.
+  • Hämta ODA File Converter: Musa CAD hämtar den fria konverteraren från Open Design Alliance till sin egen datakatalog och installerar den.
+  • Du kan också själv installera ODA File Converter (opendesign.com) eller LibreDWG (dwg2dxf) och bläddra till den, eller identifiera den automatiskt via PATH.</translation>
     </message>
     <message>
         <source>Use a converter installed on the host (Flatpak)</source>
-        <translation type="unfinished">Usar un conversor instalado en el sistema anfitrión (Flatpak)</translation>
+        <translation>Använd en konverterare installerad på värdsystemet (Flatpak)</translation>
     </message>
     <message>
         <source>Looks the converter up and runs it outside the sandbox. Allow it once with:
 flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD</source>
-        <translation type="unfinished">Localiza el convertidor y lo ejecuta fuera del entorno aislado. Permítalo una vez con:
+        <translation>Söker efter konverteraren och kör den utanför sandlådan. Tillåt det en gång med:
 flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD</translation>
     </message>
     <message>
         <source>Inside the Flatpak the converter must be installed on your system and Musa CAD allowed to run it there:
     flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD</source>
-        <translation type="unfinished">Dentro de Flatpak, el convertidor debe estar instalado en su sistema y Musa CAD debe tener permiso para ejecutarlo allí:
+        <translation>I Flatpak måste konverteraren vara installerad på systemet och Musa CAD ha tillåtelse att köra den där:
     flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD</translation>
     </message>
     <message>
         <source>converter path (blank = auto-detect on PATH)</source>
-        <translation type="unfinished">ruta del convertidor (vacío = detectar en PATH)</translation>
+        <translation>Sökväg till konverteraren (tomt = identifiera automatiskt via PATH)</translation>
     </message>
     <message>
         <source>Browse…</source>
-        <translation type="unfinished">Examinar…</translation>
+        <translation>Bläddra …</translation>
     </message>
     <message>
         <source>✔ Detected: %1 — %2%3%4</source>
-        <translation type="unfinished">✔ Detectado: %1 — %2%3%4</translation>
+        <translation>✔ Hittad: %1 — %2%3%4</translation>
     </message>
     <message>
         <source> (downloaded by Musa CAD)</source>
-        <translation type="unfinished"> (descarga de Musa CAD)</translation>
+        <translation> (hämtad av Musa CAD)</translation>
     </message>
     <message>
         <source> (on the host)</source>
-        <translation type="unfinished"> (en el anfitrión)</translation>
+        <translation> (på värdsystemet)</translation>
     </message>
     <message>
         <source>✗ No converter found on the host&apos;s PATH (is the flatpak override in place?).</source>
-        <translation type="unfinished">✗ No se ha encontrado ningún conversor en el PATH del sistema anfitrión (¿está aplicada la excepción de flatpak?).</translation>
+        <translation>✗ Ingen konverterare hittades i värdsystemets PATH. Är Flatpak-behörigheten inställd?</translation>
     </message>
     <message>
         <source>✗ No converter at that path on the host.</source>
-        <translation type="unfinished">✗ No hay ningún conversor en esa ruta en el sistema anfitrión.</translation>
+        <translation>✗ Ingen konverterare på den sökvägen på värdsystemet.</translation>
     </message>
     <message>
         <source>✗ No converter found on PATH.</source>
-        <translation type="unfinished">✗ No se ha encontrado ningún conversor en PATH.</translation>
+        <translation>✗ Ingen konverterare hittades via PATH.</translation>
     </message>
     <message>
         <source>✗ No converter at that path.</source>
-        <translation type="unfinished">✗ No hay ningún conversor en esa ruta.</translation>
+        <translation>✗ Ingen konverterare på den sökvägen.</translation>
     </message>
     <message>
         <source>Select DWG converter</source>
@@ -21459,119 +21459,119 @@ flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD<
     </message>
     <message>
         <source>Auto-detect on PATH</source>
-        <translation type="unfinished">Detectar automáticamente en PATH</translation>
+        <translation>Identifiera automatiskt via PATH</translation>
     </message>
     <message>
         <source>Remove downloaded</source>
-        <translation type="unfinished">Eliminar lo descargado</translation>
+        <translation>Ta bort den hämtade konverteraren</translation>
     </message>
     <message>
         <source>Get LibreDWG…</source>
-        <translation type="unfinished">Obtener LibreDWG…</translation>
+        <translation>Hämta LibreDWG …</translation>
     </message>
     <message>
         <source>Remove ODA File Converter</source>
-        <translation type="unfinished">Eliminar ODA File Converter</translation>
+        <translation>Ta bort ODA File Converter</translation>
     </message>
     <message>
         <source>Delete the ODA File Converter that Musa CAD downloaded (%1)?</source>
-        <translation type="unfinished">¿Eliminar el ODA File Converter que descargó Musa CAD (%1)?</translation>
+        <translation>Radera ODA File Converter som Musa CAD hämtade (%1)?</translation>
     </message>
     <message>
         <source>Import DWG</source>
-        <translation type="unfinished">Importar DWG</translation>
+        <translation>Importera DWG</translation>
     </message>
     <message>
         <source>Open DWG</source>
-        <translation type="unfinished">Abrir DWG</translation>
+        <translation>Öppna DWG</translation>
     </message>
     <message>
         <source>Converting DWG…</source>
-        <translation type="unfinished">Convirtiendo DWG…</translation>
+        <translation>Konverterar DWG …</translation>
     </message>
     <message>
         <source>Loading drawing…</source>
-        <translation type="unfinished">Cargando dibujo…</translation>
+        <translation>Läser in ritning …</translation>
     </message>
     <message>
         <source>DWG export</source>
-        <translation type="unfinished">Exportación DWG</translation>
+        <translation>DWG-export</translation>
     </message>
     <message>
         <source>Export DWG</source>
-        <translation type="unfinished">Exportar DWG</translation>
+        <translation>Exportera DWG</translation>
     </message>
     <message>
         <source>Preparing DXF…</source>
-        <translation type="unfinished">Preparando DXF…</translation>
+        <translation>Förbereder DXF …</translation>
     </message>
     <message>
         <source>Could not write the intermediate DXF.</source>
-        <translation type="unfinished">No se pudo escribir el DXF intermedio.</translation>
+        <translation>Kunde inte skriva den mellanliggande DXF-filen.</translation>
     </message>
     <message>
         <source>Exporting DWG…</source>
-        <translation type="unfinished">Exportando DWG…</translation>
+        <translation>Exporterar DWG …</translation>
     </message>
     <message>
         <source>Saved as %1</source>
-        <translation type="unfinished">Guardado como %1</translation>
+        <translation>Sparad som %1</translation>
     </message>
     <message>
         <source>Open Folder</source>
-        <translation type="unfinished">Abrir carpeta</translation>
+        <translation>Öppna mapp</translation>
     </message>
     <message>
         <source>Save Report As…</source>
-        <translation type="unfinished">Guardar informe como…</translation>
+        <translation>Spara rapport som …</translation>
     </message>
     <message>
         <source>Save Report As</source>
-        <translation type="unfinished">Guardar informe como</translation>
+        <translation>Spara rapport som</translation>
     </message>
     <message>
         <source>Text files (*.txt)</source>
-        <translation type="unfinished">Archivos de texto (*.txt)</translation>
+        <translation>Textfiler (*.txt)</translation>
     </message>
     <message>
         <source>The report could not be written to %1.</source>
-        <translation type="unfinished">No se ha podido escribir el informe en %1.</translation>
+        <translation>Rapporten kunde inte skrivas till %1.</translation>
     </message>
     <message>
         <source>a new issue</source>
-        <translation type="unfinished">una incidencia nueva</translation>
+        <translation>en ny felrapport</translation>
     </message>
     <message>
         <source>Musa CAD stopped unexpectedly the last time it ran. A report of what happened was saved: the version and system, the last lines of the command line, and where in the program it stopped. The drawing itself is not in it, only its file name. Read it before you share it: it can hold text you typed. Attaching it to %1 helps find and fix the cause.</source>
-        <translation type="unfinished">Musa CAD se cerró inesperadamente la última vez que se ejecutó. Se guardó un informe de lo ocurrido: la versión y el sistema, las últimas líneas de la línea de comandos y el punto del programa en que se detuvo. No incluye el dibujo, solo el nombre de su archivo. Léalo antes de compartirlo: puede contener texto que usted escribió. Adjuntarlo a %1 ayuda a encontrar y corregir la causa.</translation>
+        <translation>Musa CAD avslutades oväntat förra gången det kördes. En rapport sparades med version och system, de sista raderna på kommandoraden och var i programmet det stannade. Själva ritningen ingår inte, bara filnamnet. Läs rapporten innan du delar den. Den kan innehålla text du skrev. Om du bifogar den till %1 hjälper det oss att hitta och rätta orsaken.</translation>
     </message>
     <message>
         <source>The version and system and the last lines of the command line, to attach to %1 with a few words on what went wrong. The drawing itself is not in it. Read it before you share it: it can hold text you typed.</source>
-        <translation type="unfinished">La versión, el sistema y las últimas líneas de la línea de comandos, para adjuntarlos a %1 con unas palabras sobre lo que falló. No incluye el dibujo. Léalo antes de compartirlo: puede contener texto que usted escribió.</translation>
+        <translation>Version och system samt de sista raderna på kommandoraden att bifoga till %1 tillsammans med några ord om vad som gick fel. Själva ritningen ingår inte. Läs texten innan du delar den. Den kan innehålla text du skrev.</translation>
     </message>
     <message>
         <source> (%1 reports in all; the others are in the same folder.)</source>
-        <translation type="unfinished"> (%1 informes en total; los demás están en la misma carpeta.)</translation>
+        <translation> (%1 rapporter totalt, de övriga finns i samma mapp.)</translation>
     </message>
     <message>
         <source>AutoCAD %1 DXF (*.dxf)</source>
-        <translation type="unfinished">DXF de AutoCAD %1 (*.dxf)</translation>
+        <translation>AutoCAD %1 DXF (*.dxf)</translation>
     </message>
     <message>
         <source>Musa CAD closed unexpectedly</source>
-        <translation type="unfinished">Musa CAD se cerró inesperadamente</translation>
+        <translation>Musa CAD avslutades oväntat</translation>
     </message>
     <message>
         <source>Drawing Recovery</source>
-        <translation type="unfinished">Recuperación de dibujos</translation>
+        <translation>Återställning av ritningar</translation>
     </message>
     <message>
         <source>Musa CAD did not close normally. These drawings had unsaved changes. Each one opens in a new tab, and your own file stays as it is.</source>
-        <translation type="unfinished">Musa CAD no se cerró con normalidad. Estos dibujos tenían cambios sin guardar. Cada uno se abre en una ficha nueva y su archivo se queda como está.</translation>
+        <translation>Musa CAD stängdes inte normalt. Dessa ritningar hade osparade ändringar. Varje ritning öppnas i en ny flik och din egen fil lämnas oförändrad.</translation>
     </message>
     <message>
         <source>Saved automatically</source>
-        <translation type="unfinished">Guardado automáticamente</translation>
+        <translation>Sparad automatiskt</translation>
     </message>
     <message>
         <source>File</source>
@@ -21579,39 +21579,39 @@ flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD<
     </message>
     <message>
         <source>Not saved yet</source>
-        <translation type="unfinished">Aún sin guardar</translation>
+        <translation>Ännu inte sparad</translation>
     </message>
     <message>
         <source>Recover</source>
-        <translation type="unfinished">Recuperar</translation>
+        <translation>Återställ</translation>
     </message>
     <message>
         <source>Discard</source>
-        <translation type="unfinished">Descartar</translation>
+        <translation>Kasta</translation>
     </message>
     <message>
         <source>Ask Again Later</source>
-        <translation type="unfinished">Preguntar más tarde</translation>
+        <translation>Fråga igen senare</translation>
     </message>
     <message>
         <source> (recovered)</source>
-        <translation type="unfinished"> (recuperado)</translation>
+        <translation> (återställd)</translation>
     </message>
     <message>
         <source>Recovering drawings…</source>
-        <translation type="unfinished">Recuperando dibujos…</translation>
+        <translation>Återställer ritningar …</translation>
     </message>
     <message>
         <source>Bug Report</source>
-        <translation type="unfinished">Informe de errores</translation>
+        <translation>Felrapport</translation>
     </message>
     <message>
         <source>The musacad command now works in a new terminal. Try: musacad --help</source>
-        <translation type="unfinished">El comando musacad ya funciona en un terminal nuevo. Pruebe: musacad --help</translation>
+        <translation>Kommandot musacad fungerar nu i en ny terminal. Prova musacad --help</translation>
     </message>
     <message>
         <source>The musacad command was added in ~/.local/bin. Most systems find it there after you log in again.</source>
-        <translation type="unfinished">El comando musacad se añadió en ~/.local/bin. La mayoría de los sistemas lo encuentran ahí tras volver a iniciar sesión.</translation>
+        <translation>Kommandot musacad lades till i ~/.local/bin. De flesta system hittar det där efter att du loggat in igen.</translation>
     </message>
     <message>
         <source>Musa CAD</source>
@@ -21621,33 +21621,33 @@ flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD<
         <source>Use the musacad command in Terminal?
 
 It checks, plots and converts drawings without a window. Your Mac asks for your password once to add it. You can also do this later in Options (OP).</source>
-        <translation type="unfinished">¿Usar el comando musacad en Terminal?
+        <translation>Använda kommandot musacad i Terminal?
 
-Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña una vez para añadirlo. También puede hacerlo más tarde en Opciones (OP).</translation>
+Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac frågar efter lösenordet en gång för att lägga till det. Du kan också göra detta senare i Alternativ (OP).</translation>
     </message>
     <message>
         <source>Check for Updates</source>
-        <translation type="unfinished">Buscar actualizaciones</translation>
+        <translation>Sök efter uppdateringar</translation>
     </message>
     <message>
         <source>Musa CAD could not check for updates.
 
 %1</source>
-        <translation type="unfinished">Musa CAD no pudo buscar actualizaciones.
+        <translation>Musa CAD kunde inte söka efter uppdateringar.
 
 %1</translation>
     </message>
     <message>
         <source>Musa CAD %1 is the latest version.</source>
-        <translation type="unfinished">Musa CAD %1 es la versión más reciente.</translation>
+        <translation>Musa CAD %1 är den senaste versionen.</translation>
     </message>
     <message>
         <source>Update available: %1</source>
-        <translation type="unfinished">Actualización disponible: %1</translation>
+        <translation>Uppdatering tillgänglig: %1</translation>
     </message>
     <message>
         <source>Musa CAD %1 is available. Click to see what&apos;s new and how to update.</source>
-        <translation type="unfinished">Musa CAD %1 está disponible. Haga clic para ver las novedades y cómo actualizar.</translation>
+        <translation>Musa CAD %1 finns tillgänglig. Klicka för att se nyheterna och hur du uppdaterar.</translation>
     </message>
     <message>
         <source>Options</source>
@@ -21659,31 +21659,31 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>The system&apos;s</source>
-        <translation type="unfinished">El del sistema</translation>
+        <translation>Systemets</translation>
     </message>
     <message>
         <source>Takes effect the next time Musa CAD starts. Commands keep their English names, and options also work in English with an underscore: _Close.</source>
-        <translation type="unfinished">Se aplica la próxima vez que se inicie Musa CAD. Los comandos conservan sus nombres en inglés, y las opciones también funcionan en inglés con un guion bajo: _Close.</translation>
+        <translation>Gäller nästa gång Musa CAD startar. Kommandona behåller sina engelska namn och alternativen fungerar också på engelska med understreck, till exempel _Close.</translation>
     </message>
     <message>
         <source>Updates</source>
-        <translation type="unfinished">Actualizaciones</translation>
+        <translation>Uppdateringar</translation>
     </message>
     <message>
         <source>Check for updates automatically</source>
-        <translation type="unfinished">Buscar actualizaciones automáticamente</translation>
+        <translation>Sök automatiskt efter uppdateringar</translation>
     </message>
     <message>
         <source>Once a day, in the background. Musa CAD asks %1 for the latest version number and sends nothing else. A new version shows in the status bar; it never interrupts your work.%2</source>
-        <translation type="unfinished">Una vez al día, en segundo plano. Musa CAD pide a %1 el número de la última versión y no envía nada más. Una versión nueva se muestra en la barra de estado; nunca interrumpe su trabajo.%2</translation>
+        <translation>En gång om dagen i bakgrunden. Musa CAD frågar %1 efter det senaste versionsnumret och skickar inget annat. En ny version visas i statusfältet utan att avbryta ditt arbete.%2</translation>
     </message>
     <message>
         <source> From there, Musa CAD can download the new installer, check it and update this installation in place.</source>
-        <translation type="unfinished"> Desde ahí, Musa CAD puede descargar el nuevo instalador, comprobarlo y actualizar esta instalación.</translation>
+        <translation> Därifrån kan Musa CAD hämta och kontrollera det nya installationsprogrammet och uppdatera den här installationen.</translation>
     </message>
     <message>
         <source>Check Now</source>
-        <translation type="unfinished">Buscar ahora</translation>
+        <translation>Sök nu</translation>
     </message>
     <message>
         <source>Files</source>
@@ -21691,67 +21691,67 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Choose Default Programs…</source>
-        <translation type="unfinished">Elegir programas predeterminados…</translation>
+        <translation>Välj standardprogram …</translation>
     </message>
     <message>
         <source>Add to the Desktop</source>
-        <translation type="unfinished">Añadir al escritorio</translation>
+        <translation>Lägg till på skrivbordet</translation>
     </message>
     <message>
         <source>Opens the Windows settings, where you can make Musa CAD the program that opens .musa, .dxf and .dwg files.</source>
-        <translation type="unfinished">Abre la configuración de Windows, donde puede hacer que Musa CAD sea el programa que abre los archivos .musa, .dxf y .dwg.</translation>
+        <translation>Öppnar Windows inställningar där du kan välja Musa CAD som program för .musa-, .dxf- och .dwg-filer.</translation>
     </message>
     <message>
         <source>Adds Musa CAD to the menu, and to the programs that open .musa, .dxf and .dwg files in the file manager. Do it again if you move the AppImage.</source>
-        <translation type="unfinished">Añade Musa CAD al menú y a los programas que abren archivos .musa, .dxf y .dwg en el gestor de archivos. Hágalo de nuevo si mueve la AppImage.</translation>
+        <translation>Lägger till Musa CAD i menyn och bland programmen som öppnar .musa-, .dxf- och .dwg-filer i filhanteraren. Gör om detta om du flyttar AppImage-filen.</translation>
     </message>
     <message>
         <source>Added</source>
-        <translation type="unfinished">Añadido</translation>
+        <translation>Tillagt</translation>
     </message>
     <message>
         <source>Terminal</source>
-        <translation type="unfinished">Terminal</translation>
+        <translation>Terminal</translation>
     </message>
     <message>
         <source>Remove the musacad Command</source>
-        <translation type="unfinished">Quitar el comando musacad</translation>
+        <translation>Ta bort kommandot musacad</translation>
     </message>
     <message>
         <source>Add the musacad Command</source>
-        <translation type="unfinished">Añadir el comando musacad</translation>
+        <translation>Lägg till kommandot musacad</translation>
     </message>
     <message>
         <source>Copies a line to run once in a terminal. After it, musacad checks, plots and converts drawings from there, and can read and write your files.</source>
-        <translation type="unfinished">Copia una línea para ejecutar una vez en un terminal. Después, musacad revisa, traza y convierte dibujos desde ahí, y puede leer y escribir sus archivos.</translation>
+        <translation>Kopierar en rad att köra en gång i terminalen. Därefter kan musacad kontrollera, plotta och konvertera ritningar därifrån samt läsa och skriva dina filer.</translation>
     </message>
     <message>
         <source>With it, musacad works in a terminal: it checks, plots and converts drawings without a window.</source>
-        <translation type="unfinished">Con él, musacad funciona en un terminal: revisa, traza y convierte dibujos sin una ventana.</translation>
+        <translation>Med det fungerar musacad i en terminal och kontrollerar, plottar och konverterar ritningar utan fönster.</translation>
     </message>
     <message>
         <source>Automatic Save</source>
-        <translation type="unfinished">Guardado automático</translation>
+        <translation>Automatisk sparning</translation>
     </message>
     <message>
         <source>Minutes between saves:</source>
-        <translation type="unfinished">Minutos entre guardados:</translation>
+        <translation>Minuter mellan sparningar:</translation>
     </message>
     <message>
         <source>Keeps a copy of each drawing with unsaved changes. After a crash or a power cut, Musa CAD offers the copies at the next start. Your own files change only when you save them.</source>
-        <translation type="unfinished">Guarda una copia de cada dibujo con cambios sin guardar. Tras un fallo o un corte de corriente, Musa CAD ofrece las copias en el siguiente inicio. Sus archivos solo cambian cuando usted los guarda.</translation>
+        <translation>Behåller en kopia av varje ritning med osparade ändringar. Efter en krasch eller ett strömavbrott erbjuder Musa CAD kopiorna vid nästa start. Dina egna filer ändras bara när du sparar dem.</translation>
     </message>
     <message>
         <source>Show performance overlay</source>
-        <translation type="unfinished">Mostrar datos de rendimiento</translation>
+        <translation>Visa prestandaöverlagring</translation>
     </message>
     <message>
         <source>The frame rate and frame time in the corner of the drawing area, and the frame rate and build date in the title bar.</source>
-        <translation type="unfinished">La frecuencia y el tiempo de fotograma en la esquina del área de dibujo, y la frecuencia de fotogramas y la fecha de compilación en la barra de título.</translation>
+        <translation>Bildfrekvensen och bildtiden i ritningsområdets hörn samt bildfrekvensen och byggdatumet i namnlisten.</translation>
     </message>
     <message>
         <source>Publish</source>
-        <translation type="unfinished">Publicar</translation>
+        <translation>Publicera</translation>
     </message>
     <message>
         <source>Smart Plot</source>
@@ -21759,7 +21759,7 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Sheet</source>
-        <translation type="unfinished">Hoja</translation>
+        <translation>Blad</translation>
     </message>
     <message>
         <source>Drawing</source>
@@ -21767,51 +21767,51 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
     </message>
     <message>
         <source>Double-click a sheet to name it. The name is its file&apos;s when each sheet has a file.</source>
-        <translation type="unfinished">Haga doble clic en una hoja para darle nombre. Es el nombre de su archivo cuando cada hoja tiene uno.</translation>
+        <translation>Dubbelklicka på ett blad för att namnge det. När varje blad har en fil används filens namn.</translation>
     </message>
     <message>
         <source>Add Drawings…</source>
-        <translation type="unfinished">Añadir dibujos…</translation>
+        <translation>Lägg till ritningar …</translation>
     </message>
     <message>
         <source>Add Drawings</source>
-        <translation type="unfinished">Añadir dibujos</translation>
+        <translation>Lägg till ritningar</translation>
     </message>
     <message>
         <source>Drawings (*.musa *.dxf *.dwg *.DXF *.DWG);;All files (*)</source>
-        <translation type="unfinished">Dibujos (*.musa *.dxf *.dwg *.DXF *.DWG);;Todos los archivos (*)</translation>
+        <translation>Ritningar (*.musa *.dxf *.dwg *.DXF *.DWG);;Alla filer (*)</translation>
     </message>
     <message>
         <source>Add Open Drawings</source>
-        <translation type="unfinished">Añadir dibujos abiertos</translation>
+        <translation>Lägg till öppna ritningar</translation>
     </message>
     <message>
         <source>The drawings of the other tabs, as they were last saved.</source>
-        <translation type="unfinished">Los dibujos de las otras pestañas, como se guardaron por última vez.</translation>
+        <translation>Ritningarna i de andra flikarna i deras senast sparade skick.</translation>
     </message>
     <message>
         <source>Tick All</source>
-        <translation type="unfinished">Marcar todo</translation>
+        <translation>Markera alla</translation>
     </message>
     <message>
         <source>Find the sheets by their title block frames</source>
-        <translation type="unfinished">Buscar las hojas por los marcos de sus cajetines</translation>
+        <translation>Hitta bladen via namnrutornas ramar</translation>
     </message>
     <message>
         <source>Any frame shaped like paper</source>
-        <translation type="unfinished">Cualquier marco con forma de papel</translation>
+        <translation>Alla ramar med pappersformat</translation>
     </message>
     <message>
         <source>Title blocks named</source>
-        <translation type="unfinished">Cajetines con el nombre</translation>
+        <translation>Namngivna namnrutor</translation>
     </message>
     <message>
         <source>Frames on the layers</source>
-        <translation type="unfinished">Marcos en las capas</translation>
+        <translation>Ramar på lagren</translation>
     </message>
     <message>
         <source>Look for</source>
-        <translation type="unfinished">Buscar</translation>
+        <translation>Leta efter</translation>
     </message>
     <message>
         <source>One name, or several with commas between them. * and ? stand for any letters.</source>
