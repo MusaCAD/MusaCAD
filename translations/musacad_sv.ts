@@ -15272,59 +15272,59 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Temporary track point</source>
-        <translation type="unfinished">Punto de rastreo temporal</translation>
+        <translation>Tillfällig spårningspunkt</translation>
     </message>
     <message>
         <source>Test Block: &quot;%1&quot;. BCLOSETEST returns to the Block Editor.</source>
-        <translation type="unfinished">Bloque de prueba: &quot;%1&quot;. BCLOSETEST vuelve al Editor de bloques.</translation>
+        <translation>Blocktest: &quot;%1&quot;. BCLOSETEST återgår till blockredigeraren.</translation>
     </message>
     <message>
         <source>Text above the dimension line (0 centred)</source>
-        <translation type="unfinished">Texto sobre la línea de cota (0 centrado)</translation>
+        <translation>Text ovanför måttlinjen (0 centrerad)</translation>
     </message>
     <message>
         <source>Text along the line: 0 centred, 1 at ext line 1, 2 at ext line 2, 3 over 1, 4 over 2</source>
-        <translation type="unfinished">Texto a lo largo de la línea: 0 centrado, 1 en línea ref. 1, 2 en línea ref. 2, 3 sobre 1, 4 sobre 2</translation>
+        <translation>Text längs linjen: 0 centrerad, 1 vid hjälplinje 1, 2 vid hjälplinje 2, 3 över 1, 4 över 2</translation>
     </message>
     <message>
         <source>Text colour</source>
-        <translation type="unfinished">Color del texto</translation>
+        <translation>Textfärg</translation>
     </message>
     <message>
         <source>Text edited.</source>
-        <translation type="unfinished">Texto editado.</translation>
+        <translation>Text redigerad.</translation>
     </message>
     <message>
         <source>Text files (*.txt);;All files (*)</source>
-        <translation type="unfinished">Archivos de texto (*.txt);;Todos los archivos (*)</translation>
+        <translation>Textfiler (*.txt);;Alla filer (*)</translation>
     </message>
     <message>
         <source>Text fit: 0 automatic, 1 inside, 2 outside</source>
-        <translation type="unfinished">Ajuste del texto: 0 automático, 1 dentro, 2 fuera</translation>
+        <translation>Textanpassning: 0 automatisk, 1 inuti, 2 utanför</translation>
     </message>
     <message>
         <source>Text fitted between its two points.</source>
-        <translation type="unfinished">Texto ajustado entre sus dos puntos.</translation>
+        <translation>Text anpassad mellan sina två punkter.</translation>
     </message>
     <message>
         <source>Text height</source>
-        <translation type="unfinished">Altura del texto</translation>
+        <translation>Texthöjd</translation>
     </message>
     <message>
         <source>Text placed along the arc: %1 characters, grouped.</source>
-        <translation type="unfinished">Texto colocado a lo largo del arco: %1 caracteres, agrupados.</translation>
+        <translation>Text placerad längs bågen: %1 tecken, grupperade.</translation>
     </message>
     <message>
         <source>Text reading direction: 0 left to right, 1 right to left</source>
-        <translation type="unfinished">Dirección de lectura del texto: 0 de izquierda a derecha, 1 de derecha a izquierda</translation>
+        <translation>Textens läsriktning: 0 från vänster till höger, 1 från höger till vänster</translation>
     </message>
     <message>
         <source>Text style</source>
-        <translation type="unfinished">Estilo de texto</translation>
+        <translation>Textstil</translation>
     </message>
     <message>
         <source>Text style &quot;%1&quot; not found.</source>
-        <translation type="unfinished">No se encuentra el estilo de texto &quot;%1&quot;.</translation>
+        <translation>Textstilen &quot;%1&quot; hittades inte.</translation>
     </message>
     <message>
         <source>Text styles at the command line: name, font, height, width factor and oblique angle.</source>
@@ -15332,83 +15332,83 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>Text styles:</source>
-        <translation type="unfinished">Estilos de texto:</translation>
+        <translation>Textstilar:</translation>
     </message>
     <message>
         <source>Text styles: &quot;Standard&quot;</source>
-        <translation type="unfinished">Estilos de texto: &quot;Standard&quot;</translation>
+        <translation>Textstilar: &quot;Standard&quot;</translation>
     </message>
     <message>
         <source>Text width factor %1.</source>
-        <translation type="unfinished">Factor de anchura del texto %1.</translation>
+        <translation>Textbreddsfaktor %1.</translation>
     </message>
     <message>
         <source>That block has no attributes.</source>
-        <translation type="unfinished">Ese bloque no tiene atributos.</translation>
+        <translation>Blocket saknar attribut.</translation>
     </message>
     <message>
         <source>That constraint cannot be between those objects: %1.</source>
-        <translation type="unfinished">Esa restricción no es posible entre esos objetos: %1.</translation>
+        <translation>Det villkoret kan inte tillämpas mellan dessa objekt: %1.</translation>
     </message>
     <message>
         <source>That dimension has no jog.</source>
-        <translation type="unfinished">Esa cota no tiene recodo.</translation>
+        <translation>Måttet har inget hopp.</translation>
     </message>
     <message>
         <source>That dimension is no longer there.</source>
-        <translation type="unfinished">Esa cota ya no existe.</translation>
+        <translation>Måttet finns inte längre där.</translation>
     </message>
     <message>
         <source>That entity has no length to divide.</source>
-        <translation type="unfinished">Esa entidad no tiene longitud que dividir.</translation>
+        <translation>Objektet saknar längd att dela.</translation>
     </message>
     <message>
         <source>That is not a table.</source>
-        <translation type="unfinished">Eso no es una tabla.</translation>
+        <translation>Det är ingen tabell.</translation>
     </message>
     <message>
         <source>That name is already in use, redefine it? [Yes/No] &lt;N&gt;: </source>
-        <translation type="unfinished">Ese nombre ya está en uso, ¿desea redefinirlo? [Sí/No] &lt;N&gt;: </translation>
+        <translation>Namnet används redan. Definiera om det? [Yes/No] &lt;N&gt;: </translation>
     </message>
     <message>
         <source>That name is not free.</source>
-        <translation type="unfinished">Ese nombre no está libre.</translation>
+        <translation>Namnet är inte ledigt.</translation>
     </message>
     <message>
         <source>That object has no coordinate system. Select a line, a curve, a text, a dimension or a block.</source>
-        <translation type="unfinished">Ese objeto no tiene sistema de coordenadas. Seleccione una línea, una curva, un texto, una cota o un bloque.</translation>
+        <translation>Objektet saknar koordinatsystem. Välj en linje, en kurva, en text, ett mått eller ett block.</translation>
     </message>
     <message>
         <source>That object is not in a group.</source>
-        <translation type="unfinished">Ese objeto no está en ningún grupo.</translation>
+        <translation>Objektet ingår inte i någon grupp.</translation>
     </message>
     <message>
         <source>That object is not one of the hatch&apos;s islands.</source>
-        <translation type="unfinished">Ese objeto no es una de las islas del sombreado.</translation>
+        <translation>Objektet är ingen av skrafferingens öar.</translation>
     </message>
     <message>
         <source>That option is for 3D drawings.</source>
-        <translation type="unfinished">Esa opción es para dibujos 3D.</translation>
+        <translation>Alternativet gäller 3D-ritningar.</translation>
     </message>
     <message>
         <source>That option is not available yet.</source>
-        <translation type="unfinished">Esa opción aún no está disponible.</translation>
+        <translation>Alternativet är ännu inte tillgängligt.</translation>
     </message>
     <message>
         <source>That option is not available yet: Edit vertex, convert to Polyline, Reverse and Undo are.</source>
-        <translation type="unfinished">Esa opción aún no está disponible: Editar vértice, convertir en polilínea, Invertir y Deshacer sí lo están.</translation>
+        <translation>Alternativet är ännu inte tillgängligt. Redigera hörnpunkt, konvertera till polylinje, Vänd och Ångra är tillgängliga.</translation>
     </message>
     <message>
         <source>That parameter does not take this action.</source>
-        <translation type="unfinished">Ese parámetro no admite esta acción.</translation>
+        <translation>Parametern tar inte den här åtgärden.</translation>
     </message>
     <message>
         <source>That viewport is locked (MVIEW Lock).</source>
-        <translation type="unfinished">Esa ventana gráfica está bloqueada (MVIEW Bloquear).</translation>
+        <translation>Visningsporten är låst (MVIEW Lock).</translation>
     </message>
     <message>
         <source>That would take more than 20000 copies: use a larger scale.</source>
-        <translation type="unfinished">Eso requeriría más de 20000 copias: use una escala mayor.</translation>
+        <translation>Det skulle kräva fler än 20 000 kopior. Använd en större skala.</translation>
     </message>
     <message>
         <source>Thaw every layer.</source>
@@ -15420,19 +15420,19 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The Block Editor is not open (BEDIT first).</source>
-        <translation type="unfinished">El Editor de bloques no está abierto (use BEDIT primero).</translation>
+        <translation>Blockredigeraren är inte öppen. Kör BEDIT först.</translation>
     </message>
     <message>
         <source>The Block Editor is open: BCLOSE closes it.</source>
-        <translation type="unfinished">El Editor de bloques está abierto: BCLOSE lo cierra.</translation>
+        <translation>Blockredigeraren är öppen. BCLOSE stänger den.</translation>
     </message>
     <message>
         <source>The Block Editor is open: BCLOSE it first.</source>
-        <translation type="unfinished">El Editor de bloques está abierto: ciérrelo primero con BCLOSE.</translation>
+        <translation>Blockredigeraren är öppen. Stäng den först med BCLOSE.</translation>
     </message>
     <message>
         <source>The DWG could not be opened: %1</source>
-        <translation type="unfinished">No se ha podido abrir el DWG: %1</translation>
+        <translation>DWG-filen kunde inte öppnas: %1</translation>
     </message>
     <message>
         <source>The Linetype Manager: the linetypes, the current one, the linetype scales, and Load... from a .lin file.</source>
@@ -15448,7 +15448,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The angle &quot;%1&quot; must be less than 180.</source>
-        <translation type="unfinished">El ángulo &quot;%1&quot; debe ser menor que 180.</translation>
+        <translation>Vinkeln &quot;%1&quot; måste vara mindre än 180.</translation>
     </message>
     <message>
         <source>The annotation scale: annotative text, dimensions and symbols are sized for it.</source>
@@ -15464,39 +15464,39 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The array would have more than %1 objects.</source>
-        <translation type="unfinished">La matriz tendría más de %1 objetos.</translation>
+        <translation>Matrisen skulle få fler än %1 objekt.</translation>
     </message>
     <message>
         <source>The block already has a visibility parameter.</source>
-        <translation type="unfinished">El bloque ya tiene un parámetro de visibilidad.</translation>
+        <translation>Blocket har redan en synlighetsparameter.</translation>
     </message>
     <message>
         <source>The block already has a visibility parameter: BVSTATE makes more states.</source>
-        <translation type="unfinished">El bloque ya tiene un parámetro de visibilidad: BVSTATE crea más estados.</translation>
+        <translation>Blocket har redan en synlighetsparameter. BVSTATE skapar fler tillstånd.</translation>
     </message>
     <message>
         <source>The block contains objects it cannot store. Remove or convert them before testing.</source>
-        <translation type="unfinished">El bloque contiene objetos que no puede almacenar. Elimínelos o conviértalos antes de probarlo.</translation>
+        <translation>Blocket innehåller objekt som det inte kan lagra. Ta bort eller konvertera dem före testet.</translation>
     </message>
     <message>
         <source>The block definition is no longer available.</source>
-        <translation type="unfinished">La definición del bloque ya no está disponible.</translation>
+        <translation>Blockdefinitionen är inte längre tillgänglig.</translation>
     </message>
     <message>
         <source>The block has no parameter to give an action (BPARAMETER first).</source>
-        <translation type="unfinished">El bloque no tiene ningún parámetro al que asignar una acción (use BPARAMETER primero).</translation>
+        <translation>Blocket saknar en parameter för åtgärden. Kör BPARAMETER först.</translation>
     </message>
     <message>
         <source>The block has no parameters.</source>
-        <translation type="unfinished">El bloque no tiene parámetros.</translation>
+        <translation>Blocket saknar parametrar.</translation>
     </message>
     <message>
         <source>The block has no size to fill with.</source>
-        <translation type="unfinished">El bloque no tiene un tamaño con el que rellenar.</translation>
+        <translation>Blocket saknar en storlek att fylla med.</translation>
     </message>
     <message>
         <source>The block has no visibility parameter (BPARAMETER Visibility first).</source>
-        <translation type="unfinished">El bloque no tiene parámetro de visibilidad (use primero BPARAMETER Visibilidad).</translation>
+        <translation>Blocket saknar synlighetsparameter. Kör BPARAMETER Visibility först.</translation>
     </message>
     <message>
         <source>The block&apos;s visibility states at the command line.</source>
@@ -15508,7 +15508,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The boundary must have an area and not cross itself.</source>
-        <translation type="unfinished">El contorno debe tener área y no cruzarse consigo mismo.</translation>
+        <translation>Gränsen måste ha en area och får inte korsa sig själv.</translation>
     </message>
     <message>
         <source>The calculator palette: a number pad, scientific functions and unit conversion.</source>
@@ -15516,11 +15516,11 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The clipboard&apos;s drawing could not be read.</source>
-        <translation type="unfinished">No se ha podido leer el dibujo del portapapeles.</translation>
+        <translation>Urklippets ritning kunde inte läsas.</translation>
     </message>
     <message>
         <source>The clipboard&apos;s drawing is empty.</source>
-        <translation type="unfinished">El dibujo del portapapeles está vacío.</translation>
+        <translation>Urklippets ritning är tom.</translation>
     </message>
     <message>
         <source>The colour new objects take, on the command line.</source>
@@ -15548,39 +15548,39 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The command reference: https://github.com/MusaCAD/MusaCAD/blob/main/docs/COMMANDS.md</source>
-        <translation type="unfinished">Referencia de comandos: https://github.com/MusaCAD/MusaCAD/blob/main/docs/COMMANDS.md</translation>
+        <translation>Kommandoreferensen: https://github.com/MusaCAD/MusaCAD/blob/main/docs/COMMANDS.md</translation>
     </message>
     <message>
         <source>The constraint was not added: it cannot be satisfied together with the others.</source>
-        <translation type="unfinished">No se ha añadido la restricción: no puede cumplirse junto con las demás.</translation>
+        <translation>Villkoret lades inte till. Det kan inte uppfyllas tillsammans med de andra.</translation>
     </message>
     <message>
         <source>The constraints could not be kept in this edit.</source>
-        <translation type="unfinished">No se han podido conservar las restricciones en esta edición.</translation>
+        <translation>Villkoren kunde inte behållas vid den här redigeringen.</translation>
     </message>
     <message>
         <source>The constraints were not added: they cannot be satisfied together with the others.</source>
-        <translation type="unfinished">No se han añadido las restricciones: no pueden cumplirse junto con las demás.</translation>
+        <translation>Villkoren lades inte till. De kan inte uppfyllas tillsammans med de andra.</translation>
     </message>
     <message>
         <source>The constraints were not deleted: %1</source>
-        <translation type="unfinished">No se han eliminado las restricciones: %1</translation>
+        <translation>Villkoren togs inte bort: %1</translation>
     </message>
     <message>
         <source>The corner is in line with the insertion point: a scale of 0.</source>
-        <translation type="unfinished">La esquina está alineada con el punto de inserción: escala 0.</translation>
+        <translation>Hörnet ligger i linje med insättningspunkten. Skalan blir 0.</translation>
     </message>
     <message>
         <source>The current layer cannot be deleted.</source>
-        <translation type="unfinished">No se puede suprimir la capa actual.</translation>
+        <translation>Det aktuella lagret kan inte tas bort.</translation>
     </message>
     <message>
         <source>The current layer cannot be frozen.</source>
-        <translation type="unfinished">No se puede inutilizar la capa actual.</translation>
+        <translation>Det aktuella lagret kan inte frysas.</translation>
     </message>
     <message>
         <source>The current layer cannot be merged.</source>
-        <translation type="unfinished">No se puede fusionar la capa actual.</translation>
+        <translation>Det aktuella lagret kan inte sammanfogas.</translation>
     </message>
     <message>
         <source>The current time, the drawing&apos;s creation and last-saved times, the total editing time and the elapsed timer.</source>
@@ -15588,11 +15588,11 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The current view is not available here.</source>
-        <translation type="unfinished">La vista actual no está disponible aquí.</translation>
+        <translation>Den aktuella vyn är inte tillgänglig här.</translation>
     </message>
     <message>
         <source>The current workspace cannot be deleted.</source>
-        <translation type="unfinished">No se puede suprimir el espacio de trabajo actual.</translation>
+        <translation>Den aktuella arbetsytan kan inte tas bort.</translation>
     </message>
     <message>
         <source>The current workspace.</source>
@@ -15600,7 +15600,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The dimension selected is not a linear, aligned, ordinate or angular dimension.</source>
-        <translation type="unfinished">La cota designada no es lineal, alineada, de coordenadas ni angular.</translation>
+        <translation>Det valda måttet är inte ett linjärt, justerat, ordinat- eller vinkelmått.</translation>
     </message>
     <message>
         <source>The distance OFFSET offers; a negative value offers Through.</source>
@@ -15608,31 +15608,31 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The drawing changed while the module worked. Nothing was changed.</source>
-        <translation type="unfinished">El dibujo ha cambiado mientras trabajaba el módulo. No se ha cambiado nada.</translation>
+        <translation>Ritningen ändrades medan modulen arbetade. Inget ändrades.</translation>
     </message>
     <message>
         <source>The drawing has no blocks.</source>
-        <translation type="unfinished">El dibujo no tiene bloques.</translation>
+        <translation>Ritningen saknar block.</translation>
     </message>
     <message>
         <source>The drawing has no hidden lines to remove; everything stays.</source>
-        <translation type="unfinished">El dibujo no tiene líneas ocultas que eliminar; todo se conserva.</translation>
+        <translation>Ritningen saknar dolda linjer att ta bort. Allt behålls.</translation>
     </message>
     <message>
         <source>The drawing has no object numbers left.</source>
-        <translation type="unfinished">Al dibujo no le quedan números de objeto.</translation>
+        <translation>Ritningen har inga lediga objektnummer.</translation>
     </message>
     <message>
         <source>The drawing is open read-only. Save it under another name.</source>
-        <translation type="unfinished">El dibujo está abierto como solo lectura. Guárdelo con otro nombre.</translation>
+        <translation>Ritningen är skrivskyddad. Spara den under ett annat namn.</translation>
     </message>
     <message>
         <source>The drawing is unsaved: the image is embedded so it stays with the drawing.</source>
-        <translation type="unfinished">El dibujo no está guardado: la imagen se incrusta para que permanezca con el dibujo.</translation>
+        <translation>Ritningen är inte sparad. Bilden bäddas in så att den följer med ritningen.</translation>
     </message>
     <message>
         <source>The drawing needs two blocks for one to replace the other.</source>
-        <translation type="unfinished">El dibujo necesita dos bloques para que uno sustituya al otro.</translation>
+        <translation>Ritningen behöver två block för att det ena ska kunna ersätta det andra.</translation>
     </message>
     <message>
         <source>The drawing seen from above, its extents in view.</source>
@@ -15652,7 +15652,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The drawing&apos;s own files are in that folder: choose another one.</source>
-        <translation type="unfinished">Los propios archivos del dibujo están en esa carpeta: elija otra.</translation>
+        <translation>Ritningens egna filer finns i den mappen. Välj en annan.</translation>
     </message>
     <message>
         <source>The drawing&apos;s properties: title, subject, author, keywords, comments and custom fields, with its statistics.</source>
@@ -15660,7 +15660,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The end point must lie past the start of the text.</source>
-        <translation type="unfinished">El punto final debe quedar más allá del inicio del texto.</translation>
+        <translation>Slutpunkten måste ligga efter textens början.</translation>
     </message>
     <message>
         <source>The fields a grip&apos;s stretch shows: 1 the resulting length, 2 the length change, 4 the absolute angle, 8 the angle change, 16 an arc&apos;s radius (31).</source>
@@ -15668,19 +15668,19 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The files are too large for one ZIP file: choose a folder.</source>
-        <translation type="unfinished">Los archivos son demasiado grandes para un solo ZIP: elija una carpeta.</translation>
+        <translation>Filerna är för stora för en enda ZIP-fil. Välj en mapp.</translation>
     </message>
     <message>
         <source>The graphics driver has no OpenGL 4.1, so Musa CAD is drawing with the software renderer. It works, but large drawings are slower; a current driver or a newer GPU brings the hardware back.</source>
-        <translation type="unfinished">El controlador gráfico no tiene OpenGL 4.1, así que Musa CAD dibuja con el renderizador por software. Funciona, pero los dibujos grandes van más lentos; un controlador actual o una GPU más nueva permiten volver a usar el hardware.</translation>
+        <translation>Grafikdrivrutinen saknar OpenGL 4.1, så Musa CAD ritar med programvarurenderaren. Det fungerar, men stora ritningar går långsammare. En aktuell drivrutin eller ett nyare grafikkort återställer hårdvarurenderingen.</translation>
     </message>
     <message>
         <source>The hatch has no boundary objects to go behind or in front of.</source>
-        <translation type="unfinished">El sombreado no tiene objetos de contorno detrás o delante de los cuales colocarse.</translation>
+        <translation>Skrafferingen saknar gränsobjekt att placera bakom eller framför.</translation>
     </message>
     <message>
         <source>The hatch has no islands that style leaves out.</source>
-        <translation type="unfinished">El sombreado no tiene islas que ese estilo omita.</translation>
+        <translation>Skrafferingen saknar öar som den stilen utelämnar.</translation>
     </message>
     <message>
         <source>The height TEXT offers for new text.</source>
@@ -15688,7 +15688,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The image is outside the drawing&apos;s folder: embedding it instead.</source>
-        <translation type="unfinished">La imagen está fuera de la carpeta del dibujo: se incrustará.</translation>
+        <translation>Bilden ligger utanför ritningens mapp. Bäddar in den i stället.</translation>
     </message>
     <message>
         <source>The isometric plane: Left, Top or Right (F5 cycles them).</source>
@@ -15696,7 +15696,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The items would go more than once around.</source>
-        <translation type="unfinished">Los elementos darían más de una vuelta.</translation>
+        <translation>Objekten skulle gå mer än ett varv runt.</translation>
     </message>
     <message>
         <source>The layer new dimensions go on; . for the current layer.</source>
@@ -15704,7 +15704,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The lines have no length.</source>
-        <translation type="unfinished">Las líneas no tienen longitud.</translation>
+        <translation>Linjerna saknar längd.</translation>
     </message>
     <message>
         <source>The linetype new objects take.</source>
@@ -15728,11 +15728,11 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The maximum must be at least the minimum length.</source>
-        <translation type="unfinished">El máximo debe ser como mínimo igual a la longitud mínima.</translation>
+        <translation>Maximum måste vara minst lika stort som minimilängden.</translation>
     </message>
     <message>
         <source>The maximum must not be less than the minimum.</source>
-        <translation type="unfinished">El máximo no debe ser menor que el mínimo.</translation>
+        <translation>Maximum får inte vara mindre än minimum.</translation>
     </message>
     <message>
         <source>The minutes between automatic saves of the drawings with unsaved changes (0 to 600; 0: off).</source>
@@ -15740,51 +15740,51 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The mirror line needs two different points.</source>
-        <translation type="unfinished">La línea de simetría necesita dos puntos distintos.</translation>
+        <translation>Spegellinjen behöver två olika punkter.</translation>
     </message>
     <message>
         <source>The module drew nothing.</source>
-        <translation type="unfinished">El módulo no ha dibujado nada.</translation>
+        <translation>Modulen ritade inget.</translation>
     </message>
     <message>
         <source>The module&apos;s objects could not be read.</source>
-        <translation type="unfinished">No se han podido leer los objetos del módulo.</translation>
+        <translation>Modulens objekt kunde inte läsas.</translation>
     </message>
     <message>
         <source>The multileaders selected have different blocks.</source>
-        <translation type="unfinished">Las directrices múltiples designadas tienen bloques distintos.</translation>
+        <translation>De valda multihänvisningarna har olika block.</translation>
     </message>
     <message>
         <source>The multilines meet at the corner (they are drawn differently: not joined into one).</source>
-        <translation type="unfinished">Las líneas múltiples se encuentran en la esquina (se dibujan de forma distinta: no se han unido en una).</translation>
+        <translation>Flerradslinjerna möts i hörnet. De ritas olika och sammanfogas inte till en enda.</translation>
     </message>
     <message>
         <source>The name &quot;%1&quot; is used already.</source>
-        <translation type="unfinished">El nombre &quot;%1&quot; ya se está usando.</translation>
+        <translation>Namnet &quot;%1&quot; används redan.</translation>
     </message>
     <message>
         <source>The object must be a line, circle, arc, construction line or polyline. Circle does not exist.</source>
-        <translation type="unfinished">El objeto debe ser una línea, un círculo, un arco, una línea auxiliar o una polilínea. El círculo no existe.</translation>
+        <translation>Objektet måste vara en linje, cirkel, båge, konstruktionslinje eller polylinje. Cirkeln finns inte.</translation>
     </message>
     <message>
         <source>The object selected is not a hatch.</source>
-        <translation type="unfinished">El objeto designado no es un sombreado.</translation>
+        <translation>Det valda objektet är ingen skraffering.</translation>
     </message>
     <message>
         <source>The object selected is not a multileader.</source>
-        <translation type="unfinished">El objeto designado no es una directriz múltiple.</translation>
+        <translation>Det valda objektet är ingen multihänvisning.</translation>
     </message>
     <message>
         <source>The object selected is not a spline.</source>
-        <translation type="unfinished">El objeto designado no es una spline.</translation>
+        <translation>Det valda objektet är ingen spline.</translation>
     </message>
     <message>
         <source>The object selected is not an arc.</source>
-        <translation type="unfinished">El objeto designado no es un arco.</translation>
+        <translation>Det valda objektet är ingen båge.</translation>
     </message>
     <message>
         <source>The offset puts the text past the arc&apos;s centre.</source>
-        <translation type="unfinished">El desfase coloca el texto más allá del centro del arco.</translation>
+        <translation>Förskjutningen placerar texten förbi bågens mittpunkt.</translation>
     </message>
     <message>
         <source>The pick aperture in pixels (0 to 50).</source>
@@ -15792,11 +15792,11 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The plot style table %1 is missing or cannot be read. The colors plot as they are.</source>
-        <translation type="unfinished">La tabla de estilos de trazado %1 falta o no se puede leer. Los colores se trazan tal como son.</translation>
+        <translation>Plottningsstilstabellen %1 saknas eller kan inte läsas. Färgerna plottas som de är.</translation>
     </message>
     <message>
         <source>The plot style table is damaged.</source>
-        <translation type="unfinished">La tabla de estilos de trazado está dañada.</translation>
+        <translation>Plottningsstilstabellen är skadad.</translation>
     </message>
     <message>
         <source>The point display mode and size (PDMODE and PDSIZE).</source>
@@ -15804,7 +15804,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The point is the origin. Specify another one.</source>
-        <translation type="unfinished">El punto es el origen. Precise otro.</translation>
+        <translation>Punkten är origo. Ange en annan.</translation>
     </message>
     <message>
         <source>The polar tracking increment angle, in degrees.</source>
@@ -15816,7 +15816,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The radius must be greater than zero.</source>
-        <translation type="unfinished">El radio debe ser mayor que cero.</translation>
+        <translation>Radien måste vara större än noll.</translation>
     </message>
     <message>
         <source>The running object snaps as a bit sum (1 END, 2 MID, 4 CEN, 8 NOD, 16 QUA, 32 INT, ...).</source>
@@ -15824,11 +15824,11 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The selected viewports do not form a rectangle.</source>
-        <translation type="unfinished">Las ventanas gráficas designadas no forman un rectángulo.</translation>
+        <translation>De valda visningsportarna bildar ingen rektangel.</translation>
     </message>
     <message>
         <source>The selection has no finite extents to zoom to.</source>
-        <translation type="unfinished">La selección no tiene una extensión finita a la que hacer zoom.</translation>
+        <translation>Markeringen har ingen ändlig utsträckning att zooma till.</translation>
     </message>
     <message>
         <source>The size of a grip, in pixels from its centre to its edge (1 to 255).</source>
@@ -15844,7 +15844,7 @@ Diameter = %2</translation>
     </message>
     <message>
         <source>The spline could not be converted.</source>
-        <translation type="unfinished">No se ha podido convertir la spline.</translation>
+        <translation>Splinen kunde inte konverteras.</translation>
     </message>
     <message>
         <source>The straight pieces a segment of a spline-fit polyline is drawn with (PEDIT Spline).</source>
@@ -20005,7 +20005,7 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     </message>
     <message>
         <source>The drawing has no blocks.</source>
-        <translation type="unfinished">El dibujo no tiene bloques.</translation>
+        <translation>Ritningen saknar block.</translation>
     </message>
     <message>
         <source>Block to edit:</source>
