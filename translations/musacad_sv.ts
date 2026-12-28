@@ -3177,7 +3177,7 @@ tillstånd</translation>
     <message>
         <source>English</source>
         <extracomment>The name of this language, in the language itself: &quot;Français&quot;, &quot;Deutsch&quot;. The list of languages shows it.</extracomment>
-        <translation>Engelska</translation>
+        <translation>Svenska</translation>
     </message>
 </context>
 <context>
@@ -16838,7 +16838,7 @@ Hyperlänkbas: %6</translation>
     </message>
     <message>
         <source>[file not found: %1]</source>
-        <translation>Filen hittades inte: %1</translation>
+        <translation>[Filen hittades inte: %1]</translation>
     </message>
     <message>
         <source>&quot;%1&quot; belongs to a dimension: erase the dimension to delete it.</source>
