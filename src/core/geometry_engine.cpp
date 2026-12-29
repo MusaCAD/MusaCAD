@@ -6738,7 +6738,11 @@ void GeometryEngine::apply_module_edit(const ModuleEditCommand& c) {
         report("Another drawing is in front now. Nothing was changed.");
         return;
     }
-    for (const EntityHandle h : c.erase) {
+    std::vector<EntityHandle> touched = c.erase;
+    for (const ModuleEditCommand::Dimension& d : c.dimensions) {
+        touched.push_back(d.handle);
+    }
+    for (const EntityHandle h : touched) {
         const EntityProps* p = store_.is_valid(h) ? store_.props(h) : nullptr;
         if (p == nullptr) {
             report("The drawing changed while the module worked. Nothing was changed.");
@@ -6758,6 +6762,21 @@ void GeometryEngine::apply_module_edit(const ModuleEditCommand& c) {
             }
             return; // it has said why
         }
+    }
+    for (const ModuleEditCommand::Dimension& d : c.dimensions) {
+        Command original = store_.is_valid(d.handle) ? capture_entity(d.handle) : Command{};
+        const auto* before = std::get_if<AddDimensionCommand>(&original);
+        if (before == nullptr) {
+            continue; // named twice
+        }
+        AddDimensionCommand after = *before;
+        after.text_override = d.text.value_or(after.text_override);
+        after.tol = d.tolerance.value_or(after.tol);
+        sel_remove(d.handle);
+        remove_indexed(d.handle);
+        push_erase_item(c.group, d.handle, std::move(original));
+        const Command changed{std::move(after)};
+        push_create_item(c.group, create_indexed(changed), changed);
     }
     for (const EntityHandle h : c.erase) {
         if (!store_.is_valid(h)) {

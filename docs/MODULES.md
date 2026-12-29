@@ -97,6 +97,7 @@ Each of these waits for the user. Esc ends the command. Enter alone gives the de
 | `ask.number(prompt, default)` | A number |
 | `ask.text(prompt, default)` | A text |
 | `ask.choice(prompt, {"Round", "Square"}, default)` | One of the choices |
+| `ask.object(prompt, {"dimension"})` | The object of the open drawing under the pick box, of the kinds given or any kind; the point; and `cad.current()`. Without an object when nothing is there, and `nil` for Enter |
 | `ask.form(title, fields, draw)` | A window of fields; the values by their keys, or `nil` when cancelled |
 
 A form's field is `{key = "width", label = "Width", type = "number", default = 40}`. The type is
@@ -123,21 +124,29 @@ A point is `{x, y}` or `{x = 1, y = 2}`. Angles are in radians, counter-clockwis
 | `d:polyline(points, {closed = true, bulges = {...}, width = 0.5})` | `widths = {{0, 2}, ...}` gives each segment its width at the start and at the end, for an arrow head |
 | `d:ellipse(center, major, ratio, from, to)` | `major` is the long axis as a vector |
 | `d:text(p, text, {height = 2.5, angle = 0})` | |
-| `d:linear_dimension(a, b, line)`, `d:aligned_dimension(a, b, line)` | `line` is a point the dimension line goes through |
+| `d:linear_dimension(a, b, line, {text = "<> H7", tolerance = "symmetric", upper = 0.1, lower = 0})` | Also `d:aligned_dimension`. `line` is a point the dimension line goes through. `<>` in the text is the measurement. The tolerance is `none`, `symmetric`, `limits`, `basic`, `reference` or `deviation`; a text of its own shows instead of `symmetric`, `limits` and `deviation` |
+| `d:hatch(objects, {pattern = "ANSI31", scale = 1, angle = 0})` | Inside closed objects, the outermost first. `SOLID` fills |
 | `d:add_layer(name, 0xFF0000)`, `d:set_layer(name)` | |
 | `d:attribute(p, tag, value, {height = 2.5, prompt = "...", hidden = false, align = "left"})` | For a block. `align` is `left`, `center`, `right` or `middle` |
 | `d:block(name, objects, base)` | The objects become the block |
 | `d:insert(name, p, {scale = 1, angle = 0, attributes = {TAG = "value"}})` | |
 | `d:join(objects)`, `d:group(name, objects)`, `d:objects()` | |
 
-Each drawing function gives an object. It has `layer`, `color` and `linetype` to read and set, `text`,
-`length` and `type` to read, and `bounds()`, `move(dx, dy)`, `rotate(angle, about)`,
+Each drawing function gives an object. It has `layer`, `color`, `linetype` and `lineweight` (in mm,
+or `"ByLayer"`) to read and set, `text`, `length` and `type` to read, `geometry`, a table of what it is
+made of (below), and `bounds()`, `move(dx, dy)`, `rotate(angle, about)`,
 `scale(factor, about)`, `reverse()`, `copy(dx, dy)`, `offset(distance)`, `delete()` and
 `attribute(tag, value)`. A block reference also has `position`, `angle`, `scale_factor`,
 `block`, the name of its block, and `attributes()`, a table of all its values by tag.
 
-`cad.text_width(text, height)` is the length of a text, and `cad.echo(text)` and `print` write a line
-in the command line.
+`geometry` has `kind`: `point`, `line`, `circle`, `arc`, `ellipse`, `polyline`, `text`, `dimension`,
+`block` or `other`, and what that kind has: `a` and `b` for a line; `center` and `radius`, and `from`
+and `to` for an arc; `points`, `bulges` and `closed` for a polyline; `position`, `height` and `angle` for
+a text; for a dimension its `type`, `a`, `b`, `line`, `measurement`, `text`, `prefix`, `suffix`,
+`tolerance`, `upper` and `lower`.
+
+`cad.text_width(text, height)` is the length of a text, `cad.today()` today's date as `2026-12-31`,
+and `cad.echo(text)` and `print` write a line in the command line.
 
 A drawing keeps one block of each name. When a block of the same name is there already, the one in
 the drawing stays, so give blocks that differ different names.
@@ -152,7 +161,9 @@ above, and:
 | `d:references("BALLOON_*")` | The references to a block, or to all whose names begin so |
 | `d:block_counts(space)` | How many references there are to each block, by its name: `{BOLT = 8}`. In the space named, or in the whole drawing. The items of an array are counted, and a dynamic block under its own name; blocks inside other blocks are not |
 | `d:space()` | The open space: `Model` or the layout's name. Each object has its `space` too |
+| `d:nearest(p, {"line", "circle"})` | The object nearest to a point in the open space, of the kinds given or any kind, and how far it is |
 | `cad.erase(objects)` | Nothing. Takes objects of `cad.current()` out of the drawing |
+| `cad.set_dimension(e, {text = "<> H7", tolerance = "deviation", upper = 0.021, lower = 0})` | Nothing. Gives a dimension of `cad.current()` another text or tolerance; what is not given stays. Needs `draw` and `erase` |
 
 ```lua
 local d = cad.current()

@@ -71,6 +71,14 @@ function reads.scale_factor(e) local _, _, s = host.reference(e.drawing.doc, e.i
 function reads.angle(e) local _, _, _, a = host.reference(e.drawing.doc, e.id) return a end
 --- The name of a reference's block; for an array, of the block it repeats. "" when it has none.
 function reads.block(e) return host.block_name(e.drawing.doc, e.id) end
+--- What the object is made of, as a table: its kind and points, radius and so on.
+function reads.geometry(e) return host.geometry(e.drawing.doc, e.id) end
+--- Its own lineweight in millimetres, or "ByLayer".
+function reads.lineweight(e) return host.lineweight(e.drawing.doc, e.id) end
+function writes.lineweight(e, v)
+    if open[e.drawing.doc] then error("the open drawing cannot be changed this way: use cad.place and cad.erase", 3) end
+    host.set_lineweight(e.drawing.doc, e.id, v)
+end
 function writes.layer(e, v) ok(mc.set_layer(e.drawing.doc, e.id, v)) end
 function writes.linetype(e, v) ok(mc.set_linetype(e.drawing.doc, e.id, v)) end
 function writes.color(e, v) ok(mc.set_color(e.drawing.doc, e.id, v)) end
@@ -156,17 +164,25 @@ function Drawing:text(p, s, options)
     local x, y = xy(p)
     return entity(self, mc.add_text(self.doc, x, y, options.height or 2.5, options.angle or 0, tostring(s)))
 end
-function Drawing:linear_dimension(a, b, line)
+local function dimension(self, kind, a, b, line, options)
+    if open[self.doc] then error("the open drawing cannot be changed this way: use cad.place and cad.erase", 3) end
+    options = options or {}
     local x1, y1 = xy(a)
     local x2, y2 = xy(b)
     local x, y = xy(line)
-    return entity(self, mc.add_linear_dimension(self.doc, x1, y1, x2, y2, x, y))
+    return entity(self, host.add_dimension(self.doc, kind, x1, y1, x2, y2, x, y, options.text or "", options.tolerance or "none",
+                                           options.upper, options.lower))
 end
-function Drawing:aligned_dimension(a, b, line)
-    local x1, y1 = xy(a)
-    local x2, y2 = xy(b)
-    local x, y = xy(line)
-    return entity(self, mc.add_aligned_dimension(self.doc, x1, y1, x2, y2, x, y))
+--- The text may have <> in it for what is measured. The tolerance is none, symmetric, limits, basic,
+--- reference or deviation, with an upper and a lower value.
+function Drawing:linear_dimension(a, b, line, options) return dimension(self, "linear", a, b, line, options) end
+function Drawing:aligned_dimension(a, b, line, options) return dimension(self, "aligned", a, b, line, options) end
+--- A hatch inside closed objects, the outermost first.
+function Drawing:hatch(outline, options)
+    if open[self.doc] then error("the open drawing cannot be changed this way: use cad.place and cad.erase", 2) end
+    options = options or {}
+    if getmetatable(outline) == Entity then outline = {outline} end
+    return entity(self, host.add_hatch(self.doc, ids(outline), options.pattern or "ANSI31", options.scale or 1, options.angle or 0))
 end
 function Drawing:attribute(p, tag, value, options)
     options = options or {}
@@ -204,6 +220,13 @@ end
 --- How many references there are to each block, by its name, in the whole drawing or in one space.
 --- The items of an array count too; the blocks inside other blocks do not.
 function Drawing:block_counts(space) return host.block_counts(self.doc, space) end
+--- The object of the open space nearest to a point, and how far it is; only of some kinds when they
+--- are given: {"line", "circle"}. nil when there is none.
+function Drawing:nearest(p, kinds)
+    local x, y = xy(p)
+    local id, distance = host.nearest(self.doc, x, y, kinds)
+    if id then return entity(self, id), distance end
+end
 --- The space that is open, "Model" or a layout's name.
 function Drawing:space() return host.space(self.doc) end
 Drawing.__metatable = false
@@ -234,6 +257,14 @@ function cad.erase(objects)
         host.erase(e.drawing.doc, e.id)
     end
 end
+--- Gives a dimension of cad.current() another text or tolerance: {text = "<> H7", tolerance = "deviation",
+--- upper = 0.021, lower = 0}. What is not given stays.
+function cad.set_dimension(e, options)
+    if getmetatable(e) ~= Entity or not open[e.drawing.doc] then error("a dimension of cad.current() is needed", 2) end
+    host.set_dimension(e.drawing.doc, e.id, options.text, options.tolerance, options.upper, options.lower)
+end
+--- Today's date, as 2026-12-31.
+function cad.today() return host.today() end
 --- Writes a line in the command line.
 function cad.echo(text) host.echo(tostring(text)) end
 
@@ -244,6 +275,16 @@ function ask.point(prompt, options)
     if options.from then from = {xy(options.from)} end
     local x, y = host.ask("point", prompt, from and from[1], from and from[2], options.preview and options.preview.doc)
     if x then return {x = x, y = y} end
+end
+--- An object of the open drawing: the one the user picks, that point, and the drawing. Only of some
+--- kinds when they are given. No object when none is under the pick box.
+function ask.object(prompt, kinds)
+    local x, y, reach = host.ask("point", prompt)
+    if not x then return end
+    local at, d = {x = x, y = y}, cad.current()
+    local e, distance = d:nearest(at, kinds)
+    if e and (reach <= 0 or distance <= reach) then return e, at, d end
+    return nil, at, d
 end
 function ask.number(prompt, default) return host.ask("number", prompt, default) end
 function ask.text(prompt, default) return host.ask("text", prompt, default) end

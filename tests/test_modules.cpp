@@ -96,7 +96,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 13);
+    CHECK(m.commands.size() == 15);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 1);
@@ -365,6 +365,61 @@ TEST_CASE("A script draws filled shapes", "[modules]") {
     REQUIRE(def->content.polylines.size() == 2);
     CHECK(def->content.polylines[0].widths == std::vector<double>{2, 2, 2, 2});
     CHECK(def->content.polylines[1].widths == std::vector<double>{0, 2, 0, 0, 0, 0});
+}
+
+TEST_CASE("A script reads what an object is made of and changes a dimension", "[modules]") {
+    Program p;
+    p.proc.set_pick_radius(1.0);
+    p.type({"DIMLINEAR", "0,0", "25,0", "12,10"});
+    p.type({"DEMOFIT", "12,10"});
+    CHECK(p.out.said("dimension linear 25 [] at 12,10"));
+    CHECK(p.out.said("no circle"));
+    const auto dimension = [&p]() {
+        const core::GeometryStore s = p.now();
+        std::pair<std::string, core::DimTolerance> found;
+        for (std::uint32_t i = 0; i < s.dimensions().slot_count(); ++i) {
+            if (s.dimensions().alive(i)) {
+                const core::DimData& d = s.dimensions().data()[i];
+                found = {std::string(s.dim_text_parts(d).text_override), d.tol};
+            }
+        }
+        return found;
+    };
+    const auto [text, tol] = dimension();
+    CHECK(text == "<> H7");
+    CHECK(tol.mode == core::TolMode::Deviation);
+    CHECK(std::abs(tol.upper - 0.021) < 1e-12);
+    p.type({"U"});
+    CHECK(dimension().first.empty()); // one step back
+    p.type({"DEMOFIT", "500,500"});
+    CHECK(p.out.said("nothing there"));
+}
+
+TEST_CASE("A script draws hatches, and dimensions with their text and tolerance", "[modules]") {
+    Program p;
+    p.type({"DEMOSHAPES"});
+    CHECK(p.out.said("circle 20,20 r10; line 0.35"));
+    CHECK(p.out.said("no such pattern"));
+    CHECK(p.out.said("no such tolerance"));
+    CHECK(p.out.said("a date"));
+    const core::GeometryStore s = p.now();
+    CHECK(s.hatches().live_count() == 1);
+    REQUIRE(s.dimensions().live_count() == 1);
+    for (std::uint32_t i = 0; i < s.dimensions().slot_count(); ++i) {
+        if (s.dimensions().alive(i)) {
+            const core::DimData& d = s.dimensions().data()[i];
+            CHECK(s.dim_text_parts(d).text_override == "<> h6");
+            CHECK(d.tol.mode == core::TolMode::Symmetric);
+        }
+    }
+    bool heavy = false;
+    for (std::uint32_t i = 0; i < s.lines().slot_count(); ++i) {
+        if (s.lines().alive(i)) {
+            const core::EntityProps& e = s.lines().data()[i].props;
+            heavy = heavy || (e.lineweight == 35 && (e.flags & core::EntityProps::kLineweightByLayer) == 0);
+        }
+    }
+    CHECK(heavy);
 }
 
 TEST_CASE("A module cannot bring in a drawing that names other files", "[modules]") {

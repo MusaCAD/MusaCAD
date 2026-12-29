@@ -1551,10 +1551,17 @@ struct PasteDocumentCommand {
 /// All that one run of a module changes, sent when the run has ended well: every part of it is
 /// done, as one undo step, or none is.
 struct ModuleEditCommand {
+    /// A dimension's text and tolerance anew; what is not given stays.
+    struct Dimension {
+        EntityHandle handle{};
+        std::optional<std::string> text;
+        std::optional<DimTolerance> tolerance;
+    };
     std::vector<PasteDocumentCommand> place;
     std::vector<EntityHandle> erase;
     std::uint64_t document = 0; ///< the drawing `erase` is about; 0: whichever is in front
     std::uint64_t group = 0;
+    std::vector<Dimension> dimensions;
 };
 /// PASTECLIP's placement: the clip's objects drawn at `at` (by its base) until the paste,
 /// or no longer (`active` false). A rubber band only; the drawing is not touched.
