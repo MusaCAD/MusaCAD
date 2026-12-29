@@ -48,6 +48,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - The Plot window keeps a paper size it does not know, instead of changing it to A4.
 - Musa CAD no longer crashes when the cursor passes a place where an object was erased or moved away.
   It could happen after a block with attributes was exploded and its parts were edited.
+- Saving a layer state under a name that is already taken replaces it, instead of crashing Musa CAD
+  (#252).
 
 ## 0.12.0 - 2026-12-27
 
