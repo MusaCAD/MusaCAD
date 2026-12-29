@@ -137,6 +137,9 @@ TEST_CASE("LAYERSTATE saves, restores, renames and deletes named layer states, k
     REQUIRE_FALSE(engine.snapshot().layers[1].locked);
     engine.submit(LayerStateCommand{LS::Rename, "Plan", "Ground floor"});
     REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Layer state renamed to \"Ground floor\"."; }));
+    // Saving under a name that is taken replaces that state and keeps its spelling (this crashed).
+    engine.submit(LayerStateCommand{LS::Save, "ground FLOOR", {}});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Layer state \"Ground floor\" replaced."; }));
     engine.submit(LayerStateCommand{LS::Save, "Second", {}});
     engine.submit(LayerStateCommand{LS::Restore, "Nope", {}});
     REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Cannot find layer state \"Nope\"."; }));

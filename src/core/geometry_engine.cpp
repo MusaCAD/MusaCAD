@@ -20217,13 +20217,16 @@ void GeometryEngine::apply_layer_state(const LayerStateCommand& c) {
         const bool replaced = it != states.end();
         if (replaced) {
             st.name = it->name;
+        }
+        const std::string name = st.name;
+        if (replaced) {
             *it = std::move(st);
         } else {
             states.push_back(std::move(st));
         }
         store_.set_layer_states(std::move(states));
         dirty_ = true;
-        report("Layer state " + quote(replaced ? find(c.name)->name : c.name) + (replaced ? " replaced." : " saved."));
+        report("Layer state " + quote(name) + (replaced ? " replaced." : " saved."));
         return;
     }
     case Op::Restore: {
