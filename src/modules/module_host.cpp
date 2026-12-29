@@ -8,6 +8,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
+#include <ctime>
 #include <fstream>
 #include <functional>
 #include <iterator>
@@ -26,7 +27,9 @@
 #include "musacad.h"
 #include "musacad/command/commands.hpp"
 #include "musacad/command/coordinate.hpp"
+#include "musacad/core/dimension.hpp"
 #include "musacad/core/dynamic_block.hpp"
+#include "musacad/core/hatch_pattern.hpp"
 #include "musacad/core/io/document.hpp"
 #include "musacad/core/io/external_files.hpp"
 #include "musacad/core/io/native_format.hpp"
@@ -44,6 +47,8 @@ namespace {
 using Clock = std::chrono::steady_clock;
 
 constexpr const char* kDocType = "musacad.drawing";
+/// The names scripts have for the kinds of tolerance, in the order of core::TolMode.
+constexpr const char* kTolerances[] = {"none", "symmetric", "limits", "basic", "reference", "deviation", nullptr};
 constexpr std::size_t kLargestScript = std::size_t{4} << 20;
 constexpr std::size_t kLargestPreview = 20000; ///< points
 
@@ -65,6 +70,7 @@ struct Request {
 /// What the user gave; all empty for nothing.
 struct Answer {
     std::optional<core::Vec2> point;
+    double reach = 0.0; ///< with a point: how far from it an object counts as picked
     std::optional<double> number;
     std::optional<std::string> text;
     std::optional<std::vector<command::FormField>> fields;
@@ -649,6 +655,308 @@ int host_add_attribute(lua_State* L) {
     return 1;
 }
 
+void set_number(lua_State* L, const char* key, double v) {
+    lua_pushnumber(L, v);
+    lua_setfield(L, -2, key);
+}
+void push_point(lua_State* L, core::Vec2 p) {
+    lua_createtable(L, 0, 2);
+    set_number(L, "x", p.x);
+    set_number(L, "y", p.y);
+}
+void set_point(lua_State* L, const char* key, core::Vec2 p) {
+    push_point(L, p);
+    lua_setfield(L, -2, key);
+}
+void set_text(lua_State* L, const char* key, std::string_view s) {
+    lua_pushlstring(L, s.data(), s.size());
+    lua_setfield(L, -2, key);
+}
+
+core::EntityHandle entity_at(lua_State* L, int i) {
+    const core::EntityHandle h = mc_handle_of(argument<mc_entity>(L, i));
+    if (h.is_null() || !doc_at(L, 1)->store.is_valid(h)) {
+        luaL_error(L, "there is no such object");
+    }
+    return h;
+}
+
+/// The name a script has for a kind of object; "other" for what it cannot take apart.
+const char* kind_name(core::EntityKind k) {
+    switch (k) {
+    case core::EntityKind::Point: return "point";
+    case core::EntityKind::Line: return "line";
+    case core::EntityKind::Circle: return "circle";
+    case core::EntityKind::Arc: return "arc";
+    case core::EntityKind::Ellipse: return "ellipse";
+    case core::EntityKind::Polyline: return "polyline";
+    case core::EntityKind::Text:
+    case core::EntityKind::MText: return "text";
+    case core::EntityKind::Dimension: return "dimension";
+    case core::EntityKind::Insert: return "block";
+    default: return "other";
+    }
+}
+
+/// What an object is made of, as a table; `kind` says which of the fields there are.
+int host_geometry(lua_State* L) {
+    const core::GeometryStore& s = doc_at(L, 1)->store;
+    const core::EntityHandle h = entity_at(L, 2);
+    lua_newtable(L);
+    set_text(L, "kind", kind_name(h.kind));
+    switch (h.kind) {
+    case core::EntityKind::Point: set_point(L, "position", s.point(h)->p); break;
+    case core::EntityKind::Line:
+        set_point(L, "a", s.line(h)->a);
+        set_point(L, "b", s.line(h)->b);
+        break;
+    case core::EntityKind::Circle:
+        set_point(L, "center", s.circle(h)->center);
+        set_number(L, "radius", s.circle(h)->radius);
+        break;
+    case core::EntityKind::Arc: {
+        const core::ArcData& a = *s.arc(h);
+        set_point(L, "center", a.center);
+        set_number(L, "radius", a.radius);
+        set_number(L, "from", a.start_angle);
+        set_number(L, "to", a.end_angle);
+        break;
+    }
+    case core::EntityKind::Ellipse: {
+        const core::EllipseData& e = *s.ellipse(h);
+        set_point(L, "center", e.center);
+        set_point(L, "major", e.major);
+        set_number(L, "ratio", e.ratio);
+        set_number(L, "from", e.start);
+        set_number(L, "to", e.end);
+        break;
+    }
+    case core::EntityKind::Polyline: {
+        const core::PolylineData& p = *s.polyline(h);
+        lua_Integer n = 0;
+        lua_newtable(L);
+        for (const core::Vec2 v : s.vertices_of(p)) {
+            push_point(L, v);
+            lua_rawseti(L, -2, ++n);
+        }
+        lua_setfield(L, -2, "points");
+        const auto bulges = s.bulges_of(p);
+        lua_newtable(L);
+        for (lua_Integer i = 0; i < n; ++i) {
+            lua_pushnumber(L, static_cast<std::size_t>(i) < bulges.size() ? bulges[static_cast<std::size_t>(i)] : 0.0);
+            lua_rawseti(L, -2, i + 1);
+        }
+        lua_setfield(L, -2, "bulges");
+        lua_pushboolean(L, p.closed ? 1 : 0);
+        lua_setfield(L, -2, "closed");
+        break;
+    }
+    case core::EntityKind::Text:
+    case core::EntityKind::MText: {
+        if (h.kind == core::EntityKind::Text) {
+            const core::TextData& t = *s.text(h);
+            set_point(L, "position", t.pos);
+            set_number(L, "height", t.height);
+            set_number(L, "angle", t.rotation);
+        } else {
+            const core::MTextBlock& t = s.mtext(h)->text;
+            set_point(L, "position", t.pos);
+            set_number(L, "height", t.height);
+            set_number(L, "angle", t.rotation);
+        }
+        break;
+    }
+    case core::EntityKind::Dimension: {
+        static constexpr const char* kTypes[] = {"linear", "aligned", "radius", "diameter", "angular", "ordinate", "jogged", "arc"};
+        const core::DimData& d = *s.dimension(h);
+        const core::DimTextParts parts = s.dim_text_parts(d);
+        set_text(L, "type", kTypes[static_cast<std::size_t>(d.type)]);
+        set_point(L, "a", d.a);
+        set_point(L, "b", d.b);
+        set_point(L, "line", d.line_pt);
+        set_number(L, "measurement", core::dim_measure(d));
+        set_text(L, "prefix", parts.prefix);
+        set_text(L, "suffix", parts.suffix);
+        set_text(L, "text", parts.text_override);
+        set_text(L, "tolerance", kTolerances[static_cast<std::size_t>(d.tol.mode)]);
+        set_number(L, "upper", d.tol.upper);
+        set_number(L, "lower", d.tol.lower);
+        break;
+    }
+    case core::EntityKind::Insert: set_point(L, "position", s.insert(h)->pos); break;
+    default: break;
+    }
+    return 1;
+}
+
+/// The object nearest to a point in the open space, of the kinds in the table at 4 when there is
+/// one, and how far it is. Nothing when there is none.
+int host_nearest(lua_State* L) {
+    const core::GeometryStore& s = doc_at(L, 1)->store;
+    const core::Vec2 at{luaL_checknumber(L, 2), luaL_checknumber(L, 3)};
+    std::uint32_t wanted = 0;
+    if (!lua_isnoneornil(L, 4)) {
+        luaL_checktype(L, 4, LUA_TTABLE);
+        const lua_Unsigned n = lua_rawlen(L, 4);
+        for (lua_Unsigned k = 1; k <= n; ++k) {
+            lua_rawgeti(L, 4, static_cast<lua_Integer>(k));
+            const std::string_view name = luaL_checkstring(L, -1);
+            std::uint32_t found = 0;
+            for (int kind = 0; kind <= static_cast<int>(core::EntityKind::MLine); ++kind) {
+                found |= name == kind_name(static_cast<core::EntityKind>(kind)) ? 1U << kind : 0U;
+            }
+            luaL_argcheck(L, found != 0, 4, "there is no such kind of object");
+            wanted |= found;
+            lua_pop(L, 1);
+        }
+    }
+    const core::NativeKernel2D kernel;
+    core::EntityHandle best = core::EntityHandle::null();
+    double nearest = 0.0;
+    const size_t count = mc_count(doc_at(L, 1));
+    for (size_t i = 0; i < count; ++i) {
+        const core::EntityHandle h = mc_handle_of(mc_entity_at(doc_at(L, 1), i));
+        if (wanted != 0 && (wanted >> static_cast<unsigned>(h.kind) & 1U) == 0) {
+            continue;
+        }
+        const core::EntityProps* p = s.props(h);
+        const core::Layer* layer = p != nullptr ? s.layer(p->layer) : nullptr;
+        core::Vec2 on;
+        if (layer == nullptr || !layer->on || layer->frozen || p->hidden() || p->space() != s.active_space() ||
+            !kernel.closest_point(s, h, at, on)) {
+            continue;
+        }
+        const double d = core::length(on - at);
+        if (best.is_null() || d < nearest) {
+            best = h;
+            nearest = d;
+        }
+    }
+    if (best.is_null()) {
+        return 0;
+    }
+    lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(best)));
+    lua_pushnumber(L, nearest);
+    return 2;
+}
+
+/// A hatch inside closed objects: polylines, circles and full ellipses.
+int host_add_hatch(lua_State* L) {
+    mc_doc* d = doc_at(L, 1);
+    const std::vector<mc_entity> outline = entities_at(L, 2);
+    std::string pattern = luaL_checkstring(L, 3);
+    std::transform(pattern.begin(), pattern.end(), pattern.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    const double scale = luaL_checknumber(L, 4);
+    const double angle = luaL_checknumber(L, 5);
+    const auto& known = core::hatch::builtin_pattern_names();
+    luaL_argcheck(L, pattern == "SOLID" || std::find(known.begin(), known.end(), pattern) != known.end(), 3, "there is no such pattern");
+    luaL_argcheck(L, scale > 0.0 && std::isfinite(scale) && std::isfinite(angle), 4, "the scale must be more than 0");
+    luaL_argcheck(L, !outline.empty(), 2, "a hatch needs an outline");
+    const core::NativeKernel2D kernel;
+    std::vector<std::vector<core::Vec2>> loops;
+    for (const mc_entity e : outline) {
+        const core::EntityHandle h = mc_handle_of(e);
+        std::vector<core::Vec2> loop;
+        if (mc_is_closed(d, e) == 1) {
+            kernel.tessellate(d->store, h, core::kDefaultTessTolerance, loop);
+        }
+        if (loop.size() > 1 && core::length(loop.front() - loop.back()) < 1e-9) {
+            loop.pop_back();
+        }
+        if (loop.size() < 3) {
+            return luaL_error(L, "a hatch needs closed outlines");
+        }
+        loops.push_back(std::move(loop));
+    }
+    core::EntityProps props;
+    props.layer = d->store.current_layer();
+    const core::EntityHandle h = d->store.add_hatch(loops, pattern, scale, angle, {}, props);
+    (void)d->store.set_hatch_iso(h, true); // patterns in millimetres
+    d->order_known = false;
+    lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
+    return 1;
+}
+
+/// The tolerance at `i`: its kind, the upper and the lower deviation.
+core::DimTolerance tolerance_at(lua_State* L, int i) {
+    core::DimTolerance t;
+    t.mode = static_cast<core::TolMode>(luaL_checkoption(L, i, nullptr, kTolerances));
+    t.upper = luaL_optnumber(L, i + 1, 0.0);
+    t.lower = luaL_optnumber(L, i + 2, 0.0);
+    luaL_argcheck(L, std::isfinite(t.upper) && std::isfinite(t.lower), i + 1, "a deviation must be a number");
+    return t;
+}
+
+int host_add_dimension(lua_State* L) {
+    mc_doc* d = doc_at(L, 1);
+    const bool linear = std::string_view(luaL_checkstring(L, 2)) == "linear";
+    double n[6];
+    for (int i = 0; i < 6; ++i) {
+        n[i] = luaL_checknumber(L, 3 + i);
+        luaL_argcheck(L, std::isfinite(n[i]), 3 + i, "a point is needed");
+    }
+    const core::Vec2 a{n[0], n[1]};
+    const core::Vec2 b{n[2], n[3]};
+    const core::Vec2 line{n[4], n[5]};
+    luaL_argcheck(L, core::length(b - a) > 0.0, 5, "a dimension needs two points");
+    const char* text = luaL_checkstring(L, 9);
+    const core::DimTolerance tolerance = tolerance_at(L, 10);
+    core::EntityProps props;
+    props.layer = d->store.current_layer();
+    const core::EntityHandle h = d->store.add_dimension(linear ? core::DimType::Linear : core::DimType::Aligned, a, b, line,
+                                                        d->store.current_dimstyle(), props, {}, {}, {}, tolerance, text);
+    if (linear) {
+        (void)d->store.set_dim_aux(h, core::linear_dim_aux(core::linear_dim_auto_angle(a, b, line)));
+    }
+    d->order_known = false;
+    lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
+    return 1;
+}
+
+/// A dimension of the open drawing gets another text or tolerance when the run has ended.
+int host_set_dimension(lua_State* L) {
+    must_declare(L, Module::of(L).info().can.draw, "draw");
+    must_declare(L, Module::of(L).info().can.erase, "erase"); // it takes the place of what was there
+    const core::EntityHandle h = entity_at(L, 2);
+    if (h.kind != core::EntityKind::Dimension) {
+        return luaL_error(L, "the object is not a dimension");
+    }
+    core::ModuleEditCommand::Dimension change;
+    change.handle = h;
+    if (!lua_isnoneornil(L, 3)) {
+        change.text = luaL_checkstring(L, 3);
+    }
+    if (!lua_isnoneornil(L, 4)) {
+        change.tolerance = tolerance_at(L, 4);
+    }
+    run_of(L).edit.dimensions.push_back(std::move(change));
+    return 0;
+}
+
+/// An object's own lineweight in millimetres, or "ByLayer".
+int host_lineweight(lua_State* L) {
+    const core::EntityProps& p = *doc_at(L, 1)->store.props(entity_at(L, 2));
+    if (p.lineweight_by_layer()) {
+        lua_pushliteral(L, "ByLayer");
+    } else {
+        lua_pushnumber(L, p.lineweight / 100.0);
+    }
+    return 1;
+}
+
+/// An object's own lineweight in millimetres.
+int host_set_lineweight(lua_State* L) {
+    mc_doc* d = doc_at(L, 1);
+    const core::EntityHandle h = entity_at(L, 2);
+    const double mm = luaL_checknumber(L, 3);
+    luaL_argcheck(L, mm >= 0.0 && mm <= 2.11, 3, "a lineweight is 0 to 2.11 mm");
+    core::EntityProps p = *d->store.props(h);
+    p.set_lineweight_by_layer(false);
+    p.lineweight = static_cast<std::uint8_t>(std::lround(mm * 100.0));
+    d->store.set_props(h, p);
+    return 0;
+}
+
 std::string number_text(double v) { return core::format_double_g(v, 15); }
 
 /// The lines a drawing shows, as pairs of points.
@@ -728,6 +1036,21 @@ std::vector<command::FormField> fields_at(lua_State* L, int i) {
     return out;
 }
 
+/// Today's date on this computer, as 2026-12-31.
+int host_today(lua_State* L) {
+    const std::time_t now = std::time(nullptr);
+    std::tm local{};
+#ifdef _WIN32
+    localtime_s(&local, &now);
+#else
+    localtime_r(&now, &local);
+#endif
+    char text[16] = {};
+    const std::size_t n = std::strftime(text, sizeof text, "%Y-%m-%d", &local);
+    lua_pushlstring(L, text, n);
+    return 1;
+}
+
 int host_text_width(lua_State* L) {
     lua_pushnumber(L, core::text::text_width(luaL_checkstring(L, 1), luaL_checknumber(L, 2)));
     return 1;
@@ -739,7 +1062,8 @@ int answered(lua_State* L, int /*status*/, lua_KContext /*context*/) {
     if (a.point) {
         lua_pushnumber(L, a.point->x);
         lua_pushnumber(L, a.point->y);
-        return 2;
+        lua_pushnumber(L, a.reach);
+        return 3;
     }
     if (a.number) {
         lua_pushnumber(L, *a.number);
@@ -819,9 +1143,12 @@ int host_ask(lua_State* L) {
 }
 
 constexpr luaL_Reg kHost[] = {
-    {"echo", host_echo}, {"open", host_open}, {"place", host_place}, {"ask", host_ask}, {"text_width", host_text_width},
+    {"echo", host_echo}, {"open", host_open}, {"place", host_place}, {"ask", host_ask}, {"text_width", host_text_width}, {"today", host_today},
     {"current", host_current}, {"erase", host_erase}, {"references", host_references}, {"attributes", host_attributes},
-    {"reference", host_reference}, {"block_counts", host_block_counts}, {"block_name", host_block_name}, {"space", host_space}, {"add_attribute", host_add_attribute}, {nullptr, nullptr},
+    {"reference", host_reference}, {"block_counts", host_block_counts}, {"block_name", host_block_name}, {"space", host_space}, {"add_attribute", host_add_attribute},
+    {"geometry", host_geometry}, {"nearest", host_nearest}, {"add_hatch", host_add_hatch}, {"add_dimension", host_add_dimension},
+    {"set_dimension", host_set_dimension}, {"set_lineweight", host_set_lineweight}, {"lineweight", host_lineweight},
+    {nullptr, nullptr},
 };
 
 /// Leaves the script `path` as a function on the stack; its text only, never compiled code.
@@ -1135,7 +1462,7 @@ private:
             fail(ctx, error);
         } else if (step == Module::Step::Ended) {
             done_ = true;
-            if (!run_.edit.place.empty() || !run_.edit.erase.empty()) {
+            if (!run_.edit.place.empty() || !run_.edit.erase.empty() || !run_.edit.dimensions.empty()) {
                 run_.edit.group = ctx.group_id();
                 ctx.submit(std::move(run_.edit));
             }
@@ -1241,6 +1568,7 @@ void ModuleCommand::input(command::CommandContext& ctx, const std::string& text)
                 return; // asked again
             }
             ctx.set_last_point(*answer.point);
+            answer.reach = ctx.pick_radius();
         }
         break;
     case Request::Kind::Number: {

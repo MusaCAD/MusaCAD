@@ -29,7 +29,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   takes a zip file too, and so does `musacad --module`. Modules are written in Lua. Each says
   whether it adds, reads or erases objects in the drawing, and none can reach your files or the
   network. A command that fails or is stopped changes nothing. What modules draw is ordinary blocks
-  and objects, so the drawing opens without the module too (#182).
+  and objects, so the drawing opens without the module too (#182). A module can pick objects, read
+  what they are made of, draw hatches and dimensions with a text and tolerance of their own, and
+  change a dimension's text.
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the

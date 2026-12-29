@@ -81,6 +81,31 @@ function commands.DEMOWIDE()
     print(pcall(d.polyline, d, {{0, 0}, {1, 0}}, {width = -1}) and "took it" or "no such width")
 end
 
+function commands.DEMOFIT()
+    local e, at, d = ask.object("Pick a dimension", {"dimension"})
+    if not e then print("nothing there") return end
+    local g = e.geometry
+    print(string.format("%s %s %g [%s] at %g,%g", g.kind, g.type, g.measurement, g.text, at.x, at.y))
+    local near = d:nearest({at.x, at.y + 100}, {"circle"})
+    print(near and "a circle" or "no circle")
+    cad.set_dimension(e, {text = "<> H7", tolerance = "deviation", upper = 0.021, lower = 0})
+end
+
+function commands.DEMOSHAPES()
+    local d = cad.drawing()
+    local edge = d:line({0, 0}, {40, 0})
+    edge.lineweight = 0.35
+    local ring = d:circle({20, 20}, 10)
+    local g = ring.geometry
+    print(string.format("%s %g,%g r%g; %s %g", g.kind, g.center.x, g.center.y, g.radius, edge.geometry.kind, edge.lineweight))
+    d:linear_dimension({0, 0}, {40, 0}, {20, -10}, {text = "<> h6", tolerance = "symmetric", upper = 0.1})
+    d:hatch(ring, {pattern = "ansi31", scale = 2, angle = 0})
+    print(pcall(d.hatch, d, ring, {pattern = "NOSUCH"}) and "any pattern" or "no such pattern")
+    print(pcall(d.linear_dimension, d, {0, 0}, {1, 0}, {0, 1}, {tolerance = "wide"}) and "any tolerance" or "no such tolerance")
+    print(cad.today():match("^%d%d%d%d%-%d%d%-%d%d$") and "a date" or "not a date")
+    cad.place(d, {100, 0})
+end
+
 function commands.DEMOOUTSIDE()
     cad.place(cad.open("outside.musa"), {0, 0})
 end
