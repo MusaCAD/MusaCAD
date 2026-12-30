@@ -7,6 +7,7 @@ add_library(musacad_live STATIC
     service.cpp
     server.cpp
     client.cpp
+    mcp.cpp
     # AUTOMOC reads the headers with a Q_OBJECT that are named here.
     "${CMAKE_SOURCE_DIR}/include/musacad/live/server.hpp")
 

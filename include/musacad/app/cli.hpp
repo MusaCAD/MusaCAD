@@ -63,7 +63,7 @@ struct PlotRequest {
 /// The parsed command line. `mode` selects what `main` does; `error` being
 /// non-empty means the line was malformed (print it to stderr, exit kExitUsage).
 struct CliOptions {
-    enum class Mode { Gui, Help, Version, Check, Plot, Convert, Script, DumpWikiData, Module };
+    enum class Mode { Gui, Help, Version, Check, Plot, Convert, Script, DumpWikiData, Module, Mcp };
 
     Mode mode = Mode::Gui;
     std::string input;         ///< drawing to open (Gui), validate (Check) or plot (Plot)
@@ -78,6 +78,8 @@ struct CliOptions {
     std::string dump_path;     ///< --dump-wiki-data: where the JSON goes ("-" = stdout)
     std::string module_action; ///< --module: list, install or remove
     std::string module_argument; ///< install: a .zip or a folder; remove: the id
+    bool mcp_read_only = false; ///< --mcp --read-only: tools that only read
+    long long mcp_pid = 0;      ///< --mcp --pid N: the Musa CAD with this process number
     std::string error;         ///< non-empty => usage error
 
     /// Arguments we did not claim, forwarded verbatim to Qt (single-dash options
@@ -99,6 +101,7 @@ struct CliOptions {
 ///   musacad --script <file.scr> [<drawing>]   run a script without a window
 ///   musacad --dump-wiki-data <out.json>   the documentation's data (commands, ribbon, keys)
 ///   musacad --module list | install <zip or folder> | remove <id>   the modules
+///   musacad --mcp [--read-only] [--pid N] [<drawing>]   an MCP server on stdin and stdout
 ///   musacad --help | -h
 ///   musacad --version | -v
 [[nodiscard]] CliOptions parse_cli(int argc, const char* const* argv);

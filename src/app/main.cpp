@@ -29,6 +29,7 @@
 #include "musacad/app/wiki_data.hpp"
 #include "musacad/app/win_console.hpp"
 #include "musacad/app/win_gpu.hpp"
+#include "musacad/live/mcp.hpp"
 #include "musacad/modules/install.hpp"
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/open_requests.hpp"
@@ -111,6 +112,27 @@ int main(int argc, char* argv[]) {
         const bool good = musacad::modules::module_command_line(opts.module_action, opts.module_argument, message);
         std::fprintf(good ? stdout : stderr, "%s%s", good ? "" : "musacad: ", message.c_str());
         return good ? kExitOk : kExitOutput;
+    }
+    case CliOptions::Mode::Mcp: {
+        // Standard input and output carry the protocol, and nothing else may be written to
+        // standard output. No window and no display: a core application is all it needs.
+        QCoreApplication core_app(argc, argv);
+        QCoreApplication::setOrganizationName(QStringLiteral("Musa-CAD"));
+        QCoreApplication::setApplicationName(QStringLiteral("musa_cad"));
+        keep_c_numbers();
+        musacad::live::McpOptions mcp;
+        mcp.read_only = opts.mcp_read_only;
+        try {
+            if (!opts.input.empty()) {
+                musacad::live::FileCaller caller(opts.input, !mcp.read_only);
+                return musacad::live::run_mcp(caller, mcp, stdin, stdout);
+            }
+            musacad::live::RemoteCaller caller(opts.mcp_pid);
+            return musacad::live::run_mcp(caller, mcp, stdin, stdout);
+        } catch (const musacad::live::RpcError& e) {
+            std::fprintf(stderr, "musacad: %s\n", e.message.toLocal8Bit().constData());
+            return kExitLoad;
+        }
     }
     case CliOptions::Mode::Plot: {
         // Headless plotting is the QPainter/QPdfWriter route -- no GL context, no widgets,

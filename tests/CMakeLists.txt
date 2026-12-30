@@ -298,7 +298,8 @@ set(_musacad_test_files
     test_dyn_layout.cpp
     test_modules.cpp
     test_live_service.cpp
-    test_live_server.cpp)
+    test_live_server.cpp
+    test_live_mcp.cpp)
 
 set(_musacad_test_binaries "")
 list(LENGTH _musacad_test_files _musacad_n)
@@ -377,8 +378,10 @@ musacad_enable_sanitizers(musacad_live_test_server)
 if(Python3_Interpreter_FOUND AND UNIX AND NOT ENABLE_SANITIZERS AND NOT ENABLE_TSAN)
     add_test(NAME live_python
         COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/capi/test_live.py")
-    set_tests_properties(live_python PROPERTIES
-        ENVIRONMENT "MUSACAD_LIVE_TEST_SERVER=$<TARGET_FILE:musacad_live_test_server>")
+    add_test(NAME live_mcp
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/capi/test_mcp.py")
+    set_tests_properties(live_python live_mcp PROPERTIES
+        ENVIRONMENT "MUSACAD_LIVE_TEST_SERVER=$<TARGET_FILE:musacad_live_test_server>;MUSACAD_APP=$<TARGET_FILE:musacad_app>")
 endif()
 
 # The portable fallbacks (parse_double without floating-point from_chars, the jthread /

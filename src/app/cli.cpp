@@ -152,6 +152,37 @@ CliOptions parse_cli(int argc, const char* const* argv) {
         return o;
     }
 
+    if (argc > 1 && argv[1] != nullptr && std::string_view(argv[1]) == "--mcp") {
+        o.mode = CliOptions::Mode::Mcp;
+        for (int i = 2; i < argc; ++i) {
+            const std::string_view a = argv[i] != nullptr ? argv[i] : "";
+            if (a == "--read-only") {
+                o.mcp_read_only = true;
+            } else if (a == "--pid" && i + 1 < argc && argv[i + 1] != nullptr) {
+                const std::string value = argv[++i];
+                const bool digits = !value.empty() && value.size() < 10 && std::all_of(value.begin(), value.end(), [](unsigned char c) { return std::isdigit(c) != 0; });
+                if (!digits) {
+                    o.error = "--pid takes a process number";
+                    return o;
+                }
+                o.mcp_pid = std::stoll(value);
+            } else if (a == "--help" || a == "-h") {
+                o.mode = CliOptions::Mode::Help;
+                return o;
+            } else if (a.starts_with("--") || !o.input.empty()) {
+                o.error = "--mcp takes [--read-only] [--pid N] [<drawing>]";
+                return o;
+            } else {
+                o.input = std::string(a);
+                o.input_is_dxf = path_is_dxf(o.input);
+            }
+        }
+        if (o.mcp_pid != 0 && !o.input.empty()) {
+            o.error = "--pid and a drawing do not go together: a drawing is read here, without Musa CAD running";
+        }
+        return o;
+    }
+
     for (int i = 1; i < argc; ++i) {
         const std::string_view a = argv[i] != nullptr ? argv[i] : "";
         if (a == "--help" || a == "-h") {
@@ -487,6 +518,10 @@ std::string help_text() {
            "                                   shortcuts as JSON, for the documentation\n"
            "  musacad --module list | install <zip or folder> | remove <id>\n"
            "                                   the modules that add commands\n"
+           "  musacad --mcp [--read-only] [--pid N] [<drawing>]\n"
+           "                                   an MCP server on standard input and output, for AI\n"
+           "                                   tools: it works on the drawing open in the running\n"
+           "                                   Musa CAD, or on the file when one is given\n"
            "  musacad --help                   show this help\n"
            "  musacad --version                show the version\n"
            "\n"
