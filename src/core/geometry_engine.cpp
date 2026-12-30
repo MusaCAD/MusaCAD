@@ -26,6 +26,7 @@
 #include <chrono>
 #include <ctime>
 #include <cmath>
+#include <charconv>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -12166,24 +12167,18 @@ void GeometryEngine::apply_dim_break(const DimBreakCommand& c) {
 }
 
 namespace {
-std::string handle_text(EntityHandle h) {
-    return "'" + std::to_string(h.index) + ":" + std::to_string(h.generation);
-}
-std::optional<EntityHandle> handle_from_text(std::string_view t) {
+// The HANDLE column of ATTOUT is the object's number (EntityProps::field_id), which the drawing
+// keeps through edits, saving and opening again.
+std::optional<std::uint32_t> handle_from_text(std::string_view t) {
     if (!t.empty() && t.front() == '\'') {
         t.remove_prefix(1);
     }
-    const std::size_t colon = t.find(':');
-    if (colon == std::string_view::npos) {
+    std::uint32_t id = 0;
+    const auto [end, ec] = std::from_chars(t.data(), t.data() + t.size(), id);
+    if (ec != std::errc{} || end != t.data() + t.size() || id == 0) {
         return std::nullopt;
     }
-    try {
-        const unsigned long index = std::stoul(std::string(t.substr(0, colon)));
-        const unsigned long generation = std::stoul(std::string(t.substr(colon + 1)));
-        return EntityHandle{static_cast<std::uint32_t>(index), static_cast<std::uint32_t>(generation), EntityKind::Insert};
-    } catch (...) {
-        return std::nullopt;
-    }
+    return id;
 }
 std::vector<std::string> split_tabs(const std::string& line) {
     std::vector<std::string> out(1);
@@ -12201,6 +12196,7 @@ std::vector<std::string> split_tabs(const std::string& line) {
 void GeometryEngine::apply_attout(const AttOutCommand& c) {
     prune_selection();
     std::vector<EntityHandle> refs;
+    std::vector<std::uint32_t> ids; ///< the number of each reference in `refs`
     std::vector<std::string> tags;
     for (const EntityHandle h : selection_) {
         const InsertData* in = h.kind == EntityKind::Insert ? store_.insert(h) : nullptr;
@@ -12208,7 +12204,15 @@ void GeometryEngine::apply_attout(const AttOutCommand& c) {
         if (bd == nullptr || bd->content.attdefs.empty()) {
             continue;
         }
+        const bool numbered = store_.props(h)->field_id != 0;
+        const std::uint32_t id = object_id(h);
+        if (id == 0) {
+            report("ATTOUT: the drawing has no number left to name another object by.");
+            return;
+        }
+        dirty_ = dirty_ || !numbered; // a new number is part of the drawing now
         refs.push_back(h);
+        ids.push_back(id);
         for (const BlockAttDef& a : bd->content.attdefs) {
             if (std::find(tags.begin(), tags.end(), a.tag) == tags.end()) {
                 tags.push_back(a.tag);
@@ -12230,11 +12234,13 @@ void GeometryEngine::apply_attout(const AttOutCommand& c) {
         f << '\t' << clean(t);
     }
     f << "\r\n";
-    for (const EntityHandle h : refs) {
+    for (std::size_t r = 0; r < refs.size(); ++r) {
+        const EntityHandle h = refs[r];
+        const std::uint32_t id = ids[r];
         const InsertData* in = store_.insert(h);
         const BlockDef* bd = store_.block(in->block);
         const std::vector<std::string> values = store_.insert_attribs(*in);
-        f << handle_text(h) << '\t' << clean(store_.block_name(in->block));
+        f << id << '\t' << clean(store_.block_name(in->block));
         for (const std::string& t : tags) {
             std::string v = "<>";
             for (std::size_t i = 0; i < bd->content.attdefs.size(); ++i) {
@@ -12270,12 +12276,25 @@ void GeometryEngine::apply_attin(const AttInCommand& c) {
     int updated = 0;
     int missing = 0;
     std::vector<EntityHandle> renewed;
+    std::unordered_map<std::uint32_t, EntityHandle> by_number; // the references, by their numbers
+    for (const EntityHandle e : all_live()) {
+        if (e.kind == EntityKind::Insert && store_.props(e)->field_id != 0) {
+            by_number.try_emplace(store_.props(e)->field_id, e);
+        }
+    }
     while (std::getline(f, line)) {
         const std::vector<std::string> row = split_tabs(line);
         if (row.empty() || row[0].empty()) {
             continue;
         }
-        const std::optional<EntityHandle> h = handle_from_text(row[0]);
+        const std::optional<std::uint32_t> id = handle_from_text(row[0]);
+        std::optional<EntityHandle> h;
+        if (id) {
+            const auto at = by_number.find(*id);
+            if (at != by_number.end()) {
+                h = at->second;
+            }
+        }
         const InsertData* in = h ? store_.insert(*h) : nullptr;
         const BlockDef* bd = in != nullptr ? store_.block(in->block) : nullptr;
         if (bd == nullptr) {
@@ -12310,6 +12329,7 @@ void GeometryEngine::apply_attin(const AttInCommand& c) {
         const Command add = nc;
         const EntityHandle nh = create_indexed(add);
         push_create_item(c.group, nh, add);
+        by_number[*id] = nh;
         renewed.push_back(nh);
         ++updated;
     }

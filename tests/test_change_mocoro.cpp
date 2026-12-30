@@ -4,6 +4,7 @@
 // CHANGE and HATCHEDIT (#55), MOCORO, FLATTEN, TCOUNT, TEXTFIT, GATTE and VPSCALE (#77), -MTEXT (#43),
 // DIMINSPECT (#60), TABLESTYLE (#44), GRADIENT (#41).
 
+#include <cctype>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -1871,7 +1872,8 @@ TEST_CASE("ATTOUT writes attribute values to a tab-separated file; ATTIN reads t
         std::ifstream f(path, std::ios::binary);
         text.assign((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
     }
-    REQUIRE(text.rfind("HANDLE\tBLOCKNAME\tNUM\tNOTE\r\n'", 0) == 0);
+    REQUIRE(text.rfind("HANDLE\tBLOCKNAME\tNUM\tNOTE\r\n", 0) == 0);
+    REQUIRE(std::isdigit(static_cast<unsigned char>(text[text.find("\r\n") + 2])));
     REQUIRE(text.find("\tTAGBOX\t7\told\r\n") != std::string::npos);
     { // the spreadsheet changes NOTE
         const std::size_t at = text.find("\told\r\n");
@@ -1886,9 +1888,34 @@ TEST_CASE("ATTOUT writes attribute values to a tab-separated file; ATTIN reads t
     REQUIRE(out.inserts[0].attribs.size() == 2);
     REQUIRE(out.inserts[0].attribs[1].value == "new");
     REQUIRE(out.inserts[0].attribs[0].value == "7");
+    // The numbers stay: a second ATTIN after another edit, and one after reopening the drawing.
+    {
+        std::string again = text;
+        const std::size_t at = again.find("\tnew\r\n");
+        again.replace(at, 6, "\tlater\r\n");
+        std::ofstream f(path, std::ios::binary | std::ios::trunc);
+        f << again;
+    }
+    engine.submit(AttInCommand{path, 4});
+    REQUIRE(dump(engine, "musacad_attin_2.musa").inserts[0].attribs[1].value == "later");
+    const std::string saved = (fs::temp_directory_path() / "musacad_attin_saved.musa").string();
+    engine.submit(SaveDocumentCommand{saved, false});
+    engine.submit(OpenDocumentCommand{saved});
+    {
+        std::string reopened = text;
+        const std::size_t at = reopened.find("\tnew\r\n");
+        reopened.replace(at, 6, "\tafter\r\n");
+        std::ofstream f(path, std::ios::binary | std::ios::trunc);
+        f << reopened;
+    }
+    engine.submit(AttInCommand{path, 5});
+    const io::Document last = dump(engine, "musacad_attin_again.musa");
+    REQUIRE(last.inserts.size() == 1);
+    REQUIRE(last.inserts[0].attribs[1].value == "after");
     engine.stop();
     fs::remove(path);
     fs::remove(dp);
+    fs::remove(saved);
 }
 
 TEST_CASE("XLIST says what an object inside a block reference is, and its properties") {
