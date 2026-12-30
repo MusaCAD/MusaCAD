@@ -137,6 +137,7 @@ struct DocEllipse {
     double start = 0.0;
     double end = 6.283185307179586;
     EntityProps props{};
+    double celtscale = 1.0; ///< per-entity linetype scale (CELTSCALE)
     friend bool operator==(const DocEllipse&, const DocEllipse&) = default;
 };
 /// A construction line (XLINE/RAY): base, unit direction, and whether it is a RAY (v21).

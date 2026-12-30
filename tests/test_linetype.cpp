@@ -196,18 +196,25 @@ TEST_CASE("CELTSCALE per-entity round-trips native + DXF; older files default to
     pl.points = {{0, 0}, {10, 0}, {10, 10}};
     pl.celtscale = 0.5;
     doc.polylines.push_back(pl);
+    DocEllipse el;
+    el.major = {20, 0};
+    el.ratio = 0.5;
+    el.celtscale = 2.5; // #250: an ellipse keeps its scale too
+    doc.ellipses.push_back(el);
 
     Document nb;
     REQUIRE(parse_native(serialize_native(doc), nb).ok);
     REQUIRE(nb.lines.at(0).celtscale == Approx(0.25));
     REQUIRE(nb.circles.at(0).celtscale == Approx(2.0));
     REQUIRE(nb.polylines.at(0).celtscale == Approx(0.5));
+    REQUIRE(nb.ellipses.at(0).celtscale == Approx(2.5));
 
     Document db;
     REQUIRE(parse_dxf(serialize_dxf(doc), db).ok);
     REQUIRE(db.lines.at(0).celtscale == Approx(0.25));
     REQUIRE(db.circles.at(0).celtscale == Approx(2.0));
     REQUIRE(db.polylines.at(0).celtscale == Approx(0.5));
+    REQUIRE(db.ellipses.at(0).celtscale == Approx(2.5));
 
     // A serialized doc with the CELTSCALE records stripped (older file) loads as 1.0.
     std::string text = serialize_native(doc);
