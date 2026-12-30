@@ -5,6 +5,7 @@
 // shared by drawing, picking and bounds; TEXT follows the current style; the table
 // travels through the native format and the DXF STYLE table.
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <cmath>
@@ -43,9 +44,10 @@ bool wait_until(GeometryEngine& e, Pred pred) {
     return false;
 }
 struct SilentOutput : musacad::command::CommandOutput {
-    void append_line(const std::string&) override {}
+    void append_line(const std::string& l) override { lines.push_back(l); }
     void set_prompt(const std::string& p) override { prompts.push_back(p); }
     std::vector<std::string> prompts;
+    std::vector<std::string> lines;
 };
 struct ProcHarness {
     std::vector<Command> cmds;
@@ -122,6 +124,24 @@ TEST_CASE("#29 store: the style table, current style, in-use and purge; text bou
     s.remove(styled);
     REQUIRE(s.remove_text_style(1));
     REQUIRE(s.text_styles().size() == 1);
+}
+
+TEST_CASE("#265 -STYLE finds a style whatever the case of its name, and keeps its spelling") {
+    ProcHarness h;
+    TextStyle notes;
+    notes.name = "Notes";
+    notes.height = 4.0;
+    h.proc.set_text_styles({TextStyle{}, notes}, 0);
+    h.proc.submit_line("-STYLE");
+    h.proc.submit_line("notes");
+    REQUIRE(std::find(h.out.lines.begin(), h.out.lines.end(), "New style.") == h.out.lines.end());
+    for (int i = 0; i < 8; ++i) {
+        h.proc.submit_line(""); // keep every value
+    }
+    const auto* st = h.last<SetTextStyleCommand>();
+    REQUIRE(st != nullptr);
+    REQUIRE(st->style.name == "Notes");
+    REQUIRE(st->style.height == Approx(4.0));
 }
 
 TEST_CASE("#29 STYLE command flow and TEXT following the current style") {

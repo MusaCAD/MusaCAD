@@ -11740,7 +11740,7 @@ void StyleCommand::input(CommandContext& ctx, const std::string& text) {
         std::string name = t.empty() ? (cur < styles.size() ? styles[cur].name : "Standard") : t;
         bool found = false;
         for (const core::TextStyle& s : styles) {
-            if (s.name == name) {
+            if (core::same_table_name(s.name, name)) { // names are not case-sensitive; it keeps its spelling
                 ts_ = s;
                 found = true;
             }
