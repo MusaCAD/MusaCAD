@@ -126,3 +126,13 @@ TEST_CASE("FILLMODE 0 shows a SOLID's outline and hides a hatch (#248)") {
     build_render_snapshot(big, kernel, snap);
     CHECK(snap.line_vertices.empty());
 }
+
+TEST_CASE("The snapshot's plot leaves out image frames shown on screen only (#249)") {
+    GeometryStore store;
+    store.set_image_frame(2);
+    CHECK(has_unplotted(store));
+    hide_unplotted(store);
+    CHECK(store.image_frame() == 0);
+    GeometryStore plain;
+    CHECK_FALSE(has_unplotted(plain));
+}

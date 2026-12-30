@@ -715,6 +715,7 @@ void MainWindow::sync_from_engine() {
                              viewport_->msltscale());
     processor_->set_pickstyle(viewport_->pickstyle());
     processor_->set_fillmode(viewport_->fillmode());
+    processor_->set_image_frame(viewport_->image_frame());
     processor_->set_drawing_props(viewport_->drawing_props());
     {
         std::vector<std::string> lnames;

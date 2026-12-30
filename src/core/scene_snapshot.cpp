@@ -1692,6 +1692,9 @@ void hide_unplotted(GeometryStore& store) {
     if (!store.wipeout_frames_plot()) {
         store.set_wipeout_frames(false);
     }
+    if (store.image_frame() == 2) {
+        store.set_image_frame(0);
+    }
 }
 
 } // namespace musacad::core

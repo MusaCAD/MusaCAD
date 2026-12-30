@@ -263,4 +263,11 @@ TEST_CASE("#10 commands: IMAGEATTACH (typed path and the dialog), IMAGECLIP opti
     const auto* f = h.last<SetImageFrameCommand>();
     REQUIRE(f != nullptr);
     CHECK(f->mode == 2);
+
+    // The prompt offers the current value, and Enter keeps it (#249).
+    h.proc.set_image_frame(2);
+    h.proc.submit_line("IMAGEFRAME");
+    CHECK(h.out.prompts.back().ends_with("<2>: "));
+    h.proc.submit_line("");
+    CHECK(h.last<SetImageFrameCommand>()->mode == 2);
 }
