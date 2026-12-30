@@ -8,6 +8,13 @@ musacad_enable_sanitizers(musacad_bench_insert)
 set_target_properties(musacad_bench_insert PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
+# Timing of the AutoLISP interpreter (no Qt, no drawing).
+add_executable(musacad_bench_lisp bench_lisp.cpp)
+target_link_libraries(musacad_bench_lisp PRIVATE musacad::lisp)
+musacad_enable_sanitizers(musacad_bench_lisp)
+set_target_properties(musacad_bench_lisp PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+
 # Command-line demo: drives scripted commands through the processor + engine and
 # prints transcripts. Built in every config.
 add_executable(musacad_command_demo command_demo.cpp)
@@ -296,7 +303,16 @@ set(_musacad_test_files
     test_draw_order.cpp
     test_command_pages.cpp
     test_dyn_layout.cpp
-    test_modules.cpp)
+    test_modules.cpp
+    test_lisp_reader.cpp
+    test_lisp_eval.cpp
+    test_lisp_math.cpp
+    test_lisp_lists.cpp
+    test_lisp_strings.cpp
+    test_lisp_units.cpp
+    test_lisp_geometry.cpp
+    test_lisp_errors.cpp
+    test_lisp_resume.cpp)
 
 set(_musacad_test_binaries "")
 list(LENGTH _musacad_test_files _musacad_n)
@@ -325,6 +341,7 @@ foreach(_t IN LISTS _musacad_test_binaries)
         musacad::render
         musacad::command
         musacad::modules
+        musacad::lisp
         musacad_monocypher
         Qt6::Core
         Catch2::Catch2WithMain)
