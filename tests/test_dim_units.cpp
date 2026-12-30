@@ -76,6 +76,44 @@ TEST_CASE("Dimension text in architectural, fractional, scaled, rounded and with
     REQUIRE(linear_label(10.0, s) == "10.00x"); // no <>: a suffix
 }
 
+TEST_CASE("#226 DIMFRAC stacks the fraction (0 over a bar, 1 with a slash) or leaves it as typed (2)") {
+    DimData d;
+    d.type = DimType::Linear;
+    d.a = {0, 0};
+    d.b = {37.5, 0};
+    d.line_pt = {18.75, 10};
+    DimStyle s;
+    s.linear_unit = 5;
+    s.precision = 3;
+
+    s.fraction_format = 2;
+    const DimGeometry plain = compute_dim_geometry(d, s, Rgb{});
+    REQUIRE(plain.label == "37 1/2");
+    REQUIRE(plain.runs.empty());
+
+    s.fraction_format = 0;
+    const DimGeometry stacked = compute_dim_geometry(d, s, Rgb{});
+    REQUIRE(stacked.runs.size() == 3); // "37 ", the 1 over the 2
+    REQUIRE(stacked.runs[0].text == "37 ");
+    REQUIRE(stacked.runs[1].text == "1");
+    REQUIRE(stacked.runs[2].text == "2");
+    REQUIRE(stacked.runs[1].height < s.text_height);
+    REQUIRE(stacked.runs[1].pos.y > stacked.runs[2].pos.y); // one above the other
+    REQUIRE(stacked.dim_lines.size() == plain.dim_lines.size() + 2); // the bar
+
+    s.fraction_format = 1;
+    const DimGeometry diagonal = compute_dim_geometry(d, s, Rgb{});
+    REQUIRE(diagonal.runs.size() == 3);
+    REQUIRE(diagonal.runs[2].pos.x > diagonal.runs[1].pos.x); // side by side, a slash between
+    REQUIRE(diagonal.dim_lines.size() == plain.dim_lines.size() + 2);
+
+    // A whole number has no fraction to stack.
+    d.b = {37, 0};
+    d.line_pt = {18.5, 10};
+    s.fraction_format = 0;
+    REQUIRE(compute_dim_geometry(d, s, Rgb{}).runs.empty());
+}
+
 TEST_CASE("Alternate units after the value, and angles in degrees, minutes and seconds, grads and radians") {
     DimStyle s;
     s.alt = true;

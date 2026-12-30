@@ -1071,6 +1071,59 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
                 g.runs.push_back({g.label2, at + ay * (h * 0.5 - gap * 0.5 - th), th});
             }
         }
+        // DIMFRAC: the fraction of an architectural or fractional value, stacked (0 over a bar,
+        // 1 with a slash) as smaller numbers beside the whole part. 2 leaves it as it is typed.
+        if (style.fraction_format != 2 && (style.linear_unit == 4 || style.linear_unit == 5) && g.runs.empty() &&
+            g.label2.empty() && !label.boxed && !insp_framed && !style.text_rtl && d.inspect == 0) {
+            const std::string& txt = g.label;
+            const auto digit = [&](std::size_t i) { return i < txt.size() && txt[i] >= '0' && txt[i] <= '9'; };
+            std::size_t slash = txt.find('/');
+            while (slash != std::string::npos && !(slash > 0 && digit(slash - 1) && digit(slash + 1))) {
+                slash = txt.find('/', slash + 1);
+            }
+            if (slash != std::string::npos) {
+                std::size_t from = slash;
+                while (from > 0 && digit(from - 1)) {
+                    --from;
+                }
+                std::size_t to = slash + 1;
+                while (digit(to)) {
+                    ++to;
+                }
+                const std::string head = txt.substr(0, from);
+                const std::string num = txt.substr(from, slash - from);
+                const std::string den = txt.substr(slash + 1, to - slash - 1);
+                const std::string tail = txt.substr(to);
+                const double sh = h * 0.7; // a stacked fraction's numbers, of the text's height
+                const double wh = text::text_width(head, h);
+                const double wn = text::text_width(num, sh);
+                const double wd = text::text_width(den, sh);
+                const bool diagonal = style.fraction_format == 1;
+                const double fw = diagonal ? wn + wd + 0.3 * h : std::max(wn, wd) + 0.1 * h;
+                const double total = wh + fw + text::text_width(tail, h);
+                const double x0 = g.text_justify == text::Justify::Center  ? -total * 0.5
+                                  : g.text_justify == text::Justify::Right ? -total
+                                                                           : 0.0;
+                const auto at = [&](double x, double y) { return g.text_pos + ax * x + ay * y; };
+                const double fx = x0 + wh;
+                const double bar = 0.45 * h;
+                if (!head.empty()) {
+                    g.runs.push_back({head, at(x0, 0.0), h});
+                }
+                if (diagonal) {
+                    g.runs.push_back({num, at(fx, bar + 0.1 * h), sh});
+                    seg(g.dim_lines, at(fx + wn + 0.05 * h, -0.2 * h), at(fx + wn + 0.25 * h, h));
+                    g.runs.push_back({den, at(fx + wn + 0.3 * h, -0.2 * h), sh});
+                } else {
+                    g.runs.push_back({num, at(fx + (fw - wn) * 0.5, bar + 0.15 * h), sh});
+                    seg(g.dim_lines, at(fx, bar), at(fx + fw, bar));
+                    g.runs.push_back({den, at(fx + (fw - wd) * 0.5, bar - 0.15 * h - sh), sh});
+                }
+                if (!tail.empty()) {
+                    g.runs.push_back({tail, at(fx + fw, 0.0), h});
+                }
+            }
+        }
         if (!label.boxed && !insp_framed) {
             return;
         }
