@@ -12027,7 +12027,7 @@ void AuditDrawingCommand::input(CommandContext& ctx, const std::string& text) {
         ctx.echo("Enter Yes or No.");
         return;
     }
-    ctx.submit(core::AuditCommand{fix});
+    ctx.submit(core::AuditCommand{fix, ctx.group_id()});
     done_ = true;
 }
 

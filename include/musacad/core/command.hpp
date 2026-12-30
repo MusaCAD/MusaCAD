@@ -107,6 +107,7 @@ struct SetUnitsCommand {
 /// AUDIT: validate references and structure; with `fix`, repair what can be repaired.
 struct AuditCommand {
     bool fix = false;
+    std::uint64_t group = 0; ///< the undo step of what it fixes
 };
 /// BLOCK: make the CURRENT SELECTION a block definition named `name` with base point
 /// `base`, and replace the originals by one INSERT of it (in place). Kinds the block

@@ -13759,10 +13759,10 @@ void GeometryEngine::apply_field_object(const FieldObjectCommand& c) {
     dirty_ = true;
 }
 
-void GeometryEngine::apply_audit(bool fix) {
+void GeometryEngine::apply_audit(bool fix, std::uint64_t command_group) {
+    const std::uint64_t group = command_group != 0 ? command_group : 0xA0D17ull; // one undo step
     int errors = 0;
     int fixed = 0;
-    const std::uint64_t group = fix ? 0xA0D17ull : 0;
     std::vector<EntityHandle> to_erase;
     std::vector<std::pair<EntityHandle, Command>> to_replace;
     const std::size_t nlayers = store_.layer_count();
@@ -13857,14 +13857,7 @@ void GeometryEngine::apply_audit(bool fix) {
             fixed += (bad_layer ? 1 : 0) + (bad_ref ? 1 : 0) + 1;
             continue;
         }
-        if (bad_layer && !bad_ref) {
-            EntityProps fixed_props = *pr;
-            fixed_props.layer = 0;
-            store_.set_props(h, fixed_props);
-            ++fixed;
-            continue;
-        }
-        if (bad_ref) {
+        if (bad_ref || bad_layer) { // put back again as the same object with the default entry
             Command c = capture_entity(h);
             std::visit(
                 [&](auto& x) {
@@ -13896,7 +13889,7 @@ void GeometryEngine::apply_audit(bool fix) {
                 },
                 c);
             to_replace.emplace_back(h, std::move(c));
-            fixed += (bad_layer ? 1 : 0) + 1;
+            fixed += (bad_layer ? 1 : 0) + (bad_ref ? 1 : 0);
         }
     }
     // Groups: dead members.
@@ -13916,7 +13909,12 @@ void GeometryEngine::apply_audit(bool fix) {
         }
         if (fix && changed) {
             std::erase_if(gs, [](const EntityGroup& g) { return g.members.empty(); });
+            TableChangeCommand step;
+            step.kind = TableChangeCommand::Kind::Groups;
+            step.groups_before = std::make_shared<const std::vector<EntityGroup>>(store_.groups());
+            step.groups_after = std::make_shared<const std::vector<EntityGroup>>(gs);
             store_.set_groups(std::move(gs));
+            push_table_change(group, std::move(step));
         }
     }
     if (fix) {
@@ -22128,7 +22126,7 @@ void GeometryEngine::apply_one(const Command& command) {
                        std::to_string(c.units.angular_precision) + ".");
             }
             if constexpr (std::is_same_v<T, AuditCommand>) {
-                apply_audit(c.fix);
+                apply_audit(c.fix, c.group);
             }
             if constexpr (std::is_same_v<T, SetTextStyleCommand>) {
                 const std::uint16_t i = store_.add_text_style(c.style);
