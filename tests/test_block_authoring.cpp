@@ -440,3 +440,30 @@ TEST_CASE("WBLOCK writes the attribute definitions, and .musa when the name has 
     fs::remove(fs::path(base).concat(".musa"));
     e.stop();
 }
+
+TEST_CASE("BSAVE says the block is saved, and the editor stays open", "[block-test]") {
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {10, 0}, 1});
+    engine.submit(SelectAllCommand{});
+    engine.submit(DefineBlockCommand{"BOX", {}, 2});
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::Open, "BOX", true, 3});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.block_editor; }));
+    engine.submit(BlockEditCommand{BlockEditCommand::Op::Save, {}, true, 4});
+    std::this_thread::sleep_for(std::chrono::milliseconds(300)); engine.consume_snapshot();
+    INFO(engine.snapshot().status);
+    REQUIRE(engine.snapshot().status == "Block \"BOX\" saved.");
+    REQUIRE(engine.snapshot().block_editor);
+    engine.stop();
+}
+
+TEST_CASE("PASTEBLOCK with nothing on the clipboard says the clipboard is empty") {
+    GeometryEngine engine;
+    engine.start();
+    DefineBlockCommand define{"CLIP", {}, 1};
+    define.pasted = true;
+    engine.submit(PasteClipboardCommand{{0, 0}, 1, true});
+    engine.submit(define);
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Clipboard is empty."; }));
+    engine.stop();
+}

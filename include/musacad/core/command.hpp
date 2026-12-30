@@ -120,6 +120,7 @@ struct DefineBlockCommand {
     /// objects go into the definition (no reference is put in their place), and its
     /// references keep their attribute values by tag.
     bool attredef = false;
+    bool pasted = false; ///< PASTEBLOCK: the objects are what was just pasted, so none means an empty clipboard
 };
 /// INSERT by block NAME (the command line's form).
 struct InsertBlockCommand {

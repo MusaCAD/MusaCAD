@@ -3955,6 +3955,7 @@ TEST_CASE("MLEADEREDIT adds leaders to a multileader and takes them away") {
     engine.submit(MLeaderEditCommand{MLeaderEditCommand::Op::Begin, {5, 5}, 0.5, 0});
     engine.submit(MLeaderEditCommand{MLeaderEditCommand::Op::Add, {0, 20}, 0.5, 2});
     engine.submit(MLeaderEditCommand{MLeaderEditCommand::Op::Add, {20, 0}, 0.5, 2});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Leader added. The multileader has 3 leaders."; }));
     io::Document d = dump(engine, "musacad_mleaderedit_1.mcad");
     REQUIRE(d.mleaders.size() == 1);
     REQUIRE(d.mleaders[0].extra_tips == std::vector<Vec2>{{0, 20}, {20, 0}});
@@ -3963,6 +3964,7 @@ TEST_CASE("MLEADEREDIT adds leaders to a multileader and takes them away") {
     // remaining added one takes.
     engine.submit(MLeaderEditCommand{MLeaderEditCommand::Op::Remove, {15, 5}, 0.5, 3});
     engine.submit(MLeaderEditCommand{MLeaderEditCommand::Op::Remove, {5, 5}, 0.5, 3});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Leader removed. The multileader has 1 leader."; }));
     d = dump(engine, "musacad_mleaderedit_2.mcad");
     REQUIRE(d.mleaders[0].extra_tips.empty());
     REQUIRE(d.mleaders[0].vertices == std::vector<Vec2>{{0, 20}, {10, 10}, {15, 10}});

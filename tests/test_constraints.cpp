@@ -348,6 +348,22 @@ TEST_CASE("Commands: a dimension drives a line, by its value, a parameter and it
     CHECK(doc.lines.size() == 1);
 }
 
+TEST_CASE("Commands: -PARAMETERS Delete says what still uses the parameter") {
+    Drawing d;
+    d.run({"-PARAMETERS", "N", "width", "120"});
+    d.run({"-PARAMETERS", "N", "d1", "width"});
+    d.run({"-PARAMETERS", "D", "width"});
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+    d.engine.consume_snapshot();
+    CHECK(d.engine.snapshot().status == "\"width\" is used by d1 = width, so it is not deleted.");
+    io::Document doc = d.read();
+    CHECK(doc.constraints.parameters.size() == 2); // kept
+    d.run({"-PARAMETERS", "D", "d1"});
+    d.run({"-PARAMETERS", "D", "width"});
+    doc = d.read();
+    CHECK(doc.constraints.parameters.empty());
+}
+
 TEST_CASE("Commands: DCLINEAR goes by the side, DCANGULAR and DCRADIUS measure what they drive") {
     Drawing d;
     d.run({"LINE", "0,0", "30,40", ""});

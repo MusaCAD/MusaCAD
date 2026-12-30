@@ -4576,14 +4576,16 @@ IoResult parse_native(std::string_view text, Document& out) {
         }
     }
     out = std::move(doc);
-    return IoResult::success("Opened " + std::to_string(out.entity_count()) + " entities.");
+    const std::size_t opened = out.entity_count();
+    return IoResult::success("Opened " + std::to_string(opened) + (opened == 1 ? " object." : " objects."));
 }
 
 IoResult save_native(const Document& doc, const std::string& path) {
     if (const IoResult written = write_file(path, serialize_native(doc)); !written.ok) {
         return written;
     }
-    return IoResult::success("Saved " + std::to_string(doc.entity_count()) + " entities.");
+    const std::size_t saved = doc.entity_count();
+    return IoResult::success("Saved " + std::to_string(saved) + (saved == 1 ? " object." : " objects."));
 }
 
 IoResult load_native(const std::string& path, Document& out) {

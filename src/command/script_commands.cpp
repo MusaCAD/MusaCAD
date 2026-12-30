@@ -134,10 +134,23 @@ void PlotFileCommand::start(CommandContext& ctx) {
 
 void PlotFileCommand::input(CommandContext& ctx, const std::string& text) {
     const std::string t = trim(text);
+    ScriptHost* host = host_of(ctx);
     if (step_ == 0) {
+        if (host != nullptr) {
+            if (const std::string problem = host->plot_name_problem(t, {}); !problem.empty()) {
+                ctx.echo("Could not finish: " + problem); // asked again
+                return;
+            }
+        }
         layout_ = t;
         ctx.set_prompt("Enter a page setup name <none>: ");
     } else if (step_ == 1) {
+        if (host != nullptr) {
+            if (const std::string problem = host->plot_name_problem({}, t); !problem.empty()) {
+                ctx.echo("Could not finish: " + problem);
+                return;
+            }
+        }
         setup_ = t;
         ctx.set_prompt("Enter file name (.pdf, .svg, .png or .jpg) <same name as the drawing, .pdf>: ");
     } else {

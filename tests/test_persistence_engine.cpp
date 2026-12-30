@@ -44,7 +44,7 @@ TEST_CASE("Save / New / Open round-trip through the engine; dirty tracking") {
 
     // Save clears the dirty flag.
     engine.submit(SaveDocumentCommand{path, false});
-    REQUIRE(wait_until(engine, [](const auto& s) { return !s.dirty && s.status == "Saved 2 entities."; }));
+    REQUIRE(wait_until(engine, [](const auto& s) { return !s.dirty && s.status == "Saved 2 objects."; }));
 
     // New empties the drawing (one op) and stays clean.
     engine.submit(NewDocumentCommand{});
@@ -55,7 +55,7 @@ TEST_CASE("Save / New / Open round-trip through the engine; dirty tracking") {
     REQUIRE(wait_until(engine, [verts](const auto& s) {
         return s.line_vertices.size() == verts && !s.dirty;
     }));
-    REQUIRE(engine.snapshot().status == "Opened 2 entities.");
+    REQUIRE(engine.snapshot().status == "Opened 2 objects.");
 
     engine.stop();
     std::filesystem::remove(path);

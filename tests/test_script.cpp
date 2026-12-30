@@ -154,7 +154,7 @@ TEST_CASE("What a command says is only a failure when it turns the input down") 
     CHECK_FALSE(is_rejection("Command: LINE"));
     CHECK_FALSE(is_rejection("Enter attribute values"));
     CHECK_FALSE(is_rejection("Circle created."));
-    CHECK_FALSE(is_rejection("Saved 12 entities."));
+    CHECK_FALSE(is_rejection("Saved 12 objects."));
 }
 
 TEST_CASE("A sync tells that everything before it is done, and leaves the drawing unchanged") {
@@ -268,4 +268,51 @@ TEST_CASE("CLOSEALL in a script asks about every drawing with changes") {
     run("CLOSEALL\nY\n");
     REQUIRE(window.actions.size() == 2);
     CHECK(window.actions[1] == "CLOSEALL");
+}
+
+TEST_CASE("-PLOT in a script says an unknown layout or page setup at its own prompt") {
+    struct Window : ViewControl, ScriptHost {
+        std::string plotted;
+        void zoom_extents() override {}
+        void zoom_scale(double) override {}
+        ScriptHost* script_host() override { return this; }
+        bool scripted() const override { return true; }
+        bool drawing_changed() const override { return false; }
+        std::string script_action(const std::string&, const std::string&) override { return {}; }
+        std::string start_script(const std::string&) override { return {}; }
+        std::string delay_script(int) override { return {}; }
+        std::string plot_to_file(const std::string& layout, const std::string& setup, const std::string&) override {
+            plotted = layout + "|" + setup;
+            return {};
+        }
+        std::string plot_name_problem(const std::string& layout, const std::string& setup) override {
+            if (!layout.empty() && layout != "Model" && layout != "Sheet1") {
+                return "there is no layout named " + layout + ".";
+            }
+            return setup.empty() || setup == "A4" ? std::string() : "there is no page setup named " + setup + ".";
+        }
+    } window;
+    ScriptRunner runner;
+    Output out;
+    std::vector<core::Command> sent;
+    CommandProcessor proc([&](core::Command c) { sent.push_back(std::move(c)); }, &window, Bench::with(out, runner));
+    // The wrong layout stops the script at its own line, before the other prompts.
+    runner.start("test.scr", "-PLOT\nNoSuchLayout\nSheet1\nA4\nout.pdf\n");
+    while (runner.step(proc)) {
+    }
+    CHECK(runner.state() == ScriptRunner::State::Failed);
+    CHECK(runner.error().find("line 2") != std::string::npos);
+    CHECK(runner.error().find("there is no layout named NoSuchLayout") != std::string::npos);
+    proc.cancel(); // the command asks again; leave it
+    runner.start("test.scr", "-PLOT\nSheet1\nNoSuchSetup\nout.pdf\n");
+    while (runner.step(proc)) {
+    }
+    CHECK(runner.state() == ScriptRunner::State::Failed);
+    CHECK(runner.error().find("line 3") != std::string::npos);
+    CHECK(runner.error().find("there is no page setup named NoSuchSetup") != std::string::npos);
+    proc.cancel();
+    runner.start("test.scr", "-PLOT\nSheet1\nA4\nout.pdf\n");
+    while (runner.step(proc)) {
+    }
+    CHECK(window.plotted == "Sheet1|A4");
 }

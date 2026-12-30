@@ -7278,6 +7278,7 @@ bool MainWindow::paste_at(core::Vec2 at, bool original) {
         engine_->submit(std::move(m));
         return true;
     }
+    script_waits_ = true; // a script waits for "N pasted." or "Clipboard is empty."
     engine_->submit(core::PasteClipboardCommand{at, group, !original});
     return true;
 }
