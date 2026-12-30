@@ -4175,7 +4175,7 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 }
             }
         };
-        ranged(277, 1, 6, [&](long x) { ds.linear_unit = static_cast<std::uint8_t>(x); });
+        ranged(277, 1, 6, [&](long x) { ds.linear_unit = static_cast<std::uint8_t>(x == 6 ? 2 : x); }); // Windows desktop reads as decimal
         ranged(276, 0, 2, [&](long x) { ds.fraction_format = static_cast<std::uint8_t>(x); });
         ranged(275, 0, 3, [&](long x) { ds.angular_unit = static_cast<std::uint8_t>(x); });
         ranged(179, -1, 8, [&](long x) { ds.angular_precision = static_cast<std::int8_t>(x); });

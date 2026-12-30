@@ -19460,7 +19460,7 @@ namespace {
 std::string dim_value_text(std::string_view var, double v) {
     const std::string u = upper(std::string(var));
     if (u == "DIMTXT" || u == "DIMASZ" || u == "DIMEXO" || u == "DIMEXE" || u == "DIMRND" || u == "DIMLFAC" ||
-        u == "DIMALTF" || u == "DIMALTRND") {
+        u == "DIMALTF" || u == "DIMALTRND" || u == "DIMTFAC") {
         return fmt4(v);
     }
     if (u == "DIMDSEP") {
@@ -19570,9 +19570,9 @@ void DimStyleCommand::input(CommandContext& ctx, const std::string& text) {
             for (const char* var : core::kDimVars) {
                 if (const std::optional<double> v = core::dim_var_value(cur, var)) {
                     std::string row = var;
-                    row.resize(10, ' ');
+                    row.resize(std::max<std::size_t>(10, row.size() + 1), ' ');
                     std::string val = dim_value_text(var, *v);
-                    val.resize(10, ' ');
+                    val.resize(std::max<std::size_t>(10, val.size() + 1), ' ');
                     ctx.echo(row + val + dim_var_meaning(var));
                 }
             }

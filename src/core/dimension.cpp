@@ -324,7 +324,7 @@ bool apply_dim_var(DimStyle& s, std::string_view var, double v) {
         s.ext_color = color_of_aci(v);
     } else if (same_var(var, "DIMCLRT") && whole(0, 256)) {
         s.text_color = color_of_aci(v);
-    } else if (same_var(var, "DIMLUNIT") && whole(1, 6)) {
+    } else if (same_var(var, "DIMLUNIT") && whole(1, 5)) {
         s.linear_unit = static_cast<std::uint8_t>(v);
     } else if (same_var(var, "DIMFRAC") && whole(0, 2)) {
         s.fraction_format = static_cast<std::uint8_t>(v);
