@@ -98,14 +98,23 @@ CommandProcessor::CommandProcessor(CommandSink sink, ViewControl* view, CommandO
 }
 
 void CommandProcessor::start_macro(const std::string& alias, std::vector<std::string> tokens) {
-    macro_.clear();
+    macro_.assign(tokens.begin(), tokens.end()); // there from the start: next_answer()
     macro_waiting_ = false;
     start_command(alias);
     if (!active_) {
-        return; // the command ended at once (or the alias is unknown): nothing to feed
+        macro_.clear(); // the command ended at once (or the alias is unknown): nothing to feed
+        return;
     }
-    macro_.assign(tokens.begin(), tokens.end());
     run_macro();
+}
+
+std::optional<std::string> CommandProcessor::next_answer() {
+    if (macro_.empty() || macro_waiting_ || macro_.front() == "\\") {
+        return std::nullopt;
+    }
+    std::string answer = std::move(macro_.front());
+    macro_.pop_front();
+    return answer;
 }
 
 void CommandProcessor::run_macro() {
