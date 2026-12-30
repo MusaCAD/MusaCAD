@@ -68,8 +68,18 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   hatches included.
   They can ask whether a text can be drawn in the font of the current text style.
   A form can have a combo field: a list that can be typed into as well.
+- Every object has a handle, a number of its own like AutoCAD's. It stays the same when the
+  object is moved, changed or restored with undo, and when the drawing is saved and opened again,
+  in `.musa` and in DXF (group 5). A copy, a pasted object and a part made by `EXPLODE` get new
+  handles, and a handle is never used twice in a drawing, also after an object is erased. The
+  objects in a block keep theirs too. Drawings from before open as usual and their objects get
+  handles then; the next save writes them.
 
 ### Changed
+- `LIST` shows the object's handle (`Handle = 2A`), the same one that is saved with the drawing.
+  Before, it showed a number that changed each time the drawing was opened.
+- DXF files keep the handles of the objects. Before, they were made up when the file was written.
+- Drawings saved by this version need this version or a newer one to open (file format 53).
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the
   screen any more.
 - A PDF of a part of a drawing holds only that part. Before, the rest was in the file as well,
