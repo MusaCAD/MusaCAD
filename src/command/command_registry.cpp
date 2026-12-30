@@ -543,6 +543,15 @@ CommandRegistry CommandRegistry::make_default() {
              core::DrawingUnits u = ctx.units();
              u.measurement = static_cast<std::uint8_t>(v);
              ctx.submit(core::SetUnitsCommand{u});
+             // CMLSCALE is 20 in a metric drawing and 1 in an imperial one: it follows while it
+             // still has the other one's.
+             const double other = v == 1.0 ? 1.0 : 20.0;
+             if (ctx.mline_settings().scale == other) {
+                 core::MLineStyleCommand c;
+                 c.op = core::MLineStyleCommand::Op::Scale;
+                 c.scale = v == 1.0 ? 20.0 : 1.0;
+                 ctx.submit(std::move(c));
+             }
          }});
     var("MEASUREINIT", "Imperial (0) or metric (1): what a new drawing's MEASUREMENT starts as.",
         {"", false, 0.0, 1.0, [](CommandContext&) { return static_cast<double>(measureinit()); },
