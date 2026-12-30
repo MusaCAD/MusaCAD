@@ -179,6 +179,10 @@ std::string MainWindow::ScriptControl::script_action(const std::string& action, 
         return {};
     }
     if (action == "OPEN" || action == "IMPORT") {
+        if (action == "OPEN" && path.endsWith(QStringLiteral(".dwg"), Qt::CaseInsensitive)) {
+            w_.open_dwg(path, false);
+            return {};
+        }
         const bool dxf = action == "IMPORT" || path.endsWith(QStringLiteral(".dxf"), Qt::CaseInsensitive);
         w_.open_from(with_extension(path, dxf ? QStringLiteral(".dxf") : QStringLiteral(".musa")), dxf);
         return {};
@@ -200,6 +204,13 @@ std::string MainWindow::ScriptControl::script_action(const std::string& action, 
         return {};
     }
     if (action == "SAVEAS") {
+        if (path.endsWith(QStringLiteral(".dwg"), Qt::CaseInsensitive)) {
+            return "SAVEAS writes a .musa or a .dxf file, not a .dwg.";
+        }
+        if (path.endsWith(QStringLiteral(".dxf"), Qt::CaseInsensitive)) {
+            w_.save_to(path, true);
+            return {};
+        }
         w_.save_to(with_extension(path, QStringLiteral(".musa")), false);
         return {};
     }
