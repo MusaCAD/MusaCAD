@@ -1884,6 +1884,7 @@ void ViewportWindow::publish_state(const core::RenderSnapshot& snap) {
         psltscale_ = snap.psltscale;
         msltscale_ = snap.msltscale;
         fillmode_ = snap.fillmode;
+        image_frame_ = snap.image_frame;
         pickstyle_ = snap.pickstyle;
         object_isolation_ = snap.object_isolation;
         drawing_props_ = snap.drawing_props;

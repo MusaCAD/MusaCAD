@@ -365,6 +365,8 @@ public:
     [[nodiscard]] double ltscale() const override { return ltscale_; }
     void set_fillmode(bool on) noexcept { fillmode_ = on; }
     [[nodiscard]] bool fillmode() const override { return fillmode_; }
+    void set_image_frame(int mode) noexcept { image_frame_ = mode; }
+    [[nodiscard]] int image_frame() const override { return image_frame_; }
     [[nodiscard]] double current_celtscale() const override { return celtscale_; }
     [[nodiscard]] bool psltscale() const override { return psltscale_; }
     [[nodiscard]] bool msltscale() const override { return msltscale_; }
@@ -614,6 +616,7 @@ private:
     double annotation_factor_ = 1.0;
     bool psltscale_ = true;
     bool fillmode_ = true;
+    int image_frame_ = 1;
     bool msltscale_ = true;
     std::uint8_t pickstyle_ = 1;
     core::DrawingProps drawing_props_;

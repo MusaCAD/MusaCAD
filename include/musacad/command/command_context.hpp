@@ -770,6 +770,8 @@ public:
     virtual void set_temp_overrides(bool on) { (void)on; }
     /// FILLMODE of the drawing in hand.
     [[nodiscard]] virtual bool fillmode() const { return true; }
+    /// IMAGEFRAME of the drawing in hand: 0 hidden, 1 shown and plotted, 2 shown only.
+    [[nodiscard]] virtual int image_frame() const { return 1; }
     [[nodiscard]] virtual double current_celtscale() const { return 1.0; }
     /// CANNOSCALE and its factor (drawing units for one on paper).
     [[nodiscard]] virtual std::string annotation_scale() const { return "1:1"; }

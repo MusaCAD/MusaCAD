@@ -1270,7 +1270,7 @@ std::span<const char* const> message_catalog() {
         QT_TRANSLATE_NOOP("Messages", "Enter new value for FILLMODE <"),
         QT_TRANSLATE_NOOP("Messages", "Enter new value for FILLMODE <0>: "),
         QT_TRANSLATE_NOOP("Messages", "Enter new value for FILLMODE <1>: "),
-        QT_TRANSLATE_NOOP("Messages", "Enter new value for IMAGEFRAME [0 hidden/1 shown and plotted/2 shown only] <1>: "),
+        QT_TRANSLATE_NOOP("Messages", "Enter new value for IMAGEFRAME [0 hidden/1 shown and plotted/2 shown only] <%1>: "),
         QT_TRANSLATE_NOOP("Messages", "Enter new value for INSUNITS <%1>: "),
         QT_TRANSLATE_NOOP("Messages", "Enter new value for LWDISPLAY <"),
         QT_TRANSLATE_NOOP("Messages", "Enter new value for LWDISPLAY <OFF>: "),

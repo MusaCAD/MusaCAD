@@ -10470,7 +10470,8 @@ void DataLinkUpdateUiCommand::cancel(CommandContext& ctx) {
 }
 
 void ImageFrameCommand::start(CommandContext& ctx) {
-    ctx.set_prompt("Enter new value for IMAGEFRAME [0 hidden/1 shown and plotted/2 shown only] <1>: ");
+    ctx.set_prompt("Enter new value for IMAGEFRAME [0 hidden/1 shown and plotted/2 shown only] <" +
+                   std::to_string(ctx.image_frame()) + ">: ");
 }
 
 void ImageFrameCommand::cancel(CommandContext& ctx) {
@@ -10480,7 +10481,7 @@ void ImageFrameCommand::cancel(CommandContext& ctx) {
 
 void ImageFrameCommand::input(CommandContext& ctx, const std::string& text) {
     const std::string t = trimmed(text);
-    std::uint8_t mode = 1;
+    auto mode = static_cast<std::uint8_t>(ctx.image_frame());
     if (!t.empty()) {
         if (t != "0" && t != "1" && t != "2") {
             ctx.echo("Enter 0, 1 or 2.");

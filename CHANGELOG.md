@@ -106,6 +106,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - A `SOLID` whose corners go round its edge plots as the two triangles it draws, not as nothing (#223).
 - With `FILLMODE 0` a `SOLID` shows its outline, a donut has no lines across its ring and the
   outline of a wide polyline has no overlaps at its corners (#248).
+- `IMAGEFRAME 2` leaves image frames out of plots, as its prompt says. The prompt offers the
+  current value and Enter keeps it (#249).
 
 ## 0.12.0 - 2026-12-27
 

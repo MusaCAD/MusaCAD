@@ -293,6 +293,10 @@ public:
         std::scoped_lock lock(layers_mutex_);
         return fillmode_;
     }
+    [[nodiscard]] std::uint8_t image_frame() const {
+        std::scoped_lock lock(layers_mutex_);
+        return image_frame_;
+    }
     [[nodiscard]] bool msltscale() const {
         std::scoped_lock lock(layers_mutex_);
         return msltscale_;
@@ -990,6 +994,7 @@ private:
     double annotation_factor_ = 1.0;
     bool psltscale_ = true;
     bool fillmode_ = true;
+    std::uint8_t image_frame_ = 1;
     bool msltscale_ = true;
     std::uint8_t pickstyle_ = 1;
     bool object_isolation_ = false;
