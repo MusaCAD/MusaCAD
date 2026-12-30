@@ -1165,6 +1165,96 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
         seg(g.dim_lines, land, land + (land.x >= g.derived_text_pos.x ? ax : ax * -1.0) * (h * 0.6));
     };
 
+    /// DIMTAD 0, the text on its dimension line: the line (or arc) stops either side of the
+    /// text, as AutoCAD draws it. Cuts the segments `from` to `to` of the dimension lines at
+    /// the box of what is drawn (the label's lines, or its runs), `pad` clear all round.
+    const auto break_for_text = [&](std::size_t from, std::size_t to, double pad) {
+        const double cs = std::cos(g.text_rotation);
+        const double sn = std::sin(g.text_rotation);
+        const Vec2 ax{cs, sn};
+        const Vec2 ay{-sn, cs};
+        const Vec2 origin = g.text_pos;
+        double x_lo = 1e300;
+        double x_hi = -1e300;
+        double y_lo = 1e300;
+        double y_hi = -1e300;
+        const auto take = [&](Vec2 at, double x_shift, double w, double height) {
+            const double px = dot(at - origin, ax) + x_shift;
+            const double py = dot(at - origin, ay);
+            x_lo = std::min(x_lo, px);
+            x_hi = std::max(x_hi, px + w);
+            y_lo = std::min(y_lo, py);
+            y_hi = std::max(y_hi, py + height);
+        };
+        if (!g.runs.empty()) {
+            for (const DimGeometry::TextRun& run : g.runs) {
+                take(run.pos, 0.0, text::text_width(run.text, run.height), run.height);
+            }
+        } else {
+            const auto line = [&](const std::string& text, Vec2 at) {
+                if (text.empty()) {
+                    return;
+                }
+                const double w = text::text_width(text, g.text_height);
+                take(at, g.text_justify == text::Justify::Center ? -w * 0.5 : g.text_justify == text::Justify::Right ? -w : 0.0,
+                     w, g.text_height);
+            };
+            line(g.label, g.text_pos);
+            line(g.label2, g.label2_pos);
+        }
+        if (x_lo > x_hi) {
+            return;
+        }
+        x_lo -= pad;
+        x_hi += pad;
+        y_lo -= pad;
+        y_hi += pad;
+        std::vector<Vec2> kept(g.dim_lines.begin(), g.dim_lines.begin() + static_cast<std::ptrdiff_t>(from));
+        for (std::size_t i = from; i + 1 < to; i += 2) {
+            const Vec2 a = g.dim_lines[i];
+            const Vec2 b = g.dim_lines[i + 1];
+            // The part of a-b inside the box (Liang-Barsky, in the text's own frame).
+            const Vec2 la{dot(a - origin, ax), dot(a - origin, ay)};
+            const Vec2 lb{dot(b - origin, ax), dot(b - origin, ay)};
+            double t0 = 0.0;
+            double t1 = 1.0;
+            bool inside = true;
+            const double lo[2] = {x_lo, y_lo};
+            const double hi[2] = {x_hi, y_hi};
+            const double p0[2] = {la.x, la.y};
+            const double dp[2] = {lb.x - la.x, lb.y - la.y};
+            for (int axis = 0; axis < 2 && inside; ++axis) {
+                if (std::abs(dp[axis]) < 1e-12) {
+                    inside = p0[axis] >= lo[axis] && p0[axis] <= hi[axis];
+                    continue;
+                }
+                double e0 = (lo[axis] - p0[axis]) / dp[axis];
+                double e1 = (hi[axis] - p0[axis]) / dp[axis];
+                if (e0 > e1) {
+                    std::swap(e0, e1);
+                }
+                t0 = std::max(t0, e0);
+                t1 = std::min(t1, e1);
+                inside = t0 < t1;
+            }
+            if (!inside) {
+                kept.push_back(a);
+                kept.push_back(b);
+                continue;
+            }
+            if (t0 > 1e-9) {
+                kept.push_back(a);
+                kept.push_back(a + (b - a) * t0);
+            }
+            if (t1 < 1.0 - 1e-9) {
+                kept.push_back(a + (b - a) * t1);
+                kept.push_back(b);
+            }
+        }
+        kept.insert(kept.end(), g.dim_lines.begin() + static_cast<std::ptrdiff_t>(to), g.dim_lines.end());
+        g.dim_lines = std::move(kept);
+    };
+
     if ((d.type == DimType::Radius || d.type == DimType::Diameter) &&
         std::abs(distance(d.line_pt, d.a) - distance(d.b, d.a)) > style.text_height * 0.5) {
         // The text where the dimension was placed (line_pt). Outside the circle: the
@@ -1390,6 +1480,50 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
         return g;
     }
 
+    /// The angular label by its arc (centre `v`, radius `r`, at angle `at`), by DIMTAD: on the
+    /// arc (0, the arc is cut for it), outside it (1 to 3) or inside it (4), clear of the arc
+    /// wherever on it the text stands.
+    const auto place_arc_label = [&](Vec2 v, double r, double at) {
+        const double h = style.text_height;
+        const double w = std::max(text::text_width(g.label, h), text::text_width(g.label2, h));
+        const std::uint8_t tad = dim_text_vpos(style);
+        const Vec2 dir{std::cos(at), std::sin(at)};
+        const double pad = h * 0.3;
+        // The text box (centred, upright) round a baseline centre, as the nearest and the
+        // farthest its corners and sides come to the vertex.
+        const auto reach = [&](Vec2 pos, bool far) {
+            const double x0 = pos.x - w * 0.5 - pad;
+            const double x1 = pos.x + w * 0.5 + pad;
+            const double y0 = pos.y - pad;
+            const double y1 = pos.y + h + pad;
+            if (far) {
+                return std::hypot(std::max(std::abs(x0 - v.x), std::abs(x1 - v.x)),
+                                  std::max(std::abs(y0 - v.y), std::abs(y1 - v.y)));
+            }
+            return std::hypot(std::max({x0 - v.x, 0.0, v.x - x1}), std::max({y0 - v.y, 0.0, v.y - y1}));
+        };
+        const auto on_ray = [&](double rad) { return Vec2{v.x + rad * dir.x, v.y + rad * dir.y}; };
+        if (tad == 0) {
+            g.text_pos = on_ray(r) + Vec2{0.0, -h * 0.5};
+        } else if (tad == 4) {
+            double rad = r - h * 0.6;
+            g.text_pos = on_ray(rad) + Vec2{0.0, -h};
+            for (int i = 0; i < 400 && reach(g.text_pos, true) > r && rad > 0.0; ++i) {
+                rad -= h * 0.1;
+                g.text_pos = on_ray(rad) + Vec2{0.0, -h};
+            }
+        } else {
+            double rad = r + h * 0.6;
+            g.text_pos = on_ray(rad);
+            for (int i = 0; i < 400 && reach(g.text_pos, false) < r + h * 0.3 - 1e-9; ++i) {
+                rad += h * 0.1;
+                g.text_pos = on_ray(rad);
+            }
+        }
+        g.text_rotation = 0.0;
+        g.text_justify = text::Justify::Center;
+    };
+
     if (d.type == DimType::Angular && d.aux > 0.0) {
         // The arc where it was placed, from ray 1 counter-clockwise to ray 2; extension
         // lines carry each ray out to it when its point stops short.
@@ -1405,6 +1539,7 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
                 seg(g.ext_lines, on(ang, reach + style.ext_offset), on(ang, r + style.ext_extension));
             }
         }
+        const std::size_t arc_from = g.dim_lines.size();
         const int steps = std::max(24, static_cast<int>(std::ceil(sweep / 0.05)));
         Vec2 prev{};
         for (int i = 0; i <= steps; ++i) {
@@ -1414,6 +1549,7 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
             }
             prev = p;
         }
+        const std::size_t arc_to = g.dim_lines.size();
         // Arrowheads at both ends, lying along the arc inside it.
         append_arrowhead(g.arrow_fills, g.arrow_lines, on(a0, r), Vec2{-std::sin(a0), std::cos(a0)} * flip_a,
                          style.arrow_size, atype);
@@ -1444,17 +1580,22 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
                 extra(a0, at - reach);
             }
         }
-        g.text_pos = on(at, r + style.text_height * 0.6);
-        g.text_rotation = 0.0;
-        g.text_justify = text::Justify::Center;
         if (slide) {
+            g.text_pos = on(at, r + style.text_height * 0.6);
+            g.text_rotation = 0.0;
+            g.text_justify = text::Justify::Center;
             // Applied here, along the arc: finish_label must not move it a second time.
             g.derived_text_pos = on(a0 + sweep * 0.5, r + style.text_height * 0.6);
             g.text_moved = true;
             arc_slid = true;
+        } else {
+            place_arc_label(v, r, at);
         }
         finish_label();
         connect_moved_label();
+        if (!slide && dim_text_vpos(style) == 0 && !g.text_moved) {
+            break_for_text(arc_from, arc_to, style.text_height * 0.25);
+        }
         return g;
     }
 
@@ -1473,6 +1614,7 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
             sweep -= kTwoPi;
         }
         constexpr int kSteps = 24;
+        const std::size_t arc_from = g.dim_lines.size();
         Vec2 prev{};
         for (int i = 0; i <= kSteps; ++i) {
             const double a = a0 + sweep * (static_cast<double>(i) / kSteps);
@@ -1490,11 +1632,14 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
                          Vec2{std::sin(a0), -std::cos(a0)} * (s * flip_a), style.arrow_size, atype);
         append_arrowhead(g.arrow_fills, g.arrow_lines, e1,
                          Vec2{-std::sin(a1), std::cos(a1)} * (s * flip_b), style.arrow_size, atype);
+        const std::size_t arc_to = g.dim_lines.size();
         const double am = a0 + sweep * 0.5;
-        g.text_pos = {v.x + r * std::cos(am), v.y + r * std::sin(am)};
-        g.text_rotation = 0.0;
+        place_arc_label(v, r, am);
         finish_label();
         connect_moved_label();
+        if (dim_text_vpos(style) == 0 && !g.text_moved) {
+            break_for_text(arc_from, arc_to, style.text_height * 0.25);
+        }
         return g;
     }
 
@@ -1571,6 +1716,7 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
     const double stub_a = in_a ? 0.0 : style.arrow_size * 1.6;
     const double stub_b = in_b ? 0.0 : style.arrow_size * 1.6;
     const double jh = style.text_height * 1.5; // DIMJOGLINE's jog: 1.5 text heights
+    const std::size_t line_from = g.dim_lines.size();
     if (d.jog >= 0.0 && span > jh) {
         // The line with a zigzag across it at the jog's place, kept clear of the ends.
         const Vec2 n{-u.y, u.x};
@@ -1587,6 +1733,7 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
     } else {
         seg(g.dim_lines, fa - u * stub_a, fb + u * stub_b);
     }
+    const std::size_t line_to = g.dim_lines.size();
 
     const Vec2 mid = (fa + fb) * 0.5;
     g.text_rotation = std::atan2(dir.y, dir.x);
@@ -1643,11 +1790,21 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
     }
     // A two-line label (Limits) stacks DOWNWARD from text_pos, so lift the block by one
     // line to keep it clear of the dimension line -- otherwise the lower limit lands on it.
+    // Centred (DIMTAD 0), the two lines straddle the dimension line together: the block of
+    // both is centred on it, and a tolerance beside the value (DIMTFAC) is centred about
+    // the value's middle already.
     if (!g.label2.empty()) {
-        g.text_pos = g.text_pos + text_up * (g.text_height * 1.5);
+        const bool beside = std::abs(style.tol_height - 1.0) > 1e-9 && label.tol_from != std::string::npos &&
+                            label.tol_from <= g.label.size() && !style.text_rtl && d.inspect == 0;
+        const double lift = vpos != 0 ? 1.5 : beside ? 0.0 : 0.75;
+        g.text_pos = g.text_pos + text_up * (g.text_height * lift);
     }
     finish_label();
     connect_moved_label();
+    // Centred on the line (DIMTAD 0) between the extension lines: the line stops for the text.
+    if (vpos == 0 && text_inside && !g.text_moved && style.text_just < 3 && span > 1e-9) {
+        break_for_text(line_from, line_to, style.text_height * 0.25);
+    }
     // Text slid along its dimension line (DIMTMOVE 0) past an extension line: the line
     // goes on to it -- under the text when the text stands above it, up to it when the
     // text is centred on it.
