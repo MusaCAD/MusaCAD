@@ -19,7 +19,10 @@ namespace musacad::core {
 /// does exact geometric tests on the small candidate set.
 ///
 /// Maintenance is O(cells covered) per insert/remove and is driven by the
-/// GeometryEngine alongside the store/undo lifecycle.
+/// GeometryEngine alongside the store/undo lifecycle. An entity that would cover more than
+/// kMaxCells cells (a 40 m circle covers millions of 16-unit cells) is kept in a short list
+/// of large entities instead, which every query checks by its box; and a query box with more
+/// cells than the grid holds walks the cells that hold something instead of the box.
 class SpatialGrid {
 public:
     explicit SpatialGrid(double cell_size = 16.0);
@@ -31,7 +34,9 @@ public:
     /// Appends candidate handles overlapping [min,max] to `out` (deduplicated).
     void query(Vec2 min, Vec2 max, std::vector<EntityHandle>& out) const;
 
-    [[nodiscard]] std::size_t entity_count() const noexcept { return entity_cells_.size(); }
+    [[nodiscard]] std::size_t entity_count() const noexcept { return entity_cells_.size() + large_.size(); }
+    /// The most cells one entity is filed under; a larger one goes on the list of large ones.
+    static constexpr std::int64_t kMaxCells = 4096;
     [[nodiscard]] double cell_size() const noexcept { return cell_; }
 
 private:
@@ -62,6 +67,11 @@ private:
     double cell_;
     std::unordered_map<CellKey, std::vector<EntityHandle>, CellHash> cells_;
     std::unordered_map<EntityHandle, CellRange, HandleHash> entity_cells_;
+    struct Box {
+        Vec2 min;
+        Vec2 max;
+    };
+    std::unordered_map<EntityHandle, Box, HandleHash> large_;
 };
 
 } // namespace musacad::core
