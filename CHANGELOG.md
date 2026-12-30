@@ -122,6 +122,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - The title row of a new table is one cell across all columns, as in the previews (#275).
 - The tools behind the arrow in a ribbon panel's title open again with a click, and they show above
   the drawing. So do the tools of a panel that is folded into one button in a narrow window.
+- Enter in the Search commands box starts a command once, not twice.
 
 ## 0.12.0 - 2026-12-27
 
