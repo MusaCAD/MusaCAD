@@ -402,7 +402,7 @@ and behavior:
 | **DIST (DI)** — distance, angle and delta X/Y between two points. Answered from the picked points alone, so it never reaches the store | DI | Implemented (issue #30) |
 | **ID** — the coordinates of a point | ID | Implemented (issue #30) |
 | **AREA (AA)** — area and perimeter of a closed object (exact for circles, shoelace over the SAME tessellation the renderer draws for everything else). An OPEN object reports its length and says it has no area, rather than the area of the polygon you would get by closing it | AA | Implemented (issue #30) |
-| **LIST (LI)** — an object's type, layer and defining parameters. A dimension reports its MEASURED value, which by construction cannot have been authored | LI | Implemented (issue #30) |
+| **LIST (LI)** — an object's type, layer, handle and defining parameters. The handle is the object's own, kept when it is saved and opened (`.musa` 53, DXF group 5), edited or undone; a copy has a new one. A dimension reports its MEASURED value, which by construction cannot have been authored | LI | Implemented (issue #30) |
 | EXPLODE | X | Implemented (#25) -- a block reference one level, a polyline into segments |
 | JOIN | J | Implemented (see the row above) |
 

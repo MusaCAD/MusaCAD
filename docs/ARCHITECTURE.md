@@ -195,6 +195,38 @@ and skip dead slots via `alive(i)`. No virtual dispatch is used on these paths.
 Historical insertion benchmark (release build): **~32 ns/line**, i.e. 1,000,000
 lines in ~32 ms.
 
+### Object handles
+
+Every object has a **handle** (64 bits, shown as hexadecimal, as AutoCAD's): a number of its own in
+the drawing, unlike `EntityHandle`, which is a slot in an arena and changes when the drawing is
+opened or an object is replaced.
+
+* **Where it lives.** Not in the objects: `EntityProps` stays 16 bytes and `LineData` 48. The store
+  keeps the handles beside the arenas, one `uint64` for each slot of each kind
+  (`GeometryStore::handle_of`). Outside the arenas the handle travels in `ObjectProps`
+  (`EntityProps` plus `handle`), which the Add\* commands, `Document` records and so the capture
+  that undo, edits and the clipboard use all carry. An edit removes the object and makes it again
+  from the capture, so MOVE, grips and PROPERTIES keep the handle.
+* **Given by the store.** Each `add_*` ends in `entered()`, which gives the object the handle it
+  was meant to have (`give_next_handle`, set by `add_command_to_store` from the command and by
+  `populate_store` from the file) or, when it has none or another object has it already, the next
+  one from the seed (HANDSEED). The seed only goes up, so an erased object's handle is never used
+  again. Copies (`as_new_object`, paste, a block made from objects, a part made by EXPLODE) start
+  with none.
+* **Undo.** The history item of a creation remembers the handle (`Item::object`) and
+  `recreate_indexed` gives it back, so undo and redo of anything keep it.
+* **Lookup.** `find_handle(h)` goes through a table indexed by the handle number (8 bytes a number;
+  they are given out in order, so it is nearly full) with a map for a number far above the count of
+  objects. The objects of block definitions are not in the arenas: `BlockContent::handles` holds
+  theirs, a list for each list of objects, and `find_block_object(h)` searches them.
+* **Files.** `.musa` v55 has `HANDSEED` and, for each list of objects, a `HANDLES` record of
+  differences (about 3 bytes an object). Older files have none and the objects get theirs when the
+  drawing is read into the store. DXF writes the handle as group 5 and reads it back, with `$HANDSEED`;
+  the writer gives its table records and helper objects numbers that no object has, and an object whose
+  handle is a second use, or one of its dictionaries', gets a new one in the file.
+* **Not handles:** `EntityProps::field_id` (16 bits, given on demand to the objects that fields,
+  constraints, dynamic blocks and ATTOUT refer to) is a separate number and stays.
+
 ### Blocks: definition table + INSERT references (Phase 28)
 
 A **block definition** is a named, self-contained collection of geometry held in a
