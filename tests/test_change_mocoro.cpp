@@ -4070,6 +4070,11 @@ TEST_CASE("Linetypes loaded from .lin files and AutoCAD drawings: drawn, listed,
     h.run({"C", "BORDERLINE", "Border line", ".5,-.25,0,-.25"});
     REQUIRE(h.last<LoadLinetypesCommand>()->defs.front().name == "BORDERLINE");
     REQUIRE(h.last<LoadLinetypesCommand>()->defs.front().pattern == std::vector<double>{0.5, -0.25, 0.0, -0.25});
+    h.run({"C", "BADLINE", "Bad line", "1,2,x"}); // not a number: refused, and asked again
+    REQUIRE(h.out.lines.back().rfind("\"x\" is not a number.", 0) == 0);
+    REQUIRE(h.last<LoadLinetypesCommand>()->defs.front().name == "BORDERLINE");
+    h.run({"1,-2"});
+    REQUIRE(h.last<LoadLinetypesCommand>()->defs.front().name == "BADLINE");
     h.run({"S", "PHANTOM"});
     REQUIRE(h.out.lines.back() == "Linetype PHANTOM is not loaded: Continuous, Dashed, Center or Hidden."); // not yet published
     h.proc.cancel();
