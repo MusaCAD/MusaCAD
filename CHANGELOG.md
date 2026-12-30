@@ -159,6 +159,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   nowhere. Now the last lines show above the bottom edge of the drawing for a few seconds and
   fade (errors in red), and F2 opens the whole command history in a window. `CLIPROMPTLINES`
   sets how many lines show (3; 0 turns it off) and `CLIPROMPTTIME` how many seconds they stay (5).
+- Very large objects no longer make Musa CAD slow. A circle of radius 20,000 or a line 100,000 long
+  took seconds and gigabytes of memory to draw, because the index used for snaps and picks filed
+  it under every small cell it covered; it now takes a moment.
 
 ## 0.12.0 - 2026-12-27
 
