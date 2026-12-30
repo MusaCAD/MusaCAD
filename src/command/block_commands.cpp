@@ -217,7 +217,18 @@ void BlockParameterUiCommand::input(CommandContext& ctx, const std::string& text
         return;
     }
     case Ask::Second: {
-        const std::optional<core::Vec2> p = ask_point(ctx, text);
+        std::optional<core::Vec2> p;
+        if (p_.kind == Kind::Rotation && !t.empty() && t.find(',') == std::string::npos && t.front() != '@' &&
+            t.front() != '<') {
+            // A number is the radius itself (the grip stands at the default angle after it).
+            const std::optional<double> r = number(ctx, t);
+            if (!r) {
+                return;
+            }
+            p = p_.a + core::Vec2{*r, 0.0};
+        } else {
+            p = ask_point(ctx, text);
+        }
         if (!p) {
             return;
         }
