@@ -192,6 +192,11 @@ TEST_CASE("TABLE at the command line (-TABLE): columns, data rows, then the poin
     REQUIRE(t->col_widths == std::vector<double>(3, 20.0));
     REQUIRE(t->row_heights[0] == 18.0);
     REQUIRE(t->pos == Vec2{10, 10});
+    // The title row is one cell across the table (#275).
+    REQUIRE(t->cells[0].span_cols == 3);
+    REQUIRE(t->cells[1].span_cols == 0);
+    REQUIRE(t->cells[2].span_cols == 0);
+    REQUIRE(t->cells[3].span_cols == 1); // the header's first cell
 }
 
 TEST_CASE("SKETCH: strokes kept as lines, a polyline or a spline, points an increment apart") {

@@ -119,6 +119,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - The tolerance of `SKETCH` is used: a sketched spline leaves out points that lie closer to the
   curve than that (#234).
 - The precision asked by `SPLINEDIT` when converting to a polyline sets how many segments it has (#238).
+- The title row of a new table is one cell across all columns, as in the previews (#275).
 
 ## 0.12.0 - 2026-12-27
 
