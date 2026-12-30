@@ -229,6 +229,17 @@ TEST_CASE("HATCHEDIT: Properties set the pattern, scale and angle; recreate Boun
     REQUIRE_FALSE(h.proc.has_active_command());
     h.run({"HATCHEDIT", "5,5", "B", "", ""});
     REQUIRE(h.last<HatchBoundaryCommand>() != nullptr);
+    // A gradient is changed to another by its name.
+    h.run({"HATCHEDIT", "5,5", "", "GR_SPHER"});
+    REQUIRE(h.out.prompt == "Specify an angle for the pattern <unchanged>: ");
+    std::string chosen;
+    for (const Command& c : h.cmds) {
+        if (const auto* p = std::get_if<SetPropertyCommand>(&c); p != nullptr && p->id == PropertyId::HatchPattern) {
+            chosen = p->value.text;
+        }
+    }
+    REQUIRE(chosen == "GR_SPHER");
+    h.proc.cancel();
 
     GeometryEngine engine;
     engine.start();
@@ -2396,6 +2407,18 @@ TEST_CASE("-HATCH's Origin, hatch COlor and LAyer go with the hatches made") {
     REQUIRE(doc.hatches.size() == 1);
     REQUIRE(doc.hatches[0].pattern_origin == Vec2{20, 20});
     REQUIRE(doc.layers[doc.hatches[0].props.layer].name == "Hatching");
+    // A layer that is not there yet is made, and the hatch goes on it.
+    HatchPickPointCommand fresh = pick;
+    fresh.group = 3;
+    fresh.extras.layer = "Fresh";
+    engine.submit(fresh);
+    const io::Document more = dump(engine, "musacad_hatch_extras_new.musa");
+    REQUIRE(more.hatches.size() == 2);
+    bool on_fresh = false;
+    for (const io::DocHatch& hatch : more.hatches) {
+        on_fresh = on_fresh || more.layers[hatch.props.layer].name == "Fresh";
+    }
+    REQUIRE(on_fresh);
     engine.stop();
 }
 

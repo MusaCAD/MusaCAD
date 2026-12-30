@@ -19916,7 +19916,7 @@ void GeometryEngine::apply_hatch_pick_point(Vec2 p, const std::string& pattern, 
     report(pattern == "SOLID" ? "Solid hatch created." : "Hatch created.");
 }
 
-void GeometryEngine::apply_hatch_extras(AddHatchCommand& cmd, const HatchExtras& x) const {
+void GeometryEngine::apply_hatch_extras(AddHatchCommand& cmd, const HatchExtras& x) {
     if (x.origin) {
         cmd.pattern_origin = *x.origin;
     } else if (x.origin_corner != 0 && !cmd.loops.empty() && !cmd.loops.front().empty()) {
@@ -19947,10 +19947,16 @@ void GeometryEngine::apply_hatch_extras(AddHatchCommand& cmd, const HatchExtras&
     if (!x.layer.empty() || x.color) {
         EntityProps p{};
         p.layer = store_.current_layer();
-        for (std::size_t i = 0; i < store_.layers().size(); ++i) {
-            if (store_.layers()[i].name == x.layer) {
-                p.layer = static_cast<std::uint16_t>(i);
+        if (!x.layer.empty()) {
+            std::optional<std::uint16_t> named = layer_named(x.layer);
+            if (!named) { // a layer that is not there yet is made, as COPYTOLAYER does
+                Layer made;
+                made.name = x.layer;
+                named = store_.add_layer(made);
+                dirty_ = true;
+                report("Layer \"" + x.layer + "\" created for the hatch.");
             }
+            p.layer = *named;
         }
         if (x.color) {
             p.color = *x.color;

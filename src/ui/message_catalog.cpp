@@ -1642,6 +1642,7 @@ std::span<const char* const> message_catalog() {
         QT_TRANSLATE_NOOP("Messages", "Layer %1 is now the current layer."),
         QT_TRANSLATE_NOOP("Messages", "Layer 0 cannot be renamed."),
         QT_TRANSLATE_NOOP("Messages", "Layer \"%1\" added."),
+        QT_TRANSLATE_NOOP("Messages", "Layer \"%1\" created for the hatch."),
         QT_TRANSLATE_NOOP("Messages", "Layer \"%1\" not found."),
         QT_TRANSLATE_NOOP("Messages", "Layer \"0\" cannot be deleted."),
         QT_TRANSLATE_NOOP("Messages", "Layer \"0\" cannot be merged."),
