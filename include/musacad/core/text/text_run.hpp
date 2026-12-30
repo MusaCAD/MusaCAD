@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <cstdint>
 #include <string_view>
 #include <vector>
 
@@ -38,9 +39,15 @@ inline constexpr double kVerticalPitch = 1.5;
 /// radians, in the font `font_name` (`fonts` null or the name not an outline face: the
 /// stroke font). `ts` gives the width factor, obliquing and the Backwards / Upside down
 /// flags (null: none). `outlines` asks an outline face for `rings` instead of `tris`.
+/// `own_gen` is the text's own generation flags (kTextBackward, kTextUpsideDown): they turn
+/// the picture over once more for each flag the style has too, as the text's own and the
+/// style's combine. The letters turn over about the point `pivot_along` along the baseline
+/// and `pivot_up` above it, from where the run starts after `justify` (the text's
+/// justification point when the caller has laid it out from the left end).
 /// The one path for the drawing, the plot and TXTEXP.
 void text_run_geometry(std::string_view raw, Vec2 origin, double height, double rotation, Justify justify,
                        std::string_view font_name, const IFontEngine* fonts, const TextStyle* ts, bool outlines,
-                       TextRunGeometry& out);
+                       TextRunGeometry& out, std::uint8_t own_gen = 0, double pivot_along = 0.0,
+                       double pivot_up = 0.0);
 
 } // namespace musacad::core::text

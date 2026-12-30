@@ -341,7 +341,7 @@ Document document_from_store(const GeometryStore& store) {
             doc.texts.push_back(DocText{t.pos, t.height, t.rotation, t.justify,
                                         std::string(store.string_of(t)), t.props,
                                         std::string(store.font_name(t.font)), t.style, t.align,
-                                        t.width_factor});
+                                        t.width_factor, t.gen});
         }
     }
     const auto& adefs = store.attdefs();
@@ -352,7 +352,7 @@ Document document_from_store(const GeometryStore& store) {
                 DocText{a.text.pos, a.text.height, a.text.rotation, a.text.justify,
                         std::string(store.string_of(a.text)), a.text.props,
                         std::string(store.font_name(a.text.font)), a.text.style, a.text.align,
-                        a.text.width_factor},
+                        a.text.width_factor, a.text.gen},
                 std::string(store.attdef_prompt(a)), std::string(store.attdef_default(a)), a.flags});
         }
     }
@@ -514,7 +514,7 @@ Document document_from_store(const GeometryStore& store) {
         }
         for (const BlockText& t : b->content.texts) {
             bd.texts.push_back(DocText{t.pos, t.height, t.rotation, t.justify, t.content, t.props, {},
-                                       0, t.align, t.width_factor});
+                                       0, t.align, t.width_factor, t.gen});
         }
         for (const BlockHatch& h : b->content.hatches) {
             DocHatch dh;
@@ -536,7 +536,7 @@ Document document_from_store(const GeometryStore& store) {
         for (const BlockAttDef& a : b->content.attdefs) {
             bd.attdefs.push_back(DocAttDef{DocText{a.text.pos, a.text.height, a.text.rotation,
                                                    a.text.justify, a.tag, a.text.props, {}, 0,
-                                                   a.text.align, a.text.width_factor},
+                                                   a.text.align, a.text.width_factor, a.text.gen},
                                            a.prompt, a.def, a.flags});
         }
         for (const BlockMText& m : b->content.mtexts) {
@@ -660,7 +660,7 @@ void populate_store(GeometryStore& store, const Document& doc) {
             for (const DocText& t : bd.texts) {
                 cb.content.texts.push_back(
                     BlockText{t.pos, t.height, t.rotation, t.justify, t.content, t.props, t.align,
-                              t.width_factor});
+                              t.width_factor, t.gen});
             }
             for (const DocHatch& h : bd.hatches) {
                 cb.content.hatches.push_back(BlockHatch{h.loops, h.pattern_name, h.pattern_scale, h.pattern_angle,
@@ -674,7 +674,7 @@ void populate_store(GeometryStore& store, const Document& doc) {
                 cb.content.attdefs.push_back(
                     BlockAttDef{BlockText{a.text.pos, a.text.height, a.text.rotation, a.text.justify,
                                           a.text.content, a.text.props, a.text.align,
-                                          a.text.width_factor},
+                                          a.text.width_factor, a.text.gen},
                                 a.text.content, a.prompt, a.def, a.flags});
             }
             for (const DocMText& m : bd.mtexts) {
@@ -699,13 +699,13 @@ void populate_store(GeometryStore& store, const Document& doc) {
         const EntityHandle th = store.add_text(t.pos, t.height, t.rotation, t.justify, t.content, t.props,
 
                        store.add_font(t.font), t.style);
-        store.set_text_placement(th, t.align, t.width_factor);
+        store.set_text_placement(th, t.align, t.width_factor, t.gen);
     }
     for (const DocAttDef& a : doc.attdefs) {
         const EntityHandle ah = store.add_attdef(a.text.pos, a.text.height, a.text.rotation, a.text.justify, a.text.content,
                          a.prompt, a.def, a.flags, a.text.props, store.add_font(a.text.font),
                          a.text.style);
-        store.set_text_placement(ah, a.text.align, a.text.width_factor);
+        store.set_text_placement(ah, a.text.align, a.text.width_factor, a.text.gen);
     }
     for (const DocDim& d : doc.dims) {
         const EntityHandle dh = store.add_dimension(static_cast<DimType>(d.type), d.a, d.b, d.line_pt, d.style, d.props,

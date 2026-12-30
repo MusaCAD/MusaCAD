@@ -1626,6 +1626,8 @@ struct AddTextCommand {
     Vec2 align{};
     /// The text's own width factor, on top of its style's.
     double width_factor = 1.0;
+    /// The text's own generation flags (DXF 71): kTextBackward (2), kTextUpsideDown (4).
+    std::uint8_t gen = 0;
 };
 
 /// JUSTIFYTEXT: every selected text takes `justify` and stays where it is (its

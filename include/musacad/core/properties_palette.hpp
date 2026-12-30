@@ -52,6 +52,8 @@ enum class PropertyId : std::uint16_t {
     TextJustify,  ///< 0=L,1=C,2=R
     TextFont,     ///< the font (derived from the style when one is set)
     TextStyleName, ///< TEXT: the named text style (STYLE table); value.text, "" = Standard
+    TextBackward,   ///< TEXT: its own Backward flag (DXF 71 bit 2); value.flag
+    TextUpsideDown, ///< TEXT: its own Upside down flag (DXF 71 bit 4); value.flag
     MtWidthFactor,
     MtLineSpacing,
     MtAttach, ///< 0..8 = TL,TC,TR,ML,MC,MR,BL,BC,BR

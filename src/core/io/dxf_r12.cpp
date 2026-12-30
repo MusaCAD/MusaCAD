@@ -291,8 +291,8 @@ private:
             code_d(s_, 51, to_degrees(style->oblique));
         }
         code(s_, 7, style != nullptr ? styles_.of(style->name) : std::string("STANDARD"));
-        if (style != nullptr && (style->backwards || style->upside_down)) {
-            code_i(s_, 71, (style->backwards ? 2 : 0) | (style->upside_down ? 4 : 0));
+        if (t.gen != 0) {
+            code_i(s_, 71, t.gen); // the text's own flags; the style's are in its STYLE entry
         }
         int horizontal = 0;
         int vertical = 0;

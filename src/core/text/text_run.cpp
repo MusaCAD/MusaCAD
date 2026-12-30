@@ -8,6 +8,7 @@
 #include <string_view>
 
 #include "musacad/core/font_engine.hpp"
+#include "musacad/core/text/justify.hpp"
 #include "musacad/core/text/stroke_font.hpp"
 #include "musacad/core/text/text_codes.hpp"
 #include "musacad/core/text_style.hpp"
@@ -29,17 +30,17 @@ std::vector<std::string_view> text_letters(std::string_view text) {
 
 void text_run_geometry(std::string_view raw, Vec2 origin, double height, double rotation, Justify justify,
                        std::string_view font_name, const IFontEngine* fonts, const TextStyle* ts, bool outlines,
-                       TextRunGeometry& out) {
+                       TextRunGeometry& out, std::uint8_t own_gen, double pivot_along, double pivot_up) {
     out.segments.clear();
     out.tris.clear();
     out.rings.clear();
     out.bars.clear();
     const double wf = ts != nullptr ? ts->width_factor : 1.0;
     const double ob = ts != nullptr ? ts->oblique : 0.0;
-    const bool flip_x = ts != nullptr && ts->backwards;
-    const bool flip_y = ts != nullptr && ts->upside_down;
+    const bool flip_x = (ts != nullptr && ts->backwards) != ((own_gen & kTextBackward) != 0);
+    const bool flip_y = (ts != nullptr && ts->upside_down) != ((own_gen & kTextUpsideDown) != 0);
     // Backwards / Upside down: mirrored in the text's own frame, about the insertion
-    // point (left to right) and the baseline (top to bottom).
+    // point (left to right) and the baseline (top to bottom), or about the pivot given.
     const auto mirror = [&](std::vector<Vec2>& pts) {
         if (!flip_x && !flip_y) {
             return;
@@ -50,8 +51,8 @@ void text_run_geometry(std::string_view raw, Vec2 origin, double height, double 
             const Vec2 d = p - origin;
             double lx = d.x * c + d.y * s;
             double ly = -d.x * s + d.y * c;
-            lx = flip_x ? -lx : lx;
-            ly = flip_y ? -ly : ly;
+            lx = flip_x ? 2.0 * pivot_along - lx : lx;
+            ly = flip_y ? 2.0 * pivot_up - ly : ly;
             p = origin + Vec2{lx * c - ly * s, lx * s + ly * c};
         }
     };

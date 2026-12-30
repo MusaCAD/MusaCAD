@@ -1891,8 +1891,13 @@ void mirror_cmd(Command& c, Vec2 A, Vec2 B, bool mirrtext = false) {
         const bool two = t.justify == 3 || t.justify == 5;
         t.pos = refl(t.pos);
         t.align = refl(t.align);
-        t.rotation = mirrored_text_rotation(t.rotation, axis, mirrtext, t.justify);
-        if (two && !mirrtext) {
+        if (mirrtext) {
+            // A true mirror image: the letters get Backward or Upside down; the justification stays.
+            t.rotation = mirrored_text_rotation_flags(t.rotation, axis, two, t.gen);
+            return;
+        }
+        t.rotation = mirrored_text_rotation(t.rotation, axis, t.justify);
+        if (two) {
             // Reading direction pointing left (or straight down): the ends change places.
             const Vec2 now = t.align - t.pos;
             const double len = length(now);
@@ -2028,7 +2033,7 @@ void mirror_cmd(Command& c, Vec2 A, Vec2 B, bool mirrtext = false) {
                 x.knee = refl(x.knee);
             } else if constexpr (std::is_same_v<T, AddMTextCommand>) {
                 x.block.pos = refl(x.block.pos);
-                x.block.rotation = mirrored_mtext_rotation(x.block.rotation, axis, mirrtext, x.block.attach);
+                x.block.rotation = mirrored_mtext_rotation(x.block.rotation, axis, x.block.attach);
             } else if constexpr (std::is_same_v<T, AddMLeaderCommand>) {
                 for (Vec2& v : x.vertices) {
                     v = refl(v);
@@ -2037,7 +2042,7 @@ void mirror_cmd(Command& c, Vec2 A, Vec2 B, bool mirrtext = false) {
                     v = refl(v);
                 }
                 x.block.pos = refl(x.block.pos);
-                x.block.rotation = mirrored_mtext_rotation(x.block.rotation, axis, mirrtext, x.block.attach);
+                x.block.rotation = mirrored_mtext_rotation(x.block.rotation, axis, x.block.attach);
             } else if constexpr (std::is_same_v<T, AddInsertCommand>) {
                 // Mirror the insertion point + orientation; negating one scale axis
                 // reflects the referenced geometry without baking it.
@@ -4966,7 +4971,7 @@ void GeometryEngine::apply_overkill(const OverkillCommand& c) {
             const TextData* y = store_.text(b);
             return near(x->pos, y->pos) && near_d(x->height, y->height) && same_angle(x->rotation, y->rotation) &&
                    x->justify == y->justify && x->style == y->style && x->font == y->font &&
-                   std::abs(x->width_factor - y->width_factor) <= 1e-9 && near(x->align, y->align) &&
+                   std::abs(x->width_factor - y->width_factor) <= 1e-9 && x->gen == y->gen && near(x->align, y->align) &&
                    store_.string_of(*x) == store_.string_of(*y);
         }
         default:
@@ -9261,7 +9266,7 @@ void GeometryEngine::apply_explode(std::uint64_t group, bool burst, const Nested
     };
     const auto text = [&](std::string content, Vec2 pos, double h, double rot, std::uint8_t just,
                           std::string font, const EntityProps& pr, Vec2 align = {},
-                          double width_factor = 1.0) {
+                          double width_factor = 1.0, std::uint8_t gen = 0) {
         if (content.empty()) {
             return;
         }
@@ -9275,6 +9280,7 @@ void GeometryEngine::apply_explode(std::uint64_t group, bool burst, const Nested
         tc.font = std::move(font);
         tc.align = align;
         tc.width_factor = width_factor;
+        tc.gen = gen;
         parts.push_back(std::move(tc));
     };
     // Polyline vertices + bulges -> lines and arcs along the centre line: the widths are
@@ -9435,7 +9441,7 @@ void GeometryEngine::apply_explode(std::uint64_t group, bool burst, const Nested
             }
             for (const BlockText& bt : def.content.texts) {
                 text(bt.content, xf(bt.pos), bt.height * us, bt.rotation + in->rotation, bt.justify,
-                     std::string{}, bt.props, xf(bt.align), bt.width_factor);
+                     std::string{}, bt.props, xf(bt.align), bt.width_factor, bt.gen);
             }
             const std::vector<std::string> values = burst ? store_.insert_attribs(*in) : std::vector<std::string>{};
             for (std::size_t ai = 0; ai < def.content.attdefs.size(); ++ai) {
@@ -9445,7 +9451,7 @@ void GeometryEngine::apply_explode(std::uint64_t group, bool burst, const Nested
                     if ((ba.flags & 1u) == 0) {
                         text(ai < values.size() ? values[ai] : ba.def, xf(ba.text.pos), ba.text.height * us,
                              ba.text.rotation + in->rotation, ba.text.justify, std::string{}, ba.text.props,
-                             xf(ba.text.align), ba.text.width_factor);
+                             xf(ba.text.align), ba.text.width_factor, ba.text.gen);
                     }
                     continue;
                 }
@@ -9457,6 +9463,7 @@ void GeometryEngine::apply_explode(std::uint64_t group, bool burst, const Nested
                                          ba.text.props};
                 ac.text.align = xf(ba.text.align);
                 ac.text.width_factor = ba.text.width_factor;
+                ac.text.gen = ba.text.gen;
                 ac.prompt = ba.prompt;
                 ac.def = ba.def;
                 ac.flags = ba.flags;
@@ -10153,7 +10160,7 @@ void collect_block_content_from(const GeometryStore& st, const std::vector<Entit
             const TextData* t = st.text(h);
             content.texts.push_back(BlockText{t->pos, t->height, t->rotation, t->justify,
                                                   std::string(st.string_of(*t)), t->props, t->align,
-                                                  t->width_factor});
+                                                  t->width_factor, t->gen});
             break;
         }
         case EntityKind::AttDef: {
@@ -10162,7 +10169,7 @@ void collect_block_content_from(const GeometryStore& st, const std::vector<Entit
             content.attdefs.push_back(
                 BlockAttDef{BlockText{a->text.pos, a->text.height, a->text.rotation, a->text.justify,
                                       std::string(), a->text.props, a->text.align,
-                                      a->text.width_factor},
+                                      a->text.width_factor, a->text.gen},
                             std::string(st.string_of(a->text)),
                             std::string(st.attdef_prompt(*a)),
                             std::string(st.attdef_default(*a)), a->flags});
@@ -13838,7 +13845,7 @@ void GeometryEngine::apply_write_block(const WriteBlockCommand& c) {
         for (const BlockText& t : def->content.texts) {
             doc.texts.push_back(
                 io::DocText{t.pos - o, t.height, t.rotation, t.justify, t.content, t.props, {}, 0,
-                            t.align - o, t.width_factor});
+                            t.align - o, t.width_factor, t.gen});
         }
         for (const BlockMText& m : def->content.mtexts) {
             io::DocMText dm{m.block, m.content, m.props};
@@ -13848,7 +13855,7 @@ void GeometryEngine::apply_write_block(const WriteBlockCommand& c) {
         for (const BlockAttDef& a : def->content.attdefs) {
             doc.attdefs.push_back(io::DocAttDef{
                 io::DocText{a.text.pos - o, a.text.height, a.text.rotation, a.text.justify, a.tag,
-                            a.text.props, {}, 0, a.text.align - o, a.text.width_factor},
+                            a.text.props, {}, 0, a.text.align - o, a.text.width_factor, a.text.gen},
                 a.prompt, a.def, a.flags});
         }
         for (const BlockHatch& bh : def->content.hatches) {
@@ -23191,7 +23198,8 @@ void GeometryEngine::apply_one(const Command& command) {
                         ts.width_factor = frame.width_factor;
                         text::text_run_geometry(store_.string_of(t), frame.origin, frame.height, frame.rotation,
                                                 text::Justify::Left, store_.font_name(t.font), font_engine_, &ts,
-                                                /*outlines=*/true, run);
+                                                /*outlines=*/true, run, frame.own_gen, frame.pivot_along,
+                                                frame.pivot_up);
                         add_segments(run.segments);
                         add_segments(run.bars);
                         rings = std::move(run.rings);

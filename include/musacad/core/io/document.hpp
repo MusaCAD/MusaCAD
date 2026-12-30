@@ -84,7 +84,9 @@ namespace musacad::core::io {
 /// and newlines. Versions through v49 retain their literal string interpretation.
 /// v52: the number fields name an object by, a seventh value of XPROPS.
 /// v53: a CONSTRAINT of kind 18, Smooth.
-inline constexpr std::uint32_t kFormatVersion = 53;
+/// v54: a TEXT's and an ATTDEF's own generation flags (backward, upside down), a fourth
+/// number after the width factor.
+inline constexpr std::uint32_t kFormatVersion = 54;
 
 // Self-contained, pool-free records for serialization: own vertices, no
 // generational handles, plus the entity's EntityProps (layer + overrides).
@@ -239,6 +241,7 @@ struct DocText {
     std::uint16_t style = 0; ///< text style index (v26)
     Vec2 align{};              ///< Aligned / Fit: the second end of the baseline (v38)
     double width_factor = 1.0; ///< the text's own width factor (v38)
+    std::uint8_t gen = 0;      ///< the text's own generation flags, 2 backward, 4 upside down (v54)
     friend bool operator==(const DocText&, const DocText&) = default;
 };
 /// ATTDEF (v28): a text-like definition showing its tag; prompt/default/modes ride along.

@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <string_view>
 
 #include "musacad/core/math/math.hpp"
@@ -30,6 +32,17 @@ struct TextFrame {
     /// of the run and `width_factor` the letters' own; `across` is the widest one's width.
     bool vertical = false;
     double across = 0.0;
+    /// The generation flags the letters are drawn with: the text's own and its style's
+    /// (kTextBackward, kTextUpsideDown), one turn of the picture for each that is set.
+    std::uint8_t gen = 0;
+    /// Only the text's own, which the drawing routine combines with the style's itself.
+    std::uint8_t own_gen = 0;
+    /// The justification point, from `origin` along the baseline and up from it: what
+    /// Backward and Upside down turn the letters about, so a mirrored text stays on its point.
+    double pivot_along = 0.0;
+    double pivot_up = 0.0;
+    /// `pts` (drawing points laid out from `origin`) turned over as `gen` says.
+    void flip(Vec2* pts, std::size_t count) const noexcept;
     /// The corners of the text's box, in the drawing.
     void corners(Vec2 (&out)[4]) const noexcept;
     [[nodiscard]] double width() const noexcept { return vertical ? advance : advance * width_factor; }
@@ -43,7 +56,8 @@ struct TextFrame {
 
 /// The same from values, measured with the stroke font: a block's member text, a text in
 /// a file being written.
+/// `gen` is the text's own generation flags.
 [[nodiscard]] TextFrame frame_of(std::string_view content, std::uint8_t justify, Vec2 pos, Vec2 align,
-                                 double height, double rotation, double width_factor);
+                                 double height, double rotation, double width_factor, std::uint8_t gen = 0);
 
 } // namespace musacad::core::text

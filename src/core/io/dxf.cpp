@@ -184,6 +184,9 @@ int emit_text_place(std::string& s, const Document& doc, const DocText& t, std::
     if (std::abs(f.width_factor - 1.0) > 1e-12) {
         code_d(s, 41, f.width_factor);
     }
+    if (t.gen != 0) {
+        code(s, 71, std::to_string(t.gen)); // backward 2, upside down 4
+    }
     int horizontal = 0;
     int vertical = 0;
     text::justify_to_dxf(t.justify, horizontal, vertical);
@@ -4343,6 +4346,9 @@ IoResult parse_dxf(const std::string& text, Document& out) {
         const std::string* v73 = find(body, vertical_code);
         t.justify = text::justify_from_dxf(h72 != nullptr ? static_cast<int>(to_l(*h72)) : 0,
                                            v73 != nullptr ? static_cast<int>(to_l(*v73)) : 0);
+        if (const std::string* g71 = find(body, 71); g71 != nullptr) {
+            t.gen = static_cast<std::uint8_t>(to_l(*g71) & (text::kTextBackward | text::kTextUpsideDown));
+        }
         const std::string* x11 = find(body, 11);
         const std::string* y21 = find(body, 21);
         if (text::two_point(t.justify)) {

@@ -280,8 +280,16 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
         emit_pairs_transformed(xform, g.caps, rp, out);
     }
     // A text as a string, where it lands.
-    const auto keep_text = [&](std::string s, Vec2 origin, double width, double height, double rotation) {
+    const auto keep_text = [&](std::string s, Vec2 origin, double width, double height, double rotation,
+                               const text::TextFrame* frame = nullptr) {
         PlacedText p = placed_text(std::move(s), origin, width, height, rotation);
+        if (frame != nullptr && frame->gen != 0) {
+            Vec2 box[3] = {p.origin, p.origin + p.along, p.origin + p.up}; // turned over like the letters
+            frame->flip(box, 3);
+            p.origin = box[0];
+            p.along = box[1] - box[0];
+            p.up = box[2] - box[0];
+        }
         p.origin = xform.transform_point(p.origin);
         p.along = xform.transform_vector(p.along);
         p.up = xform.transform_vector(p.up);
@@ -291,16 +299,17 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
     for (const BlockText& t : bc.texts) {
         const ResolvedProps rp = member_props(store, t.props, inherited);
         const text::TextFrame f = text::frame_of(t.content, t.justify, t.pos, t.align, t.height,
-                                                 t.rotation, t.width_factor);
+                                                 t.rotation, t.width_factor, t.gen);
         tseg.clear();
         // Expand control codes at render time, like the top-level TEXT path (block MTEXT goes
         // through layout_mtext, which already substitutes).
         const std::string drawn = text::substitute_text(t.content);
         text::append_text_segments(drawn, f.origin, f.height, f.rotation, text::Justify::Left, tseg);
         if (texts != nullptr) {
-            keep_text(drawn, f.origin, text::text_width(drawn, f.height) * f.width_factor, f.height, f.rotation);
+            keep_text(drawn, f.origin, text::text_width(drawn, f.height) * f.width_factor, f.height, f.rotation, &f);
         }
         text::apply_text_style(tseg, f.origin, f.rotation, f.width_factor, 0.0);
+        f.flip(tseg.data(), tseg.size());
         emit_pairs_transformed(xform, tseg, rp, out);
     }
     // Attributes: the insert's value (or the definition's default) drawn where the
@@ -321,14 +330,15 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
         const ResolvedProps rp = member_props(store, a.text.props, inherited);
         // The value is what is justified, where the definition's tag was.
         const text::TextFrame f = text::frame_of(value, a.text.justify, a.text.pos, a.text.align,
-                                                 a.text.height, a.text.rotation, a.text.width_factor);
+                                                 a.text.height, a.text.rotation, a.text.width_factor, a.text.gen);
         tseg.clear();
         const std::string drawn = text::substitute_text(value);
         text::append_text_segments(drawn, f.origin, f.height, f.rotation, text::Justify::Left, tseg);
         if (texts != nullptr) {
-            keep_text(drawn, f.origin, text::text_width(drawn, f.height) * f.width_factor, f.height, f.rotation);
+            keep_text(drawn, f.origin, text::text_width(drawn, f.height) * f.width_factor, f.height, f.rotation, &f);
         }
         text::apply_text_style(tseg, f.origin, f.rotation, f.width_factor, 0.0);
+        f.flip(tseg.data(), tseg.size());
         emit_pairs_transformed(xform, tseg, rp, out);
     }
     for (const BlockMText& mt : bc.mtexts) {
