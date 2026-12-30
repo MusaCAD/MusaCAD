@@ -85,6 +85,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `OFFSETDIST` and `CMLSCALE` say a number is needed when you type a word, instead of "Requires a value of 0 or more." (#246).
 - `MEASUREMENT 0` sets `CMLSCALE` to 1, and `MEASUREMENT 1` sets it back to 20, while it still has the other one's default (#247).
 - `CELWEIGHT ?` lists the lineweights in hundredths of a millimetre (25, 50 ...), the numbers `CELWEIGHT` takes (#251).
+- In a script, `SAVEAS` to a `.dxf` name writes a DXF file, and a `.dwg` name is refused. `OPEN` opens `.dwg` files (#218).
 
 ## 0.12.0 - 2026-12-27
 
