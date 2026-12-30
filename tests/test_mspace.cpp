@@ -139,3 +139,18 @@ TEST_CASE("#26 commands: MSPACE picks a viewport with the sheet scale; PSPACE an
     h.proc.submit_line("MODEL"); // leaves, then switches to model space
     CHECK(h.last<SetActiveSpaceCommand>()->space == 0);
 }
+
+TEST_CASE("VPSCALE inside a viewport says its scale, wherever the click is") {
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {100, 0}, 1});
+    engine.submit(SetActiveSpaceCommand{1, std::string()});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.active_space == 1; }));
+    engine.submit(CreateViewportCommand{{20, 20}, {120, 80}, false, 2});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.viewport_rects.size() == 1; }));
+    engine.submit(EnterMspaceCommand{{70, 50}, 1.0, 4.0});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.mspace.active; }));
+    engine.submit(VpScaleQueryCommand{{500, 500}, 1.0}); // a point in model space, not on the sheet
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status.rfind("PS:MS == 1:", 0) == 0; }));
+    engine.stop();
+}
