@@ -11,6 +11,7 @@
 #include "musacad/ui/mtext_editor.hpp"
 #include "musacad/core/io/drawing_kind.hpp"
 #include "musacad/core/text/mtext.hpp"
+#include <QShortcut>
 #include <QTextCursor>
 
 #include "musacad/core/threading/jthread.hpp"
@@ -285,6 +286,22 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     // both the bottom command line and the cursor-anchored Dynamic Input.
     fanout_ = std::make_unique<FanoutOutput>();
     fanout_->add(command_widget_);
+    {
+        // With Dynamic Input on the command line is hidden: the canvas shows the answers.
+        struct CanvasSink : command::CommandOutput {
+            std::function<void(const std::string&)> to;
+            void append_line(const std::string& line) override { to(line); }
+            void set_prompt(const std::string&) override {}
+        };
+        auto sink = std::make_unique<CanvasSink>();
+        sink->to = [this](const std::string& line) {
+            if (viewport_ != nullptr) {
+                viewport_->add_canvas_message(line);
+            }
+        };
+        canvas_messages_sink_ = std::move(sink);
+        fanout_->add(canvas_messages_sink_.get());
+    }
     processor_ = std::make_unique<command::CommandProcessor>(
         [this](core::Command c) {
             if (std::holds_alternative<core::CopyClipboardCommand>(c) ||
@@ -829,6 +846,8 @@ MainWindow::~MainWindow() {
         settings.setValue(QStringLiteral("sysvar/DYNPICOORDS"), command::dynpicoords());
         settings.setValue(QStringLiteral("sysvar/DYNDIGRIP"), command::dyndigrip());
         settings.setValue(QStringLiteral("sysvar/DYNDIVIS"), command::dyndivis());
+        settings.setValue(QStringLiteral("sysvar/CLIPROMPTLINES"), command::clipromptlines());
+        settings.setValue(QStringLiteral("sysvar/CLIPROMPTTIME"), command::cliprompttime());
         settings.setValue(QStringLiteral("sysvar/3DOSMODE"), command::threedosmode());
         settings.setValue(QStringLiteral("sysvar/UCSDETECT"), command::ucsdetect());
         settings.setValue(QStringLiteral("sysvar/DYNBITS"), dyn_bits);
@@ -1277,6 +1296,13 @@ void MainWindow::build_status_bar() {
         help->setShortcutContext(Qt::ApplicationShortcut);
         connect(help, &QAction::triggered, this, [this] { viewport_->open_help(); });
         addAction(help);
+        // F2: the whole command history, as AutoCAD's text window (the command line is
+        // hidden while Dynamic Input is on, and the canvas shows an answer only for a while).
+        auto* history = new QAction(Text::tr("Command History"), this);
+        history->setShortcut(QKeySequence(Qt::Key_F2));
+        history->setShortcutContext(Qt::ApplicationShortcut);
+        connect(history, &QAction::triggered, this, [this] { toggle_command_history(); });
+        addAction(history);
         // Ctrl+1: the Properties palette, as in AutoCAD (PROPERTIES / PR at the prompt).
         auto* props = new QAction(Text::tr("Properties"), this);
         props->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_1));
@@ -1547,6 +1573,8 @@ void MainWindow::build_status_bar() {
         if (saved) {
             command::dyndigrip() = std::clamp(s.value(QStringLiteral("sysvar/DYNDIGRIP"), 31).toInt(), 0, 31);
             command::dyndivis() = std::clamp(s.value(QStringLiteral("sysvar/DYNDIVIS"), 1).toInt(), 0, 2);
+            command::clipromptlines() = std::clamp(s.value(QStringLiteral("sysvar/CLIPROMPTLINES"), 3).toInt(), 0, 50);
+            command::cliprompttime() = std::clamp(s.value(QStringLiteral("sysvar/CLIPROMPTTIME"), 5).toInt(), 1, 60);
         }
         // DYNMODE's parts (on or off is F12's own preference), DYNPROMPT and DYNPIFORMAT.
         const int bits = std::clamp(saved ? s.value(QStringLiteral("sysvar/DYNBITS"), 3).toInt() : 3, 1, 3);
@@ -2612,6 +2640,41 @@ void MainWindow::update_dyn_surfaces() {
     if (viewport_container_ != nullptr && !in_props && !cmd_typing && !vp_focused) {
         viewport_container_->setFocus(Qt::OtherFocusReason);
     }
+}
+
+void MainWindow::toggle_command_history() {
+    // A window of its own, not the command line's dock: showing the dock would resize the
+    // drawing area under the user's hands, and it works the same with the dock hidden or not.
+    if (history_window_ == nullptr) {
+        auto* w = new QWidget(this, Qt::Window | Qt::Tool);
+        w->setObjectName(QStringLiteral("CommandHistoryWindow"));
+        w->setWindowTitle(Text::tr("Command History"));
+        auto* edit = new QPlainTextEdit(w);
+        edit->setObjectName(QStringLiteral("CommandHistoryText"));
+        edit->setReadOnly(true);
+        edit->setMaximumBlockCount(500);
+        edit->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+        auto* layout = new QVBoxLayout(w);
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->addWidget(edit);
+        auto* close = new QShortcut(QKeySequence(Qt::Key_Escape), w);
+        connect(close, &QShortcut::activated, w, &QWidget::hide);
+        connect(command_widget_, &CommandLineWidget::lineAdded, edit, [edit](const QString& line) {
+            edit->appendPlainText(line);
+        });
+        w->resize(760, 420);
+        history_window_ = w;
+    }
+    if (history_window_->isVisible()) {
+        history_window_->hide();
+        return;
+    }
+    auto* edit = history_window_->findChild<QPlainTextEdit*>();
+    edit->setPlainText(command_widget_->history_text());
+    edit->moveCursor(QTextCursor::End);
+    history_window_->show();
+    history_window_->raise();
+    history_window_->activateWindow();
 }
 
 void MainWindow::set_dyn_enabled(bool on) {
@@ -8413,6 +8476,35 @@ bool MainWindow::selftest_dyn() {
     engine_->submit(core::NewDocumentCommand{});
     pump([this] { return viewport_->line_vertex_count() == 0; });
 
+    // (1a) The command line is hidden, so the canvas holds a command's answer: DIST with two
+    // points shows its result there, and F2 lists it in the history window.
+    {
+        processor_->submit_line("DIST");
+        processor_->submit_line("0,0");
+        processor_->submit_line("3,4");
+        const auto holds = [this] {
+            for (const auto& l : viewport_->canvas_messages_shown()) {
+                if (l.text.find("Distance = 5") != std::string::npos) {
+                    return true;
+                }
+            }
+            return false;
+        };
+        const bool shown_ok = pump(holds);
+        toggle_command_history();
+        const auto* edit = history_window_ != nullptr ? history_window_->findChild<QPlainTextEdit*>() : nullptr;
+        const bool f2_ok = history_window_ != nullptr && history_window_->isVisible() && edit != nullptr &&
+                           edit->toPlainText().contains(QStringLiteral("Distance = 5"));
+        if (history_window_ != nullptr) {
+            history_window_->hide();
+        }
+        processor_->cancel();
+        std::printf("[selftest] DYN canvas holds DIST's answer with the command line hidden: %s\n",
+                    shown_ok ? "PASS" : "FAIL");
+        std::printf("[selftest] DYN F2 lists the answer in the history window: %s\n", f2_ok ? "PASS" : "FAIL");
+        all = all && shown_ok && f2_ok;
+    }
+
     // (1b) Autocomplete on canvas: typing a partial command opens the entry box and the
     // SAME Ph6 suggestion list from the registry. "C" must yield suggestions.
     viewport_->cmd_entry_handle_key(Qt::Key_C, QStringLiteral("C"));
@@ -8954,6 +9046,49 @@ bool MainWindow::dyn_shot(int kind, const std::string& out_png) {
     pump(200);
     dyn_action_->setChecked(true); // F12: enable DYN box + on-geometry tooltips
     pump(150);
+
+    // kinds 20 to 22: the answers of commands on the canvas (the command line is hidden).
+    // 20 DIST, 21 a long answer (LIST of several lines), 22 an error. Each grabs the screen
+    // (a frame capture) when the answer shows and again part way through its fade.
+    if (kind >= 20 && kind <= 22) {
+        activateWindow();
+        const auto grab = [&](const char* tag) {
+            pump(250);
+            const QString path = QString::fromStdString(out_png + "." + tag + ".png");
+            QFile::remove(path);
+            viewport_->request_frame_capture(path.toStdString());
+            for (int i = 0; i < 100 && !QFile::exists(path); ++i) pump(50);
+            return QFile::exists(path);
+        };
+        if (kind == 20) {
+            processor_->submit_line("DIST");
+            processor_->submit_line("0,0");
+            processor_->submit_line("30,40");
+        } else if (kind == 21) {
+            std::string answer;
+            for (int i = 1; i <= 9; ++i) {
+                answer += "LINE  Layer: 0  Length = " + std::to_string(i * 10) + ".0000\n";
+            }
+            fanout_->append_line(answer);
+        } else {
+            processor_->submit_line("FOOBAR");
+        }
+        bool ok = grab("shown");
+        for (int i = 0; i < 400; ++i) { // until it is half gone
+            const auto lines = viewport_->canvas_messages_shown();
+            if (!lines.empty() && lines.front().opacity < 0.6) {
+                break;
+            }
+            pump(40);
+        }
+        ok = grab("fading") && ok;
+        for (int i = 0; i < 100 && !viewport_->canvas_messages_shown().empty(); ++i) {
+            pump(40);
+        }
+        ok = grab("gone") && ok;
+        std::printf("[dyn_shot] canvas answers kind=%d gone=%d\n", kind, viewport_->canvas_messages_shown().empty() ? 1 : 0);
+        return ok && viewport_->canvas_messages_shown().empty();
+    }
 
     // kind 6 = F12 OFF (classic: bottom command-line bar visible), kind 7 = F12 ON
     // (canvas-only: bottom bar hidden, on-canvas command entry is the surface). Proves

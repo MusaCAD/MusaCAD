@@ -54,6 +54,8 @@ struct CanvasCommandUI {
     std::vector<CanvasGlyphVertex> muted_glyphs;
     std::vector<core::Vec2> shadow_fills;
     std::vector<core::Vec2> accent_lines;
+    std::vector<CanvasGlyphVertex> error_glyphs; ///< text in the error colour
+    float alpha = 1.0f;                          ///< how much of the whole panel shows (1 whole)
     /// Occupied rectangles (top-left, bottom-right pairs), used to keep dimension fields clear.
     std::vector<core::Vec2> bounds;
 };
@@ -96,6 +98,10 @@ struct RenderOverlay {
     /// On-canvas command-input surface (idle entry + autocomplete + sub-prompts).
     CanvasCommandUI command_ui;
 
+    /// The answers of commands for a few seconds (the command line is hidden): a panel above
+    /// the bottom edge that fades out.
+    CanvasCommandUI message_ui;
+
     void clear() noexcept {
         preview_segments.clear();
         rect_mode = 0;
@@ -106,6 +112,7 @@ struct RenderOverlay {
         ghost_mode = 0;
         dyn_labels.clear();
         command_ui = CanvasCommandUI{};
+        message_ui = CanvasCommandUI{};
     }
 };
 

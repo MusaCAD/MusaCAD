@@ -48,6 +48,7 @@ class QPoint;
 class QJsonObject;
 
 namespace musacad::command {
+class CommandOutput;
 class CommandProcessor;
 class ViewControl;
 struct InsertTableSettings;
@@ -433,6 +434,7 @@ private:
     void set_selection_color();
     void sync_layer_combo();
     void sync_style_combos(); ///< Annotate's Text Style and Dimension Style combos
+    void toggle_command_history(); ///< F2: the whole command history in a window, hidden command line or not
     void toggle_properties();      ///< PR: show/hide the Properties palette dock
     void sync_properties_panel();  ///< push the latest selection summary to the panel
     void set_dyn_enabled(bool on); ///< F12: enable/disable Dynamic Input (persisted)
@@ -645,6 +647,8 @@ private:
     ViewportWindow* viewport_ = nullptr;          // owned by the window-container widget
     QWidget* viewport_container_ = nullptr;       // createWindowContainer host (reliable mapToGlobal)
     CommandLineWidget* command_widget_ = nullptr; // owned by its dock
+    QWidget* history_window_ = nullptr;           // F2's window; its text edit is its first child
+    std::unique_ptr<command::CommandOutput> canvas_messages_sink_; // the answers to the canvas (Dynamic Input on)
     QDockWidget* command_dock_ = nullptr;         // bottom command-line dock (hidden in canvas-only DYN)
     DynInput* dyn_ = nullptr;                     // cursor-anchored Dynamic Input (F12)
     QAction* dyn_action_ = nullptr;

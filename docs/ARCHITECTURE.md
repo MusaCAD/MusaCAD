@@ -1431,6 +1431,19 @@ calls or command parsing run on the render thread. Command prompts and input val
 occupy separate rows; dimensional prompts include keyboard hints. The input buffers and
 command state machines remain the source of truth, independent of display elision.
 
+Command answers on the canvas: Dynamic Input hides the command line, so a second
+`FanoutOutput` sink (`CanvasSink` in `MainWindow`) hands every echo to
+`ViewportWindow::add_canvas_message`. `command::CanvasMessages` (no Qt, no clock of its
+own; callers pass the time) keeps the lines: which are alive, how long (CLIPROMPTTIME plus
+a little per character; a multi-line answer goes together), the last CLIPROMPTLINES of
+them, or the first lines of a long answer with "F2 shows all". `looks_like_error` marks
+errors. The viewport lays them out in `build_message_ui` into `RenderOverlay::message_ui`,
+which the renderer draws with the other canvas surfaces (glyph coverage and panel alpha
+carry the fade; errors have their own text colour). It sits at the bottom centre, not at
+the cursor, and moves to the top when the cursor comes close. A single-shot timer repaints
+only while something fades. F2 (`toggle_command_history`) opens the scrollback in a window
+of its own, because showing the dock would resize the drawing under the user's hands.
+
 The earlier implementation notes below describe the evolution of the input routing.
 
 
