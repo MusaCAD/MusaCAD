@@ -109,3 +109,20 @@ TEST_CASE("A construction line is cut at the box, a ray only from its base (#221
     x.base = {5, 50}; // a line that misses the box altogether
     CHECK_FALSE(clip_construction_line(x, {0, 0}, {10, 10}, a, b));
 }
+
+TEST_CASE("FILLMODE 0 shows a SOLID's outline and hides a hatch (#248)") {
+    GeometryStore store;
+    NativeKernel2D kernel;
+    RenderSnapshot snap;
+    store.add_hatch({{{0, 0}, {10, 0}, {0, 10}, {10, 10}}}, "SOLID", 1.0, 0.0, {});
+    store.set_fillmode(false);
+    build_render_snapshot(store, kernel, snap);
+    CHECK(snap.fill_vertices.empty());
+    CHECK(snap.line_vertices.size() == 8); // its four edges
+
+    GeometryStore big;
+    big.add_hatch({{{0, 0}, {10, 0}, {10, 10}, {5, 15}, {0, 10}}}, "SOLID", 1.0, 0.0, {});
+    big.set_fillmode(false);
+    build_render_snapshot(big, kernel, snap);
+    CHECK(snap.line_vertices.empty());
+}

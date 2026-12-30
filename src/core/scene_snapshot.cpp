@@ -1093,7 +1093,14 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         const ResolvedProps r = entity_resolved(store, hd->props);
         const std::string_view pname = store.string_of(*hd);
         if (!store.fillmode() && pname != "WIPEOUT") {
-            return; // FILLMODE 0 hides hatches and fills
+            // FILLMODE 0 hides hatches and fills; a SOLID (three or four corners) shows its outline.
+            const auto loops = store.hatch_loops(*hd);
+            if (pname == "SOLID" && loops.size() == 1 && loops[0].size() <= 4) {
+                for (std::size_t i = 0; i < loops[0].size(); ++i) {
+                    add_line(r.color, r.lineweight, loops[0][i], loops[0][(i + 1) % loops[0].size()]);
+                }
+            }
+            return;
         }
         if (pname == "SOLID") {
             htris.clear();

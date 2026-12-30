@@ -104,6 +104,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - A plot of the extents no longer cuts off the line on the edge, and a text mask counts in the
   extents. Construction lines and rays plot too, cut at the edge of the plot (#263, #221).
 - A `SOLID` whose corners go round its edge plots as the two triangles it draws, not as nothing (#223).
+- With `FILLMODE 0` a `SOLID` shows its outline, a donut has no lines across its ring and the
+  outline of a wide polyline has no overlaps at its corners (#248).
 
 ## 0.12.0 - 2026-12-27
 
