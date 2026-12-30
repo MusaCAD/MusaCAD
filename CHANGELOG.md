@@ -110,6 +110,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   current value and Enter keeps it (#249).
 - An ellipse keeps its own linetype scale (`CELTSCALE`) when the drawing is saved, so its dashes
   follow it when it is opened or plotted (#250).
+- `AREA` by points measures a clockwise arc right, also the tangent arc (#213).
 
 ## 0.12.0 - 2026-12-27
 

@@ -16734,8 +16734,10 @@ void AreaCommand::add_arc(CommandContext& ctx, const core::ConstructedArc& arc) 
     // The arc as the polygon sees it: sampled from its start round to the end point.
     marks_.push_back(pts_.size());
     const int n = std::max(8, static_cast<int>(std::abs(arc.sweep) / core::kTwoPi * 64.0));
+    // `start` is where the stored (counter-clockwise) arc begins: a clockwise arc is drawn from its `end`.
+    const double drawn_start = arc.sweep >= 0.0 ? arc.start : arc.end;
     for (int i = 1; i <= n; ++i) {
-        const double a = arc.start + arc.sweep * static_cast<double>(i) / n;
+        const double a = drawn_start + arc.sweep * static_cast<double>(i) / n;
         pts_.push_back({arc.center.x + arc.radius * std::cos(a), arc.center.y + arc.radius * std::sin(a)});
     }
     pts_.back() = arc.end_point;
