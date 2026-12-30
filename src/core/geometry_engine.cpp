@@ -172,6 +172,9 @@ EntityHandle GeometryEngine::create_entity(const Command& add_command) {
         fresh.layer = *dim_layer_; // DIMLAYER
     }
     fresh.set_space(store_.active_space()); // a new object belongs to the space being edited
+    if (recreate_handle_ != 0) {
+        store_.give_next_handle(recreate_handle_); // undo and redo make an object again with its handle
+    }
     if (poly_inherit_) {
         if (const auto* pc = std::get_if<AddPolylineCommand>(&add_command);
             pc != nullptr && pc->widths.empty()) {
@@ -481,7 +484,20 @@ void GeometryEngine::push_create_item(std::uint64_t group, EntityHandle handle, 
             pc->thickness = p->thickness;
         }
     }
-    undo_.back().items.push_back(Item{std::move(data), handle, true});
+    undo_.back().items.push_back(Item{std::move(data), handle, true, store_.handle_of(handle)});
+}
+
+EntityHandle GeometryEngine::recreate_indexed(const Item& item) {
+    if (item.object == 0 || command_handle(item.data) == item.object) {
+        return create_indexed(item.data);
+    }
+    Command data = item.data;
+    if (!set_command_handle(data, item.object)) {
+        recreate_handle_ = item.object; // its properties are the current ones: create_entity's
+    }
+    const EntityHandle made = create_indexed(data);
+    recreate_handle_ = 0;
+    return made;
 }
 
 void GeometryEngine::push_erase_item(std::uint64_t group, EntityHandle erased, Command data) {
@@ -672,7 +688,7 @@ void GeometryEngine::do_undo_group() {
             remove_indexed(it->handle);
         } else {
             const EntityHandle old = it->handle;
-            it->handle = create_indexed(it->data);
+            it->handle = recreate_indexed(*it);
             remap_history_handle(old, it->handle, g);
         }
     }
@@ -712,7 +728,7 @@ void GeometryEngine::do_redo_group() {
         }
         if (it.is_create) {
             const EntityHandle old = it.handle;
-            it.handle = create_indexed(it.data);
+            it.handle = recreate_indexed(it);
             remap_history_handle(old, it.handle, g);
         } else {
             remove_indexed(it.handle);
@@ -779,7 +795,7 @@ void GeometryEngine::do_undo_op() {
     } else if (it.is_create) {
         remove_indexed(it.handle);
     } else {
-        create_indexed(it.data);
+        recreate_indexed(it);
     }
     if (g.items.empty()) {
         undo_.pop_back();
@@ -6030,7 +6046,7 @@ std::string GeometryEngine::list_block(EntityHandle h) const {
     }
     out += "\n                            Space: " + space;
     char handle[32];
-    std::snprintf(handle, sizeof(handle), "%x%x", static_cast<unsigned>(h.kind), static_cast<unsigned>(h.index));
+    std::snprintf(handle, sizeof(handle), "%llX", static_cast<unsigned long long>(store_.handle_of(h)));
     out += "\n                            Handle = " + std::string(handle);
     if (pr != nullptr) {
         const std::string color = color_text(*pr);
@@ -6946,6 +6962,7 @@ void GeometryEngine::apply_paste_clipboard(Vec2 at, std::uint64_t group, bool at
             ins.props.layer = ensure_layer(ins.props.layer);
             ins.props.linetype = ensure_linetype(ins.props.linetype);
         }
+        GeometryStore::clear_handles(def.content); // objects of another drawing: new ones here
         const std::uint16_t out = store_.add_block(def);
         block_map[i] = out;
         in_progress.erase(i);
@@ -7420,6 +7437,7 @@ bool GeometryEngine::make_array_object(BlockArray array, ParameterValues values,
     if (taken.empty() || skipped > 0 || !def.content.attdefs.empty()) {
         return false;
     }
+    GeometryStore::clear_handles(def.content); // new objects, in the block
     def.base = array.base;
     def.units = store_.units().insunits;
     if (turn != 0.0 || from != array.base) {
@@ -10203,6 +10221,24 @@ void collect_block_content_from(const GeometryStore& st, const std::vector<Entit
             continue;
         }
         taken.push_back(h);
+        // The object that went in keeps its handle there (a caller that makes new objects of
+        // them clears them).
+        const auto keep = [&](const auto& list, std::vector<std::uint64_t>& handles_of_list) {
+            if (list.size() > handles_of_list.size()) {
+                handles_of_list.resize(list.size() - 1, 0);
+                handles_of_list.push_back(st.handle_of(h));
+            }
+        };
+        keep(content.lines, content.handles.lines);
+        keep(content.circles, content.handles.circles);
+        keep(content.arcs, content.handles.arcs);
+        keep(content.polylines, content.handles.polylines);
+        keep(content.texts, content.handles.texts);
+        keep(content.mtexts, content.handles.mtexts);
+        keep(content.attdefs, content.handles.attdefs);
+        keep(content.inserts, content.handles.inserts);
+        keep(content.hatches, content.handles.hatches);
+        keep(content.mlines, content.handles.mlines);
     }
 }
 
@@ -10305,6 +10341,7 @@ void GeometryEngine::apply_define_block(const DefineBlockCommand& c) {
     std::vector<EntityHandle> taken;
     int skipped = 0;
     collect_block_content(material, def.content, taken, skipped);
+    GeometryStore::clear_handles(def.content); // the block's objects are new ones; the originals go
     if (taken.empty()) {
         report(own_refs > 0 ? "Block: a block cannot hold a reference of itself."
                             : "Block: none of the selected objects can go into a block yet (lines, circles, "
@@ -12401,6 +12438,9 @@ std::uint16_t GeometryEngine::load_xref_definition(const std::string& full_path,
         }
         nested.xref_path.clear();
         nested.xref_flags = 0;
+        if (bind) {
+            GeometryStore::clear_handles(nested.content); // an inserted drawing's objects: new ones here
+        }
         const std::uint16_t existing = find_block(nested.name);
         if (existing != 0xFFFF && bind) {
             remap[i] = existing; // AutoCAD keeps the drawing's own definition
@@ -12438,6 +12478,9 @@ std::uint16_t GeometryEngine::load_xref_definition(const std::string& full_path,
     int skipped = 0;
     collect_block_content_from(tmp, block_material(tmp), def.content, taken, skipped);
     remap_inserts(def.content);
+    if (bind) {
+        GeometryStore::clear_handles(def.content); // an XREF's objects keep theirs; an inserted drawing's do not
+    }
     const std::uint16_t existing = find_block(name);
     if (existing != 0xFFFF) {
         if (!bind) { // read, so no longer unloaded
@@ -17494,9 +17537,11 @@ void set_cmd_order(Command& c, std::uint32_t order) {
         },
         c);
 }
-// A copy is a new object: drawn over the rest, not in its source's place in the draw order.
+// A copy is a new object: drawn over the rest, not in its source's place in the draw order,
+// and with a handle of its own.
 void as_new_object(Command& c) {
     set_cmd_order(c, 0);
+    set_command_handle(c, 0);
     // Fields go on naming the object it was copied from.
     std::visit(
         [](auto& x) {

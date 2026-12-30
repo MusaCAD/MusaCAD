@@ -142,6 +142,9 @@ private:
         Command data;
         EntityHandle handle;
         bool is_create = true;
+        /// The object's own handle (EntityProps::handle) when the item made it: undo and redo
+        /// give it back to the object they make again, though `data` has none of its own.
+        std::uint64_t object = 0;
     };
     struct Group {
         std::uint64_t id = 0;
@@ -279,6 +282,9 @@ private:
     // --- store + index maintenance (kept in lockstep) ---
     EntityHandle create_entity(const Command& add_command);  // store add only
     EntityHandle create_indexed(const Command& add_command); // store add + grid insert
+    /// Makes an object of the history again (undo, redo) with the handle it had.
+    EntityHandle recreate_indexed(const Item& item);
+    std::uint64_t recreate_handle_ = 0; ///< the handle create_entity gives a new object, when not 0
     void remove_indexed(EntityHandle handle);                // grid remove + store remove
     [[nodiscard]] Command capture_entity(EntityHandle handle) const;
     [[nodiscard]] EntityHandle most_recent_live() const;

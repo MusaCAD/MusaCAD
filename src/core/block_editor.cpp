@@ -58,7 +58,7 @@ bool close(const ParameterValues& a, const ParameterValues& b) {
 /// with the current properties has none recorded, so it takes the object's.
 template <class Command>
 void set_id(Command& c, const EntityProps& made) {
-    const auto set = [&](std::optional<EntityProps>& p) {
+    const auto set = [&](std::optional<ObjectProps>& p) {
         if (p) {
             p->field_id = made.field_id;
         } else {

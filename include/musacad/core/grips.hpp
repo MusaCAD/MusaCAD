@@ -53,6 +53,12 @@ struct Grip {
 /// The command moved by `d`, as a paste moves what it puts in.
 void translate_command(Command& c, Vec2 d);
 
+/// The handle an Add* command carries (0: none, or its properties are not given), and set it;
+/// false when the command has nowhere to hold it (its properties are not given: it takes the
+/// current ones). capture_entity sets it and add_command_to_store gives it to the new object.
+[[nodiscard]] std::uint64_t command_handle(const Command& c);
+bool set_command_handle(Command& c, std::uint64_t handle);
+
 /// Applies an Add* command to `store`. Uses the command's props if set, else
 /// `fallback` (the current-layer ByLayer props). Shared by the engine's create
 /// path and the grip-drag preview (which builds onto a temporary store).

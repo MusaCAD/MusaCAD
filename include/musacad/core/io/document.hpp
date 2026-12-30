@@ -86,13 +86,15 @@ namespace musacad::core::io {
 /// v53: a CONSTRAINT of kind 18, Smooth.
 /// v54: a TEXT's and an ATTDEF's own generation flags (backward, upside down), a fourth
 /// number after the width factor.
-inline constexpr std::uint32_t kFormatVersion = 54;
+/// v55: each object's handle (EntityProps::handle) and the drawing's HANDSEED, as HANDSEED and
+/// HANDLES records. Older files have none: the objects are given handles as the file is opened.
+inline constexpr std::uint32_t kFormatVersion = 55;
 
 // Self-contained, pool-free records for serialization: own vertices, no
 // generational handles, plus the entity's EntityProps (layer + overrides).
 struct DocPoint {
     Vec2 p;
-    EntityProps props{};
+    ObjectProps props{};
     friend bool operator==(const DocPoint&, const DocPoint&) = default;
 };
 /// A group (v24). Members are (entity kind, index among that kind in this document's
@@ -139,7 +141,7 @@ struct DocEllipse {
     double ratio = 1.0;
     double start = 0.0;
     double end = 6.283185307179586;
-    EntityProps props{};
+    ObjectProps props{};
     double celtscale = 1.0; ///< per-entity linetype scale (CELTSCALE)
     friend bool operator==(const DocEllipse&, const DocEllipse&) = default;
 };
@@ -148,7 +150,7 @@ struct DocXline {
     Vec2 base;
     Vec2 dir{1.0, 0.0};
     bool ray = false;
-    EntityProps props{};
+    ObjectProps props{};
     friend bool operator==(const DocXline&, const DocXline&) = default;
 };
 /// A multiline (MLINE, v42): its path, style (an index into `mline_styles`), scale,
@@ -162,20 +164,20 @@ struct DocMLine {
     bool closed = false;
     bool no_start_caps = false;
     bool no_end_caps = false;
-    EntityProps props{};
+    ObjectProps props{};
     friend bool operator==(const DocMLine&, const DocMLine&) = default;
 };
 struct DocLine {
     Vec2 a;
     Vec2 b;
-    EntityProps props{};
+    ObjectProps props{};
     double celtscale = 1.0; ///< per-entity linetype scale (CELTSCALE; v12+)
     friend bool operator==(const DocLine&, const DocLine&) = default;
 };
 struct DocCircle {
     Vec2 center;
     double radius = 0.0;
-    EntityProps props{};
+    ObjectProps props{};
     double celtscale = 1.0; ///< per-entity linetype scale (CELTSCALE; v12+)
     friend bool operator==(const DocCircle&, const DocCircle&) = default;
 };
@@ -184,14 +186,14 @@ struct DocArc {
     double radius = 0.0;
     double start_angle = 0.0;
     double end_angle = 0.0;
-    EntityProps props{};
+    ObjectProps props{};
     double celtscale = 1.0; ///< per-entity linetype scale (CELTSCALE; v12+)
     friend bool operator==(const DocArc&, const DocArc&) = default;
 };
 struct DocPolyline {
     std::vector<Vec2> points;
     bool closed = false;
-    EntityProps props{};
+    ObjectProps props{};
     std::vector<double> bulges = {}; ///< per-vertex arc bulges (empty = all straight)
     double celtscale = 1.0;          ///< per-entity linetype scale (CELTSCALE; v12+)
     std::vector<double> widths = {}; ///< empty, or two per vertex (v37)
@@ -225,7 +227,7 @@ struct DocPolyline {
 struct DocSpline {
     std::vector<Vec2> control_points;
     std::uint32_t degree = 3;
-    EntityProps props{};
+    ObjectProps props{};
     std::vector<double> knots{}; ///< its own knots, or empty for the clamped uniform ones
     SplineFit fit{};             ///< v44: a spline by fit points -- them, and how it was fitted
     friend bool operator==(const DocSpline&, const DocSpline&) = default;
@@ -236,7 +238,7 @@ struct DocText {
     double rotation = 0.0;
     std::uint8_t justify = 0;
     std::string content;
-    EntityProps props{};
+    ObjectProps props{};
     std::string font{}; ///< font name ("" = stroke "Standard")
     std::uint16_t style = 0; ///< text style index (v26)
     Vec2 align{};              ///< Aligned / Fit: the second end of the baseline (v38)
@@ -264,7 +266,7 @@ struct DocDim {
     Vec2 b;
     Vec2 line_pt;
     std::uint16_t style = 0;
-    EntityProps props{};
+    ObjectProps props{};
     DimOverrides overrides{}; ///< per-dimension style overrides (v8+)
     // v15 text decoration: raw prefix/suffix (codes unexpanded) + the tolerance mode
     // and deviations. The measured VALUE is never serialised -- it is recomputed from
@@ -296,7 +298,7 @@ struct DocLeader {
     double text_height = 2.5;
     std::uint16_t style = 0;
     std::string content;
-    EntityProps props{};
+    ObjectProps props{};
     std::string font{}; ///< font name ("" = stroke "Standard")
     DimOverrides overrides{}; ///< per-leader arrow override (v13+; no overrides => ByStyle)
     friend bool operator==(const DocLeader&, const DocLeader&) = default;
@@ -304,7 +306,7 @@ struct DocLeader {
 struct DocMText {
     MTextBlock block;
     std::string content;
-    EntityProps props{};
+    ObjectProps props{};
     std::string font{}; ///< font name ("" = stroke "Standard"); maps to block.font index
     friend bool operator==(const DocMText&, const DocMText&) = default;
 };
@@ -313,7 +315,7 @@ struct DocMLeader {
     std::uint16_t style = 0;
     MTextBlock block;
     std::string content;
-    EntityProps props{};
+    ObjectProps props{};
     std::string font{}; ///< font name ("" = stroke "Standard"); maps to block.font index
     DimOverrides overrides{}; ///< per-leader arrow override (v13+; no overrides => ByStyle)
     std::uint8_t leader_flags = 0; ///< v40: MLeaderData::leader_flags
@@ -334,7 +336,7 @@ struct DocHatch {
     double pattern_scale = 1.0;
     double pattern_angle = 0.0; ///< radians, CCW
     Vec2 pattern_origin{};
-    EntityProps props{};
+    ObjectProps props{};
     Rgb color2{}; ///< GRADIENT second colour (v27)
     bool unassoc = false; ///< v40: not associative (HatchData::unassoc)
     bool iso = false;     ///< v41: a standard pattern at acadiso.pat's size (HatchData::iso)
@@ -350,7 +352,7 @@ struct DocInsert {
     double scale_x = 1.0;
     double scale_y = 1.0;
     double rotation = 0.0; ///< radians, CCW
-    EntityProps props{};
+    ObjectProps props{};
     std::vector<DocAttrib> attribs; ///< attribute values (v28)
     std::optional<InsertClip> clip = {}; ///< XCLIP: the part that shows (v52)
     friend bool operator==(const DocInsert&, const DocInsert&) = default;
@@ -388,7 +390,7 @@ struct DocFcf {
     Vec2 pos;
     double rotation = 0.0;
     std::uint16_t style = 0;
-    EntityProps props{};
+    ObjectProps props{};
     DimOverrides overrides{};
     friend bool operator==(const DocFcf&, const DocFcf&) = default;
 };
@@ -400,7 +402,7 @@ struct DocDatum {
     Vec2 pos;
     double rotation = 0.0;
     std::uint16_t style = 0;
-    EntityProps props{};
+    ObjectProps props{};
     DimOverrides overrides{};
     friend bool operator==(const DocDatum&, const DocDatum&) = default;
 };
@@ -426,7 +428,7 @@ struct DocTable {
     std::vector<double> col_widths;
     std::vector<double> row_heights;
     std::vector<DocTableCell> cells; ///< row-major, rows*cols
-    EntityProps props{};
+    ObjectProps props{};
     std::uint16_t link = 0xFFFF; ///< v40: its data link (an index into data_links)
     friend bool operator==(const DocTable&, const DocTable&) = default;
 };
@@ -452,7 +454,7 @@ struct DocImage {
     double clip_v0 = 0.0;
     double clip_u1 = 1.0;
     double clip_v1 = 1.0;
-    EntityProps props{};
+    ObjectProps props{};
     std::vector<Vec2> clip_polygon; ///< polygonal clip in image fractions (v33), or empty
     friend bool operator==(const DocImage&, const DocImage&) = default;
 };
@@ -465,7 +467,7 @@ struct DocViewport {
     Vec2 view_center;
     double scale = 1.0;
     bool on = true;
-    EntityProps props{};
+    ObjectProps props{};
     std::vector<std::uint16_t> frozen_layers{}; ///< VPLAYER: layers frozen in this viewport
     bool locked = false;                        ///< MVIEW Lock (v52)
     ViewportShape shape{};                      ///< its boundary; empty: the rectangle (v52)
@@ -505,6 +507,7 @@ struct Document {
     std::uint8_t image_frame = 1; ///< IMAGEFRAME (v29): 0 hidden, 1 shown and plotted, 2 shown only
     std::vector<Layout> layouts;  ///< the layout tabs (v30); entities refer to them by EntityProps::space
     std::uint8_t active_space = 0; ///< 0 model, else a layout id (v30)
+    std::uint64_t handle_seed = 0; ///< HANDSEED (v55): the next handle to give out; 0: not given
 
     std::vector<Layer> layers{Layer{"0"}}; // layer 0 always present
     std::uint16_t current_layer = 0;

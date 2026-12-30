@@ -319,7 +319,7 @@ struct AddXlineCommand {
     Vec2 dir{1.0, 0.0};
     bool ray = false;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
 };
 
 /// A multiline (MLINE): its path, the style (an index into the drawing's multiline styles),
@@ -332,7 +332,7 @@ struct AddMLineCommand {
     double scale = 1.0;
     std::uint8_t justification = 0;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     std::vector<std::vector<std::vector<double>>> breaks{};
     bool no_start_caps = false;
     bool no_end_caps = false;
@@ -406,7 +406,7 @@ struct AddEllipseCommand {
     double start = 0.0;
     double end = 6.283185307179586;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
 };
 
 /// A SPLINE entity: a clamped B-spline with uniform interior knots through these
@@ -416,7 +416,7 @@ struct AddSplineCommand {
     std::vector<Vec2> control_points;
     std::uint32_t degree = 3;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     /// The spline's own knots (control points + degree + 1), or empty for the clamped
     /// uniform ones. An edit that changes the number of control points clears them.
     std::vector<double> knots = {};
@@ -619,7 +619,7 @@ struct SetLtscaleModesCommand {
 struct AddPointCommand {
     Vec2 p;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
 };
 
 // Add* commands carry an optional EntityProps. Empty => the engine stamps the
@@ -632,7 +632,7 @@ struct AddLineCommand {
     Vec2 a;
     Vec2 b;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     double celtscale = 1.0;
 };
 
@@ -640,7 +640,7 @@ struct AddPolylineCommand {
     std::vector<Vec2> points;
     bool closed = false;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     /// Per-vertex arc bulges (b = tan(theta/4); 0 = straight). Empty = all straight.
     std::vector<double> bulges = {};
     double celtscale = 1.0;
@@ -661,7 +661,7 @@ struct AddCircleCommand {
     Vec2 center;
     double radius = 0.0;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     double celtscale = 1.0;
 };
 
@@ -683,7 +683,7 @@ struct AddArcCommand {
     double start_angle = 0.0; ///< radians, CCW
     double end_angle = 0.0;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     double celtscale = 1.0;
 };
 
@@ -1617,7 +1617,7 @@ struct AddTextCommand {
     std::uint8_t justify = 0;
     std::string content;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     std::string font{}; ///< font name ("" = stroke "Standard")
     /// Text style NAME ("" = Standard). Resolved to the style table on add; a style
     /// with a font supplies the font when `font` is empty.
@@ -1663,7 +1663,7 @@ struct AddDimensionCommand {
     Vec2 line_pt;
     std::uint16_t style = 0;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     DimOverrides overrides = {}; ///< per-dimension style overrides (authoritative)
     DimStyle dim_style = {};      ///< resolved style snapshot for PR display only;
                                   ///< filled by capture_entity, ignored on recreate
@@ -1891,7 +1891,7 @@ struct AddLeaderCommand {
     std::uint16_t style = 0;
     std::string content;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     std::string font{};          ///< font name ("" = stroke "Standard")
     DimOverrides overrides = {};  ///< per-leader arrow override (ByStyle unless set)
     DimStyle dim_style = {};      ///< resolved style snapshot for PR display only
@@ -1904,7 +1904,7 @@ struct AddMTextCommand {
     MTextBlock block;
     std::string content;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     std::string font{}; ///< font name ("" = stroke "Standard")
 };
 
@@ -1916,7 +1916,7 @@ struct AddMLeaderCommand {
     MTextBlock block;
     std::string content;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     std::string font{}; ///< label font NAME ("" = stroke "Standard"); resolved to block.font
     DimOverrides overrides = {}; ///< per-leader arrow override (ByStyle unless set)
     DimStyle dim_style = {};      ///< resolved style snapshot for PR display only
@@ -1962,7 +1962,7 @@ struct AddInsertCommand {
     double scale_y = 1.0;
     double rotation = 0.0; ///< radians, CCW
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     std::vector<std::string> attribs; ///< attribute values in the block's attdef order
     std::shared_ptr<const InsertClip> clip = {}; ///< XCLIP: the part that shows; null = all
 };
@@ -1988,7 +1988,7 @@ struct AddHatchCommand {
     double pattern_angle = 0.0; ///< radians, CCW
     Vec2 pattern_origin{};
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     Rgb color2{}; ///< GRADIENT: the second colour
     bool unassoc = false; ///< HatchData::unassoc
     bool iso = false;     ///< HatchData::iso: a standard pattern at acadiso.pat's size
@@ -2136,7 +2136,7 @@ struct AddViewportCommand {
     double scale = 1.0; ///< paper millimetres per model unit
     bool on = true;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     std::vector<std::uint16_t> frozen_layers{}; ///< VPLAYER: layers frozen in this viewport only
     bool locked = false;
     ViewportShape shape{}; ///< its boundary; empty: the rectangle
@@ -2362,7 +2362,7 @@ struct AddFcfCommand {
     double rotation = 0.0;
     std::uint16_t style = 0;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     DimOverrides overrides = {};
     DimStyle dim_style = {};
 };
@@ -2376,7 +2376,7 @@ struct AddDatumCommand {
     double rotation = 0.0;
     std::uint16_t style = 0;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     DimOverrides overrides = {};
     DimStyle dim_style = {};
 };
@@ -2395,7 +2395,7 @@ struct AddImageCommand {
     double clip_u1 = 1.0;
     double clip_v1 = 1.0;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     std::vector<Vec2> clip_polygon; ///< a polygonal clip (image fractions), or empty
 };
 /// IMAGECLIP New boundary > Polygonal: the boundary as world points on the image.
@@ -2421,7 +2421,7 @@ struct AddTableCommand {
     bool has_title = false;
     bool has_header = false;
     std::uint64_t group = 0;
-    std::optional<EntityProps> props = {};
+    std::optional<ObjectProps> props = {};
     std::uint16_t link = 0xFFFF; ///< its data link (DATALINK), 0xFFFF: none
 };
 

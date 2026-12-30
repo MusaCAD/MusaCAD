@@ -658,6 +658,7 @@ BlockDef evaluate_dynamic(const BlockDef& def, const ParameterValues& given) {
     using A = BlockAction::Kind;
     BlockDef out = def;
     out.dynamic = {};
+    GeometryStore::clear_handles(out.content); // its objects are the block's own, not the dynamic one's
     const DynamicBlock& dyn = def.dynamic;
     ParameterValues values = default_values(dyn);
     for (std::size_t i = 0; i < values.size() && i < given.size(); ++i) {
