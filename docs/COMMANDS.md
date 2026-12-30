@@ -717,7 +717,7 @@ AutoCAD's selection conventions are the base every edit command stands on (issue
 |---|---|
 | **Verb-noun**: MOVE, COPY, MIRROR, ROTATE, SCALE, ALIGN, ARRAY, ERASE, EXPLODE, STRETCH, MATCHPROP's destinations, GROUP, ISOLATEOBJECTS and SELECT prompt `Select objects:` when nothing is selected and gather picks, windows, crossings and lassos until Enter or right-click; a pre-selection (noun-verb) skips the prompt; Enter with nothing chosen ends the command quietly | Implemented |
 | The keywords at every `Select objects:` prompt: **Window, Crossing, BOX** (by direction), **ALL, Fence, WPolygon, CPolygon, Group, Last, Previous, Add, Remove** (`Remove objects:`), **Multiple, Undo, AUto, SIngle**; "N found" / "N found, M total" / "N found, M removed, K total" as AutoCAD echoes them | Implemented |
-| Single-click pick (pick-box, PICKBOX px); **Shift + click removes** a selected object (PICKADD 2; PICKADD 0 = a click replaces) | Implemented |
+| Single-click pick (pick-box, PICKBOX px); a click adds to the selection (PICKADD 1 and 2) and **Shift + click removes** a selected object; PICKADD 0 = a click replaces and Shift adds | Implemented |
 | Window select (left→right, enclosed, blue tint); crossing select (right→left, touched, green tint); **click-click boxes** from an empty click (PICKAUTO) | Implemented |
 | **Lasso** by press-and-drag (PICKDRAG 2): leftwards a crossing, rightwards a window; **Space** cycles window / crossing / fence while dragging | Implemented |
 | **SELECTIONPREVIEW**: the objects a box or lasso would select highlight while it is dragged (1 idle, 2 at a prompt, 3 both) | Implemented |
