@@ -422,6 +422,22 @@ int ViewportWindow::selection_setting(const std::string& name) const {
     return 0;
 }
 
+std::optional<bool> ViewportWindow::group_selectable(const std::string& name) const {
+    const auto same = [&](const std::string& other) {
+        return other.size() == name.size() &&
+               std::equal(other.begin(), other.end(), name.begin(), [](char a, char b) {
+                   return std::toupper(static_cast<unsigned char>(a)) == std::toupper(static_cast<unsigned char>(b));
+               });
+    };
+    std::scoped_lock lock(layers_mutex_);
+    for (const auto& [group, selectable] : groups_) {
+        if (same(group)) {
+            return selectable;
+        }
+    }
+    return std::nullopt;
+}
+
 bool ViewportWindow::set_selection_setting(const std::string& name, int value) {
     note_activity(); // grips, highlight, UCS icon ...: drawn by the next frame
     const auto in = [value](int lo, int hi) { return value >= lo && value <= hi; };
@@ -1850,6 +1866,10 @@ void ViewportWindow::publish_state(const core::RenderSnapshot& snap) {
         linetypes_ = snap.linetypes;
         layouts_ = snap.layouts;
         purge_ = snap.purge;
+        groups_.clear();
+        for (std::size_t i = 0; i < snap.group_names.size() && i < snap.group_selectable.size(); ++i) {
+            groups_.emplace_back(snap.group_names[i], snap.group_selectable[i] != 0);
+        }
         ltscale_ = snap.ltscale;
         celtscale_ = snap.current_celtscale;
         annotation_scale_ = snap.annotation_scale;

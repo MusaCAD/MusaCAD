@@ -451,6 +451,7 @@ struct RenderSnapshot {
     PurgeCandidates purge;
     std::vector<std::string> group_descriptions; ///< parallel to group_names
     std::vector<int> group_sizes;                ///< parallel to group_names
+    std::vector<std::uint8_t> group_selectable;  ///< parallel to group_names: 1 when the group is selectable
     std::string annotation_scale = "1:1";        ///< CANNOSCALE
     std::vector<ConstraintMark> constraint_marks{}; ///< the constraint bars, when shown
     bool constraint_bars = true;                    ///< CONSTRAINTBAR
@@ -613,6 +614,7 @@ struct RenderSnapshot {
         purge = PurgeCandidates{};
         group_descriptions.clear();
         group_sizes.clear();
+        group_selectable.clear();
         status.clear();
         status_version = 0;
         dirty = false;

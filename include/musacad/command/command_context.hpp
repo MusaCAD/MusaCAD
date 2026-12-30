@@ -565,6 +565,10 @@ public:
     /// written by name; a setter returns false for a value out of range.
     [[nodiscard]] virtual int selection_setting(const std::string& /*name*/) const { return 0; }
     virtual bool set_selection_setting(const std::string& /*name*/, int /*value*/) { return false; }
+    /// Whether the named group is selectable (-GROUP Selectable); unset when there is no such group.
+    [[nodiscard]] virtual std::optional<bool> group_selectable(const std::string& /*name*/) const { return std::nullopt; }
+    /// Seconds until the next automatic save (SAVETIME); -1 when there is none.
+    [[nodiscard]] virtual int autosave_seconds_left() const { return -1; }
     /// QSELECT / FILTER: the Quick Select dialog (`filter` adds FILTER's several
     /// conditions). False when there is no dialog (headless).
     virtual bool quick_select_dialog(bool /*filter*/) { return false; }

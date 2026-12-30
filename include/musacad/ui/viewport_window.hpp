@@ -135,6 +135,7 @@ public:
     /// they change.
     [[nodiscard]] int selection_setting(const std::string& name) const override;
     bool set_selection_setting(const std::string& name, int value) override;
+    [[nodiscard]] std::optional<bool> group_selectable(const std::string& name) const override;
     bool quick_select_dialog(bool filter) override;
     bool purge_dialog() override;
     bool find_dialog() override;
@@ -978,6 +979,7 @@ private:
     std::uint64_t pick_candidates_seen_ = 0;
     std::vector<core::RenderSnapshot::PickCandidate> pick_candidates_; ///< under layers_mutex_
     core::RenderSnapshot::PurgeCandidates purge_;                      ///< under layers_mutex_
+    std::vector<std::pair<std::string, bool>> groups_;                 ///< each group and whether it is selectable; under layers_mutex_
     double ltscale_ = 1.0;
     double celtscale_ = 1.0;
     std::string annotation_scale_ = "1:1";
