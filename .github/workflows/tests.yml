@@ -1,0 +1,59 @@
+name: Tests
+
+# The whole test suite on Linux, for every pull request and by hand. It builds optimized, without
+# debug information or sanitizers, so that it fits on a hosted runner (GCC's warnings, which stop
+# the build, are also checked at the optimization the packages use); the sanitizer presets stay
+# for local runs. It never runs on tags, so a release never waits behind it, and a newer push to
+# the same pull request cancels the run that is still going.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build + Qt 6 dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build g++ python3 \
+            qt6-base-dev qt6-base-dev-tools qt6-svg-dev \
+            qt6-tools-dev qt6-l10n-tools \
+            libgl1-mesa-dev libegl1-mesa-dev libxcb-cursor0 \
+            poppler-utils
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DMUSACAD_BUILD_TESTS=ON \
+            -DMUSACAD_THIN_ARCHIVES=ON
+
+      - name: Build
+        run: cmake --build build -j4
+
+      - name: Test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build -j4 --output-on-failure --timeout 900
+
+      - name: Keep the test log when a test fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-log
+          path: build/Testing/Temporary/LastTest.log
+          retention-days: 2
+          if-no-files-found: ignore
