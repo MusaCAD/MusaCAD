@@ -8,6 +8,7 @@
 // (DYNDIGRIP, DYNDIVIS) of a hot grip's stretch (#65); DIMREASSOCIATE point by point (#59).
 
 #include <chrono>
+#include <cmath>
 #include <optional>
 #include <string>
 #include <thread>
@@ -391,4 +392,96 @@ TEST_CASE("DIMREASSOCIATE moves a dimension's points onto the objects given") {
         return a.points.size() == 2 && a.points[1] == Vec2{30, 10};
     }));
     engine.stop();
+}
+
+namespace {
+/// True when any dimension line comes inside the label's box (a segment's ends or middle).
+bool line_inside_label(const DimGeometry& g) {
+    Vec2 q[4];
+    if (!dim_label_quad(g, false, q)) {
+        return false;
+    }
+    const double eps = 1e-6;
+    const auto in = [&](Vec2 p) {
+        return p.x > q[0].x + eps && p.x < q[1].x - eps && p.y > q[0].y + eps && p.y < q[3].y - eps;
+    };
+    for (std::size_t i = 0; i + 1 < g.dim_lines.size(); i += 2) {
+        if (in(g.dim_lines[i]) || in(g.dim_lines[i + 1]) || in((g.dim_lines[i] + g.dim_lines[i + 1]) * 0.5)) {
+            return true;
+        }
+    }
+    return false;
+}
+} // namespace
+
+TEST_CASE("#225 the dimension line stops either side of centred text; above, it runs on") {
+    DimData d = linear(100.0);
+    DimStyle centred;
+    centred.text_above = false;
+    const DimGeometry g = compute_dim_geometry(d, centred, Rgb{});
+    REQUIRE(g.dim_lines.size() == 4); // two pieces
+    REQUIRE_FALSE(line_inside_label(g));
+    REQUIRE(g.dim_lines[1].x < g.dim_lines[2].x); // the gap is where the text is
+    REQUIRE(g.dim_lines[1].x < 50.0);
+    REQUIRE(g.dim_lines[2].x > 50.0);
+
+    DimStyle above;
+    REQUIRE(compute_dim_geometry(d, above, Rgb{}).dim_lines.size() == 2); // unbroken
+}
+
+TEST_CASE("#225 stacked tolerance text is centred on the dimension line, not across it") {
+    for (const double fac : {0.5, 1.0, 1.5}) {
+        DimData d = linear(100.0);
+        d.tol.mode = TolMode::Deviation;
+        d.tol.upper = 0.1;
+        d.tol.lower = -0.1;
+        DimStyle st;
+        st.text_above = false;
+        st.tol_height = fac;
+        const DimGeometry g = compute_dim_geometry(d, st, Rgb{});
+        // The text's extent across the line (y = 10): it straddles it evenly.
+        double lo = 1e9;
+        double hi = -1e9;
+        if (!g.runs.empty()) {
+            for (const DimGeometry::TextRun& r : g.runs) {
+                lo = std::min(lo, r.pos.y);
+                hi = std::max(hi, r.pos.y + r.height);
+            }
+        } else {
+            lo = g.label2_pos.y;
+            hi = g.text_pos.y + g.text_height;
+        }
+        REQUIRE((lo + hi) * 0.5 == Approx(10.0).margin(0.7));
+        REQUIRE(lo < 10.0);
+        REQUIRE(hi > 10.0);
+        // And the line itself stops at the text.
+        REQUIRE(g.dim_lines.size() == 4);
+    }
+}
+
+TEST_CASE("#225 an angular dimension's text clears its arc, or the arc stops for it") {
+    DimData d;
+    d.type = DimType::Angular;
+    const double rad = 20.0 * kPi / 180.0;
+    d.a = {0, 0};
+    d.b = {30 * std::cos(-rad), 30 * std::sin(-rad)};
+    d.line_pt = {30 * std::cos(rad), 30 * std::sin(rad)};
+    d.aux = 20.0; // the arc's radius; the text is at its middle, on the x axis
+    for (const std::uint8_t tad : {0, 1, 2, 3, 4}) {
+        DimStyle st;
+        st.text_vpos = tad;
+        st.text_above = tad != 0;
+        const DimGeometry g = compute_dim_geometry(d, st, Rgb{});
+        REQUIRE_FALSE(line_inside_label(g));
+        Vec2 q[4];
+        REQUIRE(dim_label_quad(g, false, q));
+        const double mid = (q[0].x + q[1].x) * 0.5;
+        if (tad == 0) {
+            REQUIRE(mid == Approx(20.0).margin(1.0)); // on the arc
+        } else if (tad == 4) {
+            REQUIRE(q[1].x < 20.0); // inside it
+        } else {
+            REQUIRE(q[0].x > 20.0); // outside it
+        }
+    }
 }
