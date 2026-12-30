@@ -73,3 +73,18 @@ TEST_CASE("direct distance entry: a bare number goes along the cursor's bearing;
     REQUIRE(parse_coordinate("3,4", last, musacad::core::kHalfPi).point.x == Approx(3.0));
     REQUIRE(parse_coordinate("@3<0", last, musacad::core::kHalfPi).point.x == Approx(13.0));
 }
+
+TEST_CASE("Coordinate: a polar angle follows the base angle and direction of UNITS (#215)") {
+    musacad::core::DrawingUnits u;
+    u.base_angle = musacad::core::to_radians(90.0); // angle 0 is north
+    const CoordParse p = parse_coordinate("@10<0", Vec2{0.0, 0.0}, std::nullopt, {}, u);
+    REQUIRE(p.ok);
+    REQUIRE(p.point.x == Approx(0.0).margin(1e-9));
+    REQUIRE(p.point.y == Approx(10.0));
+
+    u.clockwise = true; // 90 turns clockwise from north: east
+    const CoordParse q = parse_coordinate("@10<90", Vec2{0.0, 0.0}, std::nullopt, {}, u);
+    REQUIRE(q.ok);
+    REQUIRE(q.point.x == Approx(10.0));
+    REQUIRE(q.point.y == Approx(0.0).margin(1e-9));
+}

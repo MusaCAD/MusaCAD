@@ -113,6 +113,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `AREA` by points measures a clockwise arc right, also the tangent arc (#213).
 - `MEASUREGEOM` Angle measures a circle (the picked point and a second one on it) and takes
   Enter for `<specify vertex>`, then the vertex and two points (#214).
+- Typed polar points and `DIST` follow the base angle and direction set in `UNITS`. The angle
+  from the XY plane is 0 (#215).
 
 ## 0.12.0 - 2026-12-27
 

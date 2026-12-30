@@ -326,7 +326,7 @@ void CommandProcessor::feed_filter(const std::string& text) {
     if (last_point_ && cursor_world_ && core::distance(*last_point_, *cursor_world_) > 1e-12) {
         bearing = std::atan2(cursor_world_->y - last_point_->y, cursor_world_->x - last_point_->x);
     }
-    const CoordParse parsed = parse_coordinate(t, last_point_, bearing, feeding_pick_ ? core::Ucs{} : ucs());
+    const CoordParse parsed = parse_coordinate(t, last_point_, bearing, feeding_pick_ ? core::Ucs{} : ucs(), units_);
     if (!parsed.ok) {
         output_.append_line(parsed.error);
         return;

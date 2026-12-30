@@ -65,7 +65,8 @@ CoordParse parse_coordinate(std::string_view text, std::optional<core::Vec2> las
 }
 
 CoordParse parse_coordinate(std::string_view text, std::optional<core::Vec2> last,
-                            std::optional<double> cursor_bearing, const core::Ucs& ucs) {
+                            std::optional<double> cursor_bearing, const core::Ucs& ucs,
+                            const core::DrawingUnits& units) {
     const auto shown = [&](core::Vec2 p) { return fmt_point(ucs.to_ucs(p)); };
     CoordParse r;
     const std::string_view t = trim(text);
@@ -112,7 +113,7 @@ CoordParse parse_coordinate(std::string_view text, std::optional<core::Vec2> las
             r.error = "Malformed polar coordinate (expected @dist<angle).";
             return r;
         }
-        const double a = core::to_radians(angle_deg) + ucs.angle;
+        const double a = (units.clockwise ? -1.0 : 1.0) * core::to_radians(angle_deg) + units.base_angle + ucs.angle;
         const core::Vec2 from = relative ? *last : ucs.origin;
         r.point = from + core::Vec2{dist * std::cos(a), dist * std::sin(a)};
         r.ok = true;
