@@ -10,6 +10,7 @@
 #include "musacad/command/compare_commands.hpp"
 #include "musacad/command/constraint_commands.hpp"
 #include "musacad/command/commands.hpp"
+#include "musacad/command/canvas_messages.hpp"
 #include "musacad/command/dyn_fields.hpp"
 #include "musacad/core/dimension.hpp"
 
@@ -587,6 +588,12 @@ CommandRegistry CommandRegistry::make_default() {
     var("DYNDIVIS", "How many of a grip's fields show: 0 the length change, 1 it and the resulting length, 2 all DYNDIGRIP asks for.",
         {"", false, 0.0, 2.0, [](CommandContext&) { return static_cast<double>(dyndivis()); },
          [](CommandContext&, double v) { dyndivis() = static_cast<int>(v); }});
+    var("CLIPROMPTLINES", "How many lines of a command's answers the canvas shows for a few seconds when the command line is hidden (3; 0 shows none). F2 shows them all.",
+        {"", false, 0.0, 50.0, [](CommandContext&) { return static_cast<double>(clipromptlines()); },
+         [](CommandContext&, double v) { clipromptlines() = static_cast<int>(v); }});
+    var("CLIPROMPTTIME", "How many seconds a one-line answer stays on the canvas before it fades (5); a longer text stays longer.",
+        {"", false, 1.0, 60.0, [](CommandContext&) { return static_cast<double>(cliprompttime()); },
+         [](CommandContext&, double v) { cliprompttime() = static_cast<int>(v); }});
     var("SPLINETYPE", "PEDIT Spline's curve: 5 a quadratic, 6 a cubic B-spline.",
         {"", false, 5.0, 6.0, [](CommandContext&) { return static_cast<double>(PeditCommand::s_splinetype_); },
          [](CommandContext&, double v) { PeditCommand::s_splinetype_ = static_cast<int>(v); }});

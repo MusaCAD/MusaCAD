@@ -3,6 +3,7 @@ add_library(musacad_command STATIC
     coordinate.cpp
     commands.cpp
     dyn_fields.cpp
+    canvas_messages.cpp
     snap_keywords.cpp
     tracking.cpp
     command_registry.cpp
