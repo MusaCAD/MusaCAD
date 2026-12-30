@@ -78,7 +78,7 @@ public:
             w_.engine_->submit(core::Command{paint});
         }
         std::vector<std::string> signatures;
-        if (!changes.created.empty() || !changes.erased.empty()) {
+        if (!changes.created.empty() || !changes.erased.empty() || changes.blocks) {
             live::keep_only_created(work, changes);
             core::ModuleEditCommand edit;
             edit.document = w_.viewport_->active_document_id();
@@ -86,7 +86,7 @@ public:
             for (const std::uint64_t id : changes.erased) {
                 edit.erase.push_back(mc_handle_of(id));
             }
-            if (!changes.created.empty()) {
+            if (!changes.created.empty() || changes.blocks) {
                 core::PasteDocumentCommand paste;
                 paste.native_text = live::fragment_text(work);
                 paste.at = {};

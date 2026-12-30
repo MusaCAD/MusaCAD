@@ -357,6 +357,9 @@ private:
         bool has = false;
         std::uint8_t src_insunits = 0;     // the source drawing's INSUNITS (a paste scales by it)
         double src_annotation = 1.0;       // and its annotation scale's factor
+        /// Also define the source's blocks that no pasted object uses (what a program through the
+        /// local connection placed: a block it made need not be inserted).
+        bool define_all_blocks = false;
     };
     Clipboard clipboard_;
     /// The clip's objects in a scratch store of their own, on their source tables, moved by

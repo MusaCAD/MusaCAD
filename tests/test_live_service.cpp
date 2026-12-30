@@ -132,6 +132,16 @@ TEST_CASE("later operations of an edit can name earlier results") {
     CHECK(failure(s, "edit", R"({"ops":[{"op":"erase","ids":["@nothing"]}]})").code == code::kBadOp);
 }
 
+TEST_CASE("an edit can define a block without inserting it") {
+    FileBackend backend("");
+    Service s(backend, true);
+    (void)run(s, "edit", R"({"ops":[
+        {"op":"circle","center":[0,0],"radius":8,"as":"c"},
+        {"op":"block","name":"ONLY","ids":["@c"]}]})");
+    CHECK(run(s, "drawing.info")["objects"].toInt() == 0);
+    CHECK(run(s, "blocks.list")["blocks"].toArray().size() == 1);
+}
+
 TEST_CASE("blocks with attributes") {
     FileBackend backend("");
     Service s(backend, true);

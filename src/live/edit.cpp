@@ -111,6 +111,7 @@ public:
             }
         }
         out.changes.erased.assign(erased_.begin(), erased_.end());
+        out.changes.blocks = made_blocks_;
         for (const std::uint64_t id : erased_) {
             if (const auto it = locked_.find(id); it != locked_.end()) {
                 out.changes.locked_layer = it->second;
@@ -389,6 +390,7 @@ private:
             for (const std::uint64_t id : ids) {
                 gone(id);
             }
+            made_blocks_ = true;
             return {};
         }
         if (op == "set") {
@@ -504,6 +506,7 @@ private:
     std::set<std::uint64_t> original_;
     std::set<std::uint64_t> alive_;  ///< what to place in the drawing
     std::set<std::uint64_t> erased_; ///< what to take out of it
+    bool made_blocks_ = false;       ///< a block was defined
     std::map<std::uint64_t, std::uint64_t> origin_; ///< an object of `work` -> the object of the drawing it replaces
     std::map<QString, std::uint64_t> labels_;
     std::set<std::string> layers_; ///< the names the drawing had

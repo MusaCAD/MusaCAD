@@ -72,6 +72,7 @@ struct DrawingRef {
 struct Changes {
     std::vector<std::uint64_t> created; ///< objects to put in the drawing, in draw order
     std::vector<std::uint64_t> erased;  ///< objects of the drawing to take out
+    bool blocks = false;                ///< blocks were defined (they go in the drawing even with no object that uses them)
     std::vector<std::pair<std::string, std::int32_t>> layers; ///< layers to add: name, 0xRRGGBB
     /// The name of a locked layer that one of `erased` was on (the drawing refuses to change those); else "".
     std::string locked_layer;

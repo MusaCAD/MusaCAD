@@ -57,6 +57,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `musacad --mcp` is an MCP server for AI tools. It reads and draws in the open drawing, or in a
   file when you give one, and `--read-only` leaves out the tools that change anything. It is
   described in docs/LIVE.md.
+- A program on the open drawing can define a block without inserting it. Reading a large drawing
+  from another program is quick: listing 100,000 objects in pages of 1,000 takes about 4 seconds.
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the

@@ -814,6 +814,33 @@ TEST_CASE("What a program placed through the connection stays on the layer it sa
     CHECK(std::count(both.begin(), both.end(), std::string("CUT")) == 1);
 }
 
+TEST_CASE("A block a program defined joins the drawing without a reference to it", "[live]") {
+    Program p;
+    const live::DocPtr drawing = live::new_doc();
+    const std::uint64_t circle = mc_add_circle(drawing.get(), 0, 0, 3);
+    REQUIRE(circle != 0);
+    REQUIRE(mc_define_block(drawing.get(), "UNUSED", 0, 0, &circle, 1) == MC_OK);
+    core::PasteDocumentCommand paste;
+    paste.native_text = live::fragment_text(*drawing);
+    paste.place = true;
+    paste.base = core::Vec2{};
+    paste.group = 710;
+    paste.keep_layer_zero = true;
+    const auto has_block = [&] {
+        const core::GeometryStore store = p.now(); // kept: `blocks()` looks into it
+        for (const core::BlockDef& b : store.blocks()) {
+            if (b.name == "UNUSED") {
+                return true;
+            }
+        }
+        return false;
+    };
+    REQUIRE_FALSE(has_block());
+    p.engine.submit(core::ModuleEditCommand{{paste}, {}, 0, 710});
+    CHECK(has_block());
+    CHECK(p.now().inserts().live_count() == 0);
+}
+
 TEST_CASE("What module.json does not declare is not let through", "[modules]") {
     Program reads({false, true, false});
     reads.type({"DEMOPLATE", "", "0,0"});

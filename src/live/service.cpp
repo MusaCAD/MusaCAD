@@ -357,7 +357,7 @@ QJsonValue Service::run(const QString& method, const QJsonObject& params, const 
         EditOutcome out = run_edit(*work, params.value("ops").toArray(), limits_);
         out.changes.label = params.value("label").toString().toStdString();
         std::map<std::uint64_t, std::uint64_t> final_id;
-        if (!out.changes.created.empty() || !out.changes.erased.empty() || !out.changes.layers.empty()) {
+        if (!out.changes.created.empty() || !out.changes.erased.empty() || !out.changes.layers.empty() || out.changes.blocks) {
             const std::vector<std::uint64_t> now = backend_.commit(drawing.toStdString(), *work, out.changes);
             for (std::size_t i = 0; i < out.changes.created.size() && i < now.size(); ++i) {
                 final_id[out.changes.created[i]] = now[i];

@@ -216,8 +216,9 @@ is done, and the error says which one. Operations that make an object take `laye
 | `copy`, `offset`, `reverse`, `join` | `ids`, and `delta`; `distance`; nothing more |
 | `trim`, `erase` | `id`, `at`, `edges`; `ids` |
 
-A block you make with `block` joins the drawing when a reference to it is inserted in the same
-request. An object that is moved, rotated, scaled, reversed or set is replaced by the changed
+A block you make with `block` joins the drawing, with or without a reference to it in the same
+request (undoing the request takes out its objects, as with INSERT, and leaves the definition,
+which PURGE removes). An object that is moved, rotated, scaled, reversed or set is replaced by the changed
 one: it gets a new id (the answer's `replaced` says `{"old": "new"}`) and goes to the top of the
 draw order. Objects that refer to other files (images, references) cannot be changed this way.
 Nothing is changed on a locked layer.
