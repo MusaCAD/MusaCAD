@@ -230,6 +230,20 @@ function commands.DEMOHATCHAT()
     cad.place(d, {0, 0})
 end
 
+function commands.DEMOAREA()
+    local at = ask.point("Specify a point inside")
+    local a = cad.current():area_at(at)
+    if not a then print("no area") return end
+    print(string.format("area %.3f perimeter %.3f loops %d of %d,%d", a.area, a.perimeter, #a.loops, #a.loops[1], #a.loops[2]))
+end
+
+function commands.DEMOHATCHLOOPS()
+    for _, e in ipairs(cad.current():objects()) do
+        local g = e.geometry
+        if g.loops then print(string.format("hatch %s %g loops %d first %d", g.kind .. " " .. g.pattern, g.scale, #g.loops, #g.loops[1])) end
+    end
+end
+
 function commands.DEMOPICK()
     local list = ask.objects("Select blocks and circles", {"block", "circle"})
     if not list then print("none") return end

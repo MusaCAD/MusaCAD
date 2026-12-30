@@ -6,6 +6,7 @@
 #include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <limits>
@@ -99,7 +100,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 26);
+    CHECK(m.commands.size() == 28);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 2);
@@ -631,6 +632,37 @@ TEST_CASE("A script hatches the area round a point as HATCH does", "[modules]") 
     Program none({true, false, false}); // it looks at the open drawing: that is read
     none.type({"DEMOHATCHAT", "1,1"});
     CHECK(none.out.said("\"read\""));
+}
+
+TEST_CASE("A script reads the area round a point and the loops of a hatch", "[modules]") {
+    Program p;
+    p.type({"RECTANGLE", "0,0", "40,30", "CIRCLE", "20,15", "5"});
+    p.type({"DEMOAREA", "10,10"});
+    // 1200 less a circle of 5 as the program has it (a polygon within 0.01 of it), and its loops
+    const std::string said = [&] {
+        for (const std::string& l : p.out.lines) {
+            if (l.find("area ") != std::string::npos) {
+                return l;
+            }
+        }
+        return std::string();
+    }();
+    REQUIRE_FALSE(said.empty());
+    double area = 0.0;
+    double perimeter = 0.0;
+    REQUIRE(std::sscanf(said.c_str(), "area %lf perimeter %lf", &area, &perimeter) == 2);
+    CHECK(std::abs(area - (1200.0 - 3.14159265358979 * 25.0)) < 0.001);
+    CHECK(std::abs(perimeter - (140.0 + 2.0 * 3.14159265358979 * 5.0)) < 0.001);
+    CHECK(said.find("loops 2 of 4,") != std::string::npos);
+    CHECK(p.now().hatches().live_count() == 0); // nothing is drawn
+    p.type({"DEMOAREA", "100,100"});
+    CHECK(p.out.said("no area"));
+    Program none({false, false, false});
+    none.type({"DEMOAREA", "1,1"});
+    CHECK(none.out.said("\"read\""));
+
+    p.type({"DEMOHATCHAT", "10,10", "DEMOHATCHLOOPS"});
+    CHECK(p.out.said("hatch other ANSI31 2 loops 2 first 4"));
 }
 
 TEST_CASE("A script takes several objects with a window, a crossing or the selection", "[modules]") {

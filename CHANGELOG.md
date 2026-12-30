@@ -55,6 +55,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - A character the built-in font has no glyph for is drawn as an open box, so it can no longer
   disappear from a drawing without notice. The box counts in the text's length, and `--check`
   still lists the character.
+  They can also read the area, the perimeter and the loops of the region HATCH finds round a point,
+  without drawing it, and the boundary loops of a hatch.
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the
