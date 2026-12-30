@@ -860,6 +860,7 @@ struct EraseSelectionCommand {
 struct MoveSelectionCommand {
     Vec2 delta;
     std::uint64_t group = 0;
+    bool say = false; ///< MOVE: say what was done ("Moved."), or that fixed objects stayed
 };
 
 /// DIMCONTINUE / DIMBASELINE (issue #28). Placement helpers over the EXISTING

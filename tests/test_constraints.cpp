@@ -454,3 +454,28 @@ TEST_CASE("Constraints and parameters are kept in the drawing file; a broken rec
         CHECK_FALSE(io::parse_native(broken, none).ok);
     }
 }
+
+TEST_CASE("Commands: MOVE says an object held with GCFIX did not move", "[constraints]") {
+    Drawing d;
+    d.run({"LINE", "0,0", "100,0", ""});
+    d.run({"GCFIX", "O", "50,0"});
+    REQUIRE(d.read().constraints.constraints.size() == 1);
+    d.engine.submit(SelectPickCommand{{50, 0}, 1.0});
+    MoveSelectionCommand move{{10, 10}, 900};
+    move.say = true;
+    d.engine.submit(move);
+    const auto said = [&](const std::string& what) {
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+        while (std::chrono::steady_clock::now() < deadline) {
+            d.engine.consume_snapshot();
+            if (d.engine.snapshot().status == what) {
+                return true;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+        return false;
+    };
+    REQUIRE(said("The object is fixed (GCFIX) and was not moved."));
+    const io::Document doc = d.read();
+    CHECK(distance(doc.lines[0].a, Vec2{0, 0}) + distance(doc.lines[0].b, Vec2{100, 0}) < 1e-9);
+}

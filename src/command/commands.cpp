@@ -2224,8 +2224,9 @@ void MoveCommand::input(CommandContext& ctx, const std::string& text) {
             d = *p;
         }
         s_displacement_ = d;
-        ctx.submit(core::MoveSelectionCommand{d, ctx.group_id()});
-        ctx.echo("Moved.");
+        core::MoveSelectionCommand move{d, ctx.group_id()};
+        move.say = true; // the drawing says "Moved.", or that fixed objects stayed
+        ctx.submit(move);
         done_ = true;
         return;
     }
@@ -2239,8 +2240,9 @@ void MoveCommand::input(CommandContext& ctx, const std::string& text) {
             return;
         }
         s_displacement_ = d;
-        ctx.submit(core::MoveSelectionCommand{d, ctx.group_id()});
-        ctx.echo("Moved.");
+        core::MoveSelectionCommand move{d, ctx.group_id()};
+        move.say = true; // the drawing says "Moved.", or that fixed objects stayed
+        ctx.submit(move);
         done_ = true;
         return;
     }

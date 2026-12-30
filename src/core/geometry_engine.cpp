@@ -3719,9 +3719,38 @@ void GeometryEngine::apply_dim_grip_menu(const DimGripMenuCommand& c) {
     geom_dirty_ = true;
 }
 
-void GeometryEngine::apply_move(Vec2 delta, bool copy, std::uint64_t group) {
+void GeometryEngine::apply_move(Vec2 delta, bool copy, std::uint64_t group, bool say) {
     transform_preview_active_ = false; // the band ends with the commit
-    const std::vector<EntityHandle> sel = selection_;
+    std::vector<EntityHandle> sel = selection_;
+    // An object held whole by GCFIX does not move: the solver would put it back.
+    std::size_t fixed = 0;
+    if (!copy) {
+        std::set<std::uint16_t> held;
+        for (const Constraint& k : store_.constraints().constraints) {
+            if (k.kind == ConstraintKind::Fix && !k.refs.empty() && !k.refs[0].point) {
+                held.insert(k.refs[0].object);
+            }
+        }
+        if (!held.empty()) {
+            const std::size_t all = sel.size();
+            std::erase_if(sel, [&](const EntityHandle h) {
+                const EntityProps* p = store_.is_valid(h) ? store_.props(h) : nullptr;
+                return p != nullptr && p->field_id != 0 && held.contains(p->field_id);
+            });
+            fixed = all - sel.size();
+        }
+    }
+    if (say && fixed > 0) {
+        report(sel.empty() ? (fixed == 1 ? "The object is fixed (GCFIX) and was not moved."
+                                         : "The objects are fixed (GCFIX) and were not moved.")
+                           : "Moved. " + std::to_string(fixed) + (fixed == 1 ? " fixed object (GCFIX) stayed in place."
+                                                                           : " fixed objects (GCFIX) stayed in place."));
+    } else if (say) {
+        report("Moved.");
+    }
+    if (sel.empty()) {
+        return;
+    }
     const Followers follows = copy ? Followers{} : followers_on(sel);
     std::vector<EntityHandle> moved;
     for (const EntityHandle h : sel) {
@@ -21037,7 +21066,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 apply_stretch(c.delta, c.group);
             }
             if constexpr (std::is_same_v<T, MoveSelectionCommand>) {
-                apply_move(c.delta, false, c.group);
+                apply_move(c.delta, false, c.group, c.say);
             }
             if constexpr (std::is_same_v<T, CopySelectionCommand>) {
                 apply_move(c.delta, true, c.group);

@@ -60,6 +60,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - REFEDIT refuses an xref, as -BEDIT does, instead of editing a copy that the next XREF Reload replaces (#260).
 - BPARAMETER Rotation takes a typed number as its radius (#261).
 - A line held parallel or perpendicular to a line that is rotated now turns with it and keeps its length, also at 90 degrees (#254).
+- MOVE says that an object fixed with GCFIX was not moved, instead of "Moved." (#255).
 
 ## 0.12.0 - 2026-12-27
 

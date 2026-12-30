@@ -626,7 +626,7 @@ private:
     void apply_paste_clipboard(Vec2 at, std::uint64_t group, bool at_cursor);
 
     // --- modify (operate on the selection / a pick) ---
-    void apply_move(Vec2 delta, bool copy, std::uint64_t group);
+    void apply_move(Vec2 delta, bool copy, std::uint64_t group, bool say = false);
     void apply_mirror(Vec2 a, Vec2 b, bool erase_source, std::uint64_t group);
     void apply_offset(Vec2 pick, double radius, double distance, Vec2 side, std::uint64_t group);
     void apply_trim(Vec2 pick, double radius, std::uint64_t group);
