@@ -294,6 +294,28 @@ function commands.DEMOANNOT()
     print(string.format("annotation %s %s %s %g", a.mode, tostring(a.layout), tostring(a.viewport_scale), a.factor))
 end
 
+function commands.DEMOROUND()
+    local d = cad.drawing()
+    local r = d:radius_dimension({0, 0}, {10, 0}, {25, 5})
+    local o = d:diameter_dimension({50, 0}, {50, 8}, {60, 20}, {text = "<> H7", tolerance = "symmetric", upper = 0.1})
+    -- 60 degrees, the arc in it; and the same rays with the arc on the other side: 300
+    local a = d:angular_dimension({100, 0}, {110, 0}, {105, 8.660254}, {108, 3})
+    local b = d:angular_dimension({100, 0}, {110, 0}, {105, 8.660254}, {92, -3})
+    for _, e in ipairs({r, o, a, b}) do
+        local g = e.geometry
+        print(string.format("%s %s %.3f c=%s r=%s arc=%s", g.kind, g.type, g.measurement, tostring(g.center and g.center.x), tostring(g.radius), tostring(g.arc_radius)))
+    end
+    print((pcall(d.radius_dimension, d, {0, 0}, {0, 0}, {5, 5})) and "any radius" or "radius needs a point on the arc")
+    print((pcall(d.angular_dimension, d, {0, 0}, {1, 0}, {2, 0}, {1, 1})) and "any angle" or "angle needs two rays")
+    cad.place(d, {0, 0})
+end
+
+function commands.DEMOROUNDSET()
+    for _, e in ipairs(cad.current():objects()) do
+        if e.geometry.kind == "dimension" then cad.set_dimension(e, {text = "changed <>"}) end
+    end
+end
+
 function commands.DEMOPICK()
     local list = ask.objects("Select blocks and circles", {"block", "circle"})
     if not list then print("none") return end

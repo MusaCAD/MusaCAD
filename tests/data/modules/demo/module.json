@@ -33,6 +33,8 @@
     {"name": "DEMONEST", "description": "Draws blocks inside blocks."},
     {"name": "DEMONESTCOUNT", "description": "Counts the blocks inside blocks."},
     {"name": "DEMOANNOT", "description": "Reads where it draws."},
+    {"name": "DEMOROUND", "description": "Draws radius, diameter and angular dimensions."},
+    {"name": "DEMOROUNDSET", "description": "Changes the text of the dimensions."},
     {"name": "DEMOAREA", "description": "Reads the area round a point."},
     {"name": "DEMOHATCHLOOPS", "description": "Reads the loops of the hatches."},
     {"name": "DEMOPICK", "description": "Takes several objects."},

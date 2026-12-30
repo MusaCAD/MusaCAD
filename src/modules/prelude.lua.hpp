@@ -229,6 +229,22 @@ end
 --- reference or deviation, with an upper and a lower value.
 function Drawing:linear_dimension(a, b, line, options) return dimension(self, "linear", a, b, line, options) end
 function Drawing:aligned_dimension(a, b, line, options) return dimension(self, "aligned", a, b, line, options) end
+--- A radius or a diameter dimension of an arc or a circle: its centre, a point on it where the arrow goes,
+--- and where the text goes. The text may have <> for the measurement, which comes with R or the diameter sign.
+function Drawing:radius_dimension(center, on_arc, text_at, options) return dimension(self, "radius", center, on_arc, text_at, options) end
+function Drawing:diameter_dimension(center, on_arc, text_at, options) return dimension(self, "diameter", center, on_arc, text_at, options) end
+--- An angular dimension at a vertex, between the rays through a and b. arc_point is a point of the dimension
+--- arc: it says which of the two angles is meant (the one it lies in) and how far from the vertex the arc is.
+function Drawing:angular_dimension(vertex, a, b, arc_point, options)
+    if open[self.doc] then error("the open drawing cannot be changed this way: use cad.place and cad.erase", 2) end
+    options = options or {}
+    local vx, vy = xy(vertex)
+    local ax, ay = xy(a)
+    local bx, by = xy(b)
+    local px, py = xy(arc_point)
+    return entity(self, host.add_angular(self.doc, vx, vy, ax, ay, bx, by, px, py, options.text or "", options.tolerance or "none",
+                                         options.upper, options.lower))
+end
 --- A hatch inside closed objects, the outermost first.
 function Drawing:hatch(outline, options)
     if open[self.doc] then error("the open drawing cannot be changed this way: use cad.place and cad.erase", 2) end
