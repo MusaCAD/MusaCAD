@@ -93,6 +93,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `DIMBASELINE` and `DIMCONTINUE` put the new dimension on the current layer, or on the `DIMLAYER` layer, and not on the layer of the dimension they start from (#220).
 - Dimension text no longer sits on top of its dimension line. With the text centred (`DIMTAD` 0) the line stops either side of it, and the arc of an angular dimension stops for it, or runs clear of it with `DIMTAD` 1 to 4 (#225).
 - `DIMFRAC` works. The fraction of an architectural or fractional value is stacked over a bar (0) or with a slash (1), or kept as `1/2` (2) (#226).
+- `DIMOVERRIDE` takes `DIMTAD` 2 to 4 (outside, JIS, below) and `DIMTMOVE`, and a dimension draws them as a style does (#227).
 
 ## 0.12.0 - 2026-12-27
 

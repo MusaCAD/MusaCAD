@@ -1248,6 +1248,7 @@ const Desc kDescs[] = {
              o.set(DimOverrides::kTextAbove, v.choice > 0);
              if (v.choice > 0) {
                  o.text_above = (v.choice == 1);
+                 o.text_vpos = 0;
              }
          });
      }},

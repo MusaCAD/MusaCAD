@@ -325,6 +325,7 @@ struct DimOverrides {
     std::uint8_t precision = 2;
     std::uint8_t text_fit = 0; ///< TextFit
     bool text_above = true;
+    std::uint8_t text_vpos = 0; ///< DIMTAD 2 to 4 (Outside, JIS, Below); 0 = text_above says Above or Centered
     std::uint8_t text_move = 0; ///< DimStyle::text_move
     double text_height = 2.5;
     double arrow_size = 2.5;
@@ -371,7 +372,7 @@ struct LeaderForm {
     }
     if (o.has(DimOverrides::kTextAbove)) {
         s.text_above = o.text_above;
-        s.text_vpos = 0; // the dimension's own Above or Centered
+        s.text_vpos = o.text_vpos; // Outside, JIS or Below, else its own Above or Centered
     }
     if (o.has(DimOverrides::kDimColor)) {
         s.dim_color = ElementColor{false, o.dim_color};
