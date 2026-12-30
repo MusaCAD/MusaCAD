@@ -2661,3 +2661,11 @@ object that is gone takes its constraints along; one that became another kind (a
 to an arc) keeps those whose point or curve is still there. A change to the set itself is an undo
 item too (`ChangeConstraintsCommand`). A dimensional constraint is shown by an ordinary dimension
 whose text is `name=<>`; typing over the text or erasing the dimension changes the constraint.
+
+A spline is a `ConstrainedShape` of its control points, with its degree and knots, only when it
+starts and ends at its end control points (a clamped one). It has two points, its ends, and no
+curves, so only point constraints and Smooth take it. Smooth (`ConstraintKind::Smooth`, a
+spline's end and the end of another spline, line, arc or polyline) has four residuals: the ends
+meet (2), the directions they leave in are opposite, and the signed curvatures seen from the joint
+add up to zero. The last two are weighed by a length of the objects so that every residual is a
+length. Native v53 has kind 18 for it.

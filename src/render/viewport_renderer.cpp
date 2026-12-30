@@ -247,6 +247,20 @@ void append_constraint_sign(std::vector<core::Vec2>& seg, core::ConstraintKind k
         circle(0, 1.5, 3.5);
         line(-5, -2, 5, -2);
         break;
+    case Kind::Smooth: { // an S: a cubic from (-5, 3) to (5, -3), level at both ends
+        double px0 = -5.0;
+        double py0 = 3.0;
+        for (int i = 1; i <= 8; ++i) {
+            const double t = i / 8.0;
+            const double u = 1.0 - t;
+            const double x = -5.0 * (u * u * u + 3.0 * u * u * t) + 5.0 * (3.0 * u * t * t + t * t * t);
+            const double y = 3.0 * (u * u * u + 3.0 * u * u * t) - 3.0 * (3.0 * u * t * t + t * t * t);
+            line(px0, py0, x, y);
+            px0 = x;
+            py0 = y;
+        }
+        break;
+    }
     case Kind::Symmetric:
         line(0, -5, 0, 5);
         line(-2, -3, -5, 0);

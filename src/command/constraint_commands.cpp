@@ -38,7 +38,7 @@ const std::initializer_list<KindOption> kGeometric = {
     {"HORIZONTAL", 1, Kind::Horizontal}, {"VERTICAL", 1, Kind::Vertical},   {"PERPENDICULAR", 1, Kind::Perpendicular},
     {"PARALLEL", 2, Kind::Parallel},     {"TANGENT", 1, Kind::Tangent},     {"COLLINEAR", 3, Kind::Collinear},
     {"COINCIDENT", 1, Kind::Coincident}, {"CONCENTRIC", 3, Kind::Concentric}, {"EQUAL", 1, Kind::Equal},
-    {"SYMMETRIC", 1, Kind::Symmetric},   {"FIX", 1, Kind::Fix},
+    {"SYMMETRIC", 1, Kind::Symmetric},   {"SMOOTH", 2, Kind::Smooth},   {"FIX", 1, Kind::Fix},
 };
 const std::initializer_list<KindOption> kDimensional = {
     {"LINEAR", 2, Kind::DistanceX, true}, {"HORIZONTAL", 1, Kind::DistanceX}, {"VERTICAL", 1, Kind::DistanceY},
@@ -92,7 +92,7 @@ void ConstraintUiCommand::start(CommandContext& ctx) {
         ask_ = Ask::Kind;
         ctx.set_prompt(start_ == Start::AskGeometric
                            ? "Enter constraint type "
-                             "[Horizontal/Vertical/Perpendicular/PArallel/Tangent/COLlinear/Coincident/CONcentric/Equal/Symmetric/Fix] "
+                             "[Horizontal/Vertical/Perpendicular/PArallel/Tangent/SMooth/COLlinear/Coincident/CONcentric/Equal/Symmetric/Fix] "
                              "<Coincident>: "
                            : "Enter a dimensional constraint option [LInear/Horizontal/Vertical/Aligned/ANgular/Radius/Diameter] "
                              "<Aligned>: ");
@@ -177,6 +177,9 @@ void ConstraintUiCommand::next(CommandContext& ctx) {
         return;
     case Kind::Angle:
         ctx.set_prompt(n == 0 ? "Select first line: " : "Select second line: ");
+        return;
+    case Kind::Smooth:
+        ctx.set_prompt(n == 0 ? "Select first spline curve: " : "Select second curve: ");
         return;
     default:
         ctx.set_prompt(n == 0 ? "Select first object: " : "Select second object: ");

@@ -39,15 +39,20 @@ enum class ConstraintKind : std::uint8_t {
     Radius,
     Diameter,
     Angle,         ///< between two lines, in degrees
+    // Last, so that the numbers of the kinds above stay as saved drawings have them.
+    Smooth,        ///< the ends of a spline and another spline, line, arc or polyline: curvature continuous
 };
-[[nodiscard]] constexpr bool is_dimensional(ConstraintKind k) noexcept { return k >= ConstraintKind::Distance; }
+[[nodiscard]] constexpr bool is_dimensional(ConstraintKind k) noexcept {
+    return k >= ConstraintKind::Distance && k <= ConstraintKind::Angle;
+}
 [[nodiscard]] const char* constraint_name(ConstraintKind k) noexcept;
 
 /// A point of an object, or one of its curves.
 struct ConstraintRef {
     std::uint16_t object = 0; ///< EntityProps::field_id
     /// A point: a line's 0 start, 1 end, 2 middle; a circle's 0 centre; an arc's 0 start,
-    /// 1 end, 2 centre; a polyline's vertex; a text's or block's 0, where it is placed.
+    /// 1 end, 2 centre; a polyline's vertex; a spline's 0 start, 1 end; a text's or block's 0,
+    /// where it is placed.
     /// A curve: a polyline's segment, else 0.
     std::uint16_t part = 0;
     bool point = false;
@@ -86,12 +91,16 @@ struct ConstraintSet {
 
 /// An object as the numbers the constraints work on.
 struct ConstrainedShape {
-    enum class Kind : std::uint8_t { Line, Circle, Arc, Polyline, Place } kind = Kind::Line;
+    enum class Kind : std::uint8_t { Line, Circle, Arc, Polyline, Place, Spline } kind = Kind::Line;
     /// Line: x y x y. Circle: x y r. Arc: x y r start end (radians). Polyline: its vertices.
-    /// Place: x y.
+    /// Place: x y. Spline: its control points, x y each.
     std::vector<double> v{};
     std::vector<double> bulges{}; ///< Polyline: one per vertex, or none
     bool closed = false;
+    /// Spline: its degree and knots. It starts at its first control point and ends at its last
+    /// (a clamped one), and has no curves that other constraints could use, only these two points.
+    int degree = 3;
+    std::vector<double> knots{};
 
     [[nodiscard]] std::size_t point_count() const noexcept;
     [[nodiscard]] std::size_t curve_count() const noexcept;

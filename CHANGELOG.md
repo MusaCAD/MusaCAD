@@ -39,6 +39,11 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   take several objects by a window, a crossing or the selection, change a block reference where it
   stands, read the drawing's units, dimension style and annotation scale, and see what their own
   command has placed.
+  change a dimension's text.
+- The Smooth constraint. `GCSMOOTH` (or `SMooth` in `GEOMCONSTRAINT`, or the button on the
+  Parametric tab) joins a spline to another spline, a line, an arc or an open polyline: the ends
+  meet, leave along one line and have the same curvature, and they stay so when either is edited
+  (#70).
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the

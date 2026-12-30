@@ -2421,7 +2421,7 @@ IoResult parse_native(std::string_view text, Document& out) {
             std::uint64_t mode = 0;
             std::uint64_t dimension = 0;
             std::uint64_t n = 0;
-            if (tok.size() < 9 || !to_uint(tok[1], kind) || kind > static_cast<std::uint64_t>(ConstraintKind::Angle) ||
+            if (tok.size() < 9 || !to_uint(tok[1], kind) || kind > static_cast<std::uint64_t>(ConstraintKind::Smooth) ||
                 !to_uint(tok[2], mode) || mode > 255 || !to_uint(tok[3], dimension) || dimension > 0xFFFF ||
                 !to_double(tok[4], c.value) || !std::isfinite(c.value) || !to_uint(tok[7], n) || n == 0 || n > 3 ||
                 tok.size() < 9 + 3 * n) {

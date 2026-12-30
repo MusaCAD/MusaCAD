@@ -1080,6 +1080,8 @@ CommandRegistry CommandRegistry::make_default() {
         "assets/ribbon/c-perpendicular.svg", "Keep two lines at a right angle.");
     reg({"GCSYMMETRIC"}, [] { return std::make_unique<ConstraintUiCommand>("GCSYMMETRIC", core::ConstraintKind::Symmetric); },
         "assets/ribbon/c-symmetric.svg", "Keep two objects or points symmetric about a line.");
+    reg({"GCSMOOTH"}, [] { return std::make_unique<ConstraintUiCommand>("GCSMOOTH", core::ConstraintKind::Smooth); },
+        "assets/ribbon/c-smooth.svg", "Keep a spline joined to another spline, a line, an arc or a polyline with the same curvature.");
     reg({"GCTANGENT"}, [] { return std::make_unique<ConstraintUiCommand>("GCTANGENT", core::ConstraintKind::Tangent); },
         "assets/ribbon/c-tangent.svg", "Keep a circle or an arc tangent to a line, a circle or an arc.");
     reg({"GCVERTICAL"}, [] { return std::make_unique<ConstraintUiCommand>("GCVERTICAL", core::ConstraintKind::Vertical); },
