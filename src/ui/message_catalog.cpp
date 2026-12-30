@@ -261,6 +261,7 @@ std::span<const char* const> message_catalog() {
         QT_TRANSLATE_NOOP("Messages", "<Isoplane %1>"),
         QT_TRANSLATE_NOOP("Messages", "<Selection cycling off>"),
         QT_TRANSLATE_NOOP("Messages", "<Selection cycling on>"),
+        QT_TRANSLATE_NOOP("Messages", "<no automatic save>"),
         QT_TRANSLATE_NOOP("Messages", ">> Expression: "),
         QT_TRANSLATE_NOOP("Messages", "A block cannot replace itself."),
         QT_TRANSLATE_NOOP("Messages", "A block name is required."),

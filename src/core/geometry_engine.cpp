@@ -6350,7 +6350,7 @@ DrawingTimes GeometryEngine::current_times() const {
     return t;
 }
 
-void GeometryEngine::apply_time(std::uint8_t op) {
+void GeometryEngine::apply_time(std::uint8_t op, int next_save_seconds) {
     tick_edit_time();
     const auto now = std::chrono::steady_clock::now();
     const double timer = timer_base_ + (timer_on_ ? std::chrono::duration<double>(now - timer_started_at_).count() : 0.0);
@@ -6375,8 +6375,9 @@ void GeometryEngine::apply_time(std::uint8_t op) {
     out += "\n  Created:                " + local_time_text(t.created);
     out += "\n  Last updated:           " + (t.updated > 0 ? local_time_text(t.updated) : std::string("never saved"));
     out += "\n  Total editing time:     " + duration_text(t.edit_seconds);
-    out += std::string("\n  Elapsed timer (") + (timer_on_ ? "on" : "off") + "):     " + duration_text(shown);
-    out += "\n  Next automatic save in: <no automatic save>";
+    out += std::string("\n  Elapsed timer (") + (timer_on_ ? "on):    " : "off):   ") + duration_text(shown);
+    out += "\n  Next automatic save in: " +
+           (next_save_seconds >= 0 ? duration_text(next_save_seconds) : std::string("<no automatic save>"));
     report(out);
 }
 
@@ -6402,7 +6403,13 @@ void GeometryEngine::apply_status(const std::string& modes) {
         }
     }
     const bool paper = store_.active_space() != 0;
-    out += std::string("\n") + (paper ? "Paper" : "Model") + " space limits are    not set";
+    if (paper) {
+        out += "\nPaper space limits are    not set";
+    } else {
+        const auto xy = [this](Vec2 p) { return "X: " + fmt_len(p.x) + "  Y: " + fmt_len(p.y); };
+        out += "\nModel space limits are    " + xy(store_.limits_min()) + (store_.limits_on() ? "  (On)" : "  (Off)");
+        out += "\n                          " + xy(store_.limits_max());
+    }
     if (any) {
         out += std::string("\n") + (paper ? "Paper" : "Model") + " space uses          X: " + fmt_len(lo.x) + "  Y: " + fmt_len(lo.y);
         out += "\n                          X: " + fmt_len(hi.x) + "  Y: " + fmt_len(hi.y);
@@ -21364,7 +21371,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 apply_massprop();
             }
             if constexpr (std::is_same_v<T, TimeCommand>) {
-                apply_time(c.op);
+                apply_time(c.op, c.next_save_seconds);
             }
             if constexpr (std::is_same_v<T, StatusQueryCommand>) {
                 apply_status(c.modes);
