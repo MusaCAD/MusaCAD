@@ -55,6 +55,11 @@ std::string utf8(char32_t cp) {
     } else if (cp <= 0x7FF) {
         s += static_cast<char>(0xC0 | (cp >> 6));
         s += static_cast<char>(0x80 | (cp & 0x3F));
+    } else if (cp > 0xFFFF) {
+        s += static_cast<char>(0xF0 | (cp >> 18));
+        s += static_cast<char>(0x80 | ((cp >> 12) & 0x3F));
+        s += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
+        s += static_cast<char>(0x80 | (cp & 0x3F));
     } else {
         s += static_cast<char>(0xE0 | (cp >> 12));
         s += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
@@ -242,12 +247,36 @@ TEST_CASE("has_glyph: what the font draws, and what it would leave blank") {
     REQUIRE_FALSE(has_glyph(0x4E2D)); // a CJK ideograph
 }
 
-TEST_CASE("An unmapped code point is blank, never a wrong glyph") {
-    std::vector<Vec2> segs;
-    append_text_segments(utf8(0x2603), {0, 0}, 2.5, 0.0, Justify::Left, segs); // a snowman
-    REQUIRE(segs.empty());
-    // ... but it still advances, so layout does not silently collapse.
-    REQUIRE(text_width(utf8(0x2603), 2.5) == Approx(text_width("A", 2.5)));
+TEST_CASE("A code point with no glyph is drawn as a box, never left out") {
+    const double one = text_width("A", 2.5);
+    for (const char32_t cp : {char32_t{0x2603}, char32_t{0x4E2D}, char32_t{0x1F600}}) { // snowman, ideograph, emoji
+        std::vector<Vec2> segs;
+        append_text_segments(utf8(cp), {0, 0}, 2.5, 0.0, Justify::Left, segs);
+        INFO("code point: U+" << std::hex << static_cast<std::uint32_t>(cp));
+        REQUIRE(segs.size() == 8); // the four sides of the box
+        REQUIRE_FALSE(has_glyph(cp));
+        // It advances like any glyph and stays inside its cell.
+        REQUIRE(text_width(utf8(cp), 2.5) == Approx(one));
+        for (const Vec2& v : segs) {
+            REQUIRE(v.x >= 0.0);
+            REQUIRE(v.x <= one);
+            REQUIRE(v.y >= 0.0);
+            REQUIRE(v.y <= 2.5 + 1e-9);
+        }
+    }
+    // A run keeps its place: the box is one glyph, and the letters after it do not move.
+    std::vector<Vec2> a;
+    std::vector<Vec2> b;
+    append_text_segments("AB", {0, 0}, 1.0, 0.0, Justify::Left, a);
+    append_text_segments("A" + utf8(0x2603) + "B", {0, 0}, 1.0, 0.0, Justify::Left, b);
+    REQUIRE(text_width("A" + utf8(0x2603) + "B", 1.0) == Approx(3.0 * text_width("A", 1.0)));
+    REQUIRE(b.size() == a.size() + 8);
+    // Control characters and zero-width characters are not missing characters.
+    for (const char32_t cp : {char32_t{0x0A}, char32_t{0x200B}, char32_t{0xFEFF}, char32_t{0xAD}}) {
+        std::vector<Vec2> segs;
+        append_text_segments(utf8(cp), {0, 0}, 1.0, 0.0, Justify::Left, segs);
+        REQUIRE(segs.empty());
+    }
 }
 
 TEST_CASE("Width is monospace and scales with height; space advances") {
@@ -283,4 +312,141 @@ TEST_CASE("Justification shifts the run; rotation transforms it") {
         rot_max_y = std::max(rot_max_y, p.y);
     }
     REQUIRE(rot_max_y == Approx(flat_max_x).margin(1e-9));
+}
+
+namespace {
+
+std::vector<char32_t> new_glyphs() {
+    std::vector<char32_t> v;
+    for (char32_t cp : {0x2070, 0x00B9, 0x00B2, 0x00B3, 0x207A, 0x207B, 0x207D, 0x207E, 0x207F}) {
+        v.push_back(cp);
+    }
+    for (char32_t cp = 0x2074; cp <= 0x2079; ++cp) {
+        v.push_back(cp);
+    }
+    for (char32_t cp = 0x2080; cp <= 0x2089; ++cp) {
+        v.push_back(cp);
+    }
+    for (char32_t cp = 0x0391; cp <= 0x03A9; ++cp) {
+        if (cp != 0x03A2) { // the gap in the Greek capitals
+            v.push_back(cp);
+        }
+    }
+    for (char32_t cp = 0x03B1; cp <= 0x03C9; ++cp) {
+        v.push_back(cp);
+    }
+    for (char32_t cp : {0x03D1, 0x03D5, 0x00F7, 0x00B7, 0x2212, 0x2013, 0x221A, 0x221E, 0x2248, 0x2260,
+                        0x2264, 0x2265, 0x2030, 0x2190, 0x2191, 0x2192, 0x2193}) {
+        v.push_back(cp);
+    }
+    return v;
+}
+
+} // namespace
+
+TEST_CASE("Superscripts, subscripts, Greek and signs are glyphs with the font's advance and cell") {
+    const double one = text_width("A", 2.5);
+    std::vector<Vec2> box;
+    append_text_segments(utf8(0x2603), {0, 0}, 2.5, 0.0, Justify::Left, box);
+    std::vector<Vec2> ref;
+    append_text_segments("Ag", {0, 0}, 2.5, 0.0, Justify::Left, ref);
+    double ymin = 1e9;
+    double ymax = -1e9;
+    for (const Vec2& v : ref) {
+        ymin = std::min(ymin, v.y);
+        ymax = std::max(ymax, v.y);
+    }
+    for (const char32_t cp : new_glyphs()) {
+        INFO("code point: U+" << std::hex << static_cast<std::uint32_t>(cp));
+        REQUIRE(has_glyph(cp));
+        std::vector<Vec2> segs;
+        append_text_segments(utf8(cp), {0, 0}, 2.5, 0.0, Justify::Left, segs);
+        REQUIRE(segs.size() >= 2);
+        REQUIRE(segs.size() % 2 == 0);
+        REQUIRE(segs != box); // not the box of a missing character
+        REQUIRE(text_width(utf8(cp), 2.5) == Approx(one));
+        for (const Vec2& v : segs) {
+            REQUIRE(v.x >= -1e-9);
+            REQUIRE(v.x <= one + 1e-9);
+            REQUIRE(v.y >= ymin - 1e-9);
+            REQUIRE(v.y <= ymax + 1e-9);
+        }
+    }
+}
+
+TEST_CASE("Superscript digits sit in the upper half, subscripts in the lower") {
+    const auto yrange = [](char32_t cp) {
+        std::vector<Vec2> segs;
+        append_text_segments(utf8(cp), {0, 0}, 1.0, 0.0, Justify::Left, segs);
+        double lo = 1e9;
+        double hi = -1e9;
+        for (const Vec2& v : segs) {
+            lo = std::min(lo, v.y);
+            hi = std::max(hi, v.y);
+        }
+        return std::pair{lo, hi};
+    };
+    for (char32_t cp : {0x2070, 0x00B9, 0x00B2, 0x00B3, 0x2074, 0x2075, 0x2076, 0x2077, 0x2078, 0x2079}) {
+        const auto [lo, hi] = yrange(cp);
+        REQUIRE(hi == Approx(1.0).margin(0.01)); // reaches the cap line
+        REQUIRE(lo > 0.4);                       // and stays well above the baseline
+    }
+    for (char32_t cp = 0x2080; cp <= 0x2089; ++cp) {
+        const auto [lo, hi] = yrange(cp);
+        REQUIRE(lo >= -0.4);
+        REQUIRE(hi < 0.4);
+    }
+    // The digits differ from each other.
+    std::vector<Vec2> two;
+    std::vector<Vec2> three;
+    append_text_segments(utf8(0x00B2), {0, 0}, 1.0, 0.0, Justify::Left, two);
+    append_text_segments(utf8(0x00B3), {0, 0}, 1.0, 0.0, Justify::Left, three);
+    REQUIRE(two != three);
+}
+
+TEST_CASE("Greek letters are told apart from each other and from the Latin ones that look like them") {
+    // The letters engineering uses must each be their own shape.
+    const std::vector<char32_t> used = {0x03A3, 0x0394, 0x03A9, 0x03A6, 0x03B1, 0x03B2, 0x03B3, 0x03B4,
+                                        0x03B5, 0x03B8, 0x03BB, 0x03BC, 0x03C0, 0x03C1, 0x03C3, 0x03C4,
+                                        0x03C6, 0x03C9};
+    std::vector<std::vector<Vec2>> shapes;
+    for (const char32_t cp : used) {
+        std::vector<Vec2> segs;
+        append_text_segments(utf8(cp), {0, 0}, 1.0, 0.0, Justify::Left, segs);
+        for (const auto& other : shapes) {
+            REQUIRE(segs != other);
+        }
+        shapes.push_back(segs);
+    }
+    // Capital Alpha is drawn as the Latin A: the same strokes.
+    std::vector<Vec2> alpha;
+    std::vector<Vec2> a;
+    append_text_segments(utf8(0x0391), {0, 0}, 1.0, 0.0, Justify::Left, alpha);
+    append_text_segments("A", {0, 0}, 1.0, 0.0, Justify::Left, a);
+    REQUIRE(alpha == a);
+}
+
+TEST_CASE("N/mm² keeps its exponent: drawn, measured and inside the run") {
+    const std::string unit = "N/mm" + utf8(0x00B2);
+    REQUIRE(text_width(unit, 2.5) == Approx(5.0 * text_width("N", 2.5)));
+    std::vector<Vec2> with;
+    std::vector<Vec2> without;
+    append_text_segments(unit, {0, 0}, 2.5, 0.0, Justify::Left, with);
+    append_text_segments("N/mm", {0, 0}, 2.5, 0.0, Justify::Left, without);
+    REQUIRE(with.size() > without.size()); // the exponent has strokes
+    // Its strokes are in the fifth cell, on the right of the "N/mm".
+    const double adv = text_width("N", 2.5);
+    for (std::size_t i = without.size(); i < with.size(); ++i) {
+        REQUIRE(with[i].x >= 4.0 * adv - 1e-9);
+        REQUIRE(with[i].x <= 5.0 * adv + 1e-9);
+    }
+    // Right justified, the whole run ends at the insertion point, exponent included.
+    std::vector<Vec2> right;
+    append_text_segments(unit, {10, 0}, 2.5, 0.0, Justify::Right, right);
+    double xmax = -1e9;
+    for (const Vec2& v : right) {
+        xmax = std::max(xmax, v.x);
+    }
+    REQUIRE(xmax <= 10.0 + 1e-9);
+    REQUIRE(xmax > 10.0 - adv);
 }
