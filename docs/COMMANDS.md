@@ -144,7 +144,7 @@ and behavior:
 | -UNITS | The same from the command line: AutoCAD's numbered format tables, `Enter choice, 1 to 5 <2>:`, the fraction denominator, the angle base and direction, `Do you want angles measured clockwise?`. |
 | INSUNITS | The drawing unit blocks and images are scaled to on insertion (0 unitless ... 4 millimeters, 6 meters). |
 | CELTSCALE / PSLTSCALE / MSLTSCALE | The linetype scale new objects are created with; whether linetypes seen through layout viewports follow the viewport scale (dashes the same length on the sheet); whether model-space linetypes follow the annotation scale (recorded; there is no annotation scale yet). |
-| AUDIT | Validate layer/style/font/block/image references and entity shape; Yes fixes them. |
+| AUDIT | Validate layer/style/font/block/image references and entity shape; Yes fixes them, as one undo step. |
 | VIEW (V) | Save, Restore, Delete and list (?) named views; Window saves a framed view. |
 | GROUP (G) | Make the selection a named group (Name/Description; `?` lists the groups); picking a member selects the group. |
 | -GROUP (-G) | Group options from the command line: ?, Order, Add, Remove, Explode, REName, Selectable, Create. |

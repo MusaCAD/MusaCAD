@@ -269,3 +269,34 @@ TEST_CASE("#30 PURGE by type through the engine; AUDIT finds and fixes a bad lay
     std::filesystem::remove(p);
     engine.stop();
 }
+
+TEST_CASE("U takes back what AUDIT fixed, as one step, and leaves the drawing before it alone") {
+    io::Document doc;
+    io::DocLine bad;
+    bad.a = {0, 0};
+    bad.b = {10, 0};
+    bad.props.layer = 7; // a layer the drawing does not have
+    doc.lines.push_back(bad);
+    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_audit_undo.musa";
+    REQUIRE(io::save_native(doc, p.string()).ok);
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(OpenDocumentCommand{p.string(), false});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status.rfind("Opened", 0) == 0; }));
+    engine.submit(AddCircleCommand{{0, 5}, 3.0, 1});
+    engine.submit(AuditCommand{true, 2});
+    REQUIRE(wait_until(engine, [](const auto& s) {
+        return s.status.find("Total errors found 1 fixed 1") != std::string::npos;
+    }));
+    engine.submit(UndoLastGroupCommand{}); // the audit's fix, not the circle
+    engine.submit(AuditCommand{false});
+    REQUIRE(wait_until(engine, [](const auto& s) {
+        return s.status.find("Total errors found 1 fixed 0") != std::string::npos;
+    }));
+    engine.submit(UndoLastGroupCommand{}); // now the circle
+    engine.submit(AuditCommand{true, 3}); // the line can be picked once its layer is fixed
+    engine.submit(SelectAllCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.selection.size() == 1; })); // no circle
+    std::filesystem::remove(p);
+    engine.stop();
+}

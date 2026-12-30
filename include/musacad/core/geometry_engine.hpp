@@ -708,7 +708,7 @@ private:
     void apply_purge(const PurgeCommand& c);
     /// What PURGE could remove right now, by name (nothing refers to them).
     void collect_purge_candidates(RenderSnapshot::PurgeCandidates& out) const;
-    void apply_audit(bool fix);
+    void apply_audit(bool fix, std::uint64_t command_group);
     void apply_define_block(const DefineBlockCommand& c);
     void apply_write_block(const WriteBlockCommand& c);
     void apply_pedit(const PeditCommand& c);
