@@ -444,6 +444,7 @@ std::span<const char* const> message_catalog() {
         QT_TRANSLATE_NOOP("Messages", "Block \"%1\": %2 attribute(s)."),
         QT_TRANSLATE_NOOP("Messages", "Block \"%1\": changes discarded."),
         QT_TRANSLATE_NOOP("Messages", "Block test closed. Test changes discarded; the Block Editor is unchanged."),
+        QT_TRANSLATE_NOOP("Messages", "Block: a block cannot hold a reference of itself."),
         QT_TRANSLATE_NOOP("Messages", "Block: a name is required."),
         QT_TRANSLATE_NOOP("Messages", "Block: none of the selected objects can go into a block yet (lines, circles, arcs, polylines, text, mtext and inserts can)."),
         QT_TRANSLATE_NOOP("Messages", "Block: nothing selected."),

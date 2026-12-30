@@ -4244,6 +4244,41 @@ TEST_CASE("-HATCH draW boundary and ATTREDEF, as AutoCAD asks them") {
     e2.stop();
 }
 
+TEST_CASE("ATTREDEF and BLOCK leave a block's own references out of its new definition") {
+    GeometryEngine e;
+    e.start();
+    AddAttDefCommand att{};
+    att.text.content = "TAG1";
+    att.text.height = 1.0;
+    att.text.pos = {0, 2};
+    att.prompt = "Tag";
+    att.def = "x";
+    e.submit(AddLineCommand{{0, 0}, {10, 0}, 1});
+    e.submit(att);
+    e.submit(SelectAllCommand{});
+    e.submit(DefineBlockCommand{"TAG", {0, 0}, 2});
+    // The drawing now holds one reference of TAG. Add new content and select everything,
+    // the reference too: it must stay out of the definition, and nothing may hang.
+    AddAttDefCommand att2 = att;
+    att2.text.content = "TAG2";
+    e.submit(AddLineCommand{{0, 5}, {10, 5}, 3});
+    e.submit(att2);
+    e.submit(SelectAllCommand{});
+    DefineBlockCommand redo{"TAG", {0, 0}, 4};
+    redo.attredef = true;
+    e.submit(redo);
+    REQUIRE(wait_until(e, [](const auto& s) { return s.status.find("1 reference of the block itself left out") != std::string::npos; }));
+    const io::Document d = dump(e, "musacad_attredef_self.musa");
+    REQUIRE(d.inserts.size() == 1); // the old reference is still there, and still shows
+    REQUIRE(d.block_defs.size() == 1);
+    REQUIRE(d.block_defs[0].inserts.empty());
+    REQUIRE(d.block_defs[0].attdefs.size() == 1); // TAG2: the new definition
+    // BLOCK again with the reference selected alone: nothing to define.
+    e.submit(SelectAllCommand{});
+    e.submit(DefineBlockCommand{"TAG", {0, 0}, 5});
+    e.stop();
+}
+
 TEST_CASE("-HATCH remove Boundaries takes an island out of the hatch just made") {
     H h;
     h.run({"-HATCH", "B"});

@@ -9757,6 +9757,22 @@ std::string lower_ext(const std::string& path) {
     }
     return e;
 }
+/// True when block `from` is `target`, or holds a reference of it at any depth.
+bool block_uses(const GeometryStore& st, std::uint16_t from, std::uint16_t target, int depth = 0) {
+    if (from == target) {
+        return true;
+    }
+    const BlockDef* b = st.block(from);
+    if (b == nullptr || depth > 64) {
+        return false;
+    }
+    for (const BlockInsert& in : b->content.inserts) {
+        if (block_uses(st, in.block, target, depth + 1)) {
+            return true;
+        }
+    }
+    return false;
+}
 } // namespace
 
 void GeometryEngine::collect_block_content(const std::vector<EntityHandle>& handles,
@@ -9779,19 +9795,32 @@ void GeometryEngine::apply_define_block(const DefineBlockCommand& c) {
     def.name = c.name;
     def.base = c.base;
     def.units = store_.units().insunits; // the Block unit: the drawing's
-    std::vector<EntityHandle> taken;
-    int skipped = 0;
-    collect_block_content(selection_, def.content, taken, skipped);
-    if (taken.empty()) {
-        report("Block: none of the selected objects can go into a block yet (lines, circles, "
-               "arcs, polylines, text, mtext and inserts can).");
-        return;
-    }
     std::uint16_t bi = 0xFFFF;
     for (std::uint16_t i = 0; i < static_cast<std::uint16_t>(store_.block_count()); ++i) {
         if (same_table_name(store_.block(i)->name, c.name)) {
             bi = i;
         }
+    }
+    // A block cannot hold a reference of itself, or of a block that holds it: those references
+    // stay out of the new definition (and stay where they are in the drawing).
+    std::vector<EntityHandle> material;
+    int own_refs = 0;
+    for (const EntityHandle h : selection_) {
+        const InsertData* in = h.kind == EntityKind::Insert ? store_.insert(h) : nullptr;
+        if (in != nullptr && bi != 0xFFFF && block_uses(store_, in->block, bi)) {
+            ++own_refs;
+        } else {
+            material.push_back(h);
+        }
+    }
+    std::vector<EntityHandle> taken;
+    int skipped = 0;
+    collect_block_content(material, def.content, taken, skipped);
+    if (taken.empty()) {
+        report(own_refs > 0 ? "Block: a block cannot hold a reference of itself."
+                            : "Block: none of the selected objects can go into a block yet (lines, circles, "
+                              "arcs, polylines, text, mtext and inserts can).");
+        return;
     }
     if (c.attredef && bi == 0xFFFF) {
         report("Block \"" + c.name + "\" does not exist.");
@@ -9828,6 +9857,10 @@ void GeometryEngine::apply_define_block(const DefineBlockCommand& c) {
                       std::to_string(taken.size()) + (taken.size() == 1 ? " object" : " objects");
     if (skipped > 0) {
         msg += " (" + std::to_string(skipped) + " unsupported left in place)";
+    }
+    if (own_refs > 0) {
+        msg += " (" + std::to_string(own_refs) + (own_refs == 1 ? " reference" : " references") +
+               " of the block itself left out)";
     }
     report(msg + ".");
 }
