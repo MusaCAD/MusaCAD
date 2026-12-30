@@ -15,6 +15,7 @@
 
 #include "musacad/core/spline_eval.hpp"
 
+#include "musacad/core/constraints.hpp"
 #include "musacad/core/dimension.hpp"
 #include "musacad/core/ellipse.hpp"
 #include "musacad/core/geometry_store.hpp"
@@ -133,6 +134,10 @@ thread_local DxfVersion g_version = DxfVersion::R2000;
 // XDATA of the entity being written: it comes after everything else of the entity, so it waits
 // for the next one to begin.
 thread_local std::string g_xdata;
+
+// The objects the constraints name, by EntityProps::field_id: their XDATA carries the number,
+// so the constraints (in an XRECORD of the named object dictionary) find them again.
+thread_local std::set<std::uint16_t> g_constrained;
 
 void code(std::string& s, int c, std::string_view value) {
     if (c == 0 && !g_xdata.empty()) {
@@ -442,6 +447,7 @@ constexpr std::uint64_t kMlineStyleDictHandle = 0x12;
 constexpr std::uint64_t kWipeoutVarsHandle = 0x13;
 constexpr std::uint64_t kGroupDictHandle = 0x14;
 constexpr std::uint64_t kLayoutDictHandle = 0x15;
+constexpr std::uint64_t kConstraintsHandle = 0x16;
 
 // A dimension as drawn, in an anonymous block of its own (*D1, *D2 ...): AutoCAD draws a
 // dimension from its points, but other programs show what this block holds.
@@ -1196,12 +1202,20 @@ void emit_props_body(std::string& s, const Document& doc, const EntityProps& p) 
     } else if (p.transparency <= 90) {
         code_i(s, 440, 0x02000000L | std::lround(255.0 * (100.0 - p.transparency) / 100.0));
     }
-    if (p.annotative()) {
-        // Annotative, and the scale its size is for.
+    // Our own XDATA: annotative, and the scale its size is for; the number an object that a
+    // constraint names goes by.
+    const bool constrained = g_owner == 0 && p.field_id != 0 && g_constrained.contains(p.field_id);
+    if (p.annotative() || constrained) {
         g_xdata.clear();
         code(g_xdata, 1001, "MUSACAD");
-        code(g_xdata, 1000, "ANNOTATIVE");
-        code_d(g_xdata, 1040, p.space() == 0 ? doc.annotation_factor : 1.0);
+        if (p.annotative()) {
+            code(g_xdata, 1000, "ANNOTATIVE");
+            code_d(g_xdata, 1040, p.space() == 0 ? doc.annotation_factor : 1.0);
+        }
+        if (constrained) {
+            code(g_xdata, 1000, "OBJECT");
+            code_i(g_xdata, 1070, p.field_id);
+        }
     }
 }
 
@@ -1280,6 +1294,51 @@ struct WriterRefs {
     std::size_t blocks_begin = 0;
     std::size_t blocks_end = 0;
 };
+
+/// The constraints and parameters, as an XRECORD of the named object dictionary. Programs that
+/// do not know it keep it or leave it out. One marker line (1) opens each record; the numbers
+/// of an object are those of its MUSACAD XDATA (OBJECT). A constraint: 70 kind, 71 mode,
+/// 72 dimension, 2 name, 3 expression, 40 value, 73 and then 74 object, 75 part, 76 point for
+/// each of its parts, 77 and then 41 for each number it fixes.
+void emit_constraints(std::string& s, const Document& doc) {
+    const ConstraintSet& set = doc.constraints;
+    if (set.empty() && set.bars) {
+        return;
+    }
+    code(s, 0, "XRECORD");
+    code(s, 5, handle_hex(kConstraintsHandle));
+    code(s, 330, handle_hex(kRootDictHandle));
+    code(s, 100, "AcDbXrecord");
+    code_i(s, 280, 1);
+    code(s, 1, "MUSACAD_CONSTRAINTS");
+    code_i(s, 70, 1); // the layout of this record
+    code_i(s, 71, set.bars ? 1 : 0);
+    for (const Parameter& p : set.parameters) {
+        code(s, 1, "PARAMETER");
+        code(s, 2, p.name);
+        code(s, 3, p.expression);
+        code_d(s, 40, p.value);
+    }
+    for (const Constraint& c : set.constraints) {
+        code(s, 1, "CONSTRAINT");
+        code_i(s, 70, static_cast<long>(c.kind));
+        code_i(s, 71, c.mode);
+        code_i(s, 72, c.dimension);
+        code(s, 2, c.name);
+        code(s, 3, c.expression);
+        code_d(s, 40, c.value);
+        code_i(s, 73, static_cast<long>(c.refs.size()));
+        for (const ConstraintRef& r : c.refs) {
+            code_i(s, 74, r.object);
+            code_i(s, 75, r.part);
+            code_i(s, 76, r.point ? 1 : 0);
+        }
+        code_i(s, 77, static_cast<long>(c.fixed.size()));
+        for (const double v : c.fixed) {
+            code_d(s, 41, v);
+        }
+    }
+}
 
 void emit_objects(std::string& s, const Document& doc, const WriterRefs& refs);
 
@@ -2962,6 +3021,10 @@ void emit_objects(std::string& s, const Document& doc, const WriterRefs& refs) {
         code(s, 3, "ACAD_WIPEOUT_VARS");
         code(s, 350, handle_hex(kWipeoutVarsHandle));
     }
+    if (!doc.constraints.empty() || !doc.constraints.bars) {
+        code(s, 3, "MUSACAD_CONSTRAINTS");
+        code(s, 350, handle_hex(kConstraintsHandle));
+    }
     code(s, 0, "DICTIONARY");
     code(s, 5, handle_hex(kGroupDictHandle));
     code(s, 330, handle_hex(kRootDictHandle));
@@ -3112,6 +3175,7 @@ void emit_objects(std::string& s, const Document& doc, const WriterRefs& refs) {
             }
         }
     }
+    emit_constraints(s, doc);
     if (!images) {
         code(s, 0, "ENDSEC");
         return;
@@ -3341,6 +3405,15 @@ std::string serialize_dxf(const Document& doc, DxfVersion version) {
     const VersionScope version_scope(version);
     const DimDrawings drawn(doc);
     g_handle = 0x20;
+    g_constrained.clear();
+    for (const Constraint& c : doc.constraints.constraints) {
+        for (const ConstraintRef& r : c.refs) {
+            g_constrained.insert(r.object);
+        }
+        if (c.dimension != 0) {
+            g_constrained.insert(c.dimension);
+        }
+    }
     gather_papers(doc);
     WriterRefs refs;
     std::string body;
@@ -3884,6 +3957,7 @@ IoResult parse_dxf(const std::string& text, Document& out) {
     };
 
     std::uint32_t dxf_order = EntityProps::kFirstOrder;
+    std::set<std::uint16_t> constrained_objects; // the numbers read from MUSACAD OBJECT XDATA
     // The layouts: LAYOUT objects name the block their objects are in (a BLOCK_RECORD). They
     // come last in the file, so they are looked up first. *Paper_Space is the one whose objects
     // are in ENTITIES.
@@ -4099,6 +4173,16 @@ IoResult parse_dxf(const std::string& text, Document& out) {
             } else if ((v & 0x02000000L) != 0) {
                 const double opacity = static_cast<double>(v & 0xFFL) / 255.0;
                 p.transparency = static_cast<std::uint8_t>(std::clamp(std::lround(100.0 * (1.0 - opacity)), 0L, 90L));
+            }
+        }
+        for (std::size_t k = 0; k + 1 < body.size(); ++k) {
+            if (body[k].code == 1000 && body[k].value == "OBJECT" && body[k + 1].code == 1070) {
+                // The number constraints name it by; a copy in another program has the number
+                // twice, and only the first keeps it.
+                const long id = to_l(body[k + 1].value);
+                if (id > 0 && id <= 0xFFFF && constrained_objects.insert(static_cast<std::uint16_t>(id)).second) {
+                    p.field_id = static_cast<std::uint16_t>(id);
+                }
             }
         }
         for (std::size_t k = 0; k + 2 < body.size(); ++k) {
@@ -6221,6 +6305,103 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 }
                 continue;
             }
+            if (type == "XRECORD") {
+                // Our own: the constraints and parameters (see emit_constraints). Others are not ours.
+                const auto marker = std::find_if(body.begin(), body.end(), [](const Pair& q) { return q.code == 1; });
+                if (marker == body.end() || marker->value != "MUSACAD_CONSTRAINTS") {
+                    continue;
+                }
+                Parameter* param = nullptr;
+                Constraint* made = nullptr;
+                long refs_left = 0;
+                long fixed_left = 0;
+                ConstraintRef ref{};
+                for (auto q = marker + 1; q != body.end(); ++q) {
+                    if (q->code == 1) {
+                        param = nullptr;
+                        made = nullptr;
+                        if (q->value == "PARAMETER") {
+                            doc.constraints.parameters.emplace_back();
+                            param = &doc.constraints.parameters.back();
+                        } else if (q->value == "CONSTRAINT") {
+                            doc.constraints.constraints.emplace_back();
+                            made = &doc.constraints.constraints.back();
+                            made->kind = static_cast<ConstraintKind>(0xFF); // until its kind is read
+                        }
+                        continue;
+                    }
+                    if (param == nullptr && made == nullptr) {
+                        if (q->code == 71) {
+                            doc.constraints.bars = to_l(q->value) != 0;
+                        }
+                        continue;
+                    }
+                    if (param != nullptr) {
+                        if (q->code == 2) {
+                            param->name = q->value;
+                        } else if (q->code == 3) {
+                            param->expression = q->value;
+                        } else if (q->code == 40) {
+                            param->value = to_d(q->value);
+                        }
+                        continue;
+                    }
+                    switch (q->code) {
+                    case 70: {
+                        const long kind = to_l(q->value);
+                        made->kind = kind >= 0 && kind <= static_cast<long>(ConstraintKind::Smooth) ? static_cast<ConstraintKind>(kind)
+                                                                                                     : static_cast<ConstraintKind>(0xFF);
+                        break;
+                    }
+                    case 71:
+                        made->mode = static_cast<std::uint8_t>(std::clamp(to_l(q->value), 0L, 255L));
+                        break;
+                    case 72:
+                        made->dimension = static_cast<std::uint16_t>(std::clamp(to_l(q->value), 0L, 0xFFFFL));
+                        break;
+                    case 2:
+                        made->name = q->value;
+                        break;
+                    case 3:
+                        made->expression = q->value;
+                        break;
+                    case 40:
+                        made->value = to_d(q->value);
+                        break;
+                    case 73:
+                        refs_left = to_l(q->value);
+                        break;
+                    case 74:
+                    case 75:
+                    case 76:
+                        if (refs_left > 0 && made->refs.size() < 3) {
+                            const long v = to_l(q->value);
+                            if (q->code == 74) {
+                                ref = {static_cast<std::uint16_t>(std::clamp(v, 0L, 0xFFFFL)), 0, false};
+                            } else if (q->code == 75) {
+                                ref.part = static_cast<std::uint16_t>(std::clamp(v, 0L, 0xFFFFL));
+                            } else {
+                                ref.point = v != 0;
+                                made->refs.push_back(ref);
+                                --refs_left;
+                            }
+                        }
+                        break;
+                    case 77:
+                        fixed_left = to_l(q->value);
+                        break;
+                    case 41:
+                        if (fixed_left > 0 && made->fixed.size() < 1000) {
+                            made->fixed.push_back(to_d(q->value));
+                            --fixed_left;
+                        }
+                        break;
+                    default:
+                        break;
+                    }
+                }
+                continue;
+            }
             if (type == "MLINESTYLE") {
                 // Its name, flags, description, fill colour and end angles, then per element an
                 // offset (49), a colour (62 / 420) and a linetype (6).
@@ -6593,6 +6774,20 @@ IoResult parse_dxf(const std::string& text, Document& out) {
         if (!current_dimstyle_name.empty() && doc.dimstyles[k].name == current_dimstyle_name) {
             doc.current_dimstyle = static_cast<std::uint16_t>(k);
         }
+    }
+    // Constraints and parameters that hold together: a kind that is known, the objects and the
+    // dimension there, names and numbers that are good. The rest is left out.
+    {
+        const auto proper = [&](const Constraint& c) {
+            const bool refs_ok = !c.refs.empty() && c.refs.size() <= 3 &&
+                                 std::all_of(c.refs.begin(), c.refs.end(), [&](const ConstraintRef& r) { return constrained_objects.contains(r.object); });
+            const bool dimension_ok = c.dimension == 0 || constrained_objects.contains(c.dimension);
+            return c.kind <= ConstraintKind::Smooth && refs_ok && dimension_ok && std::isfinite(c.value) &&
+                   std::all_of(c.fixed.begin(), c.fixed.end(), [](double v) { return std::isfinite(v); }) &&
+                   (!is_dimensional(c.kind) || parameter_name_ok(c.name));
+        };
+        std::erase_if(doc.constraints.constraints, [&](const Constraint& c) { return !proper(c); });
+        std::erase_if(doc.constraints.parameters, [](const Parameter& p) { return !parameter_name_ok(p.name) || !std::isfinite(p.value); });
     }
     for (DocBlockDef& b : doc.block_defs) {
         if (const auto it = block_units.find(b.name); it != block_units.end()) {
