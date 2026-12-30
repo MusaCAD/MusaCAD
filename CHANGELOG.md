@@ -116,6 +116,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Typed polar points and `DIST` follow the base angle and direction set in `UNITS`. The angle
   from the XY plane is 0 (#215).
 - Polar tracking keeps its last angle when the increment does not divide 360 (#230).
+- The tolerance of `SKETCH` is used: a sketched spline leaves out points that lie closer to the
+  curve than that (#234).
 
 ## 0.12.0 - 2026-12-27
 

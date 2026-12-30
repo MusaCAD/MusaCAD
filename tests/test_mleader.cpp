@@ -212,8 +212,12 @@ TEST_CASE("SKETCH: strokes kept as lines, a polyline or a spline, points an incr
     h.run({"T", "S", "I", "0.5"});
     h.proc.submit_freehand({{0, 9}, {1, 10}, {2, 9}, {3, 10}});
     REQUIRE(h.last<AddSplineCommand>()->control_points.size() == 4);
-    h.run({""});
-    REQUIRE(h.out.lines.back() == "3 sketch strokes recorded.");
+    // The tolerance leaves out the points of a stroke that lie closer than it to the curve (#234).
+    h.run({"L", "1"});
+    h.proc.submit_freehand({{0, 0}, {1, 0.2}, {2, 0}, {3, 5}, {4, 0}, {5, 0.2}, {6, 0}});
+    REQUIRE(h.last<AddSplineCommand>()->control_points.size() == 5); // of 7
+    h.run({"L", "0.5", ""});
+    REQUIRE(h.out.lines.back() == "4 sketch strokes recorded.");
     REQUIRE_FALSE(h.proc.has_active_command());
     h.run({"SKETCH", "T", "L", "I", "1", ""}); // the defaults again
 }
