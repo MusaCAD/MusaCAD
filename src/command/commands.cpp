@@ -8831,13 +8831,20 @@ void CurrentPropCommand::input(CommandContext& ctx, const std::string& text) {
             return;
         }
         if (u == "?") {
-            std::string list = "BYLAYER, DEFAULT";
+            // CELWEIGHT takes hundredths of a millimetre; CELWEIGHT's own variable lists the
+            // numbers it takes, the others the millimetres they take.
+            const bool hundredths = name_ == "CELWEIGHT";
+            std::string list = hundredths ? "-1 (BYLAYER), -2 (BYBLOCK), -3 (DEFAULT)" : "BYLAYER, DEFAULT";
             for (const int w : kStdLineweights) {
                 char buf[16];
-                std::snprintf(buf, sizeof buf, ", %.2f", w / 100.0);
+                if (hundredths) {
+                    std::snprintf(buf, sizeof buf, ", %d", w);
+                } else {
+                    std::snprintf(buf, sizeof buf, ", %.2f", w / 100.0);
+                }
                 list += buf;
             }
-            ctx.echo(list + " (mm)");
+            ctx.echo(hundredths ? list + " (1/100 mm)" : list + " (mm)");
             return;
         }
         if (u == "BYLAYER" || (name_ == "CELWEIGHT" && t == "-1")) {
