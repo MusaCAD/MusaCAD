@@ -35,6 +35,12 @@ enum class TextJustify : std::uint8_t {
 };
 inline constexpr std::uint8_t kTextJustifyCount = 15;
 
+/// A text's generation flags, as DXF stores them (group 71): Backward turns the letters
+/// back to front, Upside down top to bottom. A text's own flags and its style's combine:
+/// the picture is mirrored once for each that is set, so both together read as normal.
+inline constexpr std::uint8_t kTextBackward = 2;
+inline constexpr std::uint8_t kTextUpsideDown = 4;
+
 /// How far the descenders reach below the baseline, as a fraction of the text height:
 /// where the Bottom justifications and Middle put the bottom of the box.
 inline constexpr double kTextDescent = 1.0 / 3.0;

@@ -480,9 +480,13 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
     const auto emit_text_run = [&](std::string_view raw, Vec2 origin, double height,
                                    double rotation, text::Justify justify, std::uint16_t font_id,
                                    Rgb color, std::uint8_t lineweight,
-                                   const TextStyle* ts = nullptr) {
+                                   const TextStyle* ts = nullptr, const text::TextFrame* frame = nullptr) {
+        // `frame`: the text's own frame, which knows its generation flags and the point
+        // they turn the letters about.
         text::text_run_geometry(raw, origin, height, rotation, justify, store.font_name(font_id), fonts, ts,
-                                /*outlines=*/false, trun);
+                                /*outlines=*/false, trun, frame != nullptr ? frame->own_gen : 0,
+                                frame != nullptr ? frame->pivot_along : 0.0,
+                                frame != nullptr ? frame->pivot_up : 0.0);
         if (trun.outline) {
             add_fills(color, trun.tris);
         } else {
@@ -504,11 +508,14 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
                                                : text::text_width(shown, height)) * wf;
                 // Every caller lays its text out from the left.
                 keep_text(shown, origin, w, height, rotation);
-                if (ts != nullptr && ts->backwards) {
-                    out.texts.back().along = out.texts.back().along * -1.0;
-                }
-                if (ts != nullptr && ts->upside_down) {
-                    out.texts.back().up = out.texts.back().up * -1.0;
+                if (frame != nullptr && frame->gen != 0 && !out.texts.empty()) {
+                    // The box turned over like the letters: mirrored text has mirrored axes.
+                    PlacedText& pt = out.texts.back();
+                    Vec2 box[3] = {pt.origin, pt.origin + pt.along, pt.origin + pt.up};
+                    frame->flip(box, 3);
+                    pt.origin = box[0];
+                    pt.along = box[1] - box[0];
+                    pt.up = box[2] - box[0];
                 }
             }
         }
@@ -697,7 +704,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         TextStyle tstyle = store.text_style_of(*t);
         tstyle.width_factor = frame.width_factor;
         emit_text_run(store.string_of(*t), frame.origin, frame.height, frame.rotation,
-                      text::Justify::Left, t->font, r.color, r.lineweight, &tstyle);
+                      text::Justify::Left, t->font, r.color, r.lineweight, &tstyle, &frame);
         if (editable(store, t->props)) {
             // The selection box uses the VISIBLE width (codes expanded); the edit target
             // keeps the RAW string so double-click editing shows %%c50, not the symbol.
@@ -720,7 +727,7 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
         TextStyle tstyle = store.text_style_of(a->text);
         tstyle.width_factor = frame.width_factor;
         emit_text_run(store.string_of(a->text), frame.origin, frame.height, frame.rotation,
-                      text::Justify::Left, a->text.font, r.color, r.lineweight, &tstyle);
+                      text::Justify::Left, a->text.font, r.color, r.lineweight, &tstyle, &frame);
     });
 
     // Dimensions: per-element colours (ext/dim/arrow/text), filled arrowheads, and

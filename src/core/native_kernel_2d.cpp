@@ -495,12 +495,16 @@ bool NativeKernel2D::closest_point(const GeometryStore& store, EntityHandle enti
         const double cs = std::cos(f.rotation);
         const double sn = std::sin(f.rotation);
         // Transform the query into text-local space (un-rotate about the frame's origin).
-        const Vec2 q = query - f.origin;
+        // A text turned over (Backward / Upside down) is found in the box it was laid out in.
+        Vec2 turned = query;
+        f.flip(&turned, 1);
+        const Vec2 q = turned - f.origin;
         const double lx = q.x * cs + q.y * sn;
         const double ly = -q.x * sn + q.y * cs;
         const double cx = std::clamp(lx, 0.0, w);
         const double cy = f.vertical ? std::clamp(ly, -f.across * 0.5, f.across * 0.5) : std::clamp(ly, 0.0, f.height);
         out_point = {f.origin.x + cx * cs - cy * sn, f.origin.y + cx * sn + cy * cs};
+        f.flip(&out_point, 1);
         return true;
     }
     case EntityKind::Dimension: {

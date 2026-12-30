@@ -159,6 +159,7 @@ set(_musacad_test_files
     test_views_groups.cpp
     test_units.cpp
     test_text_style.cpp
+    test_text_mirror_flags.cpp
     test_undo_remap.cpp
     test_break.cpp
     test_align_lengthen.cpp

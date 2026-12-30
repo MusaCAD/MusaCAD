@@ -354,7 +354,7 @@ EntityHandle GeometryStore::add_spline(std::span<const Vec2> control_points, std
     return EntityHandle{slot.index, slot.generation, EntityKind::Spline};
 }
 
-void GeometryStore::set_text_placement(EntityHandle h, Vec2 align, double width_factor) noexcept {
+void GeometryStore::set_text_placement(EntityHandle h, Vec2 align, double width_factor, std::uint8_t gen) noexcept {
     TextData* t = nullptr;
     if (h.kind == EntityKind::Text) {
         t = texts_.get(h.index, h.generation);
@@ -366,6 +366,7 @@ void GeometryStore::set_text_placement(EntityHandle h, Vec2 align, double width_
     if (t != nullptr) {
         t->align = align;
         t->width_factor = width_factor > 0.0 ? width_factor : 1.0;
+        t->gen = gen & 6; // backward (2) and upside down (4)
     }
 }
 
@@ -376,7 +377,7 @@ EntityHandle GeometryStore::add_text(Vec2 pos, double height, double rotation, s
     const auto offset = static_cast<std::uint32_t>(string_pool_.size());
     string_pool_.insert(string_pool_.end(), content.begin(), content.end());
     const auto slot =
-        texts_.insert(TextData{pos, height, rotation, justify, font, style, offset,
+        texts_.insert(TextData{pos, height, rotation, justify, std::uint8_t{0}, font, style, offset,
                                static_cast<std::uint32_t>(content.size()), props});
     return EntityHandle{slot.index, slot.generation, EntityKind::Text};
 }
@@ -804,7 +805,7 @@ EntityHandle GeometryStore::add_attdef(Vec2 pos, double height, double rotation,
     AttDefData a;
     const auto toff = static_cast<std::uint32_t>(string_pool_.size());
     string_pool_.insert(string_pool_.end(), tag.begin(), tag.end());
-    a.text = TextData{pos, height, rotation, justify, font, style, toff,
+    a.text = TextData{pos, height, rotation, justify, std::uint8_t{0}, font, style, toff,
                       static_cast<std::uint32_t>(tag.size()), props};
     a.prompt_offset = static_cast<std::uint32_t>(string_pool_.size());
     string_pool_.insert(string_pool_.end(), prompt.begin(), prompt.end());

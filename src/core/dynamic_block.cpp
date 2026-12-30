@@ -37,6 +37,7 @@ AddTextCommand text_command(const BlockText& t) {
     c.justify = t.justify;
     c.align = t.align;
     c.width_factor = t.width_factor;
+    c.gen = t.gen;
     return c;
 }
 void put_text(BlockText& t, const AddTextCommand& c) {

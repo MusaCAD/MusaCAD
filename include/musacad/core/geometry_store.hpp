@@ -135,6 +135,9 @@ struct TextData {
     double height = 1.0;
     double rotation = 0.0;     ///< radians, CCW
     std::uint8_t justify = 0;  ///< text::TextJustify (0 left, 1 center, 2 right, ... 14)
+    /// The text's own generation flags (DXF 71): 2 backward, 4 upside down. Kept here, in the
+    /// byte after `justify`, so that TextData does not grow.
+    std::uint8_t gen = 0;
     std::uint16_t font = 0;    ///< index into the store's font table (0 = Standard/stroke)
     std::uint16_t style = 0;   ///< index into the text-style table (0 = Standard)
     std::uint32_t str_offset = 0;
@@ -556,6 +559,7 @@ struct BlockText {
     EntityProps props{};
     Vec2 align{};
     double width_factor = 1.0;
+    std::uint8_t gen = 0; ///< the text's own generation flags (DXF 71)
 };
 struct BlockMText {
     MTextBlock block; ///< str_offset/str_len ignored; content is inline
@@ -1018,7 +1022,7 @@ public:
     /// The TextData behind a Text or an AttDef entity (nullptr for anything else): the
     /// two share every geometry path -- bounds, pick, snap, layout.
     /// A text's (or an attribute definition's) alignment point and own width factor.
-    void set_text_placement(EntityHandle h, Vec2 align, double width_factor) noexcept;
+    void set_text_placement(EntityHandle h, Vec2 align, double width_factor, std::uint8_t gen = 0) noexcept;
     [[nodiscard]] const TextData* text_like(EntityHandle h) const noexcept {
         if (h.kind == EntityKind::Text) {
             return text(h);

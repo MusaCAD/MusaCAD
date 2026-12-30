@@ -281,9 +281,10 @@ bool parse_overrides(const std::vector<std::string_view>& tok, std::size_t base,
 
 namespace {
 // v38: a text's alignment point and own width factor -- three more tokens, written only
-// when the text has them (Aligned, Fit, a width factor of its own).
+// when the text has them (Aligned, Fit, a width factor of its own, generation flags). From
+// v54 a fourth token holds the generation flags; a file with three still reads.
 bool has_text_placement(const DocText& t) {
-    return t.justify == 3 || t.justify == 5 || t.width_factor != 1.0;
+    return t.justify == 3 || t.justify == 5 || t.width_factor != 1.0 || t.gen != 0;
 }
 void append_text_placement(std::string& s, const DocText& t) {
     if (!has_text_placement(t)) {
@@ -293,6 +294,8 @@ void append_text_placement(std::string& s, const DocText& t) {
     append_vec(s, t.align);
     s += ' ';
     append_double(s, t.width_factor);
+    s += ' '; // v54: the text's own generation flags, 2 backward, 4 upside down
+    append_uint(s, t.gen);
 }
 
 // v37: a polyline's widths ("W" and two per vertex) and its elevation and thickness
@@ -3000,8 +3003,10 @@ IoResult parse_native(std::string_view text, Document& out) {
             }
             // v38: the alignment point and the text's own width factor.
             std::vector<double> place;
+            std::uint64_t tgen = 0;
             if (tok.size() != 13 && tok.size() != 14 &&
-                (tok.size() != 17 || !parse_doubles(tok, 14, 3, place) || !(place[2] > 0.0))) {
+                ((tok.size() != 17 && tok.size() != 18) || !parse_doubles(tok, 14, 3, place) || !(place[2] > 0.0) ||
+                 (tok.size() == 18 && !to_uint(tok[17], tgen)))) {
                 return fail("TEXT placement malformed");
             }
             std::string content;
@@ -3027,6 +3032,7 @@ IoResult parse_native(std::string_view text, Document& out) {
             if (place.size() == 3) {
                 t_texts->back().align = {place[0], place[1]};
                 t_texts->back().width_factor = place[2];
+                t_texts->back().gen = static_cast<std::uint8_t>(tgen & 6u);
             }
         } else if (key == "ATTDEF") {
             // ATTDEF px py height rot justify <props7> style flags; then the tag line, the
@@ -3037,10 +3043,12 @@ IoResult parse_native(std::string_view text, Document& out) {
             std::uint64_t astyle = 0;
             std::uint64_t aflags = 0;
             std::vector<double> place;
-            if ((tok.size() != 15 && tok.size() != 18) || !parse_doubles(tok, 1, 4, vals) ||
+            std::uint64_t agen = 0;
+            if ((tok.size() != 15 && tok.size() != 18 && tok.size() != 19) || !parse_doubles(tok, 1, 4, vals) ||
                 !to_uint(tok[5], justify) || !parse_props(tok, 6, props) || !to_uint(tok[13], astyle) ||
                 !to_uint(tok[14], aflags) ||
-                (tok.size() == 18 && (!parse_doubles(tok, 15, 3, place) || !(place[2] > 0.0)))) {
+                (tok.size() >= 18 && (!parse_doubles(tok, 15, 3, place) || !(place[2] > 0.0))) ||
+                (tok.size() == 19 && !to_uint(tok[18], agen))) {
                 return fail("ATTDEF record malformed");
             }
             std::string lines[4];
@@ -3067,6 +3075,7 @@ IoResult parse_native(std::string_view text, Document& out) {
             if (place.size() == 3) {
                 t_attdefs->back().text.align = {place[0], place[1]};
                 t_attdefs->back().text.width_factor = place[2];
+                t_attdefs->back().text.gen = static_cast<std::uint8_t>(agen & 6u);
             }
         } else if (key == "DIM") {
             // DIM type ax ay bx by lx ly style <props7> [override] [tolmode up lo]

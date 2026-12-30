@@ -911,6 +911,30 @@ const Desc kDescs[] = {
          return v;
      },
      [](Command& c, const PropertyValue& v) { set_text_style(c, v.text); }},
+    {PropertyId::TextBackward, "Text", "Backward", PropEditor::Bool, is_text_only,
+     [](const Command& c) {
+         PropertyValue v;
+         const auto* t = std::get_if<AddTextCommand>(&c);
+         v.flag = t != nullptr && (t->gen & text::kTextBackward) != 0;
+         return v;
+     },
+     [](Command& c, const PropertyValue& v) {
+         if (auto* t = std::get_if<AddTextCommand>(&c)) {
+             t->gen = static_cast<std::uint8_t>(v.flag ? (t->gen | text::kTextBackward) : (t->gen & ~text::kTextBackward));
+         }
+     }},
+    {PropertyId::TextUpsideDown, "Text", "Upside down", PropEditor::Bool, is_text_only,
+     [](const Command& c) {
+         PropertyValue v;
+         const auto* t = std::get_if<AddTextCommand>(&c);
+         v.flag = t != nullptr && (t->gen & text::kTextUpsideDown) != 0;
+         return v;
+     },
+     [](Command& c, const PropertyValue& v) {
+         if (auto* t = std::get_if<AddTextCommand>(&c)) {
+             t->gen = static_cast<std::uint8_t>(v.flag ? (t->gen | text::kTextUpsideDown) : (t->gen & ~text::kTextUpsideDown));
+         }
+     }},
     {PropertyId::MtWidthFactor, "Text", "Width factor", PropEditor::Number, is_paragraph,
      [](const Command& c) {
          PropertyValue v;
@@ -1631,6 +1655,8 @@ MatchSlot match_slot_for(PropertyId id) noexcept {
     case PropertyId::TextJustify:
     case PropertyId::TextFont:
     case PropertyId::TextStyleName:
+    case PropertyId::TextBackward:
+    case PropertyId::TextUpsideDown:
     case PropertyId::MtWidthFactor:
     case PropertyId::MtLineSpacing:
     case PropertyId::MtAttach:

@@ -70,7 +70,8 @@ Command capture_entity(const GeometryStore& store, EntityHandle h) {
                               std::string(store.font_name(t->font)),
                               t->style == 0 ? std::string{} : ts.name,
                               t->align,
-                              t->width_factor};
+                              t->width_factor,
+                              t->gen};
     }
     case EntityKind::AttDef: {
         const AttDefData* a = store.attdef(h);
@@ -86,7 +87,8 @@ Command capture_entity(const GeometryStore& store, EntityHandle h) {
                                 std::string(store.font_name(a->text.font)),
                                 a->text.style == 0 ? std::string{} : ts.name,
                                 a->text.align,
-                                a->text.width_factor};
+                                a->text.width_factor,
+                                a->text.gen};
         c.prompt = std::string(store.attdef_prompt(*a));
         c.def = std::string(store.attdef_default(*a));
         c.flags = a->flags;
@@ -364,7 +366,7 @@ EntityHandle add_command_to_store(GeometryStore& store, const Command& cmd, Enti
                     handle = store.add_text(c.pos, c.height, c.rotation, c.justify, c.content,
 
                                             props_of(c.props), store.add_font(font), style);
-                    store.set_text_placement(handle, c.align, c.width_factor);
+                    store.set_text_placement(handle, c.align, c.width_factor, c.gen);
 
                 }
             } else if constexpr (std::is_same_v<T, AddAttDefCommand>) {
@@ -382,7 +384,7 @@ EntityHandle add_command_to_store(GeometryStore& store, const Command& cmd, Enti
                 handle = store.add_attdef(c.text.pos, c.text.height, c.text.rotation, c.text.justify,
                                           c.text.content, c.prompt, c.def, c.flags,
                                           props_of(c.text.props), store.add_font(font), style);
-                store.set_text_placement(handle, c.text.align, c.text.width_factor);
+                store.set_text_placement(handle, c.text.align, c.text.width_factor, c.text.gen);
             } else if constexpr (std::is_same_v<T, AddDimensionCommand>) {
                 handle = store.add_dimension(static_cast<DimType>(c.type), c.a, c.b, c.line_pt,
                                              c.style, props_of(c.props), c.overrides, c.prefix,
