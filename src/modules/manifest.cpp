@@ -6,6 +6,7 @@
 #include "manifest_json.hpp"
 
 #include <algorithm>
+#include <map>
 #include <set>
 
 #include <QByteArray>
@@ -93,6 +94,100 @@ bool read_module(const std::string& folder, ModuleInfo& out, std::string& error)
     return true;
 }
 
+namespace {
+
+const ModuleCommandInfo* command_of(const ModuleInfo& m, const std::string& name) {
+    const auto it = std::find_if(m.commands.begin(), m.commands.end(), [&](const ModuleCommandInfo& c) { return c.name == name; });
+    return it != m.commands.end() ? &*it : nullptr;
+}
+
+/// The entries of the menu of `owner`'s button; the other commands in it are added to `inside`. False
+/// with a name that is no command.
+bool parse_menu(const QJsonArray& list, const ModuleInfo& m, const std::string& owner, std::vector<ModuleMenuItem>& out,
+                std::vector<std::string>& inside, std::string& wrong, int depth = 0) {
+    for (const QJsonValue& v : list) {
+        const QJsonObject o = v.toObject();
+        ModuleMenuItem item;
+        item.label = text_of(o, "label", 60);
+        if (const QJsonArray more = o.value(QLatin1String("menu")).toArray(); !more.isEmpty() && depth < 3) {
+            if (!parse_menu(more, m, owner, item.menu, inside, wrong, depth + 1)) {
+                return false;
+            }
+            out.push_back(std::move(item));
+            continue;
+        }
+        item.command = v.isString() ? v.toString().trimmed().toUpper().toStdString() : upper_of(o, "command");
+        if (item.command.empty()) {
+            item.command = owner;
+        }
+        const ModuleCommandInfo* c = command_of(m, item.command);
+        if (c == nullptr) {
+            wrong = item.command;
+            return false;
+        }
+        if (item.label.empty()) {
+            item.label = c->label;
+        }
+        for (const QJsonValue& a : o.value(QLatin1String("answers")).toArray()) {
+            item.answers.push_back(a.toString().toStdString());
+        }
+        if (item.command != owner) {
+            inside.push_back(item.command);
+        }
+        out.push_back(std::move(item));
+    }
+    return true;
+}
+
+/// A panel's buttons, in the order of its commands. "small" and "more" name the ones that are
+/// small or behind the title's arrow, and "menus" has the menus by the command they belong to. A
+/// command in another one's menu has no button of its own.
+bool parse_buttons(const QJsonObject& p, const ModuleInfo& m, ModulePanel& panel, std::string& error) {
+    const auto unknown = [&](const std::string& name) {
+        error = "module.json: the ribbon names " + name + ", which is not among its commands";
+        return false;
+    };
+    const auto names = [&](const char* key) {
+        std::vector<std::string> out;
+        for (const QJsonValue& v : p.value(QLatin1String(key)).toArray()) {
+            out.push_back(v.toString().trimmed().toUpper().toStdString());
+        }
+        return out;
+    };
+    const auto has = [](const std::vector<std::string>& list, const std::string& name) {
+        return std::find(list.begin(), list.end(), name) != list.end();
+    };
+    std::map<std::string, std::vector<ModuleMenuItem>> menus;
+    std::vector<std::string> inside;
+    const QJsonObject all = p.value(QLatin1String("menus")).toObject();
+    for (auto it = all.begin(); it != all.end(); ++it) {
+        const std::string owner = it.key().trimmed().toUpper().toStdString();
+        if (command_of(m, owner) == nullptr) {
+            return unknown(owner);
+        }
+        std::string wrong;
+        if (!parse_menu(it.value().toArray(), m, owner, menus[owner], inside, wrong)) {
+            return unknown(wrong);
+        }
+    }
+    const std::vector<std::string> small = names("small");
+    const std::vector<std::string> more = names("more");
+    for (const std::string& name : names("commands")) {
+        const ModuleCommandInfo* c = command_of(m, name);
+        if (c == nullptr) {
+            return unknown(name);
+        }
+        if (!has(inside, name)) {
+            const auto menu = menus.find(name);
+            panel.buttons.push_back({name, c->label, has(small, name), has(more, name),
+                                     menu != menus.end() ? menu->second : std::vector<ModuleMenuItem>{}});
+        }
+    }
+    return true;
+}
+
+} // namespace
+
 bool parse_manifest(const QJsonObject& o, const std::string& folder, ModuleInfo& m, std::string& error) {
     m = ModuleInfo{};
     m.folder = folder;
@@ -151,6 +246,10 @@ bool parse_manifest(const QJsonObject& o, const std::string& folder, ModuleInfo&
         info.name = upper_of(c, "name");
         info.alias = upper_of(c, "alias");
         info.description = text_of(c, "description");
+        info.label = text_of(c, "label", 40);
+        if (info.label.empty()) {
+            info.label = info.name;
+        }
         if (!command_ok(info.name) || (!info.alias.empty() && !command_ok(info.alias))) {
             error = "module.json: \"" + (command_ok(info.name) ? info.alias : info.name) + "\" cannot be a command";
             return false;
@@ -179,17 +278,19 @@ bool parse_manifest(const QJsonObject& o, const std::string& folder, ModuleInfo&
         if (panel.title.empty()) {
             panel.title = m.name;
         }
-        for (const QJsonValue& c : p.value(QLatin1String("commands")).toArray()) {
-            const std::string name = c.toString().trimmed().toUpper().toStdString();
-            const bool known = std::any_of(m.commands.begin(), m.commands.end(), [&](const ModuleCommandInfo& i) { return i.name == name; });
-            if (!known) {
-                error = "module.json: the ribbon names " + name + ", which is not among its commands";
-                return false;
-            }
-            panel.commands.push_back(name);
+        if (!parse_buttons(p, m, panel, error)) {
+            return false;
         }
-        if (!panel.commands.empty()) {
+        if (!panel.buttons.empty()) {
             m.panels.push_back(std::move(panel));
+        }
+    }
+    if (const QJsonObject edit = o.value(QLatin1String("edit")).toObject(); !edit.isEmpty()) {
+        m.edit_command = upper_of(edit, "command");
+        m.edit_tag = upper_of(edit, "tag");
+        if (command_of(m, m.edit_command) == nullptr || m.edit_tag.empty()) {
+            error = "module.json: \"edit\" needs one of its commands and the tag of an attribute";
+            return false;
         }
     }
     return true;

@@ -28,13 +28,31 @@ struct ModuleCommandInfo {
     std::string alias;       ///< "ST", or empty
     std::string description; ///< one sentence, for the tooltip and the suggestions
     std::string icon;        ///< the .svg's full path, or empty
+    std::string label;       ///< its words on the ribbon; the name when module.json has none
 };
 
-/// A panel a module adds to the ribbon: its commands by name.
+/// An entry of a button's menu: a command, and the answers it starts with, or a menu of its own.
+struct ModuleMenuItem {
+    std::string label;
+    std::string command;
+    std::vector<std::string> answers;
+    std::vector<ModuleMenuItem> menu;
+};
+
+/// A button on the ribbon.
+struct ModuleButton {
+    std::string command;
+    std::string label;
+    bool small = false; ///< beside its label, three in a column
+    bool more = false;  ///< behind the arrow in the panel's title
+    std::vector<ModuleMenuItem> menu;
+};
+
+/// A panel a module adds to the ribbon.
 struct ModulePanel {
     std::string tab;
     std::string title;
-    std::vector<std::string> commands;
+    std::vector<ModuleButton> buttons;
 };
 
 /// A module as its module.json describes it. The scripts are read only when a command starts.
@@ -51,6 +69,8 @@ struct ModuleInfo {
     std::string folder;
     std::vector<ModuleCommandInfo> commands;
     std::vector<ModulePanel> panels;
+    std::string edit_command; ///< started by a double-click on a block with the attribute `edit_tag`
+    std::string edit_tag;
 };
 
 /// Reads `folder`/module.json. False, with the reason, when it is not a module this version of

@@ -99,10 +99,38 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     CHECK(m.commands.size() == 16);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
-    REQUIRE(m.panels.size() == 1);
+    REQUIRE(m.panels.size() == 2);
     CHECK(m.panels[0].tab == "Demo");
-    CHECK(m.panels[0].commands == std::vector<std::string>{"DEMOPLATE", "DEMOASK"});
+    REQUIRE(m.panels[0].buttons.size() == 2);
+    CHECK((m.panels[0].buttons[0].command == "DEMOPLATE" && m.panels[0].buttons[1].command == "DEMOASK"));
+    CHECK((m.panels[0].buttons[1].label == "DEMOASK" && !m.panels[0].buttons[1].small && m.panels[0].buttons[1].menu.empty()));
     CHECK(modules::find_modules("no such folder").empty());
+}
+
+TEST_CASE("module.json says how the buttons look and what their menus hold", "[modules]") {
+    const auto found = modules::find_modules(demo_folder());
+    REQUIRE(found.size() == 1);
+    const modules::ModuleInfo& m = found[0];
+    REQUIRE(m.panels.size() == 2);
+    const std::vector<modules::ModuleButton>& b = m.panels[1].buttons;
+    REQUIRE(b.size() == 3); // DEMOTAGS is in a menu, so it has no button
+    CHECK((b[0].command == "DEMOLIVE" && b[0].label == "Live Form" && !b[0].small && !b[0].more));
+    CHECK((b[1].command == "DEMOFORM" && b[1].small && !b[1].more && b[1].menu.empty()));
+    CHECK((b[2].command == "DEMOTAG" && b[2].small && b[2].more));
+    REQUIRE(b[0].menu.size() == 2);
+    CHECK((b[0].menu[0].command == "DEMOLIVE" && b[0].menu[0].answers == std::vector<std::string>{"Square"}));
+    REQUIRE(b[0].menu[1].menu.size() == 2);
+    CHECK((b[0].menu[1].menu[0].command == "DEMOTAGS" && b[0].menu[1].menu[0].label == "DEMOTAGS"));
+    CHECK((b[0].menu[1].menu[1].command == "DEMOLIVE" && b[0].menu[1].menu[1].answers.size() == 2));
+    CHECK((m.edit_command == "DEMOLIVE" && m.edit_tag == "ITEM"));
+
+    const auto with = [](const std::string& more) {
+        return Written(R"({"id":"x","name":"X","version":"1","api":"1.0","capabilities":[],"commands":[{"name":"A"}],)" + more + "}").problem();
+    };
+    CHECK(with(R"("ribbon":[{"commands":["A"],"menus":{"A":["B"]}}])").find("names B") != std::string::npos);
+    CHECK(with(R"("ribbon":[{"commands":["A"],"menus":{"C":["A"]}}])").find("names C") != std::string::npos);
+    CHECK(with(R"("edit":{"command":"B","tag":"T"})").find("\"edit\"") != std::string::npos);
+    CHECK(with(R"("edit":{"command":"A"})").find("\"edit\"") != std::string::npos);
 }
 
 TEST_CASE("A module.json that cannot be used says why", "[modules]") {

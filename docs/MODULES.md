@@ -43,6 +43,28 @@ blocks/*.musa    optional: drawings to insert
 }
 ```
 
+A command can have a `label`, its words on the ribbon, such as `"label": "Plate with Hole"`. A panel
+can also say how its buttons look, by the names of their commands:
+
+```json
+{"tab": "Plates", "panel": "Draw", "commands": ["PLATE", "SLOT", "PLATELIST", "PLATECHECK"],
+ "small": ["SLOT", "PLATELIST", "PLATECHECK"],
+ "more": ["PLATECHECK"],
+ "menus": {"PLATE": [{"label": "Round Plate", "answers": ["Round"]},
+                     {"label": "Square Plates", "menu": [{"label": "With a Slot", "command": "SLOT"}]}]}}
+```
+
+- `small`: a small icon beside the label, three in a column. The others are large.
+- `more`: behind the arrow in the panel's title.
+- `menus`: a button's menu. An entry is the name of a command, or a table with a `label`, the
+  `command` when it is another than the button's, and the `answers` it starts with. In a form these
+  are the first fields, and the window opens with them. An entry with a `menu` opens another menu. A
+  command in the menu of another one has no button of its own.
+
+`"edit": {"command": "PLATEEDIT", "tag": "PLATE"}` names the command that a double-click on a block
+starts, for blocks with an attribute of that tag. The first `ask.object` or `ask.point` of the command
+gets the point of the double-click. Without it the double-click opens the block's attributes.
+
 `api` is the lowest version of the Module API it needs. `capabilities` lists what it does to the open
 drawing, and can be empty:
 

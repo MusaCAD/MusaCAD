@@ -9,7 +9,7 @@
     {"name": "DEMOPLATE", "alias": "DPL", "description": "Draws a plate with a hole."},
     {"name": "DEMOASK", "description": "Asks one of everything."},
     {"name": "DEMOFORM", "description": "Asks in a form."},
-    {"name": "DEMOLIVE", "description": "Asks in a form whose fields change."},
+    {"name": "DEMOLIVE", "label": "Live Form", "description": "Asks in a form whose fields change."},
     {"name": "DEMOTAG", "description": "A tag with the next free number."},
     {"name": "DEMOTAGS", "description": "Lists the tags and takes them out."},
     {"name": "DEMOCOUNT", "description": "Counts the blocks."},
@@ -24,6 +24,11 @@
     {"name": "DEMOSAFE", "description": "Looks for what a script must not have."}
   ],
   "ribbon": [
-    {"tab": "Demo", "panel": "Plates", "commands": ["DEMOPLATE", "DEMOASK"]}
-  ]
+    {"tab": "Demo", "panel": "Plates", "commands": ["DEMOPLATE", "DEMOASK"]},
+    {"tab": "Demo", "panel": "Forms", "commands": ["DEMOLIVE", "DEMOFORM", "DEMOTAG", "DEMOTAGS"],
+     "small": ["DEMOFORM", "DEMOTAG"], "more": ["DEMOTAG"],
+     "menus": {"DEMOLIVE": [{"label": "Square", "answers": ["Square"]},
+                            {"label": "Tags", "menu": ["DEMOTAGS", {"label": "Round", "answers": ["Round", "7"]}]}]}}
+  ],
+  "edit": {"command": "DEMOLIVE", "tag": "ITEM"}
 }

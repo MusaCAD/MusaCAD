@@ -1289,7 +1289,7 @@ void ViewportWindow::osnap_settings_dialog() {
     }
 }
 
-void ViewportWindow::attribute_editor_at(core::Vec2 pick, double pick_radius) {
+void ViewportWindow::edit_attributes_at(core::Vec2 pick, double pick_radius, bool double_click) {
     // The reference whose extent (plus the aperture) contains the point; nearest centre
     // wins when references overlap.
     bool found = false;
@@ -1307,7 +1307,7 @@ void ViewportWindow::attribute_editor_at(core::Vec2 pick, double pick_radius) {
             if (!found || d2 < best) {
                 found = true;
                 best = d2;
-                req = AttribEditRequest{t.handle, t.block, t.values};
+                req = AttribEditRequest{t.handle, t.block, t.values, double_click ? std::optional(pick) : std::nullopt};
             }
         }
     }
@@ -2620,7 +2620,7 @@ void ViewportWindow::mouseDoubleClickEvent(QMouseEvent* event) {
             }
         }
         if (hit) {
-            attribute_editor_at(world, pad);
+            edit_attributes_at(world, pad, true);
             return;
         }
     }

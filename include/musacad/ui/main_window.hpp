@@ -359,6 +359,9 @@ private:
     // window (the View tab's Viewport Configuration list); the current view is kept in
     // every tile.
     void apply_vport_configuration(const char* kind);
+    /// Starts the command of the module that drew the block, for the one at the point. False when
+    /// none of the modules did.
+    bool edit_with_module(std::uint16_t block, core::Vec2 at);
     // Block attributes: the Enhanced Attribute Editor (EATTEDIT / double-click) for one
     // reference, and the Block Attribute Manager (BATTMAN) for a definition.
     void open_attribute_editor(core::EntityHandle handle, std::uint16_t block,
