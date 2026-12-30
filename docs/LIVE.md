@@ -135,13 +135,27 @@ an AI tool read drawings you did not make, use `--read-only` and watch what it a
 Other languages can use the connection directly: it is JSON-RPC 2.0, one message on each line, over a
 local socket. Version 1.0.
 
-**Finding it.** When the connection is on, Musa CAD makes the folder `$XDG_RUNTIME_DIR/musacad`
-(on Windows `%LOCALAPPDATA%\MusaCAD\live`; in the Flatpak,
-`$XDG_RUNTIME_DIR/app/org.musacad.MusaCAD/musacad`). In it, for each running Musa CAD, are
-`<pid>.json` and the socket `<pid>.sock` (on Windows a named pipe, `musacad-live-<pid>`). The
-JSON file says `pid`, `endpoint`, `version`, `api`, `started` and `drawing`. Take the newest one
-whose process still runs, check that the folder is yours (owner, no rights for others), and
-connect to `endpoint`.
+**Finding it.** When the connection is on, Musa CAD makes a folder for it, closed to other users:
+
+| System | Folder |
+|---|---|
+| Linux | `$XDG_RUNTIME_DIR/musacad` |
+| Linux, Flatpak | `$XDG_RUNTIME_DIR/app/org.musacad.MusaCAD/musacad` |
+| macOS | `musacad-<user number>` in the temporary folder (`$TMPDIR`, which is yours alone) |
+| Windows | `%LOCALAPPDATA%\MusaCAD\live` |
+
+Where there is no runtime folder, the temporary folder is used. In the folder, for each running
+Musa CAD, are `<pid>.json` and the socket `<pid>.sock` (on Windows a named pipe,
+`musacad-live-<pid>`, which only your user can open). The JSON file says `pid`, `endpoint`,
+`version`, `api`, `started` and `drawing`. Take the newest one whose process still runs, check that
+the folder is yours (owner, no rights for others), and connect to `endpoint`. A socket path can be
+at most 103 characters on macOS and 107 on Linux; Musa CAD says so if it does not fit.
+
+**The Flatpak.** The Flatpak has no permission for this and needs none. Flatpak gives each app a
+runtime folder, `$XDG_RUNTIME_DIR/app/$FLATPAK_ID`, that is the same folder on the host, so a
+program outside the sandbox (Python, an AI tool) finds the socket there. `musacad.connect()` and
+`musacad --mcp` look in that folder as well as in the usual one. The rest of `$XDG_RUNTIME_DIR`
+inside the sandbox is the sandbox's own, so a socket there could not be reached from outside.
 
 **Messages.** A request is one line: `{"jsonrpc":"2.0","id":1,"method":"drawing.info"}`. The answer is
 one line with the same `id` and a `result` or an `error` (`code`, `message` and `data.kind`).
