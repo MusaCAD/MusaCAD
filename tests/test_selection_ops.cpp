@@ -155,6 +155,27 @@ TEST_CASE("After Remove, ALL and Previous take objects out") {
     e.stop();
 }
 
+TEST_CASE("Picking a member of a group says how many objects it selected") {
+    GeometryEngine e;
+    e.start();
+    scene(e);
+    std::uint64_t seen = 0;
+    e.submit(SelectWindowCommand{{-10, -10}, {110, 110}, false, false, false}); // the three lines
+    REQUIRE(wait_until(e, [](const auto& s) { return s.selection.size() == 3; }));
+    e.submit(CreateGroupCommand{"THREE", ""});
+    REQUIRE(wait_until(e, [](const auto& s) { return !s.group_sizes.empty() && s.group_sizes[0] == 3; }));
+    e.submit(ClearSelectionCommand{});
+    REQUIRE(wait_until(e, [](const auto& s) { return s.selection.empty(); }));
+    seen = e.snapshot().status_version;
+    e.submit(SelectPickCommand{{50, 50}, 2.0, false, true});
+    REQUIRE(settle(e, seen));
+    REQUIRE(sel(e) == 3);
+    REQUIRE(e.snapshot().status == "3 found.");
+    REQUIRE(e.snapshot().group_selectable.size() == 1);
+    REQUIRE(e.snapshot().group_selectable[0] == 1);
+    e.stop();
+}
+
 TEST_CASE("#46 the drag preview publishes the would-be set; selection cycling lists the objects under a pick") {
     GeometryEngine e;
     e.start();

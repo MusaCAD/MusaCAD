@@ -2790,7 +2790,7 @@ void ViewportWindow::mouseMoveEvent(QMouseEvent* event) {
                 lasso_world_.push_back(world);
             }
         }
-        if (!plot_picking_ && !had_selection_at_press_) {
+        if (!plot_picking_ && !had_selection_at_press_ && (box_pending_ || pickdrag_ != 0)) {
             submit_selection_preview(false);
         }
     }
@@ -2948,6 +2948,10 @@ void ViewportWindow::mouseReleaseEvent(QMouseEvent* event) {
                 box_pending_ = true;
                 sel_cur_world_ = world;
             }
+        } else if (pickdrag_ == 0) {
+            // PICKDRAG 0: a box takes two clicks; pressing and dragging does nothing.
+            rebuild_overlay();
+            return;
         } else {
             // Window (left->right) vs crossing (right->left), per AutoCAD.
             const bool crossing = rel_screen.x < sel_start_screen_.x;
@@ -3258,7 +3262,7 @@ void ViewportWindow::rebuild_overlay() {
         ov.lasso = lasso_world_;
         ov.lasso.push_back(sel_cur_world_);
         ov.lasso_mode = lasso_mode_;
-    } else if (selecting_ || box_pending_) {
+    } else if ((selecting_ && (pickdrag_ != 0 || plot_picking_)) || box_pending_) { // PICKDRAG 0: no box to drag
         const double drag_px = std::abs(cursor_px_x_.load(std::memory_order_relaxed) -
                                         sel_start_screen_.x);
         ov.rect_mode = (cursor_px_x_.load(std::memory_order_relaxed) < sel_start_screen_.x) ? 2 : 1;
