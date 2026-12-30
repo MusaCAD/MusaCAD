@@ -7032,6 +7032,7 @@ bool GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
     }
     clipboard_ = std::move(cb);
     if (c.load_only) {
+        const std::uint8_t space = store_.active_space(); // as LINE does: the layout open, or the model
         const std::size_t n = clipboard_.items.size();
         report(std::to_string(n) + (n == 1 ? " object" : " objects") + " on the clipboard.");
         return true;
@@ -7039,6 +7040,9 @@ bool GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
     apply_paste_clipboard(c.at, c.group, c.at_cursor);
     return true;
 }
+                        if (e.props) {
+                            e.props->set_space(space);
+                        }
 
 void GeometryEngine::apply_module_edit(const ModuleEditCommand& c) {
     // Looked at before anything is touched.
