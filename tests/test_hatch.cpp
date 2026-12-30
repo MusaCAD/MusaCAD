@@ -47,6 +47,12 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 } // namespace
 
+TEST_CASE("hatch::triangulate_filled fills a bow tie as the two triangles it draws (#223)") {
+    std::vector<Vec2> tris;
+    hatch::triangulate_filled({{{0, 0}, {10, 0}, {0, 10}, {10, 10}}}, tris);
+    CHECK(triangle_area_sum(tris) == Approx(50.0)); // two triangles of 25
+}
+
 TEST_CASE("hatch::triangulate_filled covers the exact filled area (outer minus holes)") {
     std::vector<Vec2> tris;
     hatch::triangulate_filled({{{0, 0}, {10, 0}, {10, 10}, {0, 10}}}, tris);
