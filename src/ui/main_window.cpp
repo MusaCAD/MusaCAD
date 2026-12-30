@@ -10080,7 +10080,7 @@ bool MainWindow::ribbon_shot(int kind, const std::string& out_png) {
         }
     }
 
-    // kind 14: open the first COLLAPSED panel's fly-out popout (a child widget, captured).
+    // kind 14: open the first COLLAPSED panel's fly-out popout.
     if (kind == 14) {
         if (auto* fly = findChild<QToolButton*>(QStringLiteral("RibbonFlyout")); fly != nullptr) {
             fly->click();
@@ -10207,11 +10207,15 @@ bool MainWindow::ribbon_shot(int kind, const std::string& out_png) {
                 tip_text.toStdString().c_str(), static_cast<unsigned long>(winId()),
                 ok ? "PASS" : "FAIL");
     std::fflush(stdout);
-    // The widget tree as rendered (popouts and overlays are children, so they are in it). Under
+    // The widget tree as rendered, and an open popout, a window of its own, over it. Under
     // QT_QPA_PLATFORM=offscreen the window keeps the exact width asked for above, which a tiling
     // compositor may not allow; the GL viewport is blank there, but the ribbon is what this shows.
     if (!out_png.empty()) {
-        grab().save(QString::fromStdString(out_png));
+        QPixmap shot = grab();
+        if (QWidget* open = QApplication::activePopupWidget(); open != nullptr) {
+            QPainter(&shot).drawPixmap(mapFromGlobal(open->mapToGlobal(QPoint(0, 0))), open->grab());
+        }
+        shot.save(QString::fromStdString(out_png));
     }
     if (qEnvironmentVariableIsSet("MUSACAD_DYN_HOLD")) {
         std::printf("[ribbon_shot] HOLD: capture with `import -window 0x%lx %s`\n",

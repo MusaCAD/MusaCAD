@@ -116,6 +116,22 @@ bool MainWindow::selftest_ribbon_order() {
     extra->add_button(QIcon(), QStringLiteral("Tool"));
     ribbon->restore_shown();
     check(order() == std::vector<RibbonPanel*>{last, first, middle, extra}, "new panels remain available after restore");
+    settings.setValue(QStringLiteral("ribbon/panel_order"), QVariantMap{{QStringLiteral("Tools"),
+        QStringList{QStringLiteral("Old one"), QStringLiteral("Old two"), QStringLiteral("Old three"), QStringLiteral("Middle"), QStringLiteral("Last")}}});
+    const auto before_restore = order();
+    ribbon->restore_shown();
+    check(order() == before_restore, "an order saved for other panels does not shuffle a tab that was made anew");
+    const auto press_title = [&] {
+        const QPoint at = first->title_widget()->mapToGlobal(first->title_widget()->rect().center());
+        send(first->title_widget(), QEvent::MouseButtonPress, at, Qt::LeftButton, Qt::LeftButton);
+        send(first->title_widget(), QEvent::MouseButtonRelease, at, Qt::LeftButton, Qt::NoButton);
+        pump();
+    };
+    press_title();
+    check(slideout->isVisible() && slideout->window() != &fixture && (slideout->window()->windowFlags() & Qt::Popup) == Qt::Popup,
+          "a click on a docked panel's title opens its slide-out in a window above the drawing");
+    slideout->window()->hide();
+    pump();
     int tool_runs = 0;
     auto* extra_tool = first->add_button_to(slideout, QIcon(), QStringLiteral("Extra tool"));
     connect(extra_tool, &QToolButton::clicked, &fixture, [&] { ++tool_runs; });
@@ -151,11 +167,11 @@ bool MainWindow::selftest_ribbon_order() {
     auto* return_button = floating_window->findChild<QToolButton*>(QStringLiteral("FloatingRibbonPanelReturn"));
     return_button->click();
     pump();
-    check(popup && popup->isHidden() && popup->window() == &fixture && !ribbon->is_floating(first),
+    check(popup && popup->isHidden() && popup->parentWidget() == &fixture && popup->isWindow() && !ribbon->is_floating(first),
           "returning a panel preserves its slide-out in the main window");
     title->click();
     pump();
-    check(popup && popup->isVisible() && popup->window() == &fixture, "docked extra tools still open after returning");
+    check(popup && popup->isVisible() && popup->parentWidget() == &fixture && popup->isWindow(), "docked extra tools still open after returning");
     ribbon->float_panel(first, outside);
     pump();
     check(popup && popup->isHidden(), "floating a panel closes its docked slide-out");

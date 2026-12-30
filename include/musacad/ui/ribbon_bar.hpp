@@ -143,6 +143,9 @@ private:
     void toggle_expander();
     void style_buttons(bool compact); // Full/popout = false, Compact = true
     void toggle_popout();             // show/hide the collapsed fly-out panel
+    [[nodiscard]] QFrame* make_popout();
+    void open_below(QFrame* popout, const QWidget* anchor);
+    void close_on_use(QToolButton* button, QFrame* popout);
     void force_settle();              // make this panel's sizeHint accurate IN-LINE (see .cpp)
 
     QVBoxLayout* outer_ = nullptr;
@@ -170,8 +173,8 @@ private:
     std::vector<QWidget*> columns_;           ///< the in-line columns (settled with the buttons)
     std::vector<QWidget*> icon_only_columns_; ///< columns whose small buttons stay icon-only
 
-    // Collapsed: a fly-out button + a child-widget popout that hosts the (reparented)
-    // content widget inline below the tab strip (captureable; click-outside dismisses).
+    // Collapsed: a fly-out button + a popup window below it that hosts the (reparented) content
+    // widget. A window, for the drawing area is one too and would cover a child of the main window.
     QToolButton* flyout_btn_ = nullptr;
     QFrame* popout_ = nullptr;
     bool filter_on_ = false; // is this panel currently a qApp event filter? (popout open)

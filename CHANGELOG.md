@@ -120,6 +120,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   curve than that (#234).
 - The precision asked by `SPLINEDIT` when converting to a polyline sets how many segments it has (#238).
 - The title row of a new table is one cell across all columns, as in the previews (#275).
+- The tools behind the arrow in a ribbon panel's title open again with a click, and they show above
+  the drawing. So do the tools of a panel that is folded into one button in a narrow window.
 
 ## 0.12.0 - 2026-12-27
 
