@@ -134,6 +134,76 @@ inline void segment_rows(Vec2 p0, Vec2 p1, double bulge, double w0, double w1, d
 }
 } // namespace detail
 
+namespace detail {
+/// The direction a segment travels in at its start (`at_start`) or end: the chord's, turned
+/// half the sweep back or on for an arc.
+[[nodiscard]] inline Vec2 tangent_at(Vec2 p0, Vec2 p1, double bulge, bool at_start) noexcept {
+    const Vec2 d = normalized(p1 - p0);
+    const double turn = 2.0 * std::atan(bulge) * (at_start ? -1.0 : 1.0);
+    return {d.x * std::cos(turn) - d.y * std::sin(turn), d.x * std::sin(turn) + d.y * std::cos(turn)};
+}
+
+/// One wide segment's two rows of points, mitred with a straight neighbour of the same
+/// width (unless the corner is too sharp). `mitred_start` / `mitred_end` say which ends joined.
+inline void wide_rows(std::span<const Vec2> verts, std::span<const double> bulges, std::span<const double> widths,
+                      bool closed, double tolerance, std::size_t i, std::vector<Vec2>& left,
+                      std::vector<Vec2>& right, bool& mitred_start, bool& mitred_end) {
+    const std::size_t n = verts.size();
+    const std::size_t nseg = closed ? n : n - 1;
+    const auto bulge_at = [&](std::size_t k) { return k < bulges.size() ? bulges[k] : 0.0; };
+    const double w0 = widths[2 * i];
+    const double w1 = widths[2 * i + 1];
+    mitred_start = false;
+    mitred_end = false;
+    const std::size_t j = (i + 1) % n;
+    segment_rows(verts[i], verts[j], bulge_at(i), w0, w1, tolerance, left, right);
+    if (left.size() < 2 || std::abs(bulge_at(i)) > 1e-12) {
+        return;
+    }
+    const auto mitre = [&](std::size_t at, std::size_t other_seg, bool at_start) {
+        const std::size_t oj = (other_seg + 1) % n;
+        if (std::abs(bulge_at(other_seg)) > 1e-12) {
+            return;
+        }
+        const double ow = at_start ? widths[2 * other_seg + 1] : widths[2 * other_seg];
+        const double w = at_start ? w0 : w1;
+        if (std::abs(ow - w) > 1e-12 || !(w > 0.0)) {
+            return;
+        }
+        const Vec2 d1 = normalized(verts[oj] - verts[other_seg]);
+        const Vec2 d2 = normalized(verts[j] - verts[i]);
+        const Vec2 in = at_start ? d1 : d2;   // the segment arriving at the joint
+        const Vec2 outd = at_start ? d2 : d1; // the one leaving it
+        const double cross = in.x * outd.y - in.y * outd.x;
+        const double dotp = in.x * outd.x + in.y * outd.y;
+        if (std::abs(cross) < 1e-9 || dotp < -0.94) {
+            return; // straight on, or sharper than about 20 degrees: butt
+        }
+        // The mitre point lies along the bisector of the two normals.
+        const Vec2 n1{-in.y, in.x};
+        const Vec2 n2{-outd.y, outd.x};
+        Vec2 m{n1.x + n2.x, n1.y + n2.y};
+        const double ml = length(m);
+        if (ml < 1e-9) {
+            return;
+        }
+        m = m * (1.0 / ml);
+        const double reach = (w * 0.5) / std::max(m.x * n2.x + m.y * n2.y, 0.2);
+        const Vec2 v = verts[at];
+        const std::size_t k = at_start ? 0 : left.size() - 1;
+        left[k] = v + m * reach;
+        right[k] = v - m * reach;
+        (at_start ? mitred_start : mitred_end) = true;
+    };
+    if (closed || i > 0) {
+        mitre(i, (i + nseg - 1) % nseg, true);
+    }
+    if (closed || i + 1 < nseg) {
+        mitre(j, (i + 1) % nseg, false);
+    }
+}
+} // namespace detail
+
 /// The filled bands of a polyline's wide segments, as triangles (three points each).
 /// Two straight neighbours of one width meet in a mitre unless the corner is too sharp;
 /// every other joint is butted, as AutoCAD leaves them.
@@ -145,62 +215,17 @@ inline void band_triangles(std::span<const Vec2> verts, std::span<const double> 
         return;
     }
     const std::size_t nseg = closed ? n : n - 1;
-    const auto bulge_at = [&](std::size_t i) { return i < bulges.size() ? bulges[i] : 0.0; };
     std::vector<Vec2> left;
     std::vector<Vec2> right;
     for (std::size_t i = 0; i < nseg; ++i) {
-        const double w0 = widths[2 * i];
-        const double w1 = widths[2 * i + 1];
-        if (!(w0 > 0.0) && !(w1 > 0.0)) {
+        if (!(widths[2 * i] > 0.0) && !(widths[2 * i + 1] > 0.0)) {
             continue;
         }
-        const std::size_t j = (i + 1) % n;
-        detail::segment_rows(verts[i], verts[j], bulge_at(i), w0, w1, tolerance, left, right);
+        bool ms = false;
+        bool me = false;
+        detail::wide_rows(verts, bulges, widths, closed, tolerance, i, left, right, ms, me);
         if (left.size() < 2) {
             continue;
-        }
-        // Mitres with straight neighbours of the same width.
-        if (std::abs(bulge_at(i)) <= 1e-12) {
-            const auto mitre = [&](std::size_t at, std::size_t other_seg, bool at_start) {
-                const std::size_t oj = (other_seg + 1) % n;
-                if (std::abs(bulge_at(other_seg)) > 1e-12) {
-                    return;
-                }
-                const double ow = at_start ? widths[2 * other_seg + 1] : widths[2 * other_seg];
-                const double w = at_start ? w0 : w1;
-                if (std::abs(ow - w) > 1e-12 || !(w > 0.0)) {
-                    return;
-                }
-                const Vec2 d1 = normalized(verts[oj] - verts[other_seg]);
-                const Vec2 d2 = normalized(verts[j] - verts[i]);
-                const Vec2 in = at_start ? d1 : d2;   // the segment arriving at the joint
-                const Vec2 outd = at_start ? d2 : d1; // the one leaving it
-                const double cross = in.x * outd.y - in.y * outd.x;
-                const double dotp = in.x * outd.x + in.y * outd.y;
-                if (std::abs(cross) < 1e-9 || dotp < -0.94) {
-                    return; // straight on, or sharper than about 20 degrees: butt
-                }
-                // The mitre point lies along the bisector of the two normals.
-                const Vec2 n1{-in.y, in.x};
-                const Vec2 n2{-outd.y, outd.x};
-                Vec2 m{n1.x + n2.x, n1.y + n2.y};
-                const double ml = length(m);
-                if (ml < 1e-9) {
-                    return;
-                }
-                m = m * (1.0 / ml);
-                const double reach = (w * 0.5) / std::max(m.x * n2.x + m.y * n2.y, 0.2);
-                const Vec2 v = verts[at];
-                const std::size_t k = at_start ? 0 : left.size() - 1;
-                left[k] = v + m * reach;
-                right[k] = v - m * reach;
-            };
-            if (closed || i > 0) {
-                mitre(i, (i + nseg - 1) % nseg, true);
-            }
-            if (closed || i + 1 < nseg) {
-                mitre(j, (i + 1) % nseg, false);
-            }
         }
         for (std::size_t k = 1; k < left.size(); ++k) {
             detail::quad(out, left[k - 1], left[k], right[k], right[k - 1]);
@@ -208,7 +233,9 @@ inline void band_triangles(std::span<const Vec2> verts, std::span<const double> 
     }
 }
 
-/// The bands' outlines as line segments (two points each): what FILLMODE 0 draws.
+/// The bands' outlines as line segments (two points each): what FILLMODE 0 draws. The two
+/// sides run on round a mitre or a smooth joint of one width; the band is closed across only
+/// where it ends or steps.
 inline void band_outline(std::span<const Vec2> verts, std::span<const double> bulges,
                          std::span<const double> widths, bool closed, double tolerance,
                          std::vector<Vec2>& out) {
@@ -217,16 +244,36 @@ inline void band_outline(std::span<const Vec2> verts, std::span<const double> bu
         return;
     }
     const std::size_t nseg = closed ? n : n - 1;
+    const auto bulge_at = [&](std::size_t k) { return k < bulges.size() ? bulges[k] : 0.0; };
+    const auto wide = [&](std::size_t k) { return widths[2 * k] > 0.0 || widths[2 * k + 1] > 0.0; };
+    // Does the neighbour (segment `other`) carry on from the end of `i` without a step?
+    const auto flush = [&](std::size_t i, std::size_t other, bool at_start, bool mitred) {
+        if (mitred) {
+            return true;
+        }
+        if (!wide(other)) {
+            return false;
+        }
+        const double w = at_start ? widths[2 * i] : widths[2 * i + 1];
+        const double ow = at_start ? widths[2 * other + 1] : widths[2 * other];
+        if (std::abs(w - ow) > 1e-12) {
+            return false;
+        }
+        const std::size_t j = (i + 1) % n;
+        const std::size_t oj = (other + 1) % n;
+        const Vec2 t = detail::tangent_at(verts[i], verts[j], bulge_at(i), at_start);
+        const Vec2 ot = detail::tangent_at(verts[other], verts[oj], bulge_at(other), !at_start);
+        return std::abs(t.x * ot.y - t.y * ot.x) < 1e-6 && t.x * ot.x + t.y * ot.y > 0.0;
+    };
     std::vector<Vec2> left;
     std::vector<Vec2> right;
     for (std::size_t i = 0; i < nseg; ++i) {
-        const double w0 = widths[2 * i];
-        const double w1 = widths[2 * i + 1];
-        if (!(w0 > 0.0) && !(w1 > 0.0)) {
+        if (!wide(i)) {
             continue;
         }
-        detail::segment_rows(verts[i], verts[(i + 1) % n], i < bulges.size() ? bulges[i] : 0.0, w0, w1,
-                             tolerance, left, right);
+        bool ms = false;
+        bool me = false;
+        detail::wide_rows(verts, bulges, widths, closed, tolerance, i, left, right, ms, me);
         if (left.size() < 2) {
             continue;
         }
@@ -236,10 +283,16 @@ inline void band_outline(std::span<const Vec2> verts, std::span<const double> bu
             out.push_back(right[k - 1]);
             out.push_back(right[k]);
         }
-        out.push_back(left.front());
-        out.push_back(right.front());
-        out.push_back(left.back());
-        out.push_back(right.back());
+        const bool has_prev = closed || i > 0;
+        const bool has_next = closed || i + 1 < nseg;
+        if (!has_prev || !flush(i, (i + nseg - 1) % nseg, true, ms)) {
+            out.push_back(left.front());
+            out.push_back(right.front());
+        }
+        if (!has_next || !flush(i, (i + 1) % nseg, false, me)) {
+            out.push_back(left.back());
+            out.push_back(right.back());
+        }
     }
 }
 

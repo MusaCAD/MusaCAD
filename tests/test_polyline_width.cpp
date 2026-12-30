@@ -763,3 +763,26 @@ TEST_CASE("#37 MATCHPROP copies a polyline's width while its Polyline setting is
     REQUIRE(match_properties(src, line, filter) >= 0);
     REQUIRE(std::holds_alternative<AddLineCommand>(line));
 }
+
+TEST_CASE("#248 FILLMODE 0: a wide polyline's outline has no lines across smooth or mitred joints") {
+    // A closed ring of two half circles (a donut): the sides run on, nothing crosses the ring.
+    const std::vector<Vec2> ring{{-5, 0}, {5, 0}};
+    const std::vector<double> bulges{1.0, 1.0};
+    const std::vector<double> widths(4, 2.0);
+    std::vector<Vec2> out;
+    pline::band_outline(ring, bulges, widths, true, 0.01, out);
+    REQUIRE(!out.empty());
+    for (std::size_t i = 0; i + 1 < out.size(); i += 2) {
+        const double r0 = std::hypot(out[i].x, out[i].y);
+        const double r1 = std::hypot(out[i + 1].x, out[i + 1].y);
+        CHECK(std::abs(r0 - r1) < 0.2); // every piece follows an edge of the ring, none crosses it
+    }
+
+    // An L of one width: the corner is mitred, so the outline has no cap in the middle.
+    const std::vector<Vec2> ell{{0, 0}, {10, 0}, {10, 10}};
+    const std::vector<double> w(6, 2.0);
+    out.clear();
+    pline::band_outline(ell, {}, w, false, 0.01, out);
+    // 2 segments x 2 sides + 2 end caps.
+    CHECK(out.size() == 2 * (2 * 2 + 2));
+}
