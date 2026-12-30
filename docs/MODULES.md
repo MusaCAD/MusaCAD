@@ -150,7 +150,9 @@ end
 ## Drawing
 
 `cad.drawing()` makes a drawing in memory, and `cad.open("blocks/frame.musa")` opens one of the
-module's own. `cad.place(d, at)` puts its objects into the open drawing with its 0, 0 at the point.
+module's own. `cad.place(d, at)` puts its objects into the open drawing with its 0, 0 at the point. They
+go into the space that is open, as a drawn line does: the model, or the paper of the layout that is
+open (or the model, when a viewport of the layout is active).
 
 **A run is done as a whole or not at all.** What a command places and erases is collected, and goes
 into the drawing when its function returns, as one Undo. When the script fails, is stopped, or the

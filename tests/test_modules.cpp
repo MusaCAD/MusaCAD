@@ -21,6 +21,8 @@
 #include "musacad/core/geometry_engine.hpp"
 #include "musacad/core/geometry_store.hpp"
 #include "musacad/core/io/document.hpp"
+#include "musacad/core/dimension.hpp"
+#include "musacad/core/io/dxf.hpp"
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/io/transmit.hpp"
 #include "musacad/modules/install.hpp"
@@ -414,6 +416,36 @@ TEST_CASE("A script counts the blocks, with the items of an array", "[modules]")
     Program p;
     p.type({"CIRCLE", "0,0", "2"});
     p.engine.submit(core::SelectAllCommand{});
+TEST_CASE("What a module places goes into the space that is open", "[modules]") {
+    Program p;
+    p.type({"DEMOTAG", "1,1", "DEMOPLATE", "", "0,0"});
+    p.type({"LAYOUT", "Set", "Layout1"});
+    REQUIRE(p.now().active_space() != 0);
+    p.type({"DEMOTAG", "30,40", "DEMOPLATE", "", "50,50"});
+    const core::GeometryStore s = p.now();
+    const std::uint8_t sheet = s.active_space();
+    REQUIRE(s.inserts().live_count() == 2);
+    REQUIRE(s.polylines().live_count() == 2);
+    int in_model = 0;
+    int on_sheet = 0;
+    for (std::uint32_t i = 0; i < s.inserts().slot_count(); ++i) {
+        if (s.inserts().alive(i)) {
+            (s.inserts().data()[i].props.space() == sheet ? on_sheet : in_model)++;
+        }
+    }
+    for (std::uint32_t i = 0; i < s.polylines().slot_count(); ++i) {
+        if (s.polylines().alive(i)) {
+            (s.polylines().data()[i].props.space() == sheet ? on_sheet : in_model)++;
+        }
+    }
+    CHECK(in_model == 2);
+    CHECK(on_sheet == 2);
+    p.type({"DEMOTAGS"}); // reads the space of each
+    CHECK(p.out.said("1 steel 1,1 Model"));
+    CHECK(p.out.said("steel 30,40 Layout1"));
+    CHECK(core::io::serialize_dxf(core::io::document_from_store(s)).find("\n67\n1\n") != std::string::npos);
+}
+
     p.engine.submit(core::DefineBlockCommand{"bolt", {0, 0}, 901});
     p.engine.submit(core::ClearSelectionCommand{});
     p.type({"DEMOCOUNT"});
