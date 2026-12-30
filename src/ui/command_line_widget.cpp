@@ -95,7 +95,10 @@ void CommandLineWidget::add_line(const std::string& line, const QString& text) {
         raw_lines_.pop_front();
     }
     scrollback_->appendPlainText(text);
+    Q_EMIT lineAdded(text);
 }
+
+QString CommandLineWidget::history_text() const { return scrollback_->toPlainText(); }
 
 std::string CommandLineWidget::debug_scrollback() const {
     std::string all;

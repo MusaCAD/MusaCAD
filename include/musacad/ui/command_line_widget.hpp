@@ -51,6 +51,8 @@ public:
     /// engine's command-result messages reach the command line).
     /// In English whatever the language, so the tests read the same.
     [[nodiscard]] std::string debug_scrollback() const;
+    /// The whole history as it reads in the scrollback (F2 shows it in a window).
+    [[nodiscard]] QString history_text() const;
 
     /// When true, ENTER always accepts the highlighted suggestion. Default false
     /// (AutoCAD behavior: ENTER runs the typed command if complete, else accepts
@@ -62,6 +64,8 @@ public:
     void set_prompt(const std::string& prompt) override;
 
 Q_SIGNALS:
+    /// A line was added to the scrollback (the history window follows it).
+    void lineAdded(const QString& text);
     /// The input field's text, as it is typed (TEXT shows its line on the canvas).
     void inputTextChanged(const QString& text);
 

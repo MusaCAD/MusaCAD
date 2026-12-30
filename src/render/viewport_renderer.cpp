@@ -881,6 +881,7 @@ void ViewportRenderer::render_view(const core::RenderSnapshot& snapshot, const C
         draw_crosshair_and_snap(*cmd_, vw, vh, snapshot, camera);
         draw_dyn_labels(*cmd_, vw, vh, camera);
         draw_canvas_command(*cmd_, vw, vh);
+        draw_canvas_ui(*cmd_, vw, vh, overlay().message_ui);
     }
 }
 
@@ -1018,8 +1019,8 @@ void ViewportRenderer::draw_canvas_ui(GpuCommandBuffer& cmd, int width, int heig
         cmd.draw_instanced(static_cast<std::uint32_t>(n), 1);
         ++stats_.draw_calls;
     };
-    fill(ui.shadow_fills, 0.025f, 0.03f, 0.04f, 0.5f);
-    fill(ui.box_fills, 0.12f, 0.13f, 0.16f, 0.96f);   // panel / cells (dark)
+    fill(ui.shadow_fills, 0.025f, 0.03f, 0.04f, 0.5f * ui.alpha);
+    fill(ui.box_fills, 0.12f, 0.13f, 0.16f, 0.96f * ui.alpha);   // panel / cells (dark)
     fill(ui.hi_fills, 0.18f, 0.34f, 0.52f, 0.96f);    // highlighted suggestion row
     const auto text = [&](const std::vector<CanvasGlyphVertex>& tris, float r, float g, float b) {
         if (tris.empty()) return;
@@ -1040,12 +1041,13 @@ void ViewportRenderer::draw_canvas_ui(GpuCommandBuffer& cmd, int width, int heig
     };
     text(ui.glyph_fills, 0.90f, 0.92f, 0.95f);
     text(ui.muted_glyphs, 0.62f, 0.68f, 0.76f);
+    text(ui.error_glyphs, 1.0f, 0.50f, 0.46f);
     if (!ui.lines.empty()) {
         const std::size_t n = pack_segments(ui.lines, scratch_);
         overlay_buffer_->upload(scratch_.data(), scratch_.size() * sizeof(float));
         cmd.bind_pipeline(*line_pipeline_);
         cmd.set_uniform_mat3("u_transform", screen);
-        cmd.set_uniform_vec4("u_color", 0.40f, 0.55f, 0.75f, 1.0f); // borders + caret
+        cmd.set_uniform_vec4("u_color", 0.40f, 0.55f, 0.75f, ui.alpha); // borders + caret
         cmd.bind_vertex_buffer(0, *overlay_buffer_, 0);
         cmd.draw_instanced(2, static_cast<std::uint32_t>(n));
         ++stats_.draw_calls;

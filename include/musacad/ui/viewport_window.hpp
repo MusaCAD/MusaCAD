@@ -20,6 +20,7 @@
 #include <QPoint>
 #include <QWindow>
 
+#include "musacad/command/canvas_messages.hpp"
 #include "musacad/command/command_context.hpp"
 #include "musacad/command/command_registry.hpp"
 #include "musacad/core/geometry_engine.hpp"
@@ -734,6 +735,11 @@ public:
     /// geometry (overlay-rendered, never an OS window) and captures dimension
     /// keystrokes (type without a click; Tab/Enter/Esc).
     void set_dyn_enabled(bool on);
+    /// An answer of a command (the command line's echo): with Dynamic Input on, the canvas
+    /// shows it for a few seconds, where the command line would have (it is hidden then).
+    void add_canvas_message(const std::string& line);
+    /// What the canvas shows of those answers now (tests).
+    [[nodiscard]] std::vector<command::CanvasMessageLine> canvas_messages_shown() const;
     /// True while DYN is on AND a tip-driven rubber-band is active -- the viewport is
     /// capturing dimension keystrokes for the on-canvas fields.
     [[nodiscard]] bool dyn_capturing() const;
@@ -940,6 +946,10 @@ private:
     void append_glyphs(const std::string& text, double ox, double baseline_y, double h,
                        std::vector<render::CanvasGlyphVertex>& out);
     void build_command_ui(render::CanvasCommandUI& ui); ///< lay out box + dropdown near cursor
+    void build_message_ui(render::CanvasCommandUI& ui, render::CanvasCommandUI& entry); ///< the answers, at the bottom
+    void canvas_message_tick();                         ///< repaint while an answer fades, then stop
+    command::CanvasMessages canvas_messages_;
+    QTimer* canvas_message_timer_ = nullptr;
 
     // On-canvas mid-command sub-prompt (FILLET radius, CHAMFER distances, option
     // keywords): the prompt label + an editable value/keyword field at the cursor,

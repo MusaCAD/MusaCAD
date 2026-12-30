@@ -339,6 +339,10 @@ int main(int argc, char* argv[]) {
                 app.exit(window.selftest_language() ? 0 : 1);
                 return;
             }
+            if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("dyn")) {
+                app.exit(window.selftest_dyn() ? 0 : 1);
+                return;
+            }
             if (qEnvironmentVariable("MUSACAD_SELFTEST") == QLatin1String("terminal")) {
                 app.exit(window.selftest_terminal_command() ? 0 : 1);
                 return;

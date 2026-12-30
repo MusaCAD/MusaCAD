@@ -3998,6 +3998,7 @@ void ViewportWindow::rebuild_overlay() {
             build_sub_prompt_ui(ov.command_ui);
         }
     }
+    build_message_ui(ov.message_ui, ov.command_ui);
     // A dialog-driven ghost (Rotate/Scale dialogs) shows the selection transformed by
     // the typed value, through the same ghost path the commands' rubber bands use.
     if (dialog_ghost_mode_ != 0 && ov.ghost_mode == 0) {
@@ -4193,6 +4194,94 @@ void ViewportWindow::set_dyn_enabled(bool on) {
         dyn_reset();
     }
     rebuild_overlay();
+}
+
+namespace {
+double clock_seconds() {
+    return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+} // namespace
+
+void ViewportWindow::add_canvas_message(const std::string& line) {
+    canvas_messages_.add(line, clock_seconds());
+    canvas_message_tick();
+}
+
+std::vector<command::CanvasMessageLine> ViewportWindow::canvas_messages_shown() const {
+    return dyn_enabled_ ? canvas_messages_.visible(clock_seconds(), command::clipromptlines(), command::cliprompttime())
+                        : std::vector<command::CanvasMessageLine>{};
+}
+
+void ViewportWindow::canvas_message_tick() {
+    rebuild_overlay();
+    const double now = clock_seconds();
+    const double next = canvas_messages_.next_change(now, command::cliprompttime());
+    if (next < 0.0) {
+        return; // nothing left to fade
+    }
+    if (canvas_message_timer_ == nullptr) {
+        canvas_message_timer_ = new QTimer(this);
+        canvas_message_timer_->setSingleShot(true);
+        connect(canvas_message_timer_, &QTimer::timeout, this, [this] { canvas_message_tick(); });
+    }
+    canvas_message_timer_->start(std::max(10, static_cast<int>(std::ceil((next - now) * 1000.0))));
+}
+
+// The answers of commands, for the few seconds they matter: a small panel at the bottom
+// of the drawing area, where AutoCAD floats its command line. It is not at the cursor, so
+// it never covers what is being drawn; if the cursor comes into it, it moves to the top.
+void ViewportWindow::build_message_ui(render::CanvasCommandUI& ui, render::CanvasCommandUI& entry) {
+    if (!dyn_enabled_) {
+        return; // the command line shows them
+    }
+    const auto lines = canvas_messages_.visible(clock_seconds(), command::clipromptlines(), command::cliprompttime());
+    if (lines.empty()) {
+        return;
+    }
+    ui.active = true;
+    const double dpr = devicePixelRatio();
+    const double h = 12.0 * dpr;
+    const double padx = 10.0 * dpr;
+    const double pady = 6.0 * dpr;
+    const double row = h + 6.0 * dpr;
+    const core::Vec2 extent = dyn_viewport_size();
+    const double maxw = std::max(60.0 * dpr, extent.x * 0.8 - 2 * padx);
+    std::vector<std::string> texts;
+    double textw = 0.0;
+    for (const auto& l : lines) {
+        std::string t = fit_ui_text(shown(l.text).toStdString(), h, maxw);
+        textw = std::max(textw, cmd_advance(t, h));
+        texts.push_back(std::move(t));
+    }
+    const double bw = std::min(extent.x - 8 * dpr, textw + 2 * padx);
+    const double bh = static_cast<double>(lines.size()) * row + 2 * pady - 6.0 * dpr;
+    const double ax = std::max(4.0 * dpr, (extent.x - bw) / 2.0);
+    double ay = std::max(4.0 * dpr, extent.y - bh - 16.0 * dpr);
+    const double cx = cursor_px_x_.load(std::memory_order_relaxed);
+    const double cy = cursor_px_y_.load(std::memory_order_relaxed);
+    const double reach = 24.0 * dpr;
+    if (cx > ax - reach && cx < ax + bw + reach && cy > ay - reach && cy < ay + bh + reach) {
+        ay = 16.0 * dpr; // the cursor is down here: the top is free of it
+    }
+    double top = 0.0;
+    float alpha = 0.0f;
+    ui_quad(ui.shadow_fills, ax + 2 * dpr, ay + 2 * dpr, bw, bh);
+    ui_quad(ui.box_fills, ax, ay, bw, bh);
+    ui_outline(ui.lines, ax, ay, bw, bh);
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        std::vector<render::CanvasGlyphVertex> run;
+        append_glyphs(texts[i], ax + padx, ay + pady + h + top, h, run);
+        for (auto& v : run) {
+            v.coverage *= static_cast<float>(lines[i].opacity);
+        }
+        auto& dest = lines[i].error ? ui.error_glyphs : (lines[i].note ? ui.muted_glyphs : ui.glyph_fills);
+        dest.insert(dest.end(), run.begin(), run.end());
+        alpha = std::max(alpha, static_cast<float>(lines[i].opacity));
+        top += row;
+    }
+    ui.alpha = alpha;
+    entry.bounds.push_back({ax, ay});
+    entry.bounds.push_back({ax + bw, ay + bh}); // dimension fields keep clear of it
 }
 
 bool ViewportWindow::dyn_commit() {
