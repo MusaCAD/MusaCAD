@@ -958,6 +958,14 @@ int host_geometry(lua_State* L) {
         set_text(L, "tolerance", kTolerances[static_cast<std::size_t>(d.tol.mode)]);
         set_number(L, "upper", d.tol.upper);
         set_number(L, "lower", d.tol.lower);
+        if (d.type == core::DimType::Radius || d.type == core::DimType::Diameter) { // a is the centre, b a point on the arc
+            set_point(L, "center", d.a);
+            set_number(L, "radius", core::distance(d.a, d.b));
+        }
+        if (d.type == core::DimType::Angular) { // a is the vertex, b is on the first ray and line on the second
+            set_point(L, "vertex", d.a);
+            set_number(L, "arc_radius", d.aux > 0.0 ? d.aux : 0.0);
+        }
         if (d.type == core::DimType::Ordinate) { // a is the feature and b the end of the leader
             set_text(L, "axis", d.aux < 0.5 ? "x" : "y");
             set_point(L, "origin", d.origin);
@@ -1109,7 +1117,9 @@ core::DimTolerance tolerance_at(lua_State* L, int i) {
 
 int host_add_dimension(lua_State* L) {
     mc_doc* d = doc_at(L, 1);
-    const bool linear = std::string_view(luaL_checkstring(L, 2)) == "linear";
+    static const char* const kinds[] = {"linear", "aligned", "radius", "diameter", nullptr};
+    const int kind = luaL_checkoption(L, 2, nullptr, kinds);
+    const bool linear = kind == 0;
     double n[6];
     for (int i = 0; i < 6; ++i) {
         n[i] = luaL_checknumber(L, 3 + i);
@@ -1118,16 +1128,52 @@ int host_add_dimension(lua_State* L) {
     const core::Vec2 a{n[0], n[1]};
     const core::Vec2 b{n[2], n[3]};
     const core::Vec2 line{n[4], n[5]};
-    luaL_argcheck(L, core::length(b - a) > 0.0, 5, "a dimension needs two points");
+    luaL_argcheck(L, core::length(b - a) > 0.0, 5, kind >= 2 ? "the point on the arc is the centre" : "a dimension needs two points");
     const char* text = luaL_checkstring(L, 9);
     const core::DimTolerance tolerance = tolerance_at(L, 10);
     core::EntityProps props;
     props.layer = d->store.current_layer();
-    const core::EntityHandle h = d->store.add_dimension(linear ? core::DimType::Linear : core::DimType::Aligned, a, b, line,
+    static constexpr core::DimType types[] = {core::DimType::Linear, core::DimType::Aligned, core::DimType::Radius, core::DimType::Diameter};
+    const core::EntityHandle h = d->store.add_dimension(types[kind], a, b, line,
                                                         d->store.current_dimstyle(), props, {}, {}, {}, tolerance, text);
     if (linear) {
         (void)d->store.set_dim_aux(h, core::linear_dim_aux(core::linear_dim_auto_angle(a, b, line)));
     }
+    d->order_known = false;
+    lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
+    return 1;
+}
+
+/// An angular dimension: the angle at a vertex between the rays through two points, the one the arc point
+/// is in. Its arc passes through the arc point. From 3: vertex, first point, second point, arc point (x, y
+/// each), the text and the tolerance.
+int host_add_angular(lua_State* L) {
+    mc_doc* d = doc_at(L, 1);
+    double n[8];
+    for (int i = 0; i < 8; ++i) {
+        n[i] = luaL_checknumber(L, 2 + i);
+        luaL_argcheck(L, std::isfinite(n[i]), 2 + i, "a point is needed");
+    }
+    const core::Vec2 vertex{n[0], n[1]};
+    core::Vec2 first{n[2], n[3]};
+    core::Vec2 second{n[4], n[5]};
+    const core::Vec2 arc{n[6], n[7]};
+    luaL_argcheck(L, core::length(first - vertex) > 0.0 && core::length(second - vertex) > 0.0, 3, "the rays need a point away from the vertex");
+    const double radius = core::length(arc - vertex);
+    luaL_argcheck(L, radius > 0.0, 8, "the arc needs to pass away from the vertex");
+    // The dimension is counter-clockwise from ray 1 to ray 2, so the rays go in the order that has the arc between them.
+    const double across = core::ccw_sweep(first - vertex, second - vertex);
+    luaL_argcheck(L, across > 1e-9 && across < core::kTwoPi - 1e-9, 4, "the two rays are on one line");
+    if (core::ccw_sweep(first - vertex, arc - vertex) > across) {
+        std::swap(first, second);
+    }
+    const char* text = luaL_checkstring(L, 10);
+    const core::DimTolerance tolerance = tolerance_at(L, 11);
+    core::EntityProps props;
+    props.layer = d->store.current_layer();
+    const core::EntityHandle h = d->store.add_dimension(core::DimType::Angular, vertex, first, second, d->store.current_dimstyle(), props, {}, {}, {},
+                                                        tolerance, text);
+    (void)d->store.set_dim_aux(h, radius); // the arc where it was placed
     d->order_known = false;
     lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
     return 1;
@@ -1756,7 +1802,7 @@ constexpr luaL_Reg kHost[] = {
     {"echo", host_echo}, {"open", host_open}, {"place", host_place}, {"ask", host_ask}, {"text_width", host_text_width}, {"today", host_today},
     {"current", host_current}, {"erase", host_erase}, {"references", host_references}, {"attributes", host_attributes},
     {"reference", host_reference}, {"block_counts", host_block_counts}, {"block_name", host_block_name}, {"space", host_space}, {"add_attribute", host_add_attribute},
-    {"geometry", host_geometry}, {"nearest", host_nearest}, {"add_hatch", host_add_hatch}, {"add_dimension", host_add_dimension},
+    {"geometry", host_geometry}, {"nearest", host_nearest}, {"add_hatch", host_add_hatch}, {"add_dimension", host_add_dimension}, {"add_angular", host_add_angular},
     {"set_dimension", host_set_dimension}, {"set_lineweight", host_set_lineweight}, {"lineweight", host_lineweight},
     {"add_text", host_add_text}, {"add_xline", host_add_xline}, {"add_ordinate", host_add_ordinate}, {"add_hatch_at", host_add_hatch_at}, {"set_layer_options", host_set_layer}, {"layers", host_layers}, {"area_at", host_area_at}, {"annotation", host_annotation},
     {"units", host_units}, {"dimension_style", host_dimension_style}, {"set_reference", host_set_reference},

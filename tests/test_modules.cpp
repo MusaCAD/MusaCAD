@@ -100,7 +100,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 33);
+    CHECK(m.commands.size() == 35);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 2);
@@ -732,6 +732,46 @@ TEST_CASE("A script reads where it draws and the scale of the viewport, to size 
     p.engine.submit(core::EnterMspaceCommand{{70, 50}, 1.0, 4.0});
     p.type({"DEMOANNOT"});
     CHECK(p.out.said("annotation viewport Layout1 0.5 2"));
+}
+
+TEST_CASE("A script draws, reads and changes radius, diameter and angular dimensions", "[modules]") {
+    Program p;
+    p.type({"DEMOROUND"});
+    CHECK(p.out.said("dimension radius 10.000 c=0.0 r=10.0 arc=nil"));
+    CHECK(p.out.said("dimension diameter 16.000 c=50.0 r=8.0 arc=nil"));
+    CHECK(p.out.said("dimension angular 60.000 c=nil r=nil arc=8.54"));
+    CHECK(p.out.said("dimension angular 300.000")); // the arc on the other side of the same rays
+    CHECK(p.out.said("radius needs a point on the arc"));
+    CHECK(p.out.said("angle needs two rays"));
+    core::GeometryStore s = p.now();
+    REQUIRE(s.dimensions().live_count() == 4);
+    int radii = 0;
+    int diameters = 0;
+    int angles = 0;
+    for (std::uint32_t i = 0; i < s.dimensions().slot_count(); ++i) {
+        if (s.dimensions().alive(i)) {
+            const core::DimData& d = s.dimensions().data()[i];
+            radii += d.type == core::DimType::Radius ? 1 : 0;
+            diameters += d.type == core::DimType::Diameter ? 1 : 0;
+            angles += d.type == core::DimType::Angular ? 1 : 0;
+            if (d.type == core::DimType::Diameter) {
+                CHECK(d.tol.mode == core::TolMode::Symmetric);
+                CHECK(s.dim_text_parts(d).text_override == "<> H7");
+            }
+        }
+    }
+    CHECK((radii == 1 && diameters == 1 && angles == 2));
+    p.type({"DEMOROUNDSET"});
+    s = p.now();
+    REQUIRE(s.dimensions().live_count() == 4);
+    for (std::uint32_t i = 0; i < s.dimensions().slot_count(); ++i) {
+        if (s.dimensions().alive(i)) {
+            CHECK(s.dim_text_parts(s.dimensions().data()[i]).text_override == "changed <>");
+        }
+    }
+    Program drawn({true, false, false}); // drawing them needs no more than draw
+    drawn.type({"DEMOROUND"});
+    CHECK(drawn.now().dimensions().live_count() == 4);
 }
 
 TEST_CASE("A script takes several objects with a window, a crossing or the selection", "[modules]") {

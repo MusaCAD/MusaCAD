@@ -62,6 +62,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   Block counts can include the blocks inside other blocks.
   A module can tell whether it draws in the model, on a sheet or through a viewport, and read the
   viewport's scale, to size its annotation for the sheet.
+  They can draw radius, diameter and angular dimensions, read them, and change their text and
+  tolerance.
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the
