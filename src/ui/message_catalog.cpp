@@ -302,6 +302,7 @@ std::span<const char* const> message_catalog() {
         QT_TRANSLATE_NOOP("Messages", "A spline joining the ends of two objects, tangent (or smooth) to both."),
         QT_TRANSLATE_NOOP("Messages", "A spline needs at least two points."),
         QT_TRANSLATE_NOOP("Messages", "A spline of degree %1 keeps %2 control points."),
+        QT_TRANSLATE_NOOP("Messages", "A style name cannot contain %1"),
         QT_TRANSLATE_NOOP("Messages", "A table style needs a name."),
         QT_TRANSLATE_NOOP("Messages", "A tag is required and cannot contain spaces."),
         QT_TRANSLATE_NOOP("Messages", "A view name is required."),

@@ -19607,6 +19607,11 @@ void DimStyleCommand::input(CommandContext& ctx, const std::string& text) {
             ctx.echo("Enter a name for the new dimension style.");
             return;
         }
+        // The names the Dimension Style Manager takes, with the same message.
+        if (const std::size_t bad = t.find_first_of("<>/\\\":;?*|,=`"); bad != std::string::npos) {
+            ctx.echo("A style name cannot contain " + std::string(1, t[bad]));
+            return;
+        }
         if (exists(t)) {
             save_name_ = t;
             state_ = State::Redefine;
