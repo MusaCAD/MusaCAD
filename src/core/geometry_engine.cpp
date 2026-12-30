@@ -5886,6 +5886,16 @@ std::string GeometryEngine::list_geometry(EntityHandle h) const {
         out += ",  height " + fmt_len(t->height) + ",  \"" + std::string(store_.string_of(*t)) + "\"";
         break;
     }
+    case EntityKind::MText: {
+        const MTextBlock& b = store_.mtext(h)->text;
+        out += ",  insertion point (" + fmt_len(b.pos.x) + "," + fmt_len(b.pos.y) + "),  height " + fmt_len(b.height);
+        if (b.width > 0.0) {
+            out += ",  width " + fmt_len(b.width);
+        }
+        out += ",  font " + (b.font == 0 ? std::string("Standard") : std::string(store_.font_name(b.font))) +
+               ",  rotation " + fmt_ang(b.rotation) + ",  \"" + std::string(store_.string_of(b)) + "\"";
+        break;
+    }
     case EntityKind::AttDef: {
         const AttDefData* a = store_.attdef(h);
         out += ",  tag \"" + std::string(store_.string_of(a->text)) + "\",  prompt \"" +
