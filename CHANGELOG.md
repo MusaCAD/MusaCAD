@@ -52,6 +52,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   It could happen after a block with attributes was exploded and its parts were edited.
 - Saving a layer state under a name that is already taken replaces it, instead of crashing Musa CAD
   (#252).
+- ATTREDEF and BLOCK leave references of the block itself out of the new definition, and say so, instead of making a block that contains itself and hangs Musa CAD (#272).
 
 ## 0.12.0 - 2026-12-27
 
