@@ -23698,8 +23698,17 @@ void HatchEditUiCommand::input(CommandContext& ctx, const std::string& text) {
             return;
         }
         if (!t.empty()) {
-            const std::string name = (u == "S" || u == "SOLID") ? std::string("SOLID") : u;
-            if (!find_hatch_pattern(ctx, name)) {
+            std::string name = (u == "S" || u == "SOLID") ? std::string("SOLID") : u;
+            // A gradient is changed to another by its name, as HATCH takes it.
+            const bool known = find_hatch_pattern(ctx, name);
+            const std::optional<core::hatch::GradientShape> gradient =
+                known ? std::nullopt : core::hatch::gradient_shape(u.starts_with("GR_") || u == "GRADIENT" ? u : "GR_" + u);
+            if (gradient) {
+                name = std::string(core::hatch::gradient_pattern_name(*gradient));
+                if (name == "GR_LINEAR") {
+                    name = "GRADIENT";
+                }
+            } else if (!known) {
                 ctx.echo("Unknown pattern \"" + t + "\"; ? lists them.");
                 return;
             }
@@ -23708,6 +23717,11 @@ void HatchEditUiCommand::input(CommandContext& ctx, const std::string& text) {
             set(core::PropertyId::HatchPattern, v);
             if (name == "SOLID") {
                 done_ = true;
+                return;
+            }
+            if (gradient) { // no scale: the angle turns it
+                step_ = Step::Angle;
+                ctx.set_prompt("Specify an angle for the pattern <unchanged>: ");
                 return;
             }
         }

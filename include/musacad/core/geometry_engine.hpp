@@ -781,7 +781,7 @@ private:
     void append_measurements(SelectionSummary& summary) const;
     bool set_dynamic_property(PropertyId id, const PropertyValue& value, std::uint64_t group);
     void apply_layer_merge(const LayerMergeCommand& c);
-    void apply_hatch_extras(AddHatchCommand& cmd, const HatchExtras& x) const; ///< -HATCH's Origin, LAyer, COlor
+    void apply_hatch_extras(AddHatchCommand& cmd, const HatchExtras& x); ///< -HATCH's Origin, LAyer, COlor
     void apply_attout(const AttOutCommand& c);
     void apply_vpsync(const VpSyncCommand& c);
     void apply_extrim(const ExtrimCommand& c);

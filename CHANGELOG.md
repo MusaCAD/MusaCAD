@@ -69,6 +69,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - CHPROP sets ByBlock for BYBLOCK and takes the nearest standard lineweight, and LIST shows BYBLOCK for a ByBlock colour, linetype and lineweight (#264).
 - -LINETYPE Create refuses a pattern with something that is not a number, and says once that the linetype was loaded (#266).
 - VPSCALE inside a viewport uses that viewport, and MVIEW ON, OFF, Scale, Center and Lock take a click inside the viewport, not only on its frame (#270).
+- -HATCH with a layer that does not exist makes the layer and says so, and HATCHEDIT takes gradient names, so a gradient can be changed to another (#278).
 
 ## 0.12.0 - 2026-12-27
 
