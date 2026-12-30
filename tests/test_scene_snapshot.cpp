@@ -63,3 +63,49 @@ TEST_CASE("Snapshot points track live point entities") {
     REQUIRE(snap.points.size() == 1);
     REQUIRE(snap.points[0] == Vec2{3.0, 4.0});
 }
+
+TEST_CASE("A text mask counts in the extents (#263)") {
+    GeometryStore store;
+    NativeKernel2D kernel;
+    RenderSnapshot snap;
+    store.add_line({0, 0}, {10, 0});
+    store.add_hatch({{{-5, -5}, {20, -5}, {20, 5}, {-5, 5}}}, "WIPEOUT", 1.0, 0.0, {});
+    store.set_wipeout_frames(false);
+    build_render_snapshot(store, kernel, snap);
+    REQUIRE(snap.has_bounds);
+    CHECK(snap.bounds_min.x == -5.0);
+    CHECK(snap.bounds_max.x == 20.0);
+    CHECK(snap.bounds_max.y == 5.0);
+}
+
+TEST_CASE("A plot of the extents leaves room for the line on the edge (#263)") {
+    Vec2 lo{0, 0};
+    Vec2 hi{100, 50};
+    add_extents_room(lo, hi);
+    CHECK(lo.x < 0.0);
+    CHECK(lo.y < 0.0);
+    CHECK(hi.x > 100.0);
+    CHECK(hi.y > 50.0);
+}
+
+TEST_CASE("A construction line is cut at the box, a ray only from its base (#221)") {
+    Vec2 a;
+    Vec2 b;
+    ConstructionLineView x;
+    x.base = {5, 5};
+    x.dir = {1, 0};
+    REQUIRE(clip_construction_line(x, {0, 0}, {10, 10}, a, b));
+    CHECK(a.x == 0.0);
+    CHECK(b.x == 10.0);
+    CHECK(a.y == 5.0);
+    x.ray = true;
+    REQUIRE(clip_construction_line(x, {0, 0}, {10, 10}, a, b));
+    CHECK(a.x == 5.0);
+    CHECK(b.x == 10.0);
+    x.dir = {-1, 0}; // a ray that points away from the box edge it started beside
+    x.base = {12, 5};
+    CHECK_FALSE(clip_construction_line(x, {20, 0}, {30, 10}, a, b));
+    x.ray = false;
+    x.base = {5, 50}; // a line that misses the box altogether
+    CHECK_FALSE(clip_construction_line(x, {0, 0}, {10, 10}, a, b));
+}

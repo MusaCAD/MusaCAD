@@ -27,9 +27,16 @@ void build_render_snapshot(const GeometryStore& store, const IGeometryKernel& ke
                            double ltscale = 1.0);
 
 /// True when something of the drawing is shown but does not plot: a layer set not to plot, or
-/// wipeout frames shown on screen only.
+/// wipeout frames or image frames shown on screen only.
 [[nodiscard]] bool has_unplotted(const GeometryStore& store);
 /// Turns those off, in a copy of the drawing that is to be plotted.
 void hide_unplotted(GeometryStore& store);
+
+/// The part of a construction line (XLINE, RAY) inside the box `lo`..`hi`, if there is one: a
+/// line goes on for ever, a ray only from its base.
+[[nodiscard]] bool clip_construction_line(const ConstructionLineView& x, Vec2 lo, Vec2 hi, Vec2& a, Vec2& b);
+/// A plot of the extents takes them at the outermost line's centre, which would cut that line
+/// in half at the edge of the plot. This widens the box a little, so the line stays whole.
+void add_extents_room(Vec2& lo, Vec2& hi);
 
 } // namespace musacad::core

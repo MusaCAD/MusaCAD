@@ -40,10 +40,6 @@ bool MainWindow::picture_area(const PlotSpec& spec, core::Vec2& amin, core::Vec2
     } else if (live.has_bounds) {
         amin = live.bounds_min;
         amax = live.bounds_max;
-        // Room for the outermost lines' width.
-        const double room = 0.01 * std::max(amax.x - amin.x, amax.y - amin.y);
-        amin = amin - core::Vec2{room, room};
-        amax = amax + core::Vec2{room, room};
     } else {
         return false;
     }
