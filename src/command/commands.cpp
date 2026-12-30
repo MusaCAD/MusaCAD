@@ -17200,8 +17200,13 @@ void MassPropCommand::cancel(CommandContext& ctx) {
     done_ = true;
 }
 
+namespace {
+/// Seconds until the next automatic save, or -1 when there is none.
+int next_save(CommandContext& ctx) { return ctx.view() != nullptr ? ctx.view()->autosave_seconds_left() : -1; }
+} // namespace
+
 void TimeCommand::start(CommandContext& ctx) {
-    ctx.submit(core::TimeCommand{0}); // the engine prints the times
+    ctx.submit(core::TimeCommand{0, next_save(ctx)}); // the engine prints the times
     ctx.set_prompt("Enter option [Display/ON/OFF/Reset]: ");
 }
 
@@ -17212,13 +17217,13 @@ void TimeCommand::input(CommandContext& ctx, const std::string& text) {
         return;
     }
     if (u == "D" || u == "DISPLAY") {
-        ctx.submit(core::TimeCommand{0});
+        ctx.submit(core::TimeCommand{0, next_save(ctx)});
     } else if (u == "ON") {
-        ctx.submit(core::TimeCommand{1});
+        ctx.submit(core::TimeCommand{1, next_save(ctx)});
     } else if (u == "OFF") {
-        ctx.submit(core::TimeCommand{2});
+        ctx.submit(core::TimeCommand{2, next_save(ctx)});
     } else if (u == "R" || u == "RESET") {
-        ctx.submit(core::TimeCommand{3});
+        ctx.submit(core::TimeCommand{3, next_save(ctx)});
     } else {
         ctx.echo("Enter Display, ON, OFF or Reset.");
     }

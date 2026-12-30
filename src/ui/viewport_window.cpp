@@ -422,6 +422,13 @@ int ViewportWindow::selection_setting(const std::string& name) const {
     return 0;
 }
 
+int ViewportWindow::autosave_seconds_left() const {
+    if (savetime_ == 0 || autosave_elapsed_ < 0) {
+        return -1;
+    }
+    return std::max(0, savetime_ - autosave_elapsed_) * 60;
+}
+
 std::optional<bool> ViewportWindow::group_selectable(const std::string& name) const {
     const auto same = [&](const std::string& other) {
         return other.size() == name.size() &&

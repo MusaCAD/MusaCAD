@@ -364,6 +364,18 @@ TEST_CASE("#63 engine: AREA's totals and open objects, LIST's block, MEASUREGEOM
     REQUIRE(settle(e, seen));
     REQUIRE(e.snapshot().status.find("Elapsed timer (off)") != std::string::npos);
     REQUIRE(e.snapshot().times.created > 0);
+    // The lines of TIME's list start in the same column, whatever the timer is doing.
+    REQUIRE(e.snapshot().status.find("  Elapsed timer (off):   0 days") != std::string::npos);
+    REQUIRE(e.snapshot().status.find("  Next automatic save in: <no automatic save>") != std::string::npos);
+    e.submit(TimeCommand{0, 90}); // an automatic save in a minute and a half
+    REQUIRE(settle(e, seen));
+    REQUIRE(e.snapshot().status.find("Next automatic save in: 0 days 00:01:30") != std::string::npos);
+    e.submit(SetLimitsCommand{{0, 0}, {12, 9}, true});
+    e.submit(StatusQueryCommand{""});
+    REQUIRE(wait_until(e, [](const auto& s) { return s.status.find("Model space limits are") != std::string::npos; }));
+    REQUIRE(e.snapshot().status.find("Model space limits are    X: 0.0000  Y: 0.0000  (On)\n"
+                                     "                          X: 12.0000  Y: 9.0000") != std::string::npos);
+    seen = e.snapshot().status_version;
 
     e.submit(StatusQueryCommand{"Ortho off"});
     REQUIRE(settle(e, seen));

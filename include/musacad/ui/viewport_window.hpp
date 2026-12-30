@@ -135,7 +135,10 @@ public:
     /// they change.
     [[nodiscard]] int selection_setting(const std::string& name) const override;
     bool set_selection_setting(const std::string& name, int value) override;
+    [[nodiscard]] int autosave_seconds_left() const override;
     [[nodiscard]] std::optional<bool> group_selectable(const std::string& name) const override;
+    /// The minutes since the last automatic save, or -1 while none is made (a script run).
+    void set_autosave_elapsed(int minutes) { autosave_elapsed_ = minutes; }
     bool quick_select_dialog(bool filter) override;
     bool purge_dialog() override;
     bool find_dialog() override;
@@ -971,6 +974,7 @@ private:
     std::atomic<int> gripcolor_{0};
     std::atomic<int> griphot_{0};
     std::atomic<int> griphover_{0};      ///< GRIPHOVER (0: the hot colour)
+    int autosave_elapsed_ = -1; ///< minutes since the last automatic save (-1: none are made); GUI thread
     int savetime_ = 10; ///< SAVETIME: minutes between automatic saves (0: none); GUI thread
     std::atomic<int> gripobjlimit_{100}; ///< GRIPOBJLIMIT: no grips with more selected (0: no limit)
     std::atomic<int> transparencydisplay_{1}; ///< TRANSPARENCYDISPLAY / TPY: layer transparency shown

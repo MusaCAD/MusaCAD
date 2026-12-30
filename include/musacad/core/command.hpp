@@ -1019,6 +1019,7 @@ struct RegionCommand {
 /// TIME: 0 display, 1 timer on, 2 timer off, 3 reset the timer.
 struct TimeCommand {
     std::uint8_t op = 0;
+    int next_save_seconds = -1; ///< until the next automatic save (-1: there is none)
 };
 /// STATUS: the drawing's counts, extents and current settings; `modes` is the line the
 /// command layer knows (snap, grid, ortho, polar).

@@ -499,7 +499,7 @@ private:
     [[nodiscard]] std::string list_block(EntityHandle h) const;
     void apply_measure_query(const MeasureQueryCommand& c);
     void apply_massprop();
-    void apply_time(std::uint8_t op);
+    void apply_time(std::uint8_t op, int next_save_seconds);
     void apply_status(const std::string& modes);
     /// Fold the time this document has been active into its total editing time.
     void tick_edit_time();

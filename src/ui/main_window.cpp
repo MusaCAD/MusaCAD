@@ -13733,13 +13733,19 @@ void MainWindow::start_autosave() {
         command_widget_->append_line("Automatic save is off: cannot write to " + recovery_root());
         return;
     }
+    viewport_->set_autosave_elapsed(0);
     auto* timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, [this] {
         const int every = viewport_ != nullptr ? viewport_->selection_setting("SAVETIME") : 0;
-        if (every == 0 || ++minutes_since_autosave_ < every) {
+        if (every == 0) {
+            return;
+        }
+        if (++minutes_since_autosave_ < every) {
+            viewport_->set_autosave_elapsed(minutes_since_autosave_);
             return;
         }
         minutes_since_autosave_ = 0;
+        viewport_->set_autosave_elapsed(0);
         engine_->submit(core::AutosaveCommand{recovery_folder_->path()});
     });
     timer->start(60'000);
