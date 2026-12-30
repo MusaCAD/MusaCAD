@@ -13336,6 +13336,12 @@ void GeometryEngine::apply_write_block(const WriteBlockCommand& c) {
             dm.block.pos = m.block.pos - o;
             doc.mtexts.push_back(std::move(dm));
         }
+        for (const BlockAttDef& a : def->content.attdefs) {
+            doc.attdefs.push_back(io::DocAttDef{
+                io::DocText{a.text.pos - o, a.text.height, a.text.rotation, a.text.justify, a.tag,
+                            a.text.props, {}, 0, a.text.align - o, a.text.width_factor},
+                a.prompt, a.def, a.flags});
+        }
         for (const BlockHatch& bh : def->content.hatches) {
             io::DocHatch dh;
             for (const std::vector<Vec2>& loop : bh.loops) {
@@ -13385,12 +13391,17 @@ void GeometryEngine::apply_write_block(const WriteBlockCommand& c) {
         doc.layers = io::document_from_store(store_).layers;
         count = doc.entity_count();
     }
-    const io::IoResult r = io::save_native(doc, c.path);
+    // A name without an extension gets .musa, as SAVEAS does.
+    std::string path = c.path;
+    if (std::filesystem::path(path).extension().empty()) {
+        path += ".musa";
+    }
+    const io::IoResult r = io::save_native(doc, path);
     if (!r.ok) {
-        report("Wblock: could not write " + c.path + ": " + r.message);
+        report("Wblock: could not write " + path + ": " + r.message);
         return;
     }
-    report("Wrote " + std::to_string(count) + (count == 1 ? " object to " : " objects to ") + c.path + ".");
+    report("Wrote " + std::to_string(count) + (count == 1 ? " object to " : " objects to ") + path + ".");
 }
 
 // FIELD values: the date, time, file name and login the text layout substitutes for

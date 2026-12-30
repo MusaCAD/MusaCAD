@@ -411,3 +411,32 @@ TEST_CASE("Block tests retain nested definitions for display and plotting", "[bl
     engine.stop();
     std::filesystem::remove(input);
 }
+
+TEST_CASE("WBLOCK writes the attribute definitions, and .musa when the name has no extension") {
+    namespace fs = std::filesystem;
+    GeometryEngine e;
+    e.start();
+    AddAttDefCommand att{};
+    att.text.content = "TAG1";
+    att.text.height = 1.0;
+    att.text.pos = {0, 2};
+    att.prompt = "Tag";
+    att.def = "x";
+    e.submit(AddLineCommand{{0, 0}, {10, 0}, 1});
+    e.submit(att);
+    e.submit(SelectAllCommand{});
+    e.submit(DefineBlockCommand{"TAG", {0, 0}, 2});
+    const fs::path base = fs::temp_directory_path() / "musacad_wblock_att";
+    fs::remove(base);
+    fs::remove(fs::path(base).concat(".musa"));
+    e.submit(WriteBlockCommand{"TAG", base.string()});
+    REQUIRE(wait_until(e, [](const auto& s) { return s.status.rfind("Wrote 2 objects to ", 0) == 0; }));
+    REQUIRE_FALSE(fs::exists(base));
+    io::Document d;
+    REQUIRE(io::load_native(fs::path(base).concat(".musa").string(), d).ok);
+    REQUIRE(d.attdefs.size() == 1);
+    REQUIRE(d.attdefs[0].text.content == "TAG1");
+    REQUIRE(d.attdefs[0].prompt == "Tag");
+    fs::remove(fs::path(base).concat(".musa"));
+    e.stop();
+}

@@ -137,7 +137,7 @@ and behavior:
 | REFEDIT | Edit a block definition in place: the picked reference's members become ordinary objects (the working set) to edit with any command. |
 | REFSET | Add objects to, or remove them from, the working set of the reference being edited. |
 | REFCLOSE | Save the working set back into the block definition (every reference updates) or discard the changes. |
-| WBLOCK (W) | Write a block (base point at the origin) or the whole drawing to a .musa file. |
+| WBLOCK (W) | Write a block (base point at the origin, with its attribute definitions) or the whole drawing to a .musa file. `.musa` is added to a name that has no extension. |
 | REGEN (RE), REGENALL (REA) | Rebuild and redraw the scene. |
 | STYLE (ST, -STYLE) | Named text styles: font, fixed height, width factor, obliquing angle; TEXT uses the current style and the palette's Style dropdown changes it. |
 | UNITS (UN) | The Drawing Units dialog: length and angle type and precision, clockwise, the insertion scale (INSUNITS), the sample output and the Direction Control dialog. |
