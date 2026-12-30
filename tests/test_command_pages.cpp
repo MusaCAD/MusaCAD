@@ -223,6 +223,9 @@ TEST_CASE("CHAMMODE and OFFSETDIST are variables") {
     REQUIRE(h.out.prompt == "Enter new value for OFFSETDIST <7.0000>: ");
     h.run({"-1"});
     REQUIRE(musacad::command::OffsetCommand::offsetdist() == Approx(0.0)); // Through
+    h.run({"OFFSETDIST", "abc"});
+    REQUIRE(h.out.lines.back() == "Requires a number."); // not "0 or more": negatives are fine
+    h.proc.cancel();
     musacad::command::OffsetCommand::offsetdist() = before;
 }
 

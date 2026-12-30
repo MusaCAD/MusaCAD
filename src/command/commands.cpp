@@ -2563,7 +2563,11 @@ void SysVarCommand::input(CommandContext& ctx, const std::string& text) {
     }
     double v = 0.0;
     if (spec_.real) {
-        if (!parse_number(t, v) || v < spec_.lo) {
+        if (!parse_number(t, v)) {
+            ctx.echo("Requires a number.");
+            return;
+        }
+        if (v < spec_.lo) {
             ctx.echo(spec_.lo > 0.0 ? "Requires a positive value." : "Requires a value of 0 or more.");
             return;
         }
