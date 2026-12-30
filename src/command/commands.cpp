@@ -20230,9 +20230,11 @@ void ChPropCommand::input(CommandContext& ctx, const std::string& text) {
         static constexpr const char* kNames[] = {"RED", "YELLOW", "GREEN", "CYAN", "BLUE", "MAGENTA", "WHITE"};
         if (t.empty() || u == "BYLAYER" || u == "BYBLOCK") {
             c_.color = std::make_pair(true, core::Rgb{});
+            set_by_block(core::EntityProps::kColorByBlock, u == "BYBLOCK");
             property_prompt(ctx);
             return;
         }
+        set_by_block(core::EntityProps::kColorByBlock, false);
         if (u == "T" || u == "TRUECOLOR") {
             state_ = State::TrueColor;
             ctx.set_prompt("Red, Green, Blue: ");
@@ -20279,8 +20281,10 @@ void ChPropCommand::input(CommandContext& ctx, const std::string& text) {
     case State::Linetype:
         if (t.empty() || u == "BYLAYER" || u == "BYBLOCK") {
             c_.linetype = std::make_pair(true, core::Linetype::Continuous);
+            set_by_block(core::EntityProps::kLinetypeByBlock, u == "BYBLOCK");
         } else if (const std::optional<core::Linetype> lt = linetype_named(ctx, t)) {
             c_.linetype = std::make_pair(false, *lt);
+            set_by_block(core::EntityProps::kLinetypeByBlock, false);
         } else {
             ctx.echo("Linetype " + t + " is not loaded: " + loaded_linetypes_text(ctx, true) + ".");
             return;
@@ -20301,13 +20305,16 @@ void ChPropCommand::input(CommandContext& ctx, const std::string& text) {
     case State::Lineweight:
         if (t.empty() || u == "BYLAYER" || u == "BYBLOCK") {
             c_.lineweight = std::make_pair(true, std::uint8_t{0});
+            set_by_block(core::EntityProps::kLineweightByBlock, u == "BYBLOCK");
         } else {
             const std::optional<double> v = parse_number(t);
             if (!v || *v < 0.0 || *v > 2.11) {
                 ctx.echo("Requires a lineweight from 0 to 2.11 mm, or BYLAYER.");
                 return;
             }
-            c_.lineweight = std::make_pair(false, static_cast<std::uint8_t>(std::lround(*v * 100.0)));
+            // The nearest of the standard lineweights, as -LWEIGHT takes it.
+            c_.lineweight = std::make_pair(false, static_cast<std::uint8_t>(nearest_lineweight(*v * 100.0)));
+            set_by_block(core::EntityProps::kLineweightByBlock, false);
         }
         property_prompt(ctx);
         return;

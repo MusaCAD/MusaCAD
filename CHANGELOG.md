@@ -66,6 +66,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - OVERKILL's "combine parTial overlap" and "combine Endtoend" settings work on their own: turning off partial overlap no longer stops end-to-end joining (#242).
 - DRAWORDER Above and Under say that the reference cannot be one of the objects being moved, instead of "No objects to move" (#243).
 - EXTRIM lists only the objects it takes as cutting edges, and refuses a wrong pick at once (#269).
+- CHPROP sets ByBlock for BYBLOCK and takes the nearest standard lineweight, and LIST shows BYBLOCK for a ByBlock colour, linetype and lineweight (#264).
 
 ## 0.12.0 - 2026-12-27
 

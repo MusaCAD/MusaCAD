@@ -962,6 +962,9 @@ private:
     enum class State : std::uint8_t { Select, Property, Color, TrueColor, Layer, Linetype, Ltscale, Lineweight };
     void property_prompt(CommandContext& ctx);
     void finish(CommandContext& ctx);
+    void set_by_block(std::uint8_t bit, bool on) {
+        c_.by_block = static_cast<std::uint8_t>(on ? (c_.by_block | bit) : (c_.by_block & ~bit));
+    }
     State state_ = State::Select;
     core::ChangePropsCommand c_{};
     SelectObjectsPhase select_;

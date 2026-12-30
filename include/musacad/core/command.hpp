@@ -187,6 +187,9 @@ struct ChangePropsCommand {
     double celtscale = 0.0; ///< 0: unchanged
     std::optional<std::pair<bool, std::uint8_t>> lineweight{}; ///< 1/100 mm
     std::uint64_t group = 0;
+    /// Which of colour, linetype and lineweight are ByBlock rather than ByLayer
+    /// (EntityProps::kColorByBlock | kLinetypeByBlock | kLineweightByBlock), when they are set.
+    std::uint8_t by_block = 0;
 };
 /// OVERKILL: duplicates among the selected objects deleted -- the same kind, properties
 /// and geometry within `tolerance` -- and, with `combine`, collinear lines that overlap

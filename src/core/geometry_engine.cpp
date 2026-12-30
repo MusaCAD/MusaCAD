@@ -4596,6 +4596,8 @@ void GeometryEngine::apply_change_props(const ChangePropsCommand& c) {
                     p.set_color_by_layer(c.color->first);
                     if (!c.color->first) {
                         p.color = c.color->second;
+                    } else if ((c.by_block & EntityProps::kColorByBlock) != 0) {
+                        p.set_color_by_block(true);
                     }
                 }
                 if (layer) {
@@ -4605,12 +4607,16 @@ void GeometryEngine::apply_change_props(const ChangePropsCommand& c) {
                     p.set_linetype_by_layer(c.linetype->first);
                     if (!c.linetype->first) {
                         p.linetype = c.linetype->second;
+                    } else if ((c.by_block & EntityProps::kLinetypeByBlock) != 0) {
+                        p.set_linetype_by_block(true);
                     }
                 }
                 if (c.lineweight) {
                     p.set_lineweight_by_layer(c.lineweight->first);
                     if (!c.lineweight->first) {
                         p.lineweight = c.lineweight->second;
+                    } else if ((c.by_block & EntityProps::kLineweightByBlock) != 0) {
+                        p.set_lineweight_by_block(true);
                     }
                 }
             },
@@ -5730,6 +5736,20 @@ std::string GeometryEngine::list_geometry(EntityHandle h) const {
     return out;
 }
 
+namespace {
+/// A colour, linetype or lineweight as LIST and STATUS give it: BYLAYER, BYBLOCK, or its own.
+std::string color_text(const EntityProps& p) {
+    return p.color_by_block()  ? "BYBLOCK"
+           : p.color_by_layer() ? "BYLAYER"
+                                : std::to_string(p.color.r) + "," + std::to_string(p.color.g) + "," + std::to_string(p.color.b);
+}
+std::string lineweight_text(const EntityProps& p) {
+    char lw[32];
+    std::snprintf(lw, sizeof(lw), "%.2f mm", p.lineweight / 100.0);
+    return p.lineweight_by_block() ? "BYBLOCK" : p.lineweight_by_layer() ? "BYLAYER" : lw;
+}
+} // namespace
+
 std::string GeometryEngine::list_block(EntityHandle h) const {
     // AutoCAD's LIST block: the kind and layer, the space, the handle, the properties,
     // then the geometry one item per line, and the area and perimeter of a closed shape.
@@ -5755,14 +5775,12 @@ std::string GeometryEngine::list_block(EntityHandle h) const {
     std::snprintf(handle, sizeof(handle), "%x%x", static_cast<unsigned>(h.kind), static_cast<unsigned>(h.index));
     out += "\n                            Handle = " + std::string(handle);
     if (pr != nullptr) {
-        const std::string color = pr->color_by_layer() ? "BYLAYER"
-                                                       : std::to_string(pr->color.r) + "," + std::to_string(pr->color.g) + "," +
-                                                             std::to_string(pr->color.b);
-        const std::string ltype = pr->linetype_by_layer() ? std::string("BYLAYER") : store_.linetype_name(pr->linetype);
-        char lw[32];
-        std::snprintf(lw, sizeof(lw), "%.2f mm", pr->lineweight / 100.0);
+        const std::string color = color_text(*pr);
+        const std::string ltype = pr->linetype_by_block()   ? std::string("BYBLOCK")
+                                  : pr->linetype_by_layer() ? std::string("BYLAYER")
+                                                            : store_.linetype_name(pr->linetype);
         out += "\n                            Color: " + color + "    Linetype: " + ltype +
-               "    Lineweight: " + (pr->lineweight_by_layer() ? std::string("BYLAYER") : std::string(lw));
+               "    Lineweight: " + lineweight_text(*pr);
         if (std::abs(store_.celtscale(h) - 1.0) > 1e-12) {
             out += "    Linetype scale: " + fmt_len(store_.celtscale(h));
         }
@@ -6194,11 +6212,9 @@ void GeometryEngine::apply_status(const std::string& modes) {
     const Layer* cur = store_.layer(store_.current_layer());
     out += "\nCurrent layer:            \"" + (cur != nullptr ? cur->name : std::string("0")) + "\"";
     const EntityProps& cp = current_props_;
-    out += "\nCurrent color:            " + (cp.color_by_layer() ? std::string("BYLAYER") : std::to_string(cp.color.r) + "," + std::to_string(cp.color.g) + "," + std::to_string(cp.color.b));
-    out += "\nCurrent linetype:         " + (cp.linetype_by_layer() ? std::string("BYLAYER") : store_.linetype_name(cp.linetype));
-    char lw[32];
-    std::snprintf(lw, sizeof(lw), "%.2f mm", cp.lineweight / 100.0);
-    out += "\nCurrent lineweight:       " + (cp.lineweight_by_layer() ? std::string("BYLAYER") : std::string(lw));
+    out += "\nCurrent color:            " + color_text(cp);
+    out += "\nCurrent linetype:         " + (cp.linetype_by_block() ? std::string("BYBLOCK") : cp.linetype_by_layer() ? std::string("BYLAYER") : store_.linetype_name(cp.linetype));
+    out += "\nCurrent lineweight:       " + lineweight_text(cp);
     out += "\nCurrent linetype scale:   " + fmt_len(store_.ltscale()) + "  (objects: " + fmt_len(current_celtscale_) + ")";
     out += "\nCurrent elevation:        " + fmt_len(0.0) + "  thickness:  " + fmt_len(0.0);
     out += "\nUnits:                    " + std::string(units::linear_name(store_.units().linear)) + ", " +
@@ -9341,11 +9357,10 @@ void GeometryEngine::apply_explode(std::uint64_t group, bool burst, const Nested
             const InsertData* in = store_.insert(exploded.front());
             const BlockDef* bd = in != nullptr ? store_.block(in->block) : nullptr;
             const std::string layer = pr.layer < store_.layers().size() ? store_.layers()[pr.layer].name : "0";
-            const std::string color = pr.color_by_layer() ? "BYLAYER"
-                                                          : std::to_string(pr.color.r) + "," + std::to_string(pr.color.g) +
-                                                                "," + std::to_string(pr.color.b);
-            const std::string ltype =
-                pr.linetype_by_layer() ? std::string("BYLAYER") : store_.linetype_name(pr.linetype);
+            const std::string color = color_text(pr);
+            const std::string ltype = pr.linetype_by_block()   ? std::string("BYBLOCK")
+                                      : pr.linetype_by_layer() ? std::string("BYLAYER")
+                                                               : store_.linetype_name(pr.linetype);
             report("Object: " + kind + "  Block name: " + (bd != nullptr ? store_.block_name(in->block) : std::string()) + "  Layer: " + layer +
                    "  Color: " + color + "  Linetype: " + ltype);
             return;
