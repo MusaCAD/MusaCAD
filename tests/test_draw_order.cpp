@@ -373,3 +373,14 @@ TEST_CASE("DRAWORDER, TEXTTOFRONT, HATCHTOBACK and CETRANSPARENCY at the command
     h.run({"CECOLOR", "BYBLOCK"});
     REQUIRE(h.last<SetCurrentPropsCommand>()->current.color_by_block());
 }
+
+TEST_CASE("DRAWORDER Above says the reference cannot be the object being moved") {
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {10, 0}, 1});
+    engine.submit(SelectPickCommand{{5, 0}, 1.0, false, false});
+    engine.submit(DrawOrderCommand{DrawOrderCommand::Op::Keep, 7, 0});
+    engine.submit(DrawOrderCommand{DrawOrderCommand::Op::Above, 7, 2}); // the same line as the reference
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "The reference object cannot be one of the objects being moved."; }));
+    engine.stop();
+}

@@ -3177,6 +3177,7 @@ std::span<const char* const> message_catalog() {
         QT_TRANSLATE_NOOP("Messages", "The polar tracking increment angle, in degrees."),
         QT_TRANSLATE_NOOP("Messages", "The radius FILLET uses."),
         QT_TRANSLATE_NOOP("Messages", "The radius must be greater than zero."),
+        QT_TRANSLATE_NOOP("Messages", "The reference object cannot be one of the objects being moved."),
         QT_TRANSLATE_NOOP("Messages", "The running object snaps as a bit sum (1 END, 2 MID, 4 CEN, 8 NOD, 16 QUA, 32 INT, ...)."),
         QT_TRANSLATE_NOOP("Messages", "The selected viewports do not form a rectangle."),
         QT_TRANSLATE_NOOP("Messages", "The selection has no finite extents to zoom to."),
