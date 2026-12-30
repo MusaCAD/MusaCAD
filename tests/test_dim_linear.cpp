@@ -235,6 +235,24 @@ TEST_CASE("#56 DIMLINEAR Text: the typed text, <> standing for the measurement")
     REQUIRE(ang.last<AddDimensionCommand>()->text_angle == Approx(musacad::core::kPi / 6.0));
 }
 
+TEST_CASE("#219 a space stays a space at the dimension text and CAL prompts") {
+    Harness lin;
+    lin.run({"DLI", "0,0", "100,0"});
+    REQUIRE_FALSE(lin.proc.wants_free_text()); // the placement still takes a space as Enter
+    lin.run({"T"});
+    REQUIRE(lin.proc.wants_free_text());
+    lin.run({"2x <>", "50,10"});
+    REQUIRE_FALSE(lin.proc.wants_free_text());
+
+    Harness edit;
+    edit.run({"DIMEDIT", "N"});
+    REQUIRE(edit.proc.wants_free_text());
+
+    Harness cal;
+    cal.run({"CAL"});
+    REQUIRE(cal.proc.wants_free_text());
+}
+
 TEST_CASE("#56 Enter at the first prompt selects the object; Horizontal carries to the engine") {
     Harness h;
     h.run({"DLI", ""});

@@ -89,6 +89,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - In a script run with `musacad --script`, `SPELL`, `DATALINK`, `ALIASEDIT`, `CUI`, `TOOLPALETTES` and `TOOLPALETTESCLOSE` stop the script at their own line and say they need a window. `REINIT` prints its message (#279).
 - `STATUS` shows the model space limits and `TIME` the time to the next automatic save. The timer line in `TIME` lines up with the others (#281).
 - Close the drawing is now Ctrl+F4. Ctrl+W was both that and the selection cycling toggle, and over the drawing area only the second worked (#283).
+- A space can be typed in the text of a dimension (`<> TYP`, `2x <>`) at the command line, in the dynamic input and in a script, and in the expression of `CAL`. Before, a space ended the answer (#219, #280).
 
 ## 0.12.0 - 2026-12-27
 

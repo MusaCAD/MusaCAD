@@ -766,6 +766,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return state_ == State::Text; }
     bool in_selection_phase() const override { return !done_ && select_.active(); }
     bool selection_removing() const override { return select_.removing(); }
     void selection_gesture(CommandContext& ctx) override;
@@ -1294,6 +1295,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return true; } // the expression may have spaces
 
 private:
     bool palette_;
@@ -5163,6 +5165,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return state_ == State::Text; } // the dimension text may have spaces
 
 private:
     // Two points (First -> Second) or an object (Enter at the first prompt, or the
@@ -5198,6 +5201,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return typing_; }
 
 private:
     enum class State { Select, Place } state_ = State::Select;
@@ -5221,6 +5225,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return typing_; }
 
 private:
     enum class State { Feature, End } state_ = State::Feature;
@@ -5242,6 +5247,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return typing_; }
 
 private:
     enum class State { Select, Override, Place, Jog } state_ = State::Select;
@@ -5265,6 +5271,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return typing_; }
 
 private:
     enum class State { Select, Place, Partial1, Partial2 } state_ = State::Select;
@@ -5289,6 +5296,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return state_ == State::Text; }
 
 private:
     // Select (an arc, a circle, a line, or Enter for the vertex) -> Line2 / CircleEnd, or
@@ -5323,6 +5331,7 @@ public:
     void hover(CommandContext& ctx, std::optional<core::EntityKind> kind) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return sub_ && sub_->free_text(); }
     bool in_selection_phase() const override {
         return !done_ && (sub_ ? sub_->in_selection_phase() : select_.active());
     }
