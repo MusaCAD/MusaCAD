@@ -8995,6 +8995,43 @@ void CurrentPropCommand::input(CommandContext& ctx, const std::string& text) {
         ctx.set_prompt("A,");
         return;
     case Step::LtCreatePattern: {
+        // Outside the [...] elements, every item is a number.
+        std::string bad;
+        {
+            int depth = 0;
+            bool quoted = false;
+            std::string item;
+            const auto check = [&] {
+                const std::string v = trimmed(item);
+                item.clear();
+                if (v.empty() || !bad.empty()) {
+                    return;
+                }
+                char* end = nullptr;
+                (void)std::strtod(v.c_str(), &end);
+                if (end != v.c_str() + v.size()) {
+                    bad = v;
+                }
+            };
+            for (const char ch : t) {
+                if (depth > 0 && (quoted || ch == '"')) {
+                    quoted = quoted != (ch == '"');
+                } else if (ch == '[') {
+                    ++depth;
+                } else if (ch == ']' && depth > 0) {
+                    --depth;
+                } else if (depth == 0 && ch == ',') {
+                    check();
+                } else if (depth == 0) {
+                    item += ch;
+                }
+            }
+            check();
+        }
+        if (!bad.empty()) {
+            ctx.echo("\"" + bad + "\" is not a number. Enter the dash (positive), gap (negative) and dot (0) lengths, separated by commas.");
+            return;
+        }
         const std::vector<core::LinetypeDef> parsed = core::parse_lin("*X\nA," + t + "\n");
         if (parsed.empty() || parsed.front().pattern.empty() ||
             std::all_of(parsed.front().pattern.begin(), parsed.front().pattern.end(),
@@ -9004,8 +9041,7 @@ void CurrentPropCommand::input(CommandContext& ctx, const std::string& text) {
         }
         created_.pattern = parsed.front().pattern;
         created_.texts = parsed.front().texts; // text elements typed as a .lin file has them
-        ctx.submit(core::LoadLinetypesCommand{{created_}});
-        ctx.echo("Linetype " + created_.name + " created and loaded.");
+        ctx.submit(core::LoadLinetypesCommand{{created_}}); // says "Linetype <name> loaded."
         step_ = Step::LtOption;
         ctx.set_prompt("Enter an option [?/Create/Load/Set]: ");
         return;
