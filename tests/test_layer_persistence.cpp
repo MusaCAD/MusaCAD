@@ -1,6 +1,7 @@
 // Part D: native v2 round-trips layers + per-entity overrides losslessly; v1
 // files load onto layer 0; DXF writes/reads a real LAYER table.
 
+#include "test_temp.hpp"
 #include <filesystem>
 #include <string>
 
@@ -63,7 +64,7 @@ TEST_CASE("Native v2 round-trips layers + per-entity overrides losslessly") {
     REQUIRE(a.layers.size() == 4); // 0, red, blue, locked
     REQUIRE(a.current_layer == 1);
 
-    const auto path = (std::filesystem::temp_directory_path() / "musacad_layers.musa").string();
+    const auto path = (test_temp::dir() / "musacad_layers.musa").string();
     REQUIRE(save_native(a, path).ok);
 
     Document b;

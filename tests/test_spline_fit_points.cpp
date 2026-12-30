@@ -6,6 +6,7 @@
 // fits the spline again; MOVE, ROTATE and REVERSE take them along, an edit of the control
 // vertices drops them; the drawing file and DXF keep them (AutoCAD's 11, 44, 12 and 13).
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -49,7 +50,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 
 io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / name;
+    const std::filesystem::path p = test_temp::dir() / name;
     engine.consume_snapshot();
     const std::uint64_t before = engine.snapshot().document_version;
     engine.submit(SaveDocumentCommand{p.string(), false});

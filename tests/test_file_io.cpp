@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Pranay Kiran
+#include "test_temp.hpp"
 #include <chrono>
 #include <csignal>
 #include <filesystem>
@@ -25,7 +26,7 @@ TEST_CASE("Native and DXF writers finish the file before reporting success") {
     drawing.lines.push_back({{0, 0}, {10, 20}});
     for (const bool dxf : {false, true}) {
         CAPTURE(dxf);
-        const auto path = std::filesystem::temp_directory_path() / (dxf ? "musacad_file_io.dxf" : "musacad_file_io.musa");
+        const auto path = test_temp::dir() / (dxf ? "musacad_file_io.dxf" : "musacad_file_io.musa");
         const auto saved = dxf ? io::save_dxf(drawing, path.string()) : io::save_native(drawing, path.string());
         REQUIRE(saved.ok);
         io::Document reopened;
@@ -33,7 +34,7 @@ TEST_CASE("Native and DXF writers finish the file before reporting success") {
         REQUIRE(loaded.ok);
         REQUIRE(reopened.lines == drawing.lines);
         std::filesystem::remove(path);
-        const auto directory = std::filesystem::temp_directory_path().string();
+        const auto directory = test_temp::dir().string();
         CHECK_FALSE((dxf ? io::save_dxf(drawing, directory) : io::save_native(drawing, directory)).ok);
     }
 }
@@ -79,7 +80,7 @@ TEST_CASE("A failed drawing save keeps its changes and file identity") {
 #endif
 
 TEST_CASE("DXF export preserves unsaved changes in the native drawing") {
-    const auto root = std::filesystem::temp_directory_path() /
+    const auto root = test_temp::dir() /
         ("musacad_export_state_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     std::filesystem::create_directory(root);
     struct Cleanup { std::filesystem::path path; ~Cleanup() { std::error_code e; std::filesystem::remove_all(path, e); } } cleanup{root};
@@ -130,7 +131,7 @@ std::string contents(const std::filesystem::path& path) {
 }
 
 struct Folder {
-    std::filesystem::path path = std::filesystem::temp_directory_path() /
+    std::filesystem::path path = test_temp::dir() /
         ("musacad_writer_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     Folder() { std::filesystem::create_directory(path); }
     ~Folder() {

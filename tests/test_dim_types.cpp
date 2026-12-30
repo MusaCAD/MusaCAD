@@ -5,6 +5,7 @@
 // def points (plus the one extra datum each type needs), the geometry comes from the
 // single compute_dim_geometry, and the extra datum survives the native format and DXF.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
 #include <cmath>
@@ -67,7 +68,7 @@ struct ProcHarness {
 // Saves the engine's drawing and reads it back: the one way a test can inspect the
 // dimension the engine created, and an end-to-end check of the aux datum in v23.
 io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / name;
+    const std::filesystem::path p = test_temp::dir() / name;
     { // wait for this save itself, not a "Saved" left by an earlier one
         engine.consume_snapshot();
         const std::uint64_t saved_before = engine.snapshot().document_version;
@@ -287,7 +288,7 @@ TEST_CASE("#28 DXF: ordinate dimensions round-trip with their datum axis") {
     y.line_pt = y.b;
     y.aux = 1.0;
     doc.dims = {x, y};
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_ordinate.dxf";
+    const std::filesystem::path p = test_temp::dir() / "musacad_ordinate.dxf";
     REQUIRE(io::save_dxf(doc, p.string()).ok);
     io::Document back;
     REQUIRE(io::load_dxf(p.string(), back).ok);

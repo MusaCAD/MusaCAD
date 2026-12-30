@@ -3,6 +3,7 @@
 //
 // Issue #31: GD&T feature control frames through DXF TOLERANCE, both directions.
 
+#include "test_temp.hpp"
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -33,7 +34,7 @@ TEST_CASE("#31 DXF TOLERANCE: a frame's cells, symbols, style and rotation round
     d.pos = {5, 5};
     doc.datums.push_back(d);
 
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_fcf.dxf";
+    const std::filesystem::path p = test_temp::dir() / "musacad_fcf.dxf";
     REQUIRE(io::save_dxf(doc, p.string()).ok);
     {
         std::ifstream in(p);

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Pranay Kiran
 // SAVETIME's copies of unsaved drawings, and opening them again after a crash (#168).
+#include "test_temp.hpp"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -17,7 +18,7 @@ namespace fs = std::filesystem;
 
 namespace {
 struct Root {
-    fs::path path = fs::temp_directory_path() /
+    fs::path path = test_temp::dir() /
         ("musacad_autosave_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     Root() { fs::create_directory(path); }
     ~Root() { std::error_code e; fs::remove_all(path, e); }

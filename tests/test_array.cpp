@@ -6,6 +6,7 @@
 // with ARRAYEDIT and ARRAYCLOSE. ARRAY's option-by-option flows are tested in
 // test_change_mocoro.cpp.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -679,7 +680,7 @@ TEST_CASE("ARRAY: oversized operations and previews preserve geometry and redo",
     engine.submit(SelectAllCommand{});
     REQUIRE(wait_until(engine, [](const auto& s) { return s.selection.size() == 2; }));
     const auto selection = engine.snapshot().selection;
-    const auto path = (std::filesystem::temp_directory_path() /
+    const auto path = (test_temp::dir() /
         ("musacad-array-limit-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".musa")).string();
     engine.submit(SaveDocumentCommand{path});
     REQUIRE(wait_until(engine, [](const auto& s) { return !s.dirty; }));
@@ -825,7 +826,7 @@ TEST_CASE("ARRAY: valid copies survive undo, redo, native reopen and plot", "[ar
     REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 2; }));
     engine.submit(RedoLastGroupCommand{});
     REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 12; }));
-    const auto path = (std::filesystem::temp_directory_path() /
+    const auto path = (test_temp::dir() /
         ("musacad-array-roundtrip-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".musa")).string();
     engine.submit(SaveDocumentCommand{path});
     REQUIRE(wait_until(engine, [](const auto& s) { return !s.dirty; }));
@@ -1033,7 +1034,7 @@ TEST_CASE("An associative array keeps its numbers in the file, and a changed one
     d.engine.submit(path);
     const std::size_t before = d.vertices();
     CHECK(d.engine.snapshot().status == "Path array created: 6 items along the path.");
-    const auto file = (std::filesystem::temp_directory_path() /
+    const auto file = (test_temp::dir() /
         ("musacad-associative-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".musa")).string();
     d.engine.submit(SaveDocumentCommand{file});
     REQUIRE(wait_until(d.engine, [](const auto& s) { return !s.dirty; }));

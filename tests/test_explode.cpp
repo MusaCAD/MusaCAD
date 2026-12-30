@@ -4,6 +4,7 @@
 // EXPLODE (issue #25, partial). What each compound object becomes follows AutoCAD's
 // table; simple objects are refused and counted; the whole thing is one undo group.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -207,7 +208,7 @@ TEST_CASE("#25: a block reference explodes one level into its members, transform
     doc.block_defs.push_back(bd);
     doc.inserts.push_back(io::DocInsert{"B", {100, 50}, 2.0, 2.0, kPi / 2.0, EntityProps{}});
     const std::filesystem::path path =
-        std::filesystem::temp_directory_path() / "musacad_explode_block.musa";
+        test_temp::dir() / "musacad_explode_block.musa";
     REQUIRE(io::save_native(doc, path.string()).ok);
 
     GeometryEngine engine;

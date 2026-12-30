@@ -7,6 +7,7 @@
 // and seTtings with the ordinate origin, JOIN of splines and of ends that meet, PEDIT's
 // Jointype (#41, #68, #81, #65, #49, #60, #52).
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -52,7 +53,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 
 io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / name;
+    const std::filesystem::path p = test_temp::dir() / name;
     engine.consume_snapshot();
     const std::uint64_t before = engine.snapshot().document_version;
     engine.submit(SaveDocumentCommand{p.string(), false});

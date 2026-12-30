@@ -6,6 +6,7 @@
 // dragged scale and angle; the image's corner grips keeping its proportions; -INSERT's
 // insertion-point options, opposite corner, Corner and XYZ, and its previews.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cmath>
 #include <filesystem>
@@ -87,7 +88,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 
 std::string write_bytes(const char* name, const std::vector<std::uint8_t>& b) {
-    const auto dir = std::filesystem::temp_directory_path() / "musacad_attach_scale";
+    const auto dir = test_temp::dir() / "musacad_attach_scale";
     std::filesystem::create_directories(dir);
     const std::string p = (dir / name).string();
     std::ofstream out(p, std::ios::binary);

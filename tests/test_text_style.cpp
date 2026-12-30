@@ -5,6 +5,7 @@
 // shared by drawing, picking and bounds; TEXT follows the current style; the table
 // travels through the native format and the DXF STYLE table.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
@@ -215,7 +216,7 @@ TEST_CASE("#29 engine: the style resolves on add, is published, and round-trips 
     engine.submit(SelectPickCommand{{3.2, 21.0}, 0.3, false, false});
     REQUIRE(wait_until(engine, [](const auto& s) { return s.selection.size() == 1; }));
 
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_tstyle.musa";
+    const std::filesystem::path p = test_temp::dir() / "musacad_tstyle.musa";
     { // wait for this save itself, not a "Saved" left by an earlier one
         engine.consume_snapshot();
         const std::uint64_t saved_before = engine.snapshot().document_version;
@@ -236,7 +237,7 @@ TEST_CASE("#29 engine: the style resolves on add, is published, and round-trips 
     REQUIRE(styled == 1);
     std::filesystem::remove(p);
 
-    const std::filesystem::path d = std::filesystem::temp_directory_path() / "musacad_tstyle.dxf";
+    const std::filesystem::path d = test_temp::dir() / "musacad_tstyle.dxf";
     REQUIRE(io::save_dxf(doc, d.string()).ok);
     io::Document back;
     REQUIRE(io::load_dxf(d.string(), back).ok);

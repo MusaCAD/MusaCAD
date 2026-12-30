@@ -4,6 +4,7 @@
 // ALL drawable geometry is derived by one function per entity, so the displayed, picked
 // and bounded geometry cannot diverge. These assert the derived numbers directly.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
@@ -330,7 +331,7 @@ TEST_CASE("v17 round-trips GD&T losslessly (store -> doc -> file -> doc -> store
     REQUIRE(a.fcfs.size() == 2);
     REQUIRE(a.datums.size() == 1);
 
-    const auto path = (std::filesystem::temp_directory_path() / "musacad_gdt.musa").string();
+    const auto path = (test_temp::dir() / "musacad_gdt.musa").string();
     REQUIRE(musacad::core::io::save_native(a, path).ok);
     musacad::core::io::Document b;
     REQUIRE(musacad::core::io::load_native(path, b).ok);

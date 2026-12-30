@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Pranay Kiran
+#include "test_temp.hpp"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -16,7 +17,7 @@ using namespace musacad::core;
 
 namespace {
 struct Files {
-    std::filesystem::path root = std::filesystem::temp_directory_path() /
+    std::filesystem::path root = test_temp::dir() /
         ("musacad_csv_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     Files() { std::filesystem::create_directory(root); }
     ~Files() { std::error_code error; std::filesystem::remove_all(root, error); }

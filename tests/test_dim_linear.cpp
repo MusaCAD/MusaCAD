@@ -6,6 +6,7 @@
 // it measures across, beside them it measures up -- or fixed with Horizontal, Vertical
 // or Rotated. Enter at the first prompt selects the object; Text types the text.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
 #include <cmath>
@@ -90,7 +91,7 @@ void sync(GeometryEngine& engine) {
 }
 
 io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / name;
+    const std::filesystem::path p = test_temp::dir() / name;
     { // wait for this save itself, not a "Saved" left by an earlier one
         engine.consume_snapshot();
         const std::uint64_t saved_before = engine.snapshot().document_version;
@@ -419,7 +420,7 @@ TEST_CASE("#56 DXF 50: the angle out and back; a dimension without one keeps the
     legacy.aux = 0.0; // the axis they differ most on: vertical
     legacy.line_pt = {40, 25};
     doc.dims = {across, rotated, legacy};
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_dim_linear.dxf";
+    const std::filesystem::path p = test_temp::dir() / "musacad_dim_linear.dxf";
     REQUIRE(io::save_dxf(doc, p.string()).ok);
     io::Document back;
     REQUIRE(io::load_dxf(p.string(), back).ok);
@@ -429,7 +430,7 @@ TEST_CASE("#56 DXF 50: the angle out and back; a dimension without one keeps the
     REQUIRE(back.dims[2].aux == Approx(kHalfPi)); // written as the 90 it was drawn at
 
     // A rotated DIMENSION from elsewhere with no 50 is horizontal, DXF's default angle.
-    const std::filesystem::path q = std::filesystem::temp_directory_path() / "musacad_dim_linear_no50.dxf";
+    const std::filesystem::path q = test_temp::dir() / "musacad_dim_linear_no50.dxf";
     {
         std::FILE* f = std::fopen(q.string().c_str(), "wb");
         REQUIRE(f != nullptr);

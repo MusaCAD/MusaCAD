@@ -5,6 +5,7 @@
 // entity's editing machinery (it was capture-less before: moving one produced an empty
 // line), DXF in both directions, and the command's Fit/CV/Knots/Degree/Undo/Close paths.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cmath>
 #include <filesystem>
@@ -150,7 +151,7 @@ TEST_CASE("#23 SPLINE DXF: export writes our knots; import keeps a uniform splin
     store.add_spline(std::vector<Vec2>{{0, 0}, {10, 20}, {20, -20}, {30, 0}, {40, 5}}, 3);
     io::Document doc = io::document_from_store(store);
     REQUIRE(doc.splines.size() == 1);
-    const std::filesystem::path d = std::filesystem::temp_directory_path() / "musacad_spline.dxf";
+    const std::filesystem::path d = test_temp::dir() / "musacad_spline.dxf";
     REQUIRE(io::save_dxf(doc, d.string()).ok);
     io::Document back;
     REQUIRE(io::load_dxf(d.string(), back).ok);
@@ -167,7 +168,7 @@ TEST_CASE("#23 SPLINE DXF: export writes our knots; import keeps a uniform splin
             "11\n0.0\n21\n0.0\n31\n0.0\n11\n10.0\n21\n8.0\n31\n0.0\n"
             "11\n20.0\n21\n-3.0\n31\n0.0\n11\n30.0\n21\n0.0\n31\n0.0\n"
             "0\nENDSEC\n0\nEOF\n";
-        const std::filesystem::path f = std::filesystem::temp_directory_path() / "musacad_fit.dxf";
+        const std::filesystem::path f = test_temp::dir() / "musacad_fit.dxf";
         {
             std::ofstream out(f);
             out << dxf;
@@ -187,7 +188,7 @@ TEST_CASE("#23 SPLINE DXF: export writes our knots; import keeps a uniform splin
             "10\n0.0\n20\n0.0\n30\n0.0\n10\n1.0\n20\n2.0\n30\n0.0\n"
             "10\n3.0\n20\n2.0\n30\n0.0\n10\n4.0\n20\n0.0\n30\n0.0\n"
             "0\nENDSEC\n0\nEOF\n";
-        const std::filesystem::path f = std::filesystem::temp_directory_path() / "musacad_nonuni.dxf";
+        const std::filesystem::path f = test_temp::dir() / "musacad_nonuni.dxf";
         {
             std::ofstream out(f);
             out << dxf;

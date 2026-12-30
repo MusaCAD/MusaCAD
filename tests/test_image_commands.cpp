@@ -5,6 +5,7 @@
 // the size limit, pixel-size placement), the renderer-facing definition table in the
 // snapshot, rectangular clipping, and the command flows.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -79,7 +80,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
     return pred(e.snapshot());
 }
 std::filesystem::path temp_dir() {
-    const auto dir = std::filesystem::temp_directory_path() / "musacad_image_tests";
+    const auto dir = test_temp::dir() / "musacad_image_tests";
     std::filesystem::create_directories(dir);
     return dir;
 }

@@ -3,6 +3,7 @@
 
 // Parametric constraints (#70): the solver, the expressions, and what they do in a drawing.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
@@ -205,7 +206,7 @@ struct Drawing {
     GeometryEngine engine;
     Lines out;
     musacad::command::CommandProcessor proc{[this](Command c) { engine.submit(std::move(c)); }, nullptr, out};
-    std::filesystem::path file = std::filesystem::temp_directory_path() / ("musa_constraints_" + std::to_string(reinterpret_cast<std::uintptr_t>(this)) + ".musa");
+    std::filesystem::path file = test_temp::dir() / ("musa_constraints_" + std::to_string(reinterpret_cast<std::uintptr_t>(this)) + ".musa");
 
     Drawing() {
         engine.start();
@@ -830,7 +831,7 @@ TEST_CASE("DXF: the file is well formed for other programs: every handle once, e
 }
 
 TEST_CASE("DXF: constraints made here still keep a drawing after it goes through a DXF file") {
-    const std::filesystem::path file = std::filesystem::temp_directory_path() / "musa_constraints_roundtrip.dxf";
+    const std::filesystem::path file = test_temp::dir() / "musa_constraints_roundtrip.dxf";
     {
         Drawing d;
         d.run({"LINE", "0,0", "100,0", ""});

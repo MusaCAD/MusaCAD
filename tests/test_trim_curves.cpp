@@ -6,6 +6,7 @@
 // a polyline's arc end, parallel lines filleted with a half circle -- and TRIM / EXTEND's
 // hover preview of the part that would go or be added.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
 #include <cmath>
@@ -46,7 +47,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 
 /// The engine's drawing saved and read back: how a test sees what it made.
 io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / name;
+    const std::filesystem::path p = test_temp::dir() / name;
     { // wait for this save itself, not a "Saved" left by an earlier one
         engine.consume_snapshot();
         const std::uint64_t saved_before = engine.snapshot().document_version;

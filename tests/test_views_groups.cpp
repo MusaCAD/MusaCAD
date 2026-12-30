@@ -3,6 +3,7 @@
 //
 // Issue #33: DONUT, named views (VIEW) and groups (GROUP / UNGROUP / PICKSTYLE).
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
 #include <cmath>
@@ -183,7 +184,7 @@ TEST_CASE("#33 named views live in the drawing: engine table, snapshot, and the 
     REQUIRE(wait_until(engine, [](const auto& s) {
         return s.named_views.size() == 1 && s.named_views[0].scale == Approx(5.0);
     }));
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_views.musa";
+    const std::filesystem::path p = test_temp::dir() / "musacad_views.musa";
     { // wait for this save itself, not a "Saved" left by an earlier one
         engine.consume_snapshot();
         const std::uint64_t saved_before = engine.snapshot().document_version;
@@ -231,7 +232,7 @@ TEST_CASE("#33 GROUP: picking a member selects the group; PICKSTYLE 0 and UNGROU
     engine.submit(SetPickStyleCommand{true});
 
     // The group survives save and open (members re-resolved by kind and order).
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_groups.musa";
+    const std::filesystem::path p = test_temp::dir() / "musacad_groups.musa";
     { // wait for this save itself, not a "Saved" left by an earlier one
         engine.consume_snapshot();
         const std::uint64_t saved_before = engine.snapshot().document_version;

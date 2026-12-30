@@ -5,6 +5,7 @@
 // measurement); #21 lets the author move the label. Neither can make the geometry lie
 // silently -- the measurement stays computed and inspectable in both cases.
 
+#include "test_temp.hpp"
 #include <cmath>
 #include <filesystem>
 #include <string>
@@ -307,7 +308,7 @@ TEST_CASE("#20/#21: v19 round-trips the override and the offset; v18 loads witho
     const musacad::core::io::Document a = musacad::core::io::document_from_store(s);
     REQUIRE(a.format_version == musacad::core::io::kFormatVersion);
     const auto path =
-        (std::filesystem::temp_directory_path() / "musacad_dimtext.musa").string();
+        (test_temp::dir() / "musacad_dimtext.musa").string();
     REQUIRE(musacad::core::io::save_native(a, path).ok);
     musacad::core::io::Document b;
     REQUIRE(musacad::core::io::load_native(path, b).ok);

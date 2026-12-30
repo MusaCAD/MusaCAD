@@ -4,6 +4,7 @@
 // XREF (#25): an attached drawing is a block that follows its file -- attach with its own
 // blocks carried along, reload after the file changes, detach, the file forms, the command.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -80,7 +81,7 @@ int segments_near(const RenderSnapshot& s, Vec2 a, Vec2 b, double tol = 1e-6) {
     return n;
 }
 std::filesystem::path temp_dir() {
-    const auto dir = std::filesystem::temp_directory_path() / "musacad_xref_tests";
+    const auto dir = test_temp::dir() / "musacad_xref_tests";
     std::filesystem::create_directories(dir);
     return dir;
 }
@@ -408,7 +409,7 @@ TEST_CASE("attribute values of references inside blocks go with the block, to ot
     populate_store(store, part);
     CHECK(value_in(document_from_store(store), "SHEET") == "A-101");
 
-    const std::string dir = (std::filesystem::temp_directory_path() / "musacad_nested_attributes").string();
+    const std::string dir = (test_temp::dir() / "musacad_nested_attributes").string();
     std::filesystem::create_directories(dir);
     REQUIRE(save_native(part, dir + "/part.musa").ok);
     GeometryEngine engine;

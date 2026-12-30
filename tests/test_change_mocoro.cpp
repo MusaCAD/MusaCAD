@@ -4,6 +4,7 @@
 // CHANGE and HATCHEDIT (#55), MOCORO, FLATTEN, TCOUNT, TEXTFIT, GATTE and VPSCALE (#77), -MTEXT (#43),
 // DIMINSPECT (#60), TABLESTYLE (#44), GRADIENT (#41).
 
+#include "test_temp.hpp"
 #include <cctype>
 #include <algorithm>
 #include <chrono>
@@ -59,7 +60,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 
 io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / name;
+    const std::filesystem::path p = test_temp::dir() / name;
     engine.consume_snapshot();
     const std::uint64_t before = engine.snapshot().document_version;
     engine.submit(SaveDocumentCommand{p.string(), false});
@@ -843,7 +844,7 @@ TEST_CASE("HATCH seTtings User defined: the angle, the spacing and Double") {
 }
 
 TEST_CASE("DIMEX writes dimension styles to a file and DIMIM takes them in, keeping or overwriting") {
-    const std::string path = (std::filesystem::temp_directory_path() / "musacad_dimex_test.dim").string();
+    const std::string path = (test_temp::dir() / "musacad_dimex_test.dim").string();
     {
         GeometryEngine engine;
         engine.start();
@@ -1234,7 +1235,7 @@ TEST_CASE("DATAEXTRACTION counts block references by name and attribute values, 
         ins.attribs = {sizes[i]};
         engine.submit(ins);
     }
-    const std::string path = (std::filesystem::temp_directory_path() / "musacad_extract.csv").string();
+    const std::string path = (test_temp::dir() / "musacad_extract.csv").string();
     engine.submit(DataExtractCommand{true, path, Vec2{0, -50}, 10});
     REQUIRE(wait_until(engine, [&](const auto& s) { return s.status == "2 rows extracted to " + path + ", and into a table."; }));
     std::ifstream f(path, std::ios::binary); // as written: text mode on Windows drops the \r
@@ -1565,7 +1566,7 @@ TEST_CASE("BASE asks for the base point; INSERT takes a drawing file in place of
 
 TEST_CASE("INSBASE is kept in the drawing and in DXF, and a drawing inserted as a block sits on it") {
     namespace fs = std::filesystem;
-    const std::string part = (fs::temp_directory_path() / "musacad_part_insbase.musa").string();
+    const std::string part = (test_temp::dir() / "musacad_part_insbase.musa").string();
     {
         GeometryEngine engine;
         engine.start();
@@ -1581,7 +1582,7 @@ TEST_CASE("INSBASE is kept in the drawing and in DXF, and a drawing inserted as 
     io::Document saved;
     REQUIRE(io::load_native(part, saved).ok);
     REQUIRE(saved.insbase == Vec2{10, 10});
-    const std::string dxf = (fs::temp_directory_path() / "musacad_insbase.dxf").string();
+    const std::string dxf = (test_temp::dir() / "musacad_insbase.dxf").string();
     REQUIRE(io::save_dxf(saved, dxf).ok);
     io::Document back;
     REQUIRE(io::load_dxf(dxf, back).ok);
@@ -1620,7 +1621,7 @@ TEST_CASE("TEXTSIZE sets the height TEXT offers") {
 
 TEST_CASE("A table from a CSV data link, read again and written back by DATALINKUPDATE") {
     namespace fs = std::filesystem;
-    const std::string csv = (fs::temp_directory_path() / "musacad_link.csv").string();
+    const std::string csv = (test_temp::dir() / "musacad_link.csv").string();
     {
         std::ofstream f(csv, std::ios::binary);
         f << "Tag,Qty\r\nM8 bolt,\"1,200\"\r\n\"Say \"\"hi\"\"\",3\r\n";
@@ -1801,7 +1802,7 @@ TEST_CASE("A block's units scale its inserts, and travel with it in the drawing 
     REQUIRE(io::parse_native(native, back).ok);
     REQUIRE(back.block_defs.size() == 1);
     REQUIRE(back.block_defs[0].units == 4);
-    const std::string dxf = (std::filesystem::temp_directory_path() / "musacad_block_units.dxf").string();
+    const std::string dxf = (test_temp::dir() / "musacad_block_units.dxf").string();
     REQUIRE(io::save_dxf(doc, dxf).ok);
     io::Document dback;
     REQUIRE(io::load_dxf(dxf, dback).ok);
@@ -1817,7 +1818,7 @@ TEST_CASE("A block's units scale its inserts, and travel with it in the drawing 
     io::Document host;
     host.display_units.insunits = 1; // inches
     host.block_defs.push_back(b);
-    const std::string hp = (std::filesystem::temp_directory_path() / "musacad_block_units_host.musa").string();
+    const std::string hp = (test_temp::dir() / "musacad_block_units_host.musa").string();
     REQUIRE(io::save_native(host, hp).ok);
     engine.submit(OpenDocumentCommand{hp});
     engine.submit(InsertBlockCommand{"MM_PART", {0, 0}, 2.0, 2.0, 0.0, 1, {}});
@@ -1889,7 +1890,7 @@ TEST_CASE("MPEDIT starts at PEDIT's Multiple; DIMREASSOC takes dimension text ov
 
 TEST_CASE("ATTOUT writes attribute values to a tab-separated file; ATTIN reads them back") {
     namespace fs = std::filesystem;
-    const std::string path = (fs::temp_directory_path() / "musacad_attout.txt").string();
+    const std::string path = (test_temp::dir() / "musacad_attout.txt").string();
     GeometryEngine engine;
     engine.start();
     // A block with two attributes, and a reference of it.
@@ -1909,7 +1910,7 @@ TEST_CASE("ATTOUT writes attribute values to a tab-separated file; ATTIN reads t
     ins.block_name = "TAGBOX";
     ins.attribs = {io::DocAttrib{"NUM", "7"}, io::DocAttrib{"NOTE", "old"}};
     doc.inserts.push_back(ins);
-    const std::string dp = (fs::temp_directory_path() / "musacad_attout_src.musa").string();
+    const std::string dp = (test_temp::dir() / "musacad_attout_src.musa").string();
     REQUIRE(io::save_native(doc, dp).ok);
     engine.submit(OpenDocumentCommand{dp});
     engine.submit(SelectAllCommand{});
@@ -1947,7 +1948,7 @@ TEST_CASE("ATTOUT writes attribute values to a tab-separated file; ATTIN reads t
     }
     engine.submit(AttInCommand{path, 4});
     REQUIRE(dump(engine, "musacad_attin_2.musa").inserts[0].attribs[1].value == "later");
-    const std::string saved = (fs::temp_directory_path() / "musacad_attin_saved.musa").string();
+    const std::string saved = (test_temp::dir() / "musacad_attin_saved.musa").string();
     engine.submit(SaveDocumentCommand{saved, false});
     engine.submit(OpenDocumentCommand{saved});
     {
@@ -1978,7 +1979,7 @@ TEST_CASE("XLIST says what an object inside a block reference is, and its proper
     ins.block_name = "PLATE";
     ins.pos = {100, 100};
     doc.inserts.push_back(ins);
-    const std::string dp = (fs::temp_directory_path() / "musacad_xlist.musa").string();
+    const std::string dp = (test_temp::dir() / "musacad_xlist.musa").string();
     REQUIRE(io::save_native(doc, dp).ok);
     GeometryEngine engine;
     engine.start();
@@ -2192,7 +2193,7 @@ TEST_CASE("A feature control frame's second row and datum identifier stand under
     io::DocFcf d;
     d.cells = cells;
     doc.fcfs.push_back(d);
-    const std::string path = (std::filesystem::temp_directory_path() / "musacad_fcf_rows.dxf").string();
+    const std::string path = (test_temp::dir() / "musacad_fcf_rows.dxf").string();
     REQUIRE(io::save_dxf(doc, path).ok);
     io::Document back;
     REQUIRE(io::load_dxf(path, back).ok);
@@ -2238,7 +2239,7 @@ TEST_CASE("The Block Editor: a block's objects to edit, the rest hidden; BCLOSE 
     ins.pos = {100, 100};
     doc.inserts.push_back(ins);
     doc.circles.push_back(io::DocCircle{{50, 50}, 3.0, {}});
-    const std::string dp = (fs::temp_directory_path() / "musacad_bedit.musa").string();
+    const std::string dp = (test_temp::dir() / "musacad_bedit.musa").string();
     REQUIRE(io::save_native(doc, dp).ok);
     GeometryEngine engine;
     engine.start();
@@ -2324,7 +2325,7 @@ TEST_CASE("A hatch pattern Musa CAD does not have comes with the drawing, from D
     h.pattern_scale = 2.0;
     h.pattern_angle = 0.5235987755982988; // 30 degrees
     doc.hatches.push_back(h);
-    const std::string path = (std::filesystem::temp_directory_path() / "musacad_custom_pat.dxf").string();
+    const std::string path = (test_temp::dir() / "musacad_custom_pat.dxf").string();
     REQUIRE(io::save_dxf(doc, path).ok);
     io::Document back;
     REQUIRE(io::load_dxf(path, back).ok);
@@ -3089,7 +3090,7 @@ TEST_CASE("Command line: -LAYERSTATE's Import and EXport name the file") {
 
 TEST_CASE("HATCH finds a pattern it does not have in a .pat file on the support path and brings it in") {
     namespace fs = std::filesystem;
-    const fs::path dir = fs::temp_directory_path() / "musacad_pat_support";
+    const fs::path dir = test_temp::dir() / "musacad_pat_support";
     fs::create_directories(dir);
     {
         std::ofstream f(dir / "mine.PAT", std::ios::binary);
@@ -3321,7 +3322,7 @@ TEST_CASE("BLOCKREPLACE makes every reference of one block a reference of anothe
     in.rotation = 0.5;
     in.attribs = {io::DocAttrib{"NUM", "42"}};
     doc.inserts = {in};
-    const std::string dp = (fs::temp_directory_path() / "musacad_blockreplace_in.musa").string();
+    const std::string dp = (test_temp::dir() / "musacad_blockreplace_in.musa").string();
     REQUIRE(io::save_native(doc, dp).ok);
     GeometryEngine engine;
     engine.start();
@@ -3361,7 +3362,7 @@ TEST_CASE("A block redefined with its attributes in another order keeps each ref
     in.block_name = "TAG2";
     in.attribs = {io::DocAttrib{"A", "one"}, io::DocAttrib{"B", "two"}};
     doc.inserts = {in};
-    const std::string dp = (fs::temp_directory_path() / "musacad_redefine_tags.musa").string();
+    const std::string dp = (test_temp::dir() / "musacad_redefine_tags.musa").string();
     REQUIRE(io::save_native(doc, dp).ok);
     GeometryEngine engine;
     engine.start();
@@ -3949,7 +3950,7 @@ TEST_CASE("TABLEEXPORT writes a table's cells as CSV") {
     tc.pos = {0.0, 100.0};
     tc.group = 1;
     engine.submit(tc);
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_tableexport.csv";
+    const std::filesystem::path p = test_temp::dir() / "musacad_tableexport.csv";
     engine.submit(TableExportCommand{{20, 100}, 0.5, p.string()});
     REQUIRE(wait_until(engine, [](const auto& s) { return s.status.rfind("Table exported to ", 0) == 0; }));
     std::ifstream in(p, std::ios::binary);
@@ -4151,7 +4152,7 @@ TEST_CASE("Data links to a sheet of a workbook and to a range of cells") {
     REQUIRE(rows.size() == 4);
     REQUIRE_FALSE(io::parse_xlsx(wb, rows, error, "Prices"));
     REQUIRE(error == "the workbook has no sheet \"Prices\"");
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_link_sheets.xlsx";
+    const std::filesystem::path p = test_temp::dir() / "musacad_link_sheets.xlsx";
     {
         std::ofstream out(p, std::ios::binary);
         out.write(wb.data(), static_cast<std::streamsize>(wb.size()));

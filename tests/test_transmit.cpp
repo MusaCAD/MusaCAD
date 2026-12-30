@@ -4,6 +4,7 @@
 // ETRANSMIT (#177): a drawing, its nested reference, an image and a data link come out of the
 // package open and complete, wherever it is put; the originals are not touched.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
@@ -56,7 +57,7 @@ struct Project {
     Project() {
         // A folder of its own: CTest runs the cases of this file side by side.
         static int made = 0;
-        root = fs::temp_directory_path() /
+        root = test_temp::dir() /
                ("musacad_transmit_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) +
                 "_" + std::to_string(++made));
         std::error_code ec;

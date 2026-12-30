@@ -6,6 +6,7 @@
 // Extents and the spatial grid), yet still pickable and window-selectable, and clipped
 // to the view at render time. Plus the ordinary edit/persist machinery.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -184,7 +185,7 @@ TEST_CASE("#23: XLINE and RAY round-trip through the native format") {
     io::Document doc = io::document_from_store(store);
     REQUIRE(doc.xlines.size() == 2);
     const std::filesystem::path p =
-        std::filesystem::temp_directory_path() / "musacad_xline_rt.musa";
+        test_temp::dir() / "musacad_xline_rt.musa";
     REQUIRE(io::save_native(doc, p.string()).ok);
     io::Document back;
     REQUIRE(io::load_native(p.string(), back).ok);
@@ -201,7 +202,7 @@ TEST_CASE("#23: XLINE and RAY round-trip through DXF") {
     store.add_xline({5, 6}, {1, 0}, false);
     store.add_xline({7, 8}, {0, 1}, true);
     io::Document doc = io::document_from_store(store);
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_xline.dxf";
+    const std::filesystem::path p = test_temp::dir() / "musacad_xline.dxf";
     REQUIRE(io::save_dxf(doc, p.string()).ok);
     io::Document back;
     REQUIRE(io::load_dxf(p.string(), back).ok);

@@ -4,6 +4,7 @@
 // Express Tools on layouts (#77): ALIGNSPACE, a viewport panned and scaled so points of the
 // model fall on points of the sheet; LAYOUTMERGE, layouts made one.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -45,7 +46,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 
 io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / name;
+    const std::filesystem::path p = test_temp::dir() / name;
     std::filesystem::remove(p);
     engine.consume_snapshot();
     const std::uint64_t before = engine.snapshot().document_version;
@@ -284,7 +285,7 @@ TEST_CASE("#77 RTEXT's fields: a DIESEL expression's value, and a file's text re
     REQUIRE(text::expand_fields("%<\\AcDiesel $(substr,ABCDEF,2,3)>%") == "BCD");
     REQUIRE(text::expand_fields("%<\\AcDiesel $(nosuch,1)>%") == "$(nosuch,?" "?)");
 
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_rtext.txt";
+    const std::filesystem::path p = test_temp::dir() / "musacad_rtext.txt";
     {
         std::ofstream(p) << "REV A\r\nCHECKED\r\n";
     }

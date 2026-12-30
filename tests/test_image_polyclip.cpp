@@ -4,6 +4,7 @@
 // IMAGECLIP polygonal boundaries (#10): the store's polygon, the derived triangles and
 // outline, picking inside the polygon, the native form, and the command's point loop.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cmath>
 #include <filesystem>
@@ -82,7 +83,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
     return pred(e.snapshot());
 }
 std::string temp_image() {
-    const auto dir = std::filesystem::temp_directory_path() / "musacad_polyclip_tests";
+    const auto dir = test_temp::dir() / "musacad_polyclip_tests";
     std::filesystem::create_directories(dir);
     const std::string p = (dir / "pic.png").string();
     std::ofstream(p) << "not really a png";

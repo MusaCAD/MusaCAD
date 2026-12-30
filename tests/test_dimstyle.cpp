@@ -5,6 +5,7 @@
 // primary units a style writes its values with (decimal separator, zero suppression),
 // -DIMSTYLE Save / Restore / STatus / ?, and the dimension variables (DIMTXT ...).
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
@@ -177,7 +178,7 @@ TEST_CASE("Dimension styles and the current one survive .musa and DXF") {
     io::Document doc;
     doc.dimstyles = {DimStyle{"Standard"}, iso()};
     doc.current_dimstyle = 1;
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_dimstyle.musa";
+    const std::filesystem::path p = test_temp::dir() / "musacad_dimstyle.musa";
     REQUIRE(io::save_native(doc, p.string()).ok);
     io::Document back;
     REQUIRE(io::load_native(p.string(), back).ok);
@@ -185,7 +186,7 @@ TEST_CASE("Dimension styles and the current one survive .musa and DXF") {
     REQUIRE(back.dimstyles[1] == iso());
     REQUIRE(back.current_dimstyle == 1);
 
-    const std::filesystem::path q = std::filesystem::temp_directory_path() / "musacad_dimstyle.dxf";
+    const std::filesystem::path q = test_temp::dir() / "musacad_dimstyle.dxf";
     REQUIRE(io::save_dxf(doc, q.string()).ok);
     io::Document dx;
     REQUIRE(io::load_dxf(q.string(), dx).ok);

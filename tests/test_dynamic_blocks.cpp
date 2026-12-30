@@ -4,6 +4,7 @@
 // Dynamic blocks (#75): parameters and actions, visibility states, the references' own values,
 // their grips and properties, and the commands of the Block Editor.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <filesystem>
 #include <cmath>
@@ -357,7 +358,7 @@ TEST_CASE("A new reference shows the first visibility state", "[dynamic-block]")
     b.dynamic.parameters = {v};
     GeometryStore store;
     store.add_block(b);
-    const std::string path = (fs::temp_directory_path() / "musacad_gate.musa").string();
+    const std::string path = (test_temp::dir() / "musacad_gate.musa").string();
     REQUIRE(io::save_native(io::document_from_store(store), path).ok);
 
     Desk d;

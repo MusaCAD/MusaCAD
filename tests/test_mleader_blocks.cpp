@@ -5,6 +5,7 @@
 // tag blocks or the drawing's own, the attribute values asked -- drawn, kept in the drawing
 // and in DXF, exploded into references; MLEADERCOLLECT making several one.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <filesystem>
 #include <string>
@@ -43,7 +44,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 
 io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / name;
+    const std::filesystem::path p = test_temp::dir() / name;
     std::filesystem::remove(p);
     engine.consume_snapshot();
     const std::uint64_t before = engine.snapshot().document_version;

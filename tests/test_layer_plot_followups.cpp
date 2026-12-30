@@ -6,6 +6,7 @@
 // Multiple's Undo, FILLET joining wide polylines, EXTEND of an elliptical arc to an
 // edge's extension.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -46,7 +47,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 
 io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / name;
+    const std::filesystem::path p = test_temp::dir() / name;
     engine.consume_snapshot();
     const std::uint64_t before = engine.snapshot().document_version;
     engine.submit(SaveDocumentCommand{p.string(), false});

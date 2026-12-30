@@ -1,6 +1,7 @@
 // Native .musa format: lossless round-trip of every entity family, and
 // fail-safe handling of malformed input.
 
+#include "test_temp.hpp"
 #include <cmath>
 #include <filesystem>
 #include <sstream>
@@ -89,7 +90,7 @@ TEST_CASE("Native round-trip through the store: save -> clear -> load -> store m
     const Document doc1 = document_from_store(original);
 
     const auto path =
-        (std::filesystem::temp_directory_path() / "musacad_roundtrip.musa").string();
+        (test_temp::dir() / "musacad_roundtrip.musa").string();
     REQUIRE(save_native(doc1, path).ok);
 
     GeometryStore loaded; // a fresh, empty store
