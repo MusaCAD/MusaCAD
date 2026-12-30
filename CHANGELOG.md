@@ -127,6 +127,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Enter in the Search commands box starts a command once, not twice.
 - In a script, a typed point on a construction line or a ray picks it, so OFFSET, ERASE and the
   other commands work on a drawing that holds only those (#222).
+- RENAME refuses a name that another entry has in a different case, such as `b2` beside `B2`, and
+  a name with a character other programs cannot read, such as `<` or `|` (#216).
 
 ## 0.12.0 - 2026-12-27
 

@@ -23542,8 +23542,37 @@ void GeometryEngine::apply_one(const Command& command) {
             if constexpr (std::is_same_v<T, RenameObjectCommand>) {
                 static constexpr const char* kWhat[6] = {"Block", "Dimension style", "Layer", "Text style",
                                                          "Table style", "View"};
-                const bool ok = rename_entry(c.kind, c.from, c.to);
                 const std::string what = kWhat[static_cast<int>(c.kind)];
+                // Names are told apart without case, as in AutoCAD, and these characters would make
+                // a drawing other programs cannot read.
+                if (c.to.find_first_of("<>/\\\":;?*|,=`") != std::string::npos) {
+                    report("\"" + c.to + "\" cannot be a name: it may not contain < > / \\ \" : ; ? * | , = or `.");
+                    return;
+                }
+                const auto same = [](std::string_view a, std::string_view b) {
+                    return a.size() == b.size() && std::equal(a.begin(), a.end(), b.begin(), [](char x, char y) {
+                               return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
+                           });
+                };
+                const auto taken_by_another = [&](const auto& entries) {
+                    return std::any_of(entries.begin(), entries.end(), [&](const auto& e) {
+                        return same(e.name, c.to) && !same(e.name, c.from);
+                    });
+                };
+                bool taken = false;
+                switch (c.kind) {
+                case RenameObjectCommand::Kind::Block: taken = taken_by_another(store_.blocks()); break;
+                case RenameObjectCommand::Kind::DimStyle: taken = taken_by_another(store_.dimstyles()); break;
+                case RenameObjectCommand::Kind::Layer: taken = taken_by_another(store_.layers()); break;
+                case RenameObjectCommand::Kind::TextStyle: taken = taken_by_another(store_.text_styles()); break;
+                case RenameObjectCommand::Kind::TableStyle: taken = taken_by_another(store_.table_styles()); break;
+                case RenameObjectCommand::Kind::View: taken = taken_by_another(store_.named_views()); break;
+                }
+                if (taken) {
+                    report(what + " \"" + c.from + "\" was not renamed: \"" + c.to + "\" is taken (names do not depend on case).");
+                    return;
+                }
+                const bool ok = rename_entry(c.kind, c.from, c.to);
                 if (ok) {
                     dirty_ = true;
                     geom_dirty_ = true;
