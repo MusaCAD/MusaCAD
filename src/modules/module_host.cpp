@@ -1249,6 +1249,30 @@ int host_set_layer(lua_State* L) {
     return 0;
 }
 
+/// The layers of the drawing, in the order of its list: name, color (0xRRGGBB), linetype, lineweight (mm),
+/// on, frozen, locked, plot, description, and which one is current.
+int host_layers(lua_State* L) {
+    const core::GeometryStore& s = doc_at(L, 1)->store;
+    lua_createtable(L, static_cast<int>(s.layers().size()), 0);
+    lua_Integer n = 0;
+    for (std::size_t i = 0; i < s.layers().size(); ++i) {
+        const core::Layer& l = s.layers()[i];
+        lua_createtable(L, 0, 10);
+        set_text(L, "name", l.name);
+        set_number(L, "color", (static_cast<double>(l.color.r) * 256.0 + l.color.g) * 256.0 + l.color.b);
+        set_text(L, "linetype", s.linetype_name(l.linetype));
+        set_number(L, "lineweight", l.lineweight / 100.0);
+        for (const auto& [key, value] : {std::pair{"on", l.on}, {"frozen", l.frozen}, {"locked", l.locked}, {"plot", l.plot},
+                                         {"current", i == s.current_layer()}}) {
+            lua_pushboolean(L, value ? 1 : 0);
+            lua_setfield(L, -2, key);
+        }
+        set_text(L, "description", l.description);
+        lua_rawseti(L, -2, ++n);
+    }
+    return 1;
+}
+
 /// A copy of the open drawing as it is now, or an error in the script.
 std::shared_ptr<const core::GeometryStore> open_copy(lua_State* L, Run& run) {
     std::uint64_t document = 0;
@@ -1670,7 +1694,7 @@ constexpr luaL_Reg kHost[] = {
     {"reference", host_reference}, {"block_counts", host_block_counts}, {"block_name", host_block_name}, {"space", host_space}, {"add_attribute", host_add_attribute},
     {"geometry", host_geometry}, {"nearest", host_nearest}, {"add_hatch", host_add_hatch}, {"add_dimension", host_add_dimension},
     {"set_dimension", host_set_dimension}, {"set_lineweight", host_set_lineweight}, {"lineweight", host_lineweight},
-    {"add_text", host_add_text}, {"add_xline", host_add_xline}, {"add_ordinate", host_add_ordinate}, {"add_hatch_at", host_add_hatch_at}, {"set_layer_options", host_set_layer}, {"area_at", host_area_at},
+    {"add_text", host_add_text}, {"add_xline", host_add_xline}, {"add_ordinate", host_add_ordinate}, {"add_hatch_at", host_add_hatch_at}, {"set_layer_options", host_set_layer}, {"layers", host_layers}, {"area_at", host_area_at},
     {"units", host_units}, {"dimension_style", host_dimension_style}, {"set_reference", host_set_reference},
     {nullptr, nullptr},
 };

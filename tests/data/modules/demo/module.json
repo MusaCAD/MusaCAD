@@ -29,6 +29,7 @@
     {"name": "DEMOUNITS", "description": "Reads the units and the dimension style."},
     {"name": "DEMOHATCHAT", "description": "Hatches the area round a point."},
     {"name": "DEMOLAYER", "description": "Draws on layers with properties."},
+    {"name": "DEMOLAYERS", "description": "Lists the layers."},
     {"name": "DEMOAREA", "description": "Reads the area round a point."},
     {"name": "DEMOHATCHLOOPS", "description": "Reads the loops of the hatches."},
     {"name": "DEMOPICK", "description": "Takes several objects."},
