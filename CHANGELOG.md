@@ -111,6 +111,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - An ellipse keeps its own linetype scale (`CELTSCALE`) when the drawing is saved, so its dashes
   follow it when it is opened or plotted (#250).
 - `AREA` by points measures a clockwise arc right, also the tangent arc (#213).
+- `MEASUREGEOM` Angle measures a circle (the picked point and a second one on it) and takes
+  Enter for `<specify vertex>`, then the vertex and two points (#214).
 
 ## 0.12.0 - 2026-12-27
 

@@ -203,6 +203,14 @@ TEST_CASE("#63 LIST gathers a set; MEASUREGEOM's options; MASSPROP, TIME, STATUS
     h.proc.submit_line("2,2");
     REQUIRE(h.last<MeasureQueryCommand>()->what == 1);
     REQUIRE(h.last<MeasureQueryCommand>()->at2 == Vec2{2, 2});
+    h.proc.submit_line("A"); // #214: Enter for <specify vertex>, then the vertex and two points
+    h.proc.submit_line("");
+    REQUIRE(h.out.prompt == "Specify angle vertex: ");
+    h.proc.submit_line("0,0");
+    h.proc.submit_line("5,0");
+    h.proc.submit_line("0,5");
+    REQUIRE(h.last<MeasureQueryCommand>()->what == 3);
+    REQUIRE(h.last<MeasureQueryCommand>()->at3 == Vec2{0, 5});
     h.proc.submit_line("D");
     h.proc.submit_line("0,0");
     h.proc.submit_line("0,7");
@@ -353,6 +361,22 @@ TEST_CASE("#63 engine: AREA's totals and open objects, LIST's block, MEASUREGEOM
     e.submit(arc_ang);
     REQUIRE(settle(e, seen));
     REQUIRE(e.snapshot().status == "Angle = 180");
+    MeasureQueryCommand circ_ang; // #214: the picked point and a second one on the circle
+    circ_ang.at = {60, 50};
+    circ_ang.at2 = {50, 60};
+    circ_ang.pick_radius = 2.0;
+    circ_ang.what = 1;
+    e.submit(circ_ang);
+    REQUIRE(settle(e, seen));
+    REQUIRE(e.snapshot().status == "Angle = 90");
+    MeasureQueryCommand vertex_ang;
+    vertex_ang.at = {0, 0};
+    vertex_ang.at2 = {5, 0};
+    vertex_ang.at3 = {0, 5};
+    vertex_ang.what = 3;
+    e.submit(vertex_ang);
+    REQUIRE(settle(e, seen));
+    REQUIRE(e.snapshot().status == "Angle = 90");
     MeasureQueryCommand quick;
     quick.at = {100, 15};
     quick.pick_radius = 2.0;

@@ -17136,10 +17136,20 @@ void MeasureGeomCommand::input(CommandContext& ctx, const std::string& text) {
         }
         return;
     case State::AngleFirst:
+        if (t.empty()) { // <specify vertex>
+            state_ = State::AngleVertex;
+            ctx.set_prompt("Specify angle vertex: ");
+            return;
+        }
         if (const auto p = read_point(ctx, text)) {
             first_ = *p;
             const auto k = ctx.hovered_kind();
-            if (k.has_value() && (*k == core::EntityKind::Arc || *k == core::EntityKind::Circle)) {
+            if (k.has_value() && *k == core::EntityKind::Circle) {
+                state_ = State::AngleCircleSecond;
+                ctx.set_prompt("Specify second angle endpoint: ");
+                return;
+            }
+            if (k.has_value() && *k == core::EntityKind::Arc) {
                 core::MeasureQueryCommand q;
                 q.at = *p;
                 q.at2 = *p;
@@ -17164,6 +17174,36 @@ void MeasureGeomCommand::input(CommandContext& ctx, const std::string& text) {
             ctx.submit(q);
             measured_ = true;
             prompt_option(ctx);
+        }
+        return;
+    case State::AngleCircleSecond:
+    case State::AngleVertexSecond:
+        if (const auto p = read_point(ctx, text)) {
+            core::MeasureQueryCommand q;
+            q.at = first_;
+            q.at2 = state_ == State::AngleVertexSecond ? second_ : *p;
+            q.at3 = *p;
+            q.pick_radius = ctx.pick_radius();
+            q.what = state_ == State::AngleVertexSecond ? 3 : 1;
+            ctx.submit(q);
+            measured_ = true;
+            state_ = State::Option;
+            prompt_option(ctx);
+        }
+        return;
+    case State::AngleVertex:
+        if (const auto p = read_point(ctx, text)) {
+            first_ = *p;
+            ctx.set_last_point(*p);
+            state_ = State::AngleVertexFirst;
+            ctx.set_prompt("Specify first angle endpoint: ");
+        }
+        return;
+    case State::AngleVertexFirst:
+        if (const auto p = read_point(ctx, text)) {
+            second_ = *p;
+            state_ = State::AngleVertexSecond;
+            ctx.set_prompt("Specify second angle endpoint: ");
         }
         return;
     case State::Quick:
