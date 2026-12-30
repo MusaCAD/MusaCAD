@@ -296,7 +296,8 @@ set(_musacad_test_files
     test_draw_order.cpp
     test_command_pages.cpp
     test_dyn_layout.cpp
-    test_modules.cpp)
+    test_modules.cpp
+    test_canvas_messages.cpp)
 
 set(_musacad_test_binaries "")
 list(LENGTH _musacad_test_files _musacad_n)
