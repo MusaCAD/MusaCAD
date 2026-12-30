@@ -795,6 +795,10 @@ MainWindow::~MainWindow() {
     for (const char* name : kSavedSelectionVars) {
         selection_vars.emplace_back(name, viewport_->selection_setting(name));
     }
+    // The ones the command layer keeps.
+    selection_vars.emplace_back("PICKSTYLE", processor_->pickstyle());
+    selection_vars.emplace_back("SELECTSIMILARMODE", command::selectsimilarmode());
+    selection_vars.emplace_back("DIMASSOC", command::dimassoc_value());
     delete takeCentralWidget(); // stops the viewport render thread before the engine
     viewport_ = nullptr;        // it went with the central widget
     if (engine_) {
@@ -1541,6 +1545,26 @@ void MainWindow::build_status_bar() {
             const QString key = QStringLiteral("sysvar/") + QLatin1String(name);
             if (saved && s.contains(key)) {
                 (void)viewport_->set_selection_setting(name, s.value(key).toInt());
+            }
+        }
+        if (saved) {
+            if (s.contains(QStringLiteral("sysvar/PICKSTYLE"))) {
+                const int v = std::clamp(s.value(QStringLiteral("sysvar/PICKSTYLE")).toInt(), 0, 1);
+                processor_->set_pickstyle(static_cast<std::uint8_t>(v));
+                engine_->submit(core::SetPickStyleCommand{v != 0, false});
+            }
+            if (s.contains(QStringLiteral("sysvar/SELECTSIMILARMODE"))) {
+                const int v = s.value(QStringLiteral("sysvar/SELECTSIMILARMODE")).toInt();
+                if (v >= 0 && v <= 255 && (v & 32) == 0) {
+                    command::set_selectsimilarmode(v);
+                }
+            }
+            if (s.contains(QStringLiteral("sysvar/DIMASSOC"))) {
+                const int v = std::clamp(s.value(QStringLiteral("sysvar/DIMASSOC")).toInt(), 0, 2);
+                command::set_dimassoc_value(v);
+                core::DimAssocCommand assoc;
+                assoc.value = static_cast<std::uint8_t>(v);
+                engine_->submit(assoc);
             }
         }
         core::DimAssocCommand init;
