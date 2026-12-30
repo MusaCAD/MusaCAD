@@ -32,6 +32,11 @@ public:
             s->append_line(line);
         }
     }
+    void append_text(const std::string& line) override {
+        for (command::CommandOutput* s : sinks_) {
+            s->append_text(line);
+        }
+    }
     void set_prompt(const std::string& prompt) override {
         for (command::CommandOutput* s : sinks_) {
             s->set_prompt(prompt);

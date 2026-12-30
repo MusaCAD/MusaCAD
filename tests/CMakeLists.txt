@@ -312,7 +312,8 @@ set(_musacad_test_files
     test_lisp_units.cpp
     test_lisp_geometry.cpp
     test_lisp_errors.cpp
-    test_lisp_resume.cpp)
+    test_lisp_resume.cpp
+    test_lisp_host.cpp)
 
 set(_musacad_test_binaries "")
 list(LENGTH _musacad_test_files _musacad_n)

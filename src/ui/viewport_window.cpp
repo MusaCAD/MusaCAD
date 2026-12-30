@@ -4445,6 +4445,11 @@ bool ViewportWindow::cmd_entry_handle_key(int key, const QString& text) {
     case Qt::Key_Space:
     case Qt::Key_Return:
     case Qt::Key_Enter: {
+        if (key == Qt::Key_Space && cmd_active_ && processor_->expression_open(cmd_entry_)) {
+            cmd_entry_ += ' '; // in an AutoLISP expression with an open "(" a space is a space
+            rebuild_overlay();
+            return true;
+        }
         if (!cmd_active_) {
             sync_selection_to_processor();
             processor_->submit_line("");
@@ -4496,7 +4501,11 @@ bool ViewportWindow::cmd_entry_handle_key(int key, const QString& text) {
     }
     if (!text.isEmpty()) {
         const QChar c = text.at(0);
-        if (c.isLetterOrNumber() || c == QLatin1Char('-') || c == QLatin1Char('_') || c == QLatin1Char('.')) {
+        // "(" starts an AutoLISP expression, and in one every printable character is text.
+        const bool lisp_start = !cmd_active_ && (c == QLatin1Char('(') || c == QLatin1Char('!'));
+        const bool in_lisp = cmd_active_ && processor_->is_expression(cmd_entry_) && c.isPrint();
+        if (c.isLetterOrNumber() || c == QLatin1Char('-') || c == QLatin1Char('_') || c == QLatin1Char('.') ||
+            lisp_start || in_lisp) {
             if (!cmd_active_) {
                 cmd_active_ = true;
                 cmd_anchor_px_ = {cursor_px_x_.load(std::memory_order_relaxed),

@@ -1,14 +1,111 @@
-# AutoLISP interpreter (developer notes)
+# AutoLISP in Musa CAD
 
-Musa CAD has an AutoLISP interpreter in the tree: a library called `musacad_lisp`
-(`src/lisp`, headers in `include/musacad/lisp`, namespace `musacad::lisp`). This page says what
-the library does today. It is for people who work on the code. A page for users will come when
-routines can reach the drawing.
+Musa CAD has an AutoLISP interpreter. You type expressions at the command line, load `.lsp`
+files, and make your own commands with `(defun c:NAME ...)`. The routines can run commands, ask
+you for points, numbers and words, and read and set system variables. They cannot reach the
+objects in the drawing yet (see "What does not work yet" below).
 
-The library is the language only. It has no Qt in it and no drawing, and nothing in the program
-calls it yet: it is not connected to the command line or to the script runner. A routine can
-compute, print, and ask a *host* for the rest. The host is an abstract class
-(`include/musacad/lisp/host.hpp`). The tests use `TestHost`.
+The first half of this page is for people who write and run routines. The second half is for
+people who work on the code: the interpreter is a library called `musacad_lisp` (`src/lisp`,
+headers in `include/musacad/lisp`, namespace `musacad::lisp`) with no Qt and no drawing in it, and
+the command line is joined to it by `LispSession` (`src/command/lisp_*.cpp`).
+
+## Using it
+
+**Typing.** At the `Command:` prompt, a line that starts with `(` is evaluated, and the value is
+printed as AutoCAD prints it: `(+ 1 2)` gives `3`, `(princ "hi")` gives `hi"hi"`, `(princ)` gives
+nothing. `!name` prints the value of a variable. If the parentheses are not closed, the prompt
+becomes `1>` (the number of open lists) and the next line goes on with the expression. The same
+works in a script (`.scr`): a line that starts with `(` is an expression, and it may be spread over
+several lines. A script stops at a LISP error, as it does at a command that turns down what was
+typed.
+
+Where a command asks for something, an expression gives the answer: `(getvar "LASTPOINT")` at a
+point prompt, `(* w 2)` for a radius. This is not possible while a routine is waiting itself.
+
+**Your own commands.** `(defun c:SQ () ...)` makes `SQ` a command. Type `SQ` (or click it in the
+command search) and the function runs. Define it again and the same command runs the new
+function. A name that Musa CAD has already (`c:LINE`) is not made a command, and the command line
+says so: use another name.
+
+**Loading files.** `APPLOAD` asks for a `.lsp` file (a file window, or the command line in a
+script) and loads it. `(load "name")` finds `name.lsp` in the drawing's folder, in the support
+folder, in the folder of the running script, and in the folders you loaded a file from with
+`APPLOAD`. It does not read anywhere else: a routine from the internet cannot make Musa CAD read
+files that you did not put there. Files in UTF-8 or in Latin-1 (the old Windows code page) load.
+Compiled files (`.fas`, `.vlx`) cannot be read, and the message says so. A file loaded this way
+cannot write or delete files: the file functions (`open`, `vl-file-delete`, ...) are not there
+yet.
+
+**Commands.** `command`, `command-s` and `vl-cmdf` type their arguments into a command, as a
+script does: a string as it is, `""` as Enter, a number or a point (`'(1 2)`) as the number or the
+point. `PAUSE` hands the command to you for one answer (a click or a typed value), and the
+routine goes on after it. At `Select objects:` the pause lasts until you press Enter. A bad
+answer is asked again and the pause goes on. `(command)` with nothing in it cancels the command
+that is open. A command that the routine leaves open (`(command "LINE" '(0 0))`) goes on with what
+you type, as in AutoCAD. `command-s` does not take `PAUSE` and cancels a command that is not
+finished. `vl-cmdf` gives `T`, or `nil` when the command does not exist. A command name that does
+not exist stops the routine with `Unknown command "NAME".  Press F1 for help.`
+
+`CMDECHO` is a system variable. At 1 the commands a routine runs show their prompts and answers
+at the command line; at 0 they do not (a message that turns down what was typed is shown all
+the same). Routines usually set it to 0 and put it back in their `*error*` function.
+
+**Asking you.** `getpoint`, `getcorner`, `getdist`, `getangle`, `getorient`, `getint`, `getreal`,
+`getstring` and `getkword` put their prompt on the command line and wait. Clicks, object snaps,
+tracking, `@` relative points and direct distance work as they do at a command's point prompt.
+With a base point (`(getpoint '(0 0) "To: ")`) there is a rubber band. `initget` sets the rules
+for the next call: bit 1 no empty answer, 2 no zero, 4 no negative, 128 any text is taken; and
+keywords (`"Yes No"`; the capitals are the short form, `LEngth` is typed as `LE`; `"Oui Non _
+Yes No"` gives the words after the `_`). A keyword in place of the value is returned as a string.
+Enter with nothing typed gives `nil` (`""` for `getstring`). `getdist` and `getangle` take a
+number or two points. `entsel`, `nentsel`, `grread`, `getfiled` are not there yet. `alert` writes
+its text to the command line.
+
+**System variables.** `getvar` and `setvar` read and set the variables that `SETVAR` knows (and
+`SETVAR ?` lists), with the same checks: a value the variable does not take is refused. They also
+give `CMDECHO`, `LASTPOINT` (the last point you or a routine gave), `LUNITS`, `LUPREC`, `AUNITS`,
+`AUPREC`, `ANGBASE`, `ANGDIR`, `USERI1`-`USERI5`, `USERR1`-`USERR5`, `USERS1`-`USERS5` (kept
+while Musa CAD runs, not in the drawing), `PROGRAM` (`musacad`), `ACADVER`, `PLATFORM`,
+`MILLISECS`, `DATE` and `CDATE`. A variable that Musa CAD does not have is `nil` for `getvar`
+and an error for `setvar`. Variables that are read through a command show the value in the
+drawing's units (as `SETVAR` does), so a distance has the number of decimals of `LUPREC`.
+
+**Undo.** A typed expression, or a command of your own, is one step for `U`: all that the
+routine and the commands it ran made go back together. An error does not take anything back (as
+in AutoCAD): the routine stops where it is, and `U` undoes what was done.
+
+**Esc and long loops.** Esc ends the routine with `; error: Function cancelled`, and your
+`*error*` function runs first, if there is one. The commands it runs (`(command "_.undo" "_end")`
+is the usual one) run to the end at once. A long loop does not freeze the window: it works in
+slices of a few milliseconds, and Esc stops it.
+
+**Errors.** An error that nothing handles is written as `; error: MESSAGE`, with AutoLISP's own
+messages (`bad argument type: numberp: nil`, `no function definition: FOO`). `*error*` is called
+with the message first, so the usual `(defun *error* (msg) ...)` works.
+
+**Scripts and `--script`.** All of this works without a window. When a routine asks for an answer
+(`getpoint`, `PAUSE`), a script supplies it with its next line, as it does for a command. The
+script stops with an error if it ends while a routine still waits.
+
+### What does not work yet
+
+- Anything that reaches objects in the drawing: `entget`, `entmod`, `entmake`, `entdel`, `entnext`,
+  `entlast`, `handent`, `ssget` and the selection set functions, `entsel`, `tblsearch`,
+  `tblnext`, `trans`, `osnap`. They give `no function definition: NAME`, with a note that Musa CAD
+  does not have it yet. Stable object handles come first.
+- Files and the system: `open`, `findfile`, `getfiled`, `vl-file-*`, `getenv`, `startapp`. No
+  routine can write a file or start a program.
+- System variables that have no command in Musa CAD: `CLAYER`, `DIMZIN`, `UNITMODE`, `DWGNAME`
+  and others. `getvar` gives `nil` for them (the interpreter uses AutoLISP's defaults for
+  `DIMZIN` and `UNITMODE`).
+- One interpreter serves the window: the variables of a routine are shared by all the drawings
+  that are open, where AutoCAD has one for each drawing.
+- `(command "NAME")` for a command made with `c:NAME` (a routine cannot start inside another one).
+- Typing an expression while a routine waits for its answer.
+- Dialogs (DCL), COM (`vla-`, `vlax-`), `acad.lsp`, `autoload`, `*.fas` and `*.vlx`.
+
+## For people who work on the code
 
 ## Parts
 
@@ -22,6 +119,11 @@ compute, print, and ask a *host* for the rest. The host is an abstract class
 | `test_host.hpp`, `test_host.cpp` | a host that keeps all in memory, for tests |
 | `builtins_*.cpp` | the built-in functions: math, lists, strings, symbols and output, geometry, units |
 | `numfmt.*` | numbers to text in the C locale (the program's Qt sets the user's locale) |
+| `src/command/lisp_session.cpp` | `LispSession`, the host for the window and scripts, and `LispRoutine`, the command the processor holds while a routine runs |
+| `src/command/lisp_commands.cpp` | `command`, `command-s`, `vl-cmdf`, PAUSE |
+| `src/command/lisp_input.cpp` | `getpoint` and the other `get` functions, `initget` |
+| `src/command/lisp_variables.cpp` | `getvar`, `setvar` |
+| `src/command/lisp_files.cpp` | `load`: where a routine may read |
 
 ## The language
 
@@ -115,6 +217,10 @@ that wants more digits uses `rtos`.
 These are names in the interpreter that the interpreter does not implement. Each calls
 `Host::call(name, args)`. The default host answers "unsupported" and the routine gets
 `no function definition: NAME` with the note above. The list is `host_functions()` in `host.hpp`.
+`LispSession` (the host of the window) implements `command`, `command-s`, `vl-cmdf`, `initget`,
+`getpoint`, `getcorner`, `getdist`, `getangle`, `getorient`, `getreal`, `getint`, `getstring`,
+`getkword` and `alert`; the rest are still unsupported. The object and selection groups plug in
+there: `LispSession::call` is the one place that dispatches by name.
 
 | Group | Functions |
 |---|---|
@@ -147,8 +253,45 @@ class Host {
 
 `HostResult` is `done(value)`, `error(message)`, `unsupported()` or `wait()`. `wait()` is how a
 function that needs the user (`getpoint`, a `command` stopped at `PAUSE`) stops the program
-without a thread. `allow_file` is where the rules for what a routine may read, write or delete will be asked;
-nothing calls it yet, because the file functions are not implemented.
+without a thread. `allow_file` is where the rules for what a routine may read, write or delete
+will be asked; the window's host answers yes only to reading under the folders that `load` may
+use, and nothing calls it for the other modes yet, because the file functions are not implemented.
+
+### How the window's host is built
+
+The processor sees a routine as one ordinary command, `LispRoutine`, so the window, Esc, the
+prompt, the undo group and `has_active_command()` work as for any command. A typed line that starts
+with `(` or `!` reaches `CommandProcessor::start_expression` through the `ExpressionHandler` seam;
+`(defun c:NAME ...)` registers NAME with `register_external_command`, as modules do; APPLOAD is
+registered the same way by the session.
+
+- **Time slices.** The routine runs the interpreter for a few milliseconds (`ICommand::busy`,
+  `ICommand::pump`), asks the context to wake it (`CommandContext::wake`), and the window's timer
+  calls `CommandProcessor::pump`. A script does not type its next entry while `busy()` is true.
+- **`command`.** The call stops the interpreter (`HostResult::wait`), and the session feeds the
+  arguments one at a time through `CommandProcessor::feed_line`, which is `submit_line` without the
+  history. The command is made by name (`CommandContext::make_command`) and held by the session, as
+  `MULTIPLE` holds the one it repeats, so clicks, snaps, FROM and the preview work for it. At PAUSE
+  the session waits; the user's input reaches the command through the processor and the session
+  goes on with the arguments when the command has taken it (a refused answer asks again).
+- **The drawing engine.** When a command ends, the session sends the selection clear that a
+  script sends and waits for the engine to take in what was sent (`sync_engine`, `engine_current`),
+  as `--script` does, so the next command and the next read see the drawing it made. The window
+  gives the processor the two functions; tests leave them out and nothing waits.
+- **Undo.** `start_expression` and `start_command` give the routine one group;
+  `CommandContext::hold_group` makes `new_group()` return that group while the routine runs.
+- **CMDECHO.** `CommandContext::set_echo(false)` hides what commands echo and the prompts they set
+  while the session feeds them; what turns down an input (`is_rejection`) is still shown.
+- **Output.** `princ` and the rest write through `CommandProcessor::print` into
+  `CommandOutput::append_text`, so a script does not read "Invalid selection" in a routine's own
+  text as a refused input. Lines that start `; error: ` go through `append_line`: a script stops at
+  them.
+- **Variables.** The variables that SETVAR names are read and set by running their commands with
+  their prompt and messages caught (`CommandProcessor::Capture`): the value is the `<default>` of
+  the prompt and a setting is refused when the command answers with a refusal. The few variables
+  that have no command, or whose command opens a window, are written out in `lisp_variables.cpp`.
+- **Files.** `find_file` and `read_file` read only under the drawing's folder, the support
+  paths, folders loaded from with APPLOAD, and the script's folder. `.fas` and `.vlx` are refused.
 
 ## Running a program, stopping and going on
 
@@ -224,13 +367,22 @@ One Catch2 file for each area: `test_lisp_reader`, `test_lisp_eval`, `test_lisp_
 examples of the AutoLISP Reference where it gives them, and values worked out by hand from its
 text for the rest. No routine is taken from another collection.
 
+`test_lisp_host` tests the window's host with a command processor that has no window and no
+engine: typed expressions, `command` and PAUSE, the `get` functions and `initget`, variables,
+`c:` commands, `load` and APPLOAD, Esc, the time slices, the undo group, and scripts. The
+command-line end-to-end check (`tests/cli_check.cmake`) runs a script with routines through the real
+executable. `MUSACAD_SELFTEST=lisp musacad_app` runs routines in the real window with the real
+engine (`src/ui/lisp_tests.cpp`).
+
 `musacad_bench_lisp` (built with the developer tools, `tests/bench_lisp.cpp`) times a loop of a
 million additions, a recursive function, and a long list, and prints the seconds.
 
 ## Not there yet
 
 - The drawing functions above, and the host that implements them (stable object handles and the
-  in-place edit come first).
-- Files (`open`, `read-line`, ...) and the trust rules; `*.fas` and `*.vlx` are not read.
+  in-place edit come first). They plug into `LispSession::call`.
+- Files (`open`, `read-line`, ...) and the trust prompts; `*.fas` and `*.vlx` are not read.
+- One interpreter for each open drawing (the window has one).
+- Evaluating an expression typed in the middle of a command.
 - `defun-q`, `vl-registry-*`, `vla-*`/`vlax-*`, `vlax-curve-*`, DCL, `autoload`, `acad.lsp`.
 - The check that a routine's functions all exist (`--lisp-check`).

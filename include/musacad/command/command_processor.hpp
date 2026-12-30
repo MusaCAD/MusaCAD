@@ -21,6 +21,23 @@ namespace musacad::command {
 
 class ICommand;
 
+/// The AutoLISP side of the window, as the processor sees it: it knows a typed line that is an
+/// expression, and makes the command that evaluates it. Without one (a processor in a test)
+/// a line that starts with "(" is just text.
+class ExpressionHandler {
+public:
+    virtual ~ExpressionHandler() = default;
+    /// True for a line that starts with "(" (an expression) or "!" (a variable's value).
+    [[nodiscard]] virtual bool is_expression(const std::string& line) const = 0;
+    /// True for an expression with a "(" that is not closed yet: Space is a space in it, not Enter.
+    [[nodiscard]] virtual bool is_open(const std::string& line) const = 0;
+    /// The command that evaluates `line`, and prints what it gives.
+    [[nodiscard]] virtual std::unique_ptr<ICommand> expression_command(const std::string& line) = 0;
+    /// `line` typed where a command asks for something: its value as the text to type in its
+    /// place ("(getvar "LASTPOINT")" for a point). Nothing, after saying why, when it has none.
+    [[nodiscard]] virtual std::optional<std::string> expression_value(const std::string& line) = 0;
+};
+
 /// Drives the command-line REPL on the UI thread: looks up commands in the alias
 /// table, runs the active command's state machine, manages the per-invocation
 /// undo group, ENTER-repeats-last, and ESC-cancel. Geometry effects leave only
@@ -35,6 +52,53 @@ public:
     /// Handles one submitted line (ENTER). Empty line repeats the last command
     /// when idle, or is delivered to the active command (e.g. to end LINE).
     void submit_line(const std::string& text);
+    /// The same, for a line a routine types (AutoLISP's `command`): it stays out of the
+    /// history that the Up key recalls.
+    void feed_line(const std::string& text);
+
+    /// Writes a line to the command line as it is, whatever CMDECHO says: what a routine prints.
+    /// An error line ("; error: ...") is a line like any other, so that a script stops at it.
+    void print(const std::string& line) {
+        if (line.starts_with("; error: ")) {
+            output_.append_line(line);
+        } else {
+            output_.append_text(line);
+        }
+    }
+    /// How many times a command has turned down what was typed (see is_rejection). A routine
+    /// that waits at PAUSE for a good answer reads it before and after.
+    [[nodiscard]] std::uint64_t refusals() const noexcept { return refusals_; }
+    /// LASTPOINT as the routine puts it back after a base point only drew a rubber band.
+    void set_lastpoint(std::optional<core::Vec2> p) noexcept { lastpoint_ = p; }
+
+    /// Where a line starting with "(" or "!" goes at the Command prompt.
+    void set_expression_handler(ExpressionHandler* handler) noexcept { expressions_ = handler; }
+    [[nodiscard]] bool has_expression_handler() const noexcept { return expressions_ != nullptr; }
+    /// What is typed at the Command prompt: an AutoLISP expression (so letters keep their case
+    /// and parentheses are allowed), and one that still has an open "(" (so Space is a space).
+    [[nodiscard]] bool is_expression(const std::string& typed) const {
+        return expressions_ != nullptr && !active_ && expressions_->is_expression(typed);
+    }
+    [[nodiscard]] bool expression_open(const std::string& typed) const {
+        return is_expression(typed) && expressions_->is_open(typed);
+    }
+    /// Starts the command that evaluates an expression, as a command typed by name starts: its
+    /// own undo group, any command in progress cancelled first.
+    void start_expression(const std::string& line);
+
+    /// True while the active command works by itself (ICommand::busy).
+    [[nodiscard]] bool busy() const { return active_ != nullptr && active_->busy(); }
+    /// Moves the active command on if it is busy. The window's timer calls it; so does a
+    /// script's loop.
+    void pump();
+    /// `wake` is called when a command asks to be pumped (CommandContext::wake).
+    void set_wake(std::function<void()> wake) { wake_ = std::move(wake); }
+    /// How the processor waits for the drawing engine: `request` sends a marker, `current` says
+    /// whether the engine has reached it.
+    void set_engine_sync(std::function<void()> request, std::function<bool()> current) {
+        sync_request_ = std::move(request);
+        sync_current_ = std::move(current);
+    }
 
     /// Starts a command by alias (ribbon clicks, shortcuts, programmatic invocation).
     /// An unambiguous command start: any command in progress is cancelled cleanly first
@@ -454,9 +518,38 @@ public:
     void submit(core::Command command) override;
     [[nodiscard]] std::uint64_t group_id() const override { return current_group_; }
     [[nodiscard]] std::uint64_t command_group() const override { return command_group_; }
-    [[nodiscard]] std::uint64_t new_group() override { return begin_group(); }
+    [[nodiscard]] std::uint64_t new_group() override { return group_held_ && active_ ? current_group_ : begin_group(); }
+    void hold_group(bool on) override { group_held_ = on; }
+    void set_echo(bool on) override;
+    /// Catches what commands echo and the prompts they set, instead of showing it: how the
+    /// system variables are read through their commands. Pass null to stop.
+    struct Capture {
+        std::vector<std::string> lines;
+        std::string prompt;
+    };
+    void set_capture(Capture* capture) noexcept { capture_ = capture; }
+    void wake() override {
+        if (wake_) {
+            wake_();
+        }
+    }
+    void sync_engine() override {
+        if (sync_request_) {
+            sync_waiting_ = true;
+            sync_request_();
+        }
+    }
+    [[nodiscard]] bool engine_current() const override {
+        if (sync_waiting_ && sync_current_ && !sync_current_()) {
+            return false;
+        }
+        sync_waiting_ = false;
+        return true;
+    }
+    [[nodiscard]] std::optional<core::Vec2> last_point_ever() const override { return lastpoint_; }
     [[nodiscard]] std::optional<core::Vec2> last_point() const override { return last_point_; }
     void set_last_point(core::Vec2 p) override {
+        lastpoint_ = p;
         if (last_point_ && core::distance(*last_point_, p) > 1e-12) {
             // The direction just drawn: what relative polar angles are measured from.
             last_direction_ = std::atan2(p.y - last_point_->y, p.x - last_point_->x);
@@ -492,6 +585,8 @@ public:
 private:
     void finalize_if_done();
     void show_ready();
+    void deliver_line(const std::string& text);
+    void release_routine_state();
 
     /// FROM (a base point, then an offset from it), M2P (the middle of two points), TT
     /// (a temporary tracking point) and TK (a chain of orthogonal moves): the points a
@@ -567,6 +662,16 @@ private:
 
     std::unique_ptr<ICommand> active_;
     std::optional<core::Vec2> last_point_;
+    std::optional<core::Vec2> lastpoint_; ///< LASTPOINT: kept after the command that took it
+    ExpressionHandler* expressions_ = nullptr;
+    std::function<void()> wake_;
+    std::function<void()> sync_request_;
+    std::function<bool()> sync_current_;
+    mutable bool sync_waiting_ = false;
+    bool group_held_ = false;
+    bool echo_on_ = true;
+    Capture* capture_ = nullptr;
+    std::uint64_t refusals_ = 0;
     std::deque<std::string> macro_;  ///< tokens still to feed (start_macro)
     bool macro_waiting_ = false;     ///< the next user input releases the macro
     void run_macro();

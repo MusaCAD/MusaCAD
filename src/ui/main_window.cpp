@@ -130,6 +130,7 @@
 
 #include "musacad/command/calc.hpp"
 #include "musacad/command/command_processor.hpp"
+#include "musacad/command/lisp_session.hpp"
 #include "musacad/command/sysvars.hpp"
 #include "musacad/command/dyn_fields.hpp"
 #include "musacad/core/command.hpp"
@@ -297,6 +298,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
         },
         viewport_, *fanout_);
     init_scripts();
+    init_lisp();
     processor_->set_grid_spacing(10.0);
     load_modules(); // before the aliases, which can be for a module's commands
     if (!developer_hook_active() && QFileInfo::exists(user_pgp_path())) {

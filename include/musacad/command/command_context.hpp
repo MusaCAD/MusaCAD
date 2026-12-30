@@ -242,6 +242,9 @@ public:
     virtual ~CommandOutput() = default;
     virtual void append_line(const std::string& line) = 0;
     virtual void set_prompt(const std::string& prompt) = 0;
+    /// A line an AutoLISP routine wrote (princ, prompt): shown as any other, but a script does
+    /// not read it as a command turning down what was typed.
+    virtual void append_text(const std::string& line) { append_line(line); }
 };
 
 /// What a running script needs of the program (SCRIPT, -PLOT): the file commands take their
@@ -616,6 +619,21 @@ public:
     /// The group the running command started with: a command's own [Undo] passes it to
     /// UndoLastGroupCommand, so it never undoes what came before the command.
     [[nodiscard]] virtual std::uint64_t command_group() const { return group_id(); }
+    /// While held, new_group() gives the group the command runs in and no other: an AutoLISP
+    /// routine and every command it runs are one undo step. The hold ends with the command.
+    virtual void hold_group(bool /*on*/) {}
+    /// Whether what commands say and ask (their prompts, their messages) reaches the command
+    /// line. A routine turns it off while it runs commands with CMDECHO 0; a message that
+    /// refuses what was typed is shown all the same.
+    virtual void set_echo(bool /*on*/) {}
+    /// A command that goes on by itself (see ICommand::busy) asks to be pumped soon.
+    virtual void wake() {}
+    /// Asks the drawing engine to take in everything sent to it so far. engine_current() is
+    /// true when nothing is outstanding (also where there is no engine to wait for).
+    virtual void sync_engine() {}
+    [[nodiscard]] virtual bool engine_current() const { return true; }
+    /// The last point any command or routine accepted (LASTPOINT); it stays after the command.
+    [[nodiscard]] virtual std::optional<core::Vec2> last_point_ever() const { return std::nullopt; }
 
     [[nodiscard]] virtual std::optional<core::Vec2> last_point() const = 0;
     virtual void set_last_point(core::Vec2 p) = 0;

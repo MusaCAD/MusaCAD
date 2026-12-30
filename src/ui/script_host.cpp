@@ -24,6 +24,7 @@
 #include <QTimer>
 
 #include "musacad/command/command_processor.hpp"
+#include "musacad/command/lisp_session.hpp"
 #include "musacad/command/script.hpp"
 #include "musacad/core/geometry_engine.hpp"
 #include "musacad/core/io/file_writer.hpp"
@@ -55,6 +56,12 @@ public:
 
     // --- CommandOutput: hears what the commands say.
     void append_line(const std::string& line) override { w_.script_said(line); }
+    /// What a routine prints is shown (on stdout without a window) and never read as a refusal.
+    void append_text(const std::string& line) override {
+        if (headless_) {
+            std::printf("%s\n", line.c_str());
+        }
+    }
     /// A system variable's prompt carries its value (`Enter new value for OSMODE <4263>:`): a
     /// script run without a window prints it, so the script can read the variable.
     void set_prompt(const std::string& prompt) override {
@@ -139,6 +146,45 @@ void MainWindow::init_scripts() {
     script_ = std::make_shared<ScriptControl>(*this);
     fanout_->add(script_.get());
     viewport_->set_script_host(script_.get());
+}
+
+void MainWindow::init_lisp() {
+    lisp_ = std::make_unique<command::LispSession>(*processor_);
+    // A routine that works in time slices asks to be pumped; the timer stops when it is not busy.
+    lisp_timer_ = new QTimer(this);
+    lisp_timer_->setInterval(1);
+    connect(lisp_timer_, &QTimer::timeout, this, [this] {
+        processor_->pump();
+        if (!processor_->busy()) {
+            lisp_timer_->stop();
+        }
+    });
+    processor_->set_wake([this] {
+        if (!lisp_timer_->isActive()) {
+            lisp_timer_->start();
+        }
+    });
+    // The drawing engine runs on its own thread: a routine that asked for what its last command
+    // did (an object it made) waits until the engine has published it, as a script does.
+    processor_->set_engine_sync(
+        [this] {
+            lisp_sync_ = ++next_sync_id_;
+            engine_->submit(core::SyncCommand{lisp_sync_});
+        },
+        [this] {
+            if (lisp_sync_ == 0) {
+                return true;
+            }
+            if (script_ != nullptr && script_->headless_) {
+                viewport_->take_snapshot_without_rendering();
+            }
+            if (viewport_->sync_id() < lisp_sync_) {
+                return false;
+            }
+            lisp_sync_ = 0;
+            sync_from_engine();
+            return true;
+        });
 }
 
 std::string MainWindow::ScriptControl::start_script(const std::string& path) {
@@ -531,6 +577,7 @@ void MainWindow::pump_script() {
     QElapsedTimer slice;
     slice.start();
     while (sc.runner_.running() && !script_waits_ && sc.delay_ms_ == 0 && slice.elapsed() < 10) {
+        processor_->pump(); // an AutoLISP routine in the middle of a long loop
         const bool was_active = processor_->has_active_command();
         (void)sc.runner_.step(*processor_);
         if (was_active && !processor_->has_active_command()) {
@@ -543,12 +590,11 @@ void MainWindow::pump_script() {
     sc.busy_ = false;
     if (script_waits_) {
         script_waits_ = false;
-        static std::uint64_t next_sync = 0;
-        sc.sync_sent_ = ++next_sync;
+        sc.sync_sent_ = ++next_sync_id_;
         engine_->submit(core::SyncCommand{sc.sync_sent_});
         return; // the end of the script waits for the engine too
     }
-    if (!sc.runner_.running() && sc.sync_sent_ == 0) {
+    if (!sc.runner_.running() && sc.sync_sent_ == 0 && !processor_->busy()) {
         finish_script();
     }
 }

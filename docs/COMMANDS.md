@@ -243,6 +243,7 @@ and behavior:
 | DWGOUT | Export the drawing to a DWG file. |
 | PLOT | Plot or print the drawing to paper or PDF. The text of the PDF can be searched, selected and copied. |
 | OPTIONS (OP) | Change application settings: update checks, automatic save and the performance overlay. |
+| APPLOAD | Load an AutoLISP file. |
 | LTSCALE (LTS) | Set the global linetype scale factor. |
 
 ## Draw
@@ -838,6 +839,9 @@ and disappear (returning to the last fixed tab) when it doesn't. Mixed selection
 
 | Feature | Status |
 |---|---|
+| AutoLISP expressions -- a line that starts with `(` at `Command:` is evaluated and its value printed (`(+ 1 2)` gives `3`); `!name` prints a variable; open parentheses give a `1>` prompt that goes on with the expression; at a command's prompt an expression gives the answer. In a script a line that starts with `(` is an expression too, also over several lines. `(defun c:NAME ...)` makes NAME a command. A routine and the commands it runs are one undo step; Esc ends it with `; error: Function cancelled` and runs `*error*`; a long loop works in time slices. See [AUTOLISP.md](AUTOLISP.md) | Implemented -- no access to the drawing's objects yet |
+| APPLOAD -- `Enter file name to load:` at the command line (in a script), else a file window; loads the `.lsp` file and allows `load` to read from its folder. `.fas` and `.vlx` are refused | Implemented |
+| CMDECHO -- `Enter new value for CMDECHO <1>:`: 1, the commands an AutoLISP routine runs show their prompts and answers; 0, they do not (kept while Musa CAD runs) | Implemented |
 | Table-driven aliases | Implemented |
 | Autocomplete dropdown (registry-driven) | Implemented |
 | Up/Down history, ENTER repeats last | Implemented |

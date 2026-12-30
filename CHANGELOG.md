@@ -34,6 +34,18 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   change a dimension's text. Its ribbon can have large and small buttons, menus and slide-outs. A
   form shows what the values give while you type, in a picture and in words, and a double-click on
   something a module drew can open its form again.
+- AutoLISP at the command line and in scripts. Type an expression that starts with `(` and it is
+  evaluated and its value printed, as AutoCAD does; `!name` prints a variable. `(defun c:NAME ...)`
+  makes a command you can type, and `APPLOAD` loads a `.lsp` file. Routines can run commands
+  (`command`, `command-s`, `vl-cmdf`, with `PAUSE` to wait for you), ask for points, distances,
+  angles, numbers, words and keywords (`getpoint` and the other `get` functions, with `initget`),
+  and read and set system variables (`getvar`, `setvar`). A routine and the commands it runs are
+  one step for `U`. Esc stops a routine and runs its `*error*` function, and a long loop does not
+  freeze the window. The same works with `musacad --script`, where a script line that starts with
+  `(` is an expression. Routines cannot reach the objects in the drawing yet. `docs/AUTOLISP.md`
+  says what works.
+- The system variable `CMDECHO` sets whether the commands a routine runs show their prompts at the
+  command line.
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the

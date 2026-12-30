@@ -12,6 +12,7 @@
 #include "musacad/command/command.hpp"
 #include "musacad/command/commands.hpp"
 #include "musacad/command/coordinate.hpp"
+#include "musacad/command/script.hpp"
 #include "musacad/command/snap_keywords.hpp"
 #include "musacad/core/crash_report.hpp"
 #include "musacad/core/text/parse_double.hpp"
@@ -155,7 +156,15 @@ void CommandProcessor::submit_line(const std::string& text) {
         }
     }
     history_cursor_ = static_cast<int>(history_.size());
+    deliver_line(text);
+}
 
+void CommandProcessor::feed_line(const std::string& text) {
+    core::crash::note("> " + text);
+    deliver_line(text);
+}
+
+void CommandProcessor::deliver_line(const std::string& text) {
     if (active_) {
         if (snap_override_ && !feeding_pick_) {
             // Something typed instead of the pick: the override is given up. Enter only
@@ -169,7 +178,16 @@ void CommandProcessor::submit_line(const std::string& text) {
             feed_filter(text);
             return;
         }
-        active_->input(*this, global_option(text, current_prompt_, active_->free_text()));
+        std::string typed = text;
+        if (expressions_ != nullptr && !active_->free_text() && expressions_->is_expression(trimmed(text))) {
+            // An AutoLISP expression where a command asks: what it gives is the answer.
+            const std::optional<std::string> value = expressions_->expression_value(trimmed(text));
+            if (!value) {
+                return;
+            }
+            typed = *value;
+        }
+        active_->input(*this, global_option(typed, current_prompt_, active_->free_text()));
         finalize_if_done();
         if (macro_waiting_ && active_ && filter_.kind == PointFilter::Kind::None && !snap_override_) {
             macro_waiting_ = false; // the user's input released the macro: feed on
@@ -181,6 +199,10 @@ void CommandProcessor::submit_line(const std::string& text) {
         return;
     }
 
+    if (expressions_ != nullptr && expressions_->is_expression(trimmed(text))) {
+        start_expression(trimmed(text)); // an AutoLISP expression typed at "Command:"
+        return;
+    }
     const std::string token = first_token(text);
     if (token.empty()) {
         if (!last_command_alias_.empty()) {
@@ -409,6 +431,7 @@ void CommandProcessor::cancel() {
         active_->cancel(*this);
         active_.reset();
         preview_ = PreviewSpec{};
+        release_routine_state();
         show_ready();
         return;
     }
@@ -742,6 +765,7 @@ void CommandProcessor::start_command(const std::string& alias) {
         active_.reset();
         preview_ = PreviewSpec{};
     }
+    release_routine_state();
     current_group_ = ++group_counter_;
     command_group_ = current_group_;
     last_command_alias_ = alias;
@@ -759,6 +783,48 @@ void CommandProcessor::start_command(const std::string& alias) {
     finalize_if_done();
 }
 
+void CommandProcessor::start_expression(const std::string& line) {
+    if (expressions_ == nullptr) {
+        return;
+    }
+    drop_point_modifiers();
+    std::unique_ptr<ICommand> cmd = expressions_->expression_command(line);
+    if (!cmd) {
+        return;
+    }
+    if (active_) {
+        active_->cancel(*this);
+        active_.reset();
+        preview_ = PreviewSpec{};
+    }
+    release_routine_state();
+    current_group_ = ++group_counter_; // the expression, and every command it runs, is one undo step
+    command_group_ = current_group_;
+    active_ = std::move(cmd);
+    active_->start(*this);
+    finalize_if_done();
+}
+
+void CommandProcessor::pump() {
+    if (active_ && active_->busy()) {
+        active_->pump(*this);
+        finalize_if_done();
+    }
+}
+
+void CommandProcessor::release_routine_state() {
+    group_held_ = false;
+    echo_on_ = true;
+}
+
+void CommandProcessor::set_echo(bool on) {
+    const bool shown_again = on && !echo_on_;
+    echo_on_ = on;
+    if (shown_again) {
+        output_.set_prompt(current_prompt_);
+    }
+}
+
 void CommandProcessor::start_grip_mode(core::EntityHandle handle, std::uint32_t index, core::Vec2 pos) {
     core::GripDragCommand begin;
     begin.handle = handle;
@@ -774,6 +840,7 @@ void CommandProcessor::start_grip_mode(const core::GripDragCommand& begin, core:
         active_.reset();
         preview_ = PreviewSpec{};
     }
+    release_routine_state();
     current_group_ = ++group_counter_;
     command_group_ = current_group_;
     active_ = std::make_unique<GripModeCommand>(begin, pos, anchor, radius);
@@ -786,6 +853,7 @@ void CommandProcessor::finalize_if_done() {
         drop_point_modifiers();
         active_.reset();
         preview_ = PreviewSpec{}; // drop any preview when the command ends
+        release_routine_state();
         show_ready();
     }
 }
@@ -807,11 +875,28 @@ std::string CommandProcessor::history_recall(int dir) {
     return history_[static_cast<std::size_t>(history_cursor_)];
 }
 
-void CommandProcessor::echo(const std::string& line) { output_.append_line(line); }
+void CommandProcessor::echo(const std::string& line) {
+    if (is_rejection(line)) {
+        ++refusals_;
+    }
+    if (capture_ != nullptr) {
+        capture_->lines.push_back(line);
+        return;
+    }
+    if (echo_on_ || is_rejection(line)) {
+        output_.append_line(line);
+    }
+}
 
 void CommandProcessor::set_prompt(const std::string& prompt) {
+    if (capture_ != nullptr) {
+        capture_->prompt = prompt;
+        return;
+    }
     current_prompt_ = prompt;
-    output_.set_prompt(prompt);
+    if (echo_on_) {
+        output_.set_prompt(prompt);
+    }
 }
 
 void CommandProcessor::submit(core::Command command) {

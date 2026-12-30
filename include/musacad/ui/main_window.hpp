@@ -49,6 +49,7 @@ class QJsonObject;
 
 namespace musacad::command {
 class CommandProcessor;
+class LispSession;
 class ViewControl;
 struct InsertTableSettings;
 struct DataExtractionSettings;
@@ -144,6 +145,7 @@ public:
     bool selftest_workspace_ribbon();
     bool selftest_page_setups();
     bool selftest_modules();    ///< a module's form and the Modules window
+    bool selftest_lisp();       ///< AutoLISP routines in the window (lisp_tests.cpp)
     bool selftest_batch_plot(); ///< PUBLISH, SMARTPLOT and the plotters
     bool selftest_block_editor();
     /// Real-window self-test: PR palette multiplicity (none/one/many-same/mixed),
@@ -527,6 +529,7 @@ private:
     // Scripts (SCRIPT, script_host.cpp). The runner types an entry, waits for the engine, and
     // types the next.
     void init_scripts();
+    void init_lisp(); ///< AutoLISP at the command line: the session, its timer and its engine sync
     void choose_script();
     bool continue_script(bool from_start); ///< RESUME, RSCRIPT
     void interrupt_script();               ///< Escape
@@ -541,6 +544,9 @@ private:
     std::unique_ptr<OpenRequests> open_requests_;
     std::shared_ptr<ScriptControl> script_; ///< shared_ptr: the type is complete only in script_host.cpp
     bool script_waits_ = false; ///< something was submitted that the next entry may depend on
+    std::uint64_t next_sync_id_ = 0; ///< the marker of the last SyncCommand sent (scripts and AutoLISP share it)
+    std::uint64_t lisp_sync_ = 0;    ///< the marker AutoLISP waits for, 0 when none
+    QTimer* lisp_timer_ = nullptr;   ///< pumps a routine that has more to do
     std::shared_ptr<const core::FieldObject> field_object_; ///< the object picked for FIELD
     void open_spell_dialog(); ///< SPELL: Check Spelling
     void open_visibility_states(); ///< BVSTATE: Visibility States
@@ -640,6 +646,7 @@ private:
     std::unique_ptr<core::GeometryEngine> engine_;
     std::unique_ptr<FanoutOutput> fanout_; // fans prompt/echo to the command line + DYN
     std::unique_ptr<command::CommandProcessor> processor_;
+    std::unique_ptr<command::LispSession> lisp_; ///< after processor_: it is gone first
     std::vector<modules::ModuleInfo> modules_; ///< the ones in use; the ribbon keeps their names
     RibbonBar* ribbon_ = nullptr;
     ViewportWindow* viewport_ = nullptr;          // owned by the window-container widget

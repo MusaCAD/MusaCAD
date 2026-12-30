@@ -34,6 +34,14 @@ public:
 
     [[nodiscard]] virtual bool done() const = 0;
 
+    /// True while the command works by itself and takes no input: an AutoLISP routine in the
+    /// middle of a long loop, or waiting for the drawing engine. A script does not type its next
+    /// entry until it is false, and pump() is what moves the command on.
+    [[nodiscard]] virtual bool busy() const { return false; }
+    /// Moves a busy command on a little (a time slice). The window's timer and a script's loop
+    /// call it while busy() is true; the command asked for it with CommandContext::wake().
+    virtual void pump(CommandContext& /*ctx*/) {}
+
     /// True if the command consumes cursor picks as object selection (e.g.
     /// ERASE) rather than as coordinate input.
     [[nodiscard]] virtual bool wants_selection() const { return false; }

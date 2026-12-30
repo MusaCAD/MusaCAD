@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "musacad/command/command_processor.hpp"
+#include "musacad/lisp/reader.hpp"
 
 namespace musacad::command {
 
@@ -34,6 +35,20 @@ std::optional<ScriptReader::Entry> ScriptReader::next(bool free_text) {
         return std::nullopt;
     }
     Entry entry{{}, line_};
+    if (!free_text && text_[pos_] == '(') {
+        // An AutoLISP expression is one entry, spaces and line ends in it included.
+        const std::string_view rest = std::string_view(text_).substr(pos_);
+        const std::size_t length = std::min(lisp::list_extent(rest), rest.size());
+        entry.text = std::string(rest.substr(0, length));
+        line_ += static_cast<int>(std::count(entry.text.begin(), entry.text.end(), '\n'));
+        const std::size_t end = pos_ + length;
+        line_start_ = end >= text_.size() || text_[end] == '\n';
+        if (line_start_) {
+            ++line_;
+        }
+        pos_ = std::min(end + 1, text_.size());
+        return entry;
+    }
     if (!free_text && text_[pos_] == '"') {
         const std::size_t close = text_.find_first_of("\"\n", pos_ + 1);
         if (close != std::string::npos && text_[close] == '"') {
@@ -62,7 +77,7 @@ bool is_rejection(std::string_view m) {
         "Enter Bind or Insert", "Enter ?, ",  "Enter Attachment or",  "Enter Full, ",      "XREF: save ",
         "XREF: not in ", "COMPARE: cannot ", "XCLIP: ", "VPCLIP: ", "MVIEW: ",
         "That viewport is", "The boundary must", "Select a closed ",
-        "Enter ON, OFF", "Enter Select, ",   "A polygonal boundary"});
+        "Enter ON, OFF", "Enter Select, ",   "A polygonal boundary", "; error: "});
     static constexpr std::array<std::string_view, 5> kEnds{" is required.", " is needed.", " needs the drawing window.",
                                                            " not found.", " does not exist."};
     return std::any_of(kStarts.begin(), kStarts.end(), [m](std::string_view s) { return m.starts_with(s); }) ||
@@ -81,13 +96,16 @@ bool ScriptRunner::step(CommandProcessor& processor) {
     if (state_ != State::Running) {
         return false;
     }
+    if (processor.busy()) {
+        return true; // a routine is still calculating: the next entry waits for it
+    }
     const std::optional<ScriptReader::Entry> entry = reader_->next(processor.wants_free_text());
     if (!entry) {
         state_ = State::Idle;
         return false;
     }
     last_line_ = entry->line;
-    if (entry->text.starts_with('(') && !processor.wants_free_text()) {
+    if (entry->text.starts_with('(') && !processor.wants_free_text() && !processor.has_expression_handler()) {
         fail("AutoLISP expressions are not supported.");
         return false;
     }

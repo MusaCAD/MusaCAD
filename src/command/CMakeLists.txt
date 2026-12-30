@@ -12,7 +12,12 @@ add_library(musacad_command STATIC
     block_commands.cpp
     compare_commands.cpp
     constraint_commands.cpp
-    calc.cpp)
+    calc.cpp
+    lisp_session.cpp
+    lisp_commands.cpp
+    lisp_input.cpp
+    lisp_variables.cpp
+    lisp_files.cpp)
 
 add_library(musacad::command ALIAS musacad_command)
 
@@ -21,7 +26,8 @@ target_include_directories(musacad_command PUBLIC
 
 target_link_libraries(musacad_command
     PUBLIC
-        musacad::core)
+        musacad::core
+        musacad_lisp)
 
 # Baseline warnings (-Wall -Wextra -Wpedantic) per the phase spec.
 musacad_set_warnings(musacad_command BASELINE)

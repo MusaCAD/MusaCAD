@@ -192,7 +192,8 @@ bool CommandLineWidget::eventFilter(QObject* watched, QEvent* event) {
 
         const bool space_accepts = key->key() == Qt::Key_Space &&
                                    key->modifiers() == Qt::NoModifier && processor_ != nullptr &&
-                                   !processor_->wants_free_text();
+                                   !processor_->wants_free_text() &&
+                                   !processor_->expression_open(input_->text().toStdString());
         const int action_key = space_accepts ? Qt::Key_Return : key->key();
         if (suggestions_visible()) {
             switch (action_key) {

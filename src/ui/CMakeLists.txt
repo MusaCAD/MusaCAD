@@ -35,6 +35,7 @@ add_library(musacad_ui STATIC
     batch_plot_dialog.cpp
     batch_plot_tests.cpp
     module_window_tests.cpp
+    lisp_tests.cpp
     module_registry.cpp
     module_windows.cpp
     plotters.cpp
