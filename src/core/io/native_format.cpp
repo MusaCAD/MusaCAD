@@ -1699,7 +1699,7 @@ std::string serialize_native(const Document& doc) {
     // v12: per-entity CELTSCALE (linetype scale) for the dashing kinds. Decoupled trailing
     // records (only non-default values), keyed by kindcode + ordinal into the doc vectors,
     // so the entity record formats are unchanged and older readers never see these.
-    // kindcode: 0=line, 1=circle, 2=arc, 3=polyline.
+    // kindcode: 0=line, 1=circle, 2=arc, 3=polyline, 4=ellipse.
     const auto emit_celt = [&](int kindcode, std::size_t i, double cs) {
         if (cs == 1.0) {
             return;
@@ -1723,6 +1723,9 @@ std::string serialize_native(const Document& doc) {
     }
     for (std::size_t i = 0; i < doc.polylines.size(); ++i) {
         emit_celt(3, i, doc.polylines[i].celtscale);
+    }
+    for (std::size_t i = 0; i < doc.ellipses.size(); ++i) {
+        emit_celt(4, i, doc.ellipses[i].celtscale);
     }
     // v26: TEXTSTYLE height width_factor oblique name font  (strings space-escaped), and
     // CURTEXTSTYLE index. Written before entities so TEXT can reference them.
@@ -4520,6 +4523,8 @@ IoResult parse_native(std::string_view text, Document& out) {
                 doc.arcs[ord].celtscale = cs;
             } else if (kind == 3 && ord < doc.polylines.size()) {
                 doc.polylines[ord].celtscale = cs;
+            } else if (kind == 4 && ord < doc.ellipses.size()) {
+                doc.ellipses[ord].celtscale = cs;
             }
         } else {
             return fail("unknown record \"" + std::string(key) + "\"");

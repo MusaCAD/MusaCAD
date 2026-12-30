@@ -272,7 +272,8 @@ Document document_from_store(const GeometryStore& store) {
     for (std::uint32_t i = 0; i < ellipses.slot_count(); ++i) {
         if (ellipses.alive(i)) {
             const EllipseData& e = ellipses.data()[i];
-            doc.ellipses.push_back(DocEllipse{e.center, e.major, e.ratio, e.start, e.end, e.props});
+            doc.ellipses.push_back(DocEllipse{e.center, e.major, e.ratio, e.start, e.end, e.props,
+                                              store.celtscale(EntityHandle{i, ellipses.generations()[i], EntityKind::Ellipse})});
         }
     }
     const auto& lines = store.lines();
@@ -841,7 +842,7 @@ void populate_store(GeometryStore& store, const Document& doc) {
                                   m.no_end_caps, m.props});
     }
     for (const DocEllipse& e : doc.ellipses) {
-        store.add_ellipse(e.center, e.major, e.ratio, e.start, e.end, e.props);
+        store.set_celtscale(store.add_ellipse(e.center, e.major, e.ratio, e.start, e.end, e.props), e.celtscale);
     }
     for (const DocLine& l : doc.lines) {
         store.set_celtscale(store.add_line(l.a, l.b, l.props), l.celtscale);

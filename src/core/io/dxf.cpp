@@ -1404,6 +1404,9 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
         code_d(s, 40, e.ratio);
         code_d(s, 41, e.start);
         code_d(s, 42, e.end);
+        if (e.celtscale != 1.0) {
+            code_d(s, 48, e.celtscale);
+        }
     }
     // SPLINE: 70 flags (8 = planar), 71 degree, 72/73 knot/control counts, 40 knots
     // (the spline's own, or the clamped uniform vector it is drawn with), 10/20 control points.
@@ -5761,7 +5764,8 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                                                     getd(body, 40, 1.0),
                                                     e41,
                                                     e42,
-                                                    props_of(body)});
+                                                    props_of(body),
+                                                    getd(body, 48, 1.0)});
                 return;
             }
             if (sink.polylines == nullptr) {

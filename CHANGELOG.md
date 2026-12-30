@@ -108,6 +108,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   outline of a wide polyline has no overlaps at its corners (#248).
 - `IMAGEFRAME 2` leaves image frames out of plots, as its prompt says. The prompt offers the
   current value and Enter keeps it (#249).
+- An ellipse keeps its own linetype scale (`CELTSCALE`) when the drawing is saved, so its dashes
+  follow it when it is opened or plotted (#250).
 
 ## 0.12.0 - 2026-12-27
 
