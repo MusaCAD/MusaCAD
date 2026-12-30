@@ -459,6 +459,26 @@ TEST_CASE("Aligning and distributing dimensions moves their lines; DIMLAYER puts
     engine.stop();
 }
 
+TEST_CASE("#220 DIMBASELINE and DIMCONTINUE put the new dimension on the current layer, or DIMLAYER") {
+    GeometryEngine engine;
+    engine.start();
+    Layer dims;
+    dims.name = "DIMS";
+    engine.submit(AddLayerCommand{dims});
+    engine.submit(linear_dim({0, 0}, {10, 0}, {5, 5}, 1)); // on layer 0
+    engine.submit(SetCurrentLayerCommand{1});
+    engine.submit(ChainDimensionCommand{{30, 0}, true, 2});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Baseline dimension added."; }));
+    engine.submit(ChainDimensionCommand{{40, 0}, false, 3});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Continued dimension added."; }));
+    io::Document doc = dump(engine, "musacad_dims_more_chain_layer.musa");
+    REQUIRE(doc.dims.size() == 3);
+    REQUIRE(doc.dims[0].props.layer == 0);
+    REQUIRE(doc.dims[1].props.layer == 1);
+    REQUIRE(doc.dims[2].props.layer == 1);
+    engine.stop();
+}
+
 TEST_CASE("An angular chain past half a turn goes on from the ray it just drew") {
     GeometryEngine engine;
     engine.start();

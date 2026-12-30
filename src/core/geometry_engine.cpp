@@ -4100,8 +4100,10 @@ void GeometryEngine::apply_chain_dimension(const ChainDimensionCommand& c) {
     cmd.style = d.style;
     cmd.group = c.group;
     cmd.props = d.props;
-    if (dim_layer_ && *dim_layer_ < store_.layers().size()) {
-        cmd.props->layer = *dim_layer_; // DIMLAYER, as for any new dimension
+    if (cmd.props) {
+        // Like any new dimension: DIMLAYER when it is set, else the current layer (not the
+        // base dimension's).
+        cmd.props->layer = dim_layer_ && *dim_layer_ < store_.layers().size() ? *dim_layer_ : store_.current_layer();
     }
     cmd.overrides = d.overrides;
     cmd.aux = d.aux;
