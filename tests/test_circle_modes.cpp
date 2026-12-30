@@ -252,3 +252,79 @@ TEST_CASE("CIRCLE Ttr and TTT hand the picks to the engine; the engine builds th
     REQUIRE(wait_until(engine, [](const auto& s2) { return s2.status.find("Circle does not exist.") != std::string::npos; }));
     engine.stop();
 }
+
+// Far from the origin (a survey, a map): the circle through three points of a small part must still
+// be where the points are. The offsets are not round numbers, as those add up exactly and hide it.
+TEST_CASE("Circles through three points, and tangent ones, are right far from the origin") {
+    for (const double far : {1e6, 4e6, 1e7}) {
+        for (const double bit : {0.37, 0.11, 0.73}) {
+            INFO("at " << far << " + " << bit);
+            const Vec2 c{far + bit, -0.5 * far + 0.11};
+            Vec2 centre;
+            double radius = 0.0;
+            // Through (3, 0), (0, 7) and (-5, 2): the centre is (-0.6, 2.6), the radius sqrt(19.72).
+            REQUIRE(circumcircle(c + Vec2{3, 0}, c + Vec2{0, 7}, c + Vec2{-5, 2}, centre, radius));
+            CHECK(std::abs(centre.x - (c.x - 0.6)) < 1e-6);
+            CHECK(std::abs(centre.y - (c.y + 2.6)) < 1e-6);
+            CHECK(std::abs(radius - (std::sqrt(19.72))) < 1e-6);
+            // A big circle with a short arc on it: the points are a long way from each other.
+            REQUIRE(circumcircle(c + Vec2{1000, 0}, c + Vec2{0, 1000}, c + Vec2{-1000, 0}, centre, radius));
+            CHECK(std::abs(centre.x - (c.x)) < 1e-6);
+            CHECK(std::abs(centre.y - (c.y)) < 1e-6);
+            CHECK(std::abs(radius - (1000.0)) < 1e-6);
+        }
+        const Vec2 c{far + 0.37, -0.5 * far + 0.11};
+        INFO("at " << far);
+        // Ttr: radius 10 in the corner of two lines that cross at c.
+        const TangentObject x = TangentObject::line(c, c + Vec2{100, 0});
+        const TangentObject y = TangentObject::line(c, c + Vec2{0, 100});
+        const auto t = circle_tan_tan_radius(x, c + Vec2{30, 0}, y, c + Vec2{0, 30}, 10.0);
+        REQUIRE(t.has_value());
+        CHECK(std::abs(t->center.x - (c.x + 10.0)) < 1e-6);
+        CHECK(std::abs(t->center.y - (c.y + 10.0)) < 1e-6);
+        // A line and a circle; two circles.
+        const TangentObject ball = TangentObject::circle(c + Vec2{0, 30}, 10.0);
+        const TangentObject base = TangentObject::line(c + Vec2{-100, 0}, c + Vec2{100, 0});
+        const auto lc = circle_tan_tan_radius(base, c + Vec2{20, 0}, ball, c + Vec2{8, 24}, 12.0);
+        REQUIRE(lc.has_value());
+        CHECK(std::abs(lc->center.y - (c.y + 12.0)) < 1e-6);
+        CHECK(std::abs(distance(lc->center, c + Vec2{0, 30}) - (22.0)) < 1e-6);
+        const TangentObject a = TangentObject::circle(c, 20.0);
+        const TangentObject b = TangentObject::circle(c + Vec2{60, 0}, 20.0);
+        const auto cc = circle_tan_tan_radius(a, c + Vec2{20, 5}, b, c + Vec2{40, 5}, 12.0);
+        REQUIRE(cc.has_value());
+        CHECK(std::abs(cc->center.x - (c.x + 30.0)) < 1e-6);
+        CHECK(std::abs(distance(cc->center, c) - (32.0)) < 1e-6);
+        // Tan, Tan, Tan: the incircle of a right triangle with legs 40 and 30 (radius 10).
+        const TangentObject l1 = TangentObject::line(c, c + Vec2{40, 0});
+        const TangentObject l2 = TangentObject::line(c, c + Vec2{0, 30});
+        const TangentObject l3 = TangentObject::line(c + Vec2{40, 0}, c + Vec2{0, 30});
+        const auto in = circle_tan_tan_tan(l1, c + Vec2{20, 0}, l2, c + Vec2{0, 15}, l3, c + Vec2{20, 15});
+        REQUIRE(in.has_value());
+        CHECK(std::abs(in->radius - (10.0)) < 1e-6);
+        CHECK(std::abs(in->center.x - (c.x + 10.0)) < 1e-6);
+        CHECK(std::abs(in->center.y - (c.y + 10.0)) < 1e-6);
+    }
+}
+
+TEST_CASE("CIRCLE 3P and 2P far from the origin") {
+    Harness h;
+    h.proc.submit_line("CIRCLE");
+    h.proc.submit_line("3P");
+    h.proc.submit_line("4000003.37,2000000.11");
+    h.proc.submit_line("4000000.37,2000007.11");
+    h.proc.submit_line("3999995.37,2000002.11");
+    const auto* three = h.last<AddCircleCommand>();
+    REQUIRE(three != nullptr);
+    CHECK(std::abs(three->center.x - (4000000.37 - 0.6)) < 1e-6);
+    CHECK(std::abs(three->center.y - (2000000.11 + 2.6)) < 1e-6);
+    CHECK(std::abs(three->radius - (std::sqrt(19.72))) < 1e-6);
+    h.proc.submit_line("CIRCLE");
+    h.proc.submit_line("2P");
+    h.proc.submit_line("4000000.37,2000000.11");
+    h.proc.submit_line("4000010.87,2000000.11");
+    const auto* two = h.last<AddCircleCommand>();
+    REQUIRE(two != nullptr);
+    CHECK(std::abs(two->center.x - (4000005.62)) < 1e-6);
+    CHECK(std::abs(two->radius - (5.25)) < 1e-6);
+}

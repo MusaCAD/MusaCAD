@@ -169,6 +169,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Very large objects no longer make Musa CAD slow. A circle of radius 20,000 or a line 100,000 long
   took seconds and gigabytes of memory to draw, because the index used for snaps and picks filed
   it under every small cell it covered; it now takes a moment.
+- A circle or an arc through three points is right far from the origin. At x = 4,000,000 it came out
+  about 0.001 off, in CIRCLE 3P, ARC and the arc of a polyline.
 
 ## 0.12.0 - 2026-12-27
 

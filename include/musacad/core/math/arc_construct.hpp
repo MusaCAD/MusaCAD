@@ -72,7 +72,9 @@ inline std::optional<ConstructedArc> arc_three_points(Vec2 s, Vec2 m, Vec2 e) {
     // Counter-clockwise from s when the middle point comes before the end that way,
     // else clockwise (the same points, the sweep the other way round).
     const double sweep = am < ae ? ae : ae - kTwoPi;
-    return arc_detail::from_sweep(c, r, as, sweep);
+    ConstructedArc arc = arc_detail::from_sweep(c, r, as, sweep);
+    arc.end_point = e; // where it was picked, not worked out again from the centre
+    return arc;
 }
 
 /// Start, centre, end: from the start to the ray from the centre through `e`,

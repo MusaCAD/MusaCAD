@@ -61,18 +61,21 @@ struct TangentCircle {
     double radius = 0.0;
 };
 
-/// The circle through three points; false when they are collinear.
+/// The circle through three points; false when they are collinear. Worked out from the first point,
+/// not from the origin: far from the origin (x = 4,000,000) the squares of the coordinates are so large
+/// that their differences lose the digits that place the centre, and the circle came out 1e-3 off.
 inline bool circumcircle(Vec2 a, Vec2 b, Vec2 c, Vec2& center, double& radius) noexcept {
-    const double d = 2.0 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+    const Vec2 u = b - a;
+    const Vec2 v = c - a;
+    const double d = 2.0 * (u.x * v.y - u.y * v.x);
     if (std::abs(d) < 1e-12) {
         return false;
     }
-    const double a2 = length_squared(a);
-    const double b2 = length_squared(b);
-    const double c2 = length_squared(c);
-    center = {(a2 * (b.y - c.y) + b2 * (c.y - a.y) + c2 * (a.y - b.y)) / d,
-              (a2 * (c.x - b.x) + b2 * (a.x - c.x) + c2 * (b.x - a.x)) / d};
-    radius = distance(center, a);
+    const double u2 = length_squared(u);
+    const double v2 = length_squared(v);
+    const Vec2 from_a{(v.y * u2 - u.y * v2) / d, (u.x * v2 - v.x * u2) / d};
+    center = a + from_a;
+    radius = length(from_a);
     return radius > 0.0;
 }
 

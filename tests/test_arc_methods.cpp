@@ -331,3 +331,76 @@ TEST_CASE("ARC Continue: Enter at the first prompt starts tangent from the last 
     REQUIRE(c.last_arc() != nullptr);
     CHECK(cmd_sweep(*c.last_arc()) == Approx(3.0 * kHalfPi));
 }
+
+// Far from the origin the arc through three points must still be where the points are. The offsets
+// are not round numbers, as those add up exactly and hide it.
+TEST_CASE("ARC three points far from the origin") {
+    for (const double far : {1e6, 4e6, 1e7}) {
+        for (const double bit : {0.37, 0.11, 0.73}) {
+            INFO("at " << far << " + " << bit);
+            const Vec2 c{far + bit, 0.25 * far + 0.11};
+            // Through (3, 0), (0, 7) and (-5, 2): the centre is (-0.6, 2.6), the radius sqrt(19.72).
+            const auto arc = arc_three_points(c + Vec2{3, 0}, c + Vec2{0, 7}, c + Vec2{-5, 2});
+            REQUIRE(arc.has_value());
+            CHECK(std::abs(arc->center.x - (c.x - 0.6)) < 1e-6);
+            CHECK(std::abs(arc->center.y - (c.y + 2.6)) < 1e-6);
+            CHECK(std::abs(arc->radius - (std::sqrt(19.72))) < 1e-6);
+            CHECK(std::abs(arc->end_point.x - (c.x - 5.0)) < 1e-8); // where it was picked
+            CHECK(std::abs(arc->end_point.y - (c.y + 2.0)) < 1e-8);
+            // A shallow arc, 100 long and 1 high: the radius is (50 * 50 + 1) / 2.
+            const auto flat = arc_three_points(c, c + Vec2{50, 1}, c + Vec2{100, 0});
+            REQUIRE(flat.has_value());
+            CHECK(std::abs(flat->radius - (1250.5)) < 1e-5);
+            CHECK(std::abs(flat->center.x - (c.x + 50.0)) < 1e-5);
+            CHECK(std::abs(flat->center.y - (c.y + 1.0 - 1250.5)) < 1e-5);
+        }
+    }
+}
+
+TEST_CASE("A polyline's bulge is an arc through its two points, far from the origin too") {
+    for (const double far : {1e6, 4e6, 1e7}) {
+        const Vec2 p0{far + 0.37, -far + 0.11};
+        const Vec2 p1{far + 30.37, -far + 16.11};
+        for (const double bulge : {0.5, -1.0, 0.1}) {
+            INFO("at " << far << " bulge " << bulge);
+            const BulgeArc arc = arc_from_bulge(p0, p1, bulge);
+            CHECK(std::abs(distance(arc.center, p0) - arc.radius) < 1e-8);
+            CHECK(std::abs(distance(arc.center, p1) - arc.radius) < 1e-8);
+        }
+    }
+}
+
+TEST_CASE("ARC with three points far from the origin, and a polyline's arc") {
+    Harness h;
+    h.proc.submit_line("A");
+    h.proc.submit_line("4000003.37,1000000.11");
+    h.proc.submit_line("4000000.37,1000007.11");
+    h.proc.submit_line("3999995.37,1000002.11");
+    const AddArcCommand* a = h.last_arc();
+    REQUIRE(a != nullptr);
+    CHECK(std::abs(a->center.x - (4000000.37 - 0.6)) < 1e-6);
+    CHECK(std::abs(a->center.y - (1000000.11 + 2.6)) < 1e-6);
+    CHECK(std::abs(a->radius - (std::sqrt(19.72))) < 1e-6);
+
+    // PLINE's Arc, Second point: the bulge of the segment from the first point to the third.
+    h.proc.submit_line("PLINE");
+    h.proc.submit_line("4000003.37,1000000.11");
+    h.proc.submit_line("A");
+    h.proc.submit_line("S");
+    h.proc.submit_line("4000000.37,1000007.11");
+    h.proc.submit_line("3999995.37,1000002.11");
+    h.proc.submit_line("");
+    const AddPolylineCommand* pl = nullptr;
+    for (const auto& c : h.cmds) {
+        if (const auto* p = std::get_if<AddPolylineCommand>(&c)) {
+            pl = p;
+        }
+    }
+    REQUIRE(pl != nullptr);
+    REQUIRE(pl->bulges.size() >= 1);
+    // The same arc from the points: the bulge is tan(sweep / 4), whichever way round it goes.
+    const auto expected = arc_three_points({4000003.37, 1000000.11}, {4000000.37, 1000007.11}, {3999995.37, 1000002.11});
+    REQUIRE(expected.has_value());
+    CHECK(std::abs(pl->bulges[0] - (expected->bulge())) < 1e-9);
+    CHECK(std::abs(pl->points.back().x - (3999995.37)) < 1e-9);
+}
