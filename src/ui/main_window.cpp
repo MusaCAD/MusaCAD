@@ -315,6 +315,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     });
     viewport_->set_attribute_edit_callback(
         [this](const ViewportWindow::AttribEditRequest& req) {
+            if (req.clicked && edit_with_module(req.block, *req.clicked)) {
+                return;
+            }
             open_attribute_editor(req.handle, req.block, req.values);
         });
     viewport_->set_battman_callback([this] { open_block_attribute_manager(); });
@@ -11501,6 +11504,23 @@ std::uint8_t flags_of(const QString& modes) {
     return f;
 }
 } // namespace
+
+bool MainWindow::edit_with_module(std::uint16_t block, core::Vec2 at) {
+    const std::vector<std::vector<core::BlockAttDefInfo>> all = viewport_->block_attdefs();
+    if (block >= all.size()) {
+        return false;
+    }
+    for (const modules::ModuleInfo& m : modules_) {
+        const auto& defs = all[block];
+        if (!m.edit_command.empty() &&
+            std::any_of(defs.begin(), defs.end(), [&](const core::BlockAttDefInfo& d) { return d.tag == m.edit_tag; })) {
+            processor_->start_command(m.edit_command);
+            processor_->pick_point(at, at); // the block the command asks for
+            return true;
+        }
+    }
+    return false;
+}
 
 void MainWindow::open_attribute_editor(core::EntityHandle handle, std::uint16_t block,
                                        const std::vector<std::string>& values) {

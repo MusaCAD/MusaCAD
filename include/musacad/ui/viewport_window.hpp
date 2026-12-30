@@ -340,7 +340,8 @@ public:
     /// A temporary override key went down or came up (Shift alone, Shift + A / X / Q / D /
     /// E / V / C ...). True when the key was one and is not to be typed.
     bool override_key(int key, Qt::KeyboardModifiers modifiers, bool pressed, bool repeat);
-    void attribute_editor_at(core::Vec2 pick, double pick_radius) override;
+    void attribute_editor_at(core::Vec2 pick, double pick_radius) override { edit_attributes_at(pick, pick_radius, false); }
+    void edit_attributes_at(core::Vec2 pick, double pick_radius, bool double_click);
     void block_attribute_manager() override;
     [[nodiscard]] std::vector<core::TiledViewport> tiled_viewports() const override;
     [[nodiscard]] int active_tile() const override;
@@ -634,6 +635,7 @@ public:
         core::EntityHandle handle;
         std::uint16_t block = 0;
         std::vector<std::string> values;
+        std::optional<core::Vec2> clicked; ///< where it was double-clicked; nothing for EATTEDIT
     };
     void set_attribute_edit_callback(std::function<void(const AttribEditRequest&)> cb) {
         attribute_edit_callback_ = std::move(cb);

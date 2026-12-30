@@ -1433,6 +1433,73 @@ void MainWindow::build_ribbon() {
                                      {QStringLiteral("Annotate"), annotate}, {QStringLiteral("Parametric"), parametric},
                                      {QStringLiteral("View"), view},       {QStringLiteral("Manage"), manage},
                                      {QStringLiteral("Output"), output}};
+        // A large button's words on two lines, broken where they come out most even.
+        const auto two_lines = [](QString label) {
+            const qsizetype middle = label.size() / 2;
+            qsizetype best = -1;
+            for (qsizetype i = label.indexOf(QLatin1Char(' ')); i >= 0; i = label.indexOf(QLatin1Char(' '), i + 1)) {
+                best = best < 0 || std::abs(i - middle) < std::abs(best - middle) ? i : best;
+            }
+            if (label.size() > 8 && best >= 0) {
+                label[best] = QLatin1Char('\n');
+            }
+            return label;
+        };
+        // modules_ keeps the names the entries and buttons start.
+        const auto fill_menu = [&](const auto& again, QMenu* menu, const std::vector<modules::ModuleMenuItem>& items) -> void {
+            for (const modules::ModuleMenuItem& i : items) {
+                const QString text = QString::fromStdString(i.label);
+                if (!i.menu.empty()) {
+                    again(again, menu->addMenu(text), i.menu);
+                } else {
+                    menu->addAction(i.answers.empty() ? action(i.command.c_str(), text, "script") : macro(text, i.command.c_str(), i.answers));
+                }
+            }
+        };
+        const auto add_module_buttons = [&](RibbonPanel* panel, const modules::ModulePanel& p) {
+            QWidget* column = nullptr; // the one being filled, up to three small buttons
+            int in_column = 0;
+            bool behind = false;
+            for (const bool more : {false, true}) {
+                for (const modules::ModuleButton& b : p.buttons) {
+                    if (b.more != more) {
+                        continue;
+                    }
+                    if (more != behind) {
+                        column = nullptr;
+                        behind = more;
+                    }
+                    const char* name = b.command.c_str();
+                    QMenu* menu = nullptr;
+                    if (!b.menu.empty()) {
+                        menu = new QMenu(this);
+                        fill_menu(fill_menu, menu, b.menu);
+                    }
+                    const QString label = QString::fromStdString(b.label);
+                    if (b.small) {
+                        if (column == nullptr || in_column == 3) {
+                            column = more ? panel->add_column_to(panel->expander()) : panel->add_column();
+                            in_column = 0;
+                        }
+                        ++in_column;
+                        menu != nullptr ? small_split(panel, column, label, name, menu, "script")
+                                        : small(panel, column, label, name, "script");
+                    } else {
+                        column = nullptr;
+                        const QIcon icon = icon_of(name, "script");
+                        QWidget* host = more ? panel->expander() : nullptr;
+                        if (host == nullptr) {
+                            menu != nullptr ? large_split(panel, two_lines(label), name, menu, "script")
+                                            : large(panel, two_lines(label), name, "script");
+                        } else {
+                            bind(menu != nullptr ? panel->add_dropdown_to(host, icon, two_lines(label), menu, /*split=*/true)
+                                                 : panel->add_button_to(host, icon, two_lines(label)),
+                                 name);
+                        }
+                    }
+                }
+            }
+        };
         for (const modules::ModuleInfo& m : modules_) {
             for (const modules::ModulePanel& p : m.panels) {
                 const QString tab = QString::fromStdString(p.tab);
@@ -1442,10 +1509,8 @@ void MainWindow::build_ribbon() {
                 }
                 RibbonPanel* panel = ribbon_->add_panel(page->second, QString::fromStdString(p.title), 20);
                 panel->setProperty("musacadModule", QString::fromStdString(m.id));
-                panel->set_representative_icon(icon_of(p.commands.front().c_str(), "script"));
-                for (const std::string& c : p.commands) { // modules_ keeps the names
-                    large(panel, QString::fromStdString(c), c.c_str(), "script");
-                }
+                panel->set_representative_icon(icon_of(p.buttons.front().command.c_str(), "script"));
+                add_module_buttons(panel, p);
             }
         }
     }

@@ -31,7 +31,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   network. A command that fails or is stopped changes nothing. What modules draw is ordinary blocks
   and objects, so the drawing opens without the module too (#182). A module can pick objects, read
   what they are made of, draw hatches and dimensions with a text and tolerance of their own, and
-  change a dimension's text.
+  change a dimension's text. Its ribbon can have large and small buttons, menus and slide-outs. A
+  form shows what the values give while you type, in a picture and in words, and a double-click on
+  something a module drew can open its form again.
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the
