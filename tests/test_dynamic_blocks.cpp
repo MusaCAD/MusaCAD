@@ -5,6 +5,7 @@
 // their grips and properties, and the commands of the Block Editor.
 
 #include <chrono>
+#include <filesystem>
 #include <cmath>
 #include <functional>
 #include <string>
@@ -340,6 +341,43 @@ TEST_CASE("A dynamic block and a reference with its own value are saved and read
         io::Document none;
         CHECK_FALSE(io::parse_native(broken, none).ok);
     }
+}
+
+TEST_CASE("A new reference shows the first visibility state", "[dynamic-block]") {
+    namespace fs = std::filesystem;
+    // A line, and a circle high above it that the first state hides.
+    BlockDef b;
+    b.name = "Gate";
+    b.content.lines = {line({0, 0}, {10, 0}, kBody)};
+    CircleData c{{0, 20}, 2.0, {}};
+    c.props.field_id = kMark;
+    b.content.circles = {c};
+    BlockParameter v = parameter(BlockParameter::Kind::Visibility, "View", {0, 0}, {1, 0});
+    v.states = {{"Plain", {kMark}}, {"All", {}}};
+    b.dynamic.parameters = {v};
+    GeometryStore store;
+    store.add_block(b);
+    const std::string path = (fs::temp_directory_path() / "musacad_gate.musa").string();
+    REQUIRE(io::save_native(io::document_from_store(store), path).ok);
+
+    Desk d;
+    d.engine.submit(OpenDocumentCommand{path});
+    d.settle();
+    InsertBlockCommand ins;
+    ins.name = "Gate";
+    d.engine.submit(ins);
+    CHECK(d.settle().bounds_max.y == Approx(0.0).margin(1e-9)); // the circle is hidden
+    // The second state shows it; choosing the first again hides it again.
+    d.select_all();
+    DynamicValueCommand pick;
+    pick.parameter = 0;
+    pick.value = {1, 0};
+    d.engine.submit(pick);
+    CHECK(d.settle().bounds_max.y == Approx(22.0));
+    pick.value = {0, 0};
+    d.engine.submit(pick);
+    CHECK(d.settle().bounds_max.y == Approx(0.0).margin(1e-9));
+    fs::remove(path);
 }
 
 TEST_CASE("A block is made dynamic in the Block Editor and stretched by its grip", "[dynamic-block]") {

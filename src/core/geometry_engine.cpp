@@ -21812,6 +21812,11 @@ void GeometryEngine::apply_one(const Command& command) {
                     // inches comes in at 1/25.4), as AutoCAD's Block unit scales it.
                     const double f = units::insunits_factor(
                         store_.block(bi)->units, store_.units().insunits != 0 ? store_.units().insunits : insunits_def_target_);
+                    if (!store_.block(bi)->dynamic.empty()) {
+                        // A dynamic block comes in at its default values: the first visibility
+                        // state shows, not every object.
+                        bi = dynamic_instance(bi, default_values(store_.block(bi)->dynamic));
+                    }
                     AddInsertCommand ins{bi, c.pos, c.scale_x * f, c.scale_y * f, c.rotation, 0, {}, {}};
                     ins.attribs = c.attribs;
                     const Command add = ins;
