@@ -102,6 +102,7 @@ endif()
 # Targets.
 # ---------------------------------------------------------------------------
 add_subdirectory(src/core)
+add_subdirectory(src/lisp)
 if(MUSACAD_BUILD_APP)
     add_subdirectory(src/render)
     add_subdirectory(src/command)
