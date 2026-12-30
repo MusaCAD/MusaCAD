@@ -3,6 +3,12 @@
 
 #include "musacad/live/mcp.hpp"
 
+#include <cstdio>
+#if defined(_WIN32)
+#include <fcntl.h>
+#include <io.h>
+#endif
+
 #include <QJsonArray>
 #include <QJsonDocument>
 
@@ -240,6 +246,12 @@ QByteArray mcp_handle(Caller& caller, const McpOptions& options, const QByteArra
 }
 
 int run_mcp(Caller& caller, const McpOptions& options, std::FILE* in, std::FILE* out) {
+#if defined(_WIN32)
+    // Messages are lines of bytes (UTF-8): the text mode of the C library would turn "\n" into
+    // "\r\n" and read a byte 0x1A as the end.
+    _setmode(_fileno(in), _O_BINARY);
+    _setmode(_fileno(out), _O_BINARY);
+#endif
     std::string line;
     for (;;) {
         line.clear();

@@ -570,7 +570,7 @@ def _live_folders():
         return [os.path.join(base, "MusaCAD", "live")]
     folders = []
     runtime = os.environ.get("XDG_RUNTIME_DIR")
-    if runtime:
+    if runtime and sys.platform != "darwin":  # macOS has no runtime folder; the temporary one is used
         folders += [os.path.join(runtime, "musacad"), os.path.join(runtime, "app", "org.musacad.MusaCAD", "musacad")]
     import tempfile
     folders.append(os.path.join(tempfile.gettempdir(), "musacad-%d" % os.geteuid()))
@@ -591,7 +591,17 @@ def _folder_is_safe(folder):
 
 def _alive(pid):
     if sys.platform == "win32":
-        return True
+        # os.kill would end the process there; ask Windows instead.
+        import ctypes
+        kernel = ctypes.windll.kernel32
+        kernel.OpenProcess.restype = ctypes.c_void_p
+        handle = kernel.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return kernel.GetLastError() == 5  # access denied: it runs, and is not ours
+        code = ctypes.c_ulong()
+        ok = kernel.GetExitCodeProcess(ctypes.c_void_p(handle), ctypes.byref(code))
+        kernel.CloseHandle(ctypes.c_void_p(handle))
+        return bool(ok) and code.value == 259  # STILL_ACTIVE
     try:
         os.kill(pid, 0)
     except ProcessLookupError:

@@ -14,6 +14,10 @@
 
 #if defined(Q_OS_UNIX)
 #include <sys/types.h>
+#elif defined(Q_OS_WIN)
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
 #endif
 
 namespace musacad::live {
@@ -22,8 +26,20 @@ namespace {
 bool process_exists(qint64 pid) {
 #if defined(Q_OS_UNIX)
     return pid > 0 && (::kill(static_cast<pid_t>(pid), 0) == 0 || errno == EPERM);
+#elif defined(Q_OS_WIN)
+    if (pid <= 0) {
+        return false;
+    }
+    const HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, static_cast<DWORD>(pid));
+    if (process == nullptr) {
+        return GetLastError() == ERROR_ACCESS_DENIED; // it runs, and is not ours to look at
+    }
+    DWORD status = 0;
+    const bool running = GetExitCodeProcess(process, &status) != 0 && status == STILL_ACTIVE;
+    CloseHandle(process);
+    return running;
 #else
-    return pid > 0; // the connection itself says
+    return pid > 0;
 #endif
 }
 } // namespace
@@ -53,7 +69,9 @@ std::vector<Instance> find_instances(const QStringList& folders) {
             }
             if (!process_exists(i.pid)) {
                 QFile::remove(QDir(folder).filePath(name));
-                QFile::remove(i.endpoint);
+#if defined(Q_OS_UNIX)
+                QFile::remove(i.endpoint); // the socket; on Windows the endpoint is a pipe's name, not a file
+#endif
                 continue;
             }
             found.push_back(std::move(i));

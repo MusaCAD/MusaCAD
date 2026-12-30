@@ -256,3 +256,41 @@ TEST_CASE("stopping removes the socket and the file") {
     CHECK_FALSE(QFileInfo::exists(socket));
     CHECK_FALSE(QFileInfo::exists(info));
 }
+
+#if defined(Q_OS_LINUX)
+TEST_CASE("in a Flatpak the socket goes in the app's own runtime folder, and programs outside look there") {
+    QTemporaryDir runtime; // made with rights for the user only, as a runtime folder is
+    REQUIRE(runtime.isValid());
+    const QByteArray old_runtime = qgetenv("XDG_RUNTIME_DIR");
+    const QByteArray old_id = qgetenv("FLATPAK_ID");
+    qputenv("XDG_RUNTIME_DIR", runtime.path().toUtf8());
+    qunsetenv("FLATPAK_ID");
+    CHECK(default_folder() == runtime.path() + "/musacad");
+    qputenv("FLATPAK_ID", "org.musacad.MusaCAD");
+    CHECK(default_folder() == runtime.path() + "/app/org.musacad.MusaCAD/musacad");
+    CHECK(candidate_folders().contains(runtime.path() + "/app/org.musacad.MusaCAD/musacad"));
+    CHECK(candidate_folders().contains(runtime.path() + "/musacad"));
+    if (old_runtime.isNull()) {
+        qunsetenv("XDG_RUNTIME_DIR");
+    } else {
+        qputenv("XDG_RUNTIME_DIR", old_runtime);
+    }
+    if (old_id.isNull()) {
+        qunsetenv("FLATPAK_ID");
+    } else {
+        qputenv("FLATPAK_ID", old_id);
+    }
+}
+
+TEST_CASE("a folder too deep for a socket's path is refused with a message that says so") {
+    app();
+    QTemporaryDir base;
+    REQUIRE(base.isValid());
+    const QString deep = base.path() + "/" + QString(120, QChar('d'));
+    FileBackend backend("");
+    Server server(backend, false);
+    QString error;
+    CHECK_FALSE(server.start(error, deep));
+    CHECK(error.contains("too long"));
+}
+#endif

@@ -24,7 +24,9 @@
 #include "musacad.h"
 
 #if defined(Q_OS_UNIX)
+#include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/un.h>
 #include <unistd.h>
 #endif
 
@@ -33,10 +35,16 @@ namespace musacad::live {
 QString default_folder() {
 #if defined(Q_OS_WIN)
     return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + QStringLiteral("/MusaCAD/live");
+#elif defined(Q_OS_MACOS)
+    // macOS has no runtime folder. The temporary folder is the user's own (TMPDIR, closed to
+    // other users) and is short enough for a socket's path.
+    return QDir::tempPath() + QStringLiteral("/musacad-%1").arg(static_cast<qulonglong>(::geteuid()));
 #else
     const QString runtime = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
     const QString flatpak = qEnvironmentVariable("FLATPAK_ID");
     if (!runtime.isEmpty()) {
+        // In the Flatpak, $XDG_RUNTIME_DIR/app/$FLATPAK_ID is the one runtime folder that a
+        // program outside the sandbox sees too; the rest of $XDG_RUNTIME_DIR is the sandbox's own.
         return runtime + (flatpak.isEmpty() ? QStringLiteral("/musacad") : QStringLiteral("/app/%1/musacad").arg(flatpak));
     }
     return QDir::tempPath() + QStringLiteral("/musacad-%1").arg(static_cast<qulonglong>(::geteuid()));
@@ -45,11 +53,13 @@ QString default_folder() {
 
 QStringList candidate_folders() {
     QStringList folders{default_folder()};
-#if !defined(Q_OS_WIN)
+#if !defined(Q_OS_WIN) && !defined(Q_OS_MACOS)
     const QString runtime = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
     if (!runtime.isEmpty()) { // a program outside the sandbox looks in the one a Flatpak has
         folders << runtime + QStringLiteral("/musacad") << runtime + QStringLiteral("/app/org.musacad.MusaCAD/musacad");
     }
+#endif
+#if !defined(Q_OS_WIN)
     folders << QDir::tempPath() + QStringLiteral("/musacad-%1").arg(static_cast<qulonglong>(::geteuid()));
 #endif
     folders.removeDuplicates();
@@ -133,6 +143,10 @@ bool Server::start(QString& error, const QString& folder) {
         return false;
     }
     endpoint_ = QDir(folder).filePath(QStringLiteral("%1.sock").arg(QCoreApplication::applicationPid()));
+    if (static_cast<std::size_t>(QFile::encodeName(endpoint_).size()) >= sizeof(sockaddr_un::sun_path)) {
+        error = QStringLiteral("The path of the socket is too long (%1). Set TMPDIR or XDG_RUNTIME_DIR to a shorter folder.").arg(endpoint_);
+        return false;
+    }
     QLocalServer::removeServer(endpoint_); // left over by a program with this number that did not end well
 #else
     QDir().mkpath(folder);
