@@ -11501,7 +11501,7 @@ void GeometryEngine::apply_align_space(const AlignSpaceCommand& c) {
 }
 
 void GeometryEngine::apply_viewport_view(const SetViewportViewCommand& c) {
-    const EntityHandle h = pick_nearest(c.pick, c.pick_radius);
+    const EntityHandle h = viewport_at(c.pick, c.pick_radius);
     if (store_.viewport(h) == nullptr) {
         report("Select a viewport.");
         return;
@@ -22610,21 +22610,9 @@ void GeometryEngine::apply_one(const Command& command) {
                 }
             }
             if constexpr (std::is_same_v<T, VpScaleQueryCommand>) {
-                EntityHandle target = EntityHandle::null();
                 const auto& vps = store_.viewports();
-                for (std::uint32_t i = 0; i < vps.slot_count(); ++i) {
-                    const ViewportData& v = vps.data()[i];
-                    if (vps.alive(i) && v.props.space() == store_.active_space() &&
-                        viewport::holds(v.center, v.width, v.height, v.shape, c.pick)) {
-                        target = EntityHandle{i, vps.generations()[i], EntityKind::Viewport};
-                    }
-                }
-                if (target.is_null()) {
-                    const EntityHandle near = pick_nearest(c.pick, c.radius);
-                    if (near.kind == EntityKind::Viewport) {
-                        target = near;
-                    }
-                }
+                // Inside a viewport (MSPACE), the click is in model space: the viewport is the one entered.
+                const EntityHandle target = !store_.mspace_viewport().is_null() ? store_.mspace_viewport() : viewport_at(c.pick, c.radius);
                 if (store_.active_space() == 0 && store_.mspace_viewport().is_null()) {
                     report("VPSCALE works on a layout: select a viewport there.");
                 } else if (target.is_null()) {

@@ -23147,6 +23147,12 @@ void GlobalAttEditUiCommand::cancel(CommandContext& ctx) {
 
 void VpScaleUiCommand::start(CommandContext& ctx) {
     ctx.clear_last_point();
+    if (ctx.mspace_active()) {
+        // Inside a viewport: its own scale, with nothing to pick.
+        ctx.submit(core::VpScaleQueryCommand{});
+        done_ = true;
+        return;
+    }
     ctx.set_prompt("Select the viewport to list the scale: ");
 }
 

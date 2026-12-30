@@ -223,3 +223,20 @@ TEST_CASE("#26 commands: MVIEW corners / Fit / ON / Scale / Center; MSPACE asks 
     h.proc.submit_line("MSPACE");
     CHECK(h.out.prompts.back().find("Select viewport") != std::string::npos);
 }
+
+TEST_CASE("MVIEW takes a click inside the viewport, not only on its frame") {
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {200, 0}, 1});
+    engine.submit(AddLineCommand{{0, 0}, {0, 100}, 1});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 4; }));
+    engine.submit(SetActiveSpaceCommand{1, std::string()});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.active_space == 1 && s.line_vertices.empty(); }));
+    engine.submit(CreateViewportCommand{{20, 20}, {120, 70}, false, 3});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 12; }));
+    engine.submit(SetViewportViewCommand{{70, 45}, 1.0, 0, 0.0, std::nullopt, 4}); // OFF, clicked in the middle
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 8; }));
+    engine.submit(SetViewportViewCommand{{70, 45}, 1.0, 1, 0.0, std::nullopt, 5}); // ON again
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 12; }));
+    engine.stop();
+}
