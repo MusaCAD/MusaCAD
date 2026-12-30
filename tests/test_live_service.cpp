@@ -12,10 +12,13 @@
 #include <QJsonObject>
 #include <catch2/catch_test_macros.hpp>
 
+#include "../src/capi/mc_doc.hpp"
+#include "musacad.h"
 #include "musacad/live/service.hpp"
 
 using namespace musacad::live;
 namespace fs = std::filesystem;
+namespace core = musacad::core;
 
 namespace {
 
@@ -217,4 +220,28 @@ TEST_CASE("a file is saved and opened again with what the connection put in it")
     CHECK(run(s, "objects.list")["objects"].toArray()[0].toObject()["radius"].toDouble() == 3.0);
     fs::remove_all(dir);
     CHECK_THROWS_AS(FileBackend((dir / "missing.musa").string()), RpcError);
+}
+
+TEST_CASE("an edit says which locked layer it would have to change") {
+    const DocPtr drawing = new_doc();
+    REQUIRE(mc_add_layer(drawing.get(), "PARTS", 0xFF) == MC_OK);
+    REQUIRE(mc_set_current_layer(drawing.get(), "PARTS") == MC_OK);
+    const std::uint64_t circle = mc_add_circle(drawing.get(), 0, 0, 1);
+    REQUIRE(circle != 0);
+    core::Layer locked = drawing->store.layers()[1];
+    locked.locked = true;
+    REQUIRE(drawing->store.set_layer(1, locked));
+
+    const QJsonArray move{QJsonObject{{"op", "move"}, {"id", id_text(circle)}, {"delta", QJsonArray{1, 1}}}};
+    const EditOutcome moved = run_edit(*drawing, move, Limits{});
+    CHECK(moved.changes.locked_layer == "PARTS");
+    CHECK(moved.changes.erased.size() == 1);
+
+    // New objects on the locked layer, and objects that are only read, do not need it unlocked.
+    const DocPtr again = new_doc();
+    REQUIRE(mc_add_layer(again.get(), "PARTS", 0xFF) == MC_OK);
+    REQUIRE(again->store.set_layer(1, locked));
+    const EditOutcome added = run_edit(*again, QJsonArray{QJsonObject{{"op", "point"}, {"position", QJsonArray{0, 0}}}}, Limits{});
+    CHECK(added.changes.locked_layer.empty());
+    CHECK(added.changes.erased.empty());
 }
