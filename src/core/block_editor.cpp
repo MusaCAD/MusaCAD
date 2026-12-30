@@ -502,7 +502,13 @@ std::uint16_t GeometryEngine::dynamic_instance(std::uint16_t source, ParameterVa
     for (std::size_t i = 0; i < values.size(); ++i) {
         values[i] = allowed_value(def.dynamic.parameters[i], values[i]);
     }
-    if (close(values, default_values(def.dynamic))) {
+    // The block as defined holds every object: it stands for the defaults only when no
+    // visibility state hides objects and no array makes items.
+    const bool shows_all =
+        def.dynamic.array.kind == BlockArray::Kind::None &&
+        std::none_of(def.dynamic.parameters.begin(), def.dynamic.parameters.end(),
+                     [](const BlockParameter& p) { return p.kind == BlockParameter::Kind::Visibility; });
+    if (shows_all && close(values, default_values(def.dynamic))) {
         return source;
     }
     const auto count = static_cast<std::uint16_t>(store_.block_count());
