@@ -94,6 +94,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Dimension text no longer sits on top of its dimension line. With the text centred (`DIMTAD` 0) the line stops either side of it, and the arc of an angular dimension stops for it, or runs clear of it with `DIMTAD` 1 to 4 (#225).
 - `DIMFRAC` works. The fraction of an architectural or fractional value is stacked over a bar (0) or with a slash (1), or kept as `1/2` (2) (#226).
 - `DIMOVERRIDE` takes `DIMTAD` 2 to 4 (outside, JIS, below) and `DIMTMOVE`, and a dimension draws them as a style does (#227).
+- The `-DIMSTYLE` Status list and the `DIMTFAC` prompt show `DIMTFAC` with its decimals (`0.5`, not `0`) and the whole name `DIMTXTDIRECTION`. `DIMLUNIT` takes 1 to 5, as its prompt says, and a DXF file with 6 reads as decimal (#233).
 
 ## 0.12.0 - 2026-12-27
 

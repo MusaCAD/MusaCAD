@@ -243,6 +243,25 @@ TEST_CASE("The -DIMSTYLE command: ?, Restore, Save, Redefine and STatus") {
     REQUIRE(no_view.out.prompt == "Enter a dimension style option [Save/Restore/STatus/?] <Restore>: ");
 }
 
+TEST_CASE("#233 the STatus list and the DIMTFAC prompt keep DIMTFAC's decimals and the long names whole") {
+    DimStyle fac{"Fac"};
+    fac.tol_height = 0.5;
+    Harness h;
+    h.proc.set_dim_styles({DimStyle{"Standard"}, fac}, 1);
+    h.run({"-DIMSTYLE", "ST"});
+    REQUIRE(h.out.said("DIMTFAC   0.5000"));
+    REQUIRE(h.out.said("DIMTXTDIRECTION 0"));
+    for (const std::string& l : h.out.lines) {
+        REQUIRE(l.rfind("DIMLUNIT   6", 0) != 0);
+    }
+    Harness v;
+    v.proc.set_dim_styles({DimStyle{"Standard"}, fac}, 1);
+    v.run({"DIMTFAC"});
+    REQUIRE(v.out.prompt == "Enter new value for DIMTFAC <0.5000>: ");
+    DimStyle probe;
+    REQUIRE_FALSE(apply_dim_var(probe, "DIMLUNIT", 6)); // 1 to 5, as its prompt says
+}
+
 TEST_CASE("Dimension variables at the command line; new dimensions in the current style") {
     Harness h;
     h.proc.set_dim_styles({DimStyle{"Standard"}, iso()}, 1);
