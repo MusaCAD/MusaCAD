@@ -148,6 +148,48 @@ TEST_CASE("DIMOVERRIDE's variables become a dimension's own; colours must be col
     REQUIRE_FALSE(o.has(DimOverrides::kExtColor));
 }
 
+TEST_CASE("#227 DIMOVERRIDE takes DIMTAD 2 to 4 and DIMTMOVE, and draws them as the style does") {
+    DimData d;
+    d.type = DimType::Linear;
+    d.a = {0, 0};
+    d.b = {100, 0};
+    d.line_pt = {50, 10};
+    for (const int tad : {2, 3, 4}) {
+        DimStyle styled;
+        styled.text_vpos = static_cast<std::uint8_t>(tad);
+        d.overrides = {};
+        const DimGeometry from_style = compute_dim_geometry(d, styled, Rgb{});
+        REQUIRE(apply_dim_override(d.overrides, "DIMTAD", tad));
+        const DimGeometry from_override = compute_dim_geometry(d, DimStyle{}, Rgb{});
+        REQUIRE(from_override.text_pos.y == Approx(from_style.text_pos.y));
+    }
+    // Below is not Centered: the text lies under the line.
+    REQUIRE(apply_dim_override(d.overrides, "DIMTAD", 4));
+    const DimGeometry below = compute_dim_geometry(d, DimStyle{}, Rgb{});
+    REQUIRE(below.text_pos.y < 10.0 - 2.0);
+
+    DimOverrides o;
+    REQUIRE(apply_dim_override(o, "DIMTMOVE", 2.0));
+    REQUIRE(o.has(DimOverrides::kTextMove));
+    REQUIRE(apply_dim_overrides(DimStyle{}, o).text_move == 2);
+    REQUIRE_FALSE(apply_dim_override(o, "DIMTMOVE", 3.0));
+
+    // The saved drawing, native and DXF, keeps Below.
+    io::Document doc;
+    io::DocDim dd;
+    dd.type = static_cast<std::uint8_t>(DimType::Linear);
+    dd.b = {100, 0};
+    dd.line_pt = {50, 10};
+    REQUIRE(apply_dim_override(dd.overrides, "DIMTAD", 4.0));
+    doc.dims.push_back(dd);
+    io::Document back;
+    REQUIRE(io::parse_native(io::serialize_native(doc), back).ok);
+    REQUIRE(dim_text_vpos(apply_dim_overrides(DimStyle{}, back.dims[0].overrides)) == 4);
+    io::Document from_dxf;
+    REQUIRE(io::parse_dxf(io::serialize_dxf(doc), from_dxf).ok);
+    REQUIRE(dim_text_vpos(apply_dim_overrides(DimStyle{}, from_dxf.dims[0].overrides)) == 4);
+}
+
 TEST_CASE("DIMEDIT and DIMTEDIT edit dimensions in the drawing, one undo step each") {
     GeometryEngine engine;
     engine.start();

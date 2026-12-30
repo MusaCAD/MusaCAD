@@ -372,6 +372,7 @@ bool apply_dim_override(DimOverrides& o, std::string_view var, double v) {
         o.set(B::kPrecision, true);
     } else if (same_var(var, "DIMTAD")) {
         o.text_above = s.text_above;
+        o.text_vpos = s.text_vpos;
         o.set(B::kTextAbove, true);
     } else if (same_var(var, "DIMATFIT")) {
         o.text_fit = s.text_fit;

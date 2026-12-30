@@ -1229,7 +1229,7 @@ void emit_dim_overrides(const DimOverrides& o) {
     if (o.has(DimOverrides::kTextHeight)) real(140, o.text_height);
     if (o.has(DimOverrides::kArrowSize)) real(41, o.arrow_size);
     if (o.has(DimOverrides::kPrecision)) whole(271, o.precision);
-    if (o.has(DimOverrides::kTextAbove)) whole(77, o.text_above ? 1 : 0);
+    if (o.has(DimOverrides::kTextAbove)) whole(77, o.text_vpos >= 2 ? o.text_vpos : (o.text_above ? 1 : 0));
     if (o.has(DimOverrides::kDimColor)) whole(176, dxf_nearest_aci(o.dim_color));
     if (o.has(DimOverrides::kExtColor)) whole(177, dxf_nearest_aci(o.ext_color));
     if (o.has(DimOverrides::kTextColor)) whole(178, dxf_nearest_aci(o.text_color));
@@ -4323,7 +4323,8 @@ IoResult parse_dxf(const std::string& text, Document& out) {
             case 77: {
                 const long tad = to_l(value);
                 d.overrides.text_above = tad != 0 && tad != 4;
-                d.overrides.set(DimOverrides::kTextAbove, d.overrides.text_above != ds.text_above);
+                d.overrides.text_vpos = tad >= 2 && tad <= 4 ? static_cast<std::uint8_t>(tad) : std::uint8_t{0};
+                d.overrides.set(DimOverrides::kTextAbove, tad != dim_text_vpos(ds));
                 break;
             }
             case 176:

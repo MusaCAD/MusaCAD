@@ -174,9 +174,9 @@ inline constexpr const char* kDimVars[] = {"DIMTXT",  "DIMASZ",   "DIMBLK",  "DI
 bool apply_dim_var(DimStyle& style, std::string_view var, double value);
 
 /// The dimension variables one dimension can have of its own (DIMOVERRIDE): DIMTXT,
-/// DIMASZ, DIMBLK, DIMDEC, DIMTAD, DIMATFIT and the three colours.
+/// DIMASZ, DIMBLK, DIMDEC, DIMTAD, DIMATFIT, DIMTMOVE and the three colours.
 inline constexpr const char* kDimOverrideVars[] = {"DIMTXT", "DIMASZ", "DIMBLK",  "DIMDEC", "DIMTAD",
-                                                   "DIMATFIT", "DIMCLRD", "DIMCLRE", "DIMCLRT"};
+                                                   "DIMATFIT", "DIMTMOVE", "DIMCLRD", "DIMCLRE", "DIMCLRT"};
 
 /// Sets `var` (one of kDimOverrideVars, any case) as an override in `o`; false for
 /// another variable, a value out of its range, or a colour that is not an ACI 1..255

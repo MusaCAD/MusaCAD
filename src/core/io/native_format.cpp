@@ -60,7 +60,7 @@ void append_overrides(std::string& s, const DimOverrides& o) {
     s += ' ';
     append_uint(s, o.precision);
     s += ' ';
-    append_uint(s, o.text_above ? 1 : 0);
+    append_uint(s, o.text_vpos >= 2 ? o.text_vpos : (o.text_above ? 1 : 0)); // DIMTAD; 0 and 1 as before
     s += ' ';
     append_double(s, o.text_height);
     s += ' ';
@@ -259,7 +259,8 @@ bool parse_overrides(const std::vector<std::string_view>& tok, std::size_t base,
     ov.mask = static_cast<std::uint16_t>(mask);
     ov.arrow_type = static_cast<std::uint8_t>(atype);
     ov.precision = static_cast<std::uint8_t>(prec);
-    ov.text_above = above != 0;
+    ov.text_above = above != 0 && above != 4;
+    ov.text_vpos = above >= 2 && above <= 4 ? static_cast<std::uint8_t>(above) : std::uint8_t{0};
     ov.text_height = th;
     ov.arrow_size = as;
     const auto b = [&](int i) { return static_cast<std::uint8_t>(rgb[static_cast<std::size_t>(i)]); };
