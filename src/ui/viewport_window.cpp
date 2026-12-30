@@ -449,7 +449,7 @@ bool ViewportWindow::set_selection_setting(const std::string& name, int value) {
         pickfirst_ = value;
     } else if (name == "PICKADD" && in(0, 2)) {
         pickadd_ = value;
-    } else if (name == "PICKAUTO" && in(0, 3)) {
+    } else if (name == "PICKAUTO" && in(0, 1)) {
         pickauto_ = value;
     } else if (name == "PICKDRAG" && in(0, 2)) {
         pickdrag_ = value;
@@ -457,9 +457,9 @@ bool ViewportWindow::set_selection_setting(const std::string& name, int value) {
         highlight_ = value;
     } else if (name == "SELECTIONPREVIEW" && in(0, 3)) {
         selectionpreview_ = value;
-    } else if (name == "SELECTIONCYCLING" && in(-2, 2)) {
+    } else if (name == "SELECTIONCYCLING" && (value == 0 || value == 2)) {
         selectioncycling_ = value;
-    } else if (name == "GRIPS" && in(0, 2)) {
+    } else if (name == "GRIPS" && in(0, 1)) {
         grips_on_ = value;
     } else if (name == "GRIPSIZE" && in(1, 255)) {
         gripsize_ = value;

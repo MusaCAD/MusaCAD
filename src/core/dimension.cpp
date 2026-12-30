@@ -338,7 +338,7 @@ bool apply_dim_var(DimStyle& s, std::string_view var, double v) {
         s.angular_precision = static_cast<std::int8_t>(v);
     } else if (same_var(var, "DIMALT") && whole(0, 1)) {
         s.alt = v != 0.0;
-    } else if (same_var(var, "DIMALTU") && whole(1, 6)) {
+    } else if (same_var(var, "DIMALTU") && whole(1, 5)) {
         s.alt_unit = static_cast<std::uint8_t>(v);
     } else if (same_var(var, "DIMALTD") && whole(0, 8)) {
         s.alt_precision = static_cast<std::uint8_t>(v);
