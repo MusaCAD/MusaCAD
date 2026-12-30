@@ -528,6 +528,9 @@ private:
     bool continue_script(bool from_start); ///< RESUME, RSCRIPT
     void interrupt_script();               ///< Escape
     void script_said(const std::string& message);
+    /// A script run with no window: stops the script at this line, saying `name` is a window.
+    /// False when a window is there to open it.
+    bool script_needs_window(const std::string& name);
     void pump_script();
     void finish_script();
     void sync_from_engine(); ///< the published state into the processor and the panels
