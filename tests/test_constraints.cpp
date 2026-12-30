@@ -7,6 +7,7 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <set>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -22,6 +23,7 @@
 #include "musacad/core/io/document.hpp"
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/math/math.hpp"
+#include "musacad/core/spline_eval.hpp"
 
 using namespace musacad::core;
 namespace {
@@ -494,4 +496,200 @@ TEST_CASE("Commands: MOVE says an object held with GCFIX did not move", "[constr
     REQUIRE(said("The object is fixed (GCFIX) and was not moved."));
     const io::Document doc = d.read();
     CHECK(distance(doc.lines[0].a, Vec2{0, 0}) + distance(doc.lines[0].b, Vec2{100, 0}) < 1e-9);
+}
+
+
+// --- Smooth (GCSMOOTH): curvature continuity at the joint of a spline and another curve ---------
+
+namespace {
+ConstrainedShape spline_shape(const std::vector<Vec2>& ctrl, int degree = 3) {
+    ConstrainedShape s{ConstrainedShape::Kind::Spline, {}, {}, false};
+    s.degree = degree;
+    s.knots = spline::clamped_knots(static_cast<int>(ctrl.size()), degree);
+    for (const Vec2& p : ctrl) {
+        s.v.insert(s.v.end(), {p.x, p.y});
+    }
+    return s;
+}
+std::vector<Vec2> controls_of(const ConstrainedShape& s) {
+    std::vector<Vec2> out;
+    for (std::size_t i = 0; i + 1 < s.v.size(); i += 2) {
+        out.push_back({s.v[i], s.v[i + 1]});
+    }
+    return out;
+}
+/// A spline's direction and curvature leaving one end, worked out from points on the drawn curve
+/// by finite differences, so that it does not rest on the solver's own formulas.
+struct Leaving {
+    Vec2 dir;
+    double curvature;
+};
+Leaving leaving(const std::vector<Vec2>& ctrl, int degree, bool from_end) {
+    const double h = 2e-3;
+    Vec2 q[4];
+    for (int i = 0; i < 4; ++i) {
+        const double t = from_end ? 1.0 - h * i : h * i;
+        q[i] = spline::evaluate(ctrl, degree, t);
+    }
+    const Vec2 d1 = (q[0] * -11.0 + q[1] * 18.0 - q[2] * 9.0 + q[3] * 2.0) / (6.0 * h);
+    const Vec2 d2 = (q[0] * 2.0 - q[1] * 5.0 + q[2] * 4.0 - q[3]) / (h * h);
+    return {d1 / length(d1), cross(d1, d2) / (length(d1) * length(d1) * length(d1))};
+}
+} // namespace
+
+TEST_CASE("Smooth: a spline joins a line, an arc, a polyline and a spline with the same curvature") {
+    const std::vector<Vec2> ctrl{{50, 3}, {62, 20}, {80, 25}, {95, 8}, {110, 14}};
+    struct Case {
+        const char* name;
+        ConstrainedShape other;
+        std::uint16_t part;
+        std::uint16_t held; ///< the part of it kept where it is
+        Vec2 dir;          ///< how the other curve leaves the joint at (50, 0)
+        double curvature;  ///< and its curvature there, left positive
+    };
+    const double lean = 2.0 * std::atan(0.5);
+    const std::vector<Case> cases{
+        {"line", line(0, 0, 50, 0), 1, 0, {-1, 0}, 0.0},
+        // An arc about (50, 40) that ends at (50, 0) going from left to right, so it leaves the joint to the left, turning right.
+        {"arc", {ConstrainedShape::Kind::Arc, {50, 40, 40, -kPi / 2 - 0.6, -kPi / 2}, {}, false}, 1, 0, {-1, 0}, -1.0 / 40.0},
+        {"polyline", {ConstrainedShape::Kind::Polyline, {0, 0, 20, 5, 50, 0}, {0.0, 0.0, 0.0}, false}, 2, 1, normalized(Vec2{-30, 5}), 0.0},
+        // A bulge of 0.5 over a chord of 40: radius 25, and the end leans by half the sweep.
+        {"arc segment of a polyline", {ConstrainedShape::Kind::Polyline, {10, 0, 50, 0}, {0.5, 0.0}, false}, 1, 0,
+         Vec2{-std::cos(lean), -std::sin(lean)}, -1.0 / 25.0},
+    };
+    for (const Case& k : cases) {
+        CAPTURE(k.name);
+        ConstrainedShapes shapes{{1, k.other}, {2, spline_shape(ctrl)}};
+        const Constraint smooth = with(ConstraintKind::Smooth, {{1, k.part, true}, {2, 0, true}}, shapes);
+        REQUIRE(solve_constraints({smooth}, shapes, {{1, k.held, false}}));
+        CHECK(constraint_error(smooth, shapes) < 1e-9);
+        CHECK(shapes.at(1).v == k.other.v); // the first object stayed where it was
+        const std::vector<Vec2> now = controls_of(shapes.at(2));
+        CHECK(distance(now.front(), Vec2{50, 0}) < 1e-7); // joined
+        // The tangent and the curvature of the curve as drawn, found by finite differences.
+        const Leaving s = leaving(now, 3, false);
+        CHECK(distance(s.dir, k.dir * -1.0) < 1e-5);
+        CHECK(s.curvature == Catch::Approx(-k.curvature).margin(2e-4));
+    }
+    // Two splines: each leaves the joint the opposite way, and they bend opposite ways from it.
+    ConstrainedShapes two{{1, spline_shape({{0, 5}, {15, -10}, {30, -3}, {50, 0}})}, {2, spline_shape(ctrl)}};
+    const Constraint smooth = with(ConstraintKind::Smooth, {{1, 1, true}, {2, 0, true}}, two);
+    REQUIRE(solve_constraints({smooth}, two, {{1, 0, false}}));
+    const Leaving first = leaving(controls_of(two.at(1)), 3, true);
+    const Leaving second = leaving(controls_of(two.at(2)), 3, false);
+    CHECK(distance(first.dir, second.dir * -1.0) < 1e-5);
+    CHECK(first.curvature + second.curvature == Catch::Approx(0.0).margin(2e-4));
+    CHECK(std::abs(second.curvature) > 1e-4); // not just flat
+}
+
+TEST_CASE("Smooth: which curves and which ends it fits") {
+    const ConstrainedShapes shapes{{1, line(0, 0, 10, 0)},
+                                   {2, line(10, 0, 20, 5)},
+                                   {3, spline_shape({{10, 0}, {14, 4}, {18, 4}, {22, 0}})},
+                                   {4, spline_shape({{22, 0}, {26, -4}, {30, 4}})},
+                                   {5, {ConstrainedShape::Kind::Polyline, {0, 0, 10, 0, 10, 10, 0, 10}, {}, true}},
+                                   {6, {ConstrainedShape::Kind::Polyline, {0, 0, 10, 0, 10, 10}, {}, false}}};
+    const auto fits = [&](std::uint16_t a, std::uint16_t pa, std::uint16_t b, std::uint16_t pb) {
+        Constraint c;
+        c.kind = ConstraintKind::Smooth;
+        c.refs = {{a, pa, true}, {b, pb, true}};
+        return constraint_fits(c, shapes);
+    };
+    CHECK(fits(1, 1, 3, 0));
+    CHECK(fits(3, 1, 4, 0));
+    CHECK(fits(6, 2, 4, 1));
+    CHECK_FALSE(fits(1, 1, 2, 0));  // two lines: no spline
+    CHECK_FALSE(fits(3, 0, 3, 1));  // one object
+    CHECK_FALSE(fits(1, 2, 3, 0));  // the middle of a line is not an end
+    CHECK_FALSE(fits(5, 0, 3, 0));  // a closed polyline has no ends
+    CHECK_FALSE(fits(6, 1, 3, 0));  // a vertex inside a polyline
+    Constraint c;
+    c.kind = ConstraintKind::Smooth;
+    c.refs = {{1, 0, false}, {3, 0, true}};
+    CHECK_FALSE(constraint_fits(c, shapes)); // a curve, not an end
+    CHECK_FALSE(is_dimensional(ConstraintKind::Smooth));
+    CHECK(std::string(constraint_name(ConstraintKind::Smooth)) == "Smooth");
+}
+
+TEST_CASE("Smooth: it keeps the joint smooth while the first curve is moved, and with other constraints") {
+    ConstrainedShapes shapes{{1, line(0, 0, 50, 0)}, {2, spline_shape({{50, 0}, {62, 6}, {80, 20}, {95, 8}, {110, 14}})}};
+    const std::vector<Constraint> all{with(ConstraintKind::Smooth, {{1, 1, true}, {2, 0, true}}, shapes),
+                                      with(ConstraintKind::Horizontal, {{1, 0, false}}, shapes)};
+    REQUIRE(solve_constraints(all, shapes, {{1, 0, false}}));
+    // The line is dragged up and turned: the spline follows, and stays smooth.
+    shapes.at(1).v = {0, 10, 50, 22};
+    REQUIRE(solve_constraints(all, shapes, {{1, 0, false}}));
+    check_holds(all, shapes);
+    CHECK(shapes.at(1).v[3] == Catch::Approx(shapes.at(1).v[1]).margin(1e-7));
+    CHECK(distance(controls_of(shapes.at(2)).front(), shapes.at(1).point(1)) < 1e-7);
+}
+
+TEST_CASE("Commands: GCSMOOTH joins a spline to a line, and the spline follows the line") {
+    Drawing d;
+    d.run({"LINE", "0,0", "50,0", ""});
+    d.engine.submit(AddSplineCommand{{{52, 4}, {64, 20}, {82, 26}, {96, 8}, {110, 14}}, 3, 900});
+    d.run({"GCSMOOTH", "20,0", "110,14"});
+    io::Document doc = d.read();
+    REQUIRE(doc.constraints.constraints.size() == 1);
+    CHECK(doc.constraints.constraints[0].kind == ConstraintKind::Smooth);
+    REQUIRE(doc.splines.size() == 1);
+    const auto joined = [](const io::Document& x) {
+        const std::vector<Vec2>& c = x.splines[0].control_points;
+        const Leaving s = leaving(c, 3, false);
+        // Joined to the line's end, along the line, and as flat as it.
+        return distance(c.front(), x.lines[0].b) + distance(s.dir, normalized(x.lines[0].b - x.lines[0].a)) + std::abs(s.curvature);
+    };
+    CHECK(joined(doc) < 1e-3);
+    CHECK(distance(doc.lines[0].a, Vec2{0, 0}) + distance(doc.lines[0].b, Vec2{50, 0}) < 1e-6); // the first stayed
+
+    // Move the line: the spline follows.
+    d.engine.submit(SelectPickCommand{{20, 0}, 1.0});
+    d.engine.submit(MoveSelectionCommand{{5, 12}, 901});
+    doc = d.read();
+    CHECK(doc.lines[0].b.y == Catch::Approx(12.0));
+    CHECK(joined(doc) < 1e-3);
+
+    d.engine.submit(UndoLastGroupCommand{});
+    CHECK(distance(d.read().lines[0].b, Vec2{50, 0}) < 1e-6);
+    d.engine.submit(UndoLastGroupCommand{});
+    CHECK(d.read().constraints.constraints.empty());
+    d.engine.submit(RedoLastGroupCommand{});
+    CHECK(d.read().constraints.constraints.size() == 1);
+}
+
+TEST_CASE("Commands: GEOMCONSTRAINT SMooth joins a spline to an arc at the ends nearest each other") {
+    Drawing d;
+    d.engine.submit(AddArcCommand{{50, 40}, 40.0, -kPi / 2 - 0.6, -kPi / 2, 920});
+    const Vec2 end{50, 0};
+    d.engine.submit(AddSplineCommand{{end + Vec2{8, 3}, end + Vec2{30, 25}, end + Vec2{60, 20}, end + Vec2{80, 5}}, 3, 921});
+    const Vec2 on_arc = Vec2{50, 40} + Vec2{std::cos(-kPi / 2 - 0.3), std::sin(-kPi / 2 - 0.3)} * 40.0;
+    char arc_pick[64];
+    std::snprintf(arc_pick, sizeof arc_pick, "%.6f,%.6f", on_arc.x, on_arc.y);
+    d.run({"GEOMCONSTRAINT", "SM", arc_pick, "130,5"});
+    const io::Document doc = d.read();
+    REQUIRE(doc.constraints.constraints.size() == 1);
+    const Constraint& c = doc.constraints.constraints[0];
+    CHECK(c.kind == ConstraintKind::Smooth);
+    REQUIRE(c.refs.size() == 2);
+    CHECK(c.refs[0].point);
+    CHECK(c.refs[1].point);
+    CHECK(c.refs[0].part == 1); // the arc's end
+    CHECK(c.refs[1].part == 0); // the spline's start
+    REQUIRE(doc.splines.size() == 1);
+    const Leaving s = leaving(doc.splines[0].control_points, 3, false);
+    CHECK(distance(doc.splines[0].control_points.front(), end) < 1e-6);
+    CHECK(s.curvature == Catch::Approx(1.0 / 40.0).margin(2e-4)); // bends away from the arc as it leaves
+    CHECK(distance(doc.arcs[0].center, Vec2{50, 40}) < 1e-9);       // the arc, picked first, stayed
+}
+
+TEST_CASE("Smooth is kept in the drawing file") {
+    io::Document doc;
+    Constraint c;
+    c.kind = ConstraintKind::Smooth;
+    c.refs = {{3, 1, true}, {4, 0, true}};
+    doc.constraints.constraints = {c};
+    io::Document back;
+    REQUIRE(io::parse_native(io::serialize_native(doc), back).ok);
+    CHECK(back.constraints == doc.constraints);
+    CHECK(back.format_version == io::kFormatVersion);
 }

@@ -39,6 +39,117 @@ Curve curve_at(const ConstrainedShapes& shapes, const ConstraintRef& r) { return
 // A size to weigh an angle with, so that every residual is a length.
 double span_of(const Curve& c) { return c.round() ? c.r : std::max(distance(c.a, c.b), 1e-9); }
 
+
+/// How a curve leaves one of its ends, for the Smooth constraint: where, the direction it goes
+/// from there, and its curvature along that direction (+ turning left, - right).
+struct End {
+    Vec2 at{};
+    Vec2 dir{};
+    double curvature = 0.0;
+    double span = 1.0; ///< a length of the object, to weigh the angle and the curvature with
+    bool ok = false;
+};
+
+End spline_end(const Shape& s, bool last) {
+    End e;
+    const std::size_t n = s.v.size() / 2;
+    const int p = s.degree;
+    if (n < 2 || p < 1 || s.knots.size() != n + static_cast<std::size_t>(p) + 1) {
+        return e;
+    }
+    std::vector<Vec2> P(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        P[i] = {s.v[2 * i], s.v[2 * i + 1]};
+        e.span += i > 0 ? distance(P[i], P[i - 1]) : 0.0;
+    }
+    std::vector<double> U = s.knots;
+    if (last) {
+        std::reverse(P.begin(), P.end());
+        const double sum = U.front() + U.back();
+        std::reverse(U.begin(), U.end());
+        for (double& u : U) {
+            u = sum - u;
+        }
+    }
+    const auto up = static_cast<std::size_t>(p);
+    const double d1 = U[up + 1] - U[1];
+    if (!(d1 > 0.0)) {
+        return e;
+    }
+    const Vec2 c1 = (P[1] - P[0]) * (static_cast<double>(p) / d1);
+    Vec2 c2{};
+    if (p >= 2 && n >= 3 && up + 2 < U.size()) {
+        const double d2 = U[up + 2] - U[2];
+        const double d3 = U[up + 1] - U[2];
+        if (d2 > 0.0 && d3 > 0.0) {
+            c2 = ((P[2] - P[1]) * (1.0 / d2) - (P[1] - P[0]) * (1.0 / d1)) * (static_cast<double>(p * (p - 1)) / d3);
+        }
+    }
+    const double speed = length(c1);
+    if (!(speed > 1e-12 * e.span)) {
+        return e;
+    }
+    e.at = P[0];
+    e.dir = c1 / speed;
+    e.curvature = cross(c1, c2) / (speed * speed * speed);
+    e.ok = true;
+    return e;
+}
+
+/// The end `part` of a shape, or not ok when that is not an end a curve leaves from.
+End end_of(const Shape& s, std::size_t part) {
+    End e;
+    const auto round = [&](Vec2 centre, double r, Vec2 p, double side) {
+        e.at = p;
+        const Vec2 radial = unit(p - centre);
+        e.dir = Vec2{-radial.y, radial.x} * side;
+        e.curvature = side / std::max(r, 1e-12);
+        e.span = r;
+        e.ok = true;
+    };
+    const auto straight = [&](Vec2 from, Vec2 to) {
+        e.at = from;
+        e.dir = unit(to - from);
+        e.span = std::max(distance(from, to), 1e-9);
+        e.ok = true;
+    };
+    switch (s.kind) {
+    case Shape::Kind::Line:
+        if (part < 2) {
+            straight(s.point(part), s.point(1 - part));
+        }
+        break;
+    case Shape::Kind::Arc:
+        if (part < 2) {
+            round({s.v[0], s.v[1]}, s.v[2], s.point(part), part == 0 ? 1.0 : -1.0);
+        }
+        break;
+    case Shape::Kind::Polyline: {
+        const std::size_t n = s.v.size() / 2;
+        if (s.closed || n < 2 || (part != 0 && part != n - 1)) {
+            break;
+        }
+        const std::size_t seg = part == 0 ? 0 : n - 2;
+        const Curve k = s.curve(seg);
+        if (!k.round()) {
+            straight(s.point(part), s.point(part == 0 ? 1 : n - 2));
+        } else {
+            const double bulge = seg < s.bulges.size() ? s.bulges[seg] : 0.0;
+            round(k.a, k.r, s.point(part), (bulge > 0.0 ? 1.0 : -1.0) * (part == 0 ? 1.0 : -1.0));
+        }
+        break;
+    }
+    case Shape::Kind::Spline:
+        if (part < 2) {
+            e = spline_end(s, part == 1);
+        }
+        break;
+    default:
+        break;
+    }
+    return e;
+}
+
 /// The residuals of `c`: lengths that are 0 when it holds.
 void residuals(const Constraint& c, const ConstrainedShapes& shapes, std::vector<double>& out) {
     const auto P = [&](std::size_t i) { return point_at(shapes, c.refs[i]); };
@@ -112,6 +223,18 @@ void residuals(const Constraint& c, const ConstrainedShapes& shapes, std::vector
         }
         return;
     }
+    case Kind::Smooth: {
+        // Joined, leaving in opposite directions, and bending the same way across the joint
+        // (seen from the joint, one turns left where the other turns right).
+        const End a = end_of(shapes.at(c.refs[0].object), c.refs[0].part);
+        const End b = end_of(shapes.at(c.refs[1].object), c.refs[1].part);
+        const double size = std::min(a.span, b.span);
+        const Vec2 d = b.at - a.at;
+        out.insert(out.end(), {d.x, d.y});
+        out.push_back(std::atan2(cross(a.dir, b.dir), -dot(a.dir, b.dir)) * size);
+        out.push_back((a.curvature + b.curvature) * size * size);
+        return;
+    }
     case Kind::Symmetric: {
         const Curve axis = C(2);
         const Vec2 u = unit(axis.b - axis.a);
@@ -182,6 +305,10 @@ std::vector<std::size_t> numbers_of(const Shape& s, const ConstraintRef& r) {
         const std::size_t i = r.part;
         const std::size_t j = (i + 1) % std::max<std::size_t>(n, 1);
         return r.point ? std::vector<std::size_t>{2 * i, 2 * i + 1} : std::vector<std::size_t>{2 * i, 2 * i + 1, 2 * j, 2 * j + 1};
+    }
+    if (s.kind == Shape::Kind::Spline && r.point && r.part < 2) {
+        const std::size_t last = s.v.size() - 2;
+        return r.part == 0 ? std::vector<std::size_t>{0, 1} : std::vector<std::size_t>{last, last + 1};
     }
     if (s.kind == Shape::Kind::Line && r.point && r.part < 2) {
         const std::size_t i = 2 * static_cast<std::size_t>(r.part);
@@ -263,6 +390,8 @@ const char* constraint_name(ConstraintKind k) noexcept {
         return "Tangent";
     case Kind::Symmetric:
         return "Symmetric";
+    case Kind::Smooth:
+        return "Smooth";
     case Kind::Equal:
         return "Equal";
     case Kind::Distance:
@@ -291,6 +420,8 @@ std::size_t ConstrainedShape::point_count() const noexcept {
         return 1;
     case Kind::Polyline:
         return v.size() / 2;
+    case Kind::Spline:
+        return 2;
     }
     return 0;
 }
@@ -302,6 +433,7 @@ std::size_t ConstrainedShape::curve_count() const noexcept {
     case Kind::Arc:
         return 1;
     case Kind::Place:
+    case Kind::Spline:
         return 0;
     case Kind::Polyline: {
         const std::size_t n = v.size() / 2;
@@ -326,6 +458,8 @@ Vec2 ConstrainedShape::point(std::size_t i) const {
         return {v[0], v[1]};
     case Kind::Polyline:
         return {v[2 * i], v[2 * i + 1]};
+    case Kind::Spline:
+        return i == 0 ? Vec2{v[0], v[1]} : Vec2{v[v.size() - 2], v[v.size() - 1]};
     }
     return {};
 }
@@ -386,6 +520,16 @@ bool constraint_fits(const Constraint& c, const ConstrainedShapes& shapes) {
         return n == 3 && line(2) && apart && ((pt(0) && pt(1)) || (line(0) && line(1)) || (round(0) && round(1)));
     case Kind::Equal:
         return n == 2 && apart && ((line(0) && line(1)) || (round(0) && round(1)));
+    case Kind::Smooth: {
+        // At least one end of a spline; the other, an end of a spline, line, arc or open polyline.
+        if (n != 2 || !pt(0) || !pt(1) || c.refs[0].object == c.refs[1].object) {
+            return false;
+        }
+        const Shape& a = shapes.at(c.refs[0].object);
+        const Shape& b = shapes.at(c.refs[1].object);
+        return (a.kind == Shape::Kind::Spline || b.kind == Shape::Kind::Spline) && end_of(a, c.refs[0].part).ok &&
+               end_of(b, c.refs[1].part).ok;
+    }
     case Kind::Radius:
     case Kind::Diameter:
         return n == 1 && round(0);
@@ -531,7 +675,7 @@ bool solve_holding(const std::vector<Constraint>& constraints, ConstrainedShapes
     }
     for (const ConstraintRef& h : held) {
         const auto at = first.find(h.object);
-        if (at == first.end() || !there(shapes, h)) {
+        if (at == first.end() || !(there(shapes, h) || (!h.point && shapes.at(h.object).kind == Shape::Kind::Spline && h.part == 0))) {
             continue;
         }
         for (const std::size_t i : numbers_of(shapes.at(h.object), h)) {
@@ -1143,7 +1287,7 @@ std::vector<ConstraintMark> constraint_marks(const ConstraintSet& set, const Con
         if (is_dimensional(c.kind) || !all_there(c, shapes)) {
             continue; // a dimensional one shows as its dimension
         }
-        if (c.kind == Kind::Coincident) {
+        if (c.kind == Kind::Coincident || c.kind == Kind::Smooth) {
             put(point_at(shapes, c.refs[0]), c.kind);
             continue;
         }

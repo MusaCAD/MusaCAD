@@ -480,12 +480,6 @@ void MainWindow::build_ribbon() {
         });
         return m;
     };
-    // A disabled small placeholder for a tool Musa CAD does not have yet (tracked as an issue).
-    const auto todo_small = [&](RibbonPanel* panel, QWidget* col, const QString& label, const char* icon_name) {
-        QToolButton* b = panel->add_small(col, asset(icon_name), label, /*enabled=*/false);
-        b->setProperty("musacadPlaceholder", true); // a tool Musa CAD does not have yet
-        return b;
-    };
 
     // ================================================================== Home
     const int home = ribbon_->add_tab(QStringLiteral("Home"));
@@ -1123,7 +1117,7 @@ void MainWindow::build_ribbon() {
                                     {"Horizontal", "GCHORIZONTAL", "c-horizontal"},
                                     {"Vertical", "GCVERTICAL", "c-vertical"},
                                     {"Tangent", "GCTANGENT", "c-tangent"},
-                                    {"Smooth", "", "c-smooth"},
+                                    {"Smooth", "GCSMOOTH", "c-smooth"},
                                     {"Symmetric", "GCSYMMETRIC", "c-symmetric"},
                                     {"Equal", "GCEQUAL", "c-equal"}};
         QWidget* col = nullptr;
@@ -1131,11 +1125,7 @@ void MainWindow::build_ribbon() {
             if (i % 3 == 0) {
                 col = geometric->add_column();
             }
-            if (*names[i][1] == '\0') {
-                todo_small(geometric, col, QString::fromUtf8(names[i][0]), names[i][2]);
-            } else {
-                small(geometric, col, QString::fromUtf8(names[i][0]), names[i][1], names[i][2]);
-            }
+            small(geometric, col, QString::fromUtf8(names[i][0]), names[i][1], names[i][2]);
         }
     }
     {

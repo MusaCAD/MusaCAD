@@ -83,7 +83,8 @@ namespace musacad::core::io {
 /// v50: DIM prefix/suffix, text override and inspection label/rate escape backslashes
 /// and newlines. Versions through v49 retain their literal string interpretation.
 /// v52: the number fields name an object by, a seventh value of XPROPS.
-inline constexpr std::uint32_t kFormatVersion = 52;
+/// v53: a CONSTRAINT of kind 18, Smooth.
+inline constexpr std::uint32_t kFormatVersion = 53;
 
 // Self-contained, pool-free records for serialization: own vertices, no
 // generational handles, plus the entity's EntityProps (layer + overrides).

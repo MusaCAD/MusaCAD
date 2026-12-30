@@ -19,8 +19,8 @@ user. This comes before the other items below.
 
 - [Annotation scaling](https://github.com/MusaCAD/MusaCAD/issues/76): scale lists of single
   objects, and [sheet set fields](https://github.com/MusaCAD/MusaCAD/issues/62).
-- [Parametric constraints](https://github.com/MusaCAD/MusaCAD/issues/70): the Smooth constraint,
-  and constraints in DXF files.
+- [Parametric constraints](https://github.com/MusaCAD/MusaCAD/issues/70): constraints in DXF
+  files.
 - [Plotting and publishing](https://github.com/MusaCAD/MusaCAD/issues/74): named
   plot styles and DWF.
 - [Linetypes and colors](https://github.com/MusaCAD/MusaCAD/issues/68): color books and shapes

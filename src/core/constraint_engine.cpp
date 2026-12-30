@@ -17,6 +17,7 @@
 #include "musacad/core/geometry_engine.hpp"
 #include "musacad/core/grips.hpp"
 #include "musacad/core/math/math.hpp"
+#include "musacad/core/spline_eval.hpp"
 
 namespace musacad::core {
 namespace {
@@ -40,6 +41,28 @@ std::optional<Shape> shape_from(const Command& object) {
         }
         Shape s{Shape::Kind::Polyline, {}, p->bulges, p->closed};
         for (const Vec2& v : p->points) {
+            s.v.insert(s.v.end(), {v.x, v.y});
+        }
+        return s;
+    }
+    if (const auto* sp = std::get_if<AddSplineCommand>(&object)) {
+        // Only one that starts and ends at its end control points (clamped), as ones drawn here do.
+        const std::size_t n = sp->control_points.size();
+        if (n < 2) {
+            return std::nullopt;
+        }
+        const int degree = spline::effective_degree(static_cast<int>(n), static_cast<int>(sp->degree));
+        std::vector<double> knots = sp->knots.empty() ? spline::clamped_knots(static_cast<int>(n), degree) : sp->knots;
+        const auto p1 = static_cast<std::size_t>(degree) + 1;
+        if (knots.size() != n + p1 || !(knots.back() > knots.front()) ||
+            !std::equal(knots.begin() + 1, knots.begin() + static_cast<std::ptrdiff_t>(p1), knots.begin()) ||
+            !std::equal(knots.end() - static_cast<std::ptrdiff_t>(p1) + 1, knots.end(), knots.end() - static_cast<std::ptrdiff_t>(p1))) {
+            return std::nullopt;
+        }
+        Shape s{Shape::Kind::Spline, {}, {}, false};
+        s.degree = degree;
+        s.knots = std::move(knots);
+        for (const Vec2& v : sp->control_points) {
             s.v.insert(s.v.end(), {v.x, v.y});
         }
         return s;
@@ -76,6 +99,16 @@ void shape_into(const Shape& s, Command& object) {
     } else if (auto* p = std::get_if<AddPolylineCommand>(&object)) {
         for (std::size_t i = 0; i < p->points.size(); ++i) {
             p->points[i] = s.point(i);
+        }
+    } else if (auto* sp = std::get_if<AddSplineCommand>(&object)) {
+        bool changed = false;
+        for (std::size_t i = 0; i < sp->control_points.size() && 2 * i + 1 < s.v.size(); ++i) {
+            const Vec2 to{s.v[2 * i], s.v[2 * i + 1]};
+            changed = changed || to != sp->control_points[i];
+            sp->control_points[i] = to;
+        }
+        if (changed) {
+            sp->fit = {}; // as with any edit of its control vertices
         }
     } else if (auto* t = std::get_if<AddTextCommand>(&object)) {
         t->align = t->align + (first - t->pos);
@@ -481,7 +514,7 @@ void GeometryEngine::apply_add_constraint(const AddConstraintCommand& c) {
                 }
                 continue;
             }
-            if (s->curve_count() == 0 && c.kind != Kind::Fix) {
+            if (s->curve_count() == 0 && c.kind != Kind::Fix && c.kind != Kind::Smooth) {
                 continue;
             }
             std::size_t at = 0;
@@ -519,6 +552,35 @@ void GeometryEngine::apply_add_constraint(const AddConstraintCommand& c) {
         }
         shapes[found->object] = *shape_from(capture_entity(on));
         made.refs.push_back(*found);
+    }
+    // Smooth: the ends of the two objects that are nearest each other.
+    std::optional<ConstraintRef> held_first;
+    if (made.kind == Kind::Smooth && made.refs.size() == 2 && !made.refs[0].point && !made.refs[1].point) {
+        const auto ends = [&](const ConstraintRef& r) {
+            const Shape& s = shapes.at(r.object);
+            std::vector<std::uint16_t> out{0, 1};
+            if (s.kind == Shape::Kind::Polyline) {
+                out = {0, static_cast<std::uint16_t>(s.point_count() - 1)};
+            }
+            return out;
+        };
+        double least = std::numeric_limits<double>::max();
+        ConstraintRef best_a = made.refs[0];
+        ConstraintRef best_b = made.refs[1];
+        for (const std::uint16_t i : ends(made.refs[0])) {
+            for (const std::uint16_t j : ends(made.refs[1])) {
+                const double away = distance(shapes.at(made.refs[0].object).point(i), shapes.at(made.refs[1].object).point(j));
+                if (away < least) {
+                    least = away;
+                    best_a = {made.refs[0].object, i, true};
+                    best_b = {made.refs[1].object, j, true};
+                }
+            }
+        }
+        // The first object stays as it is: a polyline by the segment at the end.
+        const Shape& first = shapes.at(best_a.object);
+        held_first = ConstraintRef{best_a.object, static_cast<std::uint16_t>(first.kind == Shape::Kind::Polyline && best_a.part != 0 ? best_a.part - 1 : 0), false};
+        made.refs = {best_a, best_b};
     }
     // One line picked for a distance: its two ends. A level or upright one by a polyline's
     // segment: the segment's.
@@ -584,7 +646,7 @@ void GeometryEngine::apply_add_constraint(const AddConstraintCommand& c) {
         seeds.insert(r.object);
     }
     // What was picked first stays where it is, as far as it can.
-    if (!satisfy_constraints(now, seeds, {made.refs.front()}, c.group)) {
+    if (!satisfy_constraints(now, seeds, {held_first.value_or(made.refs.front())}, c.group)) {
         report("The constraint was not added: it cannot be satisfied together with the others.");
         return;
     }
