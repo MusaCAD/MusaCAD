@@ -369,10 +369,17 @@ else()
     endforeach()
 endif()
 
-# A server over a drawing file, for the tests of the programs that connect to it.
+# A server over a drawing file, and the tests of the programs that connect to it: the Python
+# module and `musacad --mcp`.
 add_executable(musacad_live_test_server live_test_server.cpp)
 target_link_libraries(musacad_live_test_server PRIVATE musacad::live Qt6::Core)
 musacad_enable_sanitizers(musacad_live_test_server)
+if(Python3_Interpreter_FOUND AND UNIX AND NOT ENABLE_SANITIZERS AND NOT ENABLE_TSAN)
+    add_test(NAME live_python
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/capi/test_live.py")
+    set_tests_properties(live_python PROPERTIES
+        ENVIRONMENT "MUSACAD_LIVE_TEST_SERVER=$<TARGET_FILE:musacad_live_test_server>")
+endif()
 
 # The portable fallbacks (parse_double without floating-point from_chars, the jthread /
 # stop_token shim) are what Apple's libc++ builds. On Linux they are otherwise never
