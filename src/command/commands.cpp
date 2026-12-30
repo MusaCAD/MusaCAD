@@ -24549,6 +24549,47 @@ void SketchCommand::main_prompt(CommandContext& ctx) {
     ctx.set_prompt("Specify sketch or [Type/increment/toLerance]: ");
 }
 
+namespace {
+std::vector<core::Vec2> sketch_thinned(const std::vector<core::Vec2>& pts, double tolerance) {
+    // The points that matter: the stroke without those that lie within `tolerance` of the
+    // line between their neighbours kept (Douglas-Peucker).
+    if (pts.size() < 3) {
+        return pts;
+    }
+    std::vector<bool> keep(pts.size(), false);
+    keep.front() = keep.back() = true;
+    std::vector<std::pair<std::size_t, std::size_t>> spans{{0, pts.size() - 1}};
+    while (!spans.empty()) {
+        const auto [a, b] = spans.back();
+        spans.pop_back();
+        const core::Vec2 d = pts[b] - pts[a];
+        const double len = core::length(d);
+        double far = 0.0;
+        std::size_t at = a;
+        for (std::size_t i = a + 1; i < b; ++i) {
+            const core::Vec2 v = pts[i] - pts[a];
+            const double off = len > 1e-12 ? std::abs(d.x * v.y - d.y * v.x) / len : core::length(v);
+            if (off > far) {
+                far = off;
+                at = i;
+            }
+        }
+        if (far > tolerance) {
+            keep[at] = true;
+            spans.emplace_back(a, at);
+            spans.emplace_back(at, b);
+        }
+    }
+    std::vector<core::Vec2> out;
+    for (std::size_t i = 0; i < pts.size(); ++i) {
+        if (keep[i]) {
+            out.push_back(pts[i]);
+        }
+    }
+    return out;
+}
+} // namespace
+
 void SketchCommand::freehand(CommandContext& ctx, const std::vector<core::Vec2>& path) {
     // The stroke's points, each at least the increment from the last one kept.
     std::vector<core::Vec2> pts;
@@ -24566,6 +24607,10 @@ void SketchCommand::freehand(CommandContext& ctx, const std::vector<core::Vec2>&
     if (s_type_ == 1) {
         ctx.submit(core::AddPolylineCommand{pts, false, ctx.group_id()});
     } else if (s_type_ == 2 && pts.size() >= 3) {
+        // The spline's tolerance: points that lie closer than that to the curve's path are left out.
+        if (std::vector<core::Vec2> thin = sketch_thinned(pts, s_tolerance_); thin.size() >= 3) {
+            pts = std::move(thin);
+        }
         ctx.submit(core::AddSplineCommand{pts, 3, ctx.group_id()});
     } else {
         for (std::size_t i = 1; i < pts.size(); ++i) {
