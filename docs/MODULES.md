@@ -221,6 +221,7 @@ above, and:
 | `d:objects(space)` | The objects, or only those of one space: its name, or `true` for the one that is open |
 | `d:units()` | How the drawing measures: `insunits` and `unit` (INSUNITS: 4 and `Millimeters`), `lunits` and `luprec` (LUNITS and LUPREC), `aunits` and `auprec`, and `metric` |
 | `d:dimension_style()` | What the current dimension style gives a new dimension: `name`, `text_height` (DIMTXT), `arrow_size` (DIMASZ), `precision` (DIMDEC) and `scale`. Musa CAD has no DIMSCALE on top of those sizes (a DXF file's DIMSCALE is multiplied into them when it is opened), so `scale` is always 1. `annotation_scale` is the name of the annotation scale (CANNOSCALE) and `annotation_factor` the drawing units for one unit on paper |
+| `d:annotation()` | Where the drawing is drawn, to size annotation for the sheet: `mode` is `model`, `paper` (the sheet of a layout) or `viewport` (the model, through a viewport of a layout that is active); `layout` is the layout's name (not in the model); `viewport_scale` is the active viewport's scale in paper millimetres for one drawing unit (only through a viewport); and `factor` is the drawing units for one millimetre on the sheet. See below |
 | `cad.erase(objects)` | Nothing. Takes objects of `cad.current()` out of the drawing |
 | `cad.set_dimension(e, {text = "<> H7", tolerance = "deviation", upper = 0.021, lower = 0})` | Nothing. Gives a dimension of `cad.current()` another text or tolerance; what is not given stays. Needs `draw` and `erase` |
 | `cad.set_reference(e, {position = p, angle = 0, scale = 1, mirrored = false, block = "NAME", attributes = {TAG = "value"}})` | Nothing. Gives a block reference of `cad.current()` another place, size, block or attribute values; what is not given stays. A value that the new block has the tag of, and the old one too, stays unless it is given. The block can be one that the same run places. Needs `draw` and `erase` |
@@ -241,6 +242,30 @@ has no numbers that stay with an object.
 
 Keep what a module needs to know later in block attributes, and list the tags in its documentation.
 A drawing then never needs the module that made it, and other programs can read the values.
+
+### Sizing annotation for the sheet
+
+A balloon, a text or an arrow has a size on the sheet, such as 2.5 mm, and the drawing needs it in
+drawing units. `d:annotation().factor` is what to multiply a size on the sheet by:
+
+```lua
+local a = cad.current():annotation()
+local height = 2.5 * a.factor      -- the height of a text that is 2.5 mm tall on the sheet
+local radius = 4 * a.factor        -- a balloon of 4 mm
+```
+
+- On the **paper** of a layout, `factor` is 1: what is drawn is in millimetres on the sheet already.
+- **Through a viewport** (the user did MSPACE), `factor` is 1 divided by the viewport's scale. A viewport at
+  1:50 shows 0.02 mm of sheet for one drawing unit of millimetres, so `viewport_scale` is 0.02 and `factor` is 50.
+  What the module draws is put into the model, so this is what makes it the right size on the sheet. The
+  scale is the one the viewport has when the command runs: it is not the annotation scale (CANNOSCALE), which a
+  viewport does not change, and `d:dimension_style().annotation_factor` stays what CANNOSCALE says.
+- In the **model**, `factor` is what the annotation scale gives (CANNOSCALE), as `annotation_factor` does. Use it
+  when the drawing will be plotted at that scale.
+
+The sizes of the dimension style (`text_height`, `arrow_size`) are in drawing units already and are not multiplied by `factor`.
+Which viewport is active is the user's choice: when the command runs on the paper (`mode` is `paper`) and the
+sheet has viewports, the module can say so and ask the user to enter one with MSPACE.
 
 ## What a module cannot do
 

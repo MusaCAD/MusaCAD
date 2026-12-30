@@ -241,6 +241,11 @@ function Drawing:units() return host.units(self.doc) end
 --- What the current dimension style gives: name, text_height, arrow_size, precision, scale (always 1: there
 --- is no DIMSCALE on top of the sizes), and the annotation scale as annotation_scale and annotation_factor.
 function Drawing:dimension_style() return host.dimension_style(self.doc) end
+--- Where the drawing is drawn, to size annotation for the sheet: mode ("model", "paper" or "viewport"), layout
+--- (the name, in paper and viewport), viewport_scale (paper mm for one drawing unit, in a viewport) and factor,
+--- the drawing units for one millimetre on the sheet: 1 on the paper, 1 / viewport_scale through a viewport,
+--- and the annotation scale's own in the model.
+function Drawing:annotation() return host.annotation(self.doc) end
 function Drawing:attribute(p, tag, value, options)
     options = options or {}
     local x, y = xy(p)

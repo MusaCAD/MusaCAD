@@ -1415,6 +1415,30 @@ int host_units(lua_State* L) {
     return 1;
 }
 
+/// Where the drawing is drawn, for sizing annotation: Model, a layout's paper, or Model through a viewport.
+/// `factor` is the drawing units for one millimetre on the sheet.
+int host_annotation(lua_State* L) {
+    const core::GeometryStore& s = doc_at(L, 1)->store;
+    const core::ViewportData* through = s.viewport(s.mspace_viewport());
+    const core::Layout* layout = s.layout_by_id(through != nullptr ? s.mspace_layout() : s.active_space());
+    lua_newtable(L);
+    if (through != nullptr && through->scale > 0.0) {
+        set_text(L, "mode", "viewport");
+        set_number(L, "viewport_scale", through->scale);
+        set_number(L, "factor", 1.0 / through->scale);
+    } else if (layout != nullptr) {
+        set_text(L, "mode", "paper");
+        set_number(L, "factor", 1.0);
+    } else {
+        set_text(L, "mode", "model");
+        set_number(L, "factor", s.annotation_factor());
+    }
+    if (layout != nullptr) {
+        set_text(L, "layout", layout->name);
+    }
+    return 1;
+}
+
 /// What the current dimension style gives a dimension, and the annotation scale.
 int host_dimension_style(lua_State* L) {
     const core::GeometryStore& s = doc_at(L, 1)->store;
@@ -1734,7 +1758,7 @@ constexpr luaL_Reg kHost[] = {
     {"reference", host_reference}, {"block_counts", host_block_counts}, {"block_name", host_block_name}, {"space", host_space}, {"add_attribute", host_add_attribute},
     {"geometry", host_geometry}, {"nearest", host_nearest}, {"add_hatch", host_add_hatch}, {"add_dimension", host_add_dimension},
     {"set_dimension", host_set_dimension}, {"set_lineweight", host_set_lineweight}, {"lineweight", host_lineweight},
-    {"add_text", host_add_text}, {"add_xline", host_add_xline}, {"add_ordinate", host_add_ordinate}, {"add_hatch_at", host_add_hatch_at}, {"set_layer_options", host_set_layer}, {"layers", host_layers}, {"area_at", host_area_at},
+    {"add_text", host_add_text}, {"add_xline", host_add_xline}, {"add_ordinate", host_add_ordinate}, {"add_hatch_at", host_add_hatch_at}, {"set_layer_options", host_set_layer}, {"layers", host_layers}, {"area_at", host_area_at}, {"annotation", host_annotation},
     {"units", host_units}, {"dimension_style", host_dimension_style}, {"set_reference", host_set_reference},
     {nullptr, nullptr},
 };
