@@ -2527,12 +2527,12 @@ void ViewportWindow::mousePressEvent(QMouseEvent* event) {
             // Idle: begin a selection drag (single click or window/crossing box). If a
             // selection already exists, this drag may instead be a tab-to-tab transfer
             // (resolved on release if it ends over a document tab). PICKADD 2: a click
-            // adds and Shift + click takes a selected object out; PICKADD 0: a click
-            // replaces the set and Shift adds.
+            // (and so does PICKADD 1) adds and Shift + click takes a selected object out;
+            // PICKADD 0: a click replaces the set and Shift adds.
             selecting_ = true;
             const bool shift = (event->modifiers() & Qt::ShiftModifier) != 0;
-            sel_additive_ = pickadd_ == 0 ? shift : (pickadd_ == 1 || shift);
-            sel_toggle_ = shift && pickadd_ == 2;
+            sel_additive_ = pickadd_ != 0 || shift;
+            sel_toggle_ = shift && pickadd_ != 0;
             sel_start_screen_ = screen_px;
             sel_start_world_ = world;
             sel_cur_world_ = world;

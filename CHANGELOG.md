@@ -76,6 +76,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `U` takes back what `AUDIT` fixed, as one step (#257).
 - In `SELECT`, after `Remove`, `ALL` and `Previous` take objects out of the selection instead of adding them (#267).
 - `-GROUP` Selectable says whether the group is selectable now, and `Yes` changes that. `No` or Enter leaves it as it is (#268).
+- With `PICKADD` at 2 (the default), a click adds to the selection, as it does at 1. Before, it replaced the selection (#212).
 
 ## 0.12.0 - 2026-12-27
 
