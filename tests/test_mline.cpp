@@ -406,3 +406,185 @@ TEST_CASE("MLSTYLE's styles and MLINE's settings reach the drawing") {
     REQUIRE(wait_until(engine, [](const auto& s) { return s.status.find("cannot be deleted") != std::string::npos; }));
     engine.stop();
 }
+
+// #277: Open and Merged differ for a style with more than two elements. A style of three
+// (+1, 0, -1) and of five (+1, +0.5, 0, -0.5, -1) is drawn at scale 5, justified on Zero.
+namespace {
+struct Lines {
+    io::Document doc;
+    // The multiline whose first vertex is `first`.
+    const io::DocMLine& with_first(Vec2 first) const {
+        return doc.mlines[0].vertices[0] == first ? doc.mlines[0] : doc.mlines[1];
+    }
+};
+
+std::uint16_t define_style(GeometryEngine& engine, std::vector<double> offsets, const char* name, std::uint16_t index) {
+    MLineStyle st;
+    st.name = name;
+    st.elements.clear();
+    for (const double o : offsets) {
+        st.elements.push_back(MLineElement{o});
+    }
+    MLineStyleCommand define;
+    define.op = MLineStyleCommand::Op::Define;
+    define.style = st;
+    engine.submit(define);
+    return index;
+}
+
+// The gaps of one element on the first segment: pairs, or empty.
+std::vector<double> gaps(const io::DocMLine& m, std::size_t e) {
+    if (m.breaks.empty() || e >= m.breaks[0].size()) {
+        return {};
+    }
+    return m.breaks[0][e];
+}
+
+bool is_gap(const std::vector<double>& g, double a, double b) {
+    return g.size() == 2 && g[0] == Approx(a) && g[1] == Approx(b);
+}
+
+// Which elements have a gap, as a string of 0 and 1 (the first element first).
+std::string gapped(const io::DocMLine& m, std::size_t elements) {
+    std::string s;
+    for (std::size_t e = 0; e < elements; ++e) {
+        s += gaps(m, e).empty() ? '0' : '1';
+    }
+    return s;
+}
+
+Lines cross_of(std::vector<double> offsets, MLineEditCommand::Op op, const char* file) {
+    GeometryEngine engine;
+    engine.start();
+    const std::uint16_t style = offsets.size() == 2 ? 0 : define_style(engine, offsets, "Many", 1);
+    AddMLineCommand a = wall({{0, 0}, {100, 0}}, 5.0, 1, 1);
+    AddMLineCommand b = wall({{50, -50}, {50, 50}}, 5.0, 1, 2);
+    a.style = style;
+    b.style = style;
+    engine.submit(a);
+    engine.submit(b);
+    const std::size_t lines = 2 * offsets.size() * 2;
+    REQUIRE(wait_until(engine, [lines](const auto& s) { return s.line_vertices.size() >= lines; }));
+    MLineEditCommand c;
+    c.op = op;
+    c.pick = {20, 5};
+    c.pick2 = {45, 30};
+    c.pick_radius = 3.0;
+    c.group = 3;
+    engine.submit(c);
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status.find("made.") != std::string::npos; }));
+    Lines out{dump(engine, file)};
+    engine.stop();
+    return out;
+}
+
+Lines tee_of(std::vector<double> offsets, MLineEditCommand::Op op, const char* file) {
+    GeometryEngine engine;
+    engine.start();
+    const std::uint16_t style = offsets.size() == 2 ? 0 : define_style(engine, offsets, "Many", 1);
+    AddMLineCommand a = wall({{0, 0}, {40, 0}}, 5.0, 1, 1);     // the stem, short of the bar
+    AddMLineCommand b = wall({{60, -50}, {60, 50}}, 5.0, 1, 2); // the bar, x 55 and 65 outside
+    a.style = style;
+    b.style = style;
+    engine.submit(a);
+    engine.submit(b);
+    REQUIRE(wait_until(engine, [&](const auto& s) { return s.line_vertices.size() >= 2 * offsets.size() * 2; }));
+    MLineEditCommand c;
+    c.op = op;
+    c.pick = {20, 5};
+    c.pick2 = {60, 30};
+    c.pick_radius = 3.0;
+    c.group = 3;
+    engine.submit(c);
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status.find("made.") != std::string::npos; }));
+    Lines out{dump(engine, file)};
+    engine.stop();
+    return out;
+}
+} // namespace
+
+TEST_CASE("#277 Open Cross cuts every line of the first multiline and the outer lines of the second") {
+    using Op = MLineEditCommand::Op;
+    const Lines three = cross_of({1.0, 0.0, -1.0}, Op::OpenCross, "musacad_mledit_oc3.musa");
+    const io::DocMLine& across = three.with_first({0, 0});
+    const io::DocMLine& up = three.with_first({50, -50});
+    CHECK(gapped(across, 3) == "111");
+    CHECK(gapped(up, 3) == "101");
+    CHECK(is_gap(gaps(across, 1), 45.0, 55.0));
+    CHECK(is_gap(gaps(up, 0), 45.0, 55.0));
+
+    const Lines five = cross_of({1.0, 0.5, 0.0, -0.5, -1.0}, Op::OpenCross, "musacad_mledit_oc5.musa");
+    CHECK(gapped(five.with_first({0, 0}), 5) == "11111");
+    CHECK(gapped(five.with_first({50, -50}), 5) == "10001");
+}
+
+TEST_CASE("#277 Merged Cross cuts every line but the centre line of both multilines") {
+    using Op = MLineEditCommand::Op;
+    const Lines three = cross_of({1.0, 0.0, -1.0}, Op::MergedCross, "musacad_mledit_mc3.musa");
+    CHECK(gapped(three.with_first({0, 0}), 3) == "101");
+    CHECK(gapped(three.with_first({50, -50}), 3) == "101");
+
+    const Lines five = cross_of({1.0, 0.5, 0.0, -0.5, -1.0}, Op::MergedCross, "musacad_mledit_mc5.musa");
+    CHECK(gapped(five.with_first({0, 0}), 5) == "11011");
+    CHECK(gapped(five.with_first({50, -50}), 5) == "11011");
+    CHECK(is_gap(gaps(five.with_first({0, 0}), 1), 45.0, 55.0));
+
+    // Closed Cross, for comparison: all of the first, none of the second.
+    const Lines closed = cross_of({1.0, 0.0, -1.0}, Op::ClosedCross, "musacad_mledit_cc3.musa");
+    CHECK(gapped(closed.with_first({0, 0}), 3) == "111");
+    CHECK(gapped(closed.with_first({50, -50}), 3) == "000");
+}
+
+TEST_CASE("#277 on a style of two lines Merged and Open give the same picture") {
+    using Op = MLineEditCommand::Op;
+    const Lines open = cross_of({0.5, -0.5}, Op::OpenCross, "musacad_mledit_oc2.musa");
+    const Lines merged = cross_of({0.5, -0.5}, Op::MergedCross, "musacad_mledit_mc2.musa");
+    CHECK(open.doc.mlines[0].breaks == merged.doc.mlines[0].breaks);
+    CHECK(open.doc.mlines[1].breaks == merged.doc.mlines[1].breaks);
+    CHECK(gapped(merged.with_first({0, 0}), 2) == "11");
+    CHECK(gapped(merged.with_first({50, -50}), 2) == "11");
+
+    const Lines open_tee = tee_of({0.5, -0.5}, Op::OpenTee, "musacad_mledit_ot2.musa");
+    const Lines merged_tee = tee_of({0.5, -0.5}, Op::MergedTee, "musacad_mledit_mt2.musa");
+    for (const Vec2 first : {Vec2{0, 0}, Vec2{60, -50}}) {
+        CHECK(open_tee.with_first(first).breaks == merged_tee.with_first(first).breaks);
+        CHECK(open_tee.with_first(first).vertices == merged_tee.with_first(first).vertices);
+    }
+}
+
+TEST_CASE("#277 Open Tee opens the outer line of the second; Merged Tee joins the inner lines") {
+    using Op = MLineEditCommand::Op;
+    // Three lines. Open: the stem runs to the bar's near line (x 55), which opens between the
+    // stem's outer lines; the stem is whole.
+    const Lines open = tee_of({1.0, 0.0, -1.0}, Op::OpenTee, "musacad_mledit_ot3.musa");
+    const io::DocMLine& stem = open.with_first({0, 0});
+    const io::DocMLine& bar = open.with_first({60, -50});
+    CHECK(stem.vertices[1].x == Approx(55.0));
+    CHECK(stem.breaks.empty());
+    CHECK(gapped(bar, 3) == "100");
+    CHECK(is_gap(gaps(bar, 0), 45.0, 55.0));
+
+    // Merged: the stem's centre line goes on to the bar's centre line (x 60), its outer lines
+    // end at the near line (x 55); the bar opens on the stem's side of its centre line only.
+    const Lines merged = tee_of({1.0, 0.0, -1.0}, Op::MergedTee, "musacad_mledit_mt3.musa");
+    const io::DocMLine& mstem = merged.with_first({0, 0});
+    const io::DocMLine& mbar = merged.with_first({60, -50});
+    CHECK(mstem.vertices[1].x == Approx(60.0));
+    CHECK(gapped(mstem, 3) == "101");
+    CHECK(is_gap(gaps(mstem, 0), 55.0, 60.0));
+    CHECK(is_gap(gaps(mstem, 2), 55.0, 60.0));
+    CHECK(gapped(mbar, 3) == "100");
+    CHECK(mbar.vertices == bar.vertices);
+
+    // Five lines: the bar's two lines on the stem's side open, its centre and far lines stay;
+    // the stem's three inner lines run to the centre.
+    const Lines five = tee_of({1.0, 0.5, 0.0, -0.5, -1.0}, Op::MergedTee, "musacad_mledit_mt5.musa");
+    const io::DocMLine& fstem = five.with_first({0, 0});
+    const io::DocMLine& fbar = five.with_first({60, -50});
+    CHECK(fstem.vertices[1].x == Approx(60.0));
+    CHECK(gapped(fstem, 5) == "10001");
+    CHECK(gapped(fbar, 5) == "11000");
+    const Lines five_open = tee_of({1.0, 0.5, 0.0, -0.5, -1.0}, Op::OpenTee, "musacad_mledit_ot5.musa");
+    CHECK(gapped(five_open.with_first({60, -50}), 5) == "10000");
+    CHECK(five_open.with_first({0, 0}).vertices[1].x == Approx(55.0));
+}

@@ -178,6 +178,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - A circle or an arc through three points is right far from the origin. At x = 4,000,000 it came out
   about 0.001 off, in CIRCLE 3P, ARC and the arc of a polyline.
 - With `MIRRTEXT` 1, `MIRROR` makes a text a true mirror image, as AutoCAD does. Before, it only turned the text round. A TEXT or an attribute definition now has its own Backward and Upside down settings (shown in Properties, kept in `.musa` and DXF files, and followed by drawing, plotting and selection). They combine with the text style's. MTEXT is never mirrored (#244).
+- `MLEDIT` Merged Cross and Merged Tee differ from Open Cross and Open Tee for a style with three lines or more. Open Cross cuts every line of the first multiline and the outer lines of the second. Merged Cross cuts every line of both except the centre lines. Open Tee opens the second multiline's near outer line. Merged Tee also opens its other lines on the stem's side of the centre, and the stem's inner lines go on to the centre line. On a style of two lines they give the same picture, as before (#277).
 
 ## 0.12.0 - 2026-12-27
 
