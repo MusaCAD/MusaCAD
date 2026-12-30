@@ -4,12 +4,15 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <filesystem>
 #include <thread>
 
 #include <catch2/catch_test_macros.hpp>
 
 #include "musacad/core/command.hpp"
 #include "musacad/core/geometry_engine.hpp"
+#include "musacad/core/io/document.hpp"
+#include "musacad/core/io/native_format.hpp"
 
 using namespace musacad::core;
 
@@ -126,6 +129,36 @@ TEST_CASE("CHAMFER bevels the corner between two lines; undo restores") {
     }));
     engine.submit(UndoLastGroupCommand{});
     REQUIRE(wait_until(engine, [](const auto& s) { return s.line_vertices.size() == 4; }));
+    engine.stop();
+}
+
+TEST_CASE("CHAMFER's bevel takes the colour and lineweight the two lines share") {
+    GeometryEngine engine;
+    engine.start();
+    EntityProps own{};
+    own.set_color_by_layer(false);
+    own.color = Rgb{200, 30, 30};
+    own.set_lineweight_by_layer(false);
+    own.lineweight = 50;
+    engine.submit(AddLineCommand{{0, 0}, {10, 0}, 1, own});
+    engine.submit(AddLineCommand{{0, 0}, {0, 10}, 2, own});
+    engine.submit(ChamferPickCommand{{10, 0}, {0, 10}, 2.0, 2.0, 1.0, 10});
+    REQUIRE(wait_until(engine, [](const auto& s) { return has_segment(s, {2, 0}, {0, 2}); }));
+    const auto path = std::filesystem::temp_directory_path() / "musacad_chamfer_props.musa";
+    engine.consume_snapshot();
+    const std::uint64_t before = engine.snapshot().document_version;
+    engine.submit(SaveDocumentCommand{path.string(), false});
+    REQUIRE(wait_until(engine, [before](const auto& s) { return s.document_version > before; }));
+    io::Document doc;
+    REQUIRE(io::load_native(path.string(), doc).ok);
+    REQUIRE(doc.lines.size() == 3);
+    for (const io::DocLine& l : doc.lines) {
+        INFO(l.a.x << "," << l.a.y << " " << l.b.x << "," << l.b.y);
+        CHECK_FALSE(l.props.color_by_layer());
+        CHECK(l.props.color == Rgb{200, 30, 30});
+        CHECK(l.props.lineweight == 50);
+    }
+    std::filesystem::remove(path);
     engine.stop();
 }
 

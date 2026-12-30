@@ -70,6 +70,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - -LINETYPE Create refuses a pattern with something that is not a number, and says once that the linetype was loaded (#266).
 - VPSCALE inside a viewport uses that viewport, and MVIEW ON, OFF, Scale, Center and Lock take a click inside the viewport, not only on its frame (#270).
 - -HATCH with a layer that does not exist makes the layer and says so, and HATCHEDIT takes gradient names, so a gradient can be changed to another (#278).
+- The bevel that CHAMFER adds takes the colour, linetype and lineweight of the lines, instead of coming out ByLayer (#245).
 
 ## 0.12.0 - 2026-12-27
 
