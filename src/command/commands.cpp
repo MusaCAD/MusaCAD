@@ -5001,7 +5001,9 @@ void AlignCommand::input(CommandContext& ctx, const std::string& text) {
     case State::Src2:
         if (t.empty()) {
             // One pair: the objects move from the source point to the destination.
-            ctx.submit(core::MoveSelectionCommand{dst1_ - src1_, ctx.group_id()});
+            core::MoveSelectionCommand move{dst1_ - src1_, ctx.group_id()};
+            move.say = true;
+            ctx.submit(move);
             done_ = true;
             return;
         }

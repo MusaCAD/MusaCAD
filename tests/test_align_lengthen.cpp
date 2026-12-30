@@ -366,7 +366,19 @@ TEST_CASE("#52: ALIGN with one pair moves; a third pair aligns unscaled; the rub
         const auto* m = std::get_if<MoveSelectionCommand>(&h.cmds[0]);
         REQUIRE(m != nullptr);
         REQUIRE(m->delta == Vec2{5, 5});
+        REQUIRE(m->say); // the drawing says what was done
         REQUIRE(!h.proc.has_active_command());
+    }
+    {
+        GeometryEngine engine;
+        engine.start();
+        engine.submit(AddLineCommand{{0, 0}, {10, 0}, 1});
+        engine.submit(SelectAllCommand{});
+        MoveSelectionCommand move{{5, 5}, 2};
+        move.say = true;
+        engine.submit(move);
+        REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Moved."; }));
+        engine.stop();
     }
     {
         ProcHarness h;
