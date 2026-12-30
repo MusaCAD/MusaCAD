@@ -47,6 +47,14 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Constraints and parameters are kept in DXF files, in the objects of Musa CAD's own. Other
   programs open the file and ignore them. AutoCAD's own constraints in a DXF file are not read
   (#70).
+- The built-in text font draws superscript and subscript digits (N/mm², x⁻¹, H₂O), the Greek
+  alphabet in capitals and small letters (Σ Δ Ω Φ α β γ δ ε θ λ μ π ρ σ τ φ ω and the rest), and
+  the signs ÷ · − – √ ∞ ≈ ≠ ≤ ≥ ‰ and the arrows ← → ↑ ↓. Before, they were left out, so "N/mm²"
+  plotted as "N/mm". They have the same size, stroke and width as the other letters, so text
+  keeps its length.
+- A character the built-in font has no glyph for is drawn as an open box, so it can no longer
+  disappear from a drawing without notice. The box counts in the text's length, and `--check`
+  still lists the character.
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the

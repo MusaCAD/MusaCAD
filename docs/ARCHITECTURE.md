@@ -1919,7 +1919,16 @@ MTEXT, LEADER and dimension text: those all render through `append_text_segments
 glyph added once appears in every one of them with no per-entity change. Coverage is
 listed in `text/stroke_font.hpp`: hole callouts (counterbore/spotface, depth,
 countersink), the fourteen GD&T characteristics, the seven material-condition modifiers,
-and square / conical taper / slope.
+and square / conical taper / slope. The font also has the superscript and subscript digits
+(and `+ − ( ) n` as superscripts), the Greek alphabet, and the signs ÷ · − – √ ∞ ≈ ≠ ≤ ≥ ‰
+and ← → ↑ ↓. The small digits are the full-size digits squeezed to about half the height at
+the top or the bottom of the cell, so they match the letters' stroke. Greek capitals that look
+like a Latin capital (Α Β Ε …) use that glyph.
+
+**A missing glyph is drawn as an open box**, never skipped: it advances like any glyph, so it
+shows in the plot and counts in the text's extents. `has_glyph()` stays false for it, which is
+how `--check` finds it. Control characters and invisible format characters (zero-width space,
+soft hyphen, byte order mark) stay blank.
 
 **The monospace invariant is the constraint everything obeys.** One shared advance drives
 `text_width`, `layout_mtext`, entity bounds and pick, so a glyph that measured differently
