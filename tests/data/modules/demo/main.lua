@@ -257,6 +257,13 @@ function commands.DEMOLAYER()
     cad.place(d, {0, 0})
 end
 
+function commands.DEMOLAYERS()
+    for _, l in ipairs(cad.current():layers()) do
+        print(string.format("layer %s %06X %s %g on=%s frozen=%s locked=%s plot=%s current=%s [%s]", l.name, l.color, l.linetype, l.lineweight,
+                            tostring(l.on), tostring(l.frozen), tostring(l.locked), tostring(l.plot), tostring(l.current), l.description))
+    end
+end
+
 function commands.DEMOPICK()
     local list = ask.objects("Select blocks and circles", {"block", "circle"})
     if not list then print("none") return end

@@ -256,6 +256,9 @@ function Drawing:add_layer(name, options)
     ok(mc.add_layer(self.doc, name, options.color or 0xFFFFFF))
     host.set_layer_options(self.doc, name, options.linetype, options.lineweight, options.plot, options.description)
 end
+--- The layers, in the order of the drawing's list: name, color (0xRRGGBB), linetype, lineweight (mm), on,
+--- frozen, locked, plot, description and current. To read only.
+function Drawing:layers() return host.layers(self.doc) end
 function Drawing:set_layer(name) ok(mc.set_current_layer(self.doc, name)) end
 function Drawing:block(name, objects, base)
     local x, y = xy(base or {0, 0})

@@ -100,7 +100,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 29);
+    CHECK(m.commands.size() == 30);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 2);
@@ -688,6 +688,21 @@ TEST_CASE("A module makes layers with a linetype, a lineweight, No plot and a de
         }
     }
     CHECK(found == 2);
+}
+
+TEST_CASE("A script reads the layers: on, frozen, locked, plot and the rest", "[modules]") {
+    Program p;
+    p.type({"-LAYER", "Make", "WALLS", "Color", "red", "", ""});
+    p.type({"-LAYER", "Make", "HIDDENPARTS", "Lock", "HIDDENPARTS", "Plot", "No", "HIDDENPARTS", ""});
+    p.type({"-LAYER", "Make", "GONE", ""});
+    p.type({"-LAYER", "Make", "LAST", ""}); // the layer that is current cannot be frozen
+    p.type({"-LAYER", "Off", "GONE", "Freeze", "GONE", ""});
+    p.type({"DEMOLAYERS"});
+    CHECK(p.out.said("layer 0 FFFFFF Continuous 0.25 on=true frozen=false locked=false plot=true current=false"));
+    CHECK(p.out.said("layer HIDDENPARTS FFFFFF Continuous 0.25 on=true frozen=false locked=true plot=false current=false"));
+    CHECK(p.out.said("on=false frozen=true locked=false plot=true"));
+    CHECK(p.out.said("layer WALLS FF0000"));
+    CHECK(p.out.said("layer LAST FFFFFF Continuous 0.25 on=true frozen=false locked=false plot=true current=true"));
 }
 
 TEST_CASE("A script takes several objects with a window, a crossing or the selection", "[modules]") {
