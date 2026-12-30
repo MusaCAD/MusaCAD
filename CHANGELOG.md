@@ -56,6 +56,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - WBLOCK writes the attribute definitions of a block into the file, and adds `.musa` to a name that has no extension (#271).
 - The handle column that ATTOUT writes now stays the same after ATTEDIT and when the drawing is opened again, so ATTOUT, edit and ATTIN can be done at different times (#273).
 - A new reference of a block with visibility states shows its first state, and choosing the first state again hides what it should (#259).
+- RESETBLOCK leaves an associative array with all its items, instead of reducing it to one object (#274).
 
 ## 0.12.0 - 2026-12-27
 

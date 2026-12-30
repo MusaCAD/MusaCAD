@@ -566,6 +566,9 @@ void GeometryEngine::apply_dynamic_value(const DynamicValueCommand& c) {
         }
         const DynamicBlock& dyn = store_.block(ref->source)->dynamic;
         if (c.reset) {
+            if (dyn.array.kind != BlockArray::Kind::None) {
+                continue; // an array's own values are its count and spacing: there is no default to go back to
+            }
             ref->values = default_values(dyn);
         } else if (c.parameter < dyn.parameters.size() && c.parameter < ref->values.size()) {
             const BlockParameter& p = dyn.parameters[c.parameter];

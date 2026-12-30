@@ -451,6 +451,31 @@ TEST_CASE("References with their own values follow a change of the block", "[dyn
     CHECK(s.bounds_max.y == Approx(20.0));
 }
 
+TEST_CASE("RESETBLOCK leaves an associative array with its items", "[dynamic-block]") {
+    // An array edited to 6 columns keeps all its items.
+    Desk a;
+    a.engine.submit(AddLineCommand{{0, 0}, {5, 0}, 1});
+    a.select_all();
+    ArrayRectCommand array;
+    array.rows = 2;
+    array.cols = 4;
+    array.dx = 10;
+    array.dy = 10;
+    array.associative = true;
+    array.has_base = true;
+    a.engine.submit(array);
+    a.settle();
+    DynamicValueCommand more;
+    more.parameter = 0;
+    more.value = {6, 0};
+    a.engine.submit(more);
+    CHECK(a.settle().bounds_max.x == Approx(55.0));
+    DynamicValueCommand reset;
+    reset.reset = true;
+    a.engine.submit(reset);
+    CHECK(a.settle().bounds_max.x == Approx(55.0));
+}
+
 TEST_CASE("Visibility states are made, hidden in and shown in the Block Editor", "[dynamic-block]") {
     Desk d;
     d.type({"LINE", "0,0", "10,0", "", "CIRCLE", "50,0", "5"});
