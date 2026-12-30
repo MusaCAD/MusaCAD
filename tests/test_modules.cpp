@@ -100,7 +100,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 30);
+    CHECK(m.commands.size() == 32);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 2);
@@ -703,6 +703,16 @@ TEST_CASE("A script reads the layers: on, frozen, locked, plot and the rest", "[
     CHECK(p.out.said("on=false frozen=true locked=false plot=true"));
     CHECK(p.out.said("layer WALLS FF0000"));
     CHECK(p.out.said("layer LAST FFFFFF Continuous 0.25 on=true frozen=false locked=false plot=true current=true"));
+}
+
+TEST_CASE("Block counts take the blocks inside blocks when asked, multiplied through the nesting", "[modules]") {
+    Program p;
+    p.type({"DEMONEST", "DEMONESTCOUNT"});
+    // The plate holds two units and a bolt; a unit two washers and a bolt; a washer a bolt.
+    // Per plate: bolts 2 * (2 + 1) + 1 = 7, washers 4, units 2.
+    CHECK(p.out.said("top NBOLT=1 NPLATE=2"));
+    CHECK(p.out.said("nested NBOLT=15 NPLATE=2 NUNIT=4 NWASHER=8"));
+    CHECK(p.out.said("model NBOLT=15 NPLATE=2 NUNIT=4 NWASHER=8"));
 }
 
 TEST_CASE("A script takes several objects with a window, a crossing or the selection", "[modules]") {

@@ -96,6 +96,31 @@ function commands.DEMOCOUNT()
     print(pcall(d.block_counts, d, "Nowhere") and "found" or "no such layout")
 end
 
+function commands.DEMONEST()
+    local d = cad.drawing()
+    d:block("NBOLT", {d:circle({0, 0}, 1)})
+    d:block("NWASHER", {d:circle({0, 0}, 2), d:insert("NBOLT", {0, 0})})
+    d:block("NUNIT", {d:insert("NWASHER", {0, 0}), d:insert("NWASHER", {10, 0}), d:insert("NBOLT", {20, 0})})
+    d:block("NPLATE", {d:insert("NUNIT", {0, 0}), d:insert("NUNIT", {0, 30}), d:insert("NBOLT", {40, 0})})
+    d:insert("NPLATE", {0, 0})
+    d:insert("NPLATE", {100, 0})
+    d:insert("NBOLT", {200, 0})
+    cad.place(d, {0, 0})
+end
+
+function commands.DEMONESTCOUNT()
+    local function list(counts)
+        local out = {}
+        for block, n in pairs(counts) do out[#out + 1] = block .. "=" .. n end
+        table.sort(out)
+        return table.concat(out, " ")
+    end
+    local d = cad.current()
+    print("top " .. list(d:block_counts()))
+    print("nested " .. list(d:block_counts(nil, {nested = true})))
+    print("model " .. list(d:block_counts("Model", {nested = true})))
+end
+
 function commands.DEMOWIDE()
     local d = cad.drawing()
     d:block("DEMOWIDE", {

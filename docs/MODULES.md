@@ -214,7 +214,7 @@ above, and:
 | Function | Gives |
 |---|---|
 | `d:references("BALLOON_*")` | The references to a block, or to all whose names begin so |
-| `d:block_counts(space)` | How many references there are to each block, by its name: `{BOLT = 8}`. In the space named, or in the whole drawing. The items of an array are counted, and a dynamic block under its own name; blocks inside other blocks are not |
+| `d:block_counts(space, {nested = true})` | How many references there are to each block, by its name: `{BOLT = 8}`. In the space named (`nil` for the whole drawing). The items of an array are counted, and a dynamic block under its own name. Blocks inside other blocks are not counted, unless `nested = true`: then the references inside each block count too, once for every reference to it that is counted, and so through every level. A plate with four units of two bolts each, placed twice, gives `PLATE = 2, UNIT = 8, BOLT = 16`. That is what a parts list needs, and what the Include nested blocks option of Data Extraction does |
 | `d:layers()` | The layers, in the order of the drawing's list, each a table with `name`, `color` (0xRRGGBB), `linetype`, `lineweight` (in mm), `on`, `frozen`, `locked`, `plot`, `description` and `current`. To read only: a module cannot turn a layer of the open drawing off, freeze it or lock it |
 | `d:space()` | The open space: `Model` or the layout's name. Each object has its `space` too |
 | `d:nearest(p, {"line", "circle"}, reach)` | The object nearest to a point in the open space, of the kinds given or any kind, and how far it is. With a `reach`, only one within it, picked as the pick box picks (see `ask.object`) |

@@ -644,10 +644,41 @@ const BlockCounts& blocks_shown(const core::GeometryStore& s, std::uint16_t inde
     return it->second = std::move(all);
 }
 
+/// The references inside a block, and inside those, by block name, multiplied through the nesting: a block of
+/// four bolts and a washer each, in a plate, gives {BOLT = 4, WASHER = 4}. `inside` and `shown` keep what is found.
+const BlockCounts& blocks_inside(const core::GeometryStore& s, const std::string& name, std::map<std::string, BlockCounts>& inside,
+                                 std::map<std::uint16_t, BlockCounts>& shown, int depth = 0) {
+    const auto [it, added] = inside.try_emplace(name);
+    if (!added || depth > 16) { // seen, or a block that holds itself
+        return it->second;
+    }
+    const core::BlockDef* def = nullptr;
+    for (const core::BlockDef& b : s.blocks()) {
+        if (b.name == name) {
+            def = &b;
+            break;
+        }
+    }
+    if (def == nullptr) {
+        return it->second;
+    }
+    BlockCounts all;
+    for (const core::BlockInsert& in : def->content.inserts) {
+        for (const auto& [block, n] : blocks_shown(s, in.block, shown)) {
+            all[block] += n;
+            for (const auto& [deeper, m] : blocks_inside(s, block, inside, shown, depth + 1)) {
+                all[deeper] += n * m;
+            }
+        }
+    }
+    return inside[name] = std::move(all);
+}
+
 /// How many references there are to each block in a space (nil for all of them), by its name.
 int host_block_counts(lua_State* L) {
     const core::GeometryStore& s = doc_at(L, 1)->store;
     const char* wanted = luaL_optstring(L, 2, nullptr);
+    const bool nested = lua_toboolean(L, 3) != 0;
     std::uint8_t space = 0;
     if (wanted != nullptr && !core::same_table_name(wanted, "Model")) {
         for (const core::Layout& l : s.layouts()) {
@@ -673,6 +704,15 @@ int host_block_counts(lua_State* L) {
             }
             for (const auto& [block, n] : blocks_shown(s, in.block, known)) {
                 all[block] += n;
+            }
+        }
+        if (nested) { // what the blocks hold, once for each of them
+            std::map<std::string, BlockCounts> inside;
+            BlockCounts top = all;
+            for (const auto& [block, n] : top) {
+                for (const auto& [deeper, m] : blocks_inside(s, block, inside, known)) {
+                    all[deeper] += n * m;
+                }
             }
         }
         for (const auto& [block, n] : all) {

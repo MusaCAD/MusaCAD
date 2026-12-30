@@ -291,8 +291,9 @@ function Drawing:references(name)
     return out
 end
 --- How many references there are to each block, by its name, in the whole drawing or in one space.
---- The items of an array count too; the blocks inside other blocks do not.
-function Drawing:block_counts(space) return host.block_counts(self.doc, space) end
+--- The items of an array count too; the blocks inside other blocks only when asked for.
+--- With {nested = true} the references inside the blocks count too, multiplied through the nesting.
+function Drawing:block_counts(space, options) return host.block_counts(self.doc, space, (options or {}).nested or false) end
 --- The object of the open space nearest to a point, and how far it is; only of some kinds when they
 --- are given: {"line", "circle"}. With a reach, only one within it, as a pick box picks: not on a locked
 --- layer, and a wide polyline by its band. nil when there is none.
