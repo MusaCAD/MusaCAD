@@ -125,6 +125,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - The tools behind the arrow in a ribbon panel's title open again with a click, and they show above
   the drawing. So do the tools of a panel that is folded into one button in a narrow window.
 - Enter in the Search commands box starts a command once, not twice.
+- In a script, a typed point on a construction line or a ray picks it, so OFFSET, ERASE and the
+  other commands work on a drawing that holds only those (#222).
 
 ## 0.12.0 - 2026-12-27
 
