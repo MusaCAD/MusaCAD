@@ -56,4 +56,11 @@ namespace musacad::command {
     return value;
 }
 
+/// SELECTSIMILARMODE and DIMASSOC as the session has them (the commands keep them; the window
+/// saves them between sessions).
+[[nodiscard]] int selectsimilarmode() noexcept;
+void set_selectsimilarmode(int mode) noexcept;
+[[nodiscard]] int dimassoc_value() noexcept;
+void set_dimassoc_value(int value) noexcept;
+
 } // namespace musacad::command

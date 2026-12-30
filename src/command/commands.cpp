@@ -19266,6 +19266,11 @@ void SelectSimilarCommand::cancel(CommandContext& ctx) {
     done_ = true;
 }
 
+int selectsimilarmode() noexcept { return static_cast<int>(SelectSimilarCommand::s_mode_); }
+void set_selectsimilarmode(int mode) noexcept { SelectSimilarCommand::s_mode_ = static_cast<std::uint32_t>(mode); }
+int dimassoc_value() noexcept { return DimAssocUiCommand::s_value_; }
+void set_dimassoc_value(int value) noexcept { DimAssocUiCommand::s_value_ = value; }
+
 void SelectSimilarModeCommand::start(CommandContext& ctx) {
     ctx.set_prompt("Enter new value for SELECTSIMILARMODE <" + std::to_string(SelectSimilarCommand::s_mode_) + ">: ");
 }

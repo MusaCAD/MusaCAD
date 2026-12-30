@@ -78,6 +78,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `-GROUP` Selectable says whether the group is selectable now, and `Yes` changes that. `No` or Enter leaves it as it is (#268).
 - With `PICKADD` at 2 (the default), a click adds to the selection, as it does at 1. Before, it replaced the selection (#212).
 - `PICKDRAG 0` no longer draws a box when you press and drag: a box takes two clicks. Picking one object of a group says how many objects it selected (#231).
+- `PICKSTYLE`, `SELECTSIMILARMODE` and `DIMASSOC` are kept between sessions, as the other selection settings are (#228).
 
 ## 0.12.0 - 2026-12-27
 
