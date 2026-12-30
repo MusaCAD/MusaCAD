@@ -125,6 +125,14 @@ public:
     bool quit_ = false;     ///< QUIT ended the script
 };
 
+bool MainWindow::script_needs_window(const std::string& name) {
+    if (script_ == nullptr || !script_->headless_ || !script_->runner_.running()) {
+        return false;
+    }
+    script_->runner_.fail(name + " is a window, and there is none here.");
+    return true;
+}
+
 void MainWindow::init_scripts() {
     script_ = std::make_shared<ScriptControl>(*this);
     fanout_->add(script_.get());

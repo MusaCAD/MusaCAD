@@ -350,6 +350,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     viewport_->set_navbar_callback([this](bool on) { show_navbar(on); });
     // The file commands typed at the command line: queued, so the command has ended first.
     viewport_->set_window_action_callback([this](const std::string& action) {
+        // A script run without a window stops here, at the line that asked for one.
+        if ((action == "SPELL" || action == "DATALINK" || action == "ALIASEDIT" || action == "CUI" ||
+             action == "TOOLPALETTES" || action == "TOOLPALETTESCLOSE") &&
+            script_needs_window(action)) {
+            return true;
+        }
         void (MainWindow::*slot)() = nullptr;
         if (action == "NEW") {
             slot = &MainWindow::file_new;
@@ -444,7 +450,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             return true;
         }
         if (action == "REINIT") {
-            QTimer::singleShot(0, this, [this] { command_widget_->append_line(load_user_aliases().toStdString()); });
+            const std::string said = load_user_aliases().toStdString();
+            command_widget_->append_line(said);
+            script_said(said); // a script run without a window prints it
             return true;
         }
         return false;
