@@ -10155,6 +10155,13 @@ void ExtrimUiCommand::input(CommandContext& ctx, const std::string& text) {
         return;
     }
     if (!edge_) {
+        // A click on something that cannot be a cutting edge is refused at once.
+        if (const auto over = ctx.hovered_kind(); ctx.input_is_pick() && over &&
+            *over != core::EntityKind::Line && *over != core::EntityKind::Arc && *over != core::EntityKind::Circle &&
+            *over != core::EntityKind::Polyline && *over != core::EntityKind::Ellipse) {
+            ctx.echo("Pick a polyline, line, circle, arc or ellipse for the cutting edge.");
+            return;
+        }
         edge_ = *p;
         ctx.set_prompt("Specify the side to trim on:");
         return;

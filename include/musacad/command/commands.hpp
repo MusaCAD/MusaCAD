@@ -3416,14 +3416,13 @@ private:
     bool done_ = false;
 };
 
-/// EXTRIM (Express Tools): `Pick a POLYLINE, LINE, CIRCLE, ARC, ELLIPSE, IMAGE or TEXT for
-/// cutting edge..`, then `Specify the side to trim on:` -- everything crossing the edge is
+/// EXTRIM (Express Tools): `Pick a POLYLINE, LINE, CIRCLE, ARC or ELLIPSE for cutting edge..`, then `Specify the side to trim on:` -- everything crossing the edge is
 /// trimmed away on that side.
 class ExtrimUiCommand final : public ICommand {
 public:
     std::string name() const override { return "EXTRIM"; }
     void start(CommandContext& ctx) override {
-        ctx.set_prompt("Pick a POLYLINE, LINE, CIRCLE, ARC, ELLIPSE, IMAGE or TEXT for cutting edge..");
+        ctx.set_prompt("Pick a POLYLINE, LINE, CIRCLE, ARC or ELLIPSE for cutting edge..");
     }
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override {

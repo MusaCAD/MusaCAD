@@ -1982,7 +1982,12 @@ TEST_CASE("EXTRIM trims everything crossing a cutting edge on the side picked") 
 TEST_CASE("EXTRIM asks for the cutting edge, then the side") {
     H h;
     h.run({"EXTRIM"});
-    REQUIRE(h.out.prompt == "Pick a POLYLINE, LINE, CIRCLE, ARC, ELLIPSE, IMAGE or TEXT for cutting edge..");
+    REQUIRE(h.out.prompt == "Pick a POLYLINE, LINE, CIRCLE, ARC or ELLIPSE for cutting edge..");
+    h.proc.set_hovered_kind(EntityKind::Text); // a click on text is refused at once
+    h.proc.pick_point({5, 5}, std::nullopt);
+    REQUIRE(h.out.lines.back() == "Pick a polyline, line, circle, arc or ellipse for the cutting edge.");
+    REQUIRE(h.out.prompt == "Pick a POLYLINE, LINE, CIRCLE, ARC or ELLIPSE for cutting edge..");
+    h.proc.set_hovered_kind(std::nullopt);
     h.run({"10,0"});
     REQUIRE(h.out.prompt == "Specify the side to trim on:");
     h.run({"0,1"});
