@@ -286,6 +286,7 @@ int main(int argc, char* argv[]) {
         window.start_autosave();
         window.start_drawing_locks();
         window.start_open_requests();
+        window.start_live();
         QTimer::singleShot(600, &window, [&window, crash_reports, drawings] {
             window.offer_recovered_drawings();
             window.offer_crash_reports(crash_reports);

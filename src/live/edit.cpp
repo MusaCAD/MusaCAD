@@ -111,6 +111,12 @@ public:
             }
         }
         out.changes.erased.assign(erased_.begin(), erased_.end());
+        for (const std::uint64_t id : erased_) {
+            if (const auto it = locked_.find(id); it != locked_.end()) {
+                out.changes.locked_layer = it->second;
+                break;
+            }
+        }
         for (const core::Layer& l : d_.store.layers()) {
             if (layers_.count(l.name) == 0) {
                 out.changes.layers.emplace_back(l.name, (static_cast<std::int32_t>(l.color.r) << 16) | (static_cast<std::int32_t>(l.color.g) << 8) | l.color.b);
@@ -175,6 +181,13 @@ private:
         if (id == 0 || mc_type_of(&d_, id) == MC_NONE) {
             bad(QStringLiteral("There is no object %1 (it may have been erased or changed; ids come from the last answer).")
                     .arg(v.isString() ? v.toString() : QStringLiteral("like that")));
+        }
+        if (original_.count(id) != 0 && alive_.count(id) == 0) { // looked at before it is changed
+            const core::EntityProps* p = d_.store.props(mc_handle_of(id));
+            const core::Layer* l = p != nullptr ? d_.store.layer(p->layer) : nullptr;
+            if (l != nullptr && l->locked) {
+                locked_[id] = l->name;
+            }
         }
         return id;
     }
@@ -494,6 +507,7 @@ private:
     std::map<std::uint64_t, std::uint64_t> origin_; ///< an object of `work` -> the object of the drawing it replaces
     std::map<QString, std::uint64_t> labels_;
     std::set<std::string> layers_; ///< the names the drawing had
+    std::map<std::uint64_t, std::string> locked_; ///< objects of the drawing on a locked layer: its name
 };
 
 } // namespace

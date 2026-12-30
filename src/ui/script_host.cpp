@@ -122,6 +122,11 @@ public:
     int delay_ms_ = 0;
     std::uint64_t sync_sent_ = 0;
     std::uint64_t errors_seen_ = 0;
+    /// Commands typed for another program (the local connection): what they said, and who is told
+    /// when they are done.
+    bool live_run_ = false;
+    std::vector<std::string> live_said_;
+    std::function<void(bool, const std::string&, int, const std::vector<std::string>&, const std::string&)> live_done_;
     bool busy_ = false;     ///< a step is under way (it may run an event loop of its own)
     bool headless_ = false; ///< no window: messages go to stdout
     bool quit_ = false;     ///< QUIT ended the script
@@ -164,6 +169,10 @@ std::string MainWindow::ScriptControl::start_script(const std::string& path) {
 
 std::string MainWindow::ScriptControl::script_action(const std::string& action, const std::string& given) {
     core::GeometryEngine& engine = *w_.engine_;
+    if (live_run_ && (action == "QUIT" || action == "CLOSE" || action.starts_with("CLOSEALL"))) {
+        // These would throw away the person's unsaved work without asking, as a script may.
+        return action + " is not available to a program that is connected: it could lose changes that are not saved.";
+    }
     w_.script_waits_ = true;
     const QString path = given.empty() ? QString() : resolve(given);
     if (action == "NEW") {
@@ -425,6 +434,35 @@ std::string MainWindow::ScriptControl::smart_plot_to_file(int kind, const std::s
     return {};
 }
 
+std::string MainWindow::run_commands_text(
+    const std::string& text, std::function<void(bool, const std::string&, int, const std::vector<std::string>&, const std::string&)> done) {
+    ScriptControl& sc = *script_;
+    if (sc.runner_.running() || sc.timer_.isActive() || sc.live_run_) {
+        return "A script, or commands from another program, are running.";
+    }
+    if (processor_->has_active_command()) {
+        return "A command is waiting for an answer in Musa CAD. Finish it or cancel it first.";
+    }
+    sc.live_run_ = true;
+    sc.live_done_ = std::move(done);
+    sc.live_said_.clear();
+    sc.folder_.clear();
+    sc.delay_ms_ = 0;
+    sc.quit_ = false;
+    sc.errors_seen_ = viewport_->file_errors();
+    sc.runner_.start("the connection", text);
+    script_waits_ = true; // whatever was going on before is finished first
+    sc.timer_.start();
+    return {};
+}
+
+void MainWindow::stop_commands_text() {
+    if (script_ != nullptr && script_->runner_.running()) {
+        script_->runner_.pause();
+    }
+    processor_->cancel();
+}
+
 void MainWindow::choose_script() {
     const QString path = QFileDialog::getOpenFileName(this, Text::tr("Select Script File"), QString(),
                                                       Text::tr("Scripts (*.scr);;All files (*)"));
@@ -460,6 +498,9 @@ void MainWindow::script_said(const std::string& message) {
     if (script_ == nullptr) {
         return;
     }
+    if (script_->live_run_) {
+        script_->live_said_.push_back(message);
+    }
     if (script_->headless_) {
         std::printf("%s\n", message.c_str());
     }
@@ -471,9 +512,25 @@ void MainWindow::finish_script() {
     sc.timer_.stop();
     if (sc.runner_.state() == command::ScriptRunner::State::Failed) {
         processor_->cancel();
-        if (!sc.headless_) {
+        if (!sc.headless_ && !sc.live_run_) {
             command_widget_->append_line("Script stopped: " + sc.runner_.error() + " RESUME goes on with the next entry.");
         }
+    }
+    if (sc.live_run_) {
+        using State = command::ScriptRunner::State;
+        const State state = sc.runner_.state();
+        const bool ok = state == State::Idle;
+        const std::string error = state == State::Failed ? sc.runner_.error() : ok ? std::string() : std::string("The commands were stopped.");
+        const std::string waiting = ok && processor_->has_active_command() ? processor_->current_prompt() : std::string();
+        auto done = std::move(sc.live_done_);
+        std::vector<std::string> said = std::move(sc.live_said_);
+        sc.live_done_ = nullptr;
+        sc.live_said_.clear();
+        sc.live_run_ = false;
+        if (done) {
+            done(ok, error, sc.runner_.line(), said, waiting);
+        }
+        return;
     }
     if (sc.quit_ && !sc.headless_) {
         // The script has said whether the changes in front may go; other tabs still ask.

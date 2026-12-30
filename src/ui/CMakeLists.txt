@@ -27,6 +27,7 @@ add_library(musacad_ui STATIC
     message_catalog.cpp
     translate_tests.cpp
     script_host.cpp
+    live_host.cpp
     spell_dialog.cpp
     block_states_dialog.cpp
     plot_dialog.cpp
@@ -83,6 +84,7 @@ target_link_libraries(musacad_ui
         Qt6::Widgets
         Qt6::PrintSupport
     PRIVATE
+        musacad::live
         musacad_monocypher
         Qt6::OpenGL
         Qt6::Network)

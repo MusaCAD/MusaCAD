@@ -7029,7 +7029,7 @@ bool GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
         report(c.place ? "The module drew nothing." : "The clipboard's drawing is empty.");
         return false;
     }
-    if (c.place) {
+    if (c.place && !c.keep_layer_zero) {
         const auto current = static_cast<std::uint16_t>(cb.src_layers.size());
         cb.src_layers.push_back(store_.layers()[store_.current_layer()]);
         const std::uint8_t space = store_.active_space(); // as LINE does: the layout open, or the model

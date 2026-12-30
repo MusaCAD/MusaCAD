@@ -262,6 +262,10 @@ public:
     /// From now on drawings opened from the file manager come to this window. main() calls it
     /// for an interactive session only.
     void start_open_requests();
+    /// From now on other programs of this user can work on the open drawings, when the Options
+    /// (or MUSACAD_LIVE) allow it. main() calls it for an interactive session only. Calling it
+    /// again after the Options changed starts, stops or limits the connection.
+    void start_live();
 
     /// Start the background update check (once a day, when the Options allow it) and
     /// restore an update found earlier. main() calls this for an interactive session only
@@ -541,6 +545,14 @@ private:
     std::unique_ptr<OpenRequests> open_requests_;
     std::shared_ptr<ScriptControl> script_; ///< shared_ptr: the type is complete only in script_host.cpp
     bool script_waits_ = false; ///< something was submitted that the next entry may depend on
+    /// Types `text` as a script does, and calls `done` when it is over. Empty when it was started,
+    /// else why not.
+    std::string run_commands_text(const std::string& text, std::function<void(bool ok, const std::string& error, int line,
+                                                                              const std::vector<std::string>& said, const std::string& waiting)> done);
+    void stop_commands_text(); ///< Escape for what run_commands_text typed
+    class LiveControl;
+    std::shared_ptr<LiveControl> live_; ///< shared_ptr: the type is complete only in live_host.cpp
+    QLabel* live_label_ = nullptr;      ///< "Live" in the status bar while other programs may connect
     std::shared_ptr<const core::FieldObject> field_object_; ///< the object picked for FIELD
     void open_spell_dialog(); ///< SPELL: Check Spelling
     void open_visibility_states(); ///< BVSTATE: Visibility States

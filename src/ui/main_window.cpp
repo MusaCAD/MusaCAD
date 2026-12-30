@@ -800,6 +800,7 @@ constexpr const char* kSavedSelectionVars[] = {"PICKBOX",   "PICKFIRST", "PICKAD
 } // namespace
 
 MainWindow::~MainWindow() {
+    live_.reset(); // before the engine it works through
     // The Dynamic Input settings live in the drawing area, which is deleted with the central
     // widget just below: read them while it is still there (reading them after it was gone
     // read freed memory on every exit).
@@ -14321,6 +14322,24 @@ void MainWindow::open_options_dialog() {
         lay->addWidget(terminal);
     }
 
+    auto* programs = new QGroupBox(Text::tr("Other Programs"), &dlg);
+    auto* pl = new QVBoxLayout(programs);
+    auto* live_on = new QCheckBox(Text::tr("Let other programs on this computer use the open drawings"), programs);
+    live_on->setObjectName(QStringLiteral("LiveEnabled"));
+    live_on->setChecked(QSettings().value(QStringLiteral("live/enabled"), false).toBool());
+    pl->addWidget(live_on);
+    auto* live_change = new QCheckBox(Text::tr("and let them change the drawings"), programs);
+    live_change->setObjectName(QStringLiteral("LiveAllowChanges"));
+    live_change->setChecked(QSettings().value(QStringLiteral("live/allow_changes"), true).toBool());
+    live_change->setEnabled(live_on->isChecked());
+    live_change->setStyleSheet(QStringLiteral("margin-left:22px;"));
+    connect(live_on, &QCheckBox::toggled, live_change, &QWidget::setEnabled);
+    pl->addWidget(live_change);
+    pl->addWidget(hint(Text::tr("A Python script or an AI tool you run can then read the drawing in front and draw in it, "
+                                      "for example with musacad.connect(). Only programs you run as yourself, on this "
+                                      "computer, can connect. Nothing goes over the network. This is off until you switch it on.")));
+    lay->addWidget(programs);
+
     auto* saving = new QGroupBox(Text::tr("Automatic Save"), &dlg);
     auto* sl = new QVBoxLayout(saving);
     auto* save_row = new QHBoxLayout;
@@ -14363,6 +14382,9 @@ void MainWindow::open_options_dialog() {
     st.setValue(QStringLiteral("updates/auto_check"), auto_check->isChecked());
     st.setValue(QStringLiteral("display/performance_overlay"), perf->isChecked());
     set_performance_overlay(perf->isChecked());
+    st.setValue(QStringLiteral("live/enabled"), live_on->isChecked());
+    st.setValue(QStringLiteral("live/allow_changes"), live_change->isChecked());
+    start_live();
     if (const QString code = language_box->currentData().toString(); code != language_before) {
         choose_language(code);
     }
