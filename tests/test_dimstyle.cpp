@@ -262,6 +262,17 @@ TEST_CASE("#233 the STatus list and the DIMTFAC prompt keep DIMTFAC's decimals a
     REQUIRE_FALSE(apply_dim_var(probe, "DIMLUNIT", 6)); // 1 to 5, as its prompt says
 }
 
+TEST_CASE("#262 -DIMSTYLE Save takes the names the Dimension Style Manager takes") {
+    Harness h;
+    h.proc.set_dim_styles({DimStyle{"Standard"}, iso()}, 0);
+    h.run({"-DIMSTYLE", "S", "bad:name"});
+    REQUIRE(h.out.said("A style name cannot contain :"));
+    REQUIRE(h.last<SetCurrentDimStyleCommand>() == nullptr);
+    REQUIRE(h.proc.has_active_command()); // asks again
+    h.run({"good name"});
+    REQUIRE(h.last<SetCurrentDimStyleCommand>()->name == "good name");
+}
+
 TEST_CASE("Dimension variables at the command line; new dimensions in the current style") {
     Harness h;
     h.proc.set_dim_styles({DimStyle{"Standard"}, iso()}, 1);
