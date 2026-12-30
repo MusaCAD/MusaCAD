@@ -9883,6 +9883,10 @@ bool GeometryEngine::open_refedit(EntityHandle h, std::uint64_t group) {
         report("REFEDIT: select a block reference.");
         return false;
     }
+    if (!bd->xref_path.empty()) {
+        report("\"" + bd->name + "\" is an xref: edit its drawing, then XREF Reload.");
+        return false;
+    }
     // The working set is mapped back into the definition's frame on save, which
     // needs an invertible, shape-preserving transform: a positive uniform scale.
     if (!(in->scale_x > 0.0) || std::abs(in->scale_x - in->scale_y) > 1e-9) {
