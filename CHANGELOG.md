@@ -75,6 +75,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `U` takes back layer changes (`LAYOFF`, `LAYFRZ`, `LAYISO`, `LAYMCUR`, `-LAYER` and the others), and `RENAME` and `PURGE`, each as one step. Before, it skipped them and undid the drawing change before them (#253, #217).
 - `U` takes back what `AUDIT` fixed, as one step (#257).
 - In `SELECT`, after `Remove`, `ALL` and `Previous` take objects out of the selection instead of adding them (#267).
+- `-GROUP` Selectable says whether the group is selectable now, and `Yes` changes that. `No` or Enter leaves it as it is (#268).
 
 ## 0.12.0 - 2026-12-27
 

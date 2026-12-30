@@ -18980,6 +18980,13 @@ void DashGroupCommand::selection_gesture(CommandContext& ctx) {
     }
 }
 
+namespace {
+/// Whether the named group is selectable now (a group is, until it is known not to be).
+bool group_selectable(CommandContext& ctx, const std::string& name) {
+    return ctx.view() == nullptr || ctx.view()->group_selectable(name).value_or(true);
+}
+} // namespace
+
 void DashGroupCommand::input(CommandContext& ctx, const std::string& text) {
     const std::string t = trimmed(text);
     const std::string u = upper(t);
@@ -19040,7 +19047,9 @@ void DashGroupCommand::input(CommandContext& ctx, const std::string& text) {
             return;
         case 'S':
             state_ = State::Selectable;
-            ctx.set_prompt("This group is selectable. Do you want to change it? [Yes/No] <N>: ");
+            ctx.set_prompt(group_selectable(ctx, name_)
+                               ? "This group is selectable. Do you want to change it? [Yes/No] <N>: "
+                               : "This group is not selectable. Do you want to change it? [Yes/No] <N>: ");
             return;
         case 'O':
             state_ = State::From;
@@ -19068,8 +19077,11 @@ void DashGroupCommand::input(CommandContext& ctx, const std::string& text) {
         core::GroupEditCommand cmd;
         cmd.name = name_;
         cmd.op = 4;
-        cmd.flag = !(u == "Y" || u == "YES"); // "change it" flips the (assumed on) state
-        ctx.submit(cmd);
+        const bool now = group_selectable(ctx, name_);
+        cmd.flag = (u == "Y" || u == "YES") ? !now : now; // "change it" flips the state
+        if (cmd.flag != now) {
+            ctx.submit(cmd);
+        }
         done_ = true;
         return;
     }

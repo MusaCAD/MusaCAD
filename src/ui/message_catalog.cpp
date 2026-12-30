@@ -3217,6 +3217,7 @@ std::span<const char* const> message_catalog() {
         QT_TRANSLATE_NOOP("Messages", "There is no dynamic UCS here; the grid stays on the world's axes."),
         QT_TRANSLATE_NOOP("Messages", "There is no parameter named \"%1\"."),
         QT_TRANSLATE_NOOP("Messages", "There is no property \"%1\"; ? lists them."),
+        QT_TRANSLATE_NOOP("Messages", "This group is not selectable. Do you want to change it? [Yes/No] <N>: "),
         QT_TRANSLATE_NOOP("Messages", "This group is selectable. Do you want to change it? [Yes/No] <N>: "),
         QT_TRANSLATE_NOOP("Messages", "This is not a plot style table (.ctb or .stb)."),
         QT_TRANSLATE_NOOP("Messages", "This is the source of an array: ARRAYEDIT changes its numbers, and it takes no parameters of its own."),

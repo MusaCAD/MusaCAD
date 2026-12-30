@@ -5,6 +5,7 @@
 // TRIM's per-pick Undo, MATCHPROP by window, -GROUP / GROUPEDIT / PICKSTYLE, -PURGE
 // and -UNITS (issues #53, #67) -- the command-layer flows.
 
+#include <optional>
 #include <string>
 #include <variant>
 #include <vector>
@@ -38,6 +39,10 @@ struct Out : CommandOutput {
 struct View : ViewControl {
     int pickbox = 10;
     bool dialog_opened = false;
+    bool frame_selectable = true;
+    std::optional<bool> group_selectable(const std::string& name) const override {
+        return name == "FRAME" ? std::optional<bool>(frame_selectable) : std::nullopt;
+    }
     void zoom_extents() override {}
     void zoom_scale(double) override {}
     int selection_setting(const std::string& name) const override { return name == "PICKBOX" ? pickbox : 0; }
@@ -346,12 +351,28 @@ TEST_CASE("#53 -GROUP options, GROUPEDIT, GROUP ? and PICKSTYLE 0..3") {
     REQUIRE(ord->from == 2);
     REQUIRE(ord->to == 0);
 
+    // Selectable: the prompt says how the group is now, and Y changes that.
     h.proc.submit_line("-GROUP");
     h.proc.submit_line("S");
     h.proc.submit_line("FRAME");
+    REQUIRE(h.out.prompt.rfind("This group is selectable.", 0) == 0);
     h.proc.submit_line("Y");
     REQUIRE(h.last<musacad::core::GroupEditCommand>()->op == 4);
     REQUIRE(!h.last<musacad::core::GroupEditCommand>()->flag);
+    h.view.frame_selectable = false;
+    h.proc.submit_line("-GROUP");
+    h.proc.submit_line("S");
+    h.proc.submit_line("FRAME");
+    REQUIRE(h.out.prompt.rfind("This group is not selectable.", 0) == 0);
+    h.proc.submit_line("Y");
+    REQUIRE(h.last<musacad::core::GroupEditCommand>()->flag); // now selectable
+    const std::size_t edits = h.count<musacad::core::GroupEditCommand>();
+    h.proc.submit_line("-GROUP");
+    h.proc.submit_line("S");
+    h.proc.submit_line("FRAME");
+    h.proc.submit_line(""); // N: it stays as it is
+    REQUIRE(h.count<musacad::core::GroupEditCommand>() == edits);
+    h.view.frame_selectable = true;
 
     h.proc.submit_line("-GROUP");
     h.proc.submit_line("E");
