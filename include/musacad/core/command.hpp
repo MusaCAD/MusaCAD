@@ -1000,10 +1000,13 @@ struct ListQueryCommand {
     bool everything = false;
 };
 /// MEASUREGEOM (issue #63): `what` 0 Radius (an arc or circle under `at`), 1 Angle (two
-/// lines under `at` and `at2`, or one arc), 2 Quick (the object's own measurements).
+/// lines under `at` and `at2`, one arc, or a circle under `at` with a second point `at2`),
+/// 2 Quick (the object's own measurements), 3 Angle at a vertex `at` between the points
+/// `at2` and `at3`.
 struct MeasureQueryCommand {
     Vec2 at;
     Vec2 at2{};
+    Vec2 at3{};
     double pick_radius = 0.0;
     std::uint8_t what = 0;
 };

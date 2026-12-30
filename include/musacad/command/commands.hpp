@@ -1230,12 +1230,13 @@ public:
     bool done() const override { return done_; }
 
 private:
-    enum class State { Option, DistFirst, DistSecond, Radius, AngleFirst, AngleSecond, Quick, Mode, Area };
+    enum class State { Option, DistFirst, DistSecond, Radius, AngleFirst, AngleSecond, AngleCircleSecond, AngleVertex, AngleVertexFirst, AngleVertexSecond, Quick, Mode, Area };
     void prompt_option(CommandContext& ctx);
     State state_ = State::Option;
     bool measured_ = false; ///< after the first measurement the default is eXit
     bool quick_ = false;    ///< Mode: Quick (the default in AutoCAD 2020+) or Standard
     core::Vec2 first_{};
+    core::Vec2 second_{};
     std::unique_ptr<AreaCommand> area_;
     bool done_ = false;
 };

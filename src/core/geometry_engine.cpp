@@ -6094,6 +6094,17 @@ void GeometryEngine::apply_list_query(const ListQueryCommand& c) {
 }
 
 void GeometryEngine::apply_measure_query(const MeasureQueryCommand& c) {
+    if (c.what == 3) { // the angle at a vertex, between two points
+        const Vec2 d1 = c.at2 - c.at;
+        const Vec2 d2 = c.at3 - c.at;
+        if (length(d1) < 1e-12 || length(d2) < 1e-12) {
+            report("A point is at the vertex.");
+            return;
+        }
+        const double cosang = std::clamp((d1.x * d2.x + d1.y * d2.y) / (length(d1) * length(d2)), -1.0, 1.0);
+        report("Angle = " + fmt_ang(std::acos(cosang)));
+        return;
+    }
     const EntityHandle h = pick_nearest(c.at, c.pick_radius);
     if (!store_.is_valid(h)) {
         report("MEASUREGEOM: no object found at that point.");
@@ -6112,6 +6123,18 @@ void GeometryEngine::apply_measure_query(const MeasureQueryCommand& c) {
         return;
     }
     if (c.what == 1) {
+        if (h.kind == EntityKind::Circle) { // the picked point and a second one on the circle
+            const Vec2 centre = store_.circle(h)->center;
+            const Vec2 d1 = c.at - centre;
+            const Vec2 d2 = c.at2 - centre;
+            if (length(d1) < 1e-12 || length(d2) < 1e-12) {
+                report("The point is at the centre of the circle.");
+                return;
+            }
+            const double cosang = std::clamp((d1.x * d2.x + d1.y * d2.y) / (length(d1) * length(d2)), -1.0, 1.0);
+            report("Angle = " + fmt_ang(std::acos(cosang)));
+            return;
+        }
         if (h.kind == EntityKind::Arc) {
             const ArcData* a = store_.arc(h);
             report("Angle = " + fmt_ang(std::fmod(a->end_angle - a->start_angle + kTwoPi * 2.0, kTwoPi)));
