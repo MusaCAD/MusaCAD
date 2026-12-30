@@ -3,6 +3,7 @@
 
 #include "musacad/lisp/reader.hpp"
 
+#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <limits>
@@ -53,6 +54,67 @@ int hex_value(char c) {
 }
 
 } // namespace
+
+namespace {
+
+/// Walks `text`, calling `on_paren(+1 or -1, index)` for each parenthesis outside strings and
+/// comments; stops when it returns false. False at the end when the text ends inside a string.
+template <class F>
+bool scan_parens(std::string_view text, F&& on_paren) {
+    std::size_t i = 0;
+    while (i < text.size()) {
+        const char c = text[i];
+        if (c == '"') {
+            ++i;
+            while (i < text.size() && text[i] != '"') {
+                i += text[i] == '\\' ? 2 : 1;
+            }
+            if (i >= text.size()) {
+                return false;
+            }
+        } else if (c == ';') {
+            if (i + 1 < text.size() && text[i + 1] == '|') {
+                const auto end = text.find("|;", i + 2);
+                i = end == std::string_view::npos ? text.size() : end + 1;
+            } else {
+                while (i < text.size() && text[i] != '\n') {
+                    ++i;
+                }
+            }
+        } else if (c == '(' || c == ')') {
+            if (!on_paren(c == '(' ? 1 : -1, i)) {
+                return true;
+            }
+        }
+        ++i;
+    }
+    return true;
+}
+
+} // namespace
+
+int open_lists(std::string_view text) {
+    int depth = 0;
+    const bool closed = scan_parens(text, [&](int d, std::size_t) {
+        depth = std::max(0, depth + d); // a stray ")" is the reader's to report
+        return true;
+    });
+    return closed ? depth : -1;
+}
+
+std::size_t list_extent(std::string_view text) {
+    int depth = 0;
+    std::size_t end = std::string_view::npos;
+    scan_parens(text, [&](int d, std::size_t at) {
+        depth += d;
+        if (depth <= 0) {
+            end = at + 1;
+            return false;
+        }
+        return true;
+    });
+    return end;
+}
 
 bool parse_lisp_number(std::string_view t, Value& out) {
     std::size_t i = 0;

@@ -25,8 +25,15 @@ namespace musacad::command {
         "PDSIZE",     "PICKADD",        "PICKAUTO",  "PICKBOX",    "PICKDRAG",         "PICKFIRST",
         "POLARANG",   "PROJMODE",       "PSLTSCALE", "SAVETIME", "SELECTIONCYCLING", "SELECTIONPREVIEW", "TEMPOVERRIDES",
         "TEXTEDITMODE", "TEXTSIZE", "TRANSPARENCYDISPLAY", "TRIMEXTENDMODE",
-        "CANNOSCALE", "POLARADDANG", "POLARDIST", "POLARMODE", "SNAPTYPE", "WSCURRENT"};
+        "CANNOSCALE", "CMDECHO", "POLARADDANG", "POLARDIST", "POLARMODE", "SNAPTYPE", "WSCURRENT"};
     return kNames;
+}
+
+/// CMDECHO: 1 the prompts and answers of the commands an AutoLISP routine runs (with `command`)
+/// are written to the command line as they are for a typed command; 0 they are not.
+[[nodiscard]] inline int& cmdecho() noexcept {
+    static int value = 1;
+    return value;
 }
 
 /// HPSEPARATE: one HATCH makes one hatch of the areas picked or selected (false), or one each.

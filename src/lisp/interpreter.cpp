@@ -1272,7 +1272,7 @@ Status Interpreter::eval(const Value& form) {
     return run(0);
 }
 
-Status Interpreter::resume(Value answer) {
+Status Interpreter::resume(Value answer, std::uint64_t max_steps) {
     Impl& m = *impl_;
     if (status_ != Status::Waiting || !m.waiting) {
         return status_;
@@ -1280,10 +1280,10 @@ Status Interpreter::resume(Value answer) {
     m.waiting = false;
     pending_.reset();
     m.ret(std::move(answer));
-    return run(0);
+    return run(max_steps);
 }
 
-Status Interpreter::resume_error(std::string message) {
+Status Interpreter::resume_error(std::string message, std::uint64_t max_steps) {
     Impl& m = *impl_;
     if (status_ != Status::Waiting || !m.waiting) {
         return status_;
@@ -1291,10 +1291,10 @@ Status Interpreter::resume_error(std::string message) {
     m.waiting = false;
     pending_.reset();
     m.injected = LispError(std::move(message));
-    return run(0);
+    return run(max_steps);
 }
 
-Status Interpreter::resume_cancel() { return resume_error("Function cancelled"); }
+Status Interpreter::resume_cancel(std::uint64_t max_steps) { return resume_error("Function cancelled", max_steps); }
 
 void Interpreter::reset() {
     impl_->clear();

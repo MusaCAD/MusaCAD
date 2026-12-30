@@ -534,6 +534,9 @@ CommandRegistry CommandRegistry::make_default() {
     var("UCSDETECT", "Dynamic UCS on (1) or off (0) (F6).",
         {"", false, 0.0, 1.0, [](CommandContext&) { return static_cast<double>(ucsdetect()); },
          [](CommandContext&, double v) { ucsdetect() = v != 0.0 ? 1 : 0; }});
+    var("CMDECHO", "Whether the commands an AutoLISP routine runs show their prompts and answers at the command line (1) or not (0).",
+        {"", false, 0.0, 1.0, [](CommandContext&) { return static_cast<double>(cmdecho()); },
+         [](CommandContext&, double v) { cmdecho() = v != 0.0 ? 1 : 0; }});
     var("HPSEPARATE", "Whether one HATCH makes one hatch of the areas picked or selected (0), or one each (1).",
         {"", false, 0.0, 1.0, [](CommandContext&) { return hpseparate() ? 1.0 : 0.0; },
          [](CommandContext&, double v) { hpseparate() = v != 0.0; }});

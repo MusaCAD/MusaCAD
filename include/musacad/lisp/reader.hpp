@@ -52,6 +52,16 @@ private:
     std::string error_;
 };
 
+/// The lists that are still open at the end of `text`: the "(" that have no ")" yet, not counting
+/// those in strings and comments. -1 when the text ends inside a string. What the command line
+/// asks for when an expression is typed in pieces ("2>").
+[[nodiscard]] int open_lists(std::string_view text);
+
+/// For a text that starts with "(": the number of bytes up to and with the ")" that closes it, or
+/// `npos` when it is not closed. A script uses it to take an expression with spaces (and line
+/// ends) as one entry.
+[[nodiscard]] std::size_t list_extent(std::string_view text);
+
 /// Turns a token such as "12", "-3.5", ".5" or "1e3" into a number; nothing when it is not one.
 /// Makes the real the way AutoLISP does for an integer that does not fit in 32 bits.
 [[nodiscard]] bool parse_lisp_number(std::string_view token, Value& out);

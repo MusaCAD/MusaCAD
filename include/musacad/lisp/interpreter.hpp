@@ -102,12 +102,12 @@ public:
     /// Goes on for at most `max_steps` evaluation steps (0: until it stops by itself). Returns
     /// Running when the budget ran out.
     Status run(std::uint64_t max_steps = 0);
-    /// The answer to the host function that is waiting. Runs on, as run(0) does.
-    Status resume(Value answer);
+    /// The answer to the host function that is waiting. Runs on, as run(max_steps) does.
+    Status resume(Value answer, std::uint64_t max_steps = 0);
     /// Makes the waiting host function fail with `message`.
-    Status resume_error(std::string message);
+    Status resume_error(std::string message, std::uint64_t max_steps = 0);
     /// Makes the waiting host function fail as Esc does: "Function cancelled".
-    Status resume_cancel();
+    Status resume_cancel(std::uint64_t max_steps = 0);
     /// Throws away whatever is running; the global variables stay.
     void reset();
     /// May be called from another thread (a key press). The program stops with
