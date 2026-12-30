@@ -361,6 +361,150 @@ constexpr ComposedEntry kComposed[] = {
     {0x24CA, 'U', nullptr, 0.0},         // unequally disposed profile
 };
 
+// --- Superscripts, subscripts and the Greek alphabet --------------------------------------
+//
+// Small digits and signs are the full-size glyphs squeezed about the cell's centre line in x
+// and moved to the top (superscript) or to the bottom (subscript) of the cell, so they are
+// drawn in the same stroke as the letters beside them.
+
+/// Maps a glyph in grid coordinates: x is scaled about the cell centre by `sx`, y is scaled by
+/// `sy` about `src_ref` and moved so that `src_ref` lands on `dest_ref`.
+Glyph squeezed(const Glyph& src, double sx, double sy, double src_ref, double dest_ref) {
+    Glyph out;
+    out.reserve(src.size());
+    for (const Stroke& stroke : src) {
+        Stroke t;
+        t.reserve(stroke.size());
+        for (const Vec2& p : stroke) {
+            const double gx = p.x / kGlyphW * 6.0;
+            const double gy = p.y * 6.0 + 2.0;
+            t.push_back(cell(3.0 + (gx - 3.0) * sx, dest_ref + (gy - src_ref) * sy));
+        }
+        out.push_back(std::move(t));
+    }
+    return out;
+}
+
+/// A smooth stroke in the shape of the sign for infinity: a lemniscate, in grid coordinates.
+Stroke infinity_stroke() {
+    Stroke s;
+    constexpr int kSteps = 28;
+    for (int i = 0; i <= kSteps; ++i) {
+        const double t = 2.0 * kPi * static_cast<double>(i) / kSteps;
+        const double d = 1.0 + std::sin(t) * std::sin(t);
+        s.push_back(cell(3.0 + 2.5 * std::cos(t) / d, 5.0 + 3.4 * std::sin(t) * std::cos(t) / d));
+    }
+    return s;
+}
+
+/// A glyph of the ASCII table, for the symbols made from it.
+const Glyph& ascii_glyph(char c) { return ascii_table()[static_cast<std::size_t>(c)]; }
+
+// Greek and the other signs that are plain strokes on the grid. The capitals that look
+// like a Latin capital (Alpha, Beta, Epsilon ...) are the Latin glyph, as in the SHX fonts.
+constexpr SymbolEntry kGreek[] = {
+    {0x0393, "1,2 1,8 5,8"},                                  // Gamma
+    {0x0394, "1,2 3,8 5,2 1,2"},                              // Delta
+    {0x0398, "2,2 1,3 1,7 2,8 4,8 5,7 5,3 4,2 2,2|1,5 5,5"},  // Theta
+    {0x039B, "1,2 3,8 5,2"},                                  // Lambda
+    {0x039E, "1,8 5,8|2,5 4,5|1,2 5,2"},                      // Xi
+    {0x03A0, "1,2 1,8 5,8 5,2"},                              // Pi
+    {0x03A3, "5,8 1,8 3,5 1,2 5,2"},                          // Sigma
+    {0x03A6, "3,2 3,8|2,3 1,4 1,6 2,7 4,7 5,6 5,4 4,3 2,3"},  // Phi
+    {0x03A8, "1,8 1,5 2,4 4,4 5,5 5,8|3,8 3,2"},              // Psi
+    {0x03B1, "5,6 4,3 5,2|4,6 2,6 1,5 1,3 2,2 3,2 4,3 4,6"},  // alpha
+    {0x03B2, "1,0 1,7 2,8 4,8 5,7 5,6 4,5 2,5|4,5 5,4 5,3 4,2 1,2"}, // beta
+    {0x03B3, "1,6 3,3 3,0|5,6 3,3"},                          // gamma
+    {0x03B4, "3,6 2,6 1,5 1,3 2,2 4,2 5,3 5,5 4,6 3,6|3,6 3,7 4,8 5,8"}, // delta
+    {0x03B5, "5,5 4,6 2,6 1,5 2,4 3,4|2,4 1,3 2,2 4,2 5,3"},  // epsilon
+    {0x03B6, "5,8 2,8 2,6 1,5 1,3 2,2 3,2 4,1 4,0 3,0"},      // zeta
+    {0x03B7, "1,6 1,2|1,5 2,6 4,6 5,5 5,0"},                  // eta
+    {0x03B8, "2,2 1,3 1,7 2,8 4,8 5,7 5,3 4,2 2,2|2,5 4,5"},  // theta
+    {0x03B9, "3,6 3,3 4,2"},                                  // iota
+    {0x03BA, "1,6 1,2|5,6 1,4 5,2"},                          // kappa
+    {0x03BB, "1,8 5,2|3,5 1,2"},                              // lambda
+    {0x03BE, "5,8 2,8 1,7 2,6 3,6|2,6 1,5 1,3 2,2 4,2 4,1 3,0"}, // xi
+    {0x03C0, "1,6 5,6|2,6 2,2|4,6 4,3 5,2"},                  // pi
+    {0x03C1, "1,0 1,5 2,6 4,6 5,5 5,3 4,2 2,2 1,3"},          // rho
+    {0x03C2, "5,6 3,6 2,6 1,5 1,3 2,2 4,2 5,1"},              // final sigma
+    {0x03C3, "1,3 1,5 2,6 3,6 4,5 4,3 3,2 2,2 1,3|3,6 5,6"},  // sigma
+    {0x03C4, "1,6 5,6|3,6 3,3 4,2"},                          // tau
+    {0x03C5, "1,6 1,4 2,2 3,2 4,3 5,6"},                      // upsilon
+    {0x03C6, "3,6 2,6 1,5 1,3 2,2 4,2 5,3 5,5 4,6 3,6|3,8 3,0"}, // phi
+    {0x03C7, "1,6 5,0|5,6 1,0"},                              // chi
+    {0x03C8, "1,6 1,4 2,3 4,3 5,4 5,6|3,8 3,0"},              // psi
+    {0x03C9, "1,6 1,3 2,2 3,3 4,2 5,3 5,6"},                  // omega
+    {0x03D1, "2,2 1,3 1,7 2,8 3,8 4,7 4,3 3,2 2,2|1,5 4,5|4,7 5,8 6,8"}, // theta symbol
+    {0x03D5, "3,6 2,6 1,5 1,3 2,2 4,2 5,3 5,5 4,6 3,6|3,8 3,0"}, // phi symbol
+    // --- Other signs of arithmetic and arrows -----------------------------------
+    {0x00F7, "1,5 5,5|3,7 3,6|3,4 3,3"},                      // division sign
+    {0x00B7, "3,5 3,4"},                                      // middle dot
+    {0x2212, "1,5 5,5"},                                      // minus sign
+    {0x2013, "0,5 5,5"},                                      // en dash
+    {0x221A, "0,5 1,5 3,2 5,8 6,8"},                          // square root
+    {0x2248, "1,4 2,5 4,3 5,4|1,6 2,7 4,5 5,6"},              // almost equal to
+    {0x2260, "1,4 5,4|1,6 5,6|2,2 4,8"},                      // not equal to
+    {0x2264, "5,8 1,6 5,4|1,3 5,3"},                          // less than or equal to
+    {0x2265, "1,8 5,6 1,4|1,3 5,3"},                          // greater than or equal to
+    {0x2030, "1,7 1,8 2,8 2,7 1,7|1,2 4,8|3,3 3,2 4,2 4,3 3,3|5,3 5,2 6,2 6,3 5,3"}, // per mille
+    {0x2190, "1,5 5,5|3,7 1,5 3,3"},                          // left arrow
+    {0x2192, "1,5 5,5|3,7 5,5 3,3"},                          // right arrow
+    {0x2191, "3,2 3,8|1,6 3,8 5,6"},                          // up arrow
+    {0x2193, "3,8 3,2|1,4 3,2 5,4"},                          // down arrow
+};
+
+/// Superscript and subscript digits, and the small signs that go with them.
+struct ScriptEntry {
+    char32_t cp;
+    char source; ///< the full-size glyph it is made from
+    bool super;
+};
+constexpr ScriptEntry kScripts[] = {
+    {0x2070, '0', true}, {0x00B9, '1', true}, {0x00B2, '2', true}, {0x00B3, '3', true},
+    {0x2074, '4', true}, {0x2075, '5', true}, {0x2076, '6', true}, {0x2077, '7', true},
+    {0x2078, '8', true}, {0x2079, '9', true}, {0x207A, '+', true}, {0x207B, '-', true},
+    {0x207D, '(', true}, {0x207E, ')', true}, {0x207F, 'n', true},
+    {0x2080, '0', false}, {0x2081, '1', false}, {0x2082, '2', false}, {0x2083, '3', false},
+    {0x2084, '4', false}, {0x2085, '5', false}, {0x2086, '6', false}, {0x2087, '7', false},
+    {0x2088, '8', false}, {0x2089, '9', false},
+};
+
+// Greek capitals that are drawn as the Latin capital of the same shape.
+constexpr std::pair<char32_t, char> kGreekLookalikes[] = {
+    {0x0391, 'A'}, {0x0392, 'B'}, {0x0395, 'E'}, {0x0396, 'Z'}, {0x0397, 'H'},
+    {0x0399, 'I'}, {0x039A, 'K'}, {0x039C, 'M'}, {0x039D, 'N'}, {0x039F, 'O'},
+    {0x03A1, 'P'}, {0x03A4, 'T'}, {0x03A5, 'Y'}, {0x03A7, 'X'},
+    {0x03BD, 'v'}, {0x03BF, 'o'},
+};
+
+void add_scripts_and_greek(std::unordered_map<char32_t, Glyph>& t) {
+    for (const ScriptEntry& e : kScripts) {
+        const Glyph& src = ascii_glyph(e.source);
+        Glyph g;
+        if (e.source == 'n') {
+            g = squeezed(src, 0.7, 0.8, 6.0, 8.0); // x-height letter: top of the n at the cap line
+        } else if (e.source == '+') {
+            g = squeezed(src, 0.7, 0.6, 5.0, 6.4);
+        } else if (e.source == '-') {
+            g = squeezed(src, 0.7, 0.6, 5.0, 6.4);
+        } else if (e.source == '(' || e.source == ')') {
+            g = squeezed(src, 0.8, 0.65, 8.0, 8.0);
+        } else if (e.super) {
+            g = squeezed(src, 0.7, 0.55, 8.0, 8.0); // top on the cap line
+        } else {
+            g = squeezed(src, 0.7, 0.55, 2.0, 0.3); // bottom just under the baseline
+        }
+        t.emplace(e.cp, std::move(g));
+    }
+    for (const SymbolEntry& e : kGreek) {
+        t.emplace(e.cp, parse(e.strokes));
+    }
+    for (const auto& [cp, latin] : kGreekLookalikes) {
+        t.emplace(cp, ascii_glyph(latin));
+    }
+    t.emplace(0x221E, Glyph{infinity_stroke()}); // infinity
+}
+
 /// Every non-ASCII glyph, built once. A flat sorted-by-insertion map is plenty for
 /// ~30 entries and keeps the authored tables above as the single source of truth.
 const std::unordered_map<char32_t, Glyph>& symbol_table() {
@@ -402,6 +546,7 @@ const std::unordered_map<char32_t, Glyph>& symbol_table() {
             }
             t.emplace(e.cp, std::move(g));
         }
+        add_scripts_and_greek(t);
         return t;
     }();
     return table;
@@ -424,6 +569,12 @@ std::vector<char32_t> decode_utf8(std::string_view s) {
                                                 ((static_cast<unsigned char>(s[i + 1]) & 0x3F) << 6) |
                                                 (static_cast<unsigned char>(s[i + 2]) & 0x3F)));
             i += 3;
+        } else if ((c & 0xF8) == 0xF0 && i + 3 < s.size()) {
+            out.push_back(static_cast<char32_t>(((c & 0x07) << 18) |
+                                                ((static_cast<unsigned char>(s[i + 1]) & 0x3F) << 12) |
+                                                ((static_cast<unsigned char>(s[i + 2]) & 0x3F) << 6) |
+                                                (static_cast<unsigned char>(s[i + 3]) & 0x3F)));
+            i += 4;
         } else {
             i += 1; // skip a malformed byte
         }
@@ -455,6 +606,21 @@ const Glyph* glyph_for(char32_t cp, bool& small_cap) {
 }
 
 bool is_space(char32_t cp) { return cp == ' ' || cp == '\t'; }
+
+// The mark for a character the font has no glyph for: an open box on the letters' own cell,
+// as the SHX fonts draw a "?" there. Nothing a drawing says disappears without a trace.
+const Glyph& missing_glyph() {
+    static const Glyph box = parse("1,2 1,8 5,8 5,2 1,2");
+    return box;
+}
+
+// Control characters and the invisible format characters (zero-width space and joiners, soft
+// hyphen, variation selectors, byte order mark) have no shape, so they are not "missing".
+bool is_invisible(char32_t cp) {
+    return cp < 0x20 || cp == 0x7F || (cp >= 0x80 && cp < 0xA0) || cp == 0xAD ||
+           (cp >= 0x200B && cp <= 0x200F) || (cp >= 0x2028 && cp <= 0x202E) ||
+           (cp >= 0x2060 && cp <= 0x2064) || (cp >= 0xFE00 && cp <= 0xFE0F) || cp == 0xFEFF;
+}
 
 } // namespace
 
@@ -496,6 +662,9 @@ void append_text_segments(std::string_view text, Vec2 origin, double height, dou
         }
         bool small_cap = false;
         const Glyph* g = glyph_for(cp, small_cap);
+        if (g != nullptr && g->empty() && !is_invisible(cp)) {
+            g = &missing_glyph();
+        }
         const double yscale = small_cap ? kSmallCap : 1.0;
         if (g != nullptr) {
             for (const Stroke& stroke : *g) {

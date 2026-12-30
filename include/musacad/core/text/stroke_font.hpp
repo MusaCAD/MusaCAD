@@ -36,6 +36,14 @@ enum class Justify { Left, Center, Right };
 /// * Material condition / modifiers: U+24C2 MMC, U+24C1 LMC, U+24C8 RFS, U+24C5
 ///   projected zone, U+24BB free state, U+24C9 tangent plane, U+24CA unequally disposed.
 /// * Feature form: U+25A1 square, U+2332 conical taper, U+2333 slope.
+/// * Superscript digits and signs (U+2070, U+00B9, U+00B2, U+00B3, U+2074-U+2079, U+207A,
+///   U+207B, U+207D, U+207E, U+207F) and subscript digits (U+2080-U+2089): the full-size
+///   glyph squeezed to about half the height, at the top or the bottom of the cell.
+/// * The Greek alphabet, capitals (U+0391-U+03A9) and small letters (U+03B1-U+03C9, with
+///   the final sigma), and the theta and phi symbols U+03D1 and U+03D5.
+/// * Signs: U+00F7 division, U+00B7 middle dot, U+2212 minus, U+2013 en dash, U+221A square
+///   root, U+221E infinity, U+2248 and U+2260 and U+2264 and U+2265 comparisons, U+2030 per
+///   mille, and the arrows U+2190-U+2193.
 ///
 /// Reachable from any text entity through the `%%` codes and the `\U+XXXX` escape
 /// (see text_codes.hpp), so they work uniformly in TEXT, MTEXT, LEADER and dimension
@@ -52,8 +60,8 @@ void append_text_segments(std::string_view text, Vec2 origin, double height, dou
 /// and pick bounds.
 [[nodiscard]] double text_width(std::string_view text, double height);
 
-/// True when the font draws `cp` (a space, a tab or a line break counts: there is nothing
-/// to draw). False for a code point it has no glyph for, which it draws blank -- what
+/// True when the font has a glyph for `cp` (a space, a tab or a line break counts: there is
+/// nothing to draw). False for a code point it has none for, which it draws as the open box -- what
 /// `musacad_app --check` reports as a missing character.
 [[nodiscard]] bool has_glyph(char32_t cp);
 
