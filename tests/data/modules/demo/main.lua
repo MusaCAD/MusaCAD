@@ -244,6 +244,19 @@ function commands.DEMOHATCHLOOPS()
     end
 end
 
+function commands.DEMOLAYER()
+    local d = cad.drawing()
+    d:add_layer("NOPLOT", {color = 0xFF0000, linetype = "dashed", lineweight = 0.35, plot = false, description = "Notes for the drafter"})
+    d:add_layer("PLAIN", 0x00FF00)
+    print((pcall(d.add_layer, d, "BAD", {linetype = "NOSUCH"})) and "any linetype" or "no such linetype")
+    print((pcall(d.add_layer, d, "BAD", {lineweight = 5})) and "any lineweight" or "lineweight too wide")
+    d:set_layer("NOPLOT")
+    d:line({0, 0}, {10, 0})
+    d:set_layer("PLAIN")
+    d:line({0, 5}, {10, 5})
+    cad.place(d, {0, 0})
+end
+
 function commands.DEMOPICK()
     local list = ask.objects("Select blocks and circles", {"block", "circle"})
     if not list then print("none") return end

@@ -100,7 +100,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 28);
+    CHECK(m.commands.size() == 29);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 2);
@@ -663,6 +663,31 @@ TEST_CASE("A script reads the area round a point and the loops of a hatch", "[mo
 
     p.type({"DEMOHATCHAT", "10,10", "DEMOHATCHLOOPS"});
     CHECK(p.out.said("hatch other ANSI31 2 loops 2 first 4"));
+}
+
+TEST_CASE("A module makes layers with a linetype, a lineweight, No plot and a description", "[modules]") {
+    Program p;
+    p.type({"DEMOLAYER"});
+    CHECK(p.out.said("no such linetype"));
+    CHECK(p.out.said("lineweight too wide"));
+    const core::GeometryStore s = p.now();
+    int found = 0;
+    for (const core::Layer& l : s.layers()) {
+        if (l.name == "NOPLOT") {
+            ++found;
+            CHECK((l.color.r == 255 && l.color.g == 0 && l.color.b == 0));
+            CHECK(l.linetype == core::Linetype::Dashed);
+            CHECK(l.lineweight == 35);
+            CHECK_FALSE(l.plot);
+            CHECK(l.description == "Notes for the drafter");
+        } else if (l.name == "PLAIN") {
+            ++found;
+            CHECK(l.plot); // plotted unless it is said not
+            CHECK(l.linetype == core::Linetype::Continuous);
+            CHECK(l.description.empty());
+        }
+    }
+    CHECK(found == 2);
 }
 
 TEST_CASE("A script takes several objects with a window, a crossing or the selection", "[modules]") {

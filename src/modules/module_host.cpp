@@ -1205,6 +1205,50 @@ int host_add_ordinate(lua_State* L) {
     return 1;
 }
 
+/// The index of the layer of that name, any case.
+std::optional<std::uint16_t> layer_index(const core::GeometryStore& s, std::string_view name) {
+    for (std::size_t i = 0; i < s.layers().size(); ++i) {
+        if (core::same_table_name(s.layers()[i].name, name)) {
+            return static_cast<std::uint16_t>(i);
+        }
+    }
+    return std::nullopt;
+}
+
+/// A layer of the module's own drawing gets its linetype, lineweight (mm), plot flag and description,
+/// those that are given. From 3: name, linetype, lineweight, plot, description (nil for what stays).
+int host_set_layer(lua_State* L) {
+    core::GeometryStore& s = doc_at(L, 1)->store;
+    const char* name = luaL_checkstring(L, 2);
+    const auto at = layer_index(s, name);
+    if (!at) {
+        return luaL_error(L, "there is no layer \"%s\"", name);
+    }
+    core::Layer layer = *s.layer(*at);
+    if (!lua_isnoneornil(L, 3)) {
+        const char* linetype = luaL_checkstring(L, 3);
+        const auto lt = s.linetype_by_name(linetype);
+        if (!lt) {
+            return luaL_error(L, "the drawing has no linetype \"%s\"", linetype);
+        }
+        layer.linetype = *lt;
+    }
+    if (!lua_isnoneornil(L, 4)) {
+        const double mm = luaL_checknumber(L, 4);
+        luaL_argcheck(L, mm >= 0.0 && mm <= 2.11, 4, "a lineweight is 0 to 2.11 mm");
+        layer.lineweight = static_cast<std::uint8_t>(std::lround(mm * 100.0));
+    }
+    if (!lua_isnoneornil(L, 5)) {
+        luaL_checktype(L, 5, LUA_TBOOLEAN);
+        layer.plot = lua_toboolean(L, 5) != 0;
+    }
+    if (!lua_isnoneornil(L, 6)) {
+        layer.description = luaL_checkstring(L, 6);
+    }
+    s.set_layer(*at, layer);
+    return 0;
+}
+
 /// A copy of the open drawing as it is now, or an error in the script.
 std::shared_ptr<const core::GeometryStore> open_copy(lua_State* L, Run& run) {
     std::uint64_t document = 0;
@@ -1626,7 +1670,7 @@ constexpr luaL_Reg kHost[] = {
     {"reference", host_reference}, {"block_counts", host_block_counts}, {"block_name", host_block_name}, {"space", host_space}, {"add_attribute", host_add_attribute},
     {"geometry", host_geometry}, {"nearest", host_nearest}, {"add_hatch", host_add_hatch}, {"add_dimension", host_add_dimension},
     {"set_dimension", host_set_dimension}, {"set_lineweight", host_set_lineweight}, {"lineweight", host_lineweight},
-    {"add_text", host_add_text}, {"add_xline", host_add_xline}, {"add_ordinate", host_add_ordinate}, {"add_hatch_at", host_add_hatch_at}, {"area_at", host_area_at},
+    {"add_text", host_add_text}, {"add_xline", host_add_xline}, {"add_ordinate", host_add_ordinate}, {"add_hatch_at", host_add_hatch_at}, {"set_layer_options", host_set_layer}, {"area_at", host_area_at},
     {"units", host_units}, {"dimension_style", host_dimension_style}, {"set_reference", host_set_reference},
     {nullptr, nullptr},
 };

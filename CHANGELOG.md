@@ -57,6 +57,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   still lists the character.
   They can also read the area, the perimeter and the loops of the region HATCH finds round a point,
   without drawing it, and the boundary loops of a hatch.
+  A layer a module makes can have a linetype, a lineweight, No plot and a description.
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the
