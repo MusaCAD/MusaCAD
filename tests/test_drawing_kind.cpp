@@ -22,7 +22,10 @@ namespace fs = std::filesystem;
 
 namespace {
 struct Folder {
-    fs::path path = fs::temp_directory_path() / "musacad_drawing_kind";
+    // A folder of its own: CTest runs the cases of this file side by side.
+    fs::path path = fs::temp_directory_path() /
+                    ("musacad_drawing_kind_" +
+                     std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     Folder() {
         fs::remove_all(path);
         fs::create_directories(path / "job");
