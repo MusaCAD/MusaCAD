@@ -40,6 +40,7 @@
 #include "musacad/core/image.hpp"
 #include "musacad/core/image_decoder.hpp"
 #include "musacad/core/render_snapshot.hpp"
+#include "musacad/core/scene_snapshot.hpp"
 
 namespace musacad::ui {
 
@@ -264,6 +265,12 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
     const double dpy = device.logicalDpiY() > 0 ? device.logicalDpiY() : 96.0;
     if (dev_w <= 0.0 || dev_h <= 0.0) {
         return;
+    }
+
+    // The extents are taken at the outermost line's centre, so the line on that edge would be cut
+    // in half by the clip. A little room round them keeps it whole.
+    if (spec.area == PlotSpec::Area::Extents) {
+        core::add_extents_room(amin, amax);
     }
 
     // World area to plot (guard against a zero-size area).
@@ -540,6 +547,21 @@ void paint_plot_on(QPainter& p, const QPaintDevice& device, const core::RenderSn
         }
     }
     flush();
+    // Construction lines are not in the line work: they go on past the sheet, so each is cut at
+    // the plotted area (with room for its width).
+    for (const core::ConstructionLineView& x : snap.construction_lines) {
+        core::Vec2 a;
+        core::Vec2 b;
+        if (!core::clip_construction_line(x, {amin.x - room, amin.y - room}, {amin.x + aw + room, amin.y + ah + room}, a, b)) {
+            continue;
+        }
+        core::ColorBatch as_batch;
+        as_batch.color = x.color;
+        as_batch.lineweight = x.lineweight;
+        p.setBrush(Qt::NoBrush);
+        p.setPen(pen_for(as_batch));
+        p.drawLine(QLineF(to_dev(a), to_dev(b)));
+    }
     p.setPen(Qt::NoPen);
     p.setBrush(Qt::NoBrush);
 }

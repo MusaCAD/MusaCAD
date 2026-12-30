@@ -201,12 +201,6 @@ int run_plot(const CliOptions& o, std::string& error) {
         }
         amin = snap.bounds_min;
         amax = snap.bounds_max;
-        if (picture && spec.fit) {
-            // Room for the outermost lines' width: an image has no page margin.
-            const double room = 0.01 * std::max(amax.x - amin.x, amax.y - amin.y);
-            amin = amin - core::Vec2{room, room};
-            amax = amax + core::Vec2{room, room};
-        }
         spec.area = ui::PlotSpec::Area::Extents;
     }
 

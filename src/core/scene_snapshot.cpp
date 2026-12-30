@@ -1633,10 +1633,44 @@ void build_render_snapshot_in(const GeometryStore& store, const IGeometryKernel&
     for (const Vec2& p : out.fill_vertices) {
         extend(p);
     }
+    // A text mask can reach past the text's own lines.
+    for (const Vec2& p : out.wipeout_vertices) {
+        extend(p);
+    }
+}
+
+bool clip_construction_line(const ConstructionLineView& x, Vec2 lo, Vec2 hi, Vec2& a, Vec2& b) {
+    double t0 = x.ray ? 0.0 : -std::numeric_limits<double>::infinity();
+    double t1 = std::numeric_limits<double>::infinity();
+    const double p[4] = {-x.dir.x, x.dir.x, -x.dir.y, x.dir.y};
+    const double q[4] = {x.base.x - lo.x, hi.x - x.base.x, x.base.y - lo.y, hi.y - x.base.y};
+    for (int i = 0; i < 4; ++i) {
+        if (std::abs(p[i]) < 1e-12) {
+            if (q[i] < 0.0) {
+                return false;
+            }
+        } else if (p[i] < 0.0) {
+            t0 = std::max(t0, q[i] / p[i]);
+        } else {
+            t1 = std::min(t1, q[i] / p[i]);
+        }
+    }
+    if (t0 > t1 || std::isinf(t0) || std::isinf(t1)) {
+        return false;
+    }
+    a = x.base + x.dir * t0;
+    b = x.base + x.dir * t1;
+    return true;
+}
+
+void add_extents_room(Vec2& lo, Vec2& hi) {
+    const double room = 0.005 * std::max(hi.x - lo.x, hi.y - lo.y);
+    lo = lo - Vec2{room, room};
+    hi = hi + Vec2{room, room};
 }
 
 bool has_unplotted(const GeometryStore& store) {
-    return !store.wipeout_frames_plot() ||
+    return !store.wipeout_frames_plot() || store.image_frame() == 2 ||
            std::any_of(store.layers().begin(), store.layers().end(), [](const Layer& l) { return !l.plot; });
 }
 
