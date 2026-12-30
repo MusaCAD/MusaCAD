@@ -62,6 +62,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - A line held parallel or perpendicular to a line that is rotated now turns with it and keeps its length, also at 90 degrees (#254).
 - MOVE says that an object fixed with GCFIX was not moved, instead of "Moved." (#255).
 - ALIGN with one pair of points says that it moved the objects (#240).
+- BREAKATPOINT at an end point says that a point at the end does not break the object, instead of "Split into 1 objects." (#239).
 
 ## 0.12.0 - 2026-12-27
 

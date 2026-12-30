@@ -88,6 +88,17 @@ struct H {
 };
 } // namespace
 
+TEST_CASE("BREAKATPOINT at an end point says it does not break the object") {
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {10, 0}, 1});
+    engine.submit(BreakCommand{{1, 0}, 0.5, {10, 0}, {10, 0}, 2});
+    REQUIRE(says(engine, "A point at the end does not break the object."));
+    engine.submit(BreakCommand{{1, 0}, 0.5, {4, 0}, {4, 0}, 3});
+    REQUIRE(says(engine, "Split into 2 objects."));
+    engine.stop();
+}
+
 TEST_CASE("REVERSE turns lines, polylines (bulges and widths too) and splines round") {
     GeometryEngine engine;
     engine.start();
