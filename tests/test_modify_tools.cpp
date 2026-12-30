@@ -339,6 +339,47 @@ TEST_CASE("BOUNDARY, CENTERLINE and CENTERMARK; MREDO redoes several steps") {
     engine.stop();
 }
 
+TEST_CASE("CHPROP takes BYBLOCK and standard lineweights, and LIST says BYBLOCK") {
+    H h;
+    h.proc.set_selection_count(1);
+    for (const char* line : {"CHPROP", "C", "BYBLOCK", "LT", "BYBLOCK", "LW", "BYBLOCK", ""}) {
+        h.proc.submit_line(line);
+    }
+    const auto* c = h.last<ChangePropsCommand>();
+    REQUIRE(c != nullptr);
+    CHECK(c->by_block == (EntityProps::kColorByBlock | EntityProps::kLinetypeByBlock | EntityProps::kLineweightByBlock));
+    for (const char* line : {"CHPROP", "LW", "0.16", ""}) { // not a standard weight: the nearest, 0.15
+        h.proc.submit_line(line);
+    }
+    c = h.last<ChangePropsCommand>();
+    REQUIRE(c->lineweight.has_value());
+    CHECK_FALSE(c->lineweight->first);
+    CHECK(c->lineweight->second == 15);
+    CHECK(c->by_block == 0);
+
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {10, 0}, 1});
+    select_all(engine, 1);
+    ChangePropsCommand by_block;
+    by_block.color = std::make_pair(true, Rgb{});
+    by_block.linetype = std::make_pair(true, Linetype::Continuous);
+    by_block.lineweight = std::make_pair(true, std::uint8_t{0});
+    by_block.by_block = EntityProps::kColorByBlock | EntityProps::kLinetypeByBlock | EntityProps::kLineweightByBlock;
+    by_block.group = 2;
+    engine.submit(by_block);
+    engine.submit(ListQueryCommand{{}, 0.0, true, false});
+    REQUIRE(wait_until(engine, [](const auto& s) {
+        return s.status.find("Color: BYBLOCK    Linetype: BYBLOCK    Lineweight: BYBLOCK") != std::string::npos;
+    }));
+    const io::Document doc = dump(engine, "musacad_chprop_byblock.musa");
+    REQUIRE(doc.lines.size() == 1);
+    CHECK(doc.lines[0].props.color_by_block());
+    CHECK(doc.lines[0].props.linetype_by_block());
+    CHECK(doc.lines[0].props.lineweight_by_block());
+    engine.stop();
+}
+
 TEST_CASE("The modify and draw tools' prompts") {
     H h;
     h.proc.set_selection_count(1);
