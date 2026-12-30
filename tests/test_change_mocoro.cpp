@@ -1135,6 +1135,20 @@ TEST_CASE("RENAME renames layers, styles, blocks and views; SETVAR runs a variab
     REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Layer \"Walls\" renamed to \"A-WALL\"."; }));
     engine.submit(RenameObjectCommand{K::Layer, "0", "Zero"});
     REQUIRE(wait_until(engine, [](const auto& s) { return s.status.starts_with("Layer \"0\" was not renamed"); }));
+    // Names are told apart without case, and characters other programs cannot read are refused.
+    Layer b2;
+    b2.name = "B2";
+    engine.submit(AddLayerCommand{b2});
+    engine.submit(RenameObjectCommand{K::Layer, "A-WALL", "b2"});
+    REQUIRE(wait_until(engine, [](const auto& s) {
+        return s.status == "Layer \"A-WALL\" was not renamed: \"b2\" is taken (names do not depend on case).";
+    }));
+    engine.submit(RenameObjectCommand{K::Layer, "A-WALL", "BAD<NAME"});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status.starts_with("\"BAD<NAME\" cannot be a name"); }));
+    engine.submit(RenameObjectCommand{K::Layer, "A-WALL", "a-wall"});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Layer \"A-WALL\" renamed to \"a-wall\"."; }));
+    engine.submit(RenameObjectCommand{K::Layer, "a-wall", "A-WALL"});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Layer \"a-wall\" renamed to \"A-WALL\"."; }));
     TextStyle notes;
     notes.name = "Notes";
     engine.submit(SetTextStyleCommand{notes, false});
