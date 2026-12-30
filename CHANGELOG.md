@@ -103,6 +103,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `docs/COMMANDS.md` describes `AUTOCONSTRAIN`, `SNAP` Style Isometric, `HATCHEDIT` and table styles as they are in the program (#256).
 - A plot of the extents no longer cuts off the line on the edge, and a text mask counts in the
   extents. Construction lines and rays plot too, cut at the edge of the plot (#263, #221).
+- A `SOLID` whose corners go round its edge plots as the two triangles it draws, not as nothing (#223).
 
 ## 0.12.0 - 2026-12-27
 

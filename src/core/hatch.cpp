@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <utility>
 #include <vector>
 
 namespace musacad::core::hatch {
@@ -239,6 +240,33 @@ void triangulate_filled(const std::vector<std::vector<Vec2>>& loops, std::vector
     }
     if (ys.size() < 3) {
         return;
+    }
+    // A loop that crosses itself (a SOLID's bow tie) has edges that cross inside a slab, so the
+    // height of each crossing is a slab edge too. Only small shapes are checked: the check is
+    // every edge against every other.
+    if (ys.size() <= 256) {
+        std::vector<std::pair<Vec2, Vec2>> edges;
+        for (const std::vector<Vec2>& loop : loops) {
+            for (std::size_t k = 0; k < loop.size(); ++k) {
+                edges.emplace_back(loop[k], loop[(k + 1) % loop.size()]);
+            }
+        }
+        for (std::size_t i = 0; i < edges.size(); ++i) {
+            for (std::size_t j = i + 1; j < edges.size(); ++j) {
+                const Vec2 d1 = edges[i].second - edges[i].first;
+                const Vec2 d2 = edges[j].second - edges[j].first;
+                const double den = d1.x * d2.y - d1.y * d2.x;
+                if (std::abs(den) < 1e-12) {
+                    continue;
+                }
+                const Vec2 w = edges[j].first - edges[i].first;
+                const double t = (w.x * d2.y - w.y * d2.x) / den;
+                const double u = (w.x * d1.y - w.y * d1.x) / den;
+                if (t > 1e-9 && t < 1.0 - 1e-9 && u > 1e-9 && u < 1.0 - 1e-9) {
+                    ys.push_back(edges[i].first.y + t * d1.y);
+                }
+            }
+        }
     }
     std::sort(ys.begin(), ys.end());
     ys.erase(std::unique(ys.begin(), ys.end(),
