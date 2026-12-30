@@ -116,6 +116,18 @@ TEST_CASE("#64 the polar angles: the increment, the additional ones, relative to
     REQUIRE(a[0] == Approx(30.0 * kDeg));
 }
 
+TEST_CASE("#230 an increment that does not divide 360 keeps its last angle") {
+    TrackingSettings s;
+    s.polar_increment = 50.0 * kDeg;
+    std::vector<double> a = polar_angles(s, 0.0);
+    REQUIRE(a.size() == 8);
+    REQUIRE(a.back() == Approx(350.0 * kDeg));
+    s.polar_increment = 70.0 * kDeg;
+    a = polar_angles(s, 0.0);
+    REQUIRE(a.size() == 6);
+    REQUIRE(a.back() == Approx(350.0 * kDeg));
+}
+
 TEST_CASE("#64 polar tracking takes the cursor only within the aperture of a path") {
     TrackingSettings s;
     s.polar_increment = 45.0 * kDeg;

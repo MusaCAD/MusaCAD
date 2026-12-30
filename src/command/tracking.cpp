@@ -50,9 +50,9 @@ std::vector<double> polar_angles(const TrackingSettings& s, double base) {
     const double origin = s.relative ? base : 0.0;
     const double inc = s.polar_increment;
     if (inc > 1e-6) {
-        const int n = std::max(1, static_cast<int>(std::lround(core::kTwoPi / inc)));
-        // An increment that does not divide the circle still starts at the origin and
-        // stops short of coming round.
+        const int n = std::max(1, static_cast<int>(std::ceil(core::kTwoPi / inc - 1e-9)));
+        // An increment that does not divide the circle still starts at the origin, goes on
+        // while the angle is below a full turn, and stops short of coming round.
         for (int k = 0; k < n && static_cast<double>(k) * inc < core::kTwoPi - 1e-9; ++k) {
             out.push_back(wrapped(origin + static_cast<double>(k) * inc));
         }
