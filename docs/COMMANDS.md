@@ -184,7 +184,7 @@ and behavior:
 | DIMRADIUS (DRA) | Create a radius dimension for a circle or arc. |
 | DIMDIAMETER (DDI) | Create a diameter dimension for a circle or arc. |
 | DIMANGULAR (DAN) | An angular dimension of two lines, an arc, a circle or three points, its arc placed where you click; `[Mtext/Text/Angle/Quadrant]`. |
-| DIMORDINATE (DOR) | Ordinate (X or Y datum) dimension with a leader; Xdatum/Ydatum or automatic from the leader direction. |
+| DIMORDINATE (DOR) | Ordinate (X or Y datum) dimension with a leader; Xdatum/Ydatum or automatic from the leader direction. The text sits centred on the leader just past its end, reading from the bottom or the right (an X datum's text is turned 90°). |
 | DIMJOGGED (DJO) | Jogged radius dimension: arc or circle, centre location override, dimension line location, jog location. |
 | DIMARC (DAR) | Arc length dimension of an arc or a polyline arc segment. |
 | DIM | Create dimensions one after another, each suited to the object picked; Angular, Baseline, Continue, Ordinate, aliGn, Distribute, Layer. |

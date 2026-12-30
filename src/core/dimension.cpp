@@ -1412,7 +1412,13 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
     if (d.type == DimType::Ordinate) {
         // AutoCAD DIMORDINATE: a leader from the feature along the datum axis to the
         // leader endpoint, with a dogleg when the endpoint is off that axis; the label
-        // continues the leader (reading along it for an X datum).
+        // continues the leader: centred on the line of the leader just past its end by the
+        // text gap, reading from the bottom or the right. An X datum's text is turned +90
+        // and reads upward; the left and bottom sides mirror the right and top ones (the
+        // text ends at the gap instead of starting there), so the leader never meets the
+        // text. DIMTAD and DIMJUST do not apply to it, as in AutoCAD.
+        const double gap = style.text_height * 0.4;
+        const double half = style.text_height * 0.5;
         const bool xdatum = d.aux < 0.5;
         const Vec2 f = d.a;
         const Vec2 e = d.b;
@@ -1428,8 +1434,11 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
                 seg(g.dim_lines, Vec2{f.x, ky}, Vec2{e.x, ky});
                 seg(g.dim_lines, Vec2{e.x, ky}, e);
             }
-            g.text_pos = e + Vec2{0.0, sy * style.text_height * 0.4};
-            g.text_rotation = sy > 0.0 ? kHalfPi : -kHalfPi;
+            // Turned +90 the cap side of the baseline is to the left: half a height to the
+            // right of the leader's line puts the text across it.
+            g.text_pos = e + Vec2{half, sy * gap};
+            g.text_rotation = kHalfPi;
+            g.text_justify = sy > 0.0 ? text::Justify::Left : text::Justify::Right;
         } else {
             const double dx = e.x - f.x;
             const double sx = dx >= 0.0 ? 1.0 : -1.0;
@@ -1442,10 +1451,10 @@ static DimGeometry compute_dim_geometry_styled(const DimData& d, const DimStyle&
                 seg(g.dim_lines, Vec2{kx, f.y}, Vec2{kx, e.y});
                 seg(g.dim_lines, Vec2{kx, e.y}, e);
             }
-            g.text_pos = e + Vec2{sx * style.text_height * 0.4, 0.0};
+            g.text_pos = e + Vec2{sx * gap, -half};
             g.text_rotation = 0.0;
+            g.text_justify = sx > 0.0 ? text::Justify::Left : text::Justify::Right;
         }
-        g.text_justify = text::Justify::Left;
         finish_label();
         connect_moved_label();
         return g;

@@ -1833,6 +1833,13 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
         // 14 the rays, 10 a point on the arc. 11 is where the text goes.
         Vec2 p10 = kind == DimType::Ordinate ? d.origin : d.line_pt;
         Vec2 p11 = d.line_pt;
+        if (kind == DimType::Ordinate && drawn < g_dim_blocks.size()) {
+            // The middle of the text, where AutoCAD keeps it (not the leader's end).
+            Vec2 q[4];
+            if (dim_label_quad(g_dim_blocks[drawn].drawing, false, q)) {
+                p11 = (q[0] + q[2]) * 0.5;
+            }
+        }
         if (radial) {
             p10 = kind == DimType::Diameter ? d.a * 2.0 - d.b : d.a;
         } else if (kind == DimType::Angular) {

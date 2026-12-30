@@ -9,6 +9,8 @@
 #include <cstdint>
 #include <cmath>
 #include <filesystem>
+#include <fstream>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <vector>
@@ -24,6 +26,7 @@
 #include "musacad/core/io/document.hpp"
 #include "musacad/core/io/dxf.hpp"
 #include "musacad/core/io/native_format.hpp"
+#include "musacad/core/text/stroke_font.hpp"
 
 using namespace musacad::core;
 using Catch::Approx;
@@ -303,4 +306,86 @@ TEST_CASE("#28 DXF: ordinate dimensions round-trip with their datum axis") {
     REQUIRE(xs == 1);
     REQUIRE(ys == 1);
     std::filesystem::remove(p);
+}
+
+TEST_CASE("#295 ordinate text: centred on the leader just past its end, reading from the bottom or right") {
+    DimStyle s;
+    s.precision = 1;
+    const double h = s.text_height;
+    const double gap = h * 0.4;
+    struct Side {
+        double aux;
+        Vec2 leader_end;
+        Vec2 dir; // the way the leader goes
+    };
+    const Side sides[] = {
+        {1.0, {-20, 30}, {-1, 0}}, // left: a Y datum
+        {1.0, {120, 30}, {1, 0}},  // right
+        {0.0, {20, -20}, {0, -1}}, // below: an X datum
+        {0.0, {20, 80}, {0, 1}},   // above
+    };
+    for (const Side& side : sides) {
+        DimData d;
+        d.type = DimType::Ordinate;
+        d.a = side.aux < 0.5 ? Vec2{20, 0} : Vec2{0, 30};
+        d.b = side.leader_end;
+        d.aux = side.aux;
+        const DimGeometry g = compute_dim_geometry(d, s, Rgb{});
+        Vec2 q[4];
+        REQUIRE(dim_label_quad(g, false, q));
+        const Vec2 centre = (q[0] + q[2]) * 0.5;
+        const double w = musacad::core::text::text_width(g.label, h);
+        // Reads from the bottom or the right: horizontal, or turned +90.
+        REQUIRE(g.text_rotation == Approx(side.aux < 0.5 ? kHalfPi : 0.0));
+        // Centred across the leader's line, its middle half the width plus the gap past the end.
+        const Vec2 want = side.leader_end + side.dir * (gap + w * 0.5);
+        REQUIRE(centre.x == Approx(want.x));
+        REQUIRE(centre.y == Approx(want.y));
+        // The leader never runs through the text: every corner is past the leader's end.
+        for (const Vec2& c : q) {
+            REQUIRE(dot(c - side.leader_end, side.dir) >= gap - 1e-9);
+        }
+        REQUIRE(g.text_justify == (dot(side.dir, Vec2{1, 1}) > 0 ? musacad::core::text::Justify::Left : musacad::core::text::Justify::Right));
+    }
+}
+
+TEST_CASE("#295 ordinate text: the DXF text point is the middle of the text, and a turned UCS follows") {
+    io::Document doc;
+    io::DocDim x;
+    x.type = static_cast<std::uint8_t>(DimType::Ordinate);
+    x.a = {20, 0};
+    x.b = {20, -20};
+    x.line_pt = x.b;
+    x.aux = 0.0;
+    doc.dims = {x};
+    DimStyle s;
+    DimData probe;
+    probe.type = DimType::Ordinate;
+    probe.a = x.a;
+    probe.b = x.b;
+    probe.aux = 0.0;
+    const DimGeometry g = compute_dim_geometry(probe, s, Rgb{});
+    Vec2 q[4];
+    REQUIRE(dim_label_quad(g, false, q));
+    const Vec2 mid = (q[0] + q[2]) * 0.5;
+    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_ordinate_text.dxf";
+    REQUIRE(io::save_dxf(doc, p.string()).ok);
+    std::ifstream in(p);
+    std::stringstream ss;
+    ss << in.rdbuf();
+    std::filesystem::remove(p);
+    const std::string text = ss.str();
+    const std::size_t at = text.find("AcDbDimension");
+    REQUIRE(at != std::string::npos);
+    const std::size_t c11 = text.find("\n11\n", at);
+    REQUIRE(c11 != std::string::npos);
+    REQUIRE(std::stod(text.substr(c11 + 4)) == Approx(mid.x).margin(1e-3));
+    const std::size_t c21 = text.find("\n21\n", c11);
+    REQUIRE(std::stod(text.substr(c21 + 4)) == Approx(mid.y).margin(1e-3));
+
+    // Turned 30 degrees, the text follows the axes it was drawn with.
+    DimData turned = probe;
+    turned.oblique = 0.5235987755982988;
+    const DimGeometry gt = compute_dim_geometry(turned, s, Rgb{});
+    REQUIRE(gt.text_rotation == Approx(kHalfPi + 0.5235987755982988));
 }
