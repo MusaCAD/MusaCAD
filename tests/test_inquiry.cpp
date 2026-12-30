@@ -145,3 +145,24 @@ TEST_CASE("#30: an inquiry never mutates the drawing") {
     REQUIRE(engine.snapshot().geometry_version == gv);
     REQUIRE(engine.snapshot().line_vertices.size() == verts);
 }
+
+TEST_CASE("#276: LIST on multiline text shows its insertion point, height, width and text") {
+    GeometryEngine engine;
+    engine.start();
+    MTextBlock b;
+    b.pos = {10, 90};
+    b.width = 120;
+    b.height = 5;
+    engine.submit(AddMTextCommand{b, "Hello", 1});
+    engine.submit(SelectAllCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.selection.size() == 1; }));
+    engine.submit(ListQueryCommand{{}, 0.0, true});
+    REQUIRE(status_contains(engine, "MTEXT"));
+    const std::string s = engine.snapshot().status;
+    REQUIRE(s.find("insertion point (10") != std::string::npos);
+    REQUIRE(s.find("height 5") != std::string::npos);
+    REQUIRE(s.find("width 120") != std::string::npos);
+    REQUIRE(s.find("font Standard") != std::string::npos);
+    REQUIRE(s.find("\"Hello\"") != std::string::npos);
+    engine.stop();
+}
