@@ -15549,6 +15549,17 @@ std::pair<std::size_t, std::size_t> mline_outer(const MLineData& m, const MLineS
     return {hi, lo};
 }
 
+// Is element `e` the centre line: neither outer line, and in the middle between them? A
+// style without one (two lines, or an even number with none in the middle) has none.
+bool mline_is_centre(const MLineData& m, const MLineStyle& st, std::size_t e) {
+    const std::vector<double> d = mline::offsets(st, m.scale, m.justification);
+    const auto [hi, lo] = mline_outer(m, st);
+    if (e >= d.size() || e == hi || e == lo) {
+        return false;
+    }
+    return std::abs(d[e] - (d[hi] + d[lo]) * 0.5) <= 1e-9 * (std::abs(d[hi] - d[lo]) + 1.0);
+}
+
 // Element `e` of `cut` broken where it passes between the outer lines of `by` (on `by`'s
 // segment `seg_by`), on `cut`'s segment `seg`.
 void gap_inside(MLineData& cut, const MLineStyle& cs, std::size_t seg, std::size_t e, const MLineData& by,
@@ -15860,17 +15871,21 @@ void GeometryEngine::apply_mline_edit(const MLineEditCommand& c) {
             report("MLEDIT: the multilines do not cross.");
             return;
         }
-        const auto [a_hi, a_lo] = mline_outer(ma, sa);
         const auto [b_hi, b_lo] = mline_outer(mb, sb);
         const MLineData a_before = ma;
+        // Closed: every element of the first is cut, the second is not. Open: every element of
+        // the first and only the outer lines of the second. Merged: every element of both but
+        // the centre lines, which run through.
         for (std::size_t e = 0; e < na; ++e) {
-            if (c.op != Op::MergedCross || e == a_hi || e == a_lo) {
+            if (c.op != Op::MergedCross || !mline_is_centre(ma, sa, e)) {
                 gap_inside(ma, sa, ia, e, mb, sb, ib);
             }
         }
         if (c.op != Op::ClosedCross) {
-            for (const std::size_t e : {b_hi, b_lo}) {
-                gap_inside(mb, sb, ib, e, a_before, sa, ia);
+            for (std::size_t e = 0; e < nb; ++e) {
+                if (c.op == Op::MergedCross ? !mline_is_centre(mb, sb, e) : (e == b_hi || e == b_lo)) {
+                    gap_inside(mb, sb, ib, e, a_before, sa, ia);
+                }
             }
             replace(hb, mb);
         }
@@ -15944,20 +15959,67 @@ void GeometryEngine::apply_mline_edit(const MLineEditCommand& c) {
     const Vec2 ua = (path_a[spa.seg + 1] - path_a[spa.seg]) * (1.0 / std::max(seg_len(path_a, spa.seg), 1e-12));
     const Vec2 e_pt = path_a[spa.seg] + ua * *te;
     MLineData stem = mline_cut_at(ma, spa.seg, e_pt, c.pick);
-    if (c.op == Op::OpenTee || c.op == Op::MergedTee) {
-        // The second's near line opened where the stem's outer lines meet it.
+    const bool merged = c.op == Op::MergedTee;
+    if (c.op == Op::OpenTee || merged) {
+        // The second's near line opened where the stem's outer lines meet it. A merged tee
+        // opens every line of the second on the stem's side of its centre line, so the
+        // stem's inner lines can run on through them.
         const auto [a_hi, a_lo] = mline_outer(stem, sa);
         const std::vector<Vec2> top = mline_chain(stem, sa, a_hi);
         const std::vector<Vec2> bottom = mline_chain(stem, sa, a_lo);
         const std::size_t end_seg = length(stem.vertices.back() - e_pt) < 1e-9 ? stem.vertices.size() - 2 : 0;
-        const std::optional<double> s0 =
-            along_to(near_line[spb.seg], near_line[spb.seg + 1], top[end_seg], top[end_seg + 1]);
-        const std::optional<double> s1 =
-            along_to(near_line[spb.seg], near_line[spb.seg + 1], bottom[end_seg], bottom[end_seg + 1]);
-        if (s0 && s1) {
-            const double len = seg_len(near_line, spb.seg);
-            edit_gap(mb, spb.seg, near, nb, std::clamp(*s0, 0.0, len), std::clamp(*s1, 0.0, len), true);
+        const std::vector<double> d = mline::offsets(sb, mb.scale, mb.justification);
+        const double mid = (d[b_hi] + d[b_lo]) * 0.5;
+        const double tol = 1e-9 * (std::abs(d[b_hi] - d[b_lo]) + 1.0);
+        bool opened = false;
+        for (std::size_t f = 0; f < nb; ++f) {
+            const bool nearer = left ? d[f] > mid + tol : d[f] < mid - tol;
+            if (f != near && !(merged && nearer)) {
+                continue;
+            }
+            const std::vector<Vec2> line = mline_chain(mb, sb, f);
+            const std::optional<double> s0 = along_to(line[spb.seg], line[spb.seg + 1], top[end_seg], top[end_seg + 1]);
+            const std::optional<double> s1 =
+                along_to(line[spb.seg], line[spb.seg + 1], bottom[end_seg], bottom[end_seg + 1]);
+            if (s0 && s1) {
+                const double len = seg_len(line, spb.seg);
+                edit_gap(mb, spb.seg, f, nb, std::clamp(*s0, 0.0, len), std::clamp(*s1, 0.0, len), true);
+                opened = true;
+            }
+        }
+        if (opened) {
             replace(hb, mb);
+        }
+    }
+    if (merged && na > 2) {
+        // The stem's inner lines go on to the second's centre line, where they join its lines;
+        // its outer lines still end at the near line.
+        std::vector<Vec2> centre = mline_chain(mb, sb, b_hi);
+        const std::vector<Vec2> far_line = mline_chain(mb, sb, b_lo);
+        for (std::size_t i = 0; i < centre.size(); ++i) {
+            centre[i] = (centre[i] + far_line[i]) * 0.5;
+        }
+        const std::optional<double> tc =
+            along_to(path_a[spa.seg], path_a[spa.seg + 1], centre[spb.seg], centre[spb.seg + 1]);
+        if (tc) {
+            const Vec2 c_pt = path_a[spa.seg] + ua * *tc;
+            MLineData joined = mline_cut_at(ma, spa.seg, c_pt, c.pick);
+            const bool at_back = length(joined.vertices.back() - c_pt) < 1e-9;
+            const std::size_t end_seg = at_back ? joined.vertices.size() - 2 : 0;
+            const auto [j_hi, j_lo] = mline_outer(joined, sa);
+            for (const std::size_t e : {j_hi, j_lo}) {
+                const std::vector<Vec2> ch = mline_chain(joined, sa, e);
+                const std::optional<double> s =
+                    along_to(ch[end_seg], ch[end_seg + 1], near_line[spb.seg], near_line[spb.seg + 1]);
+                if (s) {
+                    const double len = seg_len(ch, end_seg);
+                    const double at = std::clamp(*s, 0.0, len);
+                    edit_gap(joined, end_seg, e, na, at_back ? at : 0.0, at_back ? len : at, true);
+                }
+            }
+            replace(ha, joined);
+            done("Merged tee made.");
+            return;
         }
     }
     replace(ha, stem);
