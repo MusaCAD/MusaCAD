@@ -16,6 +16,9 @@ struct mc_doc {
     std::string path;
     std::vector<musacad::core::EntityHandle> order; ///< mc_entity_at's
     bool order_known = false;
+    /// A copy of the open drawing a module reads: the objects of it that its run has placed, which are
+    /// not in the drawing yet.
+    std::vector<musacad::core::EntityHandle> placed;
 };
 
 /// An object's number in the C API, and back (null when it is not one).

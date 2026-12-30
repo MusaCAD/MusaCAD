@@ -1570,11 +1570,23 @@ struct ModuleEditCommand {
         std::optional<std::string> text;
         std::optional<DimTolerance> tolerance;
     };
+    /// A block reference's place, size, block and attribute values anew; what is not given stays,
+    /// and so do its layer, colour, space, draw order and groups.
+    struct Reference {
+        EntityHandle handle{};
+        std::optional<Vec2> position;
+        std::optional<double> rotation;
+        std::optional<double> scale_x;
+        std::optional<double> scale_y;
+        std::optional<std::string> block;                              ///< by name, in the drawing once the run's objects are in it
+        std::vector<std::pair<std::string, std::string>> attributes; ///< tag and value
+    };
     std::vector<PasteDocumentCommand> place;
     std::vector<EntityHandle> erase;
     std::uint64_t document = 0; ///< the drawing `erase` is about; 0: whichever is in front
     std::uint64_t group = 0;
     std::vector<Dimension> dimensions;
+    std::vector<Reference> references;
 };
 /// PASTECLIP's placement: the clip's objects drawn at `at` (by its base) until the paste,
 /// or no longer (`active` false). A rubber band only; the drawing is not touched.
@@ -1789,6 +1801,8 @@ struct BuildPlotSnapshotCommand {
     /// PUBLISH and SMARTPLOT: a copy of the drawing instead (GeometryEngine::plot_copy()), to
     /// plot any of its sheets from.
     bool copy = false;
+    /// With `copy`: also note which objects are selected (GeometryEngine::take_plot_selection()).
+    bool selection = false;
 };
 
 /// Saves a named PLOT page setup into the document (replacing one of the same name).

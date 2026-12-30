@@ -50,6 +50,9 @@ struct Grip {
 /// for the capture used by undo, move, and grip editing.
 [[nodiscard]] Command capture_entity(const GeometryStore& store, EntityHandle h);
 
+/// The command moved by `d`, as a paste moves what it puts in.
+void translate_command(Command& c, Vec2 d);
+
 /// Applies an Add* command to `store`. Uses the command's props if set, else
 /// `fallback` (the current-layer ByLayer props). Shared by the engine's create
 /// path and the grip-drag preview (which builds onto a temporary store).

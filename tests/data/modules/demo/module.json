@@ -21,7 +21,17 @@
     {"name": "DEMOBAD", "description": "Stops with an error."},
     {"name": "DEMOLOOP", "description": "Never ends."},
     {"name": "DEMOFULL", "description": "Takes all memory."},
-    {"name": "DEMOSAFE", "description": "Looks for what a script must not have."}
+    {"name": "DEMOSAFE", "description": "Looks for what a script must not have."},
+    {"name": "DEMOTEXT", "description": "Draws texts of every alignment."},
+    {"name": "DEMOLINES", "description": "Draws a construction line and a ray."},
+    {"name": "DEMOSEEN", "description": "Reads the construction lines."},
+    {"name": "DEMOORD", "description": "Draws ordinate dimensions."},
+    {"name": "DEMOUNITS", "description": "Reads the units and the dimension style."},
+    {"name": "DEMOHATCHAT", "description": "Hatches the area round a point."},
+    {"name": "DEMOPICK", "description": "Takes several objects."},
+    {"name": "DEMOSET", "description": "Changes a block reference where it is."},
+    {"name": "DEMOSWAP", "description": "Gives a block reference another block."},
+    {"name": "DEMOSEE", "description": "Reads what the same command placed."}
   ],
   "ribbon": [
     {"tab": "Demo", "panel": "Plates", "commands": ["DEMOPLATE", "DEMOASK"]},

@@ -167,4 +167,105 @@ function commands.DEMOSAFE()
     print("found: " .. table.concat(found, " "))
 end
 
+function commands.DEMOTEXT()
+    local d = cad.drawing()
+    for i, align in ipairs({"left", "center", "right", "middle", "mc"}) do
+        d:text({0, -10 * i}, "T" .. align, {height = 2.5, align = align})
+    end
+    local plain = d:text({0, 10}, "plain")
+    local named = {}
+    for i, e in ipairs(d:objects()) do named[i] = e.geometry.align end
+    print(table.concat(named, " "))
+    print(pcall(d.text, d, {0, 0}, "x", {align = "diagonal"}) and "any align" or "no such align")
+    cad.place(d, {0, 0})
+end
+
+function commands.DEMOLINES()
+    local d = cad.drawing()
+    local x, r = d:xline({10, 10}, math.pi / 2), d:ray({0, 0}, {3, 4})
+    local gx, gr = x.geometry, r.geometry
+    print(string.format("%s %g,%g %.3f,%.3f", gx.kind, gx.base.x, gx.base.y, gx.direction.x, gx.direction.y))
+    print(string.format("%s %.3f,%.3f %.4f", gr.kind, gr.direction.x, gr.direction.y, gr.angle))
+    print(pcall(d.xline, d, {1, 1}, {1, 1}) and "any direction" or "needs a direction")
+    cad.place(d, {100, 0})
+end
+
+function commands.DEMOSEEN()
+    local c = cad.current()
+    for _, e in ipairs(c:objects()) do
+        local g = e.geometry
+        if g.kind == "xline" or g.kind == "ray" then print(string.format("%s at %g,%g", g.kind, g.base.x, g.base.y)) end
+    end
+    local near, distance = c:nearest({105, 50}, {"xline"})
+    print(string.format("nearest %s %g", near.geometry.kind, distance))
+    print((c:nearest({105, 50}, {"ray"}, 5) and "a ray" or "ray not near") .. " " .. #c:objects(true))
+end
+
+function commands.DEMOORD()
+    local d = cad.drawing()
+    local a = d:ordinate_dimension({30, 40}, {30, 60}, {origin = {10, 10}})
+    local b = d:ordinate_dimension({30, 40}, {50, 40}, {origin = {10, 10}, text = "<> mm"})
+    local c = d:ordinate_dimension({30, 40}, {35, 45}, {axis = "y", origin = {10, 10}})
+    for _, e in ipairs({a, b, c}) do
+        local g = e.geometry
+        print(string.format("%s %s %g %g,%g", g.type, g.axis, g.measurement, g.origin.x, g.origin.y))
+    end
+    print(pcall(d.ordinate_dimension, d, {0, 0}, {0, 0}) and "any leader" or "needs a leader")
+    cad.place(d, {0, 0})
+end
+
+function commands.DEMOUNITS()
+    local d = cad.current()
+    local u, s = d:units(), d:dimension_style()
+    print(string.format("%d %s %d %d %s", u.insunits, u.unit, u.lunits, u.luprec, tostring(u.metric)))
+    print(string.format("%s %g %g %g %s %g", s.name, s.text_height, s.arrow_size, s.scale, s.annotation_scale, s.annotation_factor))
+end
+
+function commands.DEMOHATCHAT()
+    local at = ask.point("Specify a point inside")
+    local d = cad.drawing()
+    local h = d:hatch_at(at, {pattern = "ansi31", scale = 2})
+    if not h then print("no area") return end
+    print("hatched")
+    cad.place(d, {0, 0})
+end
+
+function commands.DEMOPICK()
+    local list = ask.objects("Select blocks and circles", {"block", "circle"})
+    if not list then print("none") return end
+    local kinds = {}
+    for i, e in ipairs(list) do kinds[i] = e.geometry.kind end
+    table.sort(kinds)
+    print(#list .. " " .. table.concat(kinds, ","))
+end
+
+function commands.DEMOSET()
+    local e = ask.object("Pick a tag", {"block"})
+    if not e then print("nothing there") return end
+    cad.set_reference(e, {position = {e.position.x + 10, e.position.y}, angle = math.pi / 2, attributes = {ITEM = "9"}})
+end
+
+function commands.DEMOSWAP()
+    local e = ask.object("Pick a tag", {"block"})
+    local d = cad.drawing()
+    d:block("DEMOTAG_2", {d:circle({0, 0}, 8), d:attribute({0, 0}, "ITEM", "", {align = "middle"})})
+    d:insert("DEMOTAG_2", {0, 0}, {attributes = {ITEM = "x"}})
+    cad.place(d, {200, 200})
+    cad.set_reference(e, {block = "DEMOTAG_2"})
+end
+
+function commands.DEMOSEE()
+    local d = cad.drawing()
+    d:block("DEMOSEEN_1", {d:circle({0, 0}, 3)})
+    d:insert("DEMOSEEN_1", {0, 0})
+    print("before " .. #cad.current():references("DEMOSEEN_1"))
+    cad.place(d, {5, 6})
+    local c = cad.current()
+    local seen = c:references("DEMOSEEN_1")
+    print(string.format("after %d at %g,%g", #seen, seen[1].position.x, seen[1].position.y))
+    print(pcall(cad.erase, seen) and "erased" or "not in the drawing yet")
+    cad.erase(c:references("DEMOTAG_1"))
+    print("tags " .. #cad.current():references("DEMOTAG_1"))
+end
+
 return commands

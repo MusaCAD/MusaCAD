@@ -3227,6 +3227,7 @@ std::span<const char* const> message_catalog() {
         QT_TRANSLATE_NOOP("Messages", "There is a parameter of that name already."),
         QT_TRANSLATE_NOOP("Messages", "There is already a dimension style called \"%1\"."),
         QT_TRANSLATE_NOOP("Messages", "There is already a visibility state named \"%1\"."),
+        QT_TRANSLATE_NOOP("Messages", "There is no block %1. Nothing was changed."),
         QT_TRANSLATE_NOOP("Messages", "There is no dynamic UCS here; the grid stays on the world's axes."),
         QT_TRANSLATE_NOOP("Messages", "There is no parameter named \"%1\"."),
         QT_TRANSLATE_NOOP("Messages", "There is no property \"%1\"; ? lists them."),

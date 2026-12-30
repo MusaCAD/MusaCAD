@@ -34,6 +34,11 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   change a dimension's text. Its ribbon can have large and small buttons, menus and slide-outs. A
   form shows what the values give while you type, in a picture and in words, and a double-click on
   something a module drew can open its form again.
+  What a module draws goes into the layout that is open, as a drawn line does. Modules can also
+  draw construction lines, rays and ordinate dimensions, align text, hatch the area round a point,
+  take several objects by a window, a crossing or the selection, change a block reference where it
+  stands, read the drawing's units, dimension style and annotation scale, and see what their own
+  command has placed.
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the

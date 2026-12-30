@@ -1442,11 +1442,16 @@ bool segment_hits_rect(Vec2 a, Vec2 b, Vec2 mn, Vec2 mx) {
 } // namespace
 
 bool GeometryEngine::entity_hits_rect(EntityHandle h, Vec2 mn, Vec2 mx, bool crossing) const {
+    return hits_rect(store_, h, mn, mx, crossing);
+}
+
+bool GeometryEngine::hits_rect(const GeometryStore& store, EntityHandle h, Vec2 mn, Vec2 mx, bool crossing) {
+    const NativeKernel2D kernel;
     // Bounding box first: a box entirely outside the rect cannot touch it, and one
     // entirely inside satisfies either mode. Only the straddling cases tessellate.
     Vec2 lo;
     Vec2 hi;
-    if (entity_aabb(store_, h, lo, hi)) {
+    if (entity_aabb(store, h, lo, hi)) {
         if (hi.x < mn.x || lo.x > mx.x || hi.y < mn.y || lo.y > mx.y) {
             return false;
         }
@@ -1455,7 +1460,7 @@ bool GeometryEngine::entity_hits_rect(EntityHandle h, Vec2 mn, Vec2 mx, bool cro
         }
     }
     std::vector<Vec2> tess;
-    kernel_.tessellate(store_, h, kDefaultTessTolerance, tess);
+    kernel.tessellate(store, h, kDefaultTessTolerance, tess);
     if (tess.empty()) {
         return false;
     }
@@ -1516,6 +1521,28 @@ bool xline_hits_rect(const XlineData& x, Vec2 mn, Vec2 mx) {
     return t0 <= t1;
 }
 } // namespace
+
+std::vector<EntityHandle> GeometryEngine::select_in_box(const GeometryStore& store, Vec2 a, Vec2 b, bool crossing) {
+    const Vec2 mn{std::min(a.x, b.x), std::min(a.y, b.y)};
+    const Vec2 mx{std::max(a.x, b.x), std::max(a.y, b.y)};
+    std::vector<EntityHandle> found;
+    for (const EntityHandle h : all_live_in(store)) {
+        const EntityProps* p = store.props(h);
+        const Layer* l = p != nullptr ? store.layer(p->layer) : nullptr;
+        if (l == nullptr || !l->on || l->frozen || l->locked || p->hidden() || p->space() != store.active_space()) {
+            continue; // as a window selects: what is off, frozen, locked or hidden is not there
+        }
+        if (h.kind == EntityKind::Xline) { // a plain window never encloses an infinite line
+            const XlineData* x = store.xline(h);
+            if (crossing && x != nullptr && xline_hits_rect(*x, mn, mx)) {
+                found.push_back(h);
+            }
+        } else if (hits_rect(store, h, mn, mx, crossing)) {
+            found.push_back(h);
+        }
+    }
+    return found;
+}
 
 void GeometryEngine::select_window(Vec2 mn, Vec2 mx, bool crossing, bool additive,
                                    bool announce, bool remove) {
@@ -7005,12 +7032,16 @@ bool GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
     if (c.place) {
         const auto current = static_cast<std::uint16_t>(cb.src_layers.size());
         cb.src_layers.push_back(store_.layers()[store_.current_layer()]);
+        const std::uint8_t space = store_.active_space(); // as LINE does: the layout open, or the model
         for (Command& item : cb.items) {
             std::visit(
                 [&](auto& e) {
                     if constexpr (requires { e.props->layer; }) {
                         if (e.props && e.props->layer == 0) {
                             e.props->layer = current;
+                        }
+                        if (e.props) {
+                            e.props->set_space(space);
                         }
                     }
                 },
@@ -7032,7 +7063,6 @@ bool GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
     }
     clipboard_ = std::move(cb);
     if (c.load_only) {
-        const std::uint8_t space = store_.active_space(); // as LINE does: the layout open, or the model
         const std::size_t n = clipboard_.items.size();
         report(std::to_string(n) + (n == 1 ? " object" : " objects") + " on the clipboard.");
         return true;
@@ -7040,9 +7070,6 @@ bool GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
     apply_paste_clipboard(c.at, c.group, c.at_cursor);
     return true;
 }
-                        if (e.props) {
-                            e.props->set_space(space);
-                        }
 
 void GeometryEngine::apply_module_edit(const ModuleEditCommand& c) {
     // Looked at before anything is touched.
@@ -7053,6 +7080,9 @@ void GeometryEngine::apply_module_edit(const ModuleEditCommand& c) {
     std::vector<EntityHandle> touched = c.erase;
     for (const ModuleEditCommand::Dimension& d : c.dimensions) {
         touched.push_back(d.handle);
+    }
+    for (const ModuleEditCommand::Reference& r : c.references) {
+        touched.push_back(r.handle);
     }
     for (const EntityHandle h : touched) {
         const EntityProps* p = store_.is_valid(h) ? store_.props(h) : nullptr;
@@ -7074,6 +7104,69 @@ void GeometryEngine::apply_module_edit(const ModuleEditCommand& c) {
             }
             return; // it has said why
         }
+    }
+    // A reference changed keeps everything it has but its place, size, block and values: its
+    // layer and properties, its space, its draw order, and its groups. As every edit of the
+    // program does, it is taken out and made again, so it has another handle after.
+    for (const ModuleEditCommand::Reference& r : c.references) {
+        Command original = store_.is_valid(r.handle) ? capture_entity(r.handle) : Command{};
+        const auto* before = std::get_if<AddInsertCommand>(&original);
+        const InsertData* now = before != nullptr ? store_.insert(r.handle) : nullptr;
+        if (before == nullptr || now == nullptr) {
+            continue; // named twice
+        }
+        AddInsertCommand after = *before;
+        std::vector<std::string> old_values = store_.insert_attribs(*now);
+        const BlockDef* old_block = store_.block(before->block);
+        if (r.block) {
+            const auto found = std::find_if(store_.blocks().begin(), store_.blocks().end(),
+                                            [&](const BlockDef& b) { return same_table_name(b.name, *r.block); });
+            if (found == store_.blocks().end()) {
+                report("There is no block " + *r.block + ". Nothing was changed.");
+                if (!undo_.empty() && undo_.back().id == c.group) {
+                    do_undo_group();
+                    redo_.clear();
+                }
+                return;
+            }
+            after.block = static_cast<std::uint16_t>(found - store_.blocks().begin());
+        }
+        const BlockDef* new_block = store_.block(after.block);
+        if (new_block != nullptr) {
+            after.attribs.clear();
+            for (std::size_t i = 0; i < new_block->content.attdefs.size(); ++i) {
+                const BlockAttDef& def = new_block->content.attdefs[i];
+                std::string value = def.def;
+                if (old_block != nullptr) { // the value it had, when the block it goes to has the tag too
+                    for (std::size_t k = 0; k < old_block->content.attdefs.size() && k < old_values.size(); ++k) {
+                        if (old_block->content.attdefs[k].tag == def.tag) {
+                            value = old_values[k];
+                        }
+                    }
+                }
+                for (const auto& [tag, given] : r.attributes) {
+                    if (same_table_name(tag, def.tag)) {
+                        value = given;
+                    }
+                }
+                after.attribs.push_back(std::move(value));
+            }
+        }
+        after.pos = r.position.value_or(after.pos);
+        after.rotation = r.rotation.value_or(after.rotation);
+        after.scale_x = r.scale_x.value_or(after.scale_x);
+        after.scale_y = r.scale_y.value_or(after.scale_y);
+        sel_remove(r.handle);
+        remove_indexed(r.handle);
+        push_erase_item(c.group, r.handle, std::move(original));
+        const Command changed{std::move(after)};
+        const EntityHandle made = create_indexed(changed);
+        push_create_item(c.group, made, changed);
+        std::vector<EntityGroup> groups = store_.groups();
+        for (EntityGroup& g : groups) {
+            std::replace(g.members.begin(), g.members.end(), r.handle, made);
+        }
+        store_.set_groups(std::move(groups));
     }
     for (const ModuleEditCommand::Dimension& d : c.dimensions) {
         Command original = store_.is_valid(d.handle) ? capture_entity(d.handle) : Command{};
@@ -20326,6 +20419,25 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::boundary_loops(Vec
     } else {
         pool = all_live();
     }
+    return hatch_boundary_in(store_, pool, p, hatch_extras_.gap_tolerance);
+}
+
+std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::hatch_boundary(const GeometryStore& store, Vec2 p,
+                                                                            double gap_tolerance) {
+    // What can be seen in the open space: not another space, a layer that is off or frozen, or a hidden object.
+    std::vector<EntityHandle> pool = all_live_in(store);
+    std::erase_if(pool, [&](EntityHandle h) {
+        const EntityProps* props = store.props(h);
+        const Layer* layer = props != nullptr ? store.layer(props->layer) : nullptr;
+        return layer == nullptr || !layer->on || layer->frozen || props->hidden() || props->space() != store.active_space();
+    });
+    return hatch_boundary_in(store, pool, p, gap_tolerance);
+}
+
+std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::hatch_boundary_in(const GeometryStore& store,
+                                                                               const std::vector<EntityHandle>& pool, Vec2 p,
+                                                                               double gap_tolerance) {
+    const NativeKernel2D kernel;
     // Gather candidate boundary edges from every curve-like entity (tessellated, so arcs +
     // bulged polylines follow their true shape), closing the loop for closed shapes.
     std::vector<hatch::Segment> segs;
@@ -20333,7 +20445,7 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::boundary_loops(Vec
     std::vector<Vec2> ends; // the ends of the open ones (for the gap tolerance)
     const auto gather = [&](EntityHandle h, bool closed) {
         tess.clear();
-        kernel_.tessellate(store_, h, kDefaultTessTolerance, tess);
+        kernel.tessellate(store, h, kDefaultTessTolerance, tess);
         for (std::size_t i = 1; i < tess.size(); ++i) {
             segs.push_back({tess[i - 1], tess[i]});
         }
@@ -20349,7 +20461,7 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::boundary_loops(Vec
         case EntityKind::Xline:
             break; // an infinite line is not a hatch boundary
         case EntityKind::Ellipse:
-            gather(h, ellipse::is_full(*store_.ellipse(h)));
+            gather(h, ellipse::is_full(*store.ellipse(h)));
             break;
         case EntityKind::Line:
         case EntityKind::Arc:
@@ -20360,7 +20472,7 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::boundary_loops(Vec
             gather(h, true);
             break;
         case EntityKind::Polyline: {
-            const PolylineData* pl = store_.polyline(h);
+            const PolylineData* pl = store.polyline(h);
             gather(h, pl != nullptr && pl->closed);
             break;
         }
@@ -20370,7 +20482,7 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::boundary_loops(Vec
     }
     // Gap tolerance: an end that meets nothing is joined to the nearest other such end within
     // the tolerance, so the boundary closes across the gap.
-    if (hatch_extras_.gap_tolerance > 0.0) {
+    if (gap_tolerance > 0.0) {
         const double tight = 1e-6;
         // An end meets something when an edge besides its own object's last one touches it:
         // another object's end or vertex, or a T on another's edge.
@@ -20403,7 +20515,7 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::boundary_loops(Vec
                 continue;
             }
             std::size_t best = ends.size();
-            double bd = hatch_extras_.gap_tolerance;
+            double bd = gap_tolerance;
             for (const std::size_t j : loose) {
                 // Not the other end of the same object, and not one already joined.
                 if (j == i || used[j] || (j ^ 1u) == i) {
@@ -20434,14 +20546,14 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::boundary_loops(Vec
     std::vector<Vec2> verts;
     for (const EntityHandle h : pool) {
         if (h.kind == EntityKind::Polyline) {
-            const PolylineData* pl = store_.polyline(h);
+            const PolylineData* pl = store.polyline(h);
             if (pl == nullptr || !pl->closed) {
                 continue;
             }
         } else if (h.kind != EntityKind::Circle) {
             continue;
         }
-        kernel_.tessellate(store_, h, kDefaultTessTolerance, verts);
+        kernel.tessellate(store, h, kDefaultTessTolerance, verts);
         if (verts.size() < 3 || hatch::point_in_loops({verts}, p)) {
             continue; // too small, or the pick is inside it (it's a boundary, not a hole)
         }
@@ -21672,6 +21784,14 @@ void GeometryEngine::apply_one(const Command& command) {
                 // out: the plot is built from a copy with them off.
                 if (c.copy) {
                     plot_copy_ = std::make_shared<const GeometryStore>(store_);
+                    plot_selection_.clear();
+                    if (c.selection) {
+                        for (const EntityHandle h : selection_) {
+                            if (store_.is_valid(h)) {
+                                plot_selection_.push_back(h);
+                            }
+                        }
+                    }
                 } else if (!has_unplotted(store_)) {
                     build_render_snapshot(store_, kernel_, plot_snapshot_, tol, store_.ltscale());
                 } else {
@@ -25320,5 +25440,7 @@ bool stretch(Command& c, Vec2 d, Vec2 lo, Vec2 hi) {
     return stretch_cmd(c, d, std::span<const StretchWindow>(&window, 1));
 }
 } // namespace edits
+
+void translate_command(Command& c, Vec2 d) { translate_cmd(c, d); }
 
 } // namespace musacad::core
