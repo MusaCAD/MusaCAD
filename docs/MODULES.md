@@ -178,6 +178,7 @@ A point is `{x, y}` or `{x = 1, y = 2}`. Angles are in radians, counter-clockwis
 | `d:ordinate_dimension(feature, to, {axis = "x", origin = {0, 0}, text = "<>", tolerance = "none"})` | An ordinate dimension: the x or y of the feature from `origin`, on a leader to `to`. When there is no `axis`, a leader that goes more up than across measures x, as DIMORDINATE chooses. The origin moves with the drawing when it is placed, so that the value stays the same |
 | `d:hatch(objects, {pattern = "ANSI31", scale = 1, angle = 0})` | Inside closed objects, the outermost first. `SOLID` fills |
 | `d:hatch_at(p, {pattern = "ANSI31", scale = 1, angle = 0, gap = 0})` | A hatch of the area round the point, found in the open drawing as HATCH's pick point finds it: the lines, arcs, polylines, circles and ellipses that can be seen in the open space, with the closed polylines and circles inside as islands. `gap` joins ends that are that close. Gives nothing when no closed area is round the point. It is in the coordinates of the open drawing, so place the drawing at 0, 0. Needs `read` |
+| `d:area_at(p, {gap = 0})` | What HATCH would find round the point in this drawing (`cad.current()` is the open one), without drawing anything: a table with `area` (the outer loop less the islands), `perimeter` (the length of all the loops) and `loops`, lists of points, the outer one first. Arcs are chords at most 0.00001 from the curve. Gives nothing when no closed area is round the point. Needs `read` |
 | `d:add_layer(name, 0xFF0000)`, `d:set_layer(name)` | |
 | `d:attribute(p, tag, value, {height = 2.5, prompt = "...", hidden = false, align = "left"})` | For a block. `align` is `left`, `center`, `right` or `middle` |
 | `d:block(name, objects, base)` | The objects become the block |
@@ -197,7 +198,7 @@ and `from` and `to` for an arc; `points`, `bulges` and `closed` for a polyline; 
 `angle` and `align` for a text; `base`, `direction` (a unit vector) and `angle` for a construction line
 or a ray; for a dimension its `type`, `a`, `b`, `line`, `measurement`, `text`, `prefix`, `suffix`,
 `tolerance`, `upper` and `lower`. In an ordinate dimension `a` is the feature and `b` the end of the
-leader, and it has `axis` (`x` or `y`) and `origin` too. A construction line has no `bounds()`.
+leader, and it has `axis` (`x` or `y`) and `origin` too. A construction line has no `bounds()`. A hatch is still `other`, and has `pattern`, `scale`, `angle` and `loops`: its boundary, a list of loops that are lists of points, the outer loop first and then the islands. Its arcs are chords as the hatch keeps them.
 
 `cad.text_width(text, height)` is the length of a text, `cad.today()` today's date as `2026-12-31`,
 and `cad.echo(text)` and `print` write a line in the command line.

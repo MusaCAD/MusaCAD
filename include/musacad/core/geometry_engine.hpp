@@ -490,7 +490,7 @@ private:
     /// the islands inside it; nothing when no closed boundary encloses `p`.
     std::optional<std::vector<std::vector<Vec2>>> boundary_loops(Vec2 p);
     [[nodiscard]] static std::optional<std::vector<std::vector<Vec2>>> hatch_boundary_in(
-        const GeometryStore& store, const std::vector<EntityHandle>& pool, Vec2 p, double gap_tolerance);
+        const GeometryStore& store, const std::vector<EntityHandle>& pool, Vec2 p, double gap_tolerance, double tess_tolerance);
 
 public:
     /// The objects of the open space that a window (`crossing` false: wholly inside) or a
@@ -501,9 +501,10 @@ public:
     [[nodiscard]] static std::vector<EntityHandle> live_objects(const GeometryStore& store) { return all_live_in(store); }
     /// The outline HATCH finds around `p` among the objects of `store` that can be seen in its open space, and the closed polylines
     /// and circles inside it as islands: the outer loop first. Ends of open objects closer than
-    /// `gap_tolerance` count as joined. Nothing when `p` is not inside a closed area.
-    [[nodiscard]] static std::optional<std::vector<std::vector<Vec2>>> hatch_boundary(const GeometryStore& store, Vec2 p,
-                                                                                       double gap_tolerance = 0.0);
+    /// `gap_tolerance` count as joined. Arcs and circles are chords at most `tess_tolerance` from the curve.
+    /// Nothing when `p` is not inside a closed area.
+    [[nodiscard]] static std::optional<std::vector<std::vector<Vec2>>> hatch_boundary(
+        const GeometryStore& store, Vec2 p, double gap_tolerance = 0.0, double tess_tolerance = kDefaultTessTolerance);
 
 private:
     /// The layer of that name, any case.

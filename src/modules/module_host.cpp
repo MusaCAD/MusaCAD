@@ -764,6 +764,21 @@ void set_text(lua_State* L, const char* key, std::string_view s) {
     lua_setfield(L, -2, key);
 }
 
+/// The loops of a boundary as a table of tables of points: the outer loop first, then the islands.
+void push_loops(lua_State* L, const std::vector<std::vector<core::Vec2>>& loops) {
+    lua_createtable(L, static_cast<int>(loops.size()), 0);
+    lua_Integer n = 0;
+    for (const auto& loop : loops) {
+        lua_createtable(L, static_cast<int>(loop.size()), 0);
+        lua_Integer k = 0;
+        for (const core::Vec2 v : loop) {
+            push_point(L, v);
+            lua_rawseti(L, -2, ++k);
+        }
+        lua_rawseti(L, -2, ++n);
+    }
+}
+
 core::EntityHandle entity_at(lua_State* L, int i) {
     const core::EntityHandle h = mc_handle_of(argument<mc_entity>(L, i));
     if (h.is_null() || !doc_at(L, 1)->store.is_valid(h)) {
@@ -910,6 +925,15 @@ int host_geometry(lua_State* L) {
         break;
     }
     case core::EntityKind::Insert: set_point(L, "position", s.insert(h)->pos); break;
+    case core::EntityKind::Hatch: { // still "other": the loops are what a module can use
+        const core::HatchData& hd = *s.hatch(h);
+        set_text(L, "pattern", s.string_of(hd));
+        set_number(L, "scale", hd.pattern_scale);
+        set_number(L, "angle", hd.pattern_angle);
+        push_loops(L, s.hatch_loops(hd));
+        lua_setfield(L, -2, "loops");
+        break;
+    }
     default: break;
     }
     return 1;
@@ -1220,6 +1244,51 @@ int host_add_hatch_at(lua_State* L) {
     (void)d->store.set_hatch_iso(h, true); // patterns in millimetres
     d->order_known = false;
     lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
+    return 1;
+}
+
+/// The area of a loop (not signed) and its length.
+double loop_area(const std::vector<core::Vec2>& loop) {
+    double twice = 0.0;
+    for (std::size_t i = 0; i < loop.size(); ++i) {
+        const core::Vec2 a = loop[i] - loop[0]; // from the first vertex: far from 0, 0 the sums stay exact
+        const core::Vec2 b = loop[(i + 1) % loop.size()] - loop[0];
+        twice += a.x * b.y - a.y * b.x;
+    }
+    return std::abs(twice) / 2.0;
+}
+double loop_length(const std::vector<core::Vec2>& loop) {
+    double sum = 0.0;
+    for (std::size_t i = 0; i < loop.size(); ++i) {
+        sum += core::length(loop[(i + 1) % loop.size()] - loop[i]);
+    }
+    return sum;
+}
+
+/// The area HATCH would find round a point in this drawing: `area` (the outer loop less the islands),
+/// `perimeter` (all the loops) and `loops`. Nothing when no closed area is round the point.
+int host_area_at(lua_State* L) {
+    must_declare(L, Module::of(L).info().can.read, "read");
+    const core::GeometryStore& s = doc_at(L, 1)->store;
+    const core::Vec2 at{luaL_checknumber(L, 2), luaL_checknumber(L, 3)};
+    const double gap = luaL_checknumber(L, 4);
+    luaL_argcheck(L, std::isfinite(at.x) && std::isfinite(at.y), 2, "a point is needed");
+    luaL_argcheck(L, gap >= 0.0 && std::isfinite(gap), 4, "the gap cannot be less than 0");
+    const auto loops = core::GeometryEngine::hatch_boundary(s, at, gap, 1e-5); // fine: an area should be right to 6 places
+    if (!loops) {
+        return 0;
+    }
+    double area = 0.0;
+    double perimeter = 0.0;
+    for (std::size_t i = 0; i < loops->size(); ++i) {
+        area += i == 0 ? loop_area((*loops)[i]) : -loop_area((*loops)[i]);
+        perimeter += loop_length((*loops)[i]);
+    }
+    lua_newtable(L);
+    set_number(L, "area", area);
+    set_number(L, "perimeter", perimeter);
+    push_loops(L, *loops);
+    lua_setfield(L, -2, "loops");
     return 1;
 }
 
@@ -1557,7 +1626,7 @@ constexpr luaL_Reg kHost[] = {
     {"reference", host_reference}, {"block_counts", host_block_counts}, {"block_name", host_block_name}, {"space", host_space}, {"add_attribute", host_add_attribute},
     {"geometry", host_geometry}, {"nearest", host_nearest}, {"add_hatch", host_add_hatch}, {"add_dimension", host_add_dimension},
     {"set_dimension", host_set_dimension}, {"set_lineweight", host_set_lineweight}, {"lineweight", host_lineweight},
-    {"add_text", host_add_text}, {"add_xline", host_add_xline}, {"add_ordinate", host_add_ordinate}, {"add_hatch_at", host_add_hatch_at},
+    {"add_text", host_add_text}, {"add_xline", host_add_xline}, {"add_ordinate", host_add_ordinate}, {"add_hatch_at", host_add_hatch_at}, {"area_at", host_area_at},
     {"units", host_units}, {"dimension_style", host_dimension_style}, {"set_reference", host_set_reference},
     {nullptr, nullptr},
 };

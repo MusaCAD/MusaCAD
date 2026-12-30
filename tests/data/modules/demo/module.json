@@ -28,6 +28,8 @@
     {"name": "DEMOORD", "description": "Draws ordinate dimensions."},
     {"name": "DEMOUNITS", "description": "Reads the units and the dimension style."},
     {"name": "DEMOHATCHAT", "description": "Hatches the area round a point."},
+    {"name": "DEMOAREA", "description": "Reads the area round a point."},
+    {"name": "DEMOHATCHLOOPS", "description": "Reads the loops of the hatches."},
     {"name": "DEMOPICK", "description": "Takes several objects."},
     {"name": "DEMOSET", "description": "Changes a block reference where it is."},
     {"name": "DEMOSWAP", "description": "Gives a block reference another block."},

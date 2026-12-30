@@ -208,6 +208,14 @@ function Drawing:hatch_at(p, options)
     local id = host.add_hatch_at(self.doc, x, y, options.pattern or "ANSI31", options.scale or 1, options.angle or 0, options.gap or 0)
     if id then return entity(self, id) end
 end
+--- The area HATCH would find round a point in this drawing (cad.current() is the open one), without
+--- drawing anything: {area, perimeter, loops}, the loops being lists of points, the outer one first and
+--- then the islands. area is the outer loop less the islands, perimeter is of all of them. Arcs are
+--- chords at most 0.00001 from the curve. nil when no closed area is round the point.
+function Drawing:area_at(p, options)
+    local x, y = xy(p)
+    return host.area_at(self.doc, x, y, (options or {}).gap or 0)
+end
 local function dimension(self, kind, a, b, line, options)
     if open[self.doc] then error("the open drawing cannot be changed this way: use cad.place and cad.erase", 3) end
     options = options or {}

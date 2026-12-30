@@ -20419,11 +20419,11 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::boundary_loops(Vec
     } else {
         pool = all_live();
     }
-    return hatch_boundary_in(store_, pool, p, hatch_extras_.gap_tolerance);
+    return hatch_boundary_in(store_, pool, p, hatch_extras_.gap_tolerance, kDefaultTessTolerance);
 }
 
 std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::hatch_boundary(const GeometryStore& store, Vec2 p,
-                                                                            double gap_tolerance) {
+                                                                            double gap_tolerance, double tess_tolerance) {
     // What can be seen in the open space: not another space, a layer that is off or frozen, or a hidden object.
     std::vector<EntityHandle> pool = all_live_in(store);
     std::erase_if(pool, [&](EntityHandle h) {
@@ -20431,12 +20431,12 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::hatch_boundary(con
         const Layer* layer = props != nullptr ? store.layer(props->layer) : nullptr;
         return layer == nullptr || !layer->on || layer->frozen || props->hidden() || props->space() != store.active_space();
     });
-    return hatch_boundary_in(store, pool, p, gap_tolerance);
+    return hatch_boundary_in(store, pool, p, gap_tolerance, tess_tolerance);
 }
 
 std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::hatch_boundary_in(const GeometryStore& store,
                                                                                const std::vector<EntityHandle>& pool, Vec2 p,
-                                                                               double gap_tolerance) {
+                                                                               double gap_tolerance, double tess_tolerance) {
     const NativeKernel2D kernel;
     // Gather candidate boundary edges from every curve-like entity (tessellated, so arcs +
     // bulged polylines follow their true shape), closing the loop for closed shapes.
@@ -20445,7 +20445,7 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::hatch_boundary_in(
     std::vector<Vec2> ends; // the ends of the open ones (for the gap tolerance)
     const auto gather = [&](EntityHandle h, bool closed) {
         tess.clear();
-        kernel.tessellate(store, h, kDefaultTessTolerance, tess);
+        kernel.tessellate(store, h, tess_tolerance, tess);
         for (std::size_t i = 1; i < tess.size(); ++i) {
             segs.push_back({tess[i - 1], tess[i]});
         }
@@ -20553,7 +20553,7 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::hatch_boundary_in(
         } else if (h.kind != EntityKind::Circle) {
             continue;
         }
-        kernel.tessellate(store, h, kDefaultTessTolerance, verts);
+        kernel.tessellate(store, h, tess_tolerance, verts);
         if (verts.size() < 3 || hatch::point_in_loops({verts}, p)) {
             continue; // too small, or the pick is inside it (it's a boundary, not a hole)
         }
