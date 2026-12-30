@@ -65,6 +65,8 @@ ctest --preset dev
 ```
 
 The `dev` preset enables the test suite and AddressSanitizer/UBSan where supported.
+A pull request runs the same tests on Linux by itself (the Tests workflow), without the
+sanitizers; its result shows on the pull request.
 For an optimized application build:
 
 ```sh
