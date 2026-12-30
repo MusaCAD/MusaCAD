@@ -314,7 +314,7 @@ void MainWindow::build_ribbon() {
     add_app_shortcut(QKeySequence::Paste, QStringLiteral("Paste from the clipboard"), clip_paste);
     add_app_shortcut(QKeySequence(QStringLiteral("Ctrl+Tab")), QStringLiteral("Next drawing tab"), [this] { cycle_document(1); });
     add_app_shortcut(QKeySequence(QStringLiteral("Ctrl+Shift+Tab")), QStringLiteral("Previous drawing tab"), [this] { cycle_document(-1); });
-    add_app_shortcut(QKeySequence(QStringLiteral("Ctrl+W")), QStringLiteral("Close the drawing"), [this] {
+    add_app_shortcut(QKeySequence(QStringLiteral("Ctrl+F4")), QStringLiteral("Close the drawing"), [this] {
         if (viewport_ != nullptr) {
             close_document_tab(viewport_->active_document_id());
         }
