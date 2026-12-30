@@ -4738,7 +4738,7 @@ void GeometryEngine::apply_overkill(const OverkillCommand& c) {
     // Collinear lines that overlap (or meet) become one, spanning them all.
     std::size_t combined = 0;
     std::vector<EntityHandle> kept;
-    if (c.combine) {
+    if (c.combine || c.end_to_end) {
         std::vector<std::size_t> lines;
         for (std::size_t i = 0; i < sel.size(); ++i) {
             if (!gone[i] && sel[i].kind == EntityKind::Line) {
@@ -4788,7 +4788,8 @@ void GeometryEngine::apply_overkill(const OverkillCommand& c) {
                 std::size_t m = k + 1;
                 while (m < order.size()) {
                     const double gap = iv[order[m]].first - hi;
-                    if (gap < -tol || (c.end_to_end && gap <= tol)) {
+                    // Partial overlap and end to end are two settings of their own.
+                    if ((c.combine && gap < -tol) || (c.end_to_end && std::abs(gap) <= tol)) {
                         hi = std::max(hi, iv[order[m]].second);
                         run.push_back(members[order[m]]);
                         ++m;
