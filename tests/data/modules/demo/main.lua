@@ -29,6 +29,32 @@ function commands.DEMOFORM()
     print(string.format("%g %s %s %s", v.width, v.note, v.hole, v.red))
 end
 
+function commands.DEMOLIVE()
+    local function fields(values, key)
+        local list = {{key = "shape", label = "Shape", type = "choice", choices = {"Round", "Square"}, default = values.shape or "Round", remakes = true}}
+        if list[1].default == "Round" then
+            list[2] = {key = "radius", label = "Radius", type = "number", default = values.radius or 5}
+        else
+            list[2] = {key = "side", label = "Side", type = "number", default = 10}
+            list[3] = {key = "turn", label = "Turn " .. (key or "none"), type = "number", default = 0}
+        end
+        return list
+    end
+    local v = ask.live_form("Shape", fields, function(values)
+        local size = values.radius or values.side
+        if size <= 0 then error("The size must be more than 0.", 0) end
+        local d = cad.drawing()
+        d:circle({0, 0}, size)
+        return d, "Size " .. size
+    end)
+    if not v then print("cancelled") return end
+    print(string.format("%s %g", v.shape, v.radius or v.side))
+    local d = cad.drawing()
+    d:block("HALF", {d:arc({0, 0}, v.radius or v.side, 0, 2)})
+    local turned, plain = d:insert("HALF", {0, 0}, {mirrored = true}), d:insert("HALF", {0, 0})
+    print(string.format("mirrored %s %s", turned.mirrored, plain.mirrored))
+end
+
 function commands.DEMOTAG()
     local next = 1
     for _, r in ipairs(cad.current():references("DEMOTAG_*")) do

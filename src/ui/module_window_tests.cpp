@@ -49,8 +49,9 @@ bool MainWindow::selftest_modules() {
                        [&](const std::vector<command::FormField>& v) {
                            ++drawn;
                            seen = v[0].number;
-                           return std::vector<core::Vec2>{{0, 0}, {seen, 1}};
-                       }};
+                           return command::FormPicture{{{0, 0}, {seen, 1}}, {}, {}, seen < 0 ? "too small" : "fine", seen < 0};
+                       },
+                       {}};
     {
         const std::unique_ptr<QDialog> dlg(make_form(this, form));
         auto* width = dlg->findChild<QDoubleSpinBox*>(QStringLiteral("ModuleForm.width"));
@@ -63,6 +64,14 @@ bool MainWindow::selftest_modules() {
         if (made) {
             width->setValue(20.0);
             check(seen == 20.0 && drawn == 2, "preview follows the values");
+            const auto* text = dlg->findChild<QLabel*>(QStringLiteral("ModuleFormText"));
+            check(text != nullptr && text->text() == QLatin1String("fine"), "what the values give is under the picture");
+            width->setValue(-1.0);
+            check(text != nullptr && text->text() == QLatin1String("too small"), "and what is wrong with them");
+            const auto* buttons = dlg->findChild<QDialogButtonBox*>();
+            check(!buttons->button(QDialogButtonBox::Ok)->isEnabled(), "OK waits for values that can be drawn");
+            width->setValue(20.0);
+            check(buttons->button(QDialogButtonBox::Ok)->isEnabled(), "and is there again with them");
             check(width->text() == QLatin1String("20"), "a whole number keeps its zero");
             note->setText(QStringLiteral("brass"));
             hole->setCurrentIndex(0);
@@ -76,6 +85,30 @@ bool MainWindow::selftest_modules() {
         dlg->findChild<QLineEdit*>(QStringLiteral("ModuleForm.note"))->setText(QStringLiteral("brass"));
         dlg->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
         check(form.fields[1].text == "brass" && form.fields[3].checked, "OK takes the values");
+    }
+    {
+        // Another kind has other fields; what was typed in the ones that stay is kept.
+        const auto fields = [](const std::string& kind, double size) {
+            std::vector<command::FormField> out{{Kind::Choice, "kind", "Kind", {"Round", "Square"}, kind, 0.0, false, true},
+                                                {Kind::Number, "size", "Size", {}, {}, size, false}};
+            if (kind == "Square") {
+                out.push_back({Kind::Number, "corner", "Corner", {}, {}, size / 4, false});
+            }
+            return out;
+        };
+        command::Form live{"Hole", fields("Round", 8.0), {}, [&](const std::vector<command::FormField>& v, const std::string&) {
+                               return fields(v[0].text, v[1].number);
+                           }};
+        const std::unique_ptr<QDialog> dlg(make_form(this, live));
+        dlg->findChild<QDoubleSpinBox*>(QStringLiteral("ModuleForm.size"))->setValue(12.0);
+        dlg->show();
+        const int wide = dlg->findChild<QDoubleSpinBox*>(QStringLiteral("ModuleForm.size"))->maximumWidth();
+        dlg->findChild<QComboBox*>(QStringLiteral("ModuleForm.kind"))->setCurrentIndex(1);
+        const auto* corner = dlg->findChild<QDoubleSpinBox*>(QStringLiteral("ModuleForm.corner"));
+        check(corner != nullptr && corner->value() == 3.0, "another kind brings its own fields");
+        check(corner != nullptr && corner->maximumWidth() == wide, "and they are as wide as the ones before");
+        dlg->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
+        check(live.fields.size() == 3 && live.fields[0].text == "Square" && live.fields[1].number == 12.0, "OK takes the fields shown");
     }
 
     const QTemporaryDir folder;

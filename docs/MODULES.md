@@ -99,11 +99,31 @@ Each of these waits for the user. Esc ends the command. Enter alone gives the de
 | `ask.choice(prompt, {"Round", "Square"}, default)` | One of the choices |
 | `ask.object(prompt, {"dimension"})` | The object of the open drawing under the pick box, of the kinds given or any kind; the point; and `cad.current()`. Without an object when nothing is there, and `nil` for Enter |
 | `ask.form(title, fields, draw)` | A window of fields; the values by their keys, or `nil` when cancelled |
+| `ask.live_form(title, fields, draw)` | The same, with fields that depend on their values |
 
 A form's field is `{key = "width", label = "Width", type = "number", default = 40}`. The type is
-`text`, `number`, `choice` (with `choices = {...}`) or `check`. `draw(values)` can return a drawing,
-shown beside the fields while they change. In a script the fields are asked for one by one at the
-command line, where a space ends an answer, so keep each choice to one word.
+`text`, `number`, `choice` (with `choices = {...}`) or `check`. In a script the fields are asked for
+one by one at the command line, where a space ends an answer, so keep each choice to one word.
+
+`draw(values)` can return a drawing, shown beside the fields while they change, and after it a text
+shown under the drawing, such as a weight or a force. When the values make no sense, stop it with
+`error("The hole is larger than the plate.", 0)`: the window shows the words, and OK waits for
+better values.
+
+In `ask.live_form` the fields are a function, `fields(values, key)`. It is called with an empty table
+for the first fields, and again each time a field with `remakes = true` gets another value; `key` is
+that field's. The `default` of each field it gives is what the window shows, so hand on the values to
+keep:
+
+```lua
+local function fields(values)
+    local shape = values.shape or "Round"
+    return {
+        {key = "shape", label = "Shape", type = "choice", choices = {"Round", "Square"}, default = shape, remakes = true},
+        {key = "size", label = shape == "Round" and "Radius" or "Side", type = "number", default = values.size or 10},
+    }
+end
+```
 
 ## Drawing
 
@@ -129,14 +149,14 @@ A point is `{x, y}` or `{x = 1, y = 2}`. Angles are in radians, counter-clockwis
 | `d:add_layer(name, 0xFF0000)`, `d:set_layer(name)` | |
 | `d:attribute(p, tag, value, {height = 2.5, prompt = "...", hidden = false, align = "left"})` | For a block. `align` is `left`, `center`, `right` or `middle` |
 | `d:block(name, objects, base)` | The objects become the block |
-| `d:insert(name, p, {scale = 1, angle = 0, attributes = {TAG = "value"}})` | |
+| `d:insert(name, p, {scale = 1, angle = 0, mirrored = false, attributes = {TAG = "value"}})` | `mirrored` turns it over its own x axis, before the angle |
 | `d:join(objects)`, `d:group(name, objects)`, `d:objects()` | |
 
 Each drawing function gives an object. It has `layer`, `color`, `linetype` and `lineweight` (in mm,
 or `"ByLayer"`) to read and set, `text`, `length` and `type` to read, `geometry`, a table of what it is
 made of (below), and `bounds()`, `move(dx, dy)`, `rotate(angle, about)`,
 `scale(factor, about)`, `reverse()`, `copy(dx, dy)`, `offset(distance)`, `delete()` and
-`attribute(tag, value)`. A block reference also has `position`, `angle`, `scale_factor`,
+`attribute(tag, value)`. A block reference also has `position`, `angle`, `scale_factor`, `mirrored`,
 `block`, the name of its block, and `attributes()`, a table of all its values by tag.
 
 `geometry` has `kind`: `point`, `line`, `circle`, `arc`, `ellipse`, `polyline`, `text`, `dimension`,

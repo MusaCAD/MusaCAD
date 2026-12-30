@@ -58,6 +58,7 @@ public:
     /// or is cancelled.
     void start_macro(const std::string& alias, std::vector<std::string> tokens);
     [[nodiscard]] bool macro_pending() const noexcept { return !macro_.empty(); }
+    [[nodiscard]] std::optional<std::string> next_answer() override;
 
     /// Delivers a cursor pick (a viewport click). `snap` is the active OSNAP
     /// point if any (it wins over `world`). For a selection command (ERASE) this

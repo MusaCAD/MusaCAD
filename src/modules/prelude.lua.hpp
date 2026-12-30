@@ -68,6 +68,11 @@ function reads.position(e)
     return {x = x, y = y}
 end
 function reads.scale_factor(e) local _, _, s = host.reference(e.drawing.doc, e.id) return s end
+--- Whether a reference is a mirror image.
+function reads.mirrored(e)
+    local _, _, sx, _, sy = host.reference(e.drawing.doc, e.id)
+    return sx * sy < 0
+end
 function reads.angle(e) local _, _, _, a = host.reference(e.drawing.doc, e.id) return a end
 --- The name of a reference's block; for an array, of the block it repeats. "" when it has none.
 function reads.block(e) return host.block_name(e.drawing.doc, e.id) end
@@ -200,7 +205,7 @@ function Drawing:insert(name, p, options)
     options = options or {}
     local x, y = xy(p)
     local s = options.scale or 1
-    local e = entity(self, mc.add_block_reference(self.doc, name, x, y, s, s, options.angle or 0))
+    local e = entity(self, mc.add_block_reference(self.doc, name, x, y, s, options.mirrored and -s or s, options.angle or 0))
     for tag, value in pairs(options.attributes or {}) do e:attribute(tag, tostring(value)) end
     return e
 end
@@ -292,14 +297,20 @@ function ask.choice(prompt, choices, default) return host.ask("choice", prompt, 
 
 --- A window of values: fields = {{key = "width", label = "Width", type = "number", default = 40}, ...},
 --- type one of text, number, choice (with choices = {...}) and check. draw(values) can return a
---- drawing to show while they change. Without a window each field is asked for at the command
---- line, where a space ends an answer: keep the choices to one word. Gives the values by key, or nil when cancelled.
-function ask.form(title, fields, draw)
+--- drawing to show while they change, and a text to show under it: what the values work out to.
+--- An error in it says what is wrong with the values. Without a window each field is asked for at
+--- the command line, where a space ends an answer: keep the choices to one word. Gives the values by key, or nil when cancelled.
+local function form(title, fields, draw, remake)
     return host.ask("form", title, fields, draw and function(values)
-        local d = draw(values)
-        return d and d.doc
-    end)
+        local d, text = draw(values)
+        return d and d.doc, text and tostring(text)
+    end, remake)
 end
+function ask.form(title, fields, draw) return form(title, fields, draw) end
+--- A form whose fields depend on its values. fields(values, key) gives them: first with no values,
+--- then each time a field with remakes = true has another value, with that field's key. What it
+--- gives as the defaults is what the form shows.
+function ask.live_form(title, fields, draw) return form(title, fields({}), draw, fields) end
 --- How long a text is when drawn at a height.
 function cad.text_width(text, height) return host.text_width(tostring(text), height) end
 

@@ -96,7 +96,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 15);
+    CHECK(m.commands.size() == 16);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 1);
@@ -212,10 +212,10 @@ TEST_CASE("A form is a window, or its fields one by one", "[modules]") {
         void zoom_extents() override {}
         void zoom_scale(double) override {}
         int form_dialog(command::Form& form) override {
-            good = form.preview(form.fields).size();
+            good = form.preview(form.fields).lines.size();
             auto wrong = form.fields;
             wrong[0].number = std::numeric_limits<double>::quiet_NaN();
-            bad = form.preview(wrong).size(); // nothing, and the script goes on
+            bad = form.preview(wrong).lines.size(); // nothing, and the script goes on
             form.fields[1].text = "brass";
             return answer;
         }
@@ -230,6 +230,65 @@ TEST_CASE("A form is a window, or its fields one by one", "[modules]") {
     window.answer = 0;
     proc.submit_line("DEMOFORM");
     CHECK(out.said("cancelled"));
+    CHECK_FALSE(proc.has_active_command());
+}
+
+TEST_CASE("The fields of a live form follow its values", "[modules]") {
+    // One by one: the later questions are the ones the first answer leads to.
+    Session s;
+    s.proc.submit_line("DEMOLIVE");
+    s.proc.submit_line("Square");
+    CHECK(s.out.prompt.find("Side <10>") != std::string::npos);
+    s.proc.submit_line("12");
+    CHECK(s.out.prompt.find("Turn shape <0>") != std::string::npos);
+    s.proc.submit_line("");
+    CHECK(s.out.said("Square 12"));
+    CHECK(s.out.said("mirrored true false"));
+    s.proc.submit_line("DEMOLIVE");
+    s.proc.submit_line("");
+    s.proc.submit_line("");
+    CHECK(s.out.said("Round 5"));
+    s.proc.start_macro("DEMOLIVE", {"Round", "7"});
+    CHECK(s.out.said("Round 7"));
+    CHECK_FALSE(s.proc.has_active_command());
+
+    struct Window : command::ViewControl {
+        std::vector<command::FormField> shown;
+        std::vector<command::FormField> remade;
+        command::FormPicture good;
+        command::FormPicture bad;
+        void zoom_extents() override {}
+        void zoom_scale(double) override {}
+        int form_dialog(command::Form& form) override {
+            shown = form.fields;
+            good = form.preview(form.fields);
+            auto wrong = form.fields;
+            wrong[1].number = 0.0;
+            bad = form.preview(wrong);
+            auto other = form.fields;
+            other[0].text = other[0].text == "Round" ? "Square" : "Round";
+            remade = form.remake(other, "shape");
+            return 1;
+        }
+    } window;
+    Output out;
+    command::CommandProcessor proc{[](core::Command) {}, &window, out};
+    REQUIRE(modules::add_module(proc.registry(), modules::find_modules(demo_folder())[0]).empty());
+    proc.submit_line("DEMOLIVE");
+    REQUIRE(window.shown.size() == 2);
+    CHECK(window.shown[0].remakes);
+    CHECK((window.good.text == "Size 5.0" && !window.good.wrong && window.good.lines.size() > 8));
+    CHECK(window.good.weights.size() == window.good.lines.size() / 2);
+    CHECK((window.bad.wrong && window.bad.lines.empty() && window.bad.text.find("more than 0") != std::string::npos));
+    REQUIRE(window.remade.size() == 3);
+    CHECK((window.remade[1].key == "side" && window.remade[2].label == "Turn shape"));
+    CHECK(out.said("Round 5"));
+
+    // The answers of a ribbon entry are the first fields, and the window shows them.
+    proc.start_macro("DEMOLIVE", {"Square"});
+    REQUIRE(window.shown.size() == 3);
+    CHECK((window.shown[0].text == "Square" && window.shown[1].key == "side"));
+    CHECK(out.said("Square 10"));
     CHECK_FALSE(proc.has_active_command());
 }
 

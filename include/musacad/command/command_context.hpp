@@ -649,6 +649,8 @@ public:
     /// The associative array selected on its own (ARRAYEDIT).
     [[nodiscard]] virtual core::SelectedArray selected_array() const { return {}; }
 
+    /// The next answer a ribbon button gave with the command, taken; nothing when there is none.
+    [[nodiscard]] virtual std::optional<std::string> next_answer() { return std::nullopt; }
     [[nodiscard]] virtual ViewControl* view() = 0;
     /// The drawing's saved views (VIEW Restore / ?), as last published by the engine.
     [[nodiscard]] virtual std::vector<core::NamedView> named_views() const { return {}; }

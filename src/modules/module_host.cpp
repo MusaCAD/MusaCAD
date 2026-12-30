@@ -65,6 +65,7 @@ struct Request {
     bool has_default = false;
     std::vector<command::FormField> fields; ///< Form; the prompt is its title
     int draw = LUA_NOREF;                   ///< Form: the function that draws its preview
+    int remake = LUA_NOREF;                 ///< Form: the function that gives the fields for its values
 };
 
 /// What the user gave; all empty for nothing.
@@ -106,8 +107,10 @@ public:
     /// Goes on until the script asks something or ends.
     Step step(Run& run, std::string& error);
     void end(Run& run);
-    /// What the form's own function draws of `values`; nothing when it goes wrong.
-    std::vector<core::Vec2> draw(int function, const std::vector<command::FormField>& values);
+    /// What the form's own function draws of `values`, or what went wrong.
+    command::FormPicture draw(int function, const std::vector<command::FormField>& values);
+    /// The fields the form's own function gives for `values`; none when it goes wrong.
+    std::vector<command::FormField> remake(int function, const std::vector<command::FormField>& values, const std::string& key);
     void forget(int& function);
     /// The script has its seconds from now.
     void start_clock(lua_State* L);
@@ -604,10 +607,10 @@ int host_block_name(lua_State* L) {
 
 int host_reference(lua_State* L) {
     const core::InsertData* in = reference_at(L);
-    for (const double v : {in->pos.x, in->pos.y, in->scale_x, in->rotation}) {
+    for (const double v : {in->pos.x, in->pos.y, in->scale_x, in->rotation, in->scale_y}) {
         lua_pushnumber(L, v);
     }
-    return 4;
+    return 5;
 }
 
 /// An object's space, or without one the space that is open: "Model" or the layout's name.
@@ -959,13 +962,27 @@ int host_set_lineweight(lua_State* L) {
 
 std::string number_text(double v) { return core::format_double_g(v, 15); }
 
-/// The lines a drawing shows, as pairs of points.
-std::vector<core::Vec2> outline_of(const mc_doc& d) {
+/// What a drawing shows.
+command::FormPicture picture_of(const mc_doc& d) {
     core::RenderSnapshot snap;
     core::build_render_snapshot(d.store, core::NativeKernel2D{}, snap, core::kDefaultTessTolerance, d.store.ltscale());
-    snap.line_vertices.resize(std::min(snap.line_vertices.size(), kLargestPreview));
-    return std::move(snap.line_vertices);
+    command::FormPicture out;
+    out.weights.assign(snap.line_vertices.size() / 2, 0);
+    for (const core::ColorBatch& b : snap.line_batches) {
+        for (std::size_t s = b.first; s < std::size_t{b.first} + b.count && s < out.weights.size(); ++s) {
+            out.weights[s] = b.lineweight;
+        }
+    }
+    out.lines = std::move(snap.line_vertices);
+    out.fills = std::move(snap.fill_vertices);
+    out.lines.resize(std::min(out.lines.size(), kLargestPreview));
+    out.weights.resize(out.lines.size() / 2);
+    out.fills.resize(std::min(out.fills.size(), kLargestPreview - kLargestPreview % 3));
+    return out;
 }
+
+/// The lines a drawing shows, as pairs of points.
+std::vector<core::Vec2> outline_of(const mc_doc& d) { return picture_of(d).lines; }
 
 /// A form's values, by their keys.
 void push_values(lua_State* L, const std::vector<command::FormField>& fields) {
@@ -1030,6 +1047,9 @@ std::vector<command::FormField> fields_at(lua_State* L, int i) {
         } else {
             f.text = luaL_optstring(L, -1, f.choices.empty() ? "" : f.choices.front().c_str());
         }
+        lua_pop(L, 1);
+        lua_getfield(L, -1, "remakes");
+        f.remakes = lua_toboolean(L, -1) != 0;
         lua_pop(L, 2);
         out.push_back(std::move(f));
     }
@@ -1134,6 +1154,11 @@ int host_ask(lua_State* L) {
             luaL_checktype(L, 4, LUA_TFUNCTION);
             lua_pushvalue(L, 4);
             r.draw = luaL_ref(L, LUA_REGISTRYINDEX);
+        }
+        if (!lua_isnoneornil(L, 5)) {
+            luaL_checktype(L, 5, LUA_TFUNCTION);
+            lua_pushvalue(L, 5);
+            r.remake = luaL_ref(L, LUA_REGISTRYINDEX);
         }
         break;
     case Request::Kind::None: break;
@@ -1312,6 +1337,7 @@ bool Module::begin(const std::string& command, Run& run, std::string& error) {
 Module::Step Module::step(Run& run, std::string& error) {
     Run* const before = std::exchange(active_, &run);
     forget(run.request.draw);
+    forget(run.request.remake);
     run.request = Request{};
     start_clock(run.thread);
     int results = 0;
@@ -1334,25 +1360,52 @@ void Module::forget(int& function) {
     function = LUA_NOREF;
 }
 
-std::vector<core::Vec2> Module::draw(int function, const std::vector<command::FormField>& values) {
-    std::vector<core::Vec2> out;
-    std::string ignored; // a value half typed can be one the script cannot draw
+command::FormPicture Module::draw(int function, const std::vector<command::FormField>& values) {
+    command::FormPicture out;
+    std::string error; // a value half typed can be one the script cannot draw
     start_clock(state_);
-    (void)guarded(
+    const bool good = guarded(
         [&](lua_State* L) {
             lua_rawgeti(L, LUA_REGISTRYINDEX, function);
             push_values(L, values);
-            lua_call(L, 1, 1);
-            if (!lua_isnoneornil(L, -1)) {
-                out = outline_of(*doc_at(L, -1));
+            lua_call(L, 1, 2);
+            if (!lua_isnoneornil(L, -2)) {
+                out = picture_of(*doc_at(L, -2));
+            }
+            if (lua_type(L, -1) == LUA_TSTRING) {
+                out.text = lua_tostring(L, -1);
             }
         },
-        ignored);
+        error);
+    if (!good) {
+        out = {};
+        out.text = std::move(error);
+        out.wrong = true;
+    }
+    return out;
+}
+
+std::vector<command::FormField> Module::remake(int function, const std::vector<command::FormField>& values, const std::string& key) {
+    std::vector<command::FormField> out;
+    std::string ignored; // the fields stay, and the picture says what is wrong
+    start_clock(state_);
+    if (!guarded(
+            [&](lua_State* L) {
+                lua_rawgeti(L, LUA_REGISTRYINDEX, function);
+                push_values(L, values);
+                lua_pushlstring(L, key.data(), key.size());
+                lua_call(L, 2, 1);
+                out = fields_at(L, lua_gettop(L));
+            },
+            ignored)) {
+        out.clear();
+    }
     return out;
 }
 
 void Module::end(Run& run) {
     forget(run.request.draw);
+    forget(run.request.remake);
     if (run.thread == nullptr) {
         return;
     }
@@ -1417,13 +1470,32 @@ private:
     /// The form in its window, or its first field at the command line.
     void ask_form(command::CommandContext& ctx) {
         const Request& r = run_.request;
-        command::Form form{r.prompt, r.fields, {}};
+        field_ = 0;
+        // What a ribbon button gave with the command is in the form when it opens.
+        while (field_ < r.fields.size()) {
+            const std::optional<std::string> given = ctx.next_answer();
+            if (!given || !take_field(ctx, *given)) {
+                break;
+            }
+            next_field();
+        }
+        if (field_ == r.fields.size()) {
+            Answer a;
+            a.fields = r.fields;
+            go_on(ctx, std::move(a));
+            return;
+        }
+        command::Form form{r.prompt, r.fields, {}, {}};
         if (r.draw != LUA_NOREF) {
             form.preview = [this](const std::vector<command::FormField>& v) { return module_->draw(run_.request.draw, v); };
         }
+        if (r.remake != LUA_NOREF) {
+            form.remake = [this](const std::vector<command::FormField>& v, const std::string& key) {
+                return module_->remake(run_.request.remake, v, key);
+            };
+        }
         const int answer = ctx.view() != nullptr ? ctx.view()->form_dialog(form) : -1;
         if (answer < 0) {
-            field_ = 0;
             ask_field(ctx);
             return;
         }
@@ -1432,6 +1504,20 @@ private:
             a.fields = std::move(form.fields);
         }
         go_on(ctx, std::move(a));
+    }
+    /// Goes to the field after this one, in the fields that belong to its value.
+    void next_field() {
+        Request& r = run_.request;
+        const std::string key = r.fields[field_].key;
+        if (r.fields[field_].remakes && r.remake != LUA_NOREF) {
+            std::vector<command::FormField> now = module_->remake(r.remake, r.fields, key);
+            const auto same = std::find_if(now.begin(), now.end(), [&](const command::FormField& f) { return f.key == key; });
+            if (same != now.end()) {
+                field_ = static_cast<std::size_t>(same - now.begin());
+                r.fields = std::move(now);
+            }
+        }
+        ++field_;
     }
     void ask_field(command::CommandContext& ctx) {
         const command::FormField& f = run_.request.fields[field_];
@@ -1605,9 +1691,12 @@ void ModuleCommand::input(command::CommandContext& ctx, const std::string& text)
         break;
     }
     case Request::Kind::Form:
-        if (take_field(ctx, text) && ++field_ == r.fields.size()) {
-            answer.fields = r.fields;
-            break;
+        if (take_field(ctx, text)) {
+            next_field();
+            if (field_ == r.fields.size()) {
+                answer.fields = r.fields;
+                break;
+            }
         }
         ask_field(ctx);
         return;
