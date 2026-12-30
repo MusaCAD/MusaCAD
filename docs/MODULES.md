@@ -71,8 +71,8 @@ drawing, and can be empty:
 | Capability | Lets it |
 |---|---|
 | `draw` | Add objects: `cad.place` |
-| `read` | Look at the objects: `cad.current` |
-| `erase` | Take objects out: `cad.erase` |
+| `read` | Look at the objects: `cad.current`, `ask.objects`, and `d:hatch_at`, which looks at the open drawing to find an area |
+| `erase` | Take objects out: `cad.erase`. `cad.set_dimension` and `cad.set_reference` need `draw` too, as they put an object in the place of another |
 
 A call that is not declared stops the command with an error. The Modules window and
 `musacad --module list` show what each module declares.
@@ -119,9 +119,13 @@ Each of these waits for the user. Esc ends the command. Enter alone gives the de
 | `ask.number(prompt, default)` | A number |
 | `ask.text(prompt, default)` | A text |
 | `ask.choice(prompt, {"Round", "Square"}, default)` | One of the choices |
-| `ask.object(prompt, {"dimension"})` | The object of the open drawing under the pick box, of the kinds given or any kind; the point; and `cad.current()`. Without an object when nothing is there, and `nil` for Enter |
+| `ask.object(prompt, {"dimension"})` | The object of the open drawing under the pick box, of the kinds given or any kind; the point; and `cad.current()`. Without an object when nothing is there, and `nil` for Enter. The pick box is the one a click in the drawing has (PICKBOX): objects on locked layers, or off or frozen, are not there, a wide polyline is picked by its band, and a block reference by any line of it |
+| `ask.objects(prompt, {"block"})` | Several objects of the open drawing, as a table, and `cad.current()`. Objects that were selected before the command start are given at once, the first time a command asks. Otherwise a click on an object takes it, and two corners take what a window (the second corner to the right of the first) or a crossing (to the left) catches; `W` and `C` choose which. Enter ends, and gives `nil` when nothing was taken. Only the kinds given, or any kind. Needs `read` |
 | `ask.form(title, fields, draw)` | A window of fields; the values by their keys, or `nil` when cancelled |
 | `ask.live_form(title, fields, draw)` | The same, with fields that depend on their values |
+
+The kinds, for `ask.object`, `ask.objects` and `d:nearest`, are `point`, `line`, `circle`, `arc`, `ellipse`,
+`polyline`, `text`, `dimension`, `block` (also written `insert`), `xline`, `ray` and `other`.
 
 A form's field is `{key = "width", label = "Width", type = "number", default = 40}`. The type is
 `text`, `number`, `choice` (with `choices = {...}`) or `check`. In a script the fields are asked for
@@ -154,10 +158,11 @@ module's own. `cad.place(d, at)` puts its objects into the open drawing with its
 go into the space that is open, as a drawn line does: the model, or the paper of the layout that is
 open (or the model, when a viewport of the layout is active).
 
-**A run is done as a whole or not at all.** What a command places and erases is collected, and goes
-into the drawing when its function returns, as one Undo. When the script fails, is stopped, or the
-user presses Esc, the drawing stays as it was. So `cad.current()` does not show what the same run has
-placed, and a command that should keep each step has to end after it.
+**A run is done as a whole or not at all.** What a command places, erases and changes is collected, and
+goes into the drawing when its function returns, as one Undo. When the script fails, is stopped, or the
+user presses Esc, the drawing stays as it was. `cad.current()` shows the drawing with what the same run
+has placed and erased so far, so a command can look at its own work and go on from it; what it has
+placed cannot be erased or changed again before the run ends, as it is not in the drawing yet.
 
 A point is `{x, y}` or `{x = 1, y = 2}`. Angles are in radians, counter-clockwise.
 
@@ -167,9 +172,12 @@ A point is `{x, y}` or `{x = 1, y = 2}`. Angles are in radians, counter-clockwis
 | `d:arc(center, radius, from, to)` | |
 | `d:polyline(points, {closed = true, bulges = {...}, width = 0.5})` | `widths = {{0, 2}, ...}` gives each segment its width at the start and at the end, for an arrow head |
 | `d:ellipse(center, major, ratio, from, to)` | `major` is the long axis as a vector |
-| `d:text(p, text, {height = 2.5, angle = 0})` | |
+| `d:text(p, text, {height = 2.5, angle = 0, align = "left"})` | `align` is `left`, `center`, `right` or `middle`, as TEXT's Justify has them, or `tl`, `tc`, `tr`, `ml`, `mc`, `mr`, `bl`, `bc`, `br` for the top, middle and bottom. The point is then the one of the text's box |
+| `d:xline(p, to)`, `d:ray(p, to)` | A construction line through `p`, or a ray from it. `to` is a second point, or an angle in radians |
 | `d:linear_dimension(a, b, line, {text = "<> H7", tolerance = "symmetric", upper = 0.1, lower = 0})` | Also `d:aligned_dimension`. `line` is a point the dimension line goes through. `<>` in the text is the measurement. The tolerance is `none`, `symmetric`, `limits`, `basic`, `reference` or `deviation`; a text of its own shows instead of `symmetric`, `limits` and `deviation` |
+| `d:ordinate_dimension(feature, to, {axis = "x", origin = {0, 0}, text = "<>", tolerance = "none"})` | An ordinate dimension: the x or y of the feature from `origin`, on a leader to `to`. When there is no `axis`, a leader that goes more up than across measures x, as DIMORDINATE chooses. The origin moves with the drawing when it is placed, so that the value stays the same |
 | `d:hatch(objects, {pattern = "ANSI31", scale = 1, angle = 0})` | Inside closed objects, the outermost first. `SOLID` fills |
+| `d:hatch_at(p, {pattern = "ANSI31", scale = 1, angle = 0, gap = 0})` | A hatch of the area round the point, found in the open drawing as HATCH's pick point finds it: the lines, arcs, polylines, circles and ellipses that can be seen in the open space, with the closed polylines and circles inside as islands. `gap` joins ends that are that close. Gives nothing when no closed area is round the point. It is in the coordinates of the open drawing, so place the drawing at 0, 0. Needs `read` |
 | `d:add_layer(name, 0xFF0000)`, `d:set_layer(name)` | |
 | `d:attribute(p, tag, value, {height = 2.5, prompt = "...", hidden = false, align = "left"})` | For a block. `align` is `left`, `center`, `right` or `middle` |
 | `d:block(name, objects, base)` | The objects become the block |
@@ -184,10 +192,12 @@ made of (below), and `bounds()`, `move(dx, dy)`, `rotate(angle, about)`,
 `block`, the name of its block, and `attributes()`, a table of all its values by tag.
 
 `geometry` has `kind`: `point`, `line`, `circle`, `arc`, `ellipse`, `polyline`, `text`, `dimension`,
-`block` or `other`, and what that kind has: `a` and `b` for a line; `center` and `radius`, and `from`
-and `to` for an arc; `points`, `bulges` and `closed` for a polyline; `position`, `height` and `angle` for
-a text; for a dimension its `type`, `a`, `b`, `line`, `measurement`, `text`, `prefix`, `suffix`,
-`tolerance`, `upper` and `lower`.
+`block`, `xline`, `ray` or `other`, and what that kind has: `a` and `b` for a line; `center` and `radius`,
+and `from` and `to` for an arc; `points`, `bulges` and `closed` for a polyline; `position`, `height`,
+`angle` and `align` for a text; `base`, `direction` (a unit vector) and `angle` for a construction line
+or a ray; for a dimension its `type`, `a`, `b`, `line`, `measurement`, `text`, `prefix`, `suffix`,
+`tolerance`, `upper` and `lower`. In an ordinate dimension `a` is the feature and `b` the end of the
+leader, and it has `axis` (`x` or `y`) and `origin` too. A construction line has no `bounds()`.
 
 `cad.text_width(text, height)` is the length of a text, `cad.today()` today's date as `2026-12-31`,
 and `cad.echo(text)` and `print` write a line in the command line.
@@ -205,9 +215,13 @@ above, and:
 | `d:references("BALLOON_*")` | The references to a block, or to all whose names begin so |
 | `d:block_counts(space)` | How many references there are to each block, by its name: `{BOLT = 8}`. In the space named, or in the whole drawing. The items of an array are counted, and a dynamic block under its own name; blocks inside other blocks are not |
 | `d:space()` | The open space: `Model` or the layout's name. Each object has its `space` too |
-| `d:nearest(p, {"line", "circle"})` | The object nearest to a point in the open space, of the kinds given or any kind, and how far it is |
+| `d:nearest(p, {"line", "circle"}, reach)` | The object nearest to a point in the open space, of the kinds given or any kind, and how far it is. With a `reach`, only one within it, picked as the pick box picks (see `ask.object`) |
+| `d:objects(space)` | The objects, or only those of one space: its name, or `true` for the one that is open |
+| `d:units()` | How the drawing measures: `insunits` and `unit` (INSUNITS: 4 and `Millimeters`), `lunits` and `luprec` (LUNITS and LUPREC), `aunits` and `auprec`, and `metric` |
+| `d:dimension_style()` | What the current dimension style gives a new dimension: `name`, `text_height` (DIMTXT), `arrow_size` (DIMASZ), `precision` (DIMDEC) and `scale`. Musa CAD has no DIMSCALE on top of those sizes (a DXF file's DIMSCALE is multiplied into them when it is opened), so `scale` is always 1. `annotation_scale` is the name of the annotation scale (CANNOSCALE) and `annotation_factor` the drawing units for one unit on paper |
 | `cad.erase(objects)` | Nothing. Takes objects of `cad.current()` out of the drawing |
 | `cad.set_dimension(e, {text = "<> H7", tolerance = "deviation", upper = 0.021, lower = 0})` | Nothing. Gives a dimension of `cad.current()` another text or tolerance; what is not given stays. Needs `draw` and `erase` |
+| `cad.set_reference(e, {position = p, angle = 0, scale = 1, mirrored = false, block = "NAME", attributes = {TAG = "value"}})` | Nothing. Gives a block reference of `cad.current()` another place, size, block or attribute values; what is not given stays. A value that the new block has the tag of, and the old one too, stays unless it is given. The block can be one that the same run places. Needs `draw` and `erase` |
 
 ```lua
 local d = cad.current()
@@ -216,7 +230,12 @@ for _, r in ipairs(d:references("BALLOON_*")) do
 end
 ```
 
-The copy itself cannot be changed. To change an object, erase it and place another.
+The copy itself cannot be changed. To change an object, erase it and place another, or use
+`cad.set_dimension` or `cad.set_reference`. The reference is changed in place: it keeps its layer and
+properties, its space, its place in the draw order and its groups, and the user sees one object that
+moved, and one Undo. As with every edit in Musa CAD (a MOVE too), the object has another number inside
+the program afterwards, so read it again from `cad.current()` and do not keep the old one. The program
+has no numbers that stay with an object.
 
 Keep what a module needs to know later in block attributes, and list the tags in its documentation.
 A drawing then never needs the module that made it, and other programs can read the values.
@@ -229,6 +248,10 @@ A drawing then never needs the module that made it, and other programs can read 
   embed them first.
 - Take the name of a command that Musa CAD has.
 - Run for more than 5 seconds without asking the user something, or use more than 256 MB.
+- Follow what the user does: be told when an object is moved, stretched or erased, and then change
+  others. A module sees the drawing only while one of its commands runs, so a command such as a wall
+  update has to be run again after. That would need the program to call a script while the user edits,
+  with the objects that changed and a limit on what it may do while it runs.
 - Add a new kind of object. Use a block with attributes: the drawing then opens, plots and exports to
   DXF on a computer without the module.
 

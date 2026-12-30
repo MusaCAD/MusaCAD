@@ -98,7 +98,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 16);
+    CHECK(m.commands.size() == 26);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 2);
@@ -367,16 +367,20 @@ struct Program : command::ViewControl {
     ~Program() override { engine.stop(); }
     void zoom_extents() override {}
     void zoom_scale(double) override {}
-    std::shared_ptr<const core::GeometryStore> drawing_copy(std::uint64_t& document) override {
+    std::shared_ptr<const core::GeometryStore> drawing_copy(std::uint64_t& document,
+                                                             std::vector<core::EntityHandle>* selected = nullptr) override {
         if (!gives_copies) {
             return nullptr;
         }
         const auto v0 = engine.plot_snapshot_version();
-        engine.submit(core::BuildPlotSnapshotCommand{0.01, true});
+        engine.submit(core::BuildPlotSnapshotCommand{0.01, true, selected != nullptr});
         for (int i = 0; engine.plot_snapshot_version() == v0 && i < 10000; ++i) {
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
         }
         (void)document; // one drawing only
+        if (selected != nullptr) {
+            *selected = engine.take_plot_selection();
+        }
         return engine.take_plot_copy();
     }
     [[nodiscard]] core::GeometryStore now() {
@@ -412,10 +416,6 @@ TEST_CASE("A script reads the open drawing and takes objects out of it", "[modul
     CHECK(p.out.said("could not be read"));
 }
 
-TEST_CASE("A script counts the blocks, with the items of an array", "[modules]") {
-    Program p;
-    p.type({"CIRCLE", "0,0", "2"});
-    p.engine.submit(core::SelectAllCommand{});
 TEST_CASE("What a module places goes into the space that is open", "[modules]") {
     Program p;
     p.type({"DEMOTAG", "1,1", "DEMOPLATE", "", "0,0"});
@@ -446,6 +446,10 @@ TEST_CASE("What a module places goes into the space that is open", "[modules]") 
     CHECK(core::io::serialize_dxf(core::io::document_from_store(s)).find("\n67\n1\n") != std::string::npos);
 }
 
+TEST_CASE("A script counts the blocks, with the items of an array", "[modules]") {
+    Program p;
+    p.type({"CIRCLE", "0,0", "2"});
+    p.engine.submit(core::SelectAllCommand{});
     p.engine.submit(core::DefineBlockCommand{"bolt", {0, 0}, 901});
     p.engine.submit(core::ClearSelectionCommand{});
     p.type({"DEMOCOUNT"});
@@ -539,6 +543,180 @@ TEST_CASE("A script draws hatches, and dimensions with their text and tolerance"
         }
     }
     CHECK(heavy);
+}
+
+TEST_CASE("A text has the alignment a script gives it", "[modules]") {
+    Program p;
+    p.type({"DEMOTEXT"});
+    CHECK(p.out.said("left center right middle mc left"));
+    CHECK(p.out.said("no such align"));
+    const core::GeometryStore s = p.now();
+    std::vector<int> kinds;
+    for (std::uint32_t i = 0; i < s.texts().slot_count(); ++i) {
+        if (s.texts().alive(i)) {
+            kinds.push_back(s.texts().data()[i].justify);
+        }
+    }
+    std::sort(kinds.begin(), kinds.end());
+    CHECK(kinds == std::vector<int>{0, 0, 1, 2, 4, 10}); // left, center, right, middle, middle center
+}
+
+TEST_CASE("A script draws and reads construction lines and rays", "[modules]") {
+    Program p;
+    p.type({"DEMOLINES"});
+    CHECK(p.out.said("xline 10,10 0.000,1.000"));
+    CHECK(p.out.said("ray 0.600,0.800 0.9273"));
+    CHECK(p.out.said("needs a direction"));
+    const core::GeometryStore s = p.now();
+    REQUIRE(s.xlines().live_count() == 2);
+    int rays = 0;
+    for (std::uint32_t i = 0; i < s.xlines().slot_count(); ++i) {
+        if (s.xlines().alive(i)) {
+            rays += s.xlines().data()[i].ray ? 1 : 0;
+        }
+    }
+    CHECK(rays == 1);
+    p.type({"DEMOSEEN"});
+    CHECK(p.out.said("xline at 110,10"));
+    CHECK(p.out.said("ray at 100,0"));
+    CHECK(p.out.said("nearest xline 5"));
+    CHECK(p.out.said("ray not near 2")); // the ray goes up and to the right from 100,0 and 105,50 is not on it
+}
+
+TEST_CASE("A script draws and reads ordinate dimensions", "[modules]") {
+    Program p;
+    p.type({"DEMOORD"});
+    CHECK(p.out.said("ordinate x 20 10,10")); // a leader going up measures x
+    CHECK(p.out.said("ordinate y 30 10,10"));
+    CHECK(p.out.said("needs a leader"));
+    const core::GeometryStore s = p.now();
+    int found = 0;
+    for (std::uint32_t i = 0; i < s.dimensions().slot_count(); ++i) {
+        if (s.dimensions().alive(i)) {
+            const core::DimData& d = s.dimensions().data()[i];
+            CHECK(d.type == core::DimType::Ordinate);
+            CHECK((d.origin.x == 10.0 && d.origin.y == 10.0));
+            CHECK(std::abs(core::dim_measure(d) - (d.aux < 0.5 ? 20.0 : 30.0)) < 1e-9);
+            ++found;
+        }
+    }
+    CHECK(found == 3);
+}
+
+TEST_CASE("A script reads the units, the dimension style and the annotation scale", "[modules]") {
+    Program p;
+    p.type({"DEMOUNITS"});
+    CHECK(p.out.said("0 Unitless 2 4"));
+    p.type({"INSUNITS", "6", "DIMTXT", "3.5", "CANNOSCALE", "1:50", "DEMOUNITS"});
+    CHECK(p.out.said("6 Meters 2 4"));
+    CHECK(p.out.said("Standard 3.5 2.5 1 1:50 50"));
+}
+
+TEST_CASE("A script hatches the area round a point as HATCH does", "[modules]") {
+    Program p;
+    p.type({"RECTANGLE", "0,0", "40,30", "CIRCLE", "20,15", "5"});
+    p.type({"DEMOHATCHAT", "10,10"});
+    CHECK(p.out.said("hatched"));
+    core::GeometryStore s = p.now();
+    REQUIRE(s.hatches().live_count() == 1);
+    for (std::uint32_t i = 0; i < s.hatches().slot_count(); ++i) {
+        if (s.hatches().alive(i)) {
+            CHECK(s.hatches().data()[i].loop_count == 2); // the rectangle, and the circle as an island
+        }
+    }
+    p.type({"DEMOHATCHAT", "100,100"});
+    CHECK(p.out.said("no area"));
+    CHECK(p.now().hatches().live_count() == 1);
+    Program none({true, false, false}); // it looks at the open drawing: that is read
+    none.type({"DEMOHATCHAT", "1,1"});
+    CHECK(none.out.said("\"read\""));
+}
+
+TEST_CASE("A script takes several objects with a window, a crossing or the selection", "[modules]") {
+    Program p;
+    p.proc.set_pick_radius(1.0);
+    p.type({"DEMOTAG", "10,10", "DEMOTAG", "40,10", "CIRCLE", "10,40", "3", "LINE", "-50,-50", "-40,-50", ""});
+    p.type({"DEMOPICK"});
+    CHECK(p.out.prompt.find("Select blocks and circles [Window/Crossing]") != std::string::npos);
+    p.type({"0,0", "30,50"}); // a box that begins on nothing and goes to the right: a window
+    CHECK(p.out.said("2 found, 2 total"));
+    p.type({"45,5", "5,60"}); // to the left: a crossing: catches the tag at 40,10 ... not the ones inside
+    CHECK(p.out.said("1 found, 3 total"));
+    p.type({"15.5,10"}); // beside the circle of a tag that was taken: the pick box takes it again, once
+    CHECK(p.out.said("0 found, 3 total"));
+    p.type({""});
+    CHECK(p.out.said("3 block,block,circle"));
+    p.type({"DEMOPICK", "W", "-60,-60", "-30,-40", ""});
+    CHECK(p.out.said("0 found, 0 total")); // a window that holds the line only: not of the kinds
+    p.type({"DEMOPICK", ""});
+    CHECK(p.out.said("none"));
+
+    // What is selected before the command is what it works on, once, without asking.
+    p.engine.submit(core::SelectWindowCommand{{0, 0}, {50, 50}, false, false, false, false});
+    p.proc.set_selection_count(3);
+    p.type({"DEMOPICK"});
+    CHECK(p.out.said("3 block,block,circle"));
+    CHECK_FALSE(p.proc.has_active_command());
+}
+
+TEST_CASE("A block reference is picked by the pick box, and changed where it stands", "[modules]") {
+    Program p;
+    p.proc.set_pick_radius(1.0);
+    p.type({"DEMOTAG", "10,20", "DEMOSET", "15.5,20"}); // 0.5 from the circle of the tag
+    p.type({"DEMOSET", "17.5,20"});
+    CHECK(p.out.said("nothing there")); // 2.5 away
+    const auto live_insert = [](const core::GeometryStore& store) {
+        for (std::uint32_t i = 0; i < store.inserts().slot_count(); ++i) {
+            if (store.inserts().alive(i)) {
+                return store.inserts().data()[i];
+            }
+        }
+        return core::InsertData{};
+    };
+    core::GeometryStore s = p.now();
+    REQUIRE(s.inserts().live_count() == 1);
+    const core::InsertData in = live_insert(s);
+    CHECK((in.pos.x == 20.0 && in.pos.y == 20.0));
+    CHECK(std::abs(in.rotation - 1.5707963267948966) < 1e-9);
+    CHECK(s.insert_attribs(in)[0] == "9");
+    CHECK(s.insert_attribs(in)[1] == "steel"); // what was not given stays
+    p.type({"U"}); // one step
+    s = p.now();
+    CHECK(s.inserts().live_count() == 1);
+    CHECK(live_insert(s).pos.x == 10.0);
+
+    // On a locked layer it cannot be picked: as in the drawing.
+    p.type({"-LAYER", "Lock", "0", ""});
+    p.type({"DEMOSET", "15.5,20"});
+    CHECK(p.out.said("nothing there"));
+    p.type({"-LAYER", "Unlock", "0", ""});
+
+    // Another block: the values it has by tag stay, the layer too.
+    p.type({"DEMOSWAP", "15.5,20"});
+    s = p.now();
+    REQUIRE(s.inserts().live_count() == 2); // the tag, and the block the run placed
+    bool swapped = false;
+    for (std::uint32_t i = 0; i < s.inserts().slot_count(); ++i) {
+        if (s.inserts().alive(i) && s.block(s.inserts().data()[i].block)->name == "DEMOTAG_2" && s.inserts().data()[i].pos.x == 10.0) {
+            swapped = s.insert_attribs(s.inserts().data()[i]).at(0) == "1";
+        }
+    }
+    CHECK(swapped);
+    p.type({"U"});
+    CHECK(p.now().inserts().live_count() == 1);
+}
+
+TEST_CASE("A script sees what its own run has placed", "[modules]") {
+    Program p;
+    p.type({"DEMOTAG", "10,20"});
+    p.type({"DEMOSEE"});
+    CHECK(p.out.said("before 0"));
+    CHECK(p.out.said("after 1 at 5,6"));
+    CHECK(p.out.said("not in the drawing yet"));
+    CHECK(p.out.said("tags 0")); // what it erased is not listed any more
+    CHECK(p.now().inserts().live_count() == 1); // the new one only: the tag is gone
+    p.type({"U"});
+    CHECK(p.now().inserts().live_count() == 1);
 }
 
 TEST_CASE("A module cannot bring in a drawing that names other files", "[modules]") {

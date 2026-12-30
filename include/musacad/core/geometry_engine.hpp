@@ -123,6 +123,8 @@ public:
     /// The copy of the drawing BuildPlotSnapshotCommand::copy asked for, by the same rule. It is
     /// handed over: the engine doesn't keep a second drawing in memory.
     [[nodiscard]] std::shared_ptr<const GeometryStore> take_plot_copy() { return std::move(plot_copy_); }
+    /// The objects that were selected when the copy was taken (BuildPlotSnapshotCommand::selection).
+    [[nodiscard]] std::vector<EntityHandle> take_plot_selection() { return std::move(plot_selection_); }
     [[nodiscard]] std::uint64_t plot_snapshot_version() const noexcept {
         return plot_version_.load(std::memory_order_acquire);
     }
@@ -327,6 +329,7 @@ private:
     /// selection and by STRETCH's "was this object crossed by the window" decision, so
     /// the two can never disagree about what a crossing window caught.
     [[nodiscard]] bool entity_hits_rect(EntityHandle h, Vec2 mn, Vec2 mx, bool crossing) const;
+    [[nodiscard]] static bool hits_rect(const GeometryStore& store, EntityHandle h, Vec2 mn, Vec2 mx, bool crossing);
     /// The crossing windows on record are only meaningful for the selection they built.
     void note_selection_for_windows() { stretch_windows_sel_ = selection_; }
     void forget_stretch_windows() {
@@ -486,6 +489,23 @@ private:
     /// The area round `p` as HATCH's pick point and BOUNDARY find it: the outer loop, then
     /// the islands inside it; nothing when no closed boundary encloses `p`.
     std::optional<std::vector<std::vector<Vec2>>> boundary_loops(Vec2 p);
+    [[nodiscard]] static std::optional<std::vector<std::vector<Vec2>>> hatch_boundary_in(
+        const GeometryStore& store, const std::vector<EntityHandle>& pool, Vec2 p, double gap_tolerance);
+
+public:
+    /// The objects of the open space that a window (`crossing` false: wholly inside) or a
+    /// crossing box (touching) with corners `a` and `b` selects: not those on layers that are
+    /// off, frozen or locked, or hidden ones.
+    [[nodiscard]] static std::vector<EntityHandle> select_in_box(const GeometryStore& store, Vec2 a, Vec2 b, bool crossing);
+    /// Every live object of `store`, in every space.
+    [[nodiscard]] static std::vector<EntityHandle> live_objects(const GeometryStore& store) { return all_live_in(store); }
+    /// The outline HATCH finds around `p` among the objects of `store` that can be seen in its open space, and the closed polylines
+    /// and circles inside it as islands: the outer loop first. Ends of open objects closer than
+    /// `gap_tolerance` count as joined. Nothing when `p` is not inside a closed area.
+    [[nodiscard]] static std::optional<std::vector<std::vector<Vec2>>> hatch_boundary(const GeometryStore& store, Vec2 p,
+                                                                                       double gap_tolerance = 0.0);
+
+private:
     /// The layer of that name, any case.
     [[nodiscard]] std::optional<std::uint16_t> layer_named(std::string_view name) const;
     /// A new line's properties: the current ones, on the current layer and space.
@@ -921,6 +941,7 @@ private:
     bool pickstyle_group_ = true; ///< PICKSTYLE: pick a member -> select its group
     RenderSnapshot plot_snapshot_;          // fine-tolerance buffer for PLOT (geom-thread written)
     std::shared_ptr<const GeometryStore> plot_copy_; // what BuildPlotSnapshotCommand::copy took
+    std::vector<EntityHandle> plot_selection_;       // ... and what was selected then, when asked
     std::atomic<std::uint64_t> plot_version_{0};
     std::uint64_t geom_version_ = 0; // bumps only when geometry changes
 

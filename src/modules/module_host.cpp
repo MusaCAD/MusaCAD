@@ -29,6 +29,10 @@
 #include "musacad/command/coordinate.hpp"
 #include "musacad/core/dimension.hpp"
 #include "musacad/core/dynamic_block.hpp"
+#include "musacad/core/geometry_engine.hpp"
+#include "musacad/core/grips.hpp"
+#include "musacad/core/polyline_width.hpp"
+#include "musacad/core/units.hpp"
 #include "musacad/core/hatch_pattern.hpp"
 #include "musacad/core/io/document.hpp"
 #include "musacad/core/io/external_files.hpp"
@@ -54,7 +58,7 @@ constexpr std::size_t kLargestPreview = 20000; ///< points
 
 /// What a script waits for.
 struct Request {
-    enum class Kind : std::uint8_t { None, Point, Number, Text, Choice, Form };
+    enum class Kind : std::uint8_t { None, Point, Number, Text, Choice, Form, Objects };
     Kind kind = Kind::None;
     std::string prompt;
     std::optional<core::Vec2> from;
@@ -66,6 +70,7 @@ struct Request {
     std::vector<command::FormField> fields; ///< Form; the prompt is its title
     int draw = LUA_NOREF;                   ///< Form: the function that draws its preview
     int remake = LUA_NOREF;                 ///< Form: the function that gives the fields for its values
+    std::vector<std::string> kinds;         ///< Objects: the kinds of object wanted; all when none
 };
 
 /// What the user gave; all empty for nothing.
@@ -75,6 +80,7 @@ struct Answer {
     std::optional<double> number;
     std::optional<std::string> text;
     std::optional<std::vector<command::FormField>> fields;
+    std::optional<std::vector<core::EntityHandle>> objects;
 };
 
 /// One command of a module at work: its thread of the script, and what passes to and fro.
@@ -86,6 +92,7 @@ struct Run {
     Answer answer;
     /// What the run changes. It is sent when the script has ended well, all of it or nothing.
     core::ModuleEditCommand edit;
+    bool took_selection = false; ///< the objects selected before the command have been given to it
 };
 
 /// A module's scripts, once one of its commands has been started.
@@ -437,7 +444,76 @@ int host_place(lua_State* L) {
     return 0;
 }
 
-/// The open drawing as it is now, in a copy of its own.
+/// Puts what a run has placed into a copy of the drawing, to be read: the objects at their places, on
+/// the layers they will be on, in the open space. What the drawing's own sizes and scales would change
+/// in them is not done, and objects inside blocks keep the layers of the module's own drawing.
+void add_placed(mc_doc& to, const core::PasteDocumentCommand& paste) {
+    core::io::Document document;
+    if (!core::io::parse_native(paste.native_text, document).ok) {
+        return;
+    }
+    core::GeometryStore source;
+    core::io::populate_store(source, document);
+    core::GeometryStore& target = to.store;
+    std::map<std::uint16_t, std::uint16_t> layers;
+    std::map<std::uint16_t, std::uint16_t> blocks;
+    const auto layer_of = [&](std::uint16_t i) -> std::uint16_t {
+        if (i == 0 || i >= source.layers().size()) {
+            return target.current_layer(); // the module's layer 0 is the current one
+        }
+        const auto [at, added] = layers.try_emplace(i, 0);
+        if (added) {
+            at->second = target.add_layer(source.layers()[i]);
+        }
+        return at->second;
+    };
+    std::function<std::uint16_t(std::uint16_t, int)> block_of = [&](std::uint16_t i, int depth) -> std::uint16_t {
+        const core::BlockDef* def = source.block(i);
+        if (def == nullptr || depth > 16) {
+            return 0;
+        }
+        const auto found = blocks.find(i);
+        if (found != blocks.end()) {
+            return found->second;
+        }
+        core::BlockDef copy = *def;
+        for (core::BlockInsert& in : copy.content.inserts) {
+            in.block = block_of(in.block, depth + 1);
+        }
+        return blocks[i] = target.add_block(copy);
+    };
+    core::EntityProps fallback;
+    fallback.layer = target.current_layer();
+    fallback.set_space(target.active_space());
+    for (const core::EntityHandle h : core::GeometryEngine::live_objects(source)) {
+        core::Command command = core::capture_entity(source, h);
+        core::translate_command(command, paste.at);
+        std::visit(
+            [&](auto& c) {
+                using T = std::decay_t<decltype(c)>;
+                if constexpr (requires { c.props; }) {
+                    if (c.props) {
+                        c.props->layer = layer_of(c.props->layer);
+                        c.props->set_space(target.active_space());
+                    }
+                }
+                if constexpr (std::is_same_v<T, core::AddInsertCommand>) {
+                    c.block = block_of(c.block, 0);
+                }
+                if constexpr (std::is_same_v<T, core::AddDimensionCommand>) {
+                    c.style = target.current_dimstyle();
+                }
+            },
+            command);
+        const core::EntityHandle made = core::add_command_to_store(target, command, fallback);
+        if (!made.is_null()) {
+            to.placed.push_back(made);
+        }
+    }
+    to.order_known = false;
+}
+
+/// The open drawing as it is now, in a copy of its own, with what the run has placed and erased.
 int host_current(lua_State* L) {
     must_declare(L, Module::of(L).info().can.read, "read");
     Run& run = run_of(L);
@@ -447,7 +523,16 @@ int host_current(lua_State* L) {
         const std::shared_ptr<const core::GeometryStore> copy =
             run.ctx->view() != nullptr ? run.ctx->view()->drawing_copy(document) : nullptr;
         if (copy != nullptr) {
-            doc_at(L, -1)->store = *copy;
+            mc_doc& made = *doc_at(L, -1);
+            made.store = *copy;
+            for (const core::EntityHandle h : run.edit.erase) {
+                if (made.store.is_valid(h)) {
+                    made.store.remove(h);
+                }
+            }
+            for (const core::PasteDocumentCommand& paste : run.edit.place) {
+                add_placed(made, paste);
+            }
             run.edit.document = document;
             Module::of(L).start_clock(L); // the wait was not the script's
             return 1;
@@ -465,6 +550,9 @@ int host_erase(lua_State* L) {
     const core::EntityHandle h = mc_handle_of(argument<mc_entity>(L, 2));
     if (h.is_null() || !d->store.is_valid(h)) {
         return luaL_error(L, "there is no such object");
+    }
+    if (std::find(d->placed.begin(), d->placed.end(), h) != d->placed.end()) {
+        return luaL_error(L, "the object was placed by this command: it is not in the drawing yet");
     }
     run_of(L).edit.erase.push_back(h);
     return 0;
@@ -701,13 +789,42 @@ const char* kind_name(core::EntityKind k) {
     }
 }
 
+/// The name of a kind of object for scripts, a ray and a construction line apart.
+const char* kind_name_of(const core::GeometryStore& s, core::EntityHandle h) {
+    if (h.kind == core::EntityKind::Xline) {
+        const core::XlineData* x = s.xline(h);
+        return x != nullptr && x->ray ? "ray" : "xline";
+    }
+    return kind_name(h.kind);
+}
+
+/// The names of the kinds of object a script can ask for.
+constexpr const char* kKindNames[] = {"point", "line", "circle", "arc", "ellipse", "polyline", "text", "dimension", "block", "xline", "ray", "other"};
+
+/// The names of a justification, in the order of kAlignKinds: TEXT's own, and the nine of its
+/// Top, Middle and Bottom.
+constexpr const char* kAligns[] = {"left", "center", "right", "middle", "tl", "tc", "tr", "ml", "mc", "mr", "bl", "bc", "br", nullptr};
+constexpr core::text::TextJustify kAlignKinds[] = {
+    core::text::TextJustify::Left,      core::text::TextJustify::Center,       core::text::TextJustify::Right,
+    core::text::TextJustify::Middle,    core::text::TextJustify::TopLeft,      core::text::TextJustify::TopCenter,
+    core::text::TextJustify::TopRight,  core::text::TextJustify::MiddleLeft,   core::text::TextJustify::MiddleCenter,
+    core::text::TextJustify::MiddleRight, core::text::TextJustify::BottomLeft, core::text::TextJustify::BottomCenter,
+    core::text::TextJustify::BottomRight};
+
 /// What an object is made of, as a table; `kind` says which of the fields there are.
 int host_geometry(lua_State* L) {
     const core::GeometryStore& s = doc_at(L, 1)->store;
     const core::EntityHandle h = entity_at(L, 2);
     lua_newtable(L);
-    set_text(L, "kind", kind_name(h.kind));
+    set_text(L, "kind", kind_name_of(s, h));
     switch (h.kind) {
+    case core::EntityKind::Xline: {
+        const core::XlineData& x = *s.xline(h);
+        set_point(L, "base", x.base);
+        set_point(L, "direction", x.dir);
+        set_number(L, "angle", std::atan2(x.dir.y, x.dir.x));
+        break;
+    }
     case core::EntityKind::Point: set_point(L, "position", s.point(h)->p); break;
     case core::EntityKind::Line:
         set_point(L, "a", s.line(h)->a);
@@ -761,6 +878,8 @@ int host_geometry(lua_State* L) {
             set_point(L, "position", t.pos);
             set_number(L, "height", t.height);
             set_number(L, "angle", t.rotation);
+            const auto* named = std::find(std::begin(kAlignKinds), std::end(kAlignKinds), static_cast<core::text::TextJustify>(t.justify));
+            set_text(L, "align", named != std::end(kAlignKinds) ? kAligns[named - std::begin(kAlignKinds)] : "left");
         } else {
             const core::MTextBlock& t = s.mtext(h)->text;
             set_point(L, "position", t.pos);
@@ -784,6 +903,10 @@ int host_geometry(lua_State* L) {
         set_text(L, "tolerance", kTolerances[static_cast<std::size_t>(d.tol.mode)]);
         set_number(L, "upper", d.tol.upper);
         set_number(L, "lower", d.tol.lower);
+        if (d.type == core::DimType::Ordinate) { // a is the feature and b the end of the leader
+            set_text(L, "axis", d.aux < 0.5 ? "x" : "y");
+            set_point(L, "origin", d.origin);
+        }
         break;
     }
     case core::EntityKind::Insert: set_point(L, "position", s.insert(h)->pos); break;
@@ -792,54 +915,84 @@ int host_geometry(lua_State* L) {
     return 1;
 }
 
-/// The object nearest to a point in the open space, of the kinds in the table at 4 when there is
-/// one, and how far it is. Nothing when there is none.
-int host_nearest(lua_State* L) {
-    const core::GeometryStore& s = doc_at(L, 1)->store;
-    const core::Vec2 at{luaL_checknumber(L, 2), luaL_checknumber(L, 3)};
-    std::uint32_t wanted = 0;
-    if (!lua_isnoneornil(L, 4)) {
-        luaL_checktype(L, 4, LUA_TTABLE);
-        const lua_Unsigned n = lua_rawlen(L, 4);
-        for (lua_Unsigned k = 1; k <= n; ++k) {
-            lua_rawgeti(L, 4, static_cast<lua_Integer>(k));
-            const std::string_view name = luaL_checkstring(L, -1);
-            std::uint32_t found = 0;
-            for (int kind = 0; kind <= static_cast<int>(core::EntityKind::MLine); ++kind) {
-                found |= name == kind_name(static_cast<core::EntityKind>(kind)) ? 1U << kind : 0U;
-            }
-            luaL_argcheck(L, found != 0, 4, "there is no such kind of object");
-            wanted |= found;
-            lua_pop(L, 1);
-        }
+/// The names of kinds at `i`, checked; none for nothing given.
+std::vector<std::string> kinds_at(lua_State* L, int i) {
+    std::vector<std::string> wanted;
+    if (lua_isnoneornil(L, i)) {
+        return wanted;
     }
+    luaL_checktype(L, i, LUA_TTABLE);
+    const lua_Unsigned n = lua_rawlen(L, i);
+    for (lua_Unsigned k = 1; k <= n; ++k) {
+        lua_rawgeti(L, i, static_cast<lua_Integer>(k));
+        std::string name = luaL_checkstring(L, -1);
+        if (name == "insert") {
+            name = "block"; // as the program calls it
+        }
+        luaL_argcheck(L, std::find(std::begin(kKindNames), std::end(kKindNames), name) != std::end(kKindNames), i,
+                      "there is no such kind of object");
+        wanted.push_back(std::move(name));
+        lua_pop(L, 1);
+    }
+    return wanted;
+}
+
+/// The object nearest to `at` in the open space, of the `wanted` kinds when there are any, and how
+/// far it is. With a `reach` it is the pick box's: only an object within it, on a layer that is
+/// not locked, and a wide polyline picked by its band, as a click in the drawing picks.
+std::optional<std::pair<core::EntityHandle, double>> nearest_to(const core::GeometryStore& s, core::Vec2 at,
+                                                                const std::vector<std::string>& wanted,
+                                                                std::optional<double> reach) {
     const core::NativeKernel2D kernel;
     core::EntityHandle best = core::EntityHandle::null();
     double nearest = 0.0;
-    const size_t count = mc_count(doc_at(L, 1));
-    for (size_t i = 0; i < count; ++i) {
-        const core::EntityHandle h = mc_handle_of(mc_entity_at(doc_at(L, 1), i));
-        if (wanted != 0 && (wanted >> static_cast<unsigned>(h.kind) & 1U) == 0) {
+    for (const core::EntityHandle h : core::GeometryEngine::live_objects(s)) {
+        if (!wanted.empty() && std::find(wanted.begin(), wanted.end(), kind_name_of(s, h)) == wanted.end()) {
             continue;
         }
         const core::EntityProps* p = s.props(h);
         const core::Layer* layer = p != nullptr ? s.layer(p->layer) : nullptr;
         core::Vec2 on;
         if (layer == nullptr || !layer->on || layer->frozen || p->hidden() || p->space() != s.active_space() ||
-            !kernel.closest_point(s, h, at, on)) {
+            (reach && layer->locked) || !kernel.closest_point(s, h, at, on)) {
             continue;
         }
-        const double d = core::length(on - at);
+        double d = core::length(on - at);
+        if (reach && h.kind == core::EntityKind::Polyline) {
+            const core::PolylineData* line = s.polyline(h);
+            d = std::max(0.0, d - core::pline::max_width(s.widths_of(*line)) * 0.5);
+        }
+        if (reach && d > *reach) {
+            continue;
+        }
         if (best.is_null() || d < nearest) {
             best = h;
             nearest = d;
         }
     }
     if (best.is_null()) {
+        return std::nullopt;
+    }
+    return std::pair{best, nearest};
+}
+
+/// The object nearest to a point in the open space, of the kinds in the table at 4 when there is
+/// one, and how far it is; with a reach at 5, only one within it, as the pick box has it. Nothing
+/// when there is none.
+int host_nearest(lua_State* L) {
+    const core::GeometryStore& s = doc_at(L, 1)->store;
+    const core::Vec2 at{luaL_checknumber(L, 2), luaL_checknumber(L, 3)};
+    const std::vector<std::string> wanted = kinds_at(L, 4);
+    std::optional<double> reach;
+    if (!lua_isnoneornil(L, 5)) {
+        reach = luaL_checknumber(L, 5);
+    }
+    const auto found = nearest_to(s, at, wanted, reach);
+    if (!found) {
         return 0;
     }
-    lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(best)));
-    lua_pushnumber(L, nearest);
+    lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(found->first)));
+    lua_pushnumber(L, found->second);
     return 2;
 }
 
@@ -924,6 +1077,9 @@ int host_set_dimension(lua_State* L) {
     if (h.kind != core::EntityKind::Dimension) {
         return luaL_error(L, "the object is not a dimension");
     }
+    if (std::find(doc_at(L, 1)->placed.begin(), doc_at(L, 1)->placed.end(), h) != doc_at(L, 1)->placed.end()) {
+        return luaL_error(L, "the object was placed by this command: it is not in the drawing yet");
+    }
     core::ModuleEditCommand::Dimension change;
     change.handle = h;
     if (!lua_isnoneornil(L, 3)) {
@@ -957,6 +1113,195 @@ int host_set_lineweight(lua_State* L) {
     p.set_lineweight_by_layer(false);
     p.lineweight = static_cast<std::uint8_t>(std::lround(mm * 100.0));
     d->store.set_props(h, p);
+    return 0;
+}
+
+/// A text, with how it is justified: TEXT's own left, center, right and middle, and its nine of top,
+/// middle and bottom (tl, tc, tr, ml, mc, mr, bl, bc, br).
+int host_add_text(lua_State* L) {
+    mc_doc* d = doc_at(L, 1);
+    const core::Vec2 at{luaL_checknumber(L, 2), luaL_checknumber(L, 3)};
+    const double height = luaL_checknumber(L, 4);
+    const double angle = luaL_checknumber(L, 5);
+    const char* text = luaL_checkstring(L, 6);
+    const auto align = kAlignKinds[luaL_checkoption(L, 7, "left", kAligns)];
+    luaL_argcheck(L, std::isfinite(at.x) && std::isfinite(at.y) && std::isfinite(angle), 2, "a point is needed");
+    luaL_argcheck(L, height > 0.0 && std::isfinite(height), 4, "a text needs a height");
+    luaL_argcheck(L, *text != '\0', 6, "a text needs characters");
+    core::EntityProps props;
+    props.layer = d->store.current_layer();
+    const core::EntityHandle h = d->store.add_text(at, height, angle, static_cast<std::uint8_t>(align), text, props, 0, d->store.current_text_style());
+    d->order_known = false;
+    lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
+    return 1;
+}
+
+/// A construction line (both ways) or a ray (one way), from a point along a direction.
+int host_add_xline(lua_State* L) {
+    mc_doc* d = doc_at(L, 1);
+    const bool ray = lua_toboolean(L, 2) != 0;
+    const core::Vec2 base{luaL_checknumber(L, 3), luaL_checknumber(L, 4)};
+    core::Vec2 dir{luaL_checknumber(L, 5), luaL_checknumber(L, 6)};
+    const double n = core::length(dir);
+    luaL_argcheck(L, std::isfinite(base.x) && std::isfinite(base.y) && std::isfinite(n), 3, "a point is needed");
+    luaL_argcheck(L, n > 0.0, 5, "the second point is the first again: there is no direction");
+    dir = dir * (1.0 / n);
+    core::EntityProps props;
+    props.layer = d->store.current_layer();
+    const core::EntityHandle h = d->store.add_xline(base, dir, ray, props);
+    d->order_known = false;
+    lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
+    return 1;
+}
+
+/// An ordinate dimension: the feature's x or y from an origin, on a leader to a point.
+int host_add_ordinate(lua_State* L) {
+    mc_doc* d = doc_at(L, 1);
+    double n[6];
+    for (int i = 0; i < 6; ++i) {
+        n[i] = luaL_checknumber(L, 2 + i); // feature, end of the leader, origin
+        luaL_argcheck(L, std::isfinite(n[i]), 2 + i, "a point is needed");
+    }
+    static const char* const axes[] = {"x", "y", "auto", nullptr};
+    const int axis = luaL_checkoption(L, 8, "auto", axes);
+    const char* text = luaL_checkstring(L, 9);
+    const core::DimTolerance tolerance = tolerance_at(L, 10);
+    const core::Vec2 feature{n[0], n[1]};
+    const core::Vec2 end{n[2], n[3]};
+    luaL_argcheck(L, core::length(end - feature) > 0.0, 4, "the leader needs to end away from the feature");
+    // As DIMORDINATE chooses: a leader that goes more up than across measures x.
+    const double datum = axis == 2 ? (std::abs(end.y - feature.y) >= std::abs(end.x - feature.x) ? 0.0 : 1.0) : static_cast<double>(axis);
+    core::EntityProps props;
+    props.layer = d->store.current_layer();
+    const core::EntityHandle h = d->store.add_dimension(core::DimType::Ordinate, feature, end, end, d->store.current_dimstyle(), props, {}, {}, {}, tolerance, text);
+    (void)d->store.set_dim_aux(h, datum);
+    (void)d->store.set_dim_origin(h, {n[4], n[5]});
+    d->order_known = false;
+    lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
+    return 1;
+}
+
+/// A copy of the open drawing as it is now, or an error in the script.
+std::shared_ptr<const core::GeometryStore> open_copy(lua_State* L, Run& run) {
+    std::uint64_t document = 0;
+    std::shared_ptr<const core::GeometryStore> copy = run.ctx->view() != nullptr ? run.ctx->view()->drawing_copy(document) : nullptr;
+    if (copy == nullptr) {
+        luaL_error(L, "the drawing could not be read");
+    }
+    run.edit.document = document;
+    Module::of(L).start_clock(L); // the wait was not the script's
+    return copy;
+}
+
+/// A hatch of the area round a point, found as HATCH's pick point finds it in the open drawing.
+/// Nothing when no closed area is round the point.
+int host_add_hatch_at(lua_State* L) {
+    must_declare(L, Module::of(L).info().can.read, "read"); // it looks at the open drawing
+    mc_doc* d = doc_at(L, 1);
+    const core::Vec2 at{luaL_checknumber(L, 2), luaL_checknumber(L, 3)};
+    std::string pattern = luaL_checkstring(L, 4);
+    std::transform(pattern.begin(), pattern.end(), pattern.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    const double scale = luaL_checknumber(L, 5);
+    const double angle = luaL_checknumber(L, 6);
+    const double gap = luaL_checknumber(L, 7);
+    const auto& known = core::hatch::builtin_pattern_names();
+    luaL_argcheck(L, std::isfinite(at.x) && std::isfinite(at.y), 2, "a point is needed");
+    luaL_argcheck(L, pattern == "SOLID" || std::find(known.begin(), known.end(), pattern) != known.end(), 4, "there is no such pattern");
+    luaL_argcheck(L, scale > 0.0 && std::isfinite(scale) && std::isfinite(angle), 5, "the scale must be more than 0");
+    luaL_argcheck(L, gap >= 0.0 && std::isfinite(gap), 7, "the gap cannot be less than 0");
+    const std::shared_ptr<const core::GeometryStore> copy = open_copy(L, run_of(L));
+    const auto loops = core::GeometryEngine::hatch_boundary(*copy, at, gap);
+    if (!loops) {
+        return 0;
+    }
+    core::EntityProps props;
+    props.layer = d->store.current_layer();
+    const core::EntityHandle h = d->store.add_hatch(*loops, pattern, scale, angle, {}, props);
+    (void)d->store.set_hatch_iso(h, true); // patterns in millimetres
+    d->order_known = false;
+    lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
+    return 1;
+}
+
+/// How the drawing measures: its units.
+int host_units(lua_State* L) {
+    const core::DrawingUnits& u = doc_at(L, 1)->store.units();
+    lua_newtable(L);
+    set_number(L, "insunits", u.insunits);
+    set_text(L, "unit", core::units::insunits_name(u.insunits));
+    set_number(L, "lunits", static_cast<double>(u.linear));
+    set_number(L, "luprec", u.linear_precision);
+    set_number(L, "aunits", static_cast<double>(u.angular));
+    set_number(L, "auprec", u.angular_precision);
+    lua_pushboolean(L, u.measurement == 1 ? 1 : 0);
+    lua_setfield(L, -2, "metric");
+    return 1;
+}
+
+/// What the current dimension style gives a dimension, and the annotation scale.
+int host_dimension_style(lua_State* L) {
+    const core::GeometryStore& s = doc_at(L, 1)->store;
+    const core::DimStyle* style = s.dimstyle(s.current_dimstyle());
+    if (style == nullptr) {
+        return luaL_error(L, "the drawing has no dimension style");
+    }
+    lua_newtable(L);
+    set_text(L, "name", style->name);
+    set_number(L, "text_height", style->text_height);
+    set_number(L, "arrow_size", style->arrow_size);
+    set_number(L, "precision", style->precision);
+    set_number(L, "scale", 1.0); // the sizes are in drawing units already: there is no DIMSCALE on top of them
+    set_text(L, "annotation_scale", s.annotation_scale());
+    set_number(L, "annotation_factor", s.annotation_factor());
+    return 1;
+}
+
+/// A block reference of the open drawing gets another place, size, block or attribute values
+/// when the run has ended. From 3: x, y, angle, scale x, scale y, block, attribute values.
+int host_set_reference(lua_State* L) {
+    must_declare(L, Module::of(L).info().can.draw, "draw");
+    must_declare(L, Module::of(L).info().can.erase, "erase"); // it takes the place of what was there
+    const core::EntityHandle h = entity_at(L, 2);
+    if (h.kind != core::EntityKind::Insert) {
+        return luaL_error(L, "the object is not a block reference");
+    }
+    if (std::find(doc_at(L, 1)->placed.begin(), doc_at(L, 1)->placed.end(), h) != doc_at(L, 1)->placed.end()) {
+        return luaL_error(L, "the object was placed by this command: it is not in the drawing yet");
+    }
+    core::ModuleEditCommand::Reference r;
+    r.handle = h;
+    const auto number = [&](int i, const char* what) -> std::optional<double> {
+        if (lua_isnoneornil(L, i)) {
+            return std::nullopt;
+        }
+        const double v = luaL_checknumber(L, i);
+        luaL_argcheck(L, std::isfinite(v), i, what);
+        return v;
+    };
+    const std::optional<double> x = number(3, "a point is needed");
+    const std::optional<double> y = number(4, "a point is needed");
+    if (x && y) {
+        r.position = core::Vec2{*x, *y};
+    }
+    r.rotation = number(5, "an angle is needed");
+    r.scale_x = number(6, "a scale is needed");
+    r.scale_y = number(7, "a scale is needed");
+    luaL_argcheck(L, (!r.scale_x || *r.scale_x != 0.0) && (!r.scale_y || *r.scale_y != 0.0), 6, "a scale cannot be 0");
+    if (!lua_isnoneornil(L, 8)) {
+        r.block = luaL_checkstring(L, 8);
+    }
+    if (!lua_isnoneornil(L, 9)) {
+        luaL_checktype(L, 9, LUA_TTABLE);
+        lua_pushnil(L);
+        while (lua_next(L, 9) != 0) {
+            if (lua_type(L, -2) != LUA_TSTRING) {
+                return luaL_error(L, "the attributes are given by their tags, as {TAG = \"value\"}");
+            }
+            r.attributes.emplace_back(luaL_checkstring(L, -2), luaL_checkstring(L, -1));
+            lua_pop(L, 1);
+        }
+    }
+    run_of(L).edit.references.push_back(std::move(r));
     return 0;
 }
 
@@ -1097,12 +1442,21 @@ int answered(lua_State* L, int /*status*/, lua_KContext /*context*/) {
         push_values(L, *a.fields);
         return 1;
     }
+    if (a.objects) {
+        lua_createtable(L, static_cast<int>(a.objects->size()), 0);
+        lua_Integer n = 0;
+        for (const core::EntityHandle h : *a.objects) {
+            lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
+            lua_rawseti(L, -2, ++n);
+        }
+        return 1;
+    }
     lua_pushnil(L);
     return 1;
 }
 
 int host_ask(lua_State* L) {
-    static const char* const kinds[] = {"point", "number", "text", "choice", "form", nullptr};
+    static const char* const kinds[] = {"point", "number", "text", "choice", "form", "objects", nullptr};
     const int kind = luaL_checkoption(L, 1, nullptr, kinds);
     Request r;
     r.kind = static_cast<Request::Kind>(kind + 1);
@@ -1161,6 +1515,36 @@ int host_ask(lua_State* L) {
             r.remake = luaL_ref(L, LUA_REGISTRYINDEX);
         }
         break;
+    case Request::Kind::Objects: {
+        r.kinds = kinds_at(L, 3);
+        Run& run = run_of(L);
+        must_declare(L, Module::of(L).info().can.read, "read");
+        // What was selected before the command is what it works on, and asks nothing, once.
+        if (!run.took_selection && run.ctx->has_selection() && run.ctx->view() != nullptr) {
+            run.took_selection = true;
+            std::uint64_t document = 0;
+            std::vector<core::EntityHandle> selected;
+            const std::shared_ptr<const core::GeometryStore> copy = run.ctx->view()->drawing_copy(document, &selected);
+            if (copy != nullptr) {
+                std::erase_if(selected, [&](core::EntityHandle h) {
+                    return !copy->is_valid(h) ||
+                           (!r.kinds.empty() && std::find(r.kinds.begin(), r.kinds.end(), kind_name_of(*copy, h)) == r.kinds.end());
+                });
+                if (!selected.empty()) {
+                    run.edit.document = document;
+                    Module::of(L).start_clock(L); // the wait was not the script's
+                    lua_createtable(L, static_cast<int>(selected.size()), 0);
+                    lua_Integer n = 0;
+                    for (const core::EntityHandle h : selected) {
+                        lua_pushinteger(L, static_cast<lua_Integer>(mc_entity_of(h)));
+                        lua_rawseti(L, -2, ++n);
+                    }
+                    return 1;
+                }
+            }
+        }
+        break;
+    }
     case Request::Kind::None: break;
     }
     run_of(L).request = std::move(r);
@@ -1173,6 +1557,8 @@ constexpr luaL_Reg kHost[] = {
     {"reference", host_reference}, {"block_counts", host_block_counts}, {"block_name", host_block_name}, {"space", host_space}, {"add_attribute", host_add_attribute},
     {"geometry", host_geometry}, {"nearest", host_nearest}, {"add_hatch", host_add_hatch}, {"add_dimension", host_add_dimension},
     {"set_dimension", host_set_dimension}, {"set_lineweight", host_set_lineweight}, {"lineweight", host_lineweight},
+    {"add_text", host_add_text}, {"add_xline", host_add_xline}, {"add_ordinate", host_add_ordinate}, {"add_hatch_at", host_add_hatch_at},
+    {"units", host_units}, {"dimension_style", host_dimension_style}, {"set_reference", host_set_reference},
     {nullptr, nullptr},
 };
 
@@ -1548,7 +1934,7 @@ private:
             fail(ctx, error);
         } else if (step == Module::Step::Ended) {
             done_ = true;
-            if (!run_.edit.place.empty() || !run_.edit.erase.empty() || !run_.edit.dimensions.empty()) {
+            if (!run_.edit.place.empty() || !run_.edit.erase.empty() || !run_.edit.dimensions.empty() || !run_.edit.references.empty()) {
                 run_.edit.group = ctx.group_id();
                 ctx.submit(std::move(run_.edit));
             }
@@ -1556,10 +1942,53 @@ private:
             prompt(ctx);
         }
     }
+    /// Selecting objects: a click on one takes it, and two corners take what a window (to the right)
+    /// or a crossing (to the left) catches. W and C choose; Enter ends.
+    void ask_objects(command::CommandContext& ctx) {
+        const char* what = selecting_ == Selecting::Corner ? (crossing_ ? " crossing: specify first corner" : " window: specify first corner")
+                           : selecting_ == Selecting::Opposite ? ": specify opposite corner"
+                                                               : " [Window/Crossing]";
+        ctx.set_prompt(run_.request.prompt + what + ": ");
+        if (selecting_ == Selecting::Opposite) {
+            ctx.set_preview({command::PreviewKind::Rectangle, {corner_}});
+        } else {
+            ctx.clear_preview();
+        }
+    }
+    /// A copy of the open drawing, or none with why said.
+    std::shared_ptr<const core::GeometryStore> open_copy(command::CommandContext& ctx) {
+        std::uint64_t document = 0;
+        std::shared_ptr<const core::GeometryStore> copy = ctx.view() != nullptr ? ctx.view()->drawing_copy(document) : nullptr;
+        if (copy == nullptr) {
+            ctx.echo("The drawing could not be read.");
+        } else {
+            run_.edit.document = document;
+        }
+        return copy;
+    }
+    void take(command::CommandContext& ctx, const core::GeometryStore& drawing, const std::vector<core::EntityHandle>& found) {
+        const std::vector<std::string>& kinds = run_.request.kinds;
+        std::size_t added = 0;
+        for (const core::EntityHandle h : found) {
+            if ((!kinds.empty() && std::find(kinds.begin(), kinds.end(), kind_name_of(drawing, h)) == kinds.end()) ||
+                std::find(picked_.begin(), picked_.end(), h) != picked_.end()) {
+                continue;
+            }
+            picked_.push_back(h);
+            ++added;
+        }
+        ctx.echo(std::to_string(added) + " found, " + std::to_string(picked_.size()) + " total.");
+    }
     void prompt(command::CommandContext& ctx) {
         const Request& r = run_.request;
         if (r.kind == Request::Kind::Form) {
             ask_form(ctx);
+            return;
+        }
+        if (r.kind == Request::Kind::Objects) {
+            selecting_ = Selecting::Objects;
+            picked_.clear();
+            ask_objects(ctx);
             return;
         }
         std::string line = r.prompt;
@@ -1593,6 +2022,12 @@ private:
     std::string name_;
     Run run_;
     std::size_t field_ = 0; ///< of a form asked at the command line
+    enum class Selecting : std::uint8_t { Objects, Corner, Opposite };
+    Selecting selecting_ = Selecting::Objects;
+    bool crossing_ = false;  ///< the box is a crossing one: by W or C, or by going to the left
+    bool automatic_ = false; ///< ... and which it is depends on the way the second corner lies
+    core::Vec2 corner_{};
+    std::vector<core::EntityHandle> picked_;
     bool done_ = false;
 };
 
@@ -1700,6 +2135,57 @@ void ModuleCommand::input(command::CommandContext& ctx, const std::string& text)
         }
         ask_field(ctx);
         return;
+    case Request::Kind::Objects: {
+        if (typed.empty()) { // Enter ends: what was taken, or nothing
+            ctx.clear_preview();
+            if (!picked_.empty()) {
+                answer.objects = picked_;
+            }
+            break;
+        }
+        const std::string word = [&] {
+            std::string u = typed;
+            std::transform(u.begin(), u.end(), u.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+            return u;
+        }();
+        if (selecting_ == Selecting::Objects && (word == "W" || word == "WINDOW" || word == "C" || word == "CROSSING")) {
+            selecting_ = Selecting::Corner;
+            crossing_ = word[0] == 'C';
+            automatic_ = false;
+            ask_objects(ctx);
+            return;
+        }
+        const std::optional<core::Vec2> p = command::read_point_input(ctx, text);
+        if (!p) {
+            return; // asked again
+        }
+        ctx.set_last_point(*p);
+        const std::shared_ptr<const core::GeometryStore> copy = open_copy(ctx);
+        if (copy == nullptr) {
+            return;
+        }
+        if (selecting_ == Selecting::Objects) {
+            const double reach = ctx.pick_radius();
+            if (reach > 0.0) {
+                if (const auto hit = nearest_to(*copy, *p, run_.request.kinds, reach)) {
+                    take(ctx, *copy, {hit->first});
+                    ask_objects(ctx);
+                    return;
+                }
+            }
+            selecting_ = Selecting::Opposite; // nothing there: a box begins
+            automatic_ = true;
+            corner_ = *p;
+        } else if (selecting_ == Selecting::Corner) {
+            selecting_ = Selecting::Opposite;
+            corner_ = *p;
+        } else {
+            take(ctx, *copy, core::GeometryEngine::select_in_box(*copy, corner_, *p, automatic_ ? p->x < corner_.x : crossing_));
+            selecting_ = Selecting::Objects;
+        }
+        ask_objects(ctx);
+        return;
+    }
     case Request::Kind::None: return;
     }
     go_on(ctx, std::move(answer));

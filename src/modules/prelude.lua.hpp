@@ -164,10 +164,49 @@ function Drawing:ellipse(c, major, ratio, from, to)
     local mx, my = xy(major)
     return entity(self, mc.add_ellipse(self.doc, x, y, mx, my, ratio, from or 0, to or 2 * math.pi))
 end
+--- The text's align is left, center, right or middle as TEXT's Justify has them, or tl, tc, tr,
+--- ml, mc, mr, bl, bc, br: the point is then that of the text's box.
 function Drawing:text(p, s, options)
     options = options or {}
     local x, y = xy(p)
-    return entity(self, mc.add_text(self.doc, x, y, options.height or 2.5, options.angle or 0, tostring(s)))
+    return entity(self, host.add_text(self.doc, x, y, options.height or 2.5, options.angle or 0, tostring(s), options.align or "left"))
+end
+--- Used by what only a drawing of its own can have: the open drawing cannot be changed so.
+local function closed(d, level)
+    if open[d.doc] then error("the open drawing cannot be changed this way: use cad.place and cad.erase", level + 1) end
+end
+local function through(self, ray, base, to)
+    closed(self, 2)
+    local x, y = xy(base)
+    local dx, dy
+    if type(to) == "number" then dx, dy = math.cos(to), math.sin(to) else dx, dy = xy(to) dx, dy = dx - x, dy - y end
+    return entity(self, host.add_xline(self.doc, ray, x, y, dx, dy))
+end
+--- A construction line through a point, along an angle (in radians) or through a second point.
+function Drawing:xline(base, to) return through(self, false, base, to) end
+--- A ray from a point, along an angle or through a second point.
+function Drawing:ray(base, to) return through(self, true, base, to) end
+--- An ordinate dimension: the x or y of the feature from an origin, on a leader to a point. The axis
+--- is "x" or "y"; when it is not given, a leader going more up than across measures x. The origin
+--- is {0, 0} unless given, and moves with the drawing when it is placed.
+function Drawing:ordinate_dimension(feature, leader_end, options)
+    closed(self, 2)
+    options = options or {}
+    local fx, fy = xy(feature)
+    local ex, ey = xy(leader_end)
+    local ox, oy = 0, 0
+    if options.origin then ox, oy = xy(options.origin) end
+    return entity(self, host.add_ordinate(self.doc, fx, fy, ex, ey, ox, oy, options.axis or "auto", options.text or "",
+                                          options.tolerance or "none", options.upper, options.lower))
+end
+--- A hatch of the area round a point, found as HATCH's pick point finds it in the open drawing: nothing
+--- when no closed area is round it. It is in the coordinates of the open drawing, so place the drawing at 0, 0.
+function Drawing:hatch_at(p, options)
+    closed(self, 2)
+    options = options or {}
+    local x, y = xy(p)
+    local id = host.add_hatch_at(self.doc, x, y, options.pattern or "ANSI31", options.scale or 1, options.angle or 0, options.gap or 0)
+    if id then return entity(self, id) end
 end
 local function dimension(self, kind, a, b, line, options)
     if open[self.doc] then error("the open drawing cannot be changed this way: use cad.place and cad.erase", 3) end
@@ -189,6 +228,11 @@ function Drawing:hatch(outline, options)
     if getmetatable(outline) == Entity then outline = {outline} end
     return entity(self, host.add_hatch(self.doc, ids(outline), options.pattern or "ANSI31", options.scale or 1, options.angle or 0))
 end
+--- How the drawing measures: insunits and unit, lunits and luprec, aunits and auprec, metric.
+function Drawing:units() return host.units(self.doc) end
+--- What the current dimension style gives: name, text_height, arrow_size, precision, scale (always 1: there
+--- is no DIMSCALE on top of the sizes), and the annotation scale as annotation_scale and annotation_factor.
+function Drawing:dimension_style() return host.dimension_style(self.doc) end
 function Drawing:attribute(p, tag, value, options)
     options = options or {}
     local x, y = xy(p)
@@ -211,9 +255,14 @@ function Drawing:insert(name, p, options)
 end
 function Drawing:join(objects) return entity(self, mc.join(self.doc, ids(objects))) end
 function Drawing:group(name, objects) ok(mc.add_to_group(self.doc, name, ids(objects))) end
-function Drawing:objects()
+--- All the objects, or only those of one space: its name, or true for the one that is open.
+function Drawing:objects(space)
+    if space == true then space = host.space(self.doc) end
     local out = {}
-    for i = 1, mc.count(self.doc) do out[i] = entity(self, mc.entity_at(self.doc, i - 1)) end
+    for i = 1, mc.count(self.doc) do
+        local id = mc.entity_at(self.doc, i - 1)
+        if not space or host.space(self.doc, id) == space then out[#out + 1] = entity(self, id) end
+    end
     return out
 end
 --- The references to a block, or to every block whose name begins so: "BALLOON_*".
@@ -226,10 +275,11 @@ end
 --- The items of an array count too; the blocks inside other blocks do not.
 function Drawing:block_counts(space) return host.block_counts(self.doc, space) end
 --- The object of the open space nearest to a point, and how far it is; only of some kinds when they
---- are given: {"line", "circle"}. nil when there is none.
-function Drawing:nearest(p, kinds)
+--- are given: {"line", "circle"}. With a reach, only one within it, as a pick box picks: not on a locked
+--- layer, and a wide polyline by its band. nil when there is none.
+function Drawing:nearest(p, kinds, reach)
     local x, y = xy(p)
-    local id, distance = host.nearest(self.doc, x, y, kinds)
+    local id, distance = host.nearest(self.doc, x, y, kinds, reach)
     if id then return entity(self, id), distance end
 end
 --- The space that is open, "Model" or a layout's name.
@@ -247,7 +297,8 @@ function cad.place(d, at)
     local x, y = xy(at or {0, 0})
     host.place(d.doc, x, y)
 end
---- The open drawing as it is now, to read. What this run places or erases is not in it.
+--- The open drawing as it is now, to read, with what this run has placed and erased since. Placed objects
+--- cannot be erased or changed again: they are not in the drawing yet.
 function cad.current()
     local doc = host.current()
     open[doc] = true
@@ -268,6 +319,30 @@ function cad.set_dimension(e, options)
     if getmetatable(e) ~= Entity or not open[e.drawing.doc] then error("a dimension of cad.current() is needed", 2) end
     host.set_dimension(e.drawing.doc, e.id, options.text, options.tolerance, options.upper, options.lower)
 end
+--- Gives a block reference of cad.current() another place, size, block or attribute values:
+--- {position = p, angle = a, scale = 1, mirrored = false, block = "NAME", attributes = {TAG = "value"}}.
+--- What is not given stays, and so do its layer, its properties and its groups; it is the same object
+--- to the user and to Undo, but has another number inside the program, so read it again from cad.current().
+--- A block that is new is placed by the same run. Needs draw and erase.
+function cad.set_reference(e, options)
+    if getmetatable(e) ~= Entity or not open[e.drawing.doc] then error("a block reference of cad.current() is needed", 2) end
+    options = options or {}
+    local x, y
+    if options.position then x, y = xy(options.position) end
+    local sx, sy
+    if options.scale ~= nil or options.mirrored ~= nil then
+        local s = options.scale or math.abs(e.scale_factor)
+        local turned = options.mirrored
+        if turned == nil then turned = e.mirrored end
+        sx, sy = s, turned and -s or s
+    end
+    local values
+    if options.attributes then
+        values = {}
+        for tag, value in pairs(options.attributes) do values[tag] = tostring(value) end
+    end
+    host.set_reference(e.drawing.doc, e.id, x, y, options.angle, sx, sy, options.block, values)
+end
 --- Today's date, as 2026-12-31.
 function cad.today() return host.today() end
 --- Writes a line in the command line.
@@ -287,9 +362,20 @@ function ask.object(prompt, kinds)
     local x, y, reach = host.ask("point", prompt)
     if not x then return end
     local at, d = {x = x, y = y}, cad.current()
-    local e, distance = d:nearest(at, kinds)
-    if e and (reach <= 0 or distance <= reach) then return e, at, d end
+    local e = d:nearest(at, kinds, reach > 0 and reach or nil)
+    if e then return e, at, d end
     return nil, at, d
+end
+--- Several objects of the open drawing: the ones selected before the command, or what the user takes by
+--- clicking them, or by a window (two corners to the right) or a crossing (to the left); W and C choose, Enter
+--- ends. Only of some kinds when they are given. The objects, and the drawing; nil for Enter with none.
+function ask.objects(prompt, kinds)
+    local found = host.ask("objects", prompt, kinds)
+    if not found then return end
+    local d = cad.current()
+    local out = {}
+    for i, id in ipairs(found) do out[i] = entity(d, id) end
+    return out, d
 end
 function ask.number(prompt, default) return host.ask("number", prompt, default) end
 function ask.text(prompt, default) return host.ask("text", prompt, default) end

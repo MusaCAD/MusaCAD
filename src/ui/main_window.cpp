@@ -462,10 +462,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     });
     viewport_->set_field_dialog_callback([this](std::string& code) { return open_field_dialog(code); });
     viewport_->set_tolerance_dialog_callback([this](std::vector<std::string>& cells) { return open_tolerance_dialog(cells); });
-    viewport_->set_drawing_copy_callback([this](std::uint64_t& document) -> std::shared_ptr<const core::GeometryStore> {
+    viewport_->set_drawing_copy_callback([this](std::uint64_t& document, std::vector<core::EntityHandle>* selected) -> std::shared_ptr<const core::GeometryStore> {
         // Waits without letting events in: a script is in the middle of a step.
         const std::uint64_t v0 = engine_->plot_snapshot_version();
-        engine_->submit(core::BuildPlotSnapshotCommand{0.01, true});
+        engine_->submit(core::BuildPlotSnapshotCommand{0.01, true, selected != nullptr});
         const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(30);
         while (engine_->plot_snapshot_version() == v0) {
             if (std::chrono::steady_clock::now() > until) {
@@ -474,6 +474,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
             std::this_thread::sleep_for(std::chrono::microseconds(200));
         }
         document = viewport_->active_document_id();
+        if (selected != nullptr) {
+            *selected = engine_->take_plot_selection();
+        }
         return engine_->take_plot_copy();
     });
     viewport_->set_form_dialog_callback([this](command::Form& form) {
