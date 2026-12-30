@@ -64,6 +64,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - ALIGN with one pair of points says that it moved the objects (#240).
 - BREAKATPOINT at an end point says that a point at the end does not break the object, instead of "Split into 1 objects." (#239).
 - OVERKILL's "combine parTial overlap" and "combine Endtoend" settings work on their own: turning off partial overlap no longer stops end-to-end joining (#242).
+- DRAWORDER Above and Under say that the reference cannot be one of the objects being moved, instead of "No objects to move" (#243).
 
 ## 0.12.0 - 2026-12-27
 

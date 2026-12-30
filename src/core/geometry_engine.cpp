@@ -3139,6 +3139,11 @@ void GeometryEngine::apply_draw_order(const DrawOrderCommand& c) {
             }
         }
     }
+    if (moving.empty() && (c.op == Op::Above || c.op == Op::Under) &&
+        std::any_of(draworder_moving_.begin(), draworder_moving_.end(), [&](EntityHandle h) { return store_.is_valid(h) && sel_contains(h); })) {
+        report("The reference object cannot be one of the objects being moved.");
+        return;
+    }
     if (moving.empty()) {
         report(c.op == Op::TextToFront   ? "No text, dimensions or leaders to bring to the front."
                : c.op == Op::HatchToBack ? "No hatches to send to the back."
