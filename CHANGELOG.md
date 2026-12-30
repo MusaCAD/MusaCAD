@@ -53,6 +53,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Saving a layer state under a name that is already taken replaces it, instead of crashing Musa CAD
   (#252).
 - ATTREDEF and BLOCK leave references of the block itself out of the new definition, and say so, instead of making a block that contains itself and hangs Musa CAD (#272).
+- WBLOCK writes the attribute definitions of a block into the file, and adds `.musa` to a name that has no extension (#271).
 
 ## 0.12.0 - 2026-12-27
 
