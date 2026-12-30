@@ -670,3 +670,37 @@ TEST_CASE("Justifying MTEXT keeps its box: Properties, JUSTIFYTEXT, MATCHPROP an
     REQUIRE(in_box(4, {70, 87.5}));
     e.stop();
 }
+
+TEST_CASE("#241 SCALETEXT scales multiline text about its insertion point, or a point of its box") {
+    GeometryEngine e;
+    e.start();
+    MTextBlock b;
+    b.pos = {10, 90};
+    b.width = 120;
+    b.height = 5;
+    e.submit(AddMTextCommand{b, "AB", 1});
+    e.submit(SelectAllCommand{});
+    REQUIRE(wait_until(e, [](const auto& s) { return s.selection.size() == 1 && s.text_edit_targets.size() == 1; }));
+    const TextEditTarget was = e.snapshot().text_edit_targets[0];
+
+    ScaleTextCommand twice;
+    twice.mode = 1;
+    twice.value = 2.0;
+    twice.group = 2;
+    e.submit(twice); // Existing: about the insertion point
+    REQUIRE(wait_until(e, [&](const auto& s) {
+        return s.text_edit_targets.size() == 1 && near(s.text_edit_targets[0].height, 10.0) &&
+               near(s.text_edit_targets[0].anchor, {10, 90}) && near(s.text_edit_targets[0].max.x, was.min.x + 2 * (was.max.x - was.min.x));
+    }));
+    ScaleTextCommand to_height; // back to 5, about the middle of its box
+    to_height.mode = 0;
+    to_height.value = 5.0;
+    to_height.base = 11; // middle left
+    to_height.group = 3;
+    e.submit(to_height);
+    REQUIRE(wait_until(e, [](const auto& s) {
+        return s.text_edit_targets.size() == 1 && near(s.text_edit_targets[0].height, 5.0);
+    }));
+    REQUIRE(e.snapshot().text_edit_targets[0].anchor.y != Approx(90.0)); // the box shrank about its middle
+    e.stop();
+}
