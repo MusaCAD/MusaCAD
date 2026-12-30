@@ -100,7 +100,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   (#252).
 - ATTREDEF and BLOCK leave references of the block itself out of the new definition, and say so, instead of making a block that contains itself and hangs Musa CAD (#272).
 - WBLOCK writes the attribute definitions of a block into the file, and adds `.musa` to a name that has no extension (#271).
-- The handle column that ATTOUT writes now stays the same after ATTEDIT and when the drawing is opened again, so ATTOUT, edit and ATTIN can be done at different times (#273).
+- The handle column that ATTOUT writes is the block reference's handle, written as AutoCAD does (`'2A`, an apostrophe and the handle in hexadecimal). It stays the same after ATTEDIT and when the drawing is opened again, so ATTOUT, edit and ATTIN can be done at different times (#273).
 - A new reference of a block with visibility states shows its first state, and choosing the first state again hides what it should (#259).
 - RESETBLOCK leaves an associative array with all its items, instead of reducing it to one object (#274).
 - REFEDIT refuses an xref, as -BEDIT does, instead of editing a copy that the next XREF Reload replaces (#260).

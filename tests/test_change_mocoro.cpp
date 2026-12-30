@@ -1879,6 +1879,82 @@ TEST_CASE("MPEDIT starts at PEDIT's Multiple; DIMREASSOC takes dimension text ov
     REQUIRE_FALSE(c->pick.has_value());
 }
 
+TEST_CASE("ATTIN finds a reference by its handle after it is moved, and after a DXF save and open") {
+    namespace fs = std::filesystem;
+    const std::string path = (fs::temp_directory_path() / "musacad_attout_handles.txt").string();
+    const std::string dxf = (fs::temp_directory_path() / "musacad_attout_handles.dxf").string();
+    GeometryEngine engine;
+    engine.start();
+    io::Document doc;
+    io::DocBlockDef b;
+    b.name = "TAGBOX";
+    io::DocAttDef a1;
+    a1.text.content = "NUM";
+    a1.def = "1";
+    b.attdefs = {a1};
+    b.lines.push_back(io::DocLine{{0, 0}, {5, 0}, {}});
+    doc.block_defs.push_back(b);
+    for (const double x : {0.0, 40.0}) {
+        io::DocInsert ins;
+        ins.block_name = "TAGBOX";
+        ins.pos = {x, 0};
+        ins.attribs = {io::DocAttrib{"NUM", x == 0.0 ? "first" : "second"}};
+        doc.inserts.push_back(ins);
+    }
+    const std::string src = (fs::temp_directory_path() / "musacad_attout_handles_src.musa").string();
+    REQUIRE(io::save_native(doc, src).ok);
+    engine.submit(OpenDocumentCommand{src});
+    engine.submit(SelectAllCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.selection.size() == 2; }));
+    engine.submit(AttOutCommand{path});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status.rfind("2 block references written to ", 0) == 0; }));
+    std::string text;
+    {
+        std::ifstream f(path, std::ios::binary);
+        text.assign((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    }
+    const auto handle_of_row = [&](const std::string& value) {
+        const std::size_t at = text.find("\tTAGBOX\t" + value + "\r\n");
+        REQUIRE(at != std::string::npos);
+        const std::size_t begin = text.rfind("\r\n", at) + 2;
+        return text.substr(begin, at - begin);
+    };
+    const std::string first = handle_of_row("first");
+    const std::string second = handle_of_row("second");
+    REQUIRE(first.front() == '\'');
+    REQUIRE(second.front() == '\'');
+    REQUIRE(first != second);
+
+    // Move both, save as DXF and open that: the handles are the same.
+    engine.submit(MoveSelectionCommand{{3, 4}, 2});
+    engine.submit(SaveDocumentCommand{dxf, true});
+    engine.submit(OpenDocumentCommand{dxf, true});
+    const auto edited = [&](const std::string& handle, const std::string& value) {
+        std::ofstream f(path, std::ios::binary | std::ios::trunc);
+        f << "HANDLE\tBLOCKNAME\tNUM\r\n" << handle << "\tTAGBOX\t" << value << "\r\n";
+    };
+    edited(second, "changed");
+    engine.submit(AttInCommand{path, 3});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "1 block reference updated."; }));
+    const io::Document out = dump(engine, "musacad_attin_handles.musa");
+    REQUIRE(out.inserts.size() == 2);
+    for (const io::DocInsert& i : out.inserts) {
+        REQUIRE(i.attribs.size() == 1);
+        CHECK(i.attribs[0].value == (i.pos.x > 20.0 ? "changed" : "first"));
+    }
+
+    // What no handle of this drawing names is not found: a plain number, and the slot form.
+    for (const char* other : {"1", "7:1", "'", "'ZZ", "'FFFFFF"}) {
+        edited(other, "never");
+        engine.submit(AttInCommand{path, 4});
+        REQUIRE(wait_until(engine, [](const auto& s) { return s.status.rfind("0 block references updated; 1 not found", 0) == 0; }));
+    }
+    engine.stop();
+    fs::remove(path);
+    fs::remove(dxf);
+    fs::remove(src);
+}
+
 TEST_CASE("ATTOUT writes attribute values to a tab-separated file; ATTIN reads them back") {
     namespace fs = std::filesystem;
     const std::string path = (test_temp::dir() / "musacad_attout.txt").string();
@@ -1914,7 +1990,17 @@ TEST_CASE("ATTOUT writes attribute values to a tab-separated file; ATTIN reads t
         text.assign((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
     }
     REQUIRE(text.rfind("HANDLE\tBLOCKNAME\tNUM\tNOTE\r\n", 0) == 0);
-    REQUIRE(std::isdigit(static_cast<unsigned char>(text[text.find("\r\n") + 2])));
+    { // AutoCAD's form: an apostrophe and the handle in hexadecimal
+        const std::size_t row = text.find("\r\n") + 2;
+        const std::size_t tab = text.find('\t', row);
+        REQUIRE(text[row] == '\'');
+        const std::string hex = text.substr(row + 1, tab - row - 1);
+        REQUIRE_FALSE(hex.empty());
+        for (const char ch : hex) {
+            REQUIRE(std::isxdigit(static_cast<unsigned char>(ch)));
+            REQUIRE_FALSE(std::islower(static_cast<unsigned char>(ch)));
+        }
+    }
     REQUIRE(text.find("\tTAGBOX\t7\told\r\n") != std::string::npos);
     { // the spreadsheet changes NOTE
         const std::size_t at = text.find("\told\r\n");

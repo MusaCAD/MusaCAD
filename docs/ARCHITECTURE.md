@@ -225,7 +225,8 @@ opened or an object is replaced.
   the writer gives its table records and helper objects numbers that no object has, and an object whose
   handle is a second use, or one of its dictionaries', gets a new one in the file.
 * **Not handles:** `EntityProps::field_id` (16 bits, given on demand to the objects that fields,
-  constraints, dynamic blocks and ATTOUT refer to) is a separate number and stays.
+  constraints and dynamic blocks refer to) is a separate number and stays. ATTOUT and ATTIN name a block
+  reference by its handle (`'2A`, as AutoCAD writes it).
 
 ### Blocks: definition table + INSERT references (Phase 28)
 
