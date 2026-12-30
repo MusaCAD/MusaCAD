@@ -21,6 +21,7 @@
 #include "musacad/core/constraints.hpp"
 #include "musacad/core/geometry_engine.hpp"
 #include "musacad/core/io/document.hpp"
+#include "musacad/core/io/dxf.hpp"
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/math/math.hpp"
 #include "musacad/core/spline_eval.hpp"
@@ -692,4 +693,167 @@ TEST_CASE("Smooth is kept in the drawing file") {
     REQUIRE(io::parse_native(io::serialize_native(doc), back).ok);
     CHECK(back.constraints == doc.constraints);
     CHECK(back.format_version == io::kFormatVersion);
+}
+
+
+// --- Constraints in DXF: our own XDATA and XRECORD (MUSACAD); other programs leave them be --------
+
+namespace {
+io::Document two_lines_with_constraints() {
+    io::Document doc;
+    for (const std::uint16_t id : {7, 9}) {
+        io::DocLine l;
+        l.a = {0, id * 3.0};
+        l.b = {50, id * 3.0 + 5};
+        l.props.field_id = id;
+        doc.lines.push_back(l);
+    }
+    Constraint par;
+    par.kind = ConstraintKind::Parallel;
+    par.refs = {{7, 0, false}, {9, 0, false}};
+    Constraint len;
+    len.kind = ConstraintKind::Distance;
+    len.refs = {{7, 0, true}, {7, 1, true}};
+    len.name = "d1";
+    len.expression = "w * 2 + 1";
+    len.value = 21.0;
+    len.dimension = 9;
+    Constraint fix;
+    fix.kind = ConstraintKind::Fix;
+    fix.refs = {{9, 1, true}};
+    fix.fixed = {50.125, -2.5e-3};
+    Constraint smooth;
+    smooth.kind = ConstraintKind::Smooth;
+    smooth.refs = {{7, 1, true}, {9, 0, true}};
+    doc.constraints.constraints = {par, len, fix, smooth};
+    doc.constraints.parameters = {{"w", "10", 10.0}};
+    doc.constraints.bars = false;
+    return doc;
+}
+} // namespace
+
+TEST_CASE("DXF: constraints, parameters and the numbers of their objects come back") {
+    const io::Document doc = two_lines_with_constraints();
+    for (const io::DxfVersion version : {io::DxfVersion::R2000, io::DxfVersion::R2007, io::DxfVersion::R2018}) {
+        CAPTURE(static_cast<int>(version));
+        const std::string text = io::serialize_dxf(doc, version);
+        CHECK(text.find("MUSACAD_CONSTRAINTS") != std::string::npos);
+        io::Document back;
+        REQUIRE(io::parse_dxf(text, back).ok);
+        CHECK(back.constraints == doc.constraints);
+        REQUIRE(back.lines.size() == 2);
+        CHECK(back.lines[0].props.field_id == 7);
+        CHECK(back.lines[1].props.field_id == 9);
+    }
+}
+
+TEST_CASE("DXF: a drawing with no constraints has none of it") {
+    io::Document doc;
+    io::DocLine l;
+    l.b = {10, 0};
+    l.props.field_id = 5;
+    doc.lines.push_back(l);
+    const std::string text = io::serialize_dxf(doc);
+    CHECK(text.find("XRECORD") == std::string::npos);
+    CHECK(text.find("\nOBJECT\n") == std::string::npos);
+    io::Document back;
+    REQUIRE(io::parse_dxf(text, back).ok);
+    CHECK(back.constraints.empty());
+    CHECK(back.lines[0].props.field_id == 0);
+}
+
+TEST_CASE("DXF: constraints that name what is not there, or a kind not known, are left out; a copied number is kept once") {
+    io::Document doc = two_lines_with_constraints();
+    Constraint lost;
+    lost.kind = ConstraintKind::Horizontal;
+    lost.refs = {{33, 0, false}};
+    doc.constraints.constraints.push_back(lost);
+    std::string text = io::serialize_dxf(doc);
+    // A kind from a later version.
+    const std::size_t at = text.find("MUSACAD_CONSTRAINTS");
+    REQUIRE(at != std::string::npos);
+    const std::size_t first = text.find("CONSTRAINT\n", at + 20);
+    REQUIRE(first != std::string::npos);
+    const std::size_t kind = text.find("\n70\n", first);
+    text.replace(kind + 4, text.find('\n', kind + 4) - kind - 4, "77");
+    io::Document back;
+    REQUIRE(io::parse_dxf(text, back).ok);
+    CHECK(back.constraints.constraints.size() == 3); // the parallel one, then those that remain
+    for (const Constraint& c : back.constraints.constraints) {
+        CHECK(c.kind != ConstraintKind::Parallel);
+        CHECK(c.refs[0].object != 33);
+    }
+    // The same number on two objects, as a copy in another program has it.
+    io::Document copy = two_lines_with_constraints();
+    copy.lines[1].props.field_id = 7;
+    io::Document twice;
+    REQUIRE(io::parse_dxf(io::serialize_dxf(copy), twice).ok);
+    CHECK(twice.lines[0].props.field_id == 7);
+    CHECK(twice.lines[1].props.field_id == 0);
+}
+
+TEST_CASE("DXF: the file is well formed for other programs: every handle once, every reference to one") {
+    const std::string text = io::serialize_dxf(two_lines_with_constraints());
+    std::vector<std::pair<int, std::string>> pairs;
+    std::istringstream in(text);
+    std::string a, b;
+    while (std::getline(in, a) && std::getline(in, b)) {
+        if (!b.empty() && b.back() == '\r') {
+            b.pop_back();
+        }
+        pairs.emplace_back(std::stoi(a), b);
+    }
+    std::set<std::string> handles;
+    for (const auto& [c, v] : pairs) {
+        if (c == 5) {
+            CHECK(handles.insert(v).second);
+        }
+    }
+    bool seen = false;
+    for (std::size_t i = 0; i + 1 < pairs.size(); ++i) {
+        if (pairs[i].first == 3 && pairs[i].second == "MUSACAD_CONSTRAINTS") {
+            seen = true;
+            CHECK(pairs[i + 1].first == 350);
+            CHECK(handles.contains(pairs[i + 1].second)); // the XRECORD is there
+        }
+        if (pairs[i].first == 0 && pairs[i].second == "XRECORD") {
+            CHECK(pairs[i + 1].first == 5);
+            CHECK(pairs[i + 2].first == 330);
+            CHECK(handles.contains(pairs[i + 2].second)); // owned by a dictionary that is there
+            CHECK(pairs[i + 3].second == "AcDbXrecord");
+        }
+        if (pairs[i].first == 1001 && pairs[i].second == "MUSACAD") {
+            CHECK(pairs[i + 1].second == "OBJECT");
+        }
+    }
+    CHECK(seen);
+}
+
+TEST_CASE("DXF: constraints made here still keep a drawing after it goes through a DXF file") {
+    const std::filesystem::path file = std::filesystem::temp_directory_path() / "musa_constraints_roundtrip.dxf";
+    {
+        Drawing d;
+        d.run({"LINE", "0,0", "100,0", ""});
+        d.run({"LINE", "0,30", "100,45", ""});
+        d.run({"GCPARALLEL", "50,0", "50,37.5"});
+        d.engine.submit(AddSplineCommand{{{102, 3}, {120, 20}, {140, 24}, {170, 10}}, 3, 950});
+        d.run({"GCSMOOTH", "20,0", "170,10"});
+        REQUIRE(d.read().constraints.constraints.size() == 2);
+        d.engine.submit(SaveDocumentCommand{file.string(), true, 2018});
+        (void)d.read(); // after the save
+    }
+    Drawing d;
+    d.engine.submit(OpenDocumentCommand{file.string(), true});
+    io::Document doc = d.read();
+    std::error_code ignored;
+    std::filesystem::remove(file, ignored);
+    REQUIRE(doc.constraints.constraints.size() == 2);
+    CHECK(doc.constraints.constraints[0].kind == ConstraintKind::Parallel);
+    CHECK(doc.constraints.constraints[1].kind == ConstraintKind::Smooth);
+    // And they work: turn the first line, and the second follows.
+    d.engine.submit(SelectPickCommand{{50, 0}, 1.0});
+    d.engine.submit(RotateSelectionCommand{{0, 0}, 0.4, 960});
+    doc = d.read();
+    REQUIRE(doc.lines.size() == 2);
+    CHECK(std::abs(cross(normalized(doc.lines[0].b - doc.lines[0].a), normalized(doc.lines[1].b - doc.lines[1].a))) < 1e-7);
 }

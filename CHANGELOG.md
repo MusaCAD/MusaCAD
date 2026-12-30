@@ -44,6 +44,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   Parametric tab) joins a spline to another spline, a line, an arc or an open polyline: the ends
   meet, leave along one line and have the same curvature, and they stay so when either is edited
   (#70).
+- Constraints and parameters are kept in DXF files, in the objects of Musa CAD's own. Other
+  programs open the file and ignore them. AutoCAD's own constraints in a DXF file are not read
+  (#70).
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the
