@@ -6501,12 +6501,12 @@ void PickStyleCommand::cancel(CommandContext& ctx) {
 void PickStyleCommand::input(CommandContext& ctx, const std::string& text) {
     const std::string t = trimmed(text);
     double v = ctx.pickstyle();
-    if (!t.empty() && (!parse_number(t, v) || v < 0.0 || v > 3.0 || v != std::floor(v))) {
-        ctx.echo("Enter 0, 1, 2 or 3 (1 = groups, 2 = associative hatches, 3 = both).");
+    if (!t.empty() && (!parse_number(t, v) || v < 0.0 || v > 1.0 || v != std::floor(v))) {
+        ctx.echo("Enter 0 (members only) or 1 (a group is picked whole).");
         return;
     }
     const int iv = static_cast<int>(v);
-    ctx.submit(core::SetPickStyleCommand{(iv & 1) != 0, (iv & 2) != 0});
+    ctx.submit(core::SetPickStyleCommand{(iv & 1) != 0, false});
     done_ = true;
 }
 
@@ -6675,8 +6675,8 @@ void TrackingVarCommand::input(CommandContext& ctx, const std::string& text) {
         break;
     }
     case Var::PolarMode:
-        if (!whole(0.0, 15.0)) {
-            ctx.echo("Requires an integer between 0 and 15.");
+        if (!whole(0.0, 7.0)) {
+            ctx.echo("Requires an integer between 0 and 7.");
             return;
         }
         settings.set_polarmode(static_cast<int>(v));
@@ -19279,9 +19279,10 @@ void SelectSimilarModeCommand::input(CommandContext& ctx, const std::string& tex
     const std::string t = trimmed(text);
     if (!t.empty()) {
         double v = 0.0;
-        if (!parse_number(t, v) || v < 0.0 || v > 255.0 || v != std::floor(v)) {
-            ctx.echo("Enter a bit sum from 0 to 255 (1 colour, 2 layer, 4 linetype, 8 linetype scale, "
-                     "16 lineweight, 32 plot style, 64 object style, 128 name).");
+        if (!parse_number(t, v) || v < 0.0 || v > 255.0 || v != std::floor(v) ||
+            (static_cast<std::uint32_t>(v) & 32U) != 0) {
+            ctx.echo("Enter a bit sum from 0 to 255 without 32 (1 colour, 2 layer, 4 linetype, "
+                     "8 linetype scale, 16 lineweight, 64 object style, 128 name)."); // there are no plot styles
             return;
         }
         SelectSimilarCommand::s_mode_ = static_cast<std::uint32_t>(v);
@@ -19349,7 +19350,9 @@ void SelectionSettingCommand::input(CommandContext& ctx, const std::string& text
             return;
         }
         if (ctx.view() == nullptr || !ctx.view()->set_selection_setting(var_, static_cast<int>(v))) {
-            ctx.echo("Value out of range for " + var_ + ".");
+            ctx.echo(var_ == "SELECTIONCYCLING" ? std::string("Requires 0 (off) or 2 (on).")
+                     : var_ == "GRIPS" || var_ == "PICKAUTO" ? "Requires 0 or 1."
+                                                             : "Value out of range for " + var_ + ".");
             return;
         }
     }

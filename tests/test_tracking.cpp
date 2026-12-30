@@ -371,6 +371,8 @@ TEST_CASE("#64 POLARADDANG, POLARDIST, SNAPTYPE, AUTOSNAP and TEMPOVERRIDES") {
 
     h.run({"POLARMODE", "16"});
     REQUIRE(h.proc.has_active_command());
+    h.proc.submit_line("8"); // a bit that does nothing is refused
+    REQUIRE(h.out.lines.back() == "Requires an integer between 0 and 7.");
     h.proc.submit_line("6");
     REQUIRE(h.proc.tracking_settings().otrack_polar);
     REQUIRE(h.proc.tracking_settings().use_additional);

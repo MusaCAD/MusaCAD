@@ -401,11 +401,10 @@ TEST_CASE("#53 -GROUP options, GROUPEDIT, GROUP ? and PICKSTYLE 0..3") {
     REQUIRE(ge->op == 1);
 
     h.proc.submit_line("PICKSTYLE");
-    h.proc.submit_line("3");
+    h.proc.submit_line("1");
     REQUIRE(h.last<SetPickStyleCommand>()->group_select);
-    REQUIRE(h.last<SetPickStyleCommand>()->hatch_assoc);
     h.proc.submit_line("PICKSTYLE");
-    h.proc.submit_line("4");
+    h.proc.submit_line("3"); // the hatch bit does nothing here
     REQUIRE(h.proc.has_active_command()); // refused, still asking
     h.proc.submit_line("0");
     REQUIRE(!h.last<SetPickStyleCommand>()->group_select);
