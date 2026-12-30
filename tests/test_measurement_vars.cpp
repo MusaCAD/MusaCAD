@@ -134,6 +134,16 @@ TEST_CASE("The linetype library as acad.lin and acadiso.lin have it, and the bui
     REQUIRE(store.linetypes().empty());
 }
 
+TEST_CASE("MEASUREMENT 0 gives a drawing that still has the metric default CMLSCALE the imperial one") {
+    H h;
+    h.run({"MEASUREMENT", "0"});
+    REQUIRE(h.last<SetUnitsCommand>()->units.measurement == 0);
+    const auto* scale = h.last<MLineStyleCommand>();
+    REQUIRE(scale != nullptr);
+    REQUIRE(scale->op == MLineStyleCommand::Op::Scale);
+    REQUIRE(scale->scale == Approx(1.0));
+}
+
 TEST_CASE("MEASUREMENT 1: a new hatch's standard pattern is acadiso.pat's size, kept through files") {
     GeometryEngine engine;
     engine.start();

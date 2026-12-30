@@ -83,6 +83,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Settings no longer take values that do nothing: `GRIPS 2`, `PICKAUTO 2` and `3`, `SELECTIONCYCLING` other than 0 and 2, `PICKSTYLE 2` and `3`, `SELECTSIMILARMODE` with bit 32, `DIMALTU 6` and `POLARMODE 8` to `15` are refused, with the range that works (#232).
 - In a script run with `musacad --script`, `OSMODE`, `SETVAR` and the other variables print their value, so a script can read it (#236).
 - `OFFSETDIST` and `CMLSCALE` say a number is needed when you type a word, instead of "Requires a value of 0 or more." (#246).
+- `MEASUREMENT 0` sets `CMLSCALE` to 1, and `MEASUREMENT 1` sets it back to 20, while it still has the other one's default (#247).
 
 ## 0.12.0 - 2026-12-27
 
