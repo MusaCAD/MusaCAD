@@ -17684,6 +17684,13 @@ void TableCommand::input(CommandContext& ctx, const std::string& text) {
             const std::size_t n = static_cast<std::size_t>(rows) * cols_;
             cmd.cells.assign(n, core::TableCell{});
             cmd.texts.assign(n, std::string{});
+            if (title_ && cols_ > 1) {
+                // The title is one cell across the table, as the previews show it.
+                cmd.cells[0].span_cols = static_cast<std::uint16_t>(cols_);
+                for (std::size_t c = 1; c < static_cast<std::size_t>(cols_); ++c) {
+                    cmd.cells[c].span_cols = 0;
+                }
+            }
             cmd.pos = *p;
             cmd.group = ctx.group_id();
             ctx.submit(std::move(cmd));
