@@ -29,6 +29,10 @@ musacad --script <file.scr> [<drawing>]
                                  run a script of commands on a drawing, or on a new one
 musacad --module list | install <zip or folder> | remove <id>
                                  the modules, which add commands
+musacad --mcp [--read-only] [--pid N] [<drawing>]
+                                 an MCP server on standard input and output, for AI tools: it
+                                 works on the drawing open in the running Musa CAD, or on the
+                                 file when one is given (see LIVE.md)
 musacad --dump-wiki-data <out.json>
                                  the commands, ribbon and shortcuts as JSON, for the wiki
 musacad --help                   every option
@@ -37,6 +41,10 @@ musacad --help                   every option
 `<drawing>` is a `.musa` or a `.dxf` file. The exit codes are `0` success, `1` a usage
 error, `2` the drawing could not be read, `3` the output could not be written, `4`
 `--check` found text problems and `5` a line of the `--script` file failed. Options with one dash (`-platform offscreen`) go to Qt.
+
+`--mcp` prints nothing but the protocol on standard output, and its errors on standard error. It
+exits with `2` when the drawing it was given could not be read. [Working on the open drawing](LIVE.md)
+says how to use it.
 
 The installers make `musacad` work in a terminal; [the README](../README.md#musacad-in-a-terminal)
 says how for each system. In a build tree the program is `build/release/bin/musacad_app`.

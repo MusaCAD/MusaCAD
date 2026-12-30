@@ -2674,3 +2674,30 @@ In DXF the constraints are not AutoCAD's `ACAD_EVALUATION_GRAPH` and `AcDbAssoc*
 layout is not in Autodesk's DXF reference). The objects they name carry `MUSACAD` XDATA
 (`OBJECT`, their `field_id`), and the set is an `XRECORD` called `MUSACAD_CONSTRAINTS` in the
 named object dictionary. Records that name an object that is not there are dropped on reading.
+
+## The connection for other programs (`src/live`)
+
+A Python script or an AI tool can work on the drawing that is open. The pieces, from the outside in:
+
+- **`Server`** (`QLocalServer`, Qt Network): a Unix socket in `$XDG_RUNTIME_DIR/musacad` (a named pipe
+  on Windows), the folder made 0700 and refused if it is not the user's, the socket 0700. A small
+  `<pid>.json` beside it is how a client finds the program. One JSON message on each line, answered
+  in order; one message is handled for each turn of the UI thread's event loop, so painting and
+  typing go on. Limits are in `live::Limits`.
+- **`Service`**: the JSON-RPC methods (`docs/LIVE.md`), over a **`Backend`**. The `Service` knows no
+  sockets and no windows; `FileBackend` serves a drawing file, which is what `musacad --mcp file`
+  and most of the tests use.
+- **`MainWindow::LiveControl`** (`src/ui/live_host.cpp`) is the `Backend` of the window. It runs on the
+  UI thread, the only thread that sends commands to the engine. A **read** takes a copy of the store
+  as `cad.current` of a module does (`BuildPlotSnapshotCommand{copy}`).
+  A **change** is run by the C API's functions on a copy (`run_edit`, `src/live/edit.cpp`), which
+  gives the objects to place and the objects of the drawing to take out. They go to the engine as
+  **one `ModuleEditCommand`** with one group id: one undo step, the engine checks again that
+  nothing was touched meanwhile. The new objects are found again in a copy taken after it (the
+  engine answers in order) by kind, bounds, layer, color and text; that is how the answer names them.
+  A command that is typed (`command.run`) goes through the `ScriptRunner`, as a script file does.
+- **`musacad --mcp`** (`mcp.cpp`) is the MCP server on stdin and stdout over a `Caller`: a
+  `RemoteCaller` (a `Client` on the socket) or a `FileCaller` (a `Service` on a `FileBackend`).
+
+A changed object is replaced, as for a module (it gets a new id and goes to the top of the draw
+order). Reads take a whole copy of the store each time, which costs for a large drawing.

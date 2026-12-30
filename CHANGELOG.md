@@ -48,6 +48,16 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   programs open the file and ignore them. AutoCAD's own constraints in a DXF file are not read
   (#70).
 
+- Working on the open drawing. A Python script can now read and draw in the drawing that is open in
+  Musa CAD: `musacad.connect()` gives the drawing in front, with the same objects and names as for
+  files, and each call is one undo step (`with d.transaction():` makes many one). It also runs
+  commands, selects, zooms and saves. Other programs can use the same connection (JSON-RPC over
+  a local socket). It stays on the same computer, for the same user, and is off until you switch it on
+  in File > Options (`MUSACAD_LIVE=1` for one run).
+- `musacad --mcp` is an MCP server for AI tools. It reads and draws in the open drawing, or in a
+  file when you give one, and `--read-only` leaves out the tools that change anything. It is
+  described in docs/LIVE.md.
+
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the
   screen any more.

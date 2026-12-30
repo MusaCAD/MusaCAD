@@ -24,6 +24,20 @@ website and donations, is at [musacad.org/privacy](https://musacad.org/privacy/)
 Like any request on the internet, these show the server your IP address. GitHub, Flathub and the
 Open Design Alliance handle it under their own privacy policies. I don't receive it.
 
+## Programs on your computer
+
+Musa CAD can let programs that you run, on the same computer and as the same user, read and change
+the open drawings. It is **off** until you switch it on in **File > Options**, or start Musa CAD
+with `MUSACAD_LIVE=1`. It uses a local socket (a named pipe on Windows) that only you can open. It
+does not use the network, and other users cannot reach it. While it is on, Musa CAD keeps a small
+file beside the socket, in a folder only you can enter, with the process number, the version and the
+name of the drawing in front, so that a program can find it. It is removed when Musa CAD closes.
+
+Musa CAD does not send anything out through it. What a program does with what it reads is up to
+that program. An AI tool that you connect with `musacad --mcp` can send the drawing's contents to
+the company that runs its model. Look at what the tool does with your data before you use it on
+a drawing that is private.
+
 ## What stays on your computer
 
 - **Settings**: your options, shortcuts and workspaces.
