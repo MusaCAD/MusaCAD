@@ -9,6 +9,7 @@
 
 #include "musacad/core/math/math.hpp"
 #include "musacad/core/ucs.hpp"
+#include "musacad/core/units.hpp"
 
 namespace musacad::command {
 
@@ -29,9 +30,11 @@ struct CoordParse {
 /// The same, with the cursor's bearing from `last` (radians) for direct distance entry: a
 /// bare number is that far along it ("10" + Enter draws 10 units towards the cursor), and
 /// a bare "@" is `last` itself. Coordinates and angles are read in `ucs`; `last` and the
-/// point given are in the world's.
+/// point given are in the world's. A polar angle is typed as the drawing's units say: from
+/// its base angle, clockwise if asked.
 [[nodiscard]] CoordParse parse_coordinate(std::string_view text, std::optional<core::Vec2> last,
-                                          std::optional<double> cursor_bearing, const core::Ucs& ucs = {});
+                                          std::optional<double> cursor_bearing, const core::Ucs& ucs = {},
+                                          const core::DrawingUnits& units = {});
 
 /// Parses a bare number (for radius, zoom factor, ...). Returns false if the
 /// trimmed text is not a single valid number.

@@ -146,7 +146,7 @@ std::optional<core::Vec2> read_point(CommandContext& ctx, const std::string& tex
     if (const auto cur = ctx.cursor_world(); last && cur && core::distance(*last, *cur) > 1e-12) {
         bearing = std::atan2(cur->y - last->y, cur->x - last->x);
     }
-    const CoordParse p = parse_coordinate(text, last, bearing, ctx.input_in_world() ? core::Ucs{} : ctx.ucs());
+    const CoordParse p = parse_coordinate(text, last, bearing, ctx.input_in_world() ? core::Ucs{} : ctx.ucs(), ctx.units());
     if (!p.ok) {
         ctx.echo(p.error);
         return std::nullopt;
@@ -16570,7 +16570,7 @@ std::string dist_readout(CommandContext& ctx, core::Vec2 a, core::Vec2 b) {
     const core::DrawingUnits u = ctx.units();
     return "Distance = " + core::units::format_length(core::length(d), u) +
            ",  Angle in XY Plane = " + core::units::format_angle(std::atan2(d.y, d.x), u) +
-           ",  Angle from XY Plane = " + core::units::format_angle(0.0, u) + "\nDelta X = " +
+           ",  Angle from XY Plane = " + core::units::format_angle(u.base_angle, u) + "\nDelta X = " +
            core::units::format_length(d.x, u) + ",  Delta Y = " + core::units::format_length(d.y, u) +
            ",  Delta Z = " + core::units::format_length(0.0, u);
 }

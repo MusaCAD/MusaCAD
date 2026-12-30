@@ -163,6 +163,16 @@ TEST_CASE("#63 DIST: the full readout, Multiple points with Undo and Total; ID r
     REQUIRE(h.out.any_contains("Distance = 5.0000,  Angle in XY Plane = 53,  Angle from XY Plane = 0"));
     REQUIRE(h.out.any_contains("Delta X = 3.0000,  Delta Y = 4.0000,  Delta Z = 0.0000"));
 
+    // The angle from the XY plane is 0 whatever the base angle is (#215).
+    musacad::core::DrawingUnits north;
+    north.base_angle = 3.14159265358979 / 2.0;
+    h.proc.set_units(north);
+    h.proc.submit_line("DI");
+    h.proc.submit_line("0,0");
+    h.proc.submit_line("0,5");
+    REQUIRE(h.out.any_contains("Angle in XY Plane = 0,  Angle from XY Plane = 0"));
+    h.proc.set_units({});
+
     h.proc.submit_line("DIST");
     h.proc.submit_line("M");
     h.proc.submit_line("0,0");
