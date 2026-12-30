@@ -286,6 +286,26 @@ TEST_CASE("parse_cli: --script takes a script and an optional drawing") {
     REQUIRE_FALSE(parse({"musacad", "--check", "a.musa", "--script", "s.scr"}).error.empty());
 }
 
+TEST_CASE("parse_cli: --mcp takes its options and an optional drawing") {
+    const CliOptions bare = parse({"musacad", "--mcp"});
+    REQUIRE(bare.error.empty());
+    REQUIRE(bare.mode == CliOptions::Mode::Mcp);
+    REQUIRE_FALSE(bare.mcp_read_only);
+    REQUIRE(bare.input.empty());
+    const CliOptions file = parse({"musacad", "--mcp", "--read-only", "plan.dxf"});
+    REQUIRE(file.error.empty());
+    REQUIRE(file.mcp_read_only);
+    REQUIRE(file.input == "plan.dxf");
+    REQUIRE(file.input_is_dxf);
+    REQUIRE(parse({"musacad", "--mcp", "--pid", "4242"}).mcp_pid == 4242);
+    REQUIRE_FALSE(parse({"musacad", "--mcp", "--pid", "x"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--mcp", "--pid"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--mcp", "--pid", "4242", "plan.dxf"}).error.empty()); // a file is read here
+    REQUIRE_FALSE(parse({"musacad", "--mcp", "--nonsense"}).error.empty());
+    REQUIRE_FALSE(parse({"musacad", "--mcp", "a.dxf", "b.dxf"}).error.empty());
+    REQUIRE(parse({"musacad", "--mcp", "--help"}).mode == CliOptions::Mode::Help);
+}
+
 TEST_CASE("parse_cli: --convert takes a drawing, an output and the DXF version") {
     const CliOptions o = parse({"musacad", "--convert", "plan.musa", "plan.dxf", "--dxf-version", "R12"});
     REQUIRE(o.error.empty());

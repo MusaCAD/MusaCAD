@@ -100,6 +100,8 @@ The **[Musa CAD wiki](https://wiki.musacad.org/)** is the user guide and referen
   and [troubleshooting](https://wiki.musacad.org/troubleshooting/).
 - **Use it from your program:** [The library with a C API and a Python module](docs/C-API.md)
   reads, makes and changes drawings without a window.
+  [Working on the open drawing](docs/LIVE.md) lets a Python script or an AI tool (MCP) read and draw
+  in the drawing that is open in Musa CAD.
 - **Work on Musa CAD:** [Developer guide](https://wiki.musacad.org/developer/),
   [repository documentation](docs/README.md), and [open issues](https://github.com/MusaCAD/MusaCAD/issues).
 
@@ -226,6 +228,7 @@ src/command/   table-driven parser, per-command state machines, coordinate input
 src/ui/        Qt6 frame, threaded GL viewport, command line, status bar
 src/app/       main(), thread orchestration
 src/capi/      the shared library with the C API (include/musacad.h)
+src/live/      the connection for other programs: JSON-RPC server, client, MCP server
 bindings/      the Python module over the library
 include/musacad/   public headers mirroring src/
 shaders/       GLSL (embedded into the build)

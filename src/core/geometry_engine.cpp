@@ -6809,7 +6809,7 @@ void GeometryEngine::apply_cut_clipboard(std::uint64_t group, std::optional<Vec2
 }
 
 void GeometryEngine::apply_paste_clipboard(Vec2 at, std::uint64_t group, bool at_cursor) {
-    if (!clipboard_.has || clipboard_.items.empty()) {
+    if (!clipboard_.has || (clipboard_.items.empty() && !clipboard_.define_all_blocks)) {
         report("Clipboard is empty.");
         return;
     }
@@ -6986,6 +6986,11 @@ void GeometryEngine::apply_paste_clipboard(Vec2 at, std::uint64_t group, bool at
         push_create_item(group, nh, cmd);
         pasted.push_back(nh);
     }
+    if (clipboard_.define_all_blocks) {
+        for (std::size_t i = 0; i < clipboard_.src_blocks.size(); ++i) {
+            (void)ensure_block(static_cast<std::uint16_t>(i));
+        }
+    }
     selection_ = pasted; // the pasted entities become the new selection
     paste_preview_active_ = false;
     redo_.clear();
@@ -7025,11 +7030,12 @@ bool GeometryEngine::apply_paste_document(const PasteDocumentCommand& c) {
             any = true;
         }
     }
-    if (cb.items.empty()) {
+    cb.define_all_blocks = c.place && c.keep_layer_zero && !cb.src_blocks.empty();
+    if (cb.items.empty() && !cb.define_all_blocks) {
         report(c.place ? "The module drew nothing." : "The clipboard's drawing is empty.");
         return false;
     }
-    if (c.place) {
+    if (c.place && !c.keep_layer_zero) {
         const auto current = static_cast<std::uint16_t>(cb.src_layers.size());
         cb.src_layers.push_back(store_.layers()[store_.current_layer()]);
         const std::uint8_t space = store_.active_space(); // as LINE does: the layout open, or the model

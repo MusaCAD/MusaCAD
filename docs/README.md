@@ -11,6 +11,7 @@ release procedures or licensing:
 | [Architecture](ARCHITECTURE.md) | Thread boundaries, storage, rendering and implementation notes. |
 | [Command status](COMMANDS.md) | Command behavior and remaining compatibility gaps. |
 | [Library](C-API.md) | The C API and the Python module: drawings from another program. |
+| [The open drawing](LIVE.md) | Python and AI tools working on the drawing in the running program. |
 | [Modules](MODULES.md) | Writing a module: new commands in Lua. |
 | [How modules are written, and why](modules-language-decision.md) | Why Lua, and what keeps the choice open. |
 | [Settings status](AUTOCAD_CONFIG.md) | Implemented and planned settings. |

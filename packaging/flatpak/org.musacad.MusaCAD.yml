@@ -19,6 +19,9 @@ finish-args:
   - --socket=wayland            # native Wayland when present
   - --device=dri                # GPU access for the OpenGL 4.6 viewport
   - --share=network             # "Download ODA File Converter" (DWG Setup) fetches it from opendesign.com
+# The connection for other programs (docs/LIVE.md) needs no permission: its socket is in
+# $XDG_RUNTIME_DIR/app/org.musacad.MusaCAD, the runtime folder Flatpak gives every app, which a
+# program outside the sandbox sees too.
 # No filesystem access: drawings are opened and saved through the file-chooser portal,
 # which grants the file picked in the dialog. A drawing whose xrefs or images sit beside
 # it asks for its folder the same way (the portal's folder chooser), as does a DXF export

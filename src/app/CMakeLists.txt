@@ -68,6 +68,7 @@ target_link_libraries(musacad_app
         musacad::cli
         musacad::render
         musacad::command
+        musacad::live
         musacad::ui
         Qt6::Widgets)
 

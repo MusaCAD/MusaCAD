@@ -55,6 +55,19 @@ int main(void) {
 cc plate.c -I include -L lib -lmusacad -o plate
 ```
 
+## The drawing that is open
+
+The library works on files. To work on the drawing that is open in the running Musa CAD, use
+`musacad.connect()` from Python, or the connection itself from any language. It is
+[described on its own page](LIVE.md); it is off until you switch it on in File > Options.
+
+```python
+import musacad
+
+d = musacad.connect()
+d.circle((50, 30), 12)     # appears on the screen, one undo step
+```
+
 ## Other languages
 
 The C API is the way in from every language. Rust, C#, Go and others that can call a C library can
@@ -128,6 +141,8 @@ A function that fails raises `musacad.MusaCadError` with the reason.
   different threads.
 - **Safety**: a program that uses the library, in Python too, runs with all your rights. The limits
   of [modules](MODULES.md) are not there: run only scripts you trust.
+- **No library for `connect()`**: the Python module needs the library for the file functions
+  (`Drawing`) only. `musacad.connect()` works with the `musacad.py` file alone.
 - **Versions**: `mc_api_version()` goes up when functions are added. None is removed or changed
   within one major version.
 

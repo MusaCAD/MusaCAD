@@ -296,7 +296,10 @@ set(_musacad_test_files
     test_draw_order.cpp
     test_command_pages.cpp
     test_dyn_layout.cpp
-    test_modules.cpp)
+    test_modules.cpp
+    test_live_service.cpp
+    test_live_server.cpp
+    test_live_mcp.cpp)
 
 set(_musacad_test_binaries "")
 list(LENGTH _musacad_test_files _musacad_n)
@@ -325,6 +328,7 @@ foreach(_t IN LISTS _musacad_test_binaries)
         musacad::render
         musacad::command
         musacad::modules
+        musacad::live
         musacad_monocypher
         Qt6::Core
         Catch2::Catch2WithMain)
@@ -364,6 +368,20 @@ else()
     foreach(_t IN LISTS _musacad_test_binaries)
         catch_discover_tests(${_t})
     endforeach()
+endif()
+
+# A server over a drawing file, and the tests of the programs that connect to it: the Python
+# module and `musacad --mcp`.
+add_executable(musacad_live_test_server live_test_server.cpp)
+target_link_libraries(musacad_live_test_server PRIVATE musacad::live Qt6::Core)
+musacad_enable_sanitizers(musacad_live_test_server)
+if(Python3_Interpreter_FOUND AND UNIX AND NOT ENABLE_SANITIZERS AND NOT ENABLE_TSAN)
+    add_test(NAME live_python
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/capi/test_live.py")
+    add_test(NAME live_mcp
+        COMMAND "${Python3_EXECUTABLE}" -B "${CMAKE_CURRENT_SOURCE_DIR}/capi/test_mcp.py")
+    set_tests_properties(live_python live_mcp PROPERTIES
+        ENVIRONMENT "MUSACAD_LIVE_TEST_SERVER=$<TARGET_FILE:musacad_live_test_server>;MUSACAD_APP=$<TARGET_FILE:musacad_app>")
 endif()
 
 # The portable fallbacks (parse_double without floating-point from_chars, the jthread /

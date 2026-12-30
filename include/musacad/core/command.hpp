@@ -1560,6 +1560,9 @@ struct PasteDocumentCommand {
     /// What a module drew, not a paste: the clipboard and the selection stay as they are, and
     /// objects on layer 0 go on the current layer.
     bool place = false;
+    /// With `place`: objects on layer 0 stay on layer 0. For what a program through the local
+    /// connection placed, which has said what layer each object is on.
+    bool keep_layer_zero = false;
 };
 /// All that one run of a module changes, sent when the run has ended well: every part of it is
 /// done, as one undo step, or none is.

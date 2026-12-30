@@ -25,10 +25,12 @@
 #include "musacad/core/io/dxf.hpp"
 #include "musacad/core/io/native_format.hpp"
 #include "musacad/core/io/transmit.hpp"
+#include "musacad.h"
 #include "musacad/modules/install.hpp"
 #include "musacad/modules/registry.hpp"
 #include "monocypher-ed25519.h"
 #include "musacad/modules/manifest.hpp"
+#include "musacad/live/service.hpp"
 #include "musacad/modules/module_host.hpp"
 
 using namespace musacad;
@@ -777,6 +779,65 @@ TEST_CASE("The engine does all of a module's change or none of it", "[modules]")
 
     p.engine.submit(core::ModuleEditCommand{{good}, {tag, tag}, 0, 901});
     CHECK(p.now().polylines().live_count() == 1);
+    CHECK(p.now().inserts().live_count() == 0);
+}
+
+TEST_CASE("What a program placed through the connection stays on the layer it said", "[live]") {
+    Program p;
+    p.type({"-LAYER", "Make", "CUT", ""}); // the current layer is not 0
+    const live::DocPtr drawing = live::new_doc();
+    REQUIRE(mc_add_circle(drawing.get(), 5, 5, 2) != 0); // on layer 0
+    core::PasteDocumentCommand paste;
+    paste.native_text = live::fragment_text(*drawing);
+    paste.place = true;
+    paste.base = core::Vec2{};
+    paste.group = 700;
+    const auto layer_of_circles = [&] {
+        std::vector<std::string> names;
+        const core::GeometryStore store = p.now();
+        for (std::uint32_t i = 0; i < store.circles().slot_count(); ++i) {
+            if (store.circles().alive(i)) {
+                const core::EntityHandle h{i, store.circles().generations()[i], core::EntityKind::Circle};
+                names.push_back(store.layers()[store.props(h)->layer].name);
+            }
+        }
+        return names;
+    };
+    p.engine.submit(core::ModuleEditCommand{{paste}, {}, 0, 700}); // a module's: layer 0 is the current layer
+    REQUIRE(layer_of_circles() == std::vector<std::string>{"CUT"});
+    paste.keep_layer_zero = true;
+    paste.group = 701;
+    p.engine.submit(core::ModuleEditCommand{{paste}, {}, 0, 701});
+    const std::vector<std::string> both = layer_of_circles();
+    REQUIRE(both.size() == 2);
+    CHECK(std::count(both.begin(), both.end(), std::string("0")) == 1);
+    CHECK(std::count(both.begin(), both.end(), std::string("CUT")) == 1);
+}
+
+TEST_CASE("A block a program defined joins the drawing without a reference to it", "[live]") {
+    Program p;
+    const live::DocPtr drawing = live::new_doc();
+    const std::uint64_t circle = mc_add_circle(drawing.get(), 0, 0, 3);
+    REQUIRE(circle != 0);
+    REQUIRE(mc_define_block(drawing.get(), "UNUSED", 0, 0, &circle, 1) == MC_OK);
+    core::PasteDocumentCommand paste;
+    paste.native_text = live::fragment_text(*drawing);
+    paste.place = true;
+    paste.base = core::Vec2{};
+    paste.group = 710;
+    paste.keep_layer_zero = true;
+    const auto has_block = [&] {
+        const core::GeometryStore store = p.now(); // kept: `blocks()` looks into it
+        for (const core::BlockDef& b : store.blocks()) {
+            if (b.name == "UNUSED") {
+                return true;
+            }
+        }
+        return false;
+    };
+    REQUIRE_FALSE(has_block());
+    p.engine.submit(core::ModuleEditCommand{{paste}, {}, 0, 710});
+    CHECK(has_block());
     CHECK(p.now().inserts().live_count() == 0);
 }
 
