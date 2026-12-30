@@ -324,7 +324,6 @@ std::span<const char* const> message_catalog() {
         QT_TRANSLATE_NOOP("Messages", "ATTIN: %1 is empty."),
         QT_TRANSLATE_NOOP("Messages", "ATTIN: cannot read %1."),
         QT_TRANSLATE_NOOP("Messages", "ATTOUT: could not write %1."),
-        QT_TRANSLATE_NOOP("Messages", "ATTOUT: the drawing has no number left to name another object by."),
         QT_TRANSLATE_NOOP("Messages", "ATTSYNC block %1? [Yes/No] <Yes>: "),
         QT_TRANSLATE_NOOP("Messages", "ATTSYNC complete."),
         QT_TRANSLATE_NOOP("Messages", "ATTSYNC: that is not a block reference."),

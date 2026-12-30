@@ -568,7 +568,8 @@ struct ExtrimCommand {
 /// ATTOUT (Express Tools): the attribute values of the selected block references written to
 /// `path` as tab-separated text -- HANDLE, BLOCKNAME and a column per tag ("<>" where a
 /// block has no such tag) -- for a spreadsheet. ATTIN reads such a file back and sets the
-/// values in it, by handle (the handles hold while the drawing stays open), as one undo step.
+/// values in it, by handle (written as AutoCAD's ATTOUT does, an apostrophe and the handle in
+/// hexadecimal, `'2A`; the handle stays through edits, saving and opening), as one undo step.
 struct AttOutCommand {
     std::string path;
 };
