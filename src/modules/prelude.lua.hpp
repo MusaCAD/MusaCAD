@@ -247,7 +247,15 @@ function Drawing:attribute(p, tag, value, options)
     return entity(self, host.add_attribute(self.doc, x, y, options.height or 2.5, tag, options.prompt or "", value or "",
                                            options.hidden or false, options.align or "left"))
 end
-function Drawing:add_layer(name, color) ok(mc.add_layer(self.doc, name, color or 0xFFFFFF)) end
+--- A layer, with a colour (0xRRGGBB) or with a table of what it has: color, linetype (Continuous, Dashed,
+--- Center or Hidden), lineweight (in mm), plot (false for No plot) and description. What is not given stays,
+--- or is white, continuous, 0.25 mm and plotted for a new layer.
+function Drawing:add_layer(name, options)
+    closed(self, 2)
+    if type(options) ~= "table" then options = {color = options} end
+    ok(mc.add_layer(self.doc, name, options.color or 0xFFFFFF))
+    host.set_layer_options(self.doc, name, options.linetype, options.lineweight, options.plot, options.description)
+end
 function Drawing:set_layer(name) ok(mc.set_current_layer(self.doc, name)) end
 function Drawing:block(name, objects, base)
     local x, y = xy(base or {0, 0})
