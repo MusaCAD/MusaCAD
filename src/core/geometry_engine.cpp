@@ -21181,18 +21181,22 @@ void GeometryEngine::apply_one(const Command& command) {
                 select_window(c.min, c.max, c.crossing, c.additive, c.announce, c.remove);
             }
             if constexpr (std::is_same_v<T, SelectAllCommand>) {
-                if (c.announce) {
-                    remember_selection_step();
-                }
-                selection_.clear();
-                for (const EntityHandle h : all_live()) {
-                    if (selectable(h)) {
-                        selection_.push_back(h);
+                if (c.remove) {
+                    select_where([](EntityHandle) { return true; }, true, c.announce);
+                } else {
+                    if (c.announce) {
+                        remember_selection_step();
                     }
-                }
-                forget_stretch_windows(); // nothing was "caught": everything moves whole
-                if (c.announce) {
-                    report(std::to_string(selection_.size()) + " found.");
+                    selection_.clear();
+                    for (const EntityHandle h : all_live()) {
+                        if (selectable(h)) {
+                            selection_.push_back(h);
+                        }
+                    }
+                    forget_stretch_windows(); // nothing was "caught": everything moves whole
+                    if (c.announce) {
+                        report(std::to_string(selection_.size()) + " found.");
+                    }
                 }
             }
             if constexpr (std::is_same_v<T, SelectFenceCommand>) {
@@ -21218,7 +21222,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 const std::vector<EntityHandle> prev = previous_selection_;
                 select_where(
                     [&](EntityHandle h) { return std::find(prev.begin(), prev.end(), h) != prev.end(); },
-                    false, c.announce);
+                    c.remove, c.announce);
             }
             if constexpr (std::is_same_v<T, SelectGroupCommand>) {
                 const std::size_t gi = store_.group_index(c.name);

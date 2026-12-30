@@ -1729,7 +1729,7 @@ SelectObjectsPhase::Result SelectObjectsPhase::input(CommandContext& ctx, const 
         sub_ = Sub::Corner1;
         ctx.set_prompt("Specify first corner: ");
     } else if (u == "ALL") {
-        ctx.submit(core::SelectAllCommand{true});
+        ctx.submit(core::SelectAllCommand{true, remove_});
         return gesture(ctx);
     } else if (u == "F" || u == "FENCE") {
         sub_ = Sub::Fence;
@@ -1747,7 +1747,7 @@ SelectObjectsPhase::Result SelectObjectsPhase::input(CommandContext& ctx, const 
         ctx.submit(core::SelectLastCommand{remove_, true});
         return gesture(ctx);
     } else if (u == "P" || u == "PREVIOUS") {
-        ctx.submit(core::SelectPreviousCommand{true});
+        ctx.submit(core::SelectPreviousCommand{true, remove_});
         return gesture(ctx);
     } else if (u == "A" || u == "ADD") {
         remove_ = false;

@@ -766,6 +766,7 @@ struct SelectWindowCommand {
 
 struct SelectAllCommand {
     bool announce = false; ///< "N found" at a "Select objects:" prompt
+    bool remove = false;   ///< after Remove: ALL takes everything out
 };
 struct ClearSelectionCommand {
     bool as_previous = false; ///< the set is what "Select objects: Previous" finds next
@@ -793,6 +794,7 @@ struct SelectLastCommand {
 /// Previous: the selection set the last edit command worked on.
 struct SelectPreviousCommand {
     bool announce = true;
+    bool remove = false; ///< after Remove: takes the previous selection out
 };
 /// Group: every member of the named group.
 struct SelectGroupCommand {

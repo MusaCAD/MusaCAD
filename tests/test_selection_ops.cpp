@@ -130,6 +130,31 @@ TEST_CASE("#46 Last, Previous and Undo; Remove and the Shift toggle take objects
     e.stop();
 }
 
+TEST_CASE("After Remove, ALL and Previous take objects out") {
+    GeometryEngine e;
+    e.start();
+    scene(e);
+    std::uint64_t seen = 0;
+    e.submit(SelectAllCommand{true});
+    REQUIRE(settle(e, seen));
+    REQUIRE(sel(e) == 4);
+    e.submit(SelectAllCommand{true, true}); // Remove, then ALL
+    REQUIRE(settle(e, seen));
+    REQUIRE(sel(e) == 0);
+    REQUIRE(e.snapshot().status == "4 found, 4 removed, 0 total.");
+
+    e.submit(SelectLastCommand{}); // the circle
+    REQUIRE(settle(e, seen));
+    e.submit(MoveSelectionCommand{{1, 0}, 10}); // an edit: the circle is what Previous recalls
+    e.submit(SelectAllCommand{true});
+    REQUIRE(settle(e, seen));
+    REQUIRE(sel(e) == 4);
+    e.submit(SelectPreviousCommand{true, true}); // Remove, then Previous
+    REQUIRE(settle(e, seen));
+    REQUIRE(sel(e) == 3);
+    e.stop();
+}
+
 TEST_CASE("#46 the drag preview publishes the would-be set; selection cycling lists the objects under a pick") {
     GeometryEngine e;
     e.start();
