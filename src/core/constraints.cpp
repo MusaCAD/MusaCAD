@@ -672,8 +672,77 @@ bool solve_holding(const std::vector<Constraint>& constraints, ConstrainedShapes
 }
 } // namespace
 
+namespace {
+/// Lines that must stay parallel or square to a line that is held (one just turned, say) start
+/// by turning about their middles, the shorter way, to the direction that asks for. They keep
+/// their length, and the solver is not left to find a direction from where a quarter turn makes
+/// the first step meaningless. What the solver then finishes is the rest of the constraints.
+void turn_followers(const std::vector<Constraint>& constraints, ConstrainedShapes& shapes,
+                    const std::vector<ConstraintRef>& held) {
+    std::set<std::uint16_t> driven;
+    for (const ConstraintRef& h : held) {
+        driven.insert(h.object);
+    }
+    std::set<std::uint16_t> fixed;
+    for (const Constraint& c : constraints) {
+        if (c.kind == Kind::Fix && !c.refs.empty() && !c.refs[0].point) {
+            fixed.insert(c.refs[0].object);
+        }
+    }
+    const auto plain_line = [&](const ConstraintRef& r) {
+        const auto at = shapes.find(r.object);
+        return !r.point && at != shapes.end() && at->second.kind == Shape::Kind::Line && at->second.v.size() == 4;
+    };
+    for (bool more = true; more;) {
+        more = false;
+        for (const Constraint& c : constraints) {
+            if ((c.kind != Kind::Parallel && c.kind != Kind::Perpendicular) || c.refs.size() != 2 ||
+                !plain_line(c.refs[0]) || !plain_line(c.refs[1])) {
+                continue;
+            }
+            for (std::size_t k = 0; k < 2; ++k) {
+                const std::uint16_t from = c.refs[k].object;
+                const std::uint16_t to = c.refs[1 - k].object;
+                if (!driven.contains(from) || driven.contains(to) || fixed.contains(to)) {
+                    continue;
+                }
+                driven.insert(to);
+                more = true;
+                const Shape& src = shapes.at(from);
+                Shape& line = shapes.at(to);
+                const Vec2 d = Vec2{src.v[2], src.v[3]} - Vec2{src.v[0], src.v[1]};
+                const Vec2 a{line.v[0], line.v[1]};
+                const Vec2 b{line.v[2], line.v[3]};
+                if (distance(d, Vec2{}) < 1e-12 || distance(a, b) < 1e-12) {
+                    continue;
+                }
+                Vec2 want = unit(d);
+                if (c.kind == Kind::Perpendicular) {
+                    want = Vec2{-want.y, want.x};
+                }
+                if (dot(want, b - a) < 0.0) {
+                    want = want * -1.0;
+                }
+                const Vec2 middle = (a + b) * 0.5;
+                const Vec2 half = want * (distance(a, b) * 0.5);
+                line.v = {middle.x - half.x, middle.y - half.y, middle.x + half.x, middle.y + half.y};
+            }
+        }
+    }
+}
+} // namespace
+
 bool solve_constraints(const std::vector<Constraint>& constraints, ConstrainedShapes& shapes,
                        const std::vector<ConstraintRef>& held) {
+    if (!held.empty()) {
+        ConstrainedShapes turned = shapes;
+        turn_followers(constraints, turned, held);
+        const bool changed = std::any_of(turned.begin(), turned.end(), [&](const auto& s) { return s.second.v != shapes.at(s.first).v; });
+        if (changed && (solve_holding(constraints, turned, held, 0.0) || solve_holding(constraints, turned, held, 1e-5))) {
+            shapes = std::move(turned);
+            return true;
+        }
+    }
     return (!held.empty() && solve_holding(constraints, shapes, held, 0.0)) || solve_holding(constraints, shapes, held, 1e-5);
 }
 

@@ -281,6 +281,29 @@ TEST_CASE("Commands: two lines made parallel stay so through an edit, undo and r
     CHECK(parallel(doc) < 1e-7);
 }
 
+TEST_CASE("Commands: a line held parallel turns with the first through a quarter turn, keeping its length") {
+    for (const double turn : {1.5707963267948966, 1.5533430342749532, 3.0}) { // 90, 89 and about 172 degrees
+        CAPTURE(turn);
+        Drawing d;
+        d.run({"LINE", "0,0", "100,0", ""});
+        d.run({"LINE", "0,30", "100,45", ""});
+        d.run({"GCPARALLEL", "50,0", "50,37.5"});
+        io::Document doc = d.read();
+        REQUIRE(doc.lines.size() == 2);
+        std::vector<double> lengths{length_of(doc.lines[0]), length_of(doc.lines[1])};
+        std::sort(lengths.begin(), lengths.end());
+        d.engine.submit(SelectPickCommand{{50, 0}, 1.0});
+        d.engine.submit(RotateSelectionCommand{{0, 0}, turn, 900});
+        doc = d.read();
+        REQUIRE(doc.lines.size() == 2);
+        CHECK(std::abs(cross(normalized(doc.lines[0].b - doc.lines[0].a), normalized(doc.lines[1].b - doc.lines[1].a))) < 1e-7);
+        std::vector<double> after{length_of(doc.lines[0]), length_of(doc.lines[1])};
+        std::sort(after.begin(), after.end());
+        CHECK(after[0] == Catch::Approx(lengths[0]));
+        CHECK(after[1] == Catch::Approx(lengths[1]));
+    }
+}
+
 TEST_CASE("Commands: a dimension drives a line, by its value, a parameter and its text") {
     Drawing d;
     d.run({"LINE", "0,0", "80,0", ""});
