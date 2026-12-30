@@ -139,6 +139,21 @@ TEST_CASE("#63 AREA by points: a rectangle, Undo, an arc through a second point,
     REQUIRE(!h.proc.has_active_command());
 }
 
+TEST_CASE("#213 AREA by points: a clockwise arc measures as a counter-clockwise one does") {
+    H h;
+    h.proc.submit_line("AREA");
+    h.proc.submit_line("0,0");
+    h.proc.submit_line("A");
+    h.proc.submit_line("S");
+    h.proc.submit_line("5,5"); // over the top, to the right: clockwise
+    h.proc.submit_line("10,0");
+    h.proc.submit_line("");
+    const auto* q = h.last<AreaQueryCommand>();
+    REQUIRE(q != nullptr);
+    CHECK(q->points_area == Approx(3.14159265 * 25.0 / 2.0).epsilon(0.01));
+    CHECK(q->points_perimeter == Approx(3.14159265 * 5.0 + 10.0).epsilon(0.01));
+}
+
 TEST_CASE("#63 DIST: the full readout, Multiple points with Undo and Total; ID reports Z") {
     H h;
     h.proc.submit_line("DI");
