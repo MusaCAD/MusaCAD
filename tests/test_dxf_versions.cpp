@@ -6,6 +6,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "musacad/core/geometry_store.hpp"
+#include "musacad/core/io/document.hpp"
 #include "musacad/core/io/dxf.hpp"
 #include "musacad/core/io/dxf_encoding.hpp"
 
@@ -139,4 +141,30 @@ TEST_CASE("DXF: text in the file's code page") {
     REQUIRE(read("ANSI_1252", "Größe") == "Größe"); // UTF-8 stays, whatever the header says
     REQUIRE(read("ANSI_1252", "\\U+00D820 \\U+D83D\\U+DD29") == "Ø20 \xF0\x9F\x94\xA9");
     REQUIRE(read("ANSI_1252", "\\U+0041 \\U+00G1 \\U+D83D") == "\\U+0041 \\U+00G1 \\U+D83D"); // left alone
+}
+
+TEST_CASE("DXF: ² and ± in a text and in an attribute survive every version") {
+    // Before 2007 a DXF file is ASCII and has \U+00B2 for ²; from 2007 it is UTF-8. A reader gets ² back both ways.
+    GeometryStore store;
+    const std::string text = "10 m\xC2\xB2 \xC2\xB1" "5";
+    store.add_text({0, 0}, 2.5, 0.0, 0, text);
+    BlockDef def;
+    def.name = "TAG";
+    BlockAttDef attribute;
+    attribute.tag = "VALUE";
+    attribute.text.height = 2.5;
+    def.content.attdefs.push_back(attribute);
+    const EntityHandle tag = store.add_insert(store.add_block(def), {0, 0}, 1.0, 1.0, 0.0);
+    REQUIRE(store.set_insert_attribs(tag, {"\xC2\xB1" "0.000 m\xC2\xB2"}));
+    const Document d = document_from_store(store);
+    for (const DxfVersion version : {DxfVersion::R2000, DxfVersion::R2004, DxfVersion::R2007, DxfVersion::R2018}) {
+        const std::string out = serialize_dxf(d, version);
+        const bool ascii = version < DxfVersion::R2007;
+        REQUIRE((out.find("\\U+00B2") != std::string::npos) == ascii);
+        REQUIRE((out.find("\xC2\xB2") != std::string::npos) == !ascii);
+        Document back;
+        REQUIRE(parse_dxf(out, back).ok);
+        REQUIRE(back.texts.at(0).content == text);
+        REQUIRE(back.inserts.at(0).attribs.at(0).value == "\xC2\xB1" "0.000 m\xC2\xB2");
+    }
 }
