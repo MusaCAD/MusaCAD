@@ -59,6 +59,13 @@ public:
     // --- ScriptHost
     [[nodiscard]] bool scripted() const override { return runner_.running(); }
     [[nodiscard]] bool drawing_changed() const override { return w_.viewport_->dirty(); }
+    [[nodiscard]] int changed_drawings() const override {
+        int n = 0;
+        for (const core::DocumentInfo& d : w_.viewport_->documents()) {
+            n += d.dirty ? 1 : 0;
+        }
+        return n;
+    }
     std::string script_path(const std::string& path) const override { return resolve(path).toStdString(); }
     std::string script_action(const std::string& action, const std::string& path) override;
     std::string start_script(const std::string& path) override;
@@ -151,9 +158,12 @@ std::string MainWindow::ScriptControl::script_action(const std::string& action, 
         engine.submit(core::CloseDocumentCommand{w_.viewport_->active_document_id()});
         return {};
     }
-    if (action == "CLOSEALL") {
+    if (action == "CLOSEALL" || action == "CLOSEALL KEEP") {
+        // "KEEP": the answer was No, so only the drawings without changes are closed.
         for (const core::DocumentInfo& d : w_.viewport_->documents()) {
-            engine.submit(core::CloseDocumentCommand{d.id});
+            if (action == "CLOSEALL" || !d.dirty) {
+                engine.submit(core::CloseDocumentCommand{d.id});
+            }
         }
         return {};
     }

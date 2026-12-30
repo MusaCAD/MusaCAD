@@ -49,7 +49,12 @@ void WindowActionCommand::start(CommandContext& ctx) {
             ctx.set_prompt(std::string(ask));
             return;
         }
-        if ((action_ == "CLOSE" || action_ == "CLOSEALL" || action_ == "QUIT") && host->drawing_changed()) {
+        if (action_ == "CLOSEALL" && host->changed_drawings() > 0) {
+            confirm_ = true;
+            ctx.set_prompt("Really want to discard all changes to drawing? [Yes/No] <N>: ");
+            return;
+        }
+        if ((action_ == "CLOSE" || action_ == "QUIT") && host->drawing_changed()) {
             confirm_ = true;
             ctx.set_prompt("Really want to discard all changes to drawing? [Yes/No] <N>: ");
             return;
@@ -94,6 +99,8 @@ void WindowActionCommand::input(CommandContext& ctx, const std::string& text) {
     if (confirm_) {
         if (!t.empty() && (t[0] == 'y' || t[0] == 'Y')) {
             report(ctx, host->script_action(action_, {}));
+        } else if (action_ == "CLOSEALL") {
+            report(ctx, host->script_action("CLOSEALL KEEP", {})); // the drawings with changes stay open
         }
         return;
     }
