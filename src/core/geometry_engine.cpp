@@ -493,6 +493,146 @@ void GeometryEngine::push_erase_item(std::uint64_t group, EntityHandle erased, C
     undo_.back().items.push_back(Item{std::move(data), erased, false});
 }
 
+void GeometryEngine::push_table_change(std::uint64_t group, TableChangeCommand step) {
+    if (group == 0) {
+        return; // not one of the steps U takes back
+    }
+    if (undo_.empty() || undo_.back().id != group) {
+        undo_.push_back(Group{group, {}});
+    }
+    undo_.back().items.push_back(Item{Command{std::move(step)}, EntityHandle::null(), true});
+    redo_.clear();
+}
+
+bool GeometryEngine::rename_entry(RenameObjectCommand::Kind kind, const std::string& from, const std::string& to) {
+    using K = RenameObjectCommand::Kind;
+    if (to.empty() || to == from) {
+        return false;
+    }
+    switch (kind) {
+    case K::Block:
+        return store_.rename_block(from, to);
+    case K::TextStyle:
+        return store_.rename_text_style(from, to);
+    case K::View:
+        return store_.rename_named_view(from, to);
+    case K::Layer: {
+        const auto& ls = store_.layers();
+        std::size_t at = ls.size();
+        bool taken = false;
+        for (std::size_t i = 0; i < ls.size(); ++i) {
+            at = ls[i].name == from ? i : at;
+            taken = taken || ls[i].name == to;
+        }
+        if (at == 0 || at >= ls.size() || taken) {
+            return false;
+        }
+        Layer l = ls[at];
+        l.name = to;
+        return store_.set_layer(static_cast<std::uint16_t>(at), l);
+    }
+    case K::DimStyle: {
+        const std::uint16_t i = store_.dimstyle_index(from);
+        if (i != 0 && i != 0xFFFF && store_.dimstyle_index(to) == 0xFFFF) {
+            DimStyle st = store_.dimstyles()[i];
+            st.name = to;
+            return store_.set_dimstyle(i, st);
+        }
+        return false;
+    }
+    case K::TableStyle: {
+        const std::uint16_t i = store_.table_style_index(from);
+        if (i != 0 && i != 0xFFFF && store_.table_style_index(to) == 0xFFFF) {
+            TableStyle st = store_.table_styles()[i];
+            st.name = to;
+            return store_.set_table_style(i, st);
+        }
+        return false;
+    }
+    }
+    return false;
+}
+
+void GeometryEngine::change_tables(const TableChangeCommand& c, bool back) {
+    using Kind = TableChangeCommand::Kind;
+    switch (c.kind) {
+    case Kind::Layers: {
+        const std::vector<Layer>& to = back ? c.layers_before : c.layers_after;
+        const std::uint16_t current = back ? c.current_before : c.current_after;
+        // Layers the change added are taken out again (nothing is on them by now), or put back.
+        if (store_.current_layer() >= to.size()) {
+            store_.set_current_layer(0);
+        }
+        while (store_.layer_count() > to.size()) {
+            const auto last = static_cast<std::uint16_t>(store_.layer_count() - 1);
+            if (!store_.remove_layer(last)) {
+                break;
+            }
+        }
+        while (store_.layer_count() < to.size()) {
+            const std::size_t had = store_.layer_count();
+            store_.add_layer(to[had]);
+            if (store_.layer_count() == had) {
+                break; // the name is taken
+            }
+        }
+        for (std::size_t i = 0; i < to.size() && i < store_.layer_count(); ++i) {
+            store_.set_layer(static_cast<std::uint16_t>(i), to[i]);
+        }
+        store_.set_current_layer(current);
+        prune_selection();
+        break;
+    }
+    case Kind::Rename:
+        if (back) {
+            rename_entry(c.rename.kind, c.rename.to, c.rename.from);
+        } else {
+            rename_entry(c.rename.kind, c.rename.from, c.rename.to);
+        }
+        purge_cache_valid_ = false;
+        break;
+    case Kind::Purge: {
+        using Table = PurgedTables::Table;
+        const std::vector<PurgedTables::Entry>& entries = c.purged->entries;
+        if (back) {
+            for (auto e = entries.rbegin(); e != entries.rend(); ++e) {
+                switch (e->table) {
+                case Table::Layer:
+                    store_.insert_layer(e->index, std::get<Layer>(e->what));
+                    reinstate_layer(e->index);
+                    break;
+                case Table::DimStyle: store_.insert_dimstyle(e->index, std::get<DimStyle>(e->what)); break;
+                case Table::TableStyle: store_.insert_table_style(e->index, std::get<TableStyle>(e->what)); break;
+                case Table::Block: store_.insert_block(e->index, std::get<BlockDef>(e->what)); break;
+                case Table::ImageDef: store_.insert_image_def(e->index, std::get<ImageDef>(e->what)); break;
+                case Table::TextStyle: store_.insert_text_style(e->index, std::get<TextStyle>(e->what)); break;
+                }
+            }
+        } else {
+            for (const PurgedTables::Entry& e : entries) {
+                switch (e.table) {
+                case Table::Layer:
+                    if (store_.remove_layer(e.index)) forget_layer(e.index);
+                    break;
+                case Table::DimStyle: store_.remove_dimstyle(e.index); break;
+                case Table::TableStyle: store_.remove_table_style(e.index); break;
+                case Table::Block: store_.remove_block(e.index); break;
+                case Table::ImageDef: store_.remove_image_def(e.index); break;
+                case Table::TextStyle: store_.remove_text_style(e.index); break;
+                }
+            }
+        }
+        purge_cache_valid_ = false;
+        break;
+    }
+    case Kind::Groups:
+        store_.set_groups(back ? *c.groups_before : *c.groups_after);
+        break;
+    }
+    dirty_ = true;
+    geom_dirty_ = true;
+}
+
 void GeometryEngine::do_undo_group() {
     if (undo_.empty()) {
         return;
@@ -517,6 +657,10 @@ void GeometryEngine::do_undo_group() {
         }
         if (const auto* xrefs = std::get_if<XrefChangeCommand>(&it->data)) {
             change_xrefs(*xrefs, true);
+            continue;
+        }
+        if (const auto* tables = std::get_if<TableChangeCommand>(&it->data)) {
+            change_tables(*tables, true);
             continue;
         }
         if (const auto* setup = std::get_if<AddPageSetupCommand>(&it->data)) {
@@ -555,6 +699,10 @@ void GeometryEngine::do_redo_group() {
         }
         if (const auto* xrefs = std::get_if<XrefChangeCommand>(&it.data)) {
             change_xrefs(*xrefs, false);
+            continue;
+        }
+        if (const auto* tables = std::get_if<TableChangeCommand>(&it.data)) {
+            change_tables(*tables, false);
             continue;
         }
         if (const auto* setup = std::get_if<AddPageSetupCommand>(&it.data)) {
@@ -623,6 +771,8 @@ void GeometryEngine::do_undo_op() {
     g.items.pop_back();
     if (const auto* xrefs = std::get_if<XrefChangeCommand>(&it.data)) {
         change_xrefs(*xrefs, true);
+    } else if (const auto* tables = std::get_if<TableChangeCommand>(&it.data)) {
+        change_tables(*tables, true);
     } else if (const auto* setup = std::get_if<AddPageSetupCommand>(&it.data)) {
         if (it.is_create) store_.remove_page_setup(setup->setup.name);
         else store_.add_page_setup(setup->setup);
@@ -4401,6 +4551,70 @@ void GeometryEngine::forget_layer(std::uint16_t removed) {
         shift(e.index);
     }
     std::erase(layiso_off_, removed);
+    for (std::uint16_t& i : layiso_off_) {
+        shift(i);
+    }
+}
+
+// The other way, for UNDO of a purge: a layer is back at `index`, so what the history, OOPS and
+// the other layer lists name from there up moves up again.
+void GeometryEngine::reinstate_layer(std::uint16_t index) {
+    const auto fix = [index](EntityProps& p) {
+        if (p.layer >= index) {
+            ++p.layer;
+        }
+    };
+    const auto fix_cmd = [&](Command& c) {
+        std::visit(
+            [&](auto& x) {
+                if constexpr (requires { x.props.has_value(); }) {
+                    if (x.props) {
+                        fix(*x.props);
+                    }
+                } else if constexpr (requires { x.props.layer; }) {
+                    fix(x.props);
+                }
+                if constexpr (requires { x.text.props.has_value(); }) {
+                    if (x.text.props) {
+                        fix(*x.text.props);
+                    }
+                }
+                if constexpr (requires { x.frozen_layers; }) {
+                    for (std::uint16_t& i : x.frozen_layers) {
+                        if (i >= index) {
+                            ++i;
+                        }
+                    }
+                }
+            },
+            c);
+    };
+    for (std::vector<Group>* log : {&undo_, &redo_}) {
+        for (Group& g : *log) {
+            for (Item& it : g.items) {
+                fix_cmd(it.data);
+            }
+        }
+    }
+    for (Command& c : oops_) {
+        fix_cmd(c);
+    }
+    if (refedit_.active) {
+        Command ins = refedit_.insert;
+        fix_cmd(ins);
+        refedit_.insert = std::get<AddInsertCommand>(ins);
+    }
+    const auto shift = [index](std::uint16_t& i) {
+        if (i >= index) {
+            ++i;
+        }
+    };
+    if (dim_layer_) {
+        shift(*dim_layer_);
+    }
+    for (LayerToolStep& e : layer_tool_undo_) {
+        shift(e.index);
+    }
     for (std::uint16_t& i : layiso_off_) {
         shift(i);
     }
@@ -9533,11 +9747,18 @@ void GeometryEngine::apply_purge(const PurgeCommand& c) {
     int tstyles_text = 0;
     int zero = 0;
     int empty = 0;
+    using Table = PurgedTables::Table;
+    PurgedTables purged; // what goes, for U
+    const auto note = [&purged](Table table, std::size_t index, auto what) {
+        purged.entries.push_back({table, static_cast<std::uint16_t>(index), std::move(what)});
+    };
     if (all || c.what == 4) {
         for (std::size_t i = store_.layer_count(); i-- > 1;) {
             if (wanted(store_.layers()[i].name)) {
+                const Layer gone = store_.layers()[i];
                 if (store_.remove_layer(static_cast<std::uint16_t>(i))) {
                     forget_layer(static_cast<std::uint16_t>(i));
+                    note(Table::Layer, i, gone);
                     ++layers;
                 }
             }
@@ -9546,14 +9767,22 @@ void GeometryEngine::apply_purge(const PurgeCommand& c) {
     if (all || c.what == 2) {
         for (std::size_t i = store_.dimstyles().size(); i-- > 1;) {
             if (wanted(store_.dimstyles()[i].name)) {
-                dimstyles += store_.remove_dimstyle(static_cast<std::uint16_t>(i)) ? 1 : 0;
+                const DimStyle gone = store_.dimstyles()[i];
+                if (store_.remove_dimstyle(static_cast<std::uint16_t>(i))) {
+                    note(Table::DimStyle, i, gone);
+                    ++dimstyles;
+                }
             }
         }
     }
     if (all || c.what == 5) {
         for (std::size_t i = store_.table_styles().size(); i-- > 1;) {
             if (wanted(store_.table_styles()[i].name)) {
-                tstyles += store_.remove_table_style(static_cast<std::uint16_t>(i)) ? 1 : 0;
+                const TableStyle gone = store_.table_styles()[i];
+                if (store_.remove_table_style(static_cast<std::uint16_t>(i))) {
+                    note(Table::TableStyle, i, gone);
+                    ++tstyles;
+                }
             }
         }
     }
@@ -9563,8 +9792,12 @@ void GeometryEngine::apply_purge(const PurgeCommand& c) {
         for (bool again = true; again;) {
             again = false;
             for (std::size_t i = store_.block_count(); i-- > 0;) {
-                if (wanted(store_.block(static_cast<std::uint16_t>(i))->name) &&
-                    store_.remove_block(static_cast<std::uint16_t>(i))) {
+                if (!wanted(store_.block(static_cast<std::uint16_t>(i))->name)) {
+                    continue;
+                }
+                const BlockDef gone = *store_.block(static_cast<std::uint16_t>(i));
+                if (store_.remove_block(static_cast<std::uint16_t>(i))) {
+                    note(Table::Block, i, gone);
                     ++blocks;
                     again = true;
                 }
@@ -9575,14 +9808,22 @@ void GeometryEngine::apply_purge(const PurgeCommand& c) {
         for (std::size_t i = store_.image_defs().size(); i-- > 0;) {
             const ImageDef& d = store_.image_defs()[i];
             if (wanted(d.source.empty() ? "image " + std::to_string(i) : d.source)) {
-                images += store_.remove_image_def(static_cast<std::uint16_t>(i)) ? 1 : 0;
+                const ImageDef gone = d;
+                if (store_.remove_image_def(static_cast<std::uint16_t>(i))) {
+                    note(Table::ImageDef, i, gone);
+                    ++images;
+                }
             }
         }
     }
     if (all || c.what == 7) {
         for (std::size_t i = store_.text_styles().size(); i-- > 1;) {
             if (wanted(store_.text_styles()[i].name)) {
-                tstyles_text += store_.remove_text_style(static_cast<std::uint16_t>(i)) ? 1 : 0;
+                const TextStyle gone = store_.text_styles()[i];
+                if (store_.remove_text_style(static_cast<std::uint16_t>(i))) {
+                    note(Table::TextStyle, i, gone);
+                    ++tstyles_text;
+                }
             }
         }
     }
@@ -9600,8 +9841,20 @@ void GeometryEngine::apply_purge(const PurgeCommand& c) {
             }
         }
         if (groups > 0) {
+            TableChangeCommand step;
+            step.kind = TableChangeCommand::Kind::Groups;
+            step.groups_before = std::make_shared<const std::vector<EntityGroup>>(store_.groups());
+            step.groups_after = std::make_shared<const std::vector<EntityGroup>>(kept);
             store_.set_groups(std::move(kept));
+            push_table_change(c.group, std::move(step));
         }
+    }
+    if (!purged.entries.empty()) {
+        // Before the objects it erases below: U puts those back first, then the tables.
+        TableChangeCommand step;
+        step.kind = TableChangeCommand::Kind::Purge;
+        step.purged = std::make_shared<const PurgedTables>(std::move(purged));
+        push_table_change(c.group, std::move(step));
     }
     if (all || c.what == 8 || c.what == 9) {
         std::vector<Vec2> pts;
@@ -20655,15 +20908,17 @@ void GeometryEngine::apply(const Command& command) {
         report("Close the block test (BCLOSETEST) before saving or changing drawings.");
         return;
     }
-    // LAYERP: the layer settings as a command that may change them finds them.
+    // LAYERP and U: the layer settings as a command that may change them finds them.
+    const bool layer_command = std::holds_alternative<SetLayerCommand>(command) ||
+                               std::holds_alternative<SetCurrentLayerCommand>(command) ||
+                               std::holds_alternative<LayerEditCommand>(command) ||
+                               std::holds_alternative<LayerToolCommand>(command) ||
+                               std::holds_alternative<LayerStateCommand>(command);
     std::optional<LayerpState> layerp_before;
-    if (layerp_mode_ && (std::holds_alternative<SetLayerCommand>(command) ||
-                         std::holds_alternative<SetCurrentLayerCommand>(command) ||
-                         std::holds_alternative<LayerEditCommand>(command) ||
-                         std::holds_alternative<LayerToolCommand>(command) ||
-                         std::holds_alternative<LayerStateCommand>(command))) {
+    if (layer_command) {
         layerp_before = LayerpState{store_.layers(), store_.layers()[store_.current_layer()].name};
     }
+    const std::uint16_t current_before = store_.current_layer();
     const std::size_t undo_groups = undo_.size();
     const std::uint64_t undo_id = undo_.empty() ? 0 : undo_.back().id;
     const std::size_t undo_items = undo_.empty() ? 0 : undo_.back().items.size();
@@ -20677,11 +20932,26 @@ void GeometryEngine::apply(const Command& command) {
         follow_center_objects(undo_groups, undo_id, undo_items);
         keep_constraints(undo_groups, undo_id, undo_items);
     }
-    if (layerp_before && (layerp_before->layers != store_.layers() ||
-                          layerp_before->current != store_.layers()[store_.current_layer()].name)) {
-        layerp_.push_back(std::move(*layerp_before));
-        if (layerp_.size() > 200) {
-            layerp_.erase(layerp_.begin());
+    if (layerp_before && (layerp_before->layers != store_.layers() || current_before != store_.current_layer())) {
+        std::uint64_t group = 0; // the command's undo step, when it has one
+        if (const auto* e = std::get_if<LayerEditCommand>(&command)) {
+            group = e->group;
+        } else if (const auto* t = std::get_if<LayerToolCommand>(&command)) {
+            group = t->group;
+        } else if (const auto* st = std::get_if<LayerStateCommand>(&command)) {
+            group = st->group;
+        }
+        TableChangeCommand step;
+        step.layers_before = layerp_before->layers;
+        step.layers_after = store_.layers();
+        step.current_before = current_before;
+        step.current_after = store_.current_layer();
+        push_table_change(group, std::move(step));
+        if (layerp_mode_) {
+            layerp_.push_back(std::move(*layerp_before));
+            if (layerp_.size() > 200) {
+                layerp_.erase(layerp_.begin());
+            }
         }
     }
 }
@@ -23179,62 +23449,18 @@ void GeometryEngine::apply_one(const Command& command) {
                 }
             }
             if constexpr (std::is_same_v<T, RenameObjectCommand>) {
-                using K = RenameObjectCommand::Kind;
                 static constexpr const char* kWhat[6] = {"Block", "Dimension style", "Layer", "Text style",
                                                          "Table style", "View"};
-                bool ok = false;
-                if (!c.to.empty() && c.to != c.from) {
-                    switch (c.kind) {
-                    case K::Block:
-                        ok = store_.rename_block(c.from, c.to);
-                        break;
-                    case K::TextStyle:
-                        ok = store_.rename_text_style(c.from, c.to);
-                        break;
-                    case K::View:
-                        ok = store_.rename_named_view(c.from, c.to);
-                        break;
-                    case K::Layer: {
-                        const auto& ls = store_.layers();
-                        std::size_t at = ls.size();
-                        bool taken = false;
-                        for (std::size_t i = 0; i < ls.size(); ++i) {
-                            at = ls[i].name == c.from ? i : at;
-                            taken = taken || ls[i].name == c.to;
-                        }
-                        if (at != 0 && at < ls.size() && !taken) {
-                            Layer l = ls[at];
-                            l.name = c.to;
-                            store_.set_layer(static_cast<std::uint16_t>(at), l);
-                            ok = true;
-                        }
-                        break;
-                    }
-                    case K::DimStyle: {
-                        const std::uint16_t i = store_.dimstyle_index(c.from);
-                        if (i != 0 && i != 0xFFFF && store_.dimstyle_index(c.to) == 0xFFFF) {
-                            DimStyle st = store_.dimstyles()[i];
-                            st.name = c.to;
-                            ok = store_.set_dimstyle(i, st);
-                        }
-                        break;
-                    }
-                    case K::TableStyle: {
-                        const std::uint16_t i = store_.table_style_index(c.from);
-                        if (i != 0 && i != 0xFFFF && store_.table_style_index(c.to) == 0xFFFF) {
-                            TableStyle st = store_.table_styles()[i];
-                            st.name = c.to;
-                            ok = store_.set_table_style(i, st);
-                        }
-                        break;
-                    }
-                    }
-                }
+                const bool ok = rename_entry(c.kind, c.from, c.to);
                 const std::string what = kWhat[static_cast<int>(c.kind)];
                 if (ok) {
                     dirty_ = true;
                     geom_dirty_ = true;
                     purge_cache_valid_ = false;
+                    TableChangeCommand step;
+                    step.kind = TableChangeCommand::Kind::Rename;
+                    step.rename = c;
+                    push_table_change(c.group, std::move(step));
                     report(what + " \"" + c.from + "\" renamed to \"" + c.to + "\".");
                 } else {
                     report(what + " \"" + c.from + "\" was not renamed: there is none by that name, \"" + c.to +

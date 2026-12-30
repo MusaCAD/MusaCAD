@@ -72,6 +72,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - -HATCH with a layer that does not exist makes the layer and says so, and HATCHEDIT takes gradient names, so a gradient can be changed to another (#278).
 - The bevel that CHAMFER adds takes the colour, linetype and lineweight of the lines, instead of coming out ByLayer (#245).
 - `CLOSEALL` in a script asks about every drawing with changes, not only the one in front. Before, the others were closed without asking and their changes were lost (#258).
+- `U` takes back layer changes (`LAYOFF`, `LAYFRZ`, `LAYISO`, `LAYMCUR`, `-LAYER` and the others), and `RENAME` and `PURGE`, each as one step. Before, it skipped them and undid the drawing change before them (#253, #217).
 
 ## 0.12.0 - 2026-12-27
 

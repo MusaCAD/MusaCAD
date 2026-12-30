@@ -128,3 +128,51 @@ TEST_CASE("OOPS after a layer is removed brings the objects back on the layers t
     }
     engine.stop();
 }
+
+TEST_CASE("U brings back the layers PURGE took out, and the objects stay on theirs") {
+    GeometryEngine engine;
+    engine.start();
+    add_layer(engine, "A"); // 1, unused
+    add_layer(engine, "B"); // 2, unused
+    add_layer(engine, "C"); // 3
+    engine.submit(line_on(3, {0, 0}, {10, 0}, 1)); // on C
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.layers.size() == 4 && s.line_vertices.size() == 2; }));
+    PurgeCommand purge;
+    purge.what = 4; // layers
+    purge.group = 5;
+    engine.submit(purge);
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.layers.size() == 2; }));
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.layers.size() == 4; }));
+    const io::Document doc = dump(engine, "musacad_purge_undo.musa");
+    REQUIRE(doc.layers.size() == 4);
+    REQUIRE(doc.layers[1].name == "A");
+    REQUIRE(doc.layers[3].name == "C");
+    REQUIRE(doc.lines.size() == 1);
+    REQUIRE(doc.lines[0].props.layer == 3); // moved down by the purge, and back up by U
+    engine.submit(RedoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.layers.size() == 2; }));
+    const io::Document again = dump(engine, "musacad_purge_redo.musa");
+    REQUIRE(again.layers[1].name == "C");
+    REQUIRE(again.lines[0].props.layer == 1);
+    engine.stop();
+}
+
+TEST_CASE("U takes back RENAME") {
+    GeometryEngine engine;
+    engine.start();
+    add_layer(engine, "Walls");
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.layers.size() == 2; }));
+    RenameObjectCommand rename;
+    rename.kind = RenameObjectCommand::Kind::Layer;
+    rename.from = "Walls";
+    rename.to = "Doors";
+    rename.group = 7;
+    engine.submit(rename);
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.layers.size() == 2 && s.layers[1].name == "Doors"; }));
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.layers[1].name == "Walls"; }));
+    engine.submit(RedoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.layers[1].name == "Doors"; }));
+    engine.stop();
+}
