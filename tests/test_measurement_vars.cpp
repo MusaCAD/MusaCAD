@@ -324,6 +324,15 @@ TEST_CASE("MEASUREMENT, HPSEPARATE, TRIMMODE, FILLETRAD, CHAMFERA to D and PEDIT
     h.proc.cancel();
     h.run({"SETVAR", "?"});
     REQUIRE(h.out.lines.back().find("MEASUREMENT, MIRRTEXT") != std::string::npos); // listed in order
+    // Each of these is a command too, and SETVAR knows them.
+    const std::string listed = h.out.lines.back();
+    h.proc.cancel(); // SETVAR is still asking
+    for (const char* name : {"POLARMODE", "POLARDIST", "POLARADDANG", "SNAPTYPE", "CANNOSCALE", "WSCURRENT"}) {
+        REQUIRE(listed.find(name) != std::string::npos);
+        h.run({"SETVAR", name});
+        REQUIRE(h.out.lines.back().rfind("Unknown variable", 0) != 0);
+        h.proc.cancel();
+    }
 }
 
 TEST_CASE("-LINETYPE Load: the library at the drawing's MEASUREMENT, and DASHED reloaded") {
