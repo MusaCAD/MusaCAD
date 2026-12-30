@@ -77,6 +77,17 @@ const char* kind_name(int type, EntityKind kind) {
 
 } // namespace
 
+QString object_type_name(mc_doc& doc, std::uint64_t id) {
+    const int type = mc_type_of(&doc, id);
+    return type == MC_NONE ? QString() : QString::fromLatin1(kind_name(type, mc_handle_of(id).kind));
+}
+
+QString object_layer_name(mc_doc& doc, std::uint64_t id) {
+    return text_of([&](char* b, std::size_t n) { return mc_get_layer(&doc, id, b, n); });
+}
+
+bool object_bounds(mc_doc& doc, std::uint64_t id, double box[4]) { return mc_get_bounds(&doc, id, box) == MC_OK; }
+
 QJsonObject object_json(mc_doc& doc, std::uint64_t id) {
     QJsonObject o;
     const int type = mc_type_of(&doc, id);

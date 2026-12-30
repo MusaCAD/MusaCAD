@@ -306,29 +306,34 @@ QJsonValue Service::run(const QString& method, const QJsonObject& params, const 
         QJsonArray out;
         int seen = 0;
         bool more = false;
-        for (const std::uint64_t id : all_objects(*doc)) {
-            QJsonObject o = object_json(*doc, id);
-            if (!types.empty() && types.count(o.value("type").toString().toLower()) == 0) {
-                continue;
-            }
-            if (!layers.empty() && layers.count(o.value("layer").toString().toLower()) == 0) {
-                continue;
-            }
-            if (windowed) {
-                const QJsonArray b = o.value("bounds").toArray();
-                if (b.size() != 4 || b[2].toDouble() < window[0].toDouble() || b[0].toDouble() > window[2].toDouble() ||
-                    b[3].toDouble() < window[1].toDouble() || b[1].toDouble() > window[3].toDouble()) {
+        const std::vector<std::uint64_t> everything = all_objects(*doc);
+        const bool filtered = !types.empty() || !layers.empty() || windowed;
+        // Only the objects of the page are made into JSON; the ones before it are only counted.
+        for (std::size_t i = filtered ? 0 : std::min(everything.size(), static_cast<std::size_t>(offset)); i < everything.size(); ++i) {
+            const std::uint64_t id = everything[i];
+            if (filtered) {
+                if (!types.empty() && types.count(object_type_name(*doc, id).toLower()) == 0) {
                     continue;
                 }
-            }
-            if (seen++ < offset) {
-                continue;
+                if (!layers.empty() && layers.count(object_layer_name(*doc, id).toLower()) == 0) {
+                    continue;
+                }
+                if (windowed) {
+                    double b[4];
+                    if (!object_bounds(*doc, id, b) || b[2] < window[0].toDouble() || b[0] > window[2].toDouble() ||
+                        b[3] < window[1].toDouble() || b[1] > window[3].toDouble()) {
+                        continue;
+                    }
+                }
+                if (seen++ < offset) {
+                    continue;
+                }
             }
             if (out.size() >= limit) {
                 more = true;
                 break;
             }
-            out.append(o);
+            out.append(object_json(*doc, id));
         }
         QJsonObject result{{"objects", out}, {"more", more}};
         if (more) {

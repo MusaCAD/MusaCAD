@@ -167,6 +167,53 @@ TEST_CASE("a list is cut at its limit and goes on from the offset") {
     CHECK(window["objects"].toArray().size() == 4);
 }
 
+TEST_CASE("pages of a list, filtered or not, cover each object once") {
+    FileBackend backend("");
+    Service s(backend, true);
+    QJsonArray ops;
+    ops.append(QJsonObject{{"op", "layer"}, {"name", "A"}});
+    ops.append(QJsonObject{{"op", "layer"}, {"name", "B"}});
+    for (int i = 0; i < 40; ++i) {
+        if (i % 3 == 0) {
+            ops.append(QJsonObject{{"op", "circle"}, {"center", QJsonArray{i, 0}}, {"radius", 1}, {"layer", i % 2 ? "A" : "B"}});
+        } else {
+            ops.append(QJsonObject{{"op", "point"}, {"position", QJsonArray{i, 0}}, {"layer", i % 2 ? "A" : "B"}});
+        }
+    }
+    (void)run(s, "edit", QJsonObject{{"ops", ops}});
+    const auto paged = [&](QJsonObject filter, int limit) {
+        QStringList ids;
+        int offset = 0;
+        for (;;) {
+            QJsonObject params = filter;
+            params["limit"] = limit;
+            params["offset"] = offset;
+            const QJsonObject page = run(s, "objects.list", params);
+            for (const QJsonValue& v : page["objects"].toArray()) {
+                ids << v.toObject()["id"].toString();
+            }
+            if (!page["more"].toBool()) {
+                break;
+            }
+            offset = page["next_offset"].toInt();
+        }
+        return ids;
+    };
+    const QStringList all = paged({}, 7);
+    CHECK(all.size() == 40);
+    CHECK(QSet<QString>(all.begin(), all.end()).size() == 40);
+    CHECK(all == paged({}, 1000));
+    const QStringList circles = paged(QJsonObject{{"types", QJsonArray{"circle"}}}, 4);
+    CHECK(circles.size() == 14);
+    CHECK(circles == paged(QJsonObject{{"types", QJsonArray{"circle"}}}, 1000));
+    const QStringList layer_a = paged(QJsonObject{{"layers", QJsonArray{"a"}}}, 3);
+    CHECK(layer_a.size() == 20);
+    CHECK(paged(QJsonObject{{"window", QJsonArray{10, -1, 19, 1}}}, 3).size() == 11);
+    const QJsonObject beyond = run(s, "objects.list", R"({"offset":500})");
+    CHECK(beyond["objects"].toArray().isEmpty());
+    CHECK_FALSE(beyond["more"].toBool());
+}
+
 TEST_CASE("a read-only connection refuses changes and still reads") {
     FileBackend backend("");
     Service s(backend, false);

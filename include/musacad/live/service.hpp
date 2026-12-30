@@ -154,6 +154,10 @@ private:
 /// 0 when `value` is not one.
 [[nodiscard]] std::uint64_t id_value(const QJsonValue& value);
 [[nodiscard]] QJsonObject object_json(mc_doc& doc, std::uint64_t id);
+/// The parts of an object that `objects.list` filters on, without making all of its JSON.
+[[nodiscard]] QString object_type_name(mc_doc& doc, std::uint64_t id);
+[[nodiscard]] QString object_layer_name(mc_doc& doc, std::uint64_t id);
+[[nodiscard]] bool object_bounds(mc_doc& doc, std::uint64_t id, double box[4]);
 [[nodiscard]] QJsonObject drawing_info(mc_doc& doc, const DrawingRef& ref);
 [[nodiscard]] QJsonArray layers_json(mc_doc& doc);
 [[nodiscard]] QJsonArray blocks_json(mc_doc& doc);
