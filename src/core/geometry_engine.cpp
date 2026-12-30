@@ -15715,7 +15715,10 @@ EntityProps joining_props(const GeometryStore& store, EntityHandle h1, EntityHan
     const EntityProps* p1 = store.props(h1);
     const EntityProps* p2 = store.props(h2);
     if (p1 != nullptr && p2 != nullptr && p1->layer == p2->layer) {
-        return *p1;
+        EntityProps p = *p1;
+        p.field_id = 0; // a new object: not the number of the one it joins
+        p.order = 0;
+        return p;
     }
     return EntityProps{store.current_layer()};
 }
@@ -16929,19 +16932,23 @@ void GeometryEngine::apply_chamfer(Vec2 pick1, Vec2 pick2, double dist1, double 
         report("Chamfered.");
         return;
     }
-    // The trimmed lines keep their own properties.
+    // The trimmed lines keep their own properties; the bevel takes them too, as the lines
+    // were before they were taken out.
+    const EntityProps bevel_props = joining_props(store_, h1, h2);
+    const double cel1 = store_.celtscale(h1);
+    const double cel2 = store_.celtscale(h2);
     const Command o1 = capture_entity(h1);
     const Command o2 = capture_entity(h2);
     remove_indexed(h1);
     push_erase_item(group, h1, o1);
     remove_indexed(h2);
     push_erase_item(group, h2, o2);
-    const Command e1 = AddLineCommand{k1, t1, 0, l1.props, store_.celtscale(h1)};
+    const Command e1 = AddLineCommand{k1, t1, 0, l1.props, cel1};
     push_create_item(group, create_indexed(e1), e1);
-    const Command e2 = AddLineCommand{k2, t2, 0, l2.props, store_.celtscale(h2)};
+    const Command e2 = AddLineCommand{k2, t2, 0, l2.props, cel2};
     push_create_item(group, create_indexed(e2), e2);
     if (bevelled) {
-        const Command bevel = AddLineCommand{t1, t2, 0, joining_props(store_, h1, h2)};
+        const Command bevel = AddLineCommand{t1, t2, 0, bevel_props};
         push_create_item(group, create_indexed(bevel), bevel);
     }
     redo_.clear();
