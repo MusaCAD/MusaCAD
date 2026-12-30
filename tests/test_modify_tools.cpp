@@ -189,6 +189,25 @@ TEST_CASE("CHPROP changes colour, layer, linetype, linetype scale and lineweight
     engine.stop();
 }
 
+TEST_CASE("OVERKILL joins lines end to end with partial overlap off, and the other way round") {
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(AddLineCommand{{0, 0}, {10, 0}, 1});
+    engine.submit(AddLineCommand{{10, 0}, {20, 0}, 2}); // meets it end to end
+    engine.submit(AddLineCommand{{0, 5}, {10, 5}, 3});
+    engine.submit(AddLineCommand{{5, 5}, {20, 5}, 4}); // overlaps it
+    select_all(engine, 4);
+    engine.submit(OverkillCommand{1e-6, false, true, 5});
+    REQUIRE(says(engine, "0 duplicates deleted, 2 overlapping objects combined."));
+    io::Document doc = dump(engine, "musacad_tools_overkill_only_e2e.musa");
+    REQUIRE(doc.lines.size() == 3); // the overlapping pair stays
+    select_all(engine, 3);
+    engine.submit(OverkillCommand{1e-6, true, false, 6});
+    doc = dump(engine, "musacad_tools_overkill_only_overlap.musa");
+    REQUIRE(doc.lines.size() == 2); // the overlapping pair is one; the joined line is not touched
+    engine.stop();
+}
+
 TEST_CASE("OVERKILL deletes duplicates and combines overlapping collinear lines") {
     GeometryEngine engine;
     engine.start();
@@ -379,6 +398,19 @@ TEST_CASE("The modify and draw tools' prompts") {
     h.proc.submit_line("");
     REQUIRE(h.last<OverkillCommand>()->tolerance == Approx(0.01));
     REQUIRE(h.last<OverkillCommand>()->end_to_end);
+
+    // Partial overlap off leaves end to end on: the two settings are separate.
+    h.proc.set_selection_count(3);
+    h.proc.submit_line("OVERKILL");
+    h.proc.submit_line("T");
+    REQUIRE(h.out.lines.back() == "Current settings: Tolerance=0.01, Combine partial overlap=No, Combine end to end=Yes");
+    h.proc.submit_line("");
+    REQUIRE_FALSE(h.last<OverkillCommand>()->combine);
+    REQUIRE(h.last<OverkillCommand>()->end_to_end);
+    h.proc.set_selection_count(3);
+    h.proc.submit_line("OVERKILL");
+    h.proc.submit_line("T"); // as it was
+    h.proc.submit_line("");
 
     h.proc.submit_line("BLEND");
     REQUIRE(h.out.lines.back() == "Current setting: Continuity = Tangent");

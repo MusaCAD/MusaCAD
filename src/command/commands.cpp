@@ -20012,9 +20012,6 @@ void SelectThenCommand::input(CommandContext& ctx, const std::string& text) {
             option_prompt(ctx);
         } else if (u == "E" || u == "ENDTOEND") {
             s_overkill_.end_to_end = !s_overkill_.end_to_end;
-            if (s_overkill_.end_to_end) {
-                s_overkill_.combine = true;
-            }
             option_prompt(ctx);
         } else {
             ctx.echo("Invalid option keyword.");
