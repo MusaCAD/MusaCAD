@@ -30,6 +30,8 @@
     {"name": "DEMOHATCHAT", "description": "Hatches the area round a point."},
     {"name": "DEMOLAYER", "description": "Draws on layers with properties."},
     {"name": "DEMOLAYERS", "description": "Lists the layers."},
+    {"name": "DEMONEST", "description": "Draws blocks inside blocks."},
+    {"name": "DEMONESTCOUNT", "description": "Counts the blocks inside blocks."},
     {"name": "DEMOAREA", "description": "Reads the area round a point."},
     {"name": "DEMOHATCHLOOPS", "description": "Reads the loops of the hatches."},
     {"name": "DEMOPICK", "description": "Takes several objects."},
