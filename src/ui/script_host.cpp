@@ -54,7 +54,13 @@ public:
 
     // --- CommandOutput: hears what the commands say.
     void append_line(const std::string& line) override { w_.script_said(line); }
-    void set_prompt(const std::string&) override {}
+    /// A system variable's prompt carries its value (`Enter new value for OSMODE <4263>:`): a
+    /// script run without a window prints it, so the script can read the variable.
+    void set_prompt(const std::string& prompt) override {
+        if (headless_ && runner_.running() && prompt.starts_with("Enter new value for ")) {
+            w_.script_said(prompt);
+        }
+    }
 
     // --- ScriptHost
     [[nodiscard]] bool scripted() const override { return runner_.running(); }

@@ -81,6 +81,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `PICKSTYLE`, `SELECTSIMILARMODE` and `DIMASSOC` are kept between sessions, as the other selection settings are (#228).
 - `SETVAR` knows `POLARMODE`, `POLARDIST`, `POLARADDANG`, `SNAPTYPE`, `CANNOSCALE` and `WSCURRENT`, and lists them with `SETVAR ?` (#229).
 - Settings no longer take values that do nothing: `GRIPS 2`, `PICKAUTO 2` and `3`, `SELECTIONCYCLING` other than 0 and 2, `PICKSTYLE 2` and `3`, `SELECTSIMILARMODE` with bit 32, `DIMALTU 6` and `POLARMODE 8` to `15` are refused, with the range that works (#232).
+- In a script run with `musacad --script`, `OSMODE`, `SETVAR` and the other variables print their value, so a script can read it (#236).
 
 ## 0.12.0 - 2026-12-27
 
