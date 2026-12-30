@@ -21,7 +21,7 @@
 
 namespace musacad::core {
 
-Command capture_entity(const GeometryStore& store, EntityHandle h) {
+static Command capture_entity_props(const GeometryStore& store, EntityHandle h) {
     switch (h.kind) {
     case EntityKind::Line: {
         const LineData* l = store.line(h);
@@ -285,9 +285,9 @@ Command capture_entity(const GeometryStore& store, EntityHandle h) {
     return AddLineCommand{};
 }
 
-EntityHandle add_command_to_store(GeometryStore& store, const Command& cmd, EntityProps fallback) {
+static EntityHandle add_command_props(GeometryStore& store, const Command& cmd, EntityProps fallback) {
     EntityHandle handle;
-    const auto props_of = [&](const std::optional<EntityProps>& p) { return p ? *p : fallback; };
+    const auto props_of = [&](const std::optional<ObjectProps>& p) { return p ? static_cast<const EntityProps&>(*p) : fallback; };
     std::visit(
         [&](const auto& c) {
             using T = std::decay_t<decltype(c)>;
@@ -1273,6 +1273,58 @@ double bulge_through(Vec2 a, Vec2 p, Vec2 b) {
     const double sagitta = (d * k < 0.0) ? r + std::abs(k) : r - std::abs(k);
     const double bulge = sagitta / h;
     return d > 0.0 ? bulge : -bulge;
+}
+
+std::uint64_t command_handle(const Command& c) {
+    std::uint64_t out = 0;
+    std::visit(
+        [&](const auto& x) {
+            if constexpr (requires { x.props->handle; }) {
+                out = x.props ? x.props->handle : 0u;
+            } else if constexpr (requires { x.props.handle; }) {
+                out = x.props.handle;
+            } else if constexpr (requires { x.text.props.handle; }) {
+                out = x.text.props.handle;
+            }
+        },
+        c);
+    return out;
+}
+
+bool set_command_handle(Command& c, std::uint64_t handle) {
+    bool held = false;
+    std::visit(
+        [&](auto& x) {
+            if constexpr (requires { x.props->handle; }) {
+                if (x.props) {
+                    x.props->handle = handle;
+                    held = true;
+                }
+            } else if constexpr (requires { x.props.handle; }) {
+                x.props.handle = handle;
+                held = true;
+            } else if constexpr (requires { x.text.props.handle; }) {
+                x.text.props.handle = handle;
+                held = true;
+            }
+        },
+        c);
+    return held;
+}
+
+Command capture_entity(const GeometryStore& store, EntityHandle h) {
+    Command c = capture_entity_props(store, h);
+    set_command_handle(c, store.handle_of(h));
+    return c;
+}
+
+EntityHandle add_command_to_store(GeometryStore& store, const Command& cmd, EntityProps fallback) {
+    if (const std::uint64_t handle = command_handle(cmd); handle != 0) {
+        store.give_next_handle(handle); // an object made again, or read from a file: its own
+    }
+    const EntityHandle made = add_command_props(store, cmd, fallback);
+    store.give_next_handle(0);
+    return made;
 }
 
 } // namespace musacad::core

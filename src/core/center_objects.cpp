@@ -89,12 +89,17 @@ EntityHandle GeometryEngine::make_center_object(const CenterObject& c, const Ent
 
 EntityHandle GeometryEngine::remake_center_object(EntityHandle h, const CenterObject& c, std::uint64_t group) {
     const Command original = capture_entity(h);
-    const EntityHandle made = make_center_object(c, *store_.props(h), group);
-    if (made.is_null()) {
+    if (BlockDef probe; !draw(c, probe)) {
         return h;
     }
+    // The old one goes first, so the new one takes its handle: it is the same object, changed.
+    const EntityProps props = *store_.props(h);
+    const std::uint64_t handle = store_.handle_of(h);
     remove_indexed(h);
     push_erase_item(group, h, original);
+    store_.give_next_handle(handle);
+    const EntityHandle made = make_center_object(c, props, group);
+    store_.give_next_handle(0);
     std::replace(selection_.begin(), selection_.end(), h, made);
     geom_dirty_ = true;
     return made;

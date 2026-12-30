@@ -279,9 +279,15 @@ TEST_CASE("#244 a drawing written before the flags still loads") {
     a.width_factor = 0.8;
     doc.texts.push_back(a);
     std::string s = io::serialize_native(doc);
-    REQUIRE(s.find("MUSACAD 54") != std::string::npos);
-    const std::size_t at = s.find("MUSACAD 54");
-    s.replace(at, 10, "MUSACAD 53");
+    const std::string head = "MUSACAD " + std::to_string(io::kFormatVersion);
+    REQUIRE(s.rfind(head, 0) == 0);
+    s.replace(0, head.size(), "MUSACAD 53");
+    // v53 had no handles: drop the records that name them.
+    for (const char* key : {"\nHANDSEED ", "\nHANDLES "}) {
+        for (std::size_t h = s.find(key); h != std::string::npos; h = s.find(key)) {
+            s.erase(h + 1, s.find('\n', h + 1) - h);
+        }
+    }
     // Drop the fourth number the new format adds.
     const std::size_t t = s.find("\nTEXT ");
     const std::size_t eol = s.find('\n', t + 1);

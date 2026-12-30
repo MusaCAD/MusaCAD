@@ -227,6 +227,7 @@ Document document_from_store(const GeometryStore& store) {
     doc.image_frame = store.image_frame();
     doc.layouts = store.layouts();
     doc.active_space = store.active_space();
+    doc.handle_seed = store.handle_seed();
     for (const EntityGroup& g : store.groups()) {
         DocGroup dg;
         dg.name = g.name;
@@ -545,6 +546,25 @@ Document document_from_store(const GeometryStore& store) {
         for (const BlockInsert& ni : b->content.inserts) {
             bd.inserts.push_back(insert_to_doc(store, ni, ni.attribs, ni.clip));
         }
+        const auto keep = [](auto& objects, const std::vector<std::uint64_t>& handles) {
+            for (std::size_t i = 0; i < objects.size() && i < handles.size(); ++i) {
+                if constexpr (requires { objects[i].text.props; }) {
+                    objects[i].text.props.handle = handles[i];
+                } else {
+                    objects[i].props.handle = handles[i];
+                }
+            }
+        };
+        keep(bd.lines, b->content.handles.lines);
+        keep(bd.circles, b->content.handles.circles);
+        keep(bd.arcs, b->content.handles.arcs);
+        keep(bd.polylines, b->content.handles.polylines);
+        keep(bd.texts, b->content.handles.texts);
+        keep(bd.mtexts, b->content.handles.mtexts);
+        keep(bd.attdefs, b->content.handles.attdefs);
+        keep(bd.inserts, b->content.handles.inserts);
+        keep(bd.hatches, b->content.handles.hatches);
+        keep(bd.mlines, b->content.handles.mlines);
         doc.block_defs.push_back(std::move(bd));
     }
     const auto& vports = store.viewports();
@@ -562,10 +582,55 @@ Document document_from_store(const GeometryStore& store) {
             doc.inserts.push_back(insert_to_doc(store, in, store.insert_attribs(in), store.clip_of(in)));
         }
     }
+    // Each object's handle: the lists above are the live objects of each arena in slot order.
+    const auto handles = [&](auto& list, const auto& arena, EntityKind kind) {
+        if (list.size() != arena.live_count()) {
+            return; // a list that leaves some out: its objects are given handles when it is read
+        }
+        std::size_t at = 0;
+        for (std::uint32_t i = 0; i < arena.slot_count(); ++i) {
+            if (arena.alive(i)) {
+                auto& o = list[at++];
+                if constexpr (requires { o.text.props; }) {
+                    o.text.props.handle = store.handle_of(EntityHandle{i, arena.generations()[i], kind});
+                } else {
+                    o.props.handle = store.handle_of(EntityHandle{i, arena.generations()[i], kind});
+                }
+            }
+        }
+    };
+    handles(doc.points, store.points(), EntityKind::Point);
+    handles(doc.xlines, store.xlines(), EntityKind::Xline);
+    handles(doc.ellipses, store.ellipses(), EntityKind::Ellipse);
+    handles(doc.lines, store.lines(), EntityKind::Line);
+    handles(doc.circles, store.circles(), EntityKind::Circle);
+    handles(doc.arcs, store.arcs(), EntityKind::Arc);
+    handles(doc.polylines, store.polylines(), EntityKind::Polyline);
+    handles(doc.splines, store.splines(), EntityKind::Spline);
+    handles(doc.texts, store.texts(), EntityKind::Text);
+    handles(doc.attdefs, store.attdefs(), EntityKind::AttDef);
+    handles(doc.dims, store.dimensions(), EntityKind::Dimension);
+    handles(doc.leaders, store.leaders(), EntityKind::Leader);
+    handles(doc.mtexts, store.mtexts(), EntityKind::MText);
+    handles(doc.mleaders, store.mleaders(), EntityKind::MLeader);
+    handles(doc.hatches, store.hatches(), EntityKind::Hatch);
+    handles(doc.fcfs, store.fcfs(), EntityKind::Fcf);
+    handles(doc.datums, store.datums(), EntityKind::Datum);
+    handles(doc.images, store.images(), EntityKind::Image);
+    handles(doc.viewports, store.viewports(), EntityKind::Viewport);
+    handles(doc.tables, store.tables(), EntityKind::Table);
+    handles(doc.mlines, store.mlines(), EntityKind::MLine);
+    handles(doc.inserts, store.inserts(), EntityKind::Insert);
     return doc;
 }
 
 void populate_store(GeometryStore& store, const Document& doc) {
+    // The object's own handle goes to the add that follows in the same expression.
+    const auto own = [&store](const ObjectProps& p) -> const EntityProps& {
+        store.give_next_handle(p.handle);
+        return p;
+    };
+    store.raise_handle_seed(doc.handle_seed); // before the objects, so those without a handle go above it
     if (!doc.text_styles.empty()) {
         store.set_text_styles(doc.text_styles);
     }
@@ -614,9 +679,9 @@ void populate_store(GeometryStore& store, const Document& doc) {
             return values;
         }
         for (const DocAttDef& a : doc.block_defs[def->second].attdefs) {
-            const auto own = std::find_if(di.attribs.begin(), di.attribs.end(),
-                                          [&](const DocAttrib& at) { return at.tag == a.text.content; });
-            values.push_back(own != di.attribs.end() ? own->value : a.def);
+            const auto given = std::find_if(di.attribs.begin(), di.attribs.end(),
+                                            [&](const DocAttrib& at) { return at.tag == a.text.content; });
+            values.push_back(given != di.attribs.end() ? given->value : a.def);
         }
         return values;
     };
@@ -683,32 +748,42 @@ void populate_store(GeometryStore& store, const Document& doc) {
             for (const DocInsert& ni : bd.inserts) {
                 cb.content.inserts.push_back(to_insert(ni));
             }
+            for (const DocLine& e : bd.lines) { cb.content.handles.lines.push_back(e.props.handle); }
+            for (const DocCircle& e : bd.circles) { cb.content.handles.circles.push_back(e.props.handle); }
+            for (const DocArc& e : bd.arcs) { cb.content.handles.arcs.push_back(e.props.handle); }
+            for (const DocPolyline& e : bd.polylines) { cb.content.handles.polylines.push_back(e.props.handle); }
+            for (const DocText& e : bd.texts) { cb.content.handles.texts.push_back(e.props.handle); }
+            for (const DocMText& e : bd.mtexts) { cb.content.handles.mtexts.push_back(e.props.handle); }
+            for (const DocAttDef& e : bd.attdefs) { cb.content.handles.attdefs.push_back(e.text.props.handle); }
+            for (const DocInsert& e : bd.inserts) { cb.content.handles.inserts.push_back(e.props.handle); }
+            for (const DocHatch& e : bd.hatches) { cb.content.handles.hatches.push_back(e.props.handle); }
+            for (const DocMLine& e : bd.mlines) { cb.content.handles.mlines.push_back(e.props.handle); }
             blocks.push_back(std::move(cb));
         }
         store.set_block_table(std::move(blocks));
     }
     for (const DocViewport& v : doc.viewports) {
-        store.add_viewport(v.center, v.width, v.height, v.view_center, v.scale, v.on, v.props,
+        store.add_viewport(v.center, v.width, v.height, v.view_center, v.scale, v.on, own(v.props),
                            v.frozen_layers, v.locked, v.shape);
     }
     for (const DocInsert& di : doc.inserts) {
         const std::uint16_t bi = resolve_block(di.block_name);
-        store.add_insert(bi, di.pos, di.scale_x, di.scale_y, di.rotation, di.props, values_of(di), clip_of(di));
+        store.add_insert(bi, di.pos, di.scale_x, di.scale_y, di.rotation, own(di.props), values_of(di), clip_of(di));
     }
     for (const DocText& t : doc.texts) {
-        const EntityHandle th = store.add_text(t.pos, t.height, t.rotation, t.justify, t.content, t.props,
+        const EntityHandle th = store.add_text(t.pos, t.height, t.rotation, t.justify, t.content, own(t.props),
 
                        store.add_font(t.font), t.style);
         store.set_text_placement(th, t.align, t.width_factor, t.gen);
     }
     for (const DocAttDef& a : doc.attdefs) {
         const EntityHandle ah = store.add_attdef(a.text.pos, a.text.height, a.text.rotation, a.text.justify, a.text.content,
-                         a.prompt, a.def, a.flags, a.text.props, store.add_font(a.text.font),
+                         a.prompt, a.def, a.flags, own(a.text.props), store.add_font(a.text.font),
                          a.text.style);
         store.set_text_placement(ah, a.text.align, a.text.width_factor, a.text.gen);
     }
     for (const DocDim& d : doc.dims) {
-        const EntityHandle dh = store.add_dimension(static_cast<DimType>(d.type), d.a, d.b, d.line_pt, d.style, d.props,
+        const EntityHandle dh = store.add_dimension(static_cast<DimType>(d.type), d.a, d.b, d.line_pt, d.style, own(d.props),
                             d.overrides, d.prefix, d.suffix, d.tol, d.text_override,
                             d.text_offset);
 
@@ -733,18 +808,18 @@ void populate_store(GeometryStore& store, const Document& doc) {
         }
     }
     for (const DocLeader& l : doc.leaders) {
-        store.add_leader(l.tip, l.knee, l.text_height, l.style, l.content, l.props,
+        store.add_leader(l.tip, l.knee, l.text_height, l.style, l.content, own(l.props),
                          store.add_font(l.font), l.overrides);
     }
     for (const DocMText& m : doc.mtexts) {
         MTextBlock b = m.block;
         b.font = store.add_font(m.font);
-        store.add_mtext(b, m.content, m.props);
+        store.add_mtext(b, m.content, own(m.props));
     }
     for (const DocMLeader& m : doc.mleaders) {
         MTextBlock b = m.block;
         b.font = store.add_font(m.font);
-        const EntityHandle mh = store.add_mleader(m.vertices, m.style, b, m.content, m.props, m.overrides);
+        const EntityHandle mh = store.add_mleader(m.vertices, m.style, b, m.content, own(m.props), m.overrides);
         if (m.leader_flags != 0) {
             store.set_mleader_flags(mh, m.leader_flags);
         }
@@ -766,7 +841,7 @@ void populate_store(GeometryStore& store, const Document& doc) {
     }
     for (const DocHatch& h : doc.hatches) {
         const EntityHandle hh = store.add_hatch(h.loops, h.pattern_name, h.pattern_scale, h.pattern_angle,
-                                                h.pattern_origin, h.props, h.color2);
+                                                h.pattern_origin, own(h.props), h.color2);
         if (h.unassoc) {
             store.set_hatch_unassoc(hh, true);
         }
@@ -784,7 +859,7 @@ void populate_store(GeometryStore& store, const Document& doc) {
     }
     for (const DocImage& im : doc.images) {
         const EntityHandle h =
-            store.add_image(im.def, im.pos, im.width, im.height, im.rotation, im.props);
+            store.add_image(im.def, im.pos, im.width, im.height, im.rotation, own(im.props));
         if (ImageData* d = store.mutable_image(h)) {
             d->clipped = im.clipped;
             d->clip_u0 = im.clip_u0;
@@ -817,20 +892,20 @@ void populate_store(GeometryStore& store, const Document& doc) {
             cells.push_back(tc);
         }
         store.add_table(t.rows, t.cols, cells, t.col_widths, t.row_heights, t.pos, t.rotation,
-                        t.style, t.has_title, t.has_header, t.props,
+                        t.style, t.has_title, t.has_header, own(t.props),
                         t.link < doc.data_links.size() ? t.link : std::uint16_t{0xFFFF});
     }
     for (const DocFcf& f : doc.fcfs) {
-        store.add_fcf(f.cells, f.pos, f.rotation, f.style, f.props, f.overrides);
+        store.add_fcf(f.cells, f.pos, f.rotation, f.style, own(f.props), f.overrides);
     }
     for (const DocDatum& d : doc.datums) {
-        store.add_datum(d.letter, d.tip, d.pos, d.rotation, d.style, d.props, d.overrides);
+        store.add_datum(d.letter, d.tip, d.pos, d.rotation, d.style, own(d.props), d.overrides);
     }
     for (const DocPoint& p : doc.points) {
-        store.add_point(p.p, p.props);
+        store.add_point(p.p, own(p.props));
     }
     for (const DocXline& x : doc.xlines) {
-        store.add_xline(x.base, x.dir, x.ray, x.props);
+        store.add_xline(x.base, x.dir, x.ray, own(x.props));
     }
     // The multiline styles before the multilines that use them.
     store.set_mline_style_table(doc.mline_styles);
@@ -839,31 +914,31 @@ void populate_store(GeometryStore& store, const Document& doc) {
     store.set_cmlscale(doc.cmlscale);
     for (const DocMLine& m : doc.mlines) {
         store.add_mline(MLineData{m.vertices, m.breaks, m.style, m.scale, m.justification, m.closed, m.no_start_caps,
-                                  m.no_end_caps, m.props});
+                                  m.no_end_caps, own(m.props)});
     }
     for (const DocEllipse& e : doc.ellipses) {
-        store.set_celtscale(store.add_ellipse(e.center, e.major, e.ratio, e.start, e.end, e.props), e.celtscale);
+        store.set_celtscale(store.add_ellipse(e.center, e.major, e.ratio, e.start, e.end, own(e.props)), e.celtscale);
     }
     for (const DocLine& l : doc.lines) {
-        store.set_celtscale(store.add_line(l.a, l.b, l.props), l.celtscale);
+        store.set_celtscale(store.add_line(l.a, l.b, own(l.props)), l.celtscale);
     }
     for (const DocCircle& c : doc.circles) {
-        store.set_celtscale(store.add_circle(c.center, c.radius, c.props), c.celtscale);
+        store.set_celtscale(store.add_circle(c.center, c.radius, own(c.props)), c.celtscale);
     }
     for (const DocArc& a : doc.arcs) {
-        store.set_celtscale(store.add_arc(a.center, a.radius, a.start_angle, a.end_angle, a.props),
+        store.set_celtscale(store.add_arc(a.center, a.radius, a.start_angle, a.end_angle, own(a.props)),
                             a.celtscale);
     }
     for (const DocPolyline& p : doc.polylines) {
         const EntityHandle ph =
-            store.add_polyline(p.points, p.bulges, p.closed, p.props, p.widths, p.elevation, p.thickness);
+            store.add_polyline(p.points, p.bulges, p.closed, own(p.props), p.widths, p.elevation, p.thickness);
         store.set_celtscale(ph, p.celtscale);
         store.set_polyline_ltype_gen(ph, p.ltype_gen);
         store.set_polyline_fit(ph, p.fit, p.frame);
         store.set_polyline_tangents(ph, p.tangents);
     }
     for (const DocSpline& s : doc.splines) {
-        const EntityHandle sh = store.add_spline(s.control_points, s.degree, s.props, s.knots);
+        const EntityHandle sh = store.add_spline(s.control_points, s.degree, own(s.props), s.knots);
         if (!s.fit.empty()) {
             store.set_spline_fit(sh, s.fit);
         }

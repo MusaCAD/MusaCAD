@@ -603,6 +603,11 @@ struct BlockContent {
     std::vector<BlockInsert> inserts; ///< nested block references
     std::vector<BlockHatch> hatches; ///< fills and patterns (v46)
     std::vector<MLineData> mlines;   ///< multilines (v49), in the drawing's multiline styles
+    /// The objects' handles, a list for each list above, in the same order. One that is short or
+    /// has a 0 is an object without a handle yet: the store gives it one when it holds the block.
+    struct Handles {
+        std::vector<std::uint64_t> lines, circles, arcs, polylines, texts, mtexts, attdefs, inserts, hatches, mlines;
+    } handles;
 };
 
 /// The names of blocks and layers are compared without regard to case, as AutoCAD compares
@@ -1292,6 +1297,41 @@ public:
     /// The order the next new object will be drawn above.
     [[nodiscard]] std::uint32_t top_order() const noexcept { return next_order_; }
 
+    // --- handles (HANDLE, DXF group 5) -----------------------------------------
+    // Every object has a handle of its own that it keeps through edits, undo, saving and opening
+    // (ObjectProps::handle). They are given out in order from the seed (HANDSEED), which only
+    // grows: the handle of an erased object is never given to another one. The store keeps them
+    // beside the arenas, not in the objects.
+    /// The first handle a new drawing gives out.
+    static constexpr std::uint64_t kFirstHandle = 0x30;
+    /// HANDSEED: the next handle to give out.
+    [[nodiscard]] std::uint64_t handle_seed() const noexcept { return next_handle_; }
+    /// Makes sure the seed is at least `seed` (a file's HANDSEED); it never goes down.
+    void raise_handle_seed(std::uint64_t seed) noexcept {
+        if (seed > next_handle_) {
+            next_handle_ = seed;
+        }
+    }
+    /// The handle the next object added takes, when it is not 0 and no other object has it (an
+    /// object made again by undo, or read from a file); otherwise the added one gets a new one.
+    void give_next_handle(std::uint64_t handle) noexcept { pending_handle_ = handle; }
+    /// The object's handle, 0 if it is not a live object.
+    [[nodiscard]] std::uint64_t handle_of(EntityHandle h) const noexcept;
+    /// The live object that has `handle` in the model and layout spaces, or a null handle.
+    /// Objects inside block definitions are found by find_block_object.
+    [[nodiscard]] EntityHandle find_handle(std::uint64_t handle) const noexcept;
+    /// An object inside a block definition: its block, its kind and its place in the
+    /// definition's list of that kind (BlockContent::lines, ::circles and so on).
+    struct BlockObject {
+        std::uint16_t block = 0;
+        EntityKind kind = EntityKind::Point;
+        std::size_t index = 0;
+    };
+    [[nodiscard]] std::optional<BlockObject> find_block_object(std::uint64_t handle) const noexcept;
+    /// Takes the handles off the objects of a block definition's content: they are new objects
+    /// (a block made from objects, one read from another drawing) and get handles when added.
+    static void clear_handles(BlockContent& content) noexcept;
+
     // --- layer table --------------------------------------------------------
     // Layer 0 always exists at index 0. Layers are few; a contiguous vector is
     // plenty. Indices are stable for a session's lifetime (no mid-session
@@ -1661,6 +1701,21 @@ private:
     std::vector<double> spline_knot_pool_; // splines' own knots
     std::vector<SplineFit> spline_fits_;    // splines' fit data (SplineData::fit_index)
     std::uint32_t next_order_ = kFirstOrder; // the draw order the last new object was given
+    std::uint64_t next_handle_ = kFirstHandle; // HANDSEED: the next handle to give out
+    std::uint64_t pending_handle_ = 0;         // give_next_handle
+    static constexpr std::size_t kKindCount = 32;
+    /// The handle of each object, by kind and slot (as the arenas are indexed).
+    std::vector<std::uint64_t> handles_[kKindCount];
+    /// handle -> (kind + 1) << 32 | index of the live object that has it; 0 for none. A table
+    /// indexed by the handle while handles are close to the count of objects (they are given out
+    /// in order), a map for a far one (a file from another program).
+    std::vector<std::uint64_t> handle_slots_;
+    std::unordered_map<std::uint64_t, std::uint64_t> handle_far_;
+    [[nodiscard]] bool handle_in_use(std::uint64_t handle) const noexcept;
+    EntityHandle entered(EntityHandle h);
+    void forget_handle(EntityHandle h) noexcept;
+    /// Gives the objects of a block definition a handle when they have none.
+    void give_handles(BlockContent& c) noexcept;
     std::vector<char> string_pool_; // text content
     std::vector<std::shared_ptr<const InsertClip>> insert_clips_; // InsertData::clip
     std::vector<Vec2> hatch_vtx_pool_;            // hatch boundary-loop vertices (all loops)

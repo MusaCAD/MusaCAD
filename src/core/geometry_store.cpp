@@ -8,6 +8,8 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <set>
+#include <utility>
 #include <cctype>
 
 namespace musacad::core {
@@ -17,7 +19,7 @@ EntityHandle GeometryStore::add_ellipse(Vec2 center, Vec2 major, double ratio, d
     props = stamped(props); // a new object: drawn over the rest
     ratio = std::clamp(ratio, 1e-6, 1.0);
     const auto slot = ellipses_.insert(EllipseData{center, major, ratio, start, end, props});
-    return EntityHandle{slot.index, slot.generation, EntityKind::Ellipse};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Ellipse});
 }
 
 bool GeometryStore::set_dim_text(EntityHandle h, double text_angle, bool arc_leader) noexcept {
@@ -202,7 +204,7 @@ EntityHandle GeometryStore::add_mline(MLineData m) {
         m.style = 0;
     }
     const auto slot = mlines_.insert(std::move(m));
-    return EntityHandle{slot.index, slot.generation, EntityKind::MLine};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::MLine});
 }
 
 const MLineData* GeometryStore::mline(EntityHandle h) const noexcept {
@@ -264,32 +266,32 @@ EntityHandle GeometryStore::add_xline(Vec2 base, Vec2 dir, bool ray, EntityProps
     const double len = std::sqrt(dir.x * dir.x + dir.y * dir.y);
     const Vec2 unit = len > 1e-12 ? Vec2{dir.x / len, dir.y / len} : Vec2{1.0, 0.0};
     const auto slot = xlines_.insert(XlineData{base, unit, ray, props});
-    return EntityHandle{slot.index, slot.generation, EntityKind::Xline};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Xline});
 }
 
 EntityHandle GeometryStore::add_point(Vec2 p, EntityProps props) {
     props = stamped(props); // a new object: drawn over the rest
     const auto slot = points_.insert(PointData{p, props});
-    return EntityHandle{slot.index, slot.generation, EntityKind::Point};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Point});
 }
 
 EntityHandle GeometryStore::add_line(Vec2 a, Vec2 b, EntityProps props) {
     props = stamped(props); // a new object: drawn over the rest
     const auto slot = lines_.insert(LineData{a, b, props});
-    return EntityHandle{slot.index, slot.generation, EntityKind::Line};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Line});
 }
 
 EntityHandle GeometryStore::add_circle(Vec2 center, double radius, EntityProps props) {
     props = stamped(props); // a new object: drawn over the rest
     const auto slot = circles_.insert(CircleData{center, radius, props});
-    return EntityHandle{slot.index, slot.generation, EntityKind::Circle};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Circle});
 }
 
 EntityHandle GeometryStore::add_arc(Vec2 center, double radius, double start_angle,
                                     double end_angle, EntityProps props) {
     props = stamped(props); // a new object: drawn over the rest
     const auto slot = arcs_.insert(ArcData{center, radius, start_angle, end_angle, props});
-    return EntityHandle{slot.index, slot.generation, EntityKind::Arc};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Arc});
 }
 
 EntityHandle GeometryStore::add_polyline(std::span<const Vec2> vertices, bool closed,
@@ -314,7 +316,7 @@ EntityHandle GeometryStore::add_polyline(std::span<const Vec2> vertices,
     }
     const auto slot = polylines_.insert(PolylineData{
         offset, static_cast<std::uint32_t>(vertices.size()), bulge_offset, closed, props});
-    return EntityHandle{slot.index, slot.generation, EntityKind::Polyline};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Polyline});
 }
 
 EntityHandle GeometryStore::add_polyline(std::span<const Vec2> vertices,
@@ -351,7 +353,7 @@ EntityHandle GeometryStore::add_spline(std::span<const Vec2> control_points, std
         spline_knot_pool_.insert(spline_knot_pool_.end(), knots.begin(), knots.end());
     }
     const auto slot = splines_.insert(d);
-    return EntityHandle{slot.index, slot.generation, EntityKind::Spline};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Spline});
 }
 
 void GeometryStore::set_text_placement(EntityHandle h, Vec2 align, double width_factor, std::uint8_t gen) noexcept {
@@ -379,7 +381,7 @@ EntityHandle GeometryStore::add_text(Vec2 pos, double height, double rotation, s
     const auto slot =
         texts_.insert(TextData{pos, height, rotation, justify, std::uint8_t{0}, font, style, offset,
                                static_cast<std::uint32_t>(content.size()), props});
-    return EntityHandle{slot.index, slot.generation, EntityKind::Text};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Text});
 }
 
 EntityHandle GeometryStore::add_dimension(DimType type, Vec2 a, Vec2 b, Vec2 line_pt,
@@ -399,7 +401,7 @@ EntityHandle GeometryStore::add_dimension(DimType type, Vec2 a, Vec2 b, Vec2 lin
                                            static_cast<std::uint32_t>(suffix.size()), ooff,
                                            static_cast<std::uint32_t>(text_override.size()),
                                            text_offset});
-    return EntityHandle{slot.index, slot.generation, EntityKind::Dimension};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Dimension});
 }
 
 EntityHandle GeometryStore::add_leader(Vec2 tip, Vec2 knee, double text_height, std::uint16_t style,
@@ -411,7 +413,7 @@ EntityHandle GeometryStore::add_leader(Vec2 tip, Vec2 knee, double text_height, 
     const auto slot = leaders_.insert(LeaderData{tip, knee, text_height, style, font, offset,
                                                  static_cast<std::uint32_t>(content.size()), props,
                                                  overrides});
-    return EntityHandle{slot.index, slot.generation, EntityKind::Leader};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Leader});
 }
 
 EntityHandle GeometryStore::add_fcf(const std::vector<std::string>& cells, Vec2 pos,
@@ -429,7 +431,7 @@ EntityHandle GeometryStore::add_fcf(const std::vector<std::string>& cells, Vec2 
     }
     const auto slot = fcfs_.insert(FcfData{cell_offset, static_cast<std::uint32_t>(cells.size()),
                                            pos, rotation, style, props, overrides});
-    return EntityHandle{slot.index, slot.generation, EntityKind::Fcf};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Fcf});
 }
 
 EntityHandle GeometryStore::add_datum(std::string_view letter, Vec2 tip, Vec2 pos, double rotation,
@@ -441,7 +443,7 @@ EntityHandle GeometryStore::add_datum(std::string_view letter, Vec2 tip, Vec2 po
     const auto slot = datums_.insert(DatumData{tip, pos, rotation, style, offset,
                                                static_cast<std::uint32_t>(letter.size()), props,
                                                overrides});
-    return EntityHandle{slot.index, slot.generation, EntityKind::Datum};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Datum});
 }
 
 EntityHandle GeometryStore::add_viewport(Vec2 center, double width, double height,
@@ -461,7 +463,7 @@ EntityHandle GeometryStore::add_viewport(Vec2 center, double width, double heigh
     d.locked = locked;
     d.shape = std::move(shape);
     const auto slot = viewports_.insert(d);
-    return EntityHandle{slot.index, slot.generation, EntityKind::Viewport};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Viewport});
 }
 
 EntityHandle GeometryStore::add_image(std::uint16_t def, Vec2 pos, double width, double height,
@@ -475,7 +477,7 @@ EntityHandle GeometryStore::add_image(std::uint16_t def, Vec2 pos, double width,
     d.rotation = rotation;
     d.props = props;
     const auto slot = images_.insert(d);
-    return EntityHandle{slot.index, slot.generation, EntityKind::Image};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Image});
 }
 
 std::uint16_t GeometryStore::add_image_def(const ImageDef& def) {
@@ -522,7 +524,7 @@ EntityHandle GeometryStore::add_table(std::uint16_t rows, std::uint16_t cols,
     t.props = props;
     t.link = link;
     const auto slot = tables_.insert(t);
-    return EntityHandle{slot.index, slot.generation, EntityKind::Table};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Table});
 }
 
 namespace {
@@ -672,7 +674,7 @@ EntityHandle GeometryStore::add_mtext(const MTextBlock& block, std::string_view 
     b.str_len = static_cast<std::uint32_t>(content.size());
     string_pool_.insert(string_pool_.end(), content.begin(), content.end());
     const auto slot = mtexts_.insert(MTextData{b, props});
-    return EntityHandle{slot.index, slot.generation, EntityKind::MText};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::MText});
 }
 
 EntityHandle GeometryStore::add_mleader(std::span<const Vec2> vertices, std::uint16_t style,
@@ -687,7 +689,7 @@ EntityHandle GeometryStore::add_mleader(std::span<const Vec2> vertices, std::uin
     string_pool_.insert(string_pool_.end(), content.begin(), content.end());
     const auto slot = mleaders_.insert(MLeaderData{
         voff, static_cast<std::uint32_t>(vertices.size()), style, 0, 0, 0, b, props, overrides, 0});
-    return EntityHandle{slot.index, slot.generation, EntityKind::MLeader};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::MLeader});
 }
 
 bool GeometryStore::set_mleader_mlstyle(EntityHandle h, std::uint16_t style) noexcept {
@@ -758,7 +760,7 @@ EntityHandle GeometryStore::add_insert(std::uint16_t block, Vec2 pos, double sca
         string_pool_.insert(string_pool_.end(), packed.begin(), packed.end());
     }
     const auto slot = inserts_.insert(d);
-    return EntityHandle{slot.index, slot.generation, EntityKind::Insert};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Insert});
 }
 
 std::shared_ptr<const InsertClip> GeometryStore::clip_of(const InsertData& in) const {
@@ -815,7 +817,7 @@ EntityHandle GeometryStore::add_attdef(Vec2 pos, double height, double rotation,
     a.def_len = static_cast<std::uint32_t>(def.size());
     a.flags = flags;
     const auto slot = attdefs_.insert(a);
-    return EntityHandle{slot.index, slot.generation, EntityKind::AttDef};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::AttDef});
 }
 
 EntityHandle GeometryStore::add_hatch(const std::vector<std::vector<Vec2>>& loops,
@@ -840,10 +842,11 @@ EntityHandle GeometryStore::add_hatch(const std::vector<std::vector<Vec2>>& loop
     d.props = props;
     d.color2 = color2;
     const auto slot = hatches_.insert(d);
-    return EntityHandle{slot.index, slot.generation, EntityKind::Hatch};
+    return entered(EntityHandle{slot.index, slot.generation, EntityKind::Hatch});
 }
 
 bool GeometryStore::remove(EntityHandle h) noexcept {
+    forget_handle(h);
     celtscale_.erase(celtscale_key(h)); // drop any per-entity scale so a reused slot defaults
     switch (h.kind) {
     case EntityKind::Point:
@@ -955,6 +958,13 @@ std::size_t GeometryStore::live_count() const noexcept {
 
 void GeometryStore::clear() noexcept {
     next_order_ = kFirstOrder;
+    next_handle_ = kFirstHandle;
+    pending_handle_ = 0;
+    for (auto& v : handles_) {
+        v.clear();
+    }
+    handle_slots_.clear();
+    handle_far_.clear();
     points_.clear();
     xlines_.clear();
     mlines_.clear();
@@ -1331,6 +1341,170 @@ std::span<const double> GeometryStore::knots_of(const SplineData& sp) const noex
     return std::span<const double>(spline_knot_pool_).subspan(sp.knot_offset, n);
 }
 
+// --- handles ---------------------------------------------------------------
+
+namespace {
+constexpr std::uint64_t pack_slot(EntityHandle h) noexcept {
+    return (static_cast<std::uint64_t>(h.kind) + 1) << 32 | h.index;
+}
+} // namespace
+
+bool GeometryStore::handle_in_use(std::uint64_t handle) const noexcept {
+    if (handle < handle_slots_.size()) {
+        return handle_slots_[handle] != 0;
+    }
+    return !handle_far_.empty() && handle_far_.contains(handle);
+}
+
+std::uint64_t GeometryStore::handle_of(EntityHandle h) const noexcept {
+    const auto kind = static_cast<std::size_t>(h.kind);
+    if (kind >= kKindCount || h.index >= handles_[kind].size() || !is_valid(h)) {
+        return 0;
+    }
+    return handles_[kind][h.index];
+}
+
+// An object was added: it has the handle it was meant to (give_next_handle) when no other object
+// has it, else the next one.
+EntityHandle GeometryStore::entered(EntityHandle h) {
+    std::uint64_t handle = std::exchange(pending_handle_, 0);
+    if (handle == 0 || handle_in_use(handle)) {
+        handle = next_handle_++;
+    } else if (handle >= next_handle_) {
+        next_handle_ = handle + 1;
+    }
+    std::vector<std::uint64_t>& mine = handles_[static_cast<std::size_t>(h.kind)];
+    if (h.index >= mine.size()) {
+        mine.resize(h.index + 1, 0);
+    }
+    mine[h.index] = handle;
+    // A table indexed by the handle while that costs about as much as the objects do.
+    const std::uint64_t reach = std::max<std::uint64_t>(1u << 16, 8 * (live_count() + 1));
+    if (handle < handle_slots_.size() || handle < reach) {
+        if (handle >= handle_slots_.size()) {
+            handle_slots_.resize(std::max<std::size_t>(handle + 1, handle_slots_.size() + handle_slots_.size() / 2), 0);
+        }
+        handle_slots_[handle] = pack_slot(h);
+    } else {
+        handle_far_[handle] = pack_slot(h);
+    }
+    return h;
+}
+
+void GeometryStore::forget_handle(EntityHandle h) noexcept {
+    const std::uint64_t handle = handle_of(h);
+    if (handle == 0) {
+        return;
+    }
+    if (handle < handle_slots_.size()) {
+        if (handle_slots_[handle] == pack_slot(h)) {
+            handle_slots_[handle] = 0;
+        }
+    } else if (const auto it = handle_far_.find(handle); it != handle_far_.end() && it->second == pack_slot(h)) {
+        handle_far_.erase(it);
+    }
+    handles_[static_cast<std::size_t>(h.kind)][h.index] = 0;
+}
+
+EntityHandle GeometryStore::find_handle(std::uint64_t handle) const noexcept {
+    std::uint64_t slot = 0;
+    if (handle < handle_slots_.size()) {
+        slot = handle_slots_[handle];
+    } else if (const auto it = handle_far_.find(handle); it != handle_far_.end()) {
+        slot = it->second;
+    }
+    if (slot == 0) {
+        return EntityHandle::null();
+    }
+    const auto kind = static_cast<EntityKind>((slot >> 32) - 1);
+    const auto index = static_cast<std::uint32_t>(slot);
+    const auto at = [&](const auto& arena) {
+        return arena.alive(index) ? EntityHandle{index, arena.generations()[index], kind} : EntityHandle::null();
+    };
+    switch (kind) {
+    case EntityKind::Point: return at(points_);
+    case EntityKind::Xline: return at(xlines_);
+    case EntityKind::Ellipse: return at(ellipses_);
+    case EntityKind::Line: return at(lines_);
+    case EntityKind::Polyline: return at(polylines_);
+    case EntityKind::Circle: return at(circles_);
+    case EntityKind::Arc: return at(arcs_);
+    case EntityKind::Spline: return at(splines_);
+    case EntityKind::Text: return at(texts_);
+    case EntityKind::AttDef: return at(attdefs_);
+    case EntityKind::Dimension: return at(dims_);
+    case EntityKind::Leader: return at(leaders_);
+    case EntityKind::MText: return at(mtexts_);
+    case EntityKind::MLeader: return at(mleaders_);
+    case EntityKind::Insert: return at(inserts_);
+    case EntityKind::Hatch: return at(hatches_);
+    case EntityKind::Fcf: return at(fcfs_);
+    case EntityKind::Datum: return at(datums_);
+    case EntityKind::Image: return at(images_);
+    case EntityKind::Viewport: return at(viewports_);
+    case EntityKind::Table: return at(tables_);
+    case EntityKind::MLine: return at(mlines_);
+    }
+    return EntityHandle::null();
+}
+
+namespace {
+/// Applies `fn(kind, list, handles)` to each list of a block definition's content and the
+/// handles beside it.
+template <class Content, class Fn>
+void for_each_content_list(Content& c, Fn&& fn) {
+    fn(EntityKind::Line, c.lines.size(), c.handles.lines);
+    fn(EntityKind::Circle, c.circles.size(), c.handles.circles);
+    fn(EntityKind::Arc, c.arcs.size(), c.handles.arcs);
+    fn(EntityKind::Polyline, c.polylines.size(), c.handles.polylines);
+    fn(EntityKind::Text, c.texts.size(), c.handles.texts);
+    fn(EntityKind::MText, c.mtexts.size(), c.handles.mtexts);
+    fn(EntityKind::AttDef, c.attdefs.size(), c.handles.attdefs);
+    fn(EntityKind::Insert, c.inserts.size(), c.handles.inserts);
+    fn(EntityKind::Hatch, c.hatches.size(), c.handles.hatches);
+    fn(EntityKind::MLine, c.mlines.size(), c.handles.mlines);
+}
+} // namespace
+
+void GeometryStore::clear_handles(BlockContent& c) noexcept {
+    for_each_content_list(c, [](EntityKind, std::size_t, std::vector<std::uint64_t>& v) { v.clear(); });
+}
+
+void GeometryStore::give_handles(BlockContent& c) noexcept {
+    std::set<std::uint64_t> seen;
+    for_each_content_list(c, [&](EntityKind, std::size_t n, std::vector<std::uint64_t>& v) {
+        v.resize(n, 0);
+        for (std::uint64_t& h : v) {
+            if (h == 0 || !seen.insert(h).second) {
+                h = next_handle_++;
+                seen.insert(h);
+            } else if (h >= next_handle_) {
+                next_handle_ = h + 1;
+            }
+        }
+    });
+}
+
+std::optional<GeometryStore::BlockObject> GeometryStore::find_block_object(std::uint64_t handle) const noexcept {
+    if (handle == 0) {
+        return std::nullopt;
+    }
+    for (std::size_t b = 0; b < blocks_.size(); ++b) {
+        std::optional<BlockObject> found;
+        for_each_content_list(blocks_[b].content, [&](EntityKind kind, std::size_t, const std::vector<std::uint64_t>& v) {
+            if (!found) {
+                if (const auto at = std::find(v.begin(), v.end(), handle); at != v.end()) {
+                    found = BlockObject{static_cast<std::uint16_t>(b), kind, static_cast<std::size_t>(at - v.begin())};
+                }
+            }
+        });
+        if (found) {
+            return found;
+        }
+    }
+    return std::nullopt;
+}
+
 // --- per-entity properties -------------------------------------------------
 
 const EntityProps* GeometryStore::props(EntityHandle h) const noexcept {
@@ -1692,11 +1866,15 @@ std::uint16_t GeometryStore::add_block(const BlockDef& def) {
         }
     }
     blocks_.push_back(def);
+    give_handles(blocks_.back().content);
     ++blocks_serial_;
     return static_cast<std::uint16_t>(blocks_.size() - 1);
 }
 void GeometryStore::set_block_table(std::vector<BlockDef> blocks) {
     blocks_ = std::move(blocks);
+    for (BlockDef& b : blocks_) {
+        give_handles(b.content);
+    }
     ++blocks_serial_;
 }
 bool GeometryStore::redefine_block(std::uint16_t index, const BlockDef& def) {
@@ -1704,6 +1882,7 @@ bool GeometryStore::redefine_block(std::uint16_t index, const BlockDef& def) {
         return false;
     }
     blocks_[index] = def;
+    give_handles(blocks_[index].content);
     ++blocks_serial_;
     return true;
 }
@@ -2185,6 +2364,7 @@ void GeometryStore::insert_table_style(std::uint16_t index, const TableStyle& st
 void GeometryStore::insert_block(std::uint16_t index, const BlockDef& def) {
     index = std::min<std::uint16_t>(index, static_cast<std::uint16_t>(blocks_.size()));
     blocks_.insert(blocks_.begin() + index, def);
+    give_handles(blocks_[index].content);
     ++blocks_serial_;
     for_each_live_mut(inserts_, [&](InsertData& i) {
         if (i.block >= index) {

@@ -518,6 +518,19 @@ private:
     }
 };
 
+/// An object's properties and its handle: what travels with an object outside the drawing's
+/// arenas (an Add* command, a copy kept for undo or the clipboard, the records of a file). The
+/// handle (HANDLE, DXF group 5) is a number the object has in the drawing for good: it keeps it
+/// through edits, undo, saving and opening, and no other object ever has it. 0: none yet, the
+/// store gives the next one. The arenas do not hold it in the objects (every object carries an
+/// EntityProps and it stays 16 bytes); the store keeps it beside them (GeometryStore::handle_of).
+/// Two are alike when their EntityProps are, as with the draw order.
+struct ObjectProps : EntityProps {
+    std::uint64_t handle = 0;
+    ObjectProps() = default;
+    ObjectProps(const EntityProps& p, std::uint64_t h = 0) : EntityProps(p), handle(h) {}
+};
+
 /// The effective properties used to draw an entity, after ByLayer resolution.
 struct ResolvedProps {
     Rgb color;

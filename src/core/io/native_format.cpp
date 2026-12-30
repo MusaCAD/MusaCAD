@@ -155,6 +155,16 @@ bool to_uint(std::string_view t, std::uint64_t& out) {
     return ec == std::errc{} && ptr == t.data() + t.size();
 }
 
+bool to_hex(std::string_view t, std::uint64_t& out) {
+    const auto [ptr, ec] = std::from_chars(t.data(), t.data() + t.size(), out, 16);
+    return ec == std::errc{} && ptr == t.data() + t.size();
+}
+void append_hex(std::string& s, std::uint64_t v) {
+    char buf[20];
+    const auto end = std::to_chars(buf, buf + sizeof(buf), v, 16).ptr;
+    s.append(buf, end);
+}
+
 // Content is stored on one physical line; preserve both line breaks and literal escapes.
 std::string escape(std::string_view in, bool carriage_returns = false) {
     std::string out;
@@ -2149,6 +2159,52 @@ std::string serialize_native(const Document& doc) {
     for (std::size_t b = 0; b < doc.block_defs.size(); ++b) {
         xprops(std::to_string(b), doc.block_defs[b]);
     }
+    // v55: the objects' handles. HANDSEED <hex>, then for each list that has them
+    // HANDLES <scope> <list> <count> <first, hex> <+ or - the step from the one before, hex> ...
+    // (a drawing made in order has steps of +1: about 3 bytes an object).
+    if (doc.handle_seed != 0) {
+        s += "HANDSEED ";
+        append_hex(s, doc.handle_seed);
+        s += '\n';
+    }
+    const auto handles = [&](const std::string& scope, const auto& d) {
+        const char* open_list = nullptr;
+        std::vector<std::uint64_t> values;
+        const auto flush = [&]() {
+            if (open_list != nullptr && std::any_of(values.begin(), values.end(), [](std::uint64_t v) { return v != 0; })) {
+                s += "HANDLES " + scope + ' ' + open_list + ' ';
+                append_uint(s, values.size());
+                std::uint64_t before = 0;
+                for (std::size_t i = 0; i < values.size(); ++i) {
+                    s += ' ';
+                    if (i == 0) {
+                        append_hex(s, values[i]);
+                    } else if (values[i] >= before) {
+                        s += '+';
+                        append_hex(s, values[i] - before);
+                    } else {
+                        s += '-';
+                        append_hex(s, before - values[i]);
+                    }
+                    before = values[i];
+                }
+                s += '\n';
+            }
+            values.clear();
+        };
+        for_each_entity_props(d, [&](const char* list, std::size_t, const ObjectProps& p) {
+            if (open_list == nullptr || std::string_view(open_list) != list) {
+                flush();
+                open_list = list;
+            }
+            values.push_back(p.handle);
+        });
+        flush();
+    };
+    handles("-", doc);
+    for (std::size_t b = 0; b < doc.block_defs.size(); ++b) {
+        handles(std::to_string(b), doc.block_defs[b]);
+    }
     struct Drawn {
         std::uint32_t order;
         const char* list;
@@ -2205,6 +2261,12 @@ IoResult parse_native(std::string_view text, Document& out) {
         std::uint16_t field_id = 0;
     };
     std::vector<XProps> xprops;                               // v45
+    struct HandleList {
+        std::string scope;
+        std::string list;
+        std::vector<std::uint64_t> values;
+    };
+    std::vector<HandleList> handle_lists; // v55
     std::vector<std::pair<std::string, std::size_t>> drawn; // v45: bottom first
     doc.layers.clear();     // built from the file (or defaulted below for v1)
     doc.dimstyles.clear();  // built from DIMSTYLE records (defaulted below if none)
@@ -3238,6 +3300,32 @@ IoResult parse_native(std::string_view text, Document& out) {
             }
             xprops.push_back(XProps{std::string(tok[1]), std::string(tok[2]), static_cast<std::size_t>(idx),
                                     static_cast<std::uint8_t>(tr), static_cast<std::uint8_t>(bb), static_cast<std::uint16_t>(id)});
+        } else if (key == "HANDSEED") {
+            if (tok.size() != 2 || !to_hex(tok[1], doc.handle_seed)) {
+                return fail("malformed HANDSEED");
+            }
+        } else if (key == "HANDLES") {
+            std::uint64_t n = 0;
+            if (tok.size() < 4 || !to_uint(tok[3], n) || n == 0 || tok.size() != 4 + n) {
+                return fail("malformed HANDLES");
+            }
+            HandleList hl{std::string(tok[1]), std::string(tok[2]), {}};
+            hl.values.reserve(n);
+            std::uint64_t before = 0;
+            for (std::uint64_t i = 0; i < n; ++i) {
+                const std::string_view t = tok[4 + i];
+                std::uint64_t v = 0;
+                if (i == 0 ? !to_hex(t, v)
+                           : (t.size() < 2 || (t[0] != '+' && t[0] != '-') || !to_hex(t.substr(1), v))) {
+                    return fail("malformed HANDLES");
+                }
+                if (i != 0) {
+                    v = t[0] == '+' ? before + v : before - v;
+                }
+                hl.values.push_back(v);
+                before = v;
+            }
+            handle_lists.push_back(std::move(hl));
         } else if (key == "DRAWORDER") {
             std::uint64_t n = 0;
             if (tok.size() < 2 || !to_uint(tok[1], n) || tok.size() != 2 + n * 2) {
@@ -4573,6 +4661,21 @@ IoResult parse_native(std::string_view text, Document& out) {
         if (x.scope == "-") {
             apply(doc);
         } else if (to_uint(x.scope, b) && b < doc.block_defs.size()) {
+            apply(doc.block_defs[b]);
+        }
+    }
+    for (const HandleList& hl : handle_lists) {
+        const auto apply = [&](auto& d) {
+            for_each_entity_props(d, [&](const char* list, std::size_t i, ObjectProps& p) {
+                if (hl.list == list && i < hl.values.size()) {
+                    p.handle = hl.values[i];
+                }
+            });
+        };
+        std::uint64_t b = 0;
+        if (hl.scope == "-") {
+            apply(doc);
+        } else if (to_uint(hl.scope, b) && b < doc.block_defs.size()) {
             apply(doc.block_defs[b]);
         }
     }
