@@ -43,6 +43,7 @@
 #include <algorithm>
 #include <functional>
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include <vector>
@@ -1476,13 +1477,20 @@ void MainWindow::build_ribbon() {
         completer->setFilterMode(Qt::MatchContains);
         completer->setMaxVisibleItems(12);
         search->setCompleter(completer);
-        const auto run = [this, search](const QString& text) {
+        // Enter reaches both the list and the field, so the first of the two calls starts it, and only
+        // after both: the command may open a window that stays.
+        const auto run = [this, search, waiting = std::make_shared<bool>(false)](const QString& text) {
             const std::string name = text.section(QStringLiteral(" - "), 0, 0).trimmed().toStdString();
-            if (!name.empty() && processor_->registry().contains(name)) {
-                QTimer::singleShot(0, search, &QLineEdit::clear); // after the completer has written it
+            if (*waiting || name.empty() || !processor_->registry().contains(name)) {
+                return;
+            }
+            *waiting = true;
+            QTimer::singleShot(0, search, [this, search, waiting, name] {
+                *waiting = false;
+                search->clear(); // the completer has written it by now
                 command_widget_->focus_input();
                 processor_->start_command(name);
-            }
+            });
         };
         connect(completer, qOverload<const QString&>(&QCompleter::activated), this, run);
         connect(search, &QLineEdit::returnPressed, this, [search, run] { run(search->text()); });
