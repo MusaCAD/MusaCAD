@@ -21175,7 +21175,7 @@ void GeometryEngine::apply_one(const Command& command) {
                     }
                 }
                 note_selection_for_windows(); // a picked object moves whole; windows stay
-                announce_found(picked.is_null() ? 0 : 1, before, c.additive, removing, c.announce);
+                announce_found(set.size(), before, c.additive, removing, c.announce); // a group counts all its objects
             }
             if constexpr (std::is_same_v<T, SelectWindowCommand>) {
                 select_window(c.min, c.max, c.crossing, c.additive, c.announce, c.remove);
@@ -24485,8 +24485,10 @@ void GeometryEngine::rebuild_and_publish() {
     }
     buf.group_descriptions.clear();
     buf.group_sizes.clear();
+    buf.group_selectable.clear();
     for (const EntityGroup& g : store_.groups()) {
         buf.group_descriptions.push_back(g.description);
+        buf.group_selectable.push_back(g.selectable ? 1 : 0);
         int live = 0;
         for (const EntityHandle m : g.members) {
             live += store_.is_valid(m) ? 1 : 0;
