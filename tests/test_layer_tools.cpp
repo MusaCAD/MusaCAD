@@ -226,3 +226,41 @@ TEST_CASE("LAYISO and LAYCUR ask for objects, or take those selected beforehand;
     REQUIRE(h.tools().back().op == Op::Unisolate);
     REQUIRE_FALSE(h.proc.has_active_command());
 }
+
+TEST_CASE("U takes back a layer change, and not the drawing change before it") {
+    GeometryEngine engine;
+    engine.start();
+    three_layers(engine);
+    engine.submit(LayerToolCommand{Op::Off, {5, 10}, 0.5, 20}); // LAYOFF on A
+    REQUIRE(wait_until(engine, [](const auto& s) { return !s.layers[1].on; }));
+    engine.submit(LayerToolCommand{Op::MakeCurrent, {5, 20}, 0.5, 21}); // LAYMCUR on B
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.current_layer == 2; }));
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.current_layer == 0 && !s.layers[1].on; }));
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.layers[1].on; }));
+    REQUIRE(engine.snapshot().line_vertices.size() == 6); // the three lines are all there
+    engine.submit(RedoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return !s.layers[1].on; }));
+    engine.stop();
+}
+
+TEST_CASE("U takes back -LAYER's New and Freeze as one step") {
+    GeometryEngine engine;
+    engine.start();
+    three_layers(engine);
+    LayerEditCommand make;
+    make.op = LayerEditCommand::Op::New;
+    make.names = "C";
+    make.group = 30;
+    engine.submit(make);
+    LayerEditCommand freeze;
+    freeze.op = LayerEditCommand::Op::Freeze;
+    freeze.names = "B";
+    freeze.group = 30; // the same -LAYER
+    engine.submit(freeze);
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.layers.size() == 4 && s.layers[2].frozen; }));
+    engine.submit(UndoLastGroupCommand{});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.layers.size() == 3 && !s.layers[2].frozen; }));
+    engine.stop();
+}

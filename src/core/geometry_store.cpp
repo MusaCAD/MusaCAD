@@ -2094,4 +2094,132 @@ bool GeometryStore::remove_mline_style(std::uint16_t index) {
     return true;
 }
 
+// --- UNDO of a purge: the entry goes back and the references above it move up again ----
+
+void GeometryStore::insert_layer(std::uint16_t index, const Layer& layer) {
+    index = std::min<std::uint16_t>(index, static_cast<std::uint16_t>(layers_.size()));
+    layers_.insert(layers_.begin() + index, layer);
+    const auto fix = [&](auto& data) {
+        if (data.props.layer >= index) {
+            ++data.props.layer;
+        }
+    };
+    for_each_live_mut(points_, fix);
+    for_each_live_mut(lines_, fix);
+    for_each_live_mut(circles_, fix);
+    for_each_live_mut(arcs_, fix);
+    for_each_live_mut(polylines_, fix);
+    for_each_live_mut(splines_, fix);
+    for_each_live_mut(texts_, fix);
+    for_each_live_mut(dims_, fix);
+    for_each_live_mut(leaders_, fix);
+    for_each_live_mut(mtexts_, fix);
+    for_each_live_mut(mleaders_, fix);
+    for_each_live_mut(hatches_, fix);
+    for_each_live_mut(fcfs_, fix);
+    for_each_live_mut(datums_, fix);
+    for_each_live_mut(images_, fix);
+    for_each_live_mut(tables_, fix);
+    for_each_live_mut(inserts_, fix);
+    for_each_live_mut(xlines_, fix);
+    for_each_live_mut(mlines_, fix);
+    for_each_live_mut(ellipses_, fix);
+    for (BlockDef& b : blocks_) {
+        BlockContent& bc = b.content;
+        for (auto& v : bc.lines) fix(v);
+        for (auto& v : bc.circles) fix(v);
+        for (auto& v : bc.arcs) fix(v);
+        for (auto& v : bc.polylines) fix(v);
+        for (auto& v : bc.texts) fix(v);
+        for (auto& v : bc.mtexts) fix(v);
+        for (auto& v : bc.inserts) fix(v);
+        for (auto& v : bc.attdefs) fix(v.text);
+        for (auto& v : bc.hatches) fix(v);
+        for (auto& v : bc.mlines) fix(v);
+    }
+    for_each_live_mut(viewports_, [&](ViewportData& v) {
+        fix(v);
+        for (std::uint16_t& li : v.frozen_layers) {
+            if (li >= index) {
+                ++li;
+            }
+        }
+    });
+    if (current_layer_ >= index) {
+        ++current_layer_;
+    }
+}
+
+void GeometryStore::insert_dimstyle(std::uint16_t index, const DimStyle& style) {
+    index = std::min<std::uint16_t>(index, static_cast<std::uint16_t>(dimstyles_.size()));
+    dimstyles_.insert(dimstyles_.begin() + index, style);
+    if (current_dimstyle_ >= index) {
+        ++current_dimstyle_;
+    }
+    const auto fix = [&](auto& d) {
+        if (d.style >= index) {
+            ++d.style;
+        }
+    };
+    for_each_live_mut(dims_, fix);
+    for_each_live_mut(leaders_, fix);
+    for_each_live_mut(mleaders_, fix);
+    for_each_live_mut(fcfs_, fix);
+    for_each_live_mut(datums_, fix);
+}
+
+void GeometryStore::insert_table_style(std::uint16_t index, const TableStyle& style) {
+    index = std::min<std::uint16_t>(index, static_cast<std::uint16_t>(table_styles_.size()));
+    table_styles_.insert(table_styles_.begin() + index, style);
+    if (current_table_style_ >= index) {
+        ++current_table_style_;
+    }
+    for_each_live_mut(tables_, [&](TableData& t) {
+        if (t.style >= index) {
+            ++t.style;
+        }
+    });
+}
+
+void GeometryStore::insert_block(std::uint16_t index, const BlockDef& def) {
+    index = std::min<std::uint16_t>(index, static_cast<std::uint16_t>(blocks_.size()));
+    blocks_.insert(blocks_.begin() + index, def);
+    ++blocks_serial_;
+    for_each_live_mut(inserts_, [&](InsertData& i) {
+        if (i.block >= index) {
+            ++i.block;
+        }
+    });
+    for (BlockDef& b : blocks_) {
+        for (InsertData& i : b.content.inserts) {
+            if (i.block >= index) {
+                ++i.block;
+            }
+        }
+    }
+}
+
+void GeometryStore::insert_image_def(std::uint16_t index, const ImageDef& def) {
+    index = std::min<std::uint16_t>(index, static_cast<std::uint16_t>(image_defs_.size()));
+    image_defs_.insert(image_defs_.begin() + index, def);
+    for_each_live_mut(images_, [&](ImageData& im) {
+        if (im.def >= index) {
+            ++im.def;
+        }
+    });
+}
+
+void GeometryStore::insert_text_style(std::uint16_t index, const TextStyle& style) {
+    index = std::min<std::uint16_t>(index, static_cast<std::uint16_t>(text_styles_.size()));
+    text_styles_.insert(text_styles_.begin() + index, style);
+    for_each_live_mut(texts_, [&](TextData& t) {
+        if (t.style >= index) {
+            ++t.style;
+        }
+    });
+    if (current_text_style_ >= index) {
+        ++current_text_style_;
+    }
+}
+
 } // namespace musacad::core

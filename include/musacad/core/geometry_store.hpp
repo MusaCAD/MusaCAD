@@ -12,6 +12,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <variant>
 #include <vector>
 
 #include "musacad/core/drawing_props.hpp"
@@ -1448,6 +1449,14 @@ public:
     bool remove_block(std::uint16_t index);
     [[nodiscard]] bool image_def_in_use(std::uint16_t index) const noexcept;
     bool remove_image_def(std::uint16_t index);
+    // The same, the other way (UNDO of a purge): the entry goes back to `index` and every
+    // reference at or above it moves up again. The current style or layer keeps its entry.
+    void insert_layer(std::uint16_t index, const Layer& layer);
+    void insert_dimstyle(std::uint16_t index, const DimStyle& style);
+    void insert_table_style(std::uint16_t index, const TableStyle& style);
+    void insert_block(std::uint16_t index, const BlockDef& def);
+    void insert_image_def(std::uint16_t index, const ImageDef& def);
+    void insert_text_style(std::uint16_t index, const TextStyle& style);
 
     // --- named views (VIEW) -------------------------------------------------
     // --- VPORTS: the model-space window's tiled viewports (fewer than two = one) -----
@@ -1702,6 +1711,18 @@ private:
     std::vector<LinetypeDef> linetypes_;                    // loaded linetypes (-LINETYPE Load)
     std::vector<std::string> fonts_{std::string{}};        // font table; [0] = stroke "Standard"
     const IFontEngine* font_engine_ = nullptr;             // non-owning; injected service
+};
+
+/// What PURGE took out of the tables, each entry with the slot it had, in the order they
+/// went: UNDO puts them back, last first.
+struct PurgedTables {
+    enum class Table : std::uint8_t { Layer, DimStyle, TableStyle, Block, ImageDef, TextStyle };
+    struct Entry {
+        Table table = Table::Layer;
+        std::uint16_t index = 0;
+        std::variant<Layer, DimStyle, TableStyle, BlockDef, ImageDef, TextStyle> what;
+    };
+    std::vector<Entry> entries;
 };
 
 } // namespace musacad::core

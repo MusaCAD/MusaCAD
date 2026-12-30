@@ -19,6 +19,7 @@
 #include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/block_attdef_info.hpp"
 #include "musacad/core/drawing_props.hpp"
+#include "musacad/core/entity_group.hpp"
 #include "musacad/core/entity_handle.hpp"
 #include "musacad/core/math/math.hpp"
 #include "musacad/core/mtext_block.hpp"
@@ -1829,6 +1830,22 @@ struct RenameObjectCommand {
     Kind kind = Kind::Layer;
     std::string from;
     std::string to;
+    std::uint64_t group = 0; ///< the undo step (0: none)
+};
+struct PurgedTables; // geometry_store.hpp
+/// The undo step of a change to the tables, as the engine finds them: the layers (and the
+/// current one), a RENAME, a PURGE, or the groups. Never submitted.
+struct TableChangeCommand {
+    enum class Kind : std::uint8_t { Layers, Rename, Purge, Groups };
+    Kind kind = Kind::Layers;
+    std::vector<Layer> layers_before;
+    std::vector<Layer> layers_after;
+    std::uint16_t current_before = 0;
+    std::uint16_t current_after = 0;
+    RenameObjectCommand rename{};
+    std::shared_ptr<const PurgedTables> purged;
+    std::shared_ptr<const std::vector<EntityGroup>> groups_before;
+    std::shared_ptr<const std::vector<EntityGroup>> groups_after;
 };
 /// UPDATEFIELD: the fields in the selected texts, multiline texts, attributes and table
 /// cells counted and worked out again (each is, every time the drawing is drawn).
@@ -2825,6 +2842,7 @@ struct LayerStateCommand {
     Op op = Op::List;
     std::string name;
     std::string to;
+    std::uint64_t group = 0; ///< the undo step (0: none)
 };
 /// The layer tools: `op` on the layer of the object at `pick` (LAYOFF, LAYFRZ, LAYLCK,
 /// LAYULK, LAYMCUR), on the selection (LAYCUR moves it to the current layer, LAYISO turns
@@ -2875,6 +2893,7 @@ struct LayerEditCommand {
     bool plot = true;
     std::string description;
     std::uint8_t transparency = 0; ///< TRansparency: percent, 0..90
+    std::uint64_t group = 0;       ///< the undo step (0: none)
 };
 /// Move every selected entity to layer `index` (one undo group).
 struct SetEntityLayerCommand {
@@ -2985,7 +3004,7 @@ using CommandVariant =
                  SetCeltscaleCommand, SetAnnotationScaleCommand, SetFillModeCommand, OffsetPreviewCommand, JustifyTextCommand,
                  ScaleTextCommand, TextToMTextCommand, MeasureQueryCommand, MassPropQueryCommand, RegionCommand, TimeCommand,
                  StatusQueryCommand, SetDrawingPropsCommand,
-                 AddConstraintCommand, ConstraintToolCommand, SetParameterCommand, ChangeConstraintsCommand,
+                 AddConstraintCommand, ConstraintToolCommand, SetParameterCommand, ChangeConstraintsCommand, TableChangeCommand,
                  ChainDimensionCommand>;
 
 template <class T, class Variant> struct IsAlternative : std::false_type {};

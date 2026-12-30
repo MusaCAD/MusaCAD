@@ -470,6 +470,7 @@ private:
     /// layer tools' memories renumbered the way the store renumbered its objects (what was
     /// on the removed layer comes back on layer 0).
     void forget_layer(std::uint16_t removed);
+    void reinstate_layer(std::uint16_t index); ///< the other way: a purged layer is back
     /// One PEDIT edit on `h`; the polyline it became (null when it could not be done,
     /// the reason reported unless `quiet`).
     EntityHandle pedit_one(EntityHandle h, const PeditCommand& c, bool quiet);
@@ -737,6 +738,12 @@ private:
     void apply_xref_mode(const XrefModeCommand& c);
     void apply_xclip(const XclipCommand& c);
     void change_xrefs(const XrefChangeCommand& c, bool back); ///< does what the command did, or undoes it
+    /// Does what a TableChangeCommand recorded, or takes it back.
+    void change_tables(const TableChangeCommand& c, bool back);
+    /// RENAME: true when the entry was renamed.
+    bool rename_entry(RenameObjectCommand::Kind kind, const std::string& from, const std::string& to);
+    /// Puts a change to the tables into the undo group `group` (0: no step).
+    void push_table_change(std::uint64_t group, TableChangeCommand step);
     [[nodiscard]] std::string in_drawing_folder(const std::string& path) const; ///< a relative path, from the drawing's folder
     [[nodiscard]] std::string stored_path(const std::string& path) const; ///< relative when it is in the drawing's folder
     /// Re-read every XREF definition from its file (after a document is loaded).

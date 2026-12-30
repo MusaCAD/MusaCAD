@@ -6328,7 +6328,7 @@ void ViewCommand::input(CommandContext& ctx, const std::string& text) {
                     ctx.view()->set_view(v.center, v.scale);
                 }
                 if (!v.layer_state.empty()) { // and the layers as they were saved with it
-                    ctx.submit(core::LayerStateCommand{core::LayerStateCommand::Op::Restore, v.layer_state, {}});
+                    ctx.submit(core::LayerStateCommand{core::LayerStateCommand::Op::Restore, v.layer_state, {}, ctx.group_id()});
                 }
                 ctx.echo("View \"" + t + "\" restored.");
                 done_ = true;
@@ -9200,6 +9200,7 @@ void RenameCommand::input(CommandContext& ctx, const std::string& text) {
             return;
         }
         c_.to = t;
+        c_.group = ctx.group_id();
         ctx.submit(c_);
         done_ = true;
         return;
@@ -20918,19 +20919,21 @@ void LayerCommand::input(CommandContext& ctx, const std::string& text) {
             ctx.set_prompt("Enter new layer name: ");
             return;
         }
+        edit_.group = ctx.group_id();
         ctx.submit(edit_);
         option_prompt(ctx);
         return;
     case State::RenameTo:
         if (!t.empty()) {
             edit_.to = t;
+            edit_.group = ctx.group_id();
             ctx.submit(edit_);
         }
         option_prompt(ctx);
         return;
     case State::SetPick:
         if (const auto p = read_point(ctx, text)) {
-            ctx.submit(core::LayerToolCommand{core::LayerToolCommand::Op::MakeCurrent, *p, ctx.pick_radius(), 0});
+            ctx.submit(core::LayerToolCommand{core::LayerToolCommand::Op::MakeCurrent, *p, ctx.pick_radius(), ctx.group_id()});
         }
         option_prompt(ctx);
         return;
@@ -24653,14 +24656,14 @@ void LayerStateCommand::input(CommandContext& ctx, const std::string& text) {
             options(ctx);
             return;
         }
-        ctx.submit(core::LayerStateCommand{op_, t, {}});
+        ctx.submit(core::LayerStateCommand{op_, t, {}, ctx.group_id()});
         options(ctx);
         return;
     case Step::NewName:
         if (op_ == Op::Export) {
             ctx.submit(core::LayerStateCommand{Op::Export, from_, t.empty() ? from_ + ".las" : t});
         } else if (!t.empty()) {
-            ctx.submit(core::LayerStateCommand{Op::Rename, from_, t});
+            ctx.submit(core::LayerStateCommand{Op::Rename, from_, t, ctx.group_id()});
         }
         options(ctx);
         return;
