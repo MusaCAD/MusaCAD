@@ -88,6 +88,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - In a script, `SAVEAS` to a `.dxf` name writes a DXF file, and a `.dwg` name is refused. `OPEN` opens `.dwg` files (#218).
 - In a script run with `musacad --script`, `SPELL`, `DATALINK`, `ALIASEDIT`, `CUI`, `TOOLPALETTES` and `TOOLPALETTESCLOSE` stop the script at their own line and say they need a window. `REINIT` prints its message (#279).
 - `STATUS` shows the model space limits and `TIME` the time to the next automatic save. The timer line in `TIME` lines up with the others (#281).
+- Close the drawing is now Ctrl+F4. Ctrl+W was both that and the selection cycling toggle, and over the drawing area only the second worked (#283).
 
 ## 0.12.0 - 2026-12-27
 

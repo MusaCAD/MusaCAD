@@ -313,7 +313,7 @@ private:
     void layout_tab_menu(int index, QPoint global); ///< right-click: New / Rename / Delete
     void create_new_tab();                      ///< File->New / "+" : a new untitled tab
     void switch_to_document(std::uint64_t id);  ///< click/Ctrl+Tab: cancel-on-switch + Switch cmd
-    void close_document_tab(std::uint64_t id);  ///< ×/Ctrl+W: dirty prompt, then Close cmd
+    void close_document_tab(std::uint64_t id);  ///< ×/Ctrl+F4: dirty prompt, then Close cmd
     void cycle_document(int dir);               ///< Ctrl+Tab (+1) / Ctrl+Shift+Tab (-1)
     /// Tab-to-tab drag: if `global_pos` lands on a different document's tab, transfer the
     /// current selection there (copy -> switch -> paste). Returns true if it transferred.
