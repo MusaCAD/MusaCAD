@@ -101,6 +101,9 @@ public:
     // Not inline: Command has some 240 alternatives, and the code that moves and destroys one
     // would be repeated at every call. MSVC ran out of memory on that.
     void submit(Command command);
+    /// How many commands have been submitted so far. A reader that keeps a copy of the drawing
+    /// can tell that nothing was sent since it took the copy.
+    [[nodiscard]] std::uint64_t submitted_count() const noexcept { return submitted_.load(std::memory_order_acquire); }
 
     /// Render-thread side: tries to swap in the latest published snapshot.
     /// Returns true if a newer snapshot became available.
@@ -1060,6 +1063,7 @@ private:
     mutable std::vector<bool> stretch_class_crossed_;
 
     std::atomic<std::uint64_t> version_{0};
+    std::atomic<std::uint64_t> submitted_{0};
     threading::jthread worker_;
 };
 

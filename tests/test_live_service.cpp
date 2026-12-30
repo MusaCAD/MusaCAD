@@ -10,10 +10,14 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSet>
+#include <QStringList>
 #include <catch2/catch_test_macros.hpp>
 
 #include "../src/capi/mc_doc.hpp"
 #include "musacad.h"
+#include "musacad/core/command.hpp"
+#include "musacad/core/geometry_engine.hpp"
 #include "musacad/live/service.hpp"
 
 using namespace musacad::live;
@@ -244,4 +248,12 @@ TEST_CASE("an edit says which locked layer it would have to change") {
     const EditOutcome added = run_edit(*again, QJsonArray{QJsonObject{{"op", "point"}, {"position", QJsonArray{0, 0}}}}, Limits{});
     CHECK(added.changes.locked_layer.empty());
     CHECK(added.changes.erased.empty());
+}
+
+TEST_CASE("the engine counts what is sent to it, so a kept copy of the drawing can be told from a stale one") {
+    core::GeometryEngine engine;
+    const std::uint64_t before = engine.submitted_count();
+    engine.submit(core::SetViewScaleCommand{1.0});
+    engine.submit(core::SetViewScaleCommand{2.0});
+    CHECK(engine.submitted_count() == before + 2);
 }

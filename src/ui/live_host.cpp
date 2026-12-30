@@ -49,10 +49,10 @@ public:
         return out;
     }
 
-    [[nodiscard]] live::DocPtr read(const std::string&) override { return copy_of_drawing(); }
+    [[nodiscard]] live::DocPtr read(const std::string&) override { return read_copy(); }
 
     [[nodiscard]] live::DocPtr working_copy(const std::string&) override {
-        live::DocPtr d = copy_of_drawing();
+        live::DocPtr d = live::copy_doc(*read_copy()); // changed below, so not the one reads share
         before_ = live::all_objects(*d);
         return d;
     }
@@ -102,7 +102,7 @@ public:
             w_.engine_->submit(core::Command{std::move(edit)});
         }
         // What the drawing is now: the engine answers in order, so this is after the change.
-        live::DocPtr after = copy_of_drawing();
+        live::DocPtr after = read_copy();
         const std::set<std::uint64_t> was(before_.begin(), before_.end());
         std::vector<std::uint64_t> fresh;
         for (const std::uint64_t id : live::all_objects(*after)) {
@@ -251,6 +251,22 @@ public:
     live::Server& server() { return server_; }
 
 private:
+    /// The drawing in front to read: the copy of the last read while nothing has been sent to the
+    /// engine since, so listing a large drawing page by page copies it once. Not to be changed.
+    live::DocPtr read_copy() {
+        const std::uint64_t sent = w_.engine_->submitted_count();
+        if (cache_ != nullptr && sent == cache_sent_) {
+            return cache_;
+        }
+        live::DocPtr d = copy_of_drawing();
+        // The copy is the drawing as of this request. It is kept only when this request alone
+        // was sent meanwhile (the copy's own); else something may have come between.
+        cache_ = w_.engine_->submitted_count() == sent + 1 ? d : nullptr;
+        cache_sent_ = sent + 1;
+        cache_taken_ = std::chrono::steady_clock::now();
+        return d;
+    }
+
     /// A copy of the drawing in front, as the engine has it after everything sent so far.
     live::DocPtr copy_of_drawing() {
         std::uint64_t document = 0;
@@ -272,6 +288,10 @@ private:
     void connect_name_timer() {
         auto* timer = new QTimer(&server_);
         QObject::connect(timer, &QTimer::timeout, &server_, [this] {
+            // A copy of a large drawing is not kept for long once the programs stop asking.
+            if (cache_ != nullptr && std::chrono::steady_clock::now() - cache_taken_ > std::chrono::seconds(10)) {
+                cache_.reset();
+            }
             for (const live::DrawingRef& d : drawings()) {
                 if (d.active) {
                     server_.set_drawing_name(QString::fromStdString(d.name));
@@ -284,6 +304,9 @@ private:
     MainWindow& w_;
     live::Server server_;
     std::vector<std::uint64_t> before_; ///< the drawing's objects when the change began
+    live::DocPtr cache_;                ///< what the last read saw
+    std::uint64_t cache_sent_ = 0;      ///< the engine's count of commands then
+    std::chrono::steady_clock::time_point cache_taken_;
 };
 
 namespace {
