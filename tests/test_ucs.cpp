@@ -4,6 +4,7 @@
 // UCS: points and angles typed in a moved and turned coordinate system, what follows its axes,
 // and how it is saved.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -68,7 +69,7 @@ struct Desk {
     }
     io::Document saved(bool dxf = false) {
         const auto path =
-            (std::filesystem::temp_directory_path() /
+            (test_temp::dir() /
              ("musacad-ucs-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + (dxf ? ".dxf" : ".musa")))
                 .string();
         SaveDocumentCommand c{path};

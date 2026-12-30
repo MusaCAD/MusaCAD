@@ -1,6 +1,7 @@
 // Persistence through the geometry-thread message pipeline: Save / New / Open as
 // single store operations, dirty tracking, and fail-safe load.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -28,7 +29,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
     return false;
 }
 std::string temp_path(const char* name) {
-    return (std::filesystem::temp_directory_path() / name).string();
+    return (test_temp::dir() / name).string();
 }
 } // namespace
 

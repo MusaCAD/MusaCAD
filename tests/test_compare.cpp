@@ -4,6 +4,7 @@
 // COMPARE (#178): what two drawings share and where they differ, the drawing that shows it,
 // and the commands.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
@@ -153,7 +154,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 } // namespace
 
 TEST_CASE("#178 COMPARE: the result is a drawing of its own, and the two stay as they were") {
-    const auto dir = std::filesystem::temp_directory_path() / "musacad_compare_tests";
+    const auto dir = test_temp::dir() / "musacad_compare_tests";
     std::filesystem::create_directories(dir);
     const std::string mine = (dir / "mine.musa").string();
     const std::string theirs = (dir / "theirs.musa").string();

@@ -4,6 +4,7 @@
 // DXF of AutoCAD Release 12: only the records, names and colours that release knows, the
 // same picture for what it has no entity for, and the report of what was converted.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
@@ -342,7 +343,7 @@ TEST_CASE("R12 DXF: layers off and frozen keep their entities, what has no place
 }
 
 TEST_CASE("save_dxf writes R12 when asked, and says what it converted") {
-    const auto path = std::filesystem::temp_directory_path() / "musacad_test_r12.dxf";
+    const auto path = test_temp::dir() / "musacad_test_r12.dxf";
     const IoResult r = save_dxf(everything(), path.string(), DxfVersion::R12);
     INFO(r.message);
     REQUIRE(r.ok);

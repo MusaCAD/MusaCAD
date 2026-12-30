@@ -5,6 +5,7 @@
 // these assertions run in the normal unit-test binary; the end-to-end exit codes of
 // the real executable are asserted separately by tests/cli_check.cmake.
 
+#include "test_temp.hpp"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -28,7 +29,7 @@ CliOptions parse(const std::vector<const char*>& args) {
 }
 
 std::filesystem::path temp_file(const std::string& name) {
-    return std::filesystem::temp_directory_path() / name;
+    return test_temp::dir() / name;
 }
 
 } // namespace

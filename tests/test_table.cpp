@@ -5,6 +5,7 @@
 // heights) and ALL drawable geometry is derived by one function, so the displayed,
 // picked and bounded geometry cannot diverge.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
@@ -376,7 +377,7 @@ TEST_CASE("#22: v20 round-trips tables and the style table; v19 loads with none"
     REQUIRE(a.format_version == musacad::core::io::kFormatVersion);
     REQUIRE(a.tables.size() == 1);
 
-    const auto path = (std::filesystem::temp_directory_path() / "musacad_table.musa").string();
+    const auto path = (test_temp::dir() / "musacad_table.musa").string();
     REQUIRE(musacad::core::io::save_native(a, path).ok);
     musacad::core::io::Document b;
     REQUIRE(musacad::core::io::load_native(path, b).ok);
@@ -591,7 +592,7 @@ TEST_CASE("#22: a cell edit survives a save/load round trip") {
     }));
 
     const std::filesystem::path p =
-        std::filesystem::temp_directory_path() / "musacad_table_cell_edit.musa";
+        test_temp::dir() / "musacad_table_cell_edit.musa";
     engine.submit(SaveDocumentCommand{p.string(), false});
     REQUIRE(wait_for(engine, [](const auto& s) {
         return s.status.find("Saved") != std::string::npos;

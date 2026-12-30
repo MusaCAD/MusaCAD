@@ -3,6 +3,7 @@
 //
 // FIND (#62) and TCASE (#77).
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
@@ -39,7 +40,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 
 io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / name;
+    const std::filesystem::path p = test_temp::dir() / name;
     engine.consume_snapshot();
     const std::uint64_t before = engine.snapshot().document_version;
     engine.submit(SaveDocumentCommand{p.string(), false});
@@ -326,7 +327,7 @@ TEST_CASE("Formatted text edits keep fields across object types, undo, redo and 
     REQUIRE(redo.inserts == doc.inserts);
     REQUIRE(redo.dims == doc.dims);
     REQUIRE(engine.snapshot().line_vertices == replaced_vertices);
-    const auto path = (std::filesystem::temp_directory_path() / "musacad_edited_text_reopen.musa").string();
+    const auto path = (test_temp::dir() / "musacad_edited_text_reopen.musa").string();
     REQUIRE(io::save_native(doc, path).ok);
     const auto before = engine.snapshot().document_version;
     engine.submit(OpenDocumentCommand{path});

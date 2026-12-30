@@ -5,6 +5,7 @@
 // for arcs, one object after another with Undo, polylines and elliptical arcs; [Block] for
 // DIVIDE and MEASURE, and MEASURE from the end nearer the pick.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
 #include <cmath>
@@ -44,7 +45,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 
 io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / name;
+    const std::filesystem::path p = test_temp::dir() / name;
     { // wait for this save itself, not a "Saved" left by an earlier one
         engine.consume_snapshot();
         const std::uint64_t saved_before = engine.snapshot().document_version;

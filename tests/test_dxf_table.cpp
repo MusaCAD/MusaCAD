@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright (C) 2026 Pranay Kiran
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <thread>
@@ -118,7 +119,7 @@ TEST_CASE("DXF table conversion retains layer, paper space and style overrides")
     }
 }
 TEST_CASE("DXF export reports when editable tables become ordinary geometry") {
-    const auto path = std::filesystem::temp_directory_path() / "musacad_dxf_table_export.dxf";
+    const auto path = test_temp::dir() / "musacad_dxf_table_export.dxf";
     Document source = table_drawing();
     auto result = save_dxf(source, path.string());
     REQUIRE(result.ok);
@@ -141,7 +142,7 @@ TEST_CASE("DXF table text preserves literal percent signs and backslashes") {
 }
 
 TEST_CASE("Multiline table edits and EXPLODE preserve native content and plotted geometry") {
-    const auto root = std::filesystem::temp_directory_path() /
+    const auto root = test_temp::dir() /
         ("musacad_table_text_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     std::filesystem::create_directory(root);
     struct Cleanup { std::filesystem::path path; ~Cleanup() { std::error_code e; std::filesystem::remove_all(path, e); } } cleanup{root};

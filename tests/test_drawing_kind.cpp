@@ -3,6 +3,7 @@
 
 // Opening a drawing whatever it is: .musa, .dxf or .dwg, by its name or by its contents.
 
+#include "test_temp.hpp"
 #include <catch2/catch_test_macros.hpp>
 
 #include <chrono>
@@ -22,10 +23,7 @@ namespace fs = std::filesystem;
 
 namespace {
 struct Folder {
-    // A folder of its own: CTest runs the cases of this file side by side.
-    fs::path path = fs::temp_directory_path() /
-                    ("musacad_drawing_kind_" +
-                     std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    fs::path path = test_temp::dir() / "musacad_drawing_kind";
     Folder() {
         fs::remove_all(path);
         fs::create_directories(path / "job");

@@ -6,6 +6,7 @@
 // (two lines make four; three points or a circle the angle or the rest of the turn; an
 // arc its own), Quadrant to choose it apart from the arc's place.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
 #include <cmath>
@@ -219,11 +220,11 @@ TEST_CASE("#56 engine: an arc's own angle, a circle's, two lines' -- where the a
     { // wait for this save itself, not a "Saved" left by an earlier one
         engine.consume_snapshot();
         const std::uint64_t saved_before = engine.snapshot().document_version;
-        engine.submit(SaveDocumentCommand{(std::filesystem::temp_directory_path() / "musacad_dim_angular.musa").string(), false});
+        engine.submit(SaveDocumentCommand{(test_temp::dir() / "musacad_dim_angular.musa").string(), false});
         REQUIRE(wait_until(engine, [saved_before](const auto& s) { return s.document_version > saved_before; }));
     }
     io::Document doc;
-    REQUIRE(io::load_native((std::filesystem::temp_directory_path() / "musacad_dim_angular.musa").string(), doc).ok);
+    REQUIRE(io::load_native((test_temp::dir() / "musacad_dim_angular.musa").string(), doc).ok);
     REQUIRE(doc.dims.size() == 3);
     const auto measure = [](const io::DocDim& dd) {
         DimData d = angular(dd.a, dd.b, dd.line_pt);
@@ -235,6 +236,6 @@ TEST_CASE("#56 engine: an arc's own angle, a circle's, two lines' -- where the a
     REQUIRE(measure(doc.dims[1]) == Approx(270.0)); // the rest of the turn, where the arc went
     REQUIRE(measure(doc.dims[2]) == Approx(90.0));
     REQUIRE(doc.dims[2].aux == Approx(std::hypot(30.0, 30.0)));
-    std::filesystem::remove(std::filesystem::temp_directory_path() / "musacad_dim_angular.musa");
+    std::filesystem::remove(test_temp::dir() / "musacad_dim_angular.musa");
     engine.stop();
 }

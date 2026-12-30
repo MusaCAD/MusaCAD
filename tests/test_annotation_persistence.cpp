@@ -1,6 +1,7 @@
 // Part D: native v3 round-trips text + dimensions + dimstyles losslessly; older
 // files still load; DXF carries text + linear dimensions + the DIMSTYLE table.
 
+#include "test_temp.hpp"
 #include <filesystem>
 #include <string>
 
@@ -45,7 +46,7 @@ TEST_CASE("Native v4 round-trips text + dims + leaders + expanded dimstyles loss
     REQUIRE(a.leaders.size() == 1);
     REQUIRE(a.dimstyles.size() == 2); // Standard + Arch
 
-    const auto path = (std::filesystem::temp_directory_path() / "musacad_annot.musa").string();
+    const auto path = (test_temp::dir() / "musacad_annot.musa").string();
     REQUIRE(save_native(a, path).ok);
     Document b;
     REQUIRE(load_native(path, b).ok);
@@ -149,7 +150,7 @@ TEST_CASE("v15 round-trips dimension decoration losslessly (store -> doc -> file
     REQUIRE(a.format_version == kFormatVersion);
     REQUIRE(a.dims.size() == 5);
 
-    const auto path = (std::filesystem::temp_directory_path() / "musacad_dimdecor.musa").string();
+    const auto path = (test_temp::dir() / "musacad_dimdecor.musa").string();
     REQUIRE(save_native(a, path).ok);
     Document b;
     REQUIRE(load_native(path, b).ok);
@@ -213,7 +214,7 @@ TEST_CASE("v16 round-trips text_fit on dimensions, leaders and the dimstyle") {
 
     const Document a = document_from_store(s);
     REQUIRE(a.format_version == kFormatVersion);
-    const auto path = (std::filesystem::temp_directory_path() / "musacad_textfit.musa").string();
+    const auto path = (test_temp::dir() / "musacad_textfit.musa").string();
     REQUIRE(save_native(a, path).ok);
     Document b;
     REQUIRE(load_native(path, b).ok);

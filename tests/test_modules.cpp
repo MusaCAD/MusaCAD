@@ -3,6 +3,7 @@
 
 // Modules: module.json, and the commands its scripts add. The demo module in tests/data.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
@@ -76,7 +77,7 @@ struct Session {
 
 /// A folder of its own for a module.json written by a test.
 struct Written {
-    fs::path root = fs::temp_directory_path() / ("musacad_modules_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    fs::path root = test_temp::dir() / ("musacad_modules_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     explicit Written(const std::string& json) {
         fs::create_directories(root / "one");
         std::ofstream(root / "one" / "module.json") << json;

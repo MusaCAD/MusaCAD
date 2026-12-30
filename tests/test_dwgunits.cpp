@@ -3,6 +3,7 @@
 //
 // -DWGUNITS: a drawing taken to another unit, its objects scaled to match (#81).
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
@@ -41,7 +42,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 
 io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / name;
+    const std::filesystem::path p = test_temp::dir() / name;
     engine.consume_snapshot();
     const std::uint64_t before = engine.snapshot().document_version;
     engine.submit(SaveDocumentCommand{p.string(), false});

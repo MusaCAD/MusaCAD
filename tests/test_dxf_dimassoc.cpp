@@ -6,6 +6,7 @@
 // a dimension a DIMASSOC names as associative and, in a file that has $DIMASSOC, the others
 // as not.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <filesystem>
@@ -129,7 +130,7 @@ TEST_CASE("#59 an AutoCAD drawing: a dimension a DIMASSOC names is associative, 
 }
 
 TEST_CASE("#59 DXF names the objects an associative dimension's points are on, as AutoCAD does") {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_dimassoc_out.dxf";
+    const std::filesystem::path p = test_temp::dir() / "musacad_dimassoc_out.dxf";
     {
         GeometryEngine engine;
         engine.start();
@@ -236,7 +237,7 @@ TEST_CASE("#59 DXF names the objects an associative dimension's points are on, a
 }
 
 TEST_CASE("#59 a polyline's vertex is named by its segment, and an arc's centre by the centre snap") {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_dimassoc_pl.dxf";
+    const std::filesystem::path p = test_temp::dir() / "musacad_dimassoc_pl.dxf";
     {
         GeometryEngine engine;
         engine.start();
@@ -296,7 +297,7 @@ TEST_CASE("#59 a polyline's vertex is named by its segment, and an arc's centre 
 }
 
 TEST_CASE("#41 an associative hatch's loops name the objects they lie on, and it is associative again") {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_hatchassoc.dxf";
+    const std::filesystem::path p = test_temp::dir() / "musacad_hatchassoc.dxf";
     const std::vector<Vec2> rect{{0, 0}, {40, 0}, {40, 20}, {0, 20}};
     {
         GeometryEngine engine;
@@ -363,7 +364,7 @@ TEST_CASE("#41 an associative hatch's loops name the objects they lie on, and it
     }
     engine.submit(SelectHandleCommand{boundary});
     engine.submit(MoveSelectionCommand{{5, 0}, 7});
-    const std::filesystem::path q = std::filesystem::temp_directory_path() / "musacad_hatchassoc2.dxf";
+    const std::filesystem::path q = test_temp::dir() / "musacad_hatchassoc2.dxf";
     save_dxf_from(engine, q);
     engine.stop();
     io::Document doc;

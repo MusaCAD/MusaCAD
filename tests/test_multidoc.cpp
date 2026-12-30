@@ -5,6 +5,7 @@
 // Verifies content/undo/dirty isolation, open-into-new-tab, and close lifecycle --
 // all at the engine level (no UI), so the foundation is proven on its own.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cmath>
 #include <filesystem>
@@ -128,7 +129,7 @@ TEST_CASE("Multidoc: open creates a new tab without disturbing the current one")
     const std::uint64_t a = engine.snapshot().active_document_id;
 
     const std::string path =
-        (std::filesystem::temp_directory_path() / "musa_multidoc_open.musa").string();
+        (test_temp::dir() / "musa_multidoc_open.musa").string();
     engine.submit(SaveDocumentCommand{path, false});
     REQUIRE(wait_until(engine, [](const auto& s) { return !s.dirty; }));
 

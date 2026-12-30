@@ -6,6 +6,7 @@
 // for embedded images on save (and a report of any that could not be written), and
 // absolute references pulled in on load.
 
+#include "test_temp.hpp"
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -22,7 +23,7 @@ using namespace musacad::core::io;
 
 namespace {
 std::filesystem::path temp_dir() {
-    const auto dir = std::filesystem::temp_directory_path() / "musacad_dxf_image_tests";
+    const auto dir = test_temp::dir() / "musacad_dxf_image_tests";
     std::filesystem::create_directories(dir);
     return dir;
 }
@@ -129,7 +130,7 @@ TEST_CASE("#31 DXF files: an embedded image is written beside the file; an absol
     CHECK(back.image_defs[0].bytes.empty());
 
     // A reference to a file outside the folder comes in as bytes.
-    const auto elsewhere = std::filesystem::temp_directory_path() / "musacad_dxf_image_outside.png";
+    const auto elsewhere = test_temp::dir() / "musacad_dxf_image_outside.png";
     std::ofstream(elsewhere, std::ios::binary) << "PNGDATA";
     Document ext;
     DocImageDef edef;

@@ -3,6 +3,7 @@
 //
 // Issue #30: UNITS (display formats), AUDIT, and PURGE beyond layers.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
 #include <cmath>
@@ -128,7 +129,7 @@ TEST_CASE("#30 UNITS: set through the engine, published, saved, and used by the 
     engine.submit(AreaQueryCommand{{5, 0.1}, 1.0});
     REQUIRE(wait_until(engine, [](const auto& s) { return s.status.find("Area = 78 9/16") != std::string::npos; }));
 
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_units.musa";
+    const std::filesystem::path p = test_temp::dir() / "musacad_units.musa";
     { // wait for this save itself, not a "Saved" left by an earlier one
         engine.consume_snapshot();
         const std::uint64_t saved_before = engine.snapshot().document_version;
@@ -248,7 +249,7 @@ TEST_CASE("#30 PURGE by type through the engine; AUDIT finds and fixes a bad lay
     bad.props.layer = 7;
     doc.lines.push_back(bad);
     doc.circles.push_back(io::DocCircle{{0, 0}, 3.0, {}});
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_audit.musa";
+    const std::filesystem::path p = test_temp::dir() / "musacad_audit.musa";
     REQUIRE(io::save_native(doc, p.string()).ok);
     GeometryEngine engine;
     engine.start();
@@ -277,7 +278,7 @@ TEST_CASE("U takes back what AUDIT fixed, as one step, and leaves the drawing be
     bad.b = {10, 0};
     bad.props.layer = 7; // a layer the drawing does not have
     doc.lines.push_back(bad);
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_audit_undo.musa";
+    const std::filesystem::path p = test_temp::dir() / "musacad_audit_undo.musa";
     REQUIRE(io::save_native(doc, p.string()).ok);
     GeometryEngine engine;
     engine.start();

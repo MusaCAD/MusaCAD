@@ -4,6 +4,7 @@
 // The lock beside an open drawing (#169): who has it open, a lock left over, and the drawing
 // opened read-only.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -29,7 +30,7 @@ namespace {
 const DrawingHolder kMe{"asha", "desk"};
 
 std::string drawing(const char* name) {
-    const fs::path dir = fs::temp_directory_path() / "musacad_lock_tests" / name;
+    const fs::path dir = test_temp::dir() / "musacad_lock_tests" / name;
     fs::remove_all(dir);
     fs::create_directories(dir);
     const std::string path = (dir / "plan one.musa").string();

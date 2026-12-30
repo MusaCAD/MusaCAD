@@ -6,6 +6,7 @@
 // tests pin the geometric rules (parameter <-> angle, axis swap, mirror reversing the
 // range), the editing machinery, persistence in both formats, and the prompts.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cmath>
 #include <filesystem>
@@ -222,14 +223,14 @@ TEST_CASE("#23 ELLIPSE: round-trips through the native format and DXF; DXF impor
     io::Document doc = io::document_from_store(store);
     REQUIRE(doc.ellipses.size() == 2);
 
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_ellipse_rt.musa";
+    const std::filesystem::path p = test_temp::dir() / "musacad_ellipse_rt.musa";
     REQUIRE(io::save_native(doc, p.string()).ok);
     io::Document back;
     REQUIRE(io::load_native(p.string(), back).ok);
     REQUIRE(back.ellipses == doc.ellipses);
     std::filesystem::remove(p);
 
-    const std::filesystem::path d = std::filesystem::temp_directory_path() / "musacad_ellipse.dxf";
+    const std::filesystem::path d = test_temp::dir() / "musacad_ellipse.dxf";
     REQUIRE(io::save_dxf(doc, d.string()).ok);
     io::Document dback;
     REQUIRE(io::load_dxf(d.string(), dback).ok);

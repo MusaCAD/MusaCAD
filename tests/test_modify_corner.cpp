@@ -1,6 +1,7 @@
 // Part B intersection-dependent commands: EXTEND, TRIM (by a curve), FILLET,
 // CHAMFER. Each is one undoable group.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -144,7 +145,7 @@ TEST_CASE("CHAMFER's bevel takes the colour and lineweight the two lines share")
     engine.submit(AddLineCommand{{0, 0}, {0, 10}, 2, own});
     engine.submit(ChamferPickCommand{{10, 0}, {0, 10}, 2.0, 2.0, 1.0, 10});
     REQUIRE(wait_until(engine, [](const auto& s) { return has_segment(s, {2, 0}, {0, 2}); }));
-    const auto path = std::filesystem::temp_directory_path() / "musacad_chamfer_props.musa";
+    const auto path = test_temp::dir() / "musacad_chamfer_props.musa";
     engine.consume_snapshot();
     const std::uint64_t before = engine.snapshot().document_version;
     engine.submit(SaveDocumentCommand{path.string(), false});

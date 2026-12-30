@@ -4,6 +4,7 @@
 // The crash report: the recent activity it keeps, the report it writes, and the report a
 // crash leaves for the next start.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
@@ -28,7 +29,7 @@ namespace fs = std::filesystem;
 
 namespace {
 fs::path scratch_dir(const std::string& name) {
-    const fs::path d = fs::temp_directory_path() /
+    const fs::path d = test_temp::dir() /
                        ("musacad-crash-test-" + name + "-" +
                         std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     fs::create_directories(d);

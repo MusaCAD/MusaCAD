@@ -5,6 +5,7 @@
 // properties palette). The pre-existing block import/resolution tests live in
 // test_blocks.cpp.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <cmath>
 #include <filesystem>
@@ -109,7 +110,7 @@ TEST_CASE("#25 BLOCK from a selection keeps the geometry in place, replaces it w
     REQUIRE(wait_until(engine, [](const auto& s2) { return s2.status.find("not found") != std::string::npos; }));
 
     // WBLOCK: the block as its own drawing, base point at the origin.
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_wblock.musa";
+    const std::filesystem::path p = test_temp::dir() / "musacad_wblock.musa";
     engine.submit(WriteBlockCommand{"SYM", p.string()});
     REQUIRE(wait_until(engine, [](const auto& s2) { return s2.status.rfind("Wrote 2 objects", 0) == 0; }));
     io::Document doc;
@@ -214,9 +215,9 @@ TEST_CASE("#32 properties palette: Center X/Y, Radius and End X/Y are editable a
 
 TEST_CASE("BTESTBLOCK isolates unsaved editor content and restores selection and undo history", "[block-test]") {
     namespace fs = std::filesystem;
-    const fs::path input = fs::temp_directory_path() / "musacad_block_test_input.musa";
-    const fs::path output = fs::temp_directory_path() / "musacad_block_test_output.musa";
-    const fs::path forbidden = fs::temp_directory_path() / "musacad_block_test_forbidden.musa";
+    const fs::path input = test_temp::dir() / "musacad_block_test_input.musa";
+    const fs::path output = test_temp::dir() / "musacad_block_test_output.musa";
+    const fs::path forbidden = test_temp::dir() / "musacad_block_test_forbidden.musa";
     fs::remove(forbidden);
     io::Document doc;
     io::DocBlockDef block;
@@ -373,7 +374,7 @@ TEST_CASE("BTESTBLOCK does not interrupt in-place reference editing", "[block-te
 }
 
 TEST_CASE("Block tests retain nested definitions for display and plotting", "[block-test]") {
-    const auto input = std::filesystem::temp_directory_path() / "musacad_nested_block_test.musa";
+    const auto input = test_temp::dir() / "musacad_nested_block_test.musa";
     io::Document doc;
     io::DocBlockDef child;
     child.name = "CHILD";
@@ -426,7 +427,7 @@ TEST_CASE("WBLOCK writes the attribute definitions, and .musa when the name has 
     e.submit(att);
     e.submit(SelectAllCommand{});
     e.submit(DefineBlockCommand{"TAG", {0, 0}, 2});
-    const fs::path base = fs::temp_directory_path() / "musacad_wblock_att";
+    const fs::path base = test_temp::dir() / "musacad_wblock_att";
     fs::remove(base);
     fs::remove(fs::path(base).concat(".musa"));
     e.submit(WriteBlockCommand{"TAG", base.string()});

@@ -8,6 +8,7 @@
 // stands where the dimension was placed and its grip swings the leader round the circle;
 // angular text slides along its arc, which follows it out.
 
+#include "test_temp.hpp"
 #include <cmath>
 #include <string>
 #include <vector>
@@ -226,14 +227,14 @@ TEST_CASE("DIMTMOVE: a dimension variable, kept in .musa and DXF") {
     DimStyle named{"LEADERS"};
     named.text_move = 2;
     doc.dimstyles = {DimStyle{"Standard"}, named};
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / "musacad_dimtmove.musa";
+    const std::filesystem::path p = test_temp::dir() / "musacad_dimtmove.musa";
     REQUIRE(io::save_native(doc, p.string()).ok);
     io::Document back;
     REQUIRE(io::load_native(p.string(), back).ok);
     REQUIRE(back.dimstyles.size() == 2);
     REQUIRE(back.dimstyles[1].text_move == 2);
     REQUIRE(back.dimstyles[1].name == "LEADERS");
-    const std::filesystem::path q = std::filesystem::temp_directory_path() / "musacad_dimtmove.dxf";
+    const std::filesystem::path q = test_temp::dir() / "musacad_dimtmove.dxf";
     REQUIRE(io::save_dxf(doc, q.string()).ok);
     io::Document dx;
     REQUIRE(io::load_dxf(q.string(), dx).ok);

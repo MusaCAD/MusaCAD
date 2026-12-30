@@ -4,6 +4,7 @@
 // Regions: REGION, UNION, SUBTRACT and INTERSECT, with exact lines and arcs; and the centre
 // marks and centrelines that follow what they are of.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -185,7 +186,7 @@ struct Desk {
         return {};
     }
     io::Document saved() {
-        const auto path = (std::filesystem::temp_directory_path() /
+        const auto path = (test_temp::dir() /
                            ("musacad-region-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".musa"))
                               .string();
         engine.submit(SaveDocumentCommand{path});

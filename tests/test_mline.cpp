@@ -5,6 +5,7 @@
 // gaps, caps), the entity in the engine (drawn, moved, mirrored, exploded, listed), the
 // command line, MLEDIT's tools, and the drawing file and DXF.
 
+#include "test_temp.hpp"
 #include <chrono>
 #include <filesystem>
 #include <string>
@@ -40,7 +41,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 
 io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = std::filesystem::temp_directory_path() / name;
+    const std::filesystem::path p = test_temp::dir() / name;
     engine.consume_snapshot();
     const std::uint64_t before = engine.snapshot().document_version;
     engine.submit(SaveDocumentCommand{p.string(), false});

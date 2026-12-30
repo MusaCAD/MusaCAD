@@ -4,6 +4,7 @@
 // The decoder itself is a Qt implementation above core, so these tests exercise the
 // core half -- which is exactly the half that must work with NO decoder injected.
 
+#include "test_temp.hpp"
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
@@ -187,7 +188,7 @@ TEST_CASE("The snapshot carries transforms, NEVER pixels") {
 
 TEST_CASE("resolve_image_path refuses to escape the drawing's directory") {
     namespace fs = std::filesystem;
-    const fs::path dir = fs::temp_directory_path() / "musacad_img_dir";
+    const fs::path dir = test_temp::dir() / "musacad_img_dir";
     const fs::path sub = dir / "assets";
     fs::create_directories(sub);
     { std::ofstream(dir / "logo.png") << "x"; }
@@ -247,7 +248,7 @@ TEST_CASE("v18 round-trips images losslessly, including an embedded base64 paylo
     REQUIRE(a.image_defs.size() == 2);
     REQUIRE(a.images.size() == 2);
 
-    const auto path = (std::filesystem::temp_directory_path() / "musacad_image.musa").string();
+    const auto path = (test_temp::dir() / "musacad_image.musa").string();
     REQUIRE(musacad::core::io::save_native(a, path).ok);
     musacad::core::io::Document b;
     REQUIRE(musacad::core::io::load_native(path, b).ok);
