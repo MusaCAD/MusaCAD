@@ -96,6 +96,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `DIMOVERRIDE` takes `DIMTAD` 2 to 4 (outside, JIS, below) and `DIMTMOVE`, and a dimension draws them as a style does (#227).
 - The `-DIMSTYLE` Status list and the `DIMTFAC` prompt show `DIMTFAC` with its decimals (`0.5`, not `0`) and the whole name `DIMTXTDIRECTION`. `DIMLUNIT` takes 1 to 5, as its prompt says, and a DXF file with 6 reads as decimal (#233).
 - `-DIMSTYLE` Save refuses the names that the Dimension Style Manager refuses, with the same message (#262).
+- `SCALETEXT` scales multiline text too (#241).
 
 ## 0.12.0 - 2026-12-27
 

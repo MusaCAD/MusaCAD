@@ -8809,6 +8809,13 @@ int GeometryEngine::match_in_place(Command& target, const MatchPropFilter& filte
     return applied;
 }
 
+namespace {
+/// A text justification as a multiline text's attachment point, -1 where there is none
+/// (Aligned and Fit do not apply to a paragraph). Left, Center and Right name the baseline,
+/// which is the last line's: the bottom of the box.
+constexpr int kMTextAttach[text::kTextJustifyCount] = {6, 7, 8, -1, 4, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8};
+} // namespace
+
 // JUSTIFYTEXT: the justification changes, the text stays where it is -- its insertion
 // point goes to the place the new justification names on it.
 void GeometryEngine::apply_justify_text(const JustifyTextCommand& c) {
@@ -8826,10 +8833,7 @@ void GeometryEngine::apply_justify_text(const JustifyTextCommand& c) {
             continue;
         }
         if (h.kind == EntityKind::MText) {
-            // Aligned and Fit do not apply to a paragraph. Left, Center and Right name the
-            // baseline, which is the last line's: the bottom of the box.
-            constexpr int kAttach[text::kTextJustifyCount] = {6, 7, 8, -1, 4, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8};
-            const int attach = kAttach[c.justify];
+            const int attach = kMTextAttach[c.justify];
             const Command original = capture_entity(h);
             Command edited = original;
             auto* m = std::get_if<AddMTextCommand>(&edited);
@@ -8891,11 +8895,15 @@ void GeometryEngine::apply_scale_text(const ScaleTextCommand& c) {
     double match = 0.0;
     if (c.mode == 2) {
         const EntityHandle m = pick_nearest(c.match_pick, c.pick_radius);
-        if (m.is_null() || (m.kind != EntityKind::Text && m.kind != EntityKind::AttDef)) {
+        if (m.is_null() || (m.kind != EntityKind::Text && m.kind != EntityKind::AttDef && m.kind != EntityKind::MText)) {
             report("SCALETEXT: pick a text to match.");
             return;
         }
-        match = text::frame_of(store_, *store_.text_like(m)).height;
+        if (m.kind == EntityKind::MText) {
+            match = std::get<AddMTextCommand>(capture_entity(m)).block.height;
+        } else {
+            match = text::frame_of(store_, *store_.text_like(m)).height;
+        }
     }
     if ((c.mode != 2 && !(c.value > 0.0)) || c.base > text::kTextJustifyCount) {
         report("SCALETEXT: the height and the scale factor must be greater than zero.");
@@ -8904,8 +8912,39 @@ void GeometryEngine::apply_scale_text(const ScaleTextCommand& c) {
     std::vector<EntityHandle> out;
     int changed = 0;
     for (const EntityHandle h : selection_) {
-        if ((h.kind != EntityKind::Text && h.kind != EntityKind::AttDef) || !editable_entity(h)) {
+        if ((h.kind != EntityKind::Text && h.kind != EntityKind::AttDef && h.kind != EntityKind::MText) ||
+            !editable_entity(h)) {
             out.push_back(h);
+            continue;
+        }
+        if (h.kind == EntityKind::MText) {
+            // A paragraph scales about its insertion point, or the point of its box that a
+            // justification names (Aligned and Fit have none: the insertion point).
+            Command edited = capture_entity(h);
+            auto* m = std::get_if<AddMTextCommand>(&edited);
+            if (m == nullptr || !(m->block.height > 0.0)) {
+                out.push_back(h);
+                continue;
+            }
+            const double factor = c.mode == 1 ? c.value : (c.mode == 2 ? match : c.value) / m->block.height;
+            if (!(factor > 0.0)) {
+                out.push_back(h);
+                continue;
+            }
+            Vec2 base = m->block.pos;
+            if (c.base != 0 && kMTextAttach[c.base - 1] >= 0) {
+                AddMTextCommand at = *m;
+                reattach_mtext(at, static_cast<std::uint8_t>(kMTextAttach[c.base - 1]));
+                base = at.block.pos;
+            }
+            const Command original = edited;
+            scale_cmd(edited, base, factor);
+            remove_indexed(h);
+            push_erase_item(c.group, h, original);
+            const EntityHandle nh = create_indexed(edited);
+            push_create_item(c.group, nh, edited);
+            out.push_back(nh);
+            ++changed;
             continue;
         }
         const TextData& td = *store_.text_like(h);
