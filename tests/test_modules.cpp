@@ -100,7 +100,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 32);
+    CHECK(m.commands.size() == 33);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 2);
@@ -713,6 +713,25 @@ TEST_CASE("Block counts take the blocks inside blocks when asked, multiplied thr
     CHECK(p.out.said("top NBOLT=1 NPLATE=2"));
     CHECK(p.out.said("nested NBOLT=15 NPLATE=2 NUNIT=4 NWASHER=8"));
     CHECK(p.out.said("model NBOLT=15 NPLATE=2 NUNIT=4 NWASHER=8"));
+}
+
+TEST_CASE("A script reads where it draws and the scale of the viewport, to size annotation for the sheet", "[modules]") {
+    Program p;
+    p.type({"CANNOSCALE", "1:50", "DEMOANNOT"});
+    CHECK(p.out.said("annotation model nil nil 50"));
+    p.engine.submit(core::SetActiveSpaceCommand{1, std::string()});
+    p.engine.submit(core::CreateViewportCommand{{20, 20}, {120, 80}, false, 2});
+    p.engine.submit(core::SetViewportViewCommand{{70, 50}, 1.0, -1, 0.02, std::nullopt, 3});
+    p.type({"DEMOANNOT"});
+    CHECK(p.out.said("annotation paper Layout1 nil 1"));
+    p.engine.submit(core::EnterMspaceCommand{{70, 50}, 1.0, 4.0});
+    p.type({"DEMOANNOT"});
+    CHECK(p.out.said("annotation viewport Layout1 0.02 50")); // 50 drawing units for 1 mm on the sheet
+    // Leave with the view at 2 pixels a unit on a sheet of 4 pixels a millimetre: 0.5 mm a unit.
+    p.engine.submit(core::LeaveMspaceCommand{{0, 0}, 2.0});
+    p.engine.submit(core::EnterMspaceCommand{{70, 50}, 1.0, 4.0});
+    p.type({"DEMOANNOT"});
+    CHECK(p.out.said("annotation viewport Layout1 0.5 2"));
 }
 
 TEST_CASE("A script takes several objects with a window, a crossing or the selection", "[modules]") {

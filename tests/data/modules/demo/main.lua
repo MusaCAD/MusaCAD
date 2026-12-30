@@ -289,6 +289,11 @@ function commands.DEMOLAYERS()
     end
 end
 
+function commands.DEMOANNOT()
+    local a = cad.current():annotation()
+    print(string.format("annotation %s %s %s %g", a.mode, tostring(a.layout), tostring(a.viewport_scale), a.factor))
+end
+
 function commands.DEMOPICK()
     local list = ask.objects("Select blocks and circles", {"block", "circle"})
     if not list then print("none") return end
