@@ -14349,6 +14349,13 @@ void GeometryEngine::apply_break(const BreakCommand& c) {
         report("Break: that would remove the whole object -- use ERASE.");
         return;
     }
+    // A point at an end of an open object leaves it whole: nothing is broken.
+    const bool open_object = h.kind == EntityKind::Line || h.kind == EntityKind::Arc ||
+                             (h.kind == EntityKind::Polyline && !store_.polyline(h)->closed);
+    if (at_point && pieces.size() == 1 && open_object) {
+        report("A point at the end does not break the object.");
+        return;
+    }
     const Command original = capture_entity(h);
     remove_indexed(h);
     push_erase_item(c.group, h, original);

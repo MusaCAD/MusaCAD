@@ -291,6 +291,7 @@ std::span<const char* const> message_catalog() {
         QT_TRANSLATE_NOOP("Messages", "A name starts with a letter and has letters, digits and _ only."),
         QT_TRANSLATE_NOOP("Messages", "A number or an expression is required."),
         QT_TRANSLATE_NOOP("Messages", "A page setup is given to a layout: make a layout current first."),
+        QT_TRANSLATE_NOOP("Messages", "A point at the end does not break the object."),
         QT_TRANSLATE_NOOP("Messages", "A polygonal boundary needs at least three points."),
         QT_TRANSLATE_NOOP("Messages", "A polyline keeps at least two vertices."),
         QT_TRANSLATE_NOOP("Messages", "A quote in a CSV cell must be inside a quoted cell."),

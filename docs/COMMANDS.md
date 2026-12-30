@@ -154,7 +154,7 @@ and behavior:
 | ALIGN (AL) | Move, rotate and optionally scale a selection onto two destination points. |
 | LENGTHEN (LEN) | Measure or change the length of a line, arc, open polyline, elliptical arc or spline. |
 | BREAK (BR) | Break a curve between two points. |
-| BREAKATPOINT | Split a curve at one point, leaving no gap. |
+| BREAKATPOINT | Split a curve at one point, leaving no gap. A point at an end of the curve changes nothing, and Musa CAD says so. |
 | ELLIPSE (EL) | Draw an ellipse or elliptical arc (axis endpoints, Center, Rotation, Arc). |
 | SPLINE (SPL) | Draw a spline through fit points (Method Fit, Knots Chord/Square root/Uniform) or by control vertices (Method CV, Degree). Undo, Close. |
 | DONUT (DO) | Filled ring or disc from inside/outside diameters (typed, or shown by two points): a closed polyline of two arcs, as wide as the ring. |
