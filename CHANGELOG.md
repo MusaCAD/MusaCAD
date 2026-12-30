@@ -118,6 +118,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - Polar tracking keeps its last angle when the increment does not divide 360 (#230).
 - The tolerance of `SKETCH` is used: a sketched spline leaves out points that lie closer to the
   curve than that (#234).
+- The precision asked by `SPLINEDIT` when converting to a polyline sets how many segments it has (#238).
 
 ## 0.12.0 - 2026-12-27
 
