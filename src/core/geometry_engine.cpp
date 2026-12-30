@@ -10150,7 +10150,7 @@ void GeometryEngine::apply_define_block(const DefineBlockCommand& c) {
         return;
     }
     if (selection_.empty()) {
-        report("Block: nothing selected.");
+        report(c.pasted ? "Clipboard is empty." : "Block: nothing selected.");
         return;
     }
     BlockDef def;
@@ -10526,6 +10526,7 @@ void GeometryEngine::apply_block_edit(const BlockEditCommand& c) {
         apply_block_edit(again); // BSAVE: the Block Editor stays open
         refedit_.state = state;
         show_block_state();
+        report("Block \"" + name + "\" saved."); // not the editor opening again
     }
 }
 
@@ -13003,6 +13004,9 @@ void GeometryEngine::apply_mleader_edit(const MLeaderEditCommand& c) {
     redo_.clear();
     geom_dirty_ = true;
     dirty_ = true;
+    const std::size_t leaders = 1 + m.extra_tips.size();
+    report(std::string(c.op == Op::Add ? "Leader added. " : "Leader removed. ") + "The multileader has " +
+           std::to_string(leaders) + (leaders == 1 ? " leader." : " leaders."));
 }
 
 void GeometryEngine::apply_table_export(const TableExportCommand& c) {
@@ -22182,8 +22186,12 @@ void GeometryEngine::apply_one(const Command& command) {
                 store_.set_units(c.units);
                 dirty_ = true;
                 geom_dirty_ = true; // republish: the readout and inquiry formats follow
-                report(std::string("Units: ") + units::linear_name(c.units.linear) + ", precision " +
-                       std::to_string(c.units.linear_precision) + "; angles " +
+                // Fractions are counted in halves: precision 4 is 1/16.
+                const bool fractions = c.units.linear == LinearFormat::Architectural || c.units.linear == LinearFormat::Fractional;
+                report(std::string("Units: ") + units::linear_name(c.units.linear) +
+                       (fractions ? ", smallest fraction 1/" + std::to_string(1 << std::min<int>(c.units.linear_precision, 8))
+                                  : ", precision " + std::to_string(c.units.linear_precision)) +
+                       "; angles " +
                        units::angular_name(c.units.angular) + ", precision " +
                        std::to_string(c.units.angular_precision) + ".");
             }

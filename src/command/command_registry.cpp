@@ -427,7 +427,7 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"-PURGE"}, [] { return std::make_unique<PurgeCommand>(false); }, "assets/ribbon/purge.svg",
         "Purge from the command line: the type, the names (wild cards), and Verify each name.");
     reg({"PU", "PURGE"}, [] { return std::make_unique<PurgeCommand>(true); },
-        "assets/ribbon/purge.svg", "Remove unused layers from the drawing.");
+        "assets/ribbon/purge.svg", "Remove unused blocks, layers, styles, linetypes and other named items from the drawing.");
     reg({"AL", "ALIGN"}, [] { return std::make_unique<AlignCommand>(); },
         "assets/ribbon/align.svg",
         "Move, rotate and optionally scale a selection onto two destination points.");
@@ -448,7 +448,7 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"RAY"}, [] { return std::make_unique<XlineCommand>(true); },
         "assets/ribbon/ray.svg", "Draw a semi-infinite construction line.");
     reg({"WIPEOUT"}, [] { return std::make_unique<WipeoutCommand>(); }, "",
-        "Mask what lies beneath a polygon (text still shows through); [Frames] and [Polyline].");
+        "Mask what lies beneath a polygon (text and objects drawn after it show); [Frames] and [Polyline].");
     reg({"FIELD"}, [] { return std::make_unique<FieldCommand>(); }, "",
         "Place text showing the date, time, file name or login, refreshed on regen.");
     reg({"OS", "OSNAP", "DDOSNAP", "DS", "DSETTINGS", "SE", "DDRMODES", "RM"},
@@ -694,7 +694,7 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"REN", "RENAME"}, [] { return std::make_unique<RenameCommand>(false); }, "",
         "Change the name of a block, dimension style, layer, text style, table style or view.");
     reg({"-RENAME", "-REN"}, [] { return std::make_unique<RenameCommand>(true); }, "",
-        "Change the name of a named object, on the command line.");
+        "Change the name of a block, dimension style, layer, text style, table style or view; the same prompts as RENAME.");
     reg({"NCOPY"}, [] { return std::make_unique<NcopyCommand>(); }, "",
         "Copy objects out of a block reference, leaving the reference as it is.");
     reg({"DX", "DATAEXTRACTION", "EATTEXT"}, [] { return std::make_unique<DataExtractionCommand>(); }, "",
@@ -818,7 +818,7 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"HIGHLIGHT"}, [] { return std::make_unique<SelectionSettingCommand>("HIGHLIGHT"); }, "",
         "Whether selected objects are highlighted (0 off, 1 on).");
     reg({"SELECTIONPREVIEW"}, [] { return std::make_unique<SelectionSettingCommand>("SELECTIONPREVIEW"); }, "",
-        "Rollover and box preview highlighting: 0 off, 1 when no command is active, 2 when a command asks, 3 both.");
+        "Highlight the objects a selection box or lasso would select while it is dragged: 0 off, 1 when no command is active, 2 when a command asks, 3 both.");
     reg({"SELECTIONCYCLING"}, [] { return std::make_unique<SelectionSettingCommand>("SELECTIONCYCLING"); }, "",
         "Overlapping objects under a pick: 2 offers the list (Ctrl+W toggles), 0 picks the nearest.");
     reg({"TRANSPARENCYDISPLAY"}, [] { return std::make_unique<SelectionSettingCommand>("TRANSPARENCYDISPLAY"); }, "",
@@ -838,7 +838,7 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"GRIPOBJLIMIT"}, [] { return std::make_unique<SelectionSettingCommand>("GRIPOBJLIMIT"); }, "",
         "No grips when more objects than this are selected (0: grips however many).");
     reg({"DYNMODE"}, [] { return std::make_unique<SelectionSettingCommand>("DYNMODE"); }, "",
-        "Dynamic Input: 1 pointer input, 2 dimensional input, 3 both, 0 off (negative: off, F12 turns it back on).");
+        "Dynamic Input: 1 pointer input, 2 dimensional input, 3 both; 0 turns it off. While it is off the value reads as a negative number, such as -3, and F12 turns it back on.");
     reg({"DYNPROMPT"}, [] { return std::make_unique<SelectionSettingCommand>("DYNPROMPT"); }, "",
         "Dynamic Input shows the command's prompt at the cursor (1) or only the value (0).");
     reg({"DYNPIFORMAT"}, [] { return std::make_unique<SelectionSettingCommand>("DYNPIFORMAT"); }, "",
@@ -1208,7 +1208,7 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"CANNOSCALE"}, [] { return std::make_unique<AnnotationScaleCommand>(); },
         "assets/ribbon/ltscale.svg", "The annotation scale: annotative text, dimensions and symbols are sized for it.");
     reg({"MSLTSCALE"}, [] { return std::make_unique<LtscaleVarCommand>("MSLTSCALE"); },
-        "assets/ribbon/ltscale.svg", "1: model-space linetypes follow the annotation scale.");
+        "assets/ribbon/ltscale.svg", "1: model-space linetypes follow the annotation scale, 0: they do not.");
     return r;
 }
 

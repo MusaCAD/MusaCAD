@@ -752,6 +752,22 @@ void GeometryEngine::apply_set_parameter(const SetParameterCommand& c) {
             report("\"" + c.name + "\" belongs to a dimension: erase the dimension to delete it.");
             return;
         }
+        // A parameter another expression still uses stays: say which one uses it.
+        const auto uses = [&](const std::string& expression) {
+            return rename_in_expression(expression, c.name, c.name + "_") != expression;
+        };
+        for (const Parameter& p : now.parameters) {
+            if (&p != &*user && uses(p.expression)) {
+                report("\"" + c.name + "\" is used by " + p.name + " = " + p.expression + ", so it is not deleted.");
+                return;
+            }
+        }
+        for (const Constraint& k : now.constraints) {
+            if (is_dimensional(k.kind) && uses(k.expression)) {
+                report("\"" + c.name + "\" is used by " + k.name + " = " + k.expression + ", so it is not deleted.");
+                return;
+            }
+        }
         now.parameters.erase(user);
     }
     (void)take_parameters(std::move(now), c.group);

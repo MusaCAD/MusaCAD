@@ -4,6 +4,7 @@
 // SCRIPT: runs a .scr file in the window, or for `musacad --script` in one that is never
 // shown. The same runner and the same commands do both, so both give the same drawing.
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <optional>
@@ -81,6 +82,7 @@ public:
         return {};
     }
     std::string plot_to_file(const std::string& layout, const std::string& setup, const std::string& path) override;
+    std::string plot_name_problem(const std::string& layout, const std::string& setup) override;
     std::string smart_plot_to_file(int kind, const std::string& names, const std::string& path) override;
 
     /// A path in a script starts at the script's folder.
@@ -300,6 +302,28 @@ std::string MainWindow::ScriptControl::write_plot(PlotSpec spec, const QString& 
         w_.processor_->echo("Plotted to " + file + ".");
     }
     return ok ? std::string() : error;
+}
+
+std::string MainWindow::ScriptControl::plot_name_problem(const std::string& layout, const std::string& setup) {
+    w_.engine_->consume_snapshot();
+    if (!layout.empty()) {
+        const auto same = [](const std::string& a, const std::string& b) {
+            return QString::fromStdString(a).compare(QString::fromStdString(b), Qt::CaseInsensitive) == 0;
+        };
+        const std::vector<core::LayoutInfo>& layouts = w_.engine_->snapshot().layouts;
+        const bool found = same(layout, "Model") ||
+                           std::any_of(layouts.begin(), layouts.end(), [&](const core::LayoutInfo& l) { return same(layout, l.name); });
+        if (!found) {
+            return "there is no layout named " + layout + ".";
+        }
+    }
+    if (!setup.empty()) {
+        const std::vector<core::PageSetup>& setups = w_.engine_->snapshot().page_setups;
+        if (std::none_of(setups.begin(), setups.end(), [&](const core::PageSetup& ps) { return ps.name == setup; })) {
+            return "there is no page setup named " + setup + ".";
+        }
+    }
+    return {};
 }
 
 std::string MainWindow::ScriptControl::plot_to_file(const std::string& layout, const std::string& setup,

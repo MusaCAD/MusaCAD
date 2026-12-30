@@ -6595,8 +6595,9 @@ IoResult parse_dxf(const std::string& text, Document& out) {
             b.units = it->second;
         }
     }
-    std::string msg = "Imported " + std::to_string(doc.entity_count()) + " entities on " +
-                      std::to_string(doc.layers.size()) + " layers";
+    const std::size_t imported = doc.entity_count();
+    std::string msg = "Imported " + std::to_string(imported) + (imported == 1 ? " object on " : " objects on ") +
+                      std::to_string(doc.layers.size()) + (doc.layers.size() == 1 ? " layer" : " layers");
     if (!doc.block_defs.empty()) {
         msg += " (" + std::to_string(doc.inserts.size()) + " block refs over " +
                std::to_string(doc.block_defs.size()) + " definitions)";

@@ -99,6 +99,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `SCALETEXT` scales multiline text too (#241).
 - `LIST` on multiline text shows its insertion point, height, width, font and text (#276).
 - `-STYLE notes` changes the text style `Notes` and does not make a second one with another case (#265).
+- Wording of messages and command descriptions matches what happens: `Saved 1 object.`, `Opened 1 object.`, `Imported 1 object on 1 layer.`; `-UNITS` tells the smallest fraction (`1/16`) and not `precision 4`; `DIMASSOC` says its new value; `MLEADEREDIT` says when a leader is added or removed; `BSAVE` says `Block "X" saved.`; `PASTEBLOCK` says the clipboard is empty; `-PLOT` in a script says an unknown layout or page setup name at its own prompt; `-PARAMETERS` Delete says which parameter still uses the one you delete; and the descriptions of `PURGE`, `WIPEOUT`, `SELECTIONPREVIEW`, `DYNMODE`, `MSLTSCALE` and `-RENAME` are corrected (#235).
 
 ## 0.12.0 - 2026-12-27
 

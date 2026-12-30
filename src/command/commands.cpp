@@ -2465,6 +2465,7 @@ void DimAssocUiCommand::input(CommandContext& ctx, const std::string& text) {
         core::DimAssocCommand c;
         c.value = static_cast<std::uint8_t>(s_value_);
         ctx.submit(std::move(c));
+        ctx.echo("DIMASSOC set to " + std::to_string(s_value_) + ".");
     }
     done_ = true;
 }
@@ -4417,7 +4418,9 @@ void PasteClipCommand::input(CommandContext& ctx, const std::string& text) {
         char name[16];
         std::snprintf(name, sizeof(name), "A$C%08X", stamp + (serial++ * 0x9E3779B9U));
         ctx.submit(core::PasteClipboardCommand{*p, ctx.group_id(), true});
-        ctx.submit(core::DefineBlockCommand{name, *p, ctx.group_id()});
+        core::DefineBlockCommand define{name, *p, ctx.group_id()};
+        define.pasted = true;
+        ctx.submit(std::move(define));
         done_ = true;
         return;
     }

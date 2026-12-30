@@ -262,6 +262,11 @@ public:
     /// -PLOT: `layout` ("" the one in front), `setup` a page setup's name ("" none), `path`
     /// ("" the drawing's name). The file's extension picks the format.
     virtual std::string plot_to_file(const std::string& layout, const std::string& setup, const std::string& path) = 0;
+    /// What is wrong with the layout name or the page setup name typed at -PLOT ("" when
+    /// either is empty or both exist), so it is said at that prompt and not after the last.
+    [[nodiscard]] virtual std::string plot_name_problem(const std::string& /*layout*/, const std::string& /*setup*/) {
+        return {};
+    }
     /// -SMARTPLOT: the sheets found by their frames -- `kind` 0 any shaped like paper, 1 the
     /// title blocks `names`, 2 the frames on the layers `names` -- to the PDF `path` ("" the
     /// drawing's name), or a PDF each when it is a folder.
