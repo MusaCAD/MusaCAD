@@ -1085,6 +1085,10 @@ TEST_CASE("-COLOR, CECOLOR, -LWEIGHT, CELWEIGHT, -LINETYPE and CELTYPE set what 
     REQUIRE(h.last<SetCurrentPropsCommand>()->current.lineweight == 35); // the nearest of AutoCAD's
     h.run({"CELWEIGHT", "50"});
     REQUIRE(h.last<SetCurrentPropsCommand>()->current.lineweight == 50);
+    h.run({"CELWEIGHT", "?"}); // the numbers it takes: hundredths of a millimetre
+    REQUIRE(h.out.lines.back().find(", 25, 30,") != std::string::npos);
+    REQUIRE(h.out.lines.back().find("0.25") == std::string::npos);
+    h.proc.cancel();
 
     h.run({"-LINETYPE"});
     REQUIRE(h.out.prompt == "Enter an option [?/Create/Load/Set]: ");

@@ -84,6 +84,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - In a script run with `musacad --script`, `OSMODE`, `SETVAR` and the other variables print their value, so a script can read it (#236).
 - `OFFSETDIST` and `CMLSCALE` say a number is needed when you type a word, instead of "Requires a value of 0 or more." (#246).
 - `MEASUREMENT 0` sets `CMLSCALE` to 1, and `MEASUREMENT 1` sets it back to 20, while it still has the other one's default (#247).
+- `CELWEIGHT ?` lists the lineweights in hundredths of a millimetre (25, 50 ...), the numbers `CELWEIGHT` takes (#251).
 
 ## 0.12.0 - 2026-12-27
 
