@@ -307,7 +307,7 @@ TEST_CASE("MLEDIT's crosses and tees open the multilines where they meet") {
     e2.stop();
 }
 
-TEST_CASE("-MLEDIT asks for its tool and the multilines, Enter ending it") {
+TEST_CASE("Command line: -MLEDIT asks for its tool and the multilines, Enter ending it") {
     H h;
     h.run({"-MLEDIT"});
     REQUIRE(h.out.prompt == "Enter mline editing option [CC/OC/MC/CT/OT/MT/CJ/AV/DV/CS/CA/WA]: ");

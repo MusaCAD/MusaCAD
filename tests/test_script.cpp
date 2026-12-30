@@ -270,7 +270,7 @@ TEST_CASE("CLOSEALL in a script asks about every drawing with changes") {
     CHECK(window.actions[1] == "CLOSEALL");
 }
 
-TEST_CASE("-PLOT in a script says an unknown layout or page setup at its own prompt") {
+TEST_CASE("Command line: -PLOT in a script says an unknown layout or page setup at its own prompt") {
     struct Window : ViewControl, ScriptHost {
         std::string plotted;
         void zoom_extents() override {}

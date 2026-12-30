@@ -345,7 +345,7 @@ TEST_CASE("MEASUREMENT, HPSEPARATE, TRIMMODE, FILLETRAD, CHAMFERA to D and PEDIT
     }
 }
 
-TEST_CASE("-LINETYPE Load: the library at the drawing's MEASUREMENT, and DASHED reloaded") {
+TEST_CASE("Command line: -LINETYPE Load: the library at the drawing's MEASUREMENT, and DASHED reloaded") {
     H h;
     h.run({"-LINETYPE", "L", "DASHED", ""});
     REQUIRE(h.out.prompt == "Linetype DASHED is already loaded.  Reload it? <Y>: ");

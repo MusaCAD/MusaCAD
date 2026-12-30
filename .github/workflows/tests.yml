@@ -32,7 +32,10 @@ jobs:
             qt6-base-dev qt6-base-dev-tools qt6-svg-dev \
             qt6-tools-dev qt6-l10n-tools \
             libgl1-mesa-dev libegl1-mesa-dev libxcb-cursor0 \
-            poppler-utils
+            poppler-utils locales
+          # A locale that writes a decimal comma, for the tests of issue #96 (they skip without one,
+          # and CTest counts a skipped test as failed).
+          sudo locale-gen es_CO.UTF-8
 
       - name: Configure
         run: |

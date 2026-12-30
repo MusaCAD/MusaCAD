@@ -5,6 +5,7 @@
 // package open and complete, wherever it is put; the originals are not touched.
 
 #include <algorithm>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
@@ -53,7 +54,11 @@ struct Project {
     fs::path root;
     fs::path plan;
     Project() {
-        root = fs::temp_directory_path() / "musacad_transmit";
+        // A folder of its own: CTest runs the cases of this file side by side.
+        static int made = 0;
+        root = fs::temp_directory_path() /
+               ("musacad_transmit_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) +
+                "_" + std::to_string(++made));
         std::error_code ec;
         fs::remove_all(root, ec);
         const fs::path dir = root / "project";

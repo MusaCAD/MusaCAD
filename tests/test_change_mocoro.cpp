@@ -258,7 +258,7 @@ TEST_CASE("HATCHEDIT: Properties set the pattern, scale and angle; recreate Boun
     engine.stop();
 }
 
-TEST_CASE("-MTEXT takes the text line by line until an empty line") {
+TEST_CASE("Command line: -MTEXT takes the text line by line until an empty line") {
     H h;
     h.run({"-MTEXT", "0,0", "40,-20"});
     REQUIRE(h.out.prompt == "MText: ");
@@ -904,7 +904,7 @@ TEST_CASE("NAVBAR asks ON or OFF and needs the window") {
     REQUIRE_FALSE(h.proc.has_active_command());
 }
 
-TEST_CASE("-LAYER TRansparency: the value, then the layers") {
+TEST_CASE("Command line: -LAYER TRansparency: the value, then the layers") {
     H h;
     h.run({"-LAYER", "TR"});
     REQUIRE(h.out.prompt == "Enter transparency value (0-90): ");
@@ -1084,7 +1084,7 @@ TEST_CASE("QLEADER asks as AutoCAD does: the points up to the maximum, the text 
     REQUIRE(m->block.pos == Vec2{20, 10});
 }
 
-TEST_CASE("-COLOR, CECOLOR, -LWEIGHT, CELWEIGHT, -LINETYPE and CELTYPE set what new objects take") {
+TEST_CASE("Command line: -COLOR, CECOLOR, -LWEIGHT, CELWEIGHT, -LINETYPE and CELTYPE set what new objects take") {
     H h;
     h.run({"-COLOR"});
     REQUIRE(h.out.prompt == "Enter default object color [Truecolor/COlorbook] <BYLAYER>: ");
@@ -2250,7 +2250,7 @@ TEST_CASE("The Block Editor: a block's objects to edit, the rest hidden; BCLOSE 
     fs::remove(dp);
 }
 
-TEST_CASE("-BEDIT asks for the block; BCLOSE asks whether to save") {
+TEST_CASE("Command line: -BEDIT asks for the block; BCLOSE asks whether to save") {
     H h;
     h.run({"-BEDIT"});
     REQUIRE(h.out.prompt == "Enter block name or [?]: ");
@@ -2265,7 +2265,7 @@ TEST_CASE("-BEDIT asks for the block; BCLOSE asks whether to save") {
     REQUIRE(h.last<BlockEditCommand>()->op == BlockEditCommand::Op::Save);
 }
 
-TEST_CASE("-TABLE's Auto fits the columns and the data rows to a window") {
+TEST_CASE("Command line: -TABLE's Auto fits the columns and the data rows to a window") {
     H h;
     h.run({"-TABLE", "A"});
     REQUIRE(h.out.prompt == "Specify first corner: ");
@@ -2395,7 +2395,7 @@ TEST_CASE("LAYMRG and LAYDEL ask for the layers, then warn") {
     REQUIRE(h.last<LayerMergeCommand>()->target == "Walls"); // nothing new submitted
 }
 
-TEST_CASE("-HATCH's Origin, hatch COlor and LAyer go with the hatches made") {
+TEST_CASE("Command line: -HATCH's Origin, hatch COlor and LAyer go with the hatches made") {
     H h;
     h.run({"-HATCH", "O"});
     REQUIRE(h.out.prompt == "[Use current origin/Set new origin/Default to boundary extents] <Use current origin>: ");
@@ -3060,7 +3060,7 @@ TEST_CASE("A layer state goes out to an AutoCAD .las file and comes back") {
     REQUIRE_FALSE(io::parse_las("  0\nSECTION\n", back, error));
 }
 
-TEST_CASE("-LAYERSTATE's Import and EXport name the file") {
+TEST_CASE("Command line: -LAYERSTATE's Import and EXport name the file") {
     H h;
     h.run({"-LAYERSTATE", "EX", "Plot set", ""});
     const auto* c = h.last<LayerStateCommand>();
@@ -3711,7 +3711,7 @@ TEST_CASE("Splines keep knots of their own: cut by knot insertion, trimmed and b
     }
 }
 
-TEST_CASE("-HATCH Advanced: island style, retained boundaries, gap tolerance, boundary set and one hatch for the areas picked") {
+TEST_CASE("Command line: -HATCH Advanced: island style, retained boundaries, gap tolerance, boundary set and one hatch for the areas picked") {
     H h;
     h.run({"HPASSOC", "1", "-HATCH", "A"});
     const std::string advanced =
@@ -4271,7 +4271,7 @@ TEST_CASE("Review follow-ups: a HATCH's first pick joins nothing; MTEXT literals
     }
 }
 
-TEST_CASE("-HATCH draW boundary and ATTREDEF, as AutoCAD asks them") {
+TEST_CASE("Command line: -HATCH draW boundary and ATTREDEF, as AutoCAD asks them") {
     H h;
     h.run({"-HATCH", "W"});
     REQUIRE(h.out.prompt == "Retain polyline boundary? [Yes/No] <N>: ");
@@ -4365,7 +4365,7 @@ TEST_CASE("ATTREDEF and BLOCK leave a block's own references out of its new defi
     e.stop();
 }
 
-TEST_CASE("-HATCH remove Boundaries takes an island out of the hatch just made") {
+TEST_CASE("Command line: -HATCH remove Boundaries takes an island out of the hatch just made") {
     H h;
     h.run({"-HATCH", "B"});
     REQUIRE(h.out.prompt == "Select objects or [Add boundaries]: ");
