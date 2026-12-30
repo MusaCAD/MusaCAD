@@ -84,6 +84,13 @@ public:
     [[nodiscard]] QSize minimumSizeHint() const override { return sizeHint(); }
 
 protected:
+    void initStyleOption(QStyleOptionToolButton* option) const override {
+        QToolButton::initStyleOption(option);
+        if (toolButtonStyle() == Qt::ToolButtonTextBesideIcon) {
+            option->text.prepend(QLatin1Char(' ')); // the style puts the label hard against the icon
+        }
+    }
+
     static constexpr int kArrowBand = 11; // room for the 9 px chevron and a gap
     static constexpr int kArrow = 9;
 
@@ -321,14 +328,42 @@ QToolButton* RibbonPanel::add_dropdown_to(QWidget* host, const QIcon& icon, cons
     return b;
 }
 
+QFrame* RibbonPanel::make_popout() {
+    auto* frame = new QFrame(window(), Qt::Popup);
+    frame->setObjectName(QStringLiteral("RibbonPopout"));
+    frame->setFrameShape(QFrame::StyledPanel);
+    frame->installEventFilter(this); // the press that closes it, see eventFilter()
+    frame->hide();
+    return frame;
+}
+
+void RibbonPanel::open_below(QFrame* popout, const QWidget* anchor) {
+    popout->ensurePolished();
+    popout->adjustSize();
+    QPoint at = anchor->mapToGlobal(QPoint(0, anchor->height() + 1));
+    if (const QScreen* on = anchor->screen(); on != nullptr) {
+        const QRect room = on->availableGeometry();
+        at.setX(std::max(std::min(at.x(), room.right() - popout->width() - 1), room.left() + 2));
+    }
+    popout->move(at);
+    popout->show();
+}
+
+void RibbonPanel::close_on_use(QToolButton* button, QFrame* popout) {
+    // Before the command starts: it may open a window of its own, which must not find the popup
+    // still holding the mouse. A menu's command starts after the menu has hidden.
+    connect(button, &QToolButton::released, popout, &QFrame::hide, Qt::UniqueConnection);
+    if (button->menu() != nullptr) {
+        connect(button->menu(), &QMenu::aboutToHide, popout, &QFrame::hide, Qt::UniqueConnection);
+    }
+}
+
 QWidget* RibbonPanel::expander() {
     if (expander_widget_ != nullptr) {
         return expander_widget_;
     }
     // The slide-out's own row of tools; shown in a frame below the panel on demand.
-    expander_popout_ = new QFrame(window());
-    expander_popout_->setObjectName(QStringLiteral("RibbonPopout"));
-    expander_popout_->setFrameShape(QFrame::StyledPanel);
+    expander_popout_ = make_popout();
     auto* pl = new QVBoxLayout(expander_popout_);
     pl->setContentsMargins(6, 6, 6, 4);
     pl->setSpacing(2);
@@ -359,15 +394,19 @@ QWidget* RibbonPanel::expander() {
 }
 
 void RibbonPanel::set_floating_host(QWidget* host) {
-    // A floating panel expands inside its own window. Docked panels overlay the
-    // drawing area, so their popouts belong to the main window again.
+    // A floating panel expands inside its own window. A docked one opens its popouts over the
+    // drawing area, which is a native window: only a window of their own shows above it.
     for (QFrame* popup : {popout_, expander_popout_}) {
         if (popup == nullptr) continue;
         popup->hide();
         if (popup->parentWidget() != nullptr && popup->parentWidget()->layout() != nullptr) {
             popup->parentWidget()->layout()->removeWidget(popup);
         }
-        popup->setParent(host != nullptr ? host : window());
+        if (host != nullptr) {
+            popup->setParent(host);
+        } else {
+            popup->setParent(window(), Qt::Popup);
+        }
     }
     floating_host_ = host;
     if (host != nullptr && expander_popout_ != nullptr) {
@@ -390,25 +429,15 @@ void RibbonPanel::toggle_expander() {
         expander_popout_->show();
         floating_host_->adjustSize();
     } else {
-        // Below the docked panel (or its fly-out button), in the main window.
-        expander_popout_->adjustSize();
-        const QWidget* anchor = state_ == PanelState::Collapsed && flyout_btn_ != nullptr
-                                    ? static_cast<QWidget*>(flyout_btn_)
-                                    : static_cast<QWidget*>(this);
-        const QPoint below = anchor->mapTo(window(), QPoint(0, anchor->height() + 1));
-        int x = below.x();
-        if (expander_popout_->parentWidget() != nullptr) {
-            x = std::min(x, expander_popout_->parentWidget()->width() - expander_popout_->width() - 2);
-            x = std::max(x, 2);
-        }
-        expander_popout_->move(x, below.y());
-        expander_popout_->show();
-        expander_popout_->raise();
+        // Below the docked panel, or its fly-out button.
+        open_below(expander_popout_, state_ == PanelState::Collapsed && flyout_btn_ != nullptr
+                                         ? static_cast<const QWidget*>(flyout_btn_)
+                                         : static_cast<const QWidget*>(this));
     }
     for (const Btn& b : buttons_) { // a tool used from the slide-out closes it
         if (b.btn->parentWidget() != nullptr && expander_widget_ != nullptr &&
             (b.btn->parentWidget() == expander_widget_ || expander_widget_->isAncestorOf(b.btn))) {
-            connect(b.btn, &QToolButton::clicked, expander_popout_, &QFrame::hide, Qt::UniqueConnection);
+            close_on_use(b.btn, expander_popout_);
         }
     }
     if (!filter_on_) {
@@ -530,16 +559,11 @@ void RibbonPanel::set_state(PanelState s) {
         flyout_btn_->setText(shown(title_));
         flyout_btn_->setToolTip(shown(title_));
         flyout_btn_->setToolButtonStyle(title_only_ ? Qt::ToolButtonTextOnly : Qt::ToolButtonTextUnderIcon);
-        // The popout: a child frame of the top-level window so it overlays inline below the
-        // tab strip (and is captured by a per-window screenshot, unlike a Qt::Popup menu).
         if (popout_ == nullptr) {
-            popout_ = new QFrame(window());
-            popout_->setObjectName(QStringLiteral("RibbonPopout"));
-            popout_->setFrameShape(QFrame::StyledPanel);
+            popout_ = make_popout();
             auto* pl = new QHBoxLayout(popout_);
             pl->setContentsMargins(6, 6, 6, 6);
             pl->setSpacing(2);
-            popout_->hide();
         }
         style_buttons(false); // the popout shows full-size buttons
         content_widget_->setParent(popout_);
@@ -547,7 +571,7 @@ void RibbonPanel::set_state(PanelState s) {
         content_widget_->show();
         // Clicking any button inside the popout dismisses it (AutoCAD behaviour).
         for (const Btn& b : buttons_) {
-            connect(b.btn, &QToolButton::clicked, popout_, &QFrame::hide, Qt::UniqueConnection);
+            close_on_use(b.btn, popout_);
         }
         flyout_btn_->show();
     } else {
@@ -616,17 +640,7 @@ void RibbonPanel::toggle_popout() {
         popout_->hide();
         return;
     }
-    // Position the popout just below the fly-out button, in the window's coordinates.
-    popout_->adjustSize();
-    const QPoint below = flyout_btn_->mapTo(window(), QPoint(0, flyout_btn_->height() + 1));
-    int x = below.x();
-    if (popout_->parentWidget() != nullptr) { // keep it on screen
-        x = std::min(x, popout_->parentWidget()->width() - popout_->width() - 2);
-        x = std::max(x, 2);
-    }
-    popout_->move(x, below.y());
-    popout_->show();
-    popout_->raise();
+    open_below(popout_, flyout_btn_);
     if (!filter_on_) { // install exactly once -- Qt does not de-dup event filters
         qApp->installEventFilter(this); // dismiss on a click outside
         filter_on_ = true;
@@ -641,13 +655,21 @@ QWidget* RibbonPanel::title_widget() const {
 }
 
 void RibbonPanel::cancel_title_drag() {
+    // Only after a drag: a plain click must find its button still down, or it is no click.
+    if (title_dragging_ && title_button_ != nullptr) title_button_->setDown(false);
     drag_armed_ = false;
     title_dragging_ = false;
     if (auto* title = title_widget()) title->unsetCursor();
-    if (title_button_ != nullptr) title_button_->setDown(false);
 }
 
 bool RibbonPanel::eventFilter(QObject* watched, QEvent* event) {
+    if (event->type() == QEvent::MouseButtonPress && watched != nullptr && (watched == popout_ || watched == expander_popout_)) {
+        // The press that closes a popup goes on to what is under it. On the button that opened this
+        // one it would open it again.
+        const QPoint gp = static_cast<QMouseEvent*>(event)->globalPosition().toPoint();
+        const auto on = [&](const QWidget* w) { return w != nullptr && w->isVisible() && w->rect().contains(w->mapFromGlobal(gp)); };
+        static_cast<QWidget*>(watched)->setAttribute(Qt::WA_NoMouseReplay, on(flyout_btn_) || on(title_button_));
+    }
     if (watched == expander_popout_ && event->type() == QEvent::Hide && floating_host_ != nullptr) {
         QTimer::singleShot(0, floating_host_, [host = floating_host_] { host->adjustSize(); });
     }
@@ -679,12 +701,12 @@ bool RibbonPanel::eventFilter(QObject* watched, QEvent* event) {
             }
         }
     }
-    if (event->type() == QEvent::MouseButtonPress) {
+    // A click elsewhere closes a popup by itself; the slide-out of a floating panel is no popup.
+    if (event->type() == QEvent::MouseButtonPress && QApplication::activePopupWidget() == nullptr) {
         const auto* me = static_cast<QMouseEvent*>(event);
         const QPoint gp = me->globalPosition().toPoint();
-        const auto inside = [&](QWidget* w) {
-            return w != nullptr && w->isVisible() &&
-                   w->geometry().contains(w->parentWidget() != nullptr ? w->parentWidget()->mapFromGlobal(gp) : gp);
+        const auto inside = [&](const QWidget* w) {
+            return w != nullptr && w->isVisible() && w->rect().contains(w->mapFromGlobal(gp));
         };
         const bool on_flyout = flyout_btn_ != nullptr && flyout_btn_->isVisible() &&
                                flyout_btn_->rect().contains(flyout_btn_->mapFromGlobal(gp));
@@ -997,12 +1019,21 @@ void RibbonBar::restore_layout(const QVariantMap& state) {
             }
             tabs_->setTabVisible(i, !tabs.contains(tab_name(i)));
             auto& existing = panel_order_.at(static_cast<std::size_t>(page));
+            QStringList wanted = panel_order.value(tab_name(i)).toStringList();
+            wanted.removeDuplicates();
             std::vector<RibbonPanel*> ordered;
-            for (const auto& name : panel_order.value(tab_name(i)).toStringList()) {
+            for (const auto& name : wanted) {
                 const auto found = std::find_if(existing.begin(), existing.end(), [&](auto* p) { return p->title() == name; });
-                if (found != existing.end() && std::find(ordered.begin(), ordered.end(), *found) == ordered.end()) ordered.push_back(*found);
+                if (found != existing.end()) ordered.push_back(*found);
             }
-            for (auto* p : existing) if (std::find(ordered.begin(), ordered.end(), p) == ordered.end()) ordered.push_back(p);
+            // Most of the panels are gone: the tab was put together anew since, in an order of its own.
+            if (ordered.size() * 2 < static_cast<std::size_t>(wanted.size())) ordered.clear();
+            // A panel that is new since then goes behind the one it follows in the tab.
+            for (std::size_t k = 0; k < existing.size(); ++k) {
+                if (std::find(ordered.begin(), ordered.end(), existing[k]) != ordered.end()) continue;
+                const auto before = k == 0 ? ordered.end() : std::find(ordered.begin(), ordered.end(), existing[k - 1]);
+                ordered.insert(before == ordered.end() ? ordered.begin() : before + 1, existing[k]);
+            }
             existing = std::move(ordered);
             apply_panel_order(page);
         }
