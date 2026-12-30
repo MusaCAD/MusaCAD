@@ -395,6 +395,26 @@ TEST_CASE("SPLINEDIT adds, deletes and moves control points, reverses, and makes
     REQUIRE_FALSE(h.proc.has_active_command());
 }
 
+TEST_CASE("SPLINEDIT's precision sets how many segments the polyline has (#238)") {
+    using Op = SplineEditCommand::Op;
+    std::vector<std::size_t> counts;
+    for (const int precision : {0, 10, 50}) {
+        GeometryEngine engine;
+        engine.start();
+        engine.submit(AddSplineCommand{{{0, 0}, {10, 10}, {20, 0}, {30, 10}}, 3, 1});
+        REQUIRE(wait_until(engine, [](const auto& s) { return !s.line_vertices.empty(); }));
+        engine.submit(SplineEditCommand{Op::Begin, {0, 0}, 0.5, {}, {}, precision, 0});
+        engine.submit(SplineEditCommand{Op::ToPolyline, {}, 0.0, {}, {}, precision, 2});
+        REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "Converted to a polyline."; }));
+        const io::Document doc = dump(engine, "musacad_splinedit_precision.musa");
+        REQUIRE(doc.polylines.size() == 1);
+        counts.push_back(doc.polylines[0].points.size());
+        engine.stop();
+    }
+    REQUIRE(counts[0] < counts[1]);
+    REQUIRE(counts[1] < counts[2]);
+}
+
 TEST_CASE("BURST keeps the attribute values as text; TEXTMASK puts a wipeout behind text") {
     GeometryEngine engine;
     engine.start();

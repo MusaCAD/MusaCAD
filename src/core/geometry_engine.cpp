@@ -17812,18 +17812,18 @@ void GeometryEngine::apply_spline_edit(const SplineEditCommand& c) {
         what = "Spline reversed.";
         break;
     case Op::ToPolyline: {
-        // `precision` segments a span of the control polygon, as a tessellation tolerance.
-        Vec2 lo{std::numeric_limits<double>::max(), std::numeric_limits<double>::max()};
-        Vec2 hi{-lo.x, -lo.y};
-        for (const Vec2& p : cp) {
-            lo = {std::min(lo.x, p.x), std::min(lo.y, p.y)};
-            hi = {std::max(hi.x, p.x), std::max(hi.y, p.y)};
-        }
-        const double extent = std::max(length(hi - lo), 1e-9);
-        const double spans = static_cast<double>(std::max<std::size_t>(cp.size() - 1, 1));
-        const double tol = extent / (spans * std::clamp(c.precision, 1, 99) * 8.0);
+        // `precision` is how many segments each span of the control polygon gets: the higher,
+        // the closer the polyline follows the spline.
+        const spline::Curve curve(cp, static_cast<int>(sp->degree), sp->knots);
+        const std::size_t spans = std::max<std::size_t>(cp.size() - 1, 1);
+        const std::size_t samples = std::clamp<std::size_t>(spans * static_cast<std::size_t>(std::max(c.precision, 1)),
+                                                            std::size_t{2}, std::size_t{8192});
         std::vector<Vec2> pts;
-        kernel_.tessellate(store_, splinedit_, tol, pts);
+        if (curve.valid()) {
+            for (std::size_t i = 0; i <= samples; ++i) {
+                pts.push_back(curve.at_unit(static_cast<double>(i) / static_cast<double>(samples)));
+            }
+        }
         if (pts.size() < 2) {
             report("The spline could not be converted.");
             return;
