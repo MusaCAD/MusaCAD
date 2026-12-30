@@ -546,3 +546,18 @@ TEST_CASE("A flip turns over at a click, and an exploded reference is what it sh
     CHECK(d.settle().bounds_min.x == Approx(-30.0));
     CHECK(d.settle().bounds_max.x == Approx(0.0).margin(1e-9));
 }
+
+TEST_CASE("BPARAMETER Rotation takes a typed number as its radius", "[dynamic-block]") {
+    Desk d;
+    d.type({"LINE", "0,0", "10,0", ""});
+    d.select_all();
+    d.type({"-BLOCK", "Wheel", "0,0"});
+    if (d.proc.has_active_command()) {
+        d.type({""});
+    }
+    d.type({"-BEDIT", "Wheel", "BPARAMETER", "R", "0,0", "25", ""});
+    const EditedBlock b = d.settle().edited_block;
+    REQUIRE(b.dynamic.parameters.size() == 1);
+    CHECK(b.dynamic.parameters[0].kind == BlockParameter::Kind::Rotation);
+    CHECK(distance(b.dynamic.parameters[0].a, b.dynamic.parameters[0].b) == Approx(25.0));
+}

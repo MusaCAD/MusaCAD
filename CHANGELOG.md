@@ -58,6 +58,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - A new reference of a block with visibility states shows its first state, and choosing the first state again hides what it should (#259).
 - RESETBLOCK leaves an associative array with all its items, instead of reducing it to one object (#274).
 - REFEDIT refuses an xref, as -BEDIT does, instead of editing a copy that the next XREF Reload replaces (#260).
+- BPARAMETER Rotation takes a typed number as its radius (#261).
 
 ## 0.12.0 - 2026-12-27
 
