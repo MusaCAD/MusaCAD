@@ -71,6 +71,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - VPSCALE inside a viewport uses that viewport, and MVIEW ON, OFF, Scale, Center and Lock take a click inside the viewport, not only on its frame (#270).
 - -HATCH with a layer that does not exist makes the layer and says so, and HATCHEDIT takes gradient names, so a gradient can be changed to another (#278).
 - The bevel that CHAMFER adds takes the colour, linetype and lineweight of the lines, instead of coming out ByLayer (#245).
+- `CLOSEALL` in a script asks about every drawing with changes, not only the one in front. Before, the others were closed without asking and their changes were lost (#258).
 
 ## 0.12.0 - 2026-12-27
 

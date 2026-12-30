@@ -236,3 +236,36 @@ TEST_CASE("A command with a file asks for its name in a script, and opens no win
     run("TABLEEXPORT 1,1\n");
     CHECK(window.windows == 1);
 }
+
+TEST_CASE("CLOSEALL in a script asks about every drawing with changes") {
+    struct Window : ViewControl, ScriptHost {
+        std::vector<std::string> actions;
+        void zoom_extents() override {}
+        void zoom_scale(double) override {}
+        ScriptHost* script_host() override { return this; }
+        bool scripted() const override { return true; }
+        bool drawing_changed() const override { return false; } // the one in front is clean
+        int changed_drawings() const override { return 2; }     // two others are not
+        std::string script_action(const std::string& a, const std::string&) override {
+            actions.push_back(a);
+            return {};
+        }
+        std::string start_script(const std::string&) override { return {}; }
+        std::string delay_script(int) override { return {}; }
+        std::string plot_to_file(const std::string&, const std::string&, const std::string&) override { return {}; }
+    } window;
+    ScriptRunner runner;
+    Output out;
+    CommandProcessor proc([](core::Command) {}, &window, Bench::with(out, runner));
+    const auto run = [&](const std::string& text) {
+        runner.start("test.scr", text);
+        while (runner.step(proc)) {
+        }
+    };
+    run("CLOSEALL\nN\n");
+    REQUIRE(window.actions.size() == 1);
+    CHECK(window.actions[0] == "CLOSEALL KEEP");
+    run("CLOSEALL\nY\n");
+    REQUIRE(window.actions.size() == 2);
+    CHECK(window.actions[1] == "CLOSEALL");
+}

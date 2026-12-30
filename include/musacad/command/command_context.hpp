@@ -254,6 +254,8 @@ public:
     /// A path typed in the script: it starts at the script's folder.
     [[nodiscard]] virtual std::string script_path(const std::string& path) const { return path; }
     [[nodiscard]] virtual bool drawing_changed() const = 0; ///< it has unsaved changes
+    /// How many of the open drawings have unsaved changes (CLOSEALL asks about them all).
+    [[nodiscard]] virtual int changed_drawings() const { return drawing_changed() ? 1 : 0; }
     virtual std::string script_action(const std::string& action, const std::string& path) = 0;
     virtual std::string start_script(const std::string& path) = 0;
     virtual std::string delay_script(int milliseconds) = 0;
