@@ -147,6 +147,17 @@ TEST_CASE("#25 XREF attach / reload / detach: a block that follows its file, nes
     engine.stop();
 }
 
+TEST_CASE("REFEDIT refuses an xref, as -BEDIT does") {
+    const std::string src = write_source(10.0, "refedit");
+    GeometryEngine engine;
+    engine.start();
+    engine.submit(XrefAttachCommand{src, {100, 0}, 2.0, 0.0, 1});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.block_names.size() == 2; }));
+    engine.submit(RefEditCommand{{110, 0}, 1.0, 2});
+    REQUIRE(wait_until(engine, [](const auto& s) { return s.status == "\"part\" is an xref: edit its drawing, then XREF Reload."; }));
+    engine.stop();
+}
+
 TEST_CASE("#25 XREF: native v32 and DXF keep the source path; a drawing re-reads its xrefs on open") {
     const std::string src = write_source(30.0, "paths");
     Document doc;
