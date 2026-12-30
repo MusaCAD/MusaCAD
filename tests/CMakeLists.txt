@@ -276,6 +276,7 @@ set(_musacad_test_files
     test_batch_r.cpp
     test_change_mocoro.cpp
     test_object_handles.cpp
+    test_dxf_handles.cpp
     test_point_limits_units.cpp
     test_layer_plot_followups.cpp
     test_layer_states_grid.cpp

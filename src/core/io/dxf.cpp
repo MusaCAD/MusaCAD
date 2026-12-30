@@ -37,6 +37,7 @@
 #include <map>
 #include <set>
 #include <sstream>
+#include <unordered_set>
 #include <string>
 #include <tuple>
 #include <unordered_map>
@@ -538,8 +539,43 @@ void gather_papers(const Document& doc) {
     }
 }
 
-std::uint64_t emit_handle(std::string& s) {
-    const std::uint64_t h = g_handle++;
+// The handles the drawing's objects have (EntityProps::handle) are written as they are; every
+// other object takes the next number that is not one of those. `g_taken` is the objects'; an
+// object whose handle is given a second time, or is one the dictionaries have, gets a new one.
+thread_local std::unordered_set<std::uint64_t> g_taken;
+thread_local std::unordered_set<std::uint64_t> g_written;
+
+// `count` free handles in a row (a few objects that name each other by adding one).
+std::uint64_t next_handles(unsigned count = 1) {
+    for (;;) {
+        bool free = true;
+        for (unsigned i = 0; i < count; ++i) {
+            if (g_taken.contains(g_handle + i)) {
+                g_handle += i + 1;
+                free = false;
+                break;
+            }
+        }
+        if (free) {
+            const std::uint64_t first = g_handle;
+            g_handle += count;
+            return first;
+        }
+    }
+}
+std::uint64_t next_handle() { return next_handles(1); }
+
+// The handle of an object that has `wanted` of its own (0: none), else a new one.
+std::uint64_t claim_handle(std::uint64_t wanted) {
+    const bool fixed = wanted >= kRootDictHandle && wanted <= kLayoutDictHandle;
+    if (wanted != 0 && !fixed && g_written.insert(wanted).second) {
+        return wanted;
+    }
+    return next_handle();
+}
+
+std::uint64_t emit_handle(std::string& s, std::uint64_t wanted = 0) {
+    const std::uint64_t h = claim_handle(wanted);
     code(s, 5, handle_hex(h));
     return h;
 }
@@ -687,7 +723,7 @@ struct DimDrawings {
     DimDrawings& operator=(const DimDrawings&) = delete;
 };
 
-std::uint64_t emit_props(std::string& s, const Document& doc, const EntityProps& p);
+std::uint64_t emit_props(std::string& s, const Document& doc, const ObjectProps& p);
 
 void emit_dim_drawing(std::string& s, const Document& doc, const DimGeometry& g) {
     const auto head = [&](const char* type, Rgb color) {
@@ -881,7 +917,7 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
     // the STYLE table comes after LTYPE.
     std::vector<std::uint64_t> style_handles;
     for (std::size_t i = 0; i < std::max<std::size_t>(doc.text_styles.size(), 1); ++i) {
-        style_handles.push_back(g_handle++);
+        style_handles.push_back(next_handle());
     }
     const auto style_handle = [&](const std::string& name) {
         for (std::size_t i = 0; i < doc.text_styles.size(); ++i) {
@@ -897,7 +933,7 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
         for (const LinetypeText& t : d.texts) {
             if (t.shape && std::none_of(shape_files.begin(), shape_files.end(),
                                         [&](const auto& f) { return same_table_name(f.first, t.style); })) {
-                shape_files.emplace_back(t.style, g_handle++);
+                shape_files.emplace_back(t.style, next_handle());
             }
         }
     }
@@ -1079,7 +1115,7 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
     code(s, 100, "AcDbDimStyleTable");
     for (const DimStyle& ds : doc.dimstyles) {
         code(s, 0, "DIMSTYLE");
-        code(s, 105, handle_hex(g_handle++));
+        code(s, 105, handle_hex(next_handle()));
         code(s, 330, handle_hex(g_table));
         code(s, 100, "AcDbSymbolTableRecord");
         code(s, 100, "AcDbDimStyleTableRecord");
@@ -1145,10 +1181,10 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
         code_i(s, 70, units); // the block's insertion units
         return h;
     };
-    g_model_layout = g_handle++;
+    g_model_layout = next_handle();
     g_model_record = block_record("*Model_Space", 0, g_model_layout);
     for (PaperSpace& p : g_papers) {
-        p.object = g_handle++;
+        p.object = next_handle();
         p.record = block_record(p.block, 0, p.object);
     }
     g_block_records.clear();
@@ -1165,8 +1201,8 @@ void emit_layer_table(std::string& s, const Document& doc, std::vector<std::uint
 // Per-entity layer/colour/linetype/lineweight (after geometry codes).
 void emit_props_body(std::string& s, const Document& doc, const EntityProps& p);
 
-std::uint64_t emit_props(std::string& s, const Document& doc, const EntityProps& p) {
-    const std::uint64_t h = emit_handle(s);
+std::uint64_t emit_props(std::string& s, const Document& doc, const ObjectProps& p) {
+    const std::uint64_t h = emit_handle(s, p.handle);
     emit_props_body(s, doc, p);
     return h;
 }
@@ -1350,11 +1386,11 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
     emit_layer_table(s, doc, refs.layer_handles);
     refs.def_handles.clear();
     for (std::size_t i = 0; i < doc.image_defs.size(); ++i) {
-        refs.def_handles.push_back(g_handle++);
+        refs.def_handles.push_back(next_handle());
     }
     refs.mlstyle_handles.clear();
     for (std::size_t i = 0; i < doc.mline_styles.size(); ++i) {
-        refs.mlstyle_handles.push_back(g_handle++);
+        refs.mlstyle_handles.push_back(next_handle());
     }
 
     // The DIMASSOC objects (#59), one per dimension with points on objects. A polyline the
@@ -1385,8 +1421,8 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
         if (fresh) {
             WriterRefs::DimAssoc a;
             a.dim = r.dim;
-            a.dict = g_handle++;
-            a.assoc = g_handle++;
+            a.dict = next_handle();
+            a.assoc = next_handle();
             refs.dim_assocs.push_back(std::move(a));
         }
         WriterRefs::DimAssoc& a = refs.dim_assocs[it->second];
@@ -1406,7 +1442,7 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
         }
         auto [it, fresh] = refs.hatch_handle.try_emplace(r.hatch, 0);
         if (fresh) {
-            it->second = g_handle++;
+            it->second = next_handle();
         }
         std::vector<std::uint64_t>& on = refs.reactors_on[key_of(static_cast<EntityKind>(r.kind), r.index)];
         if (std::find(on.begin(), on.end(), it->second) == on.end()) {
@@ -1415,12 +1451,12 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
     }
     // An entity's handle, then the DIMASSOC objects it is measured by (its reactors) or, for a
     // dimension, the dictionary that holds its DIMASSOC, then its properties.
-    const auto emit_props_at = [&](EntityKind kind, std::size_t index, const EntityProps& props) {
+    const auto emit_props_at = [&](EntityKind kind, std::size_t index, const ObjectProps& props) {
         const std::uint64_t key = key_of(kind, index);
         const auto on = refs.reactors_on.find(key);
         const auto own = kind == EntityKind::Dimension ? refs.assoc_of_dim.find(static_cast<std::uint32_t>(index))
                                                        : refs.assoc_of_dim.end();
-        const std::uint64_t h = emit_handle(s);
+        const std::uint64_t h = emit_handle(s, props.handle);
         if (on != refs.reactors_on.end()) {
             refs.handle_of[key] = h;
             code(s, 102, "{ACAD_REACTORS");
@@ -1548,7 +1584,7 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
         const std::vector<Vec2> mw = mline::miters(m.vertices, m.closed, mst.start_angle, mst.end_angle);
         const std::vector<double> md = mline::offsets(mst, m.scale, m.justification);
         code(s, 0, "MLINE");
-        emit_handle(s);
+        emit_handle(s, m.props.handle);
         emit_props_body(s, doc, m.props);
         code(s, 100, "AcDbMline");
         code(s, 2, mst.name);
@@ -2244,7 +2280,7 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
             const double w = std::max(hi.x - lo.x, 1e-9);
             const double ht = std::max(hi.y - lo.y, 1e-9);
             code(s, 0, "WIPEOUT");
-            emit_handle(s);
+            emit_handle(s, h.props.handle);
             emit_props_body(s, doc, h.props);
             code(s, 100, "AcDbWipeout");
             code_i(s, 90, 0);
@@ -2419,13 +2455,12 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
     // Model-space block references.
     const auto emit_insert = [&](const DocInsert& in) {
         code(s, 0, "INSERT");
-        const std::uint64_t parent = emit_handle(s);
+        const std::uint64_t parent = emit_handle(s, in.props.handle);
         const auto placed_block = std::find_if(doc.block_defs.begin(), doc.block_defs.end(),
                                                [&](const DocBlockDef& b) { return b.name == in.block_name; });
         if (in.clip && placed_block != doc.block_defs.end() &&
             clip::inverse_placement(in.pos, in.scale_x, in.scale_y, in.rotation, placed_block->base)) {
-            const std::uint64_t dict = g_handle;
-            g_handle += 3;
+            const std::uint64_t dict = next_handles(3);
             refs.clips.push_back({&in, placed_block->base, parent, dict, dict + 1, dict + 2});
             code(s, 102, "{ACAD_XDICTIONARY");
             code(s, 360, handle_hex(dict));
@@ -2585,7 +2620,7 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
         const double cs = std::cos(im.rotation);
         const double sn = std::sin(im.rotation);
         code(s, 0, "IMAGE");
-        const std::uint64_t self = emit_handle(s);
+        const std::uint64_t self = emit_handle(s, im.props.handle);
         emit_props_body(s, doc, im.props);
         code(s, 100, "AcDbRasterImage");
         code_i(s, 90, 0);
@@ -2606,7 +2641,7 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
         code_i(s, 281, 50);
         code_i(s, 282, 50);
         code_i(s, 283, 0);
-        const std::uint64_t reactor = g_handle++;
+        const std::uint64_t reactor = next_handle();
         code(s, 360, handle_hex(reactor));
         refs.reactors.emplace_back(self, reactor);
         if (!im.clip_polygon.empty()) {
@@ -2631,7 +2666,7 @@ void serialize_body(std::string& s, const Document& doc, WriterRefs& refs) {
     for (const DocViewport& v : doc.viewports) {
         EntityProps in_paper = v.props; // a viewport is in paper space
         in_paper.set_space(std::max<std::uint8_t>(v.props.space(), 1));
-        const std::uint64_t handle = g_handle++;
+        const std::uint64_t handle = claim_handle(v.props.handle);
         std::uint64_t boundary = 0;
         if (!v.shape.empty()) { // its boundary: a polyline that knows it is one
             code(s, 0, "LWPOLYLINE");
@@ -3424,12 +3459,27 @@ std::string serialize_dxf(const Document& doc, DxfVersion version) {
             g_constrained.insert(c.dimension);
         }
     }
+    g_taken.clear();
+    g_written.clear();
+    std::uint64_t highest = doc.handle_seed;
+    const auto note = [&](const auto& d) {
+        for_each_entity_props(d, [&](const char*, std::size_t, const ObjectProps& p) {
+            if (p.handle != 0) {
+                g_taken.insert(p.handle);
+                highest = std::max(highest, p.handle + 1);
+            }
+        });
+    };
+    note(doc);
+    for (const DocBlockDef& b : doc.block_defs) {
+        note(b);
+    }
     gather_papers(doc);
     WriterRefs refs;
     std::string body;
     serialize_body(body, doc, refs);
     std::string out;
-    emit_header(out, doc, g_handle + 1);
+    emit_header(out, doc, std::max(g_handle + 1, highest));
     emit_classes(out, doc);
     // Tables, then BLOCKS, then ENTITIES, then OBJECTS + EOF.
     out += body.substr(0, refs.entities_begin);
@@ -3492,6 +3542,20 @@ long to_l(const std::string& t) {
     }
     std::from_chars(t.data() + a, t.data() + t.size(), v);
     return v;
+}
+/// A handle (group 5, $HANDSEED): hexadecimal; 0 when it is not, or does not fit 64 bits.
+std::uint64_t hex_value(const std::string& t) {
+    std::size_t a = 0;
+    std::size_t b = t.size();
+    while (a < b && std::isspace(static_cast<unsigned char>(t[a]))) {
+        ++a;
+    }
+    while (b > a && std::isspace(static_cast<unsigned char>(t[b - 1]))) {
+        --b;
+    }
+    std::uint64_t v = 0;
+    const auto [ptr, ec] = std::from_chars(t.data() + a, t.data() + b, v, 16);
+    return ec == std::errc{} && ptr == t.data() + b ? v : 0;
 }
 /// Added to an object read from a layout's own block: the layout it is on.
 constexpr int kSpaceOf = -67;
@@ -4133,7 +4197,10 @@ IoResult parse_dxf(const std::string& text, Document& out) {
     }
 
     const auto props_of = [&](const std::vector<Pair>& body) {
-        EntityProps p;
+        ObjectProps p;
+        if (const std::string* own = find(body, 5)) { // the object's handle, kept as it is
+            p.handle = hex_value(*own);
+        }
         const std::string* layer = find(body, 8);
         p.layer = ensure_layer(layer != nullptr ? *layer : std::string("0"));
         if (const std::string* own = find(body, kSpaceOf)) {
@@ -6159,6 +6226,8 @@ IoResult parse_dxf(const std::string& text, Document& out) {
                 du.clockwise = to_l(q.value) != 0;
             } else if (var == "$ANGBASE" && q.code == 50) {
                 du.base_angle = to_radians(to_d(q.value));
+            } else if (var == "$HANDSEED" && q.code == 5) {
+                doc.handle_seed = hex_value(q.value); // the next handle a new object gets
             } else if (var == "$PDMODE" && q.code == 70) {
                 doc.pdmode = static_cast<std::uint8_t>(whole(0, 100));
             } else if (var == "$PDSIZE" && q.code == 40) {
