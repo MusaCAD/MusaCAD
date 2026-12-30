@@ -114,7 +114,7 @@ TEST_CASE("PAN enables dragging until Enter, Escape, or another command", "[pan]
     REQUIRE_FALSE(h.view.pan);
     REQUIRE(h.mutations == 0);
 }
-TEST_CASE("-PAN accepts a displacement with Enter and two explicit points", "[pan]") {
+TEST_CASE("Command line: -PAN accepts a displacement with Enter and two explicit points", "[pan]") {
     Harness h;
     h.proc.submit_line("-PAN");
     h.proc.submit_line("2,3");

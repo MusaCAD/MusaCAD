@@ -198,7 +198,7 @@ TEST_CASE("IMAGEATTACH: an image at its true size in millimetres, or one unit wi
     engine.stop();
 }
 
-TEST_CASE("-IMAGEATTACH: the base image size, the scale and angle dragged from the insertion point") {
+TEST_CASE("Command line: -IMAGEATTACH: the base image size, the scale and angle dragged from the insertion point") {
     const std::string file = write_bytes("cmd.png", png(4, 2, 1000));
     H h;
     DrawingUnits u;
@@ -243,7 +243,7 @@ TEST_CASE("An image's corner grips scale it about the opposite corner, its propo
     REQUIRE(e2->pos.y == Approx(-5.0));
 }
 
-TEST_CASE("-INSERT: Scale, X, Y and Rotate before the point; the opposite corner, Corner and XYZ") {
+TEST_CASE("Command line: -INSERT: Scale, X, Y and Rotate before the point; the opposite corner, Corner and XYZ") {
     H h;
     h.proc.set_block_names({"B"});
     h.proc.set_block_previews(std::make_shared<const std::vector<std::vector<Vec2>>>(
