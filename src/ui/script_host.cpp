@@ -520,10 +520,12 @@ void MainWindow::pump_script() {
     }
     if (sc.headless_) {
         // Without a window a pick has no pixels to be near by: it finds what a pickbox would
-        // with the whole drawing in view.
+        // with the whole drawing in view. Construction lines and rays have no size, so a drawing
+        // of only those still picks what passes through the point, allowing for rounding.
         core::Vec2 lo;
         core::Vec2 hi;
-        processor_->set_pick_radius(viewport_->content_bounds(lo, hi) ? core::length(hi - lo) * 0.003 : 0.0);
+        const double size = viewport_->content_bounds(lo, hi) ? core::length(hi - lo) : 0.0;
+        processor_->set_pick_radius(std::max(size * 0.003, 1e-6));
     }
     sc.busy_ = true;
     QElapsedTimer slice;
