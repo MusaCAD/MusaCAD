@@ -54,6 +54,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   (#252).
 - ATTREDEF and BLOCK leave references of the block itself out of the new definition, and say so, instead of making a block that contains itself and hangs Musa CAD (#272).
 - WBLOCK writes the attribute definitions of a block into the file, and adds `.musa` to a name that has no extension (#271).
+- The handle column that ATTOUT writes now stays the same after ATTEDIT and when the drawing is opened again, so ATTOUT, edit and ATTIN can be done at different times (#273).
 
 ## 0.12.0 - 2026-12-27
 
