@@ -3512,39 +3512,39 @@ tillstånd</translation>
     </message>
     <message>
         <source>%1 line was chamfered, %2 corner beside an arc was left.</source>
-        <translation>%1 linje fasad, %2 hörn intill en båge lämnades kvar.</translation>
+        <translation>%1 linje fasades. Kvarlämnade hörn intill bågar: %2.</translation>
     </message>
     <message>
         <source>%1 line was chamfered, %2 corners beside arcs were left.</source>
-        <translation>%1 linje fasad, %2 hörn intill bågar lämnades kvar.</translation>
+        <translation>%1 linje fasades. Kvarlämnade hörn intill bågar: %2.</translation>
     </message>
     <message>
         <source>%1 line was chamfered, %2 was too short, %3 corner beside an arc was left.</source>
-        <translation>%1 linje fasad, %2 var för korta, %3 hörn intill en båge lämnades kvar.</translation>
+        <translation>%1 linje fasades. För korta: %2. Kvarlämnade hörn intill bågar: %3.</translation>
     </message>
     <message>
         <source>%1 line was chamfered, %2 was too short, %3 corners beside arcs were left.</source>
-        <translation>%1 linje fasad, %2 var för korta, %3 hörn intill bågar lämnades kvar.</translation>
+        <translation>%1 linje fasades. För korta: %2. Kvarlämnade hörn intill bågar: %3.</translation>
     </message>
     <message>
         <source>%1 line was chamfered, %2 was too short.</source>
-        <translation>%1 linje fasad, %2 var för korta.</translation>
+        <translation>%1 linje fasades. För korta: %2.</translation>
     </message>
     <message>
         <source>%1 line was chamfered, %2 were too short, %3 corner beside an arc was left.</source>
-        <translation>%1 linje fasad, %2 var för korta, %3 hörn intill en båge lämnades kvar.</translation>
+        <translation>%1 linje fasades. För korta: %2. Kvarlämnade hörn intill bågar: %3.</translation>
     </message>
     <message>
         <source>%1 line was chamfered, %2 were too short, %3 corners beside arcs were left.</source>
-        <translation>%1 linje fasad, %2 var för korta, %3 hörn intill bågar lämnades kvar.</translation>
+        <translation>%1 linje fasades. För korta: %2. Kvarlämnade hörn intill bågar: %3.</translation>
     </message>
     <message>
         <source>%1 line was chamfered, %2 were too short.</source>
-        <translation>%1 linje fasad, %2 var för korta.</translation>
+        <translation>%1 linje fasades. För korta: %2.</translation>
     </message>
     <message>
         <source>%1 line was chamfered.</source>
-        <translation>%1 linje fasad.</translation>
+        <translation>%1 linje fasades.</translation>
     </message>
     <message>
         <source>%1 line was filleted, %2 was too short.</source>
@@ -3564,39 +3564,39 @@ tillstånd</translation>
     </message>
     <message>
         <source>%1 lines were chamfered, %2 corner beside an arc was left.</source>
-        <translation>%1 linjer fasade, %2 hörn intill en båge lämnades kvar.</translation>
+        <translation>%1 linjer fasades. Kvarlämnade hörn intill bågar: %2.</translation>
     </message>
     <message>
         <source>%1 lines were chamfered, %2 corners beside arcs were left.</source>
-        <translation>%1 linjer fasade, %2 hörn intill bågar lämnades kvar.</translation>
+        <translation>%1 linjer fasades. Kvarlämnade hörn intill bågar: %2.</translation>
     </message>
     <message>
         <source>%1 lines were chamfered, %2 was too short, %3 corner beside an arc was left.</source>
-        <translation>%1 linjer fasade, %2 var för korta, %3 hörn intill en båge lämnades kvar.</translation>
+        <translation>%1 linjer fasades. För korta: %2. Kvarlämnade hörn intill bågar: %3.</translation>
     </message>
     <message>
         <source>%1 lines were chamfered, %2 was too short, %3 corners beside arcs were left.</source>
-        <translation>%1 linjer fasade, %2 var för korta, %3 hörn intill bågar lämnades kvar.</translation>
+        <translation>%1 linjer fasades. För korta: %2. Kvarlämnade hörn intill bågar: %3.</translation>
     </message>
     <message>
         <source>%1 lines were chamfered, %2 was too short.</source>
-        <translation>%1 linjer fasade, %2 var för korta.</translation>
+        <translation>%1 linjer fasades. För korta: %2.</translation>
     </message>
     <message>
         <source>%1 lines were chamfered, %2 were too short, %3 corner beside an arc was left.</source>
-        <translation>%1 linjer fasade, %2 var för korta, %3 hörn intill en båge lämnades kvar.</translation>
+        <translation>%1 linjer fasades. För korta: %2. Kvarlämnade hörn intill bågar: %3.</translation>
     </message>
     <message>
         <source>%1 lines were chamfered, %2 were too short, %3 corners beside arcs were left.</source>
-        <translation>%1 linjer fasade, %2 var för korta, %3 hörn intill bågar lämnades kvar.</translation>
+        <translation>%1 linjer fasades. För korta: %2. Kvarlämnade hörn intill bågar: %3.</translation>
     </message>
     <message>
         <source>%1 lines were chamfered, %2 were too short.</source>
-        <translation>%1 linjer fasade, %2 var för korta.</translation>
+        <translation>%1 linjer fasades. För korta: %2.</translation>
     </message>
     <message>
         <source>%1 lines were chamfered.</source>
-        <translation>%1 linjer fasade.</translation>
+        <translation>%1 linjer fasades.</translation>
     </message>
     <message>
         <source>%1 lines were filleted, %2 was too short.</source>
@@ -21439,7 +21439,7 @@ flatpak override --user --talk-name=org.freedesktop.Flatpak org.musacad.MusaCAD<
     </message>
     <message>
         <source>✗ No converter found on the host&apos;s PATH (is the flatpak override in place?).</source>
-        <translation>✗ Ingen konverterare hittades i värdsystemets PATH. Är Flatpak-behörigheten inställd?</translation>
+        <translation>✗ Ingen konverterare hittades i värdsystemets PATH. Är Flatpak-undantaget konfigurerat?</translation>
     </message>
     <message>
         <source>✗ No converter at that path on the host.</source>
