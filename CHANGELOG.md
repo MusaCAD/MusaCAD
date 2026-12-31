@@ -66,6 +66,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   tolerance.
   They can read what a block reference holds, placed as it places it, nested blocks, attributes and
   hatches included.
+  They can ask whether a text can be drawn in the font of the current text style.
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the
