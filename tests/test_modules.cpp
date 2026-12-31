@@ -100,7 +100,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 38);
+    CHECK(m.commands.size() == 39);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 2);
@@ -804,6 +804,16 @@ TEST_CASE("A script asks whether its text can be drawn in the font of the text s
     Program none({true, false, false});
     none.type({"DEMOGLYPH"});
     CHECK(none.out.said("\"read\""));
+}
+
+TEST_CASE("A combo field takes a choice or what is typed", "[modules]") {
+    Program p;
+    p.type({"DEMOCOMBO", "", ""}); // Enter keeps what is there
+    CHECK(p.out.said("combo [Steel] []"));
+    p.type({"DEMOCOMBO", "brass", "see drawing 4"}); // a choice in any case; a text with spaces
+    CHECK(p.out.said("combo [Brass] [see drawing 4]"));
+    p.type({"DEMOCOMBO", "Cast iron", "."}); // a value that is not in the list; "." for none
+    CHECK(p.out.said("combo [Cast iron] []"));
 }
 
 TEST_CASE("A script takes several objects with a window, a crossing or the selection", "[modules]") {

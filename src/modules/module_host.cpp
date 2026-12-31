@@ -1879,6 +1879,7 @@ void push_values(lua_State* L, const std::vector<command::FormField>& fields) {
     for (const command::FormField& f : fields) {
         switch (f.kind) {
         case Kind::Text:
+        case Kind::Combo:
         case Kind::Choice: lua_pushlstring(L, f.text.data(), f.text.size()); break;
         case Kind::Number: lua_pushnumber(L, f.number); break;
         case Kind::Check: lua_pushboolean(L, f.checked ? 1 : 0); break;
@@ -1896,7 +1897,7 @@ std::string text_field(lua_State* L, const char* key, const char* other) {
 }
 
 std::vector<command::FormField> fields_at(lua_State* L, int i) {
-    static const char* const kinds[] = {"text", "number", "choice", "check"};
+    static const char* const kinds[] = {"text", "number", "choice", "check", "combo"};
     std::vector<command::FormField> out;
     luaL_checktype(L, i, LUA_TTABLE);
     const lua_Unsigned n = lua_rawlen(L, i);
@@ -1910,11 +1911,15 @@ std::vector<command::FormField> fields_at(lua_State* L, int i) {
         const std::string type = text_field(L, "type", "text");
         const auto kind = std::find(std::begin(kinds), std::end(kinds), type);
         if (f.key.empty() || kind == std::end(kinds)) {
-            luaL_error(L, "field %d of the form needs a key, and a type: text, number, choice or check", static_cast<int>(k));
+            luaL_error(L, "field %d of the form needs a key, and a type: text, number, choice, check or combo", static_cast<int>(k));
         }
         f.kind = static_cast<command::FormField::Kind>(kind - std::begin(kinds));
-        if (f.kind == command::FormField::Kind::Choice) {
+        if (f.kind == command::FormField::Kind::Choice || f.kind == command::FormField::Kind::Combo) {
             lua_getfield(L, -1, "choices");
+            if (f.kind == command::FormField::Kind::Combo && lua_isnil(L, -1)) {
+                lua_pop(L, 1);
+                lua_newtable(L); // a list is not needed: it is a text then
+            }
             luaL_checktype(L, -1, LUA_TTABLE);
             const lua_Unsigned c = lua_rawlen(L, -1);
             for (lua_Unsigned j = 1; j <= c; ++j) {
@@ -1923,7 +1928,7 @@ std::vector<command::FormField> fields_at(lua_State* L, int i) {
                 lua_pop(L, 1);
             }
             lua_pop(L, 1);
-            if (f.choices.empty()) {
+            if (f.choices.empty() && f.kind == command::FormField::Kind::Choice) {
                 luaL_error(L, "field %s of the form has no choices", f.key.c_str());
             }
         }
@@ -1933,7 +1938,7 @@ std::vector<command::FormField> fields_at(lua_State* L, int i) {
         } else if (f.kind == command::FormField::Kind::Number) {
             f.number = luaL_optnumber(L, -1, 0.0);
         } else {
-            f.text = luaL_optstring(L, -1, f.choices.empty() ? "" : f.choices.front().c_str());
+            f.text = luaL_optstring(L, -1, f.choices.empty() || f.kind == command::FormField::Kind::Combo ? "" : f.choices.front().c_str());
         }
         lua_pop(L, 1);
         lua_getfield(L, -1, "remakes");
@@ -2371,7 +2376,8 @@ public:
     [[nodiscard]] bool free_text() const override {
         const Request& r = run_.request;
         return !done_ && (r.kind == Request::Kind::Text ||
-                          (r.kind == Request::Kind::Form && r.fields[field_].kind == command::FormField::Kind::Text));
+                          (r.kind == Request::Kind::Form && (r.fields[field_].kind == command::FormField::Kind::Text ||
+                                                              r.fields[field_].kind == command::FormField::Kind::Combo)));
     }
 
     void start(command::CommandContext& ctx) override {
@@ -2601,6 +2607,11 @@ bool ModuleCommand::take_field(command::CommandContext& ctx, const std::string& 
     }
     switch (f.kind) {
     case Kind::Text: f.text = typed == "." ? std::string() : text; return true; // "." for none
+    case Kind::Combo: { // a choice by its name, in any case; anything else as typed
+        const auto same = std::find_if(f.choices.begin(), f.choices.end(), [&](const std::string& c) { return core::same_table_name(c, typed); });
+        f.text = typed == "." ? std::string() : same != f.choices.end() ? *same : text;
+        return true;
+    }
     case Kind::Number:
         if (!command::parse_number(typed, f.number)) {
             ctx.echo("Requires a number.");

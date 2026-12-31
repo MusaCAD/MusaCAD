@@ -128,7 +128,9 @@ The kinds, for `ask.object`, `ask.objects` and `d:nearest`, are `point`, `line`,
 `polyline`, `text`, `dimension`, `block` (also written `insert`), `xline`, `ray`, `hatch` and `other`.
 
 A form's field is `{key = "width", label = "Width", type = "number", default = 40}`. The type is
-`text`, `number`, `choice` (with `choices = {...}`) or `check`. In a script the fields are asked for
+`text`, `number`, `choice` (with `choices = {...}`), `combo` or `check`. A `combo` is a list that can also be typed into: it
+has `choices` for the user to pick from, and gives the choice or whatever text was typed, so a material can be
+picked or written in one field. Its `default` is shown, also when it is not in the list (the first choice is not taken). In a script the fields are asked for
 one by one at the command line, where a space ends an answer, so keep each choice to one word.
 
 `draw(values)` can return a drawing, shown beside the fields while they change, and after it a text

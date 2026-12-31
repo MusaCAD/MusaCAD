@@ -291,6 +291,28 @@ private:
                 field = w;
                 break;
             }
+            case Kind::Combo: { // a list that is typed into too
+                auto* w = new QComboBox(rows_);
+                w->setEditable(true);
+                w->setInsertPolicy(QComboBox::NoInsert);
+                for (const std::string& c : f.choices) {
+                    w->addItem(QString::fromStdString(c));
+                }
+                w->setCurrentText(QString::fromStdString(f.text));
+                connect(w, &QComboBox::currentTextChanged, this, [this] { changed(); });
+                if (f.remakes) { // not at every letter: when a choice is made or the typing ends
+                    connect(w, &QComboBox::activated, this, tell);
+                    connect(w->lineEdit(), &QLineEdit::editingFinished, this, [w, tell, was = f.text]() mutable {
+                        if (std::string now = w->currentText().toStdString(); now != was) {
+                            was = std::move(now);
+                            tell();
+                        }
+                    });
+                }
+                readers_.push_back([w](command::FormField& out) { out.text = w->currentText().toStdString(); });
+                field = w;
+                break;
+            }
             case Kind::Check: {
                 auto* w = new QCheckBox(label, rows_);
                 w->setChecked(f.checked);

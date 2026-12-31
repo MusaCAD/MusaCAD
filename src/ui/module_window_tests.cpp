@@ -45,7 +45,8 @@ bool MainWindow::selftest_modules() {
                        {{Kind::Number, "width", "Width", {}, {}, 3.5, false},
                         {Kind::Text, "note", "Note", {}, "steel", 0.0, false},
                         {Kind::Choice, "hole", "Hole", {"Round", "Square"}, "Square", 0.0, false},
-                        {Kind::Check, "red", "Red", {}, {}, 0.0, true}},
+                        {Kind::Check, "red", "Red", {}, {}, 0.0, true},
+                        {Kind::Combo, "material", "Material", {"Steel", "Brass"}, "Bronze", 0.0, false}},
                        [&](const std::vector<command::FormField>& v) {
                            ++drawn;
                            seen = v[0].number;
@@ -60,6 +61,9 @@ bool MainWindow::selftest_modules() {
         auto* red = dlg->findChild<QCheckBox*>(QStringLiteral("ModuleForm.red"));
         const bool made = width != nullptr && note != nullptr && hole != nullptr && red != nullptr;
         check(made && drawn == 1 && hole->currentText() == QLatin1String("Square") && red->isChecked(), "form starts with its values");
+        auto* material = dlg->findChild<QComboBox*>(QStringLiteral("ModuleForm.material"));
+        check(material != nullptr && material->isEditable() && material->count() == 2 && material->currentText() == QLatin1String("Bronze"),
+              "combo field shows a value that is not in its list");
         check(made && width->text().size() == 3, "form shows 3.5, not 3.5000");
         if (made) {
             width->setValue(20.0);
@@ -84,7 +88,7 @@ bool MainWindow::selftest_modules() {
         const std::unique_ptr<QDialog> dlg(make_form(this, form));
         dlg->findChild<QLineEdit*>(QStringLiteral("ModuleForm.note"))->setText(QStringLiteral("brass"));
         dlg->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Ok)->click();
-        check(form.fields[1].text == "brass" && form.fields[3].checked, "OK takes the values");
+        check(form.fields[1].text == "brass" && form.fields[3].checked && form.fields[4].text == "Bronze", "OK takes the values");
     }
     {
         // Another kind has other fields; what was typed in the ones that stay is kept.
