@@ -71,4 +71,20 @@ void triangulate_filled(const std::vector<std::vector<Vec2>>& loops, std::vector
 [[nodiscard]] std::optional<std::vector<Vec2>> trace_boundary(const std::vector<Segment>& segs,
                                                               Vec2 p, double tol);
 
+/// The area round a point: its outline, and the islands in it.
+struct Area {
+    std::vector<Vec2> outer;
+    std::vector<std::vector<Vec2>> islands; ///< the outline of each separate closed shape inside `outer`
+};
+
+/// `trace_boundary`, and also the islands: every piece of the arrangement that is not joined
+/// to the outline and closes a shape inside it (a ring of lines and arcs as much as a circle)
+/// gives its outline. Pieces to the right of `p` that cannot enclose it are walked past, so an
+/// island between `p` and the outline does not hide the outline.
+[[nodiscard]] std::optional<Area> trace_area(const std::vector<Segment>& segs, Vec2 p, double tol);
+
+/// The outline of each joined piece of `segs` that closes a shape (none for lines that
+/// enclose nothing).
+[[nodiscard]] std::vector<std::vector<Vec2>> outlines(const std::vector<Segment>& segs, double tol);
+
 } // namespace musacad::core::hatch

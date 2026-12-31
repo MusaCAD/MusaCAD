@@ -112,16 +112,32 @@ void emit_polyline_transformed(const Mat3& m, const std::vector<Vec2>& local_cha
     }
 }
 
-void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& xform,
-                const ResolvedProps& inherited, double tol, int depth,
-                const std::vector<std::string>* values, std::vector<InsertSeg>& out,
-                std::vector<InsertFill>* fills, std::vector<PlacedText>* texts);
+/// Whether a block member can be seen (a hatch boundary takes only what shows): not on a layer
+/// that is off or frozen, and not hidden. A member on layer 0 shows with the reference.
+bool member_shows(const GeometryStore& store, const EntityProps& mp) {
+    if (mp.hidden()) {
+        return false;
+    }
+    if (mp.layer == 0) {
+        return true;
+    }
+    const Layer* l = store.layer(mp.layer);
+    return l == nullptr || (l->on && !l->frozen);
+}
 
 void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& xform,
                 const ResolvedProps& inherited, double tol, int depth,
                 const std::vector<std::string>* values, std::vector<InsertSeg>& out,
-                std::vector<InsertFill>* fills, std::vector<PlacedText>* texts) {
+                std::vector<InsertFill>* fills, std::vector<PlacedText>* texts, bool boundary = false);
+
+void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& xform,
+                const ResolvedProps& inherited, double tol, int depth,
+                const std::vector<std::string>* values, std::vector<InsertSeg>& out,
+                std::vector<InsertFill>* fills, std::vector<PlacedText>* texts, bool boundary) {
     for (const LineData& l : bc.lines) {
+        if (boundary && !member_shows(store, l.props)) {
+            continue;
+        }
         const ResolvedProps rp = member_props(store, l.props, inherited);
         out.push_back(InsertSeg{xform.transform_point(l.a), xform.transform_point(l.b), rp.color,
                                 rp.lineweight, rp.linetype});
@@ -129,6 +145,9 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
     std::vector<Vec2> chain;
     std::vector<Vec2> band;
     for (const CircleData& c : bc.circles) {
+        if (boundary && !member_shows(store, c.props)) {
+            continue;
+        }
         const ResolvedProps rp = member_props(store, c.props, inherited);
         const std::size_t n = curve_segments(c.radius, kTwoPi, tol);
         chain.clear();
@@ -139,6 +158,9 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
         emit_polyline_transformed(xform, chain, rp, out);
     }
     for (const ArcData& arc : bc.arcs) {
+        if (boundary && !member_shows(store, arc.props)) {
+            continue;
+        }
         const ResolvedProps rp = member_props(store, arc.props, inherited);
         double sweep = arc.end_angle - arc.start_angle;
         while (sweep < 0.0) {
@@ -157,6 +179,9 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
         emit_polyline_transformed(xform, chain, rp, out);
     }
     for (const BlockPolyline& pl : bc.polylines) {
+        if (boundary && !member_shows(store, pl.props)) {
+            continue;
+        }
         const ResolvedProps rp = member_props(store, pl.props, inherited);
         if (pl.verts.empty()) {
             continue;
@@ -195,7 +220,7 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
             chain.back() = p1; // land exactly
         }
         emit_polyline_transformed(xform, chain, rp, out);
-        if (pl.widths.size() == 2 * nv && pline::has_width(pl.widths)) {
+        if (!boundary && pl.widths.size() == 2 * nv && pline::has_width(pl.widths)) {
             // The band, built in the block's own coordinates and placed like the rest.
             band.clear();
             if (fills != nullptr && store.fillmode()) {
@@ -216,6 +241,9 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
     std::vector<Vec2> htris;
     std::vector<hatch::Segment> hsegs;
     for (const BlockHatch& bh : bc.hatches) {
+        if (boundary) {
+            break; // a fill is not an edge
+        }
         const ResolvedProps rp = member_props(store, bh.props, inherited);
         if (bh.pattern_name == "WIPEOUT") {
             continue; // a mask has nothing of its own to draw
@@ -251,6 +279,9 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
     // multiline's layer's, ByBlock the multiline's own), the caps and joints in the
     // multiline's, the fill under them -- worked out in the block's frame and placed.
     for (const MLineData& m : bc.mlines) {
+        if (boundary) {
+            break;
+        }
         static const MLineStyle kStandard{};
         const MLineStyle* st = store.mline_style(m.style);
         const MLineStyle& style = st != nullptr ? *st : kStandard;
@@ -297,6 +328,9 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
     };
     std::vector<Vec2> tseg;
     for (const BlockText& t : bc.texts) {
+        if (boundary && !member_shows(store, t.props)) {
+            continue;
+        }
         const ResolvedProps rp = member_props(store, t.props, inherited);
         const text::TextFrame f = text::frame_of(t.content, t.justify, t.pos, t.align, t.height,
                                                  t.rotation, t.width_factor, t.gen);
@@ -308,9 +342,11 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
         if (texts != nullptr) {
             keep_text(drawn, f.origin, text::text_width(drawn, f.height) * f.width_factor, f.height, f.rotation, &f);
         }
-        text::apply_text_style(tseg, f.origin, f.rotation, f.width_factor, 0.0);
-        f.flip(tseg.data(), tseg.size());
-        emit_pairs_transformed(xform, tseg, rp, out);
+        if (!boundary) {
+            text::apply_text_style(tseg, f.origin, f.rotation, f.width_factor, 0.0);
+            f.flip(tseg.data(), tseg.size());
+            emit_pairs_transformed(xform, tseg, rp, out);
+        }
     }
     // Attributes: the insert's value (or the definition's default) drawn where the
     // ATTDEF sits. ATTDISP overrides every attribute's own Invisible mode.
@@ -327,6 +363,9 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
         if (value.empty()) {
             continue;
         }
+        if (boundary && !member_shows(store, a.text.props)) {
+            continue;
+        }
         const ResolvedProps rp = member_props(store, a.text.props, inherited);
         // The value is what is justified, where the definition's tag was.
         const text::TextFrame f = text::frame_of(value, a.text.justify, a.text.pos, a.text.align,
@@ -337,17 +376,25 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
         if (texts != nullptr) {
             keep_text(drawn, f.origin, text::text_width(drawn, f.height) * f.width_factor, f.height, f.rotation, &f);
         }
-        text::apply_text_style(tseg, f.origin, f.rotation, f.width_factor, 0.0);
-        f.flip(tseg.data(), tseg.size());
-        emit_pairs_transformed(xform, tseg, rp, out);
+        if (!boundary) {
+            text::apply_text_style(tseg, f.origin, f.rotation, f.width_factor, 0.0);
+            f.flip(tseg.data(), tseg.size());
+            emit_pairs_transformed(xform, tseg, rp, out);
+        }
     }
     for (const BlockMText& mt : bc.mtexts) {
+        if (boundary && !member_shows(store, mt.props)) {
+            continue;
+        }
         const ResolvedProps rp = member_props(store, mt.props, inherited);
         const text::MTextLayout lay = text::layout_mtext(mt.block, mt.content);
         if (texts != nullptr) {
             for (const text::MTextLine& line : lay.lines) {
                 keep_text(line.text, line.origin, line.width, line.height, mt.block.rotation);
             }
+        }
+        if (boundary) {
+            continue; // the lines' boxes are kept; the strokes are not edges
         }
         if (lay.colors.empty()) {
             emit_pairs_transformed(xform, lay.segments, rp, out);
@@ -377,7 +424,7 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
     }
     for (const BlockInsert& nested : bc.inserts) {
         const BlockDef* bd = store.block(nested.block);
-        if (bd == nullptr) {
+        if (bd == nullptr || (boundary && !member_shows(store, nested.props))) {
             continue; // dangling nested reference -- skip, stay consistent
         }
         const ResolvedProps inh = member_props(store, nested.props, inherited);
@@ -385,7 +432,7 @@ void emit_block(const GeometryStore& store, const BlockContent& bc, const Mat3& 
         const std::size_t segs = out.size();
         const std::size_t first_fill = fills != nullptr ? fills->size() : 0;
         const std::size_t first_text = texts != nullptr ? texts->size() : 0;
-        emit_block(store, bd->content, placed, inh, tol, depth + 1, &nested.attribs, out, fills, texts);
+        emit_block(store, bd->content, placed, inh, tol, depth + 1, &nested.attribs, out, fills, texts, boundary);
         apply_clip(nested.clip.get(), placed, out, segs, fills, first_fill, texts, first_text);
     }
 }
@@ -418,6 +465,32 @@ void resolve_block_shape(const GeometryStore& store, std::uint16_t block, double
     const std::vector<std::string> none(bd->content.attdefs.size()); // an empty value draws nothing
     const Mat3 transform = Mat3::scale({scale, scale}) * Mat3::translation({-bd->base.x, -bd->base.y});
     emit_block(store, bd->content, transform, ResolvedProps{}, tolerance, 0, &none, out, nullptr, nullptr);
+}
+
+void resolve_insert_boundary(const GeometryStore& store, const InsertData& ins, double tolerance,
+                             std::vector<InsertSeg>& out, std::vector<PlacedText>& texts) {
+    const BlockDef* bd = store.block(ins.block);
+    if (bd == nullptr) {
+        return;
+    }
+    const Layer* il = store.layer(ins.props.layer);
+    const ResolvedProps inherited = resolve(ins.props, il != nullptr ? *il : Layer{});
+    const std::vector<std::string> values = store.insert_attribs(ins);
+    const Mat3 placed = insert_matrix(ins, bd->base);
+    const std::size_t segs = out.size();
+    const std::size_t first_text = texts.size();
+    emit_block(store, bd->content, placed, inherited, tolerance, 0, &values, out, nullptr, &texts, true);
+    apply_clip(store.clip_of(ins).get(), placed, out, segs, nullptr, 0, &texts, first_text);
+}
+
+void resolve_block_boundary(const GeometryStore& store, std::uint16_t block, double tolerance,
+                            std::vector<InsertSeg>& out, std::vector<PlacedText>& texts) {
+    const BlockDef* bd = store.block(block);
+    if (bd == nullptr) {
+        return;
+    }
+    emit_block(store, bd->content, Mat3::translation({-bd->base.x, -bd->base.y}), ResolvedProps{}, tolerance, 0,
+               nullptr, out, nullptr, &texts, true);
 }
 
 } // namespace musacad::core

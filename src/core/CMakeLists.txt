@@ -64,6 +64,7 @@ add_library(musacad_core STATIC
     image.cpp
     table.cpp
     block_resolve.cpp
+    block_boundary.cpp
     grips.cpp
     properties_registry.cpp
     linetype.cpp

@@ -197,6 +197,12 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   cursor, so you can read all of it. Before, the end was cut off. Only a prompt that needs more
   than three lines moves its long option list to the Down-arrow menu. Near the bottom edge the
   tip goes above the cursor instead of over it.
+- HATCH (pick an internal point) and BOUNDARY use the objects inside block references, nested
+  ones too, as boundaries and islands, so a hatch no longer runs through screws, pins and other
+  parts that are blocks. Text and attribute values in a block leave a box in the hatch, as text
+  does in AutoCAD. Objects on a layer that is off or frozen are left out, in blocks and outside.
+  A hatch is not associative with objects inside blocks, as in AutoCAD. A pick left of an island
+  no longer says "Valid hatch boundary not found." (#300).
 
 ## 0.12.0 - 2026-12-27
 

@@ -1153,6 +1153,21 @@ A cross-cutting addition: the layer table and the ByLayer/override property mode
   handedness, validated by point-in-polygon, smallest enclosing wins). Closed entities
   fully inside that don't contain the pick become islands. No closed boundary ⇒
   "Valid hatch boundary not found." (AutoCAD's message).
+* **Block references (#300).** `hatch::trace_area` returns the face round the pick *and* the
+  islands (every separate closed piece of the arrangement inside it, as its outline); a piece to
+  the right of the pick that cannot enclose it is walked past, so an island between the pick and
+  the outline no longer hides the outline. `BlockBoundaryCache` (`block_boundary.hpp`) keeps the
+  shape of each block definition once (`resolve_block_boundary`: lines, arcs, circles and
+  polylines of the block and its nested blocks, members on off/frozen layers left out, text
+  and attribute boxes, the outline of each closed shape) and places a reference with its own matrix; a clipped
+  reference, or one with attribute values of its own, is worked out for itself. It is dropped
+  when the block table, the layers' on/frozen states or ATTDISP change. `hatch_boundary_in`
+  first traces what is not a block, then looks only at the references whose box meets that area
+  (the engine's spatial grid), or at all of them while there is none. A reference whose box meets
+  no other reference, no edge and not the pick contributes its cached outlines as islands; the
+  others join the arrangement. Gap tolerance does not join the ends of block objects. Hatches
+  are not associative with objects inside blocks (`objects_under` and the hatch followers
+  skip inserts), as in AutoCAD. `d:hatch_at` of the module API goes through the same routine.
 * **Selection + reshape.** A picked hatch publishes a grip at every boundary vertex
   (`grips_of`/`edit_for_grip_drag`, flat index across loops) so it reads as selected and
   each joint is **draggable to reshape**. Its fill triangles are also surfaced in
