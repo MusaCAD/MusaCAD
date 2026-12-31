@@ -100,7 +100,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 39);
+    CHECK(m.commands.size() == 40);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 2);
@@ -263,6 +263,37 @@ TEST_CASE("A form is a window, or its fields one by one", "[modules]") {
     proc.submit_line("DEMOFORM");
     CHECK(out.said("cancelled"));
     CHECK_FALSE(proc.has_active_command());
+}
+
+TEST_CASE("The prompt of a step is over when the form opens, as when a built-in command goes on", "[modules]") {
+    struct Window : command::ViewControl {
+        std::string prompt_in_form; ///< what the processor says is asked while the form shows
+        std::string shown_in_form;  ///< ... and what the input surfaces were told last
+        command::CommandProcessor* proc = nullptr;
+        Output* out = nullptr;
+        void zoom_extents() override {}
+        void zoom_scale(double) override {}
+        int form_dialog(command::Form& form) override {
+            prompt_in_form = proc->current_prompt();
+            shown_in_form = out->prompt;
+            form.fields[0].text = "H7";
+            return 1;
+        }
+    } window;
+    Output out;
+    command::CommandProcessor proc{[](core::Command) {}, &window, out};
+    window.proc = &proc;
+    window.out = &out;
+    REQUIRE(modules::add_module(proc.registry(), modules::find_modules(demo_folder())[0]).empty());
+    proc.submit_line("DEMOPICKFORM");
+    CHECK(out.prompt.find("Select the next dimension") != std::string::npos);
+    proc.submit_line("0,0");
+    CHECK(window.prompt_in_form.find("Select the next dimension") == std::string::npos);
+    CHECK(window.shown_in_form.find("Select the next dimension") == std::string::npos);
+    CHECK(out.said("text H7"));
+    CHECK_FALSE(proc.has_active_command());
+    CHECK(proc.current_prompt() == "Command: ");
+    CHECK(out.prompt == "Command: ");
 }
 
 TEST_CASE("The fields of a live form follow its values", "[modules]") {

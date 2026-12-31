@@ -3988,7 +3988,9 @@ void ViewportWindow::rebuild_overlay() {
     // On-canvas command input: idle entry + autocomplete, OR the mid-command sub-prompt
     // cell (FILLET radius, CHAMFER distances, option keywords) -- one primitive, two
     // anchor strategies (screen-fixed entry vs at-cursor sub-prompt).
-    if (cmd_active_) {
+    if (form_open_) {
+        sub_entry_.clear(); // the window has the input
+    } else if (cmd_active_) {
         build_command_ui(ov.command_ui);
     } else if (sub_prompt_active()) {
         build_sub_prompt_ui(ov.command_ui); // buffer is cleared on Enter (per step)

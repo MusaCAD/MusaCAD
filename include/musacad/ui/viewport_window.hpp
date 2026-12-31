@@ -181,7 +181,15 @@ public:
     }
     int form_dialog(command::Form& form) override {
         const bool scripted = script_host_ != nullptr && script_host_->scripted(); // answered line by line
-        return form_dialog_callback_ && !scripted ? form_dialog_callback_(form) : -1;
+        if (!form_dialog_callback_ || scripted) {
+            return -1;
+        }
+        // The prompt of the step before is not drawn behind the window, nor left over when it closes.
+        form_open_ = true;
+        rebuild_overlay();
+        const int answer = form_dialog_callback_(form);
+        form_open_ = false;
+        return answer;
     }
     void set_form_dialog_callback(std::function<int(command::Form&)> cb) { form_dialog_callback_ = std::move(cb); }
     int choose_dialog(const std::string& title, const std::vector<std::string>& items, std::string& chosen) override {
@@ -936,6 +944,7 @@ private:
     [[nodiscard]] double cmd_advance(const std::string& text, double h);
     std::string cmd_entry_;                    // typed command text
     bool cmd_active_ = false;                  // entry box showing
+    bool form_open_ = false;                   // a module's form is in its window: no prompt on the canvas
     core::Vec2 cmd_anchor_px_{};               // device-px anchor (fixed when it appears)
     int cmd_sel_ = 0;                          // highlighted suggestion
     std::vector<command::CommandSuggestion> cmd_suggestions_;

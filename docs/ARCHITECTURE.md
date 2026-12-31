@@ -1477,6 +1477,10 @@ the cursor, and moves to the top when the cursor comes close. A single-shot time
 only while something fades. F2 (`toggle_command_history`) opens the scrollback in a window
 of its own, because showing the dock would resize the drawing under the user's hands.
 
+While a module's form is in its window (`ViewportWindow::form_open_`) the prompt tip is not drawn,
+and `ModuleCommand::ask_form` sets the prompt to the form's title, so the prompt of the step
+before does not stay behind.
+
 The earlier implementation notes below describe the evolution of the input routing.
 
 
