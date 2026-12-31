@@ -283,3 +283,45 @@ TEST_CASE("Many block references do not slow the pick") {
     CHECK(seconds < 1.0);
     INFO("pick took " << seconds << " s");
 }
+
+TEST_CASE("The area among many crossing lines is the cell the pick is in") {
+    // A lattice of 120 + 120 lines (each cut into pieces by the others) and some slanted ones.
+    std::vector<hatch::Segment> segs;
+    for (int i = 0; i <= 120; ++i) {
+        segs.push_back({{0.0, 2.0 * i}, {240.0, 2.0 * i}});
+        segs.push_back({{2.0 * i, 0.0}, {2.0 * i, 240.0}});
+    }
+    segs.push_back({{-100.0, -100.0}, {400.0, 400.0}}); // a very long one beside the short ones
+    const auto t0 = std::chrono::steady_clock::now();
+    const auto area = hatch::trace_area(segs, {101.0, 53.0}, 1e-6);
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    REQUIRE(area.has_value());
+    CHECK(filled({area->outer}) == Approx(4.0));
+    CHECK(area->islands.empty());
+    CHECK(seconds < 10.0);
+    // The long diagonal runs through the corners of a cell and cuts it in two.
+    const auto cut = hatch::trace_area(segs, {101.4, 100.6}, 1e-6);
+    REQUIRE(cut.has_value());
+    CHECK(filled({cut->outer}) == Approx(2.0).margin(1e-6));
+}
+
+TEST_CASE("A dense boundary of overlapping shapes is cut in about the time it takes to read it") {
+    // 1000 round shapes of 100 sides, of three sizes, over each other: 100000 edges.
+    std::vector<hatch::Segment> segs;
+    for (int c = 0; c < 1000; ++c) {
+        const double r = 4.0 + 3.0 * (c % 3);
+        const Vec2 mid{9.0 * (c % 30), 9.0 * (c / 30)};
+        for (int k = 0; k < 100; ++k) {
+            const double a0 = 2.0 * std::numbers::pi * k / 100.0;
+            const double a1 = 2.0 * std::numbers::pi * (k + 1) / 100.0;
+            segs.push_back({{mid.x + r * std::cos(a0), mid.y + r * std::sin(a0)}, {mid.x + r * std::cos(a1), mid.y + r * std::sin(a1)}});
+        }
+    }
+    const auto t0 = std::chrono::steady_clock::now();
+    const auto area = hatch::trace_area(segs, {0.0, 0.0}, 1e-6);
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    REQUIRE(area.has_value());
+    CHECK(filled({area->outer}) > 0.0);
+    CHECK(seconds < 10.0); // well under a second here; the square of the count took half a minute
+    INFO("trace took " << seconds << " s");
+}

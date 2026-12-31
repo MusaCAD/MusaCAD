@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -151,8 +152,8 @@ bool project_param(Vec2 a, Vec2 b, Vec2 p, double tol, double& t) {
 // not wired into that edge -- so walk_face() can only trace the whole enclosing loop and a
 // pick in one partition fills the entire region. Splitting turns the input into a true
 // planar arrangement: every crossing becomes a shared node, so the smaller sub-region is
-// traceable. O(n^2) in segment count, but this runs once per pick (a user action), not per
-// frame; spatial culling is a future optimisation for very dense boundaries.
+// traceable. A grid of cells finds the segments that are near each other, so the work grows
+// with the segments and the places they meet, not with the square of their count.
 std::vector<Segment> split_at_intersections(const std::vector<Segment>& segs, double tol) {
     const std::size_t n = segs.size();
     std::vector<std::vector<double>> cut(n); // split parameters per segment (0 and 1 seeded)
@@ -162,38 +163,102 @@ std::vector<Segment> split_at_intersections(const std::vector<Segment>& segs, do
         cut[i].push_back(1.0);
         len[i] = std::hypot(segs[i].b.x - segs[i].a.x, segs[i].b.y - segs[i].a.y);
     }
+    // Two segments can only cut each other when their boxes, grown by the slack, overlap; a
+    // grid of cells finds those pairs, so a dense boundary costs about what it holds.
+    const double reach = 2.0 * tol;
+    std::vector<double> lox(n);
+    std::vector<double> loy(n);
+    std::vector<double> hix(n);
+    std::vector<double> hiy(n);
+    // Cells in levels: a segment is put in the level whose cells are at least as large as it,
+    // so it is in at most four cells there, however much the sizes of the segments differ.
+    constexpr int kLevels = 64;
+    const double base = 8.0 * reach;
+    const auto cell_of = [](double v, double cell) {
+        return static_cast<std::int64_t>(std::floor(std::clamp(v / cell, -1e15, 1e15)));
+    };
+    const auto key_of = [](std::int64_t cx, std::int64_t cy) {
+        return static_cast<std::uint64_t>(cx) * 0x9E3779B97F4A7C15ull ^ (static_cast<std::uint64_t>(cy) * 0xC2B2AE3D27D4EB4Full);
+    };
+    std::vector<int> level(n, -1);
+    std::vector<std::unordered_map<std::uint64_t, std::vector<std::uint32_t>>> cells(kLevels);
+    std::vector<bool> used_level(kLevels, false);
     for (std::size_t i = 0; i < n; ++i) {
+        lox[i] = std::min(segs[i].a.x, segs[i].b.x) - reach;
+        loy[i] = std::min(segs[i].a.y, segs[i].b.y) - reach;
+        hix[i] = std::max(segs[i].a.x, segs[i].b.x) + reach;
+        hiy[i] = std::max(segs[i].a.y, segs[i].b.y) + reach;
         if (len[i] < tol) {
             continue;
         }
-        for (std::size_t j = i + 1; j < n; ++j) {
-            if (len[j] < tol) {
+        const double size = std::max(hix[i] - lox[i], hiy[i] - loy[i]);
+        const int lv = size <= base ? 0 : std::min(kLevels - 1, static_cast<int>(std::ceil(std::log2(size / base))));
+        level[i] = lv;
+        used_level[static_cast<std::size_t>(lv)] = true;
+        const double cell = std::ldexp(base, lv);
+        for (std::int64_t cx = cell_of(lox[i], cell); cx <= cell_of(hix[i], cell); ++cx) {
+            for (std::int64_t cy = cell_of(loy[i], cell); cy <= cell_of(hiy[i], cell); ++cy) {
+                cells[static_cast<std::size_t>(lv)][key_of(cx, cy)].push_back(static_cast<std::uint32_t>(i));
+            }
+        }
+    }
+    const auto pair = [&](std::size_t i, std::size_t j) {
+        // Boxes apart: nothing to cut.
+        if (hix[i] < lox[j] || hix[j] < lox[i] || hiy[i] < loy[j] || hiy[j] < loy[i]) {
+            return;
+        }
+        double t = 0.0;
+        double u = 0.0;
+        if (intersect_params(segs[i].a, segs[i].b, segs[j].a, segs[j].b, t, u)) {
+            // Admit the crossing / T-junction when it lands on BOTH segments, with a
+            // tol-sized slack near the ends so a chord that just touches an edge counts.
+            const double pi = tol / len[i];
+            const double pj = tol / len[j];
+            if (t > -pi && t < 1.0 + pi && u > -pj && u < 1.0 + pj) {
+                cut[i].push_back(std::clamp(t, 0.0, 1.0));
+                cut[j].push_back(std::clamp(u, 0.0, 1.0));
+            }
+        } else {
+            // Parallel: split collinear overlaps at each other's interior endpoints.
+            if (project_param(segs[i].a, segs[i].b, segs[j].a, tol, t) && t > 0.0 && t < 1.0) {
+                cut[i].push_back(t);
+            }
+            if (project_param(segs[i].a, segs[i].b, segs[j].b, tol, t) && t > 0.0 && t < 1.0) {
+                cut[i].push_back(t);
+            }
+            if (project_param(segs[j].a, segs[j].b, segs[i].a, tol, t) && t > 0.0 && t < 1.0) {
+                cut[j].push_back(t);
+            }
+            if (project_param(segs[j].a, segs[j].b, segs[i].b, tol, t) && t > 0.0 && t < 1.0) {
+                cut[j].push_back(t);
+            }
+        }
+    };
+    std::vector<std::size_t> stamp(n, static_cast<std::size_t>(-1)); // the segment last paired with, to not repeat
+    for (std::size_t i = 0; i < n; ++i) {
+        if (level[i] < 0) {
+            continue;
+        }
+        // Every pair is met once: from its smaller segment, looking in the cells of the larger
+        // one's level (at the same level, from the earlier one).
+        for (int lv = level[i]; lv < kLevels; ++lv) {
+            if (!used_level[static_cast<std::size_t>(lv)]) {
                 continue;
             }
-            double t = 0.0;
-            double u = 0.0;
-            if (intersect_params(segs[i].a, segs[i].b, segs[j].a, segs[j].b, t, u)) {
-                // Admit the crossing / T-junction when it lands on BOTH segments, with a
-                // tol-sized slack near the ends so a chord that just touches an edge counts.
-                const double pi = tol / len[i];
-                const double pj = tol / len[j];
-                if (t > -pi && t < 1.0 + pi && u > -pj && u < 1.0 + pj) {
-                    cut[i].push_back(std::clamp(t, 0.0, 1.0));
-                    cut[j].push_back(std::clamp(u, 0.0, 1.0));
-                }
-            } else {
-                // Parallel: split collinear overlaps at each other's interior endpoints.
-                if (project_param(segs[i].a, segs[i].b, segs[j].a, tol, t) && t > 0.0 && t < 1.0) {
-                    cut[i].push_back(t);
-                }
-                if (project_param(segs[i].a, segs[i].b, segs[j].b, tol, t) && t > 0.0 && t < 1.0) {
-                    cut[i].push_back(t);
-                }
-                if (project_param(segs[j].a, segs[j].b, segs[i].a, tol, t) && t > 0.0 && t < 1.0) {
-                    cut[j].push_back(t);
-                }
-                if (project_param(segs[j].a, segs[j].b, segs[i].b, tol, t) && t > 0.0 && t < 1.0) {
-                    cut[j].push_back(t);
+            const double cell = std::ldexp(base, lv);
+            for (std::int64_t cx = cell_of(lox[i], cell); cx <= cell_of(hix[i], cell); ++cx) {
+                for (std::int64_t cy = cell_of(loy[i], cell); cy <= cell_of(hiy[i], cell); ++cy) {
+                    const auto it = cells[static_cast<std::size_t>(lv)].find(key_of(cx, cy));
+                    if (it == cells[static_cast<std::size_t>(lv)].end()) {
+                        continue;
+                    }
+                    for (const std::uint32_t j : it->second) {
+                        if (j == i || (lv == level[i] && j < i) || stamp[j] == i) {
+                            continue;
+                        }
+                        stamp[j] = i;
+                        pair(i, j);
+                    }
                 }
             }
         }
