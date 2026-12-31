@@ -20570,6 +20570,20 @@ std::optional<hatch::Area> blocks_in_area(const std::vector<PlacedBlockShape>& p
             }
         }
     }
+    // With an area already found, an edge of a reference that lies wholly outside the box round
+    // that area cannot change it (more edges only make it smaller), so it is left out.
+    Vec2 area_lo{-1e300, -1e300};
+    Vec2 area_hi{1e300, 1e300};
+    if (before) {
+        area_lo = {1e300, 1e300};
+        area_hi = {-1e300, -1e300};
+        for (const Vec2& v : before->outer) {
+            area_lo = {std::min(area_lo.x, v.x), std::min(area_lo.y, v.y)};
+            area_hi = {std::max(area_hi.x, v.x), std::max(area_hi.y, v.y)};
+        }
+        area_lo = {area_lo.x - reach, area_lo.y - reach};
+        area_hi = {area_hi.x + reach, area_hi.y + reach};
+    }
     std::vector<hatch::Segment> edges = plain;
     bool any = false;
     for (std::size_t i = 0; i < n; ++i) {
@@ -20584,7 +20598,13 @@ std::optional<hatch::Area> blocks_in_area(const std::vector<PlacedBlockShape>& p
         if (joins[i]) {
             any = true;
             for (const hatch::Segment& e : b.shape->edges) {
-                edges.push_back({b.world(e.a), b.world(e.b)});
+                const Vec2 a = b.world(e.a);
+                const Vec2 z = b.world(e.b);
+                if (std::max(a.x, z.x) < area_lo.x || std::min(a.x, z.x) > area_hi.x || std::max(a.y, z.y) < area_lo.y ||
+                    std::min(a.y, z.y) > area_hi.y) {
+                    continue;
+                }
+                edges.push_back({a, z});
             }
         } else {
             for (const std::vector<Vec2>& outline : b.shape->outlines) {
