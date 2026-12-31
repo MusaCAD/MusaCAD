@@ -316,6 +316,44 @@ function commands.DEMOROUNDSET()
     end
 end
 
+function commands.DEMOPARTS()
+    local d = cad.drawing()
+    d:add_layer("PARTS", {color = 0x00FF00, linetype = "Dashed"})
+    d:add_layer("SHEET", 0x0000FF)
+    d:block("PBOLT", {d:line({0, 0}, {1, 0})})
+    d:set_layer("PARTS")
+    local line = d:line({0, 0}, {10, 0})
+    d:set_layer("0")
+    local pieces = {line, d:circle({5, 5}, 2), d:arc({0, 0}, 4, 0, math.pi / 2), d:text({1, 1}, "HELLO", {height = 1}),
+                    d:attribute({0, -3}, "ITEM", "none", {height = 1}), d:insert("PBOLT", {10, 0}),
+                    d:polyline({{0, 0}, {4, 0}, {4, 4}}, {bulges = {0, 1}, closed = false})}
+    local square = d:polyline({{20, 0}, {24, 0}, {24, 4}, {20, 4}}, {closed = true})
+    pieces[#pieces + 1] = square
+    pieces[#pieces + 1] = d:hatch(square, {pattern = "ANSI31", scale = 2, angle = 0})
+    d:block("PPLATE", pieces)
+    d:set_layer("SHEET")
+    local first = d:insert("PPLATE", {0, 0}, {scale = 2, angle = math.pi / 2, attributes = {ITEM = "7"}})
+    first.color = 0xFF0000
+    local second = d:insert("PPLATE", {0, 0}, {mirrored = true})
+    cad.place(d, {100, 50})
+end
+
+function commands.DEMOCONTENTS()
+    local refs = cad.current():references("PPLATE")
+    table.sort(refs, function(a, b) return a:attributes().ITEM < b:attributes().ITEM end)
+    for n, r in ipairs(refs) do
+        for _, o in ipairs(r:contents()) do
+            local g = o.geometry
+            local where = g.a and string.format("%g,%g to %g,%g", g.a.x, g.a.y, g.b.x, g.b.y)
+                or g.position and string.format("%g,%g h%g a%.4f %s", g.position.x, g.position.y, g.height, g.angle, g.text)
+                or g.center and string.format("%g,%g r%g %s", g.center.x, g.center.y, g.radius, g.from and string.format("%.4f %.4f", g.from, g.to) or "")
+                or g.loops and string.format("%d loops of %d %s %g %.4f", #g.loops, #g.loops[1], g.pattern, g.scale, g.angle)
+                or g.points and string.format("%d points %s %s", #g.points, tostring(g.closed), table.concat(g.bulges, " "))
+            print(string.format("part%d %s %s %06X %s %s [%s]", n, g.kind, o.layer, o.color, o.linetype, o.block, where))
+        end
+    end
+end
+
 function commands.DEMOPICK()
     local list = ask.objects("Select blocks and circles", {"block", "circle"})
     if not list then print("none") return end

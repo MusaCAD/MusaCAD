@@ -64,6 +64,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   viewport's scale, to size its annotation for the sheet.
   They can draw radius, diameter and angular dimensions, read them, and change their text and
   tolerance.
+  They can read what a block reference holds, placed as it places it, nested blocks, attributes and
+  hatches included.
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the

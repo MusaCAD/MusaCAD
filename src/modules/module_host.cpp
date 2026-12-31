@@ -27,10 +27,12 @@
 #include "musacad.h"
 #include "musacad/command/commands.hpp"
 #include "musacad/command/coordinate.hpp"
+#include "musacad/core/block_resolve.hpp"
 #include "musacad/core/dimension.hpp"
 #include "musacad/core/dynamic_block.hpp"
 #include "musacad/core/geometry_engine.hpp"
 #include "musacad/core/grips.hpp"
+#include "musacad/core/insert_clip.hpp"
 #include "musacad/core/polyline_width.hpp"
 #include "musacad/core/units.hpp"
 #include "musacad/core/hatch_pattern.hpp"
@@ -850,11 +852,14 @@ const char* kind_name_of(const core::GeometryStore& s, core::EntityHandle h) {
         const core::XlineData* x = s.xline(h);
         return x != nullptr && x->ray ? "ray" : "xline";
     }
+    if (h.kind == core::EntityKind::Hatch) {
+        return s.is_wipeout(h) ? "other" : "hatch"; // a wipeout is a hatch to the program, and its own object to the user
+    }
     return kind_name(h.kind);
 }
 
 /// The names of the kinds of object a script can ask for.
-constexpr const char* kKindNames[] = {"point", "line", "circle", "arc", "ellipse", "polyline", "text", "dimension", "block", "xline", "ray", "other"};
+constexpr const char* kKindNames[] = {"point", "line", "circle", "arc", "ellipse", "polyline", "text", "dimension", "block", "xline", "ray", "hatch", "other"};
 
 /// The names of a justification, in the order of kAlignKinds: TEXT's own, and the nine of its
 /// Top, Middle and Bottom.
@@ -973,7 +978,7 @@ int host_geometry(lua_State* L) {
         break;
     }
     case core::EntityKind::Insert: set_point(L, "position", s.insert(h)->pos); break;
-    case core::EntityKind::Hatch: { // still "other": the loops are what a module can use
+    case core::EntityKind::Hatch: { // the loops are what a module can use of a hatch
         const core::HatchData& hd = *s.hatch(h);
         set_text(L, "pattern", s.string_of(hd));
         set_number(L, "scale", hd.pattern_scale);
@@ -984,6 +989,252 @@ int host_geometry(lua_State* L) {
     }
     default: break;
     }
+    return 1;
+}
+
+/// The most objects `contents` gives for one block reference.
+constexpr lua_Integer kLargestContents = 20000;
+
+/// How a block member shows: its properties as resolved, and the layer it is on.
+struct Inherited {
+    core::ResolvedProps props;
+    std::uint16_t layer = 0;
+};
+
+/// What a block reference holds, transformed by it: a table of objects, each with its layer, colour,
+/// linetype and lineweight as the reference shows them and its `geometry` in the coordinates of the drawing.
+class Contents {
+public:
+    Contents(lua_State* L, const core::GeometryStore& s) : L_(L), s_(s) {}
+
+    /// The objects of block `def` placed by `xform`; nested references are resolved.
+    void walk(const core::BlockDef& def, const core::Mat3& xform, const std::vector<std::string>* values, const Inherited& from, int depth) {
+        const core::BlockContent& bc = def.content;
+        for (const core::LineData& l : bc.lines) {
+            begin(member(l.props, from), def);
+            set_point(L_, "a", xform.transform_point(l.a));
+            set_point(L_, "b", xform.transform_point(l.b));
+            end("line");
+        }
+        for (const core::CircleData& c : bc.circles) {
+            curve(c.props, from, def, xform, c.center, c.radius, 0.0, core::kTwoPi, true);
+        }
+        for (const core::ArcData& a : bc.arcs) {
+            double sweep = a.end_angle - a.start_angle;
+            while (sweep < 0.0) {
+                sweep += core::kTwoPi;
+            }
+            curve(a.props, from, def, xform, a.center, a.radius, a.start_angle, sweep > 0.0 ? sweep : core::kTwoPi, false);
+        }
+        for (const core::BlockPolyline& pl : bc.polylines) {
+            polyline(pl, from, def, xform);
+        }
+        for (const core::BlockText& t : bc.texts) {
+            text(member(t.props, from), def, xform, t.pos, t.height, t.rotation, t.content, {}, align_name(t.justify), false);
+        }
+        for (const core::BlockMText& m : bc.mtexts) {
+            text(member(m.props, from), def, xform, m.block.pos, m.block.height, m.block.rotation, m.content, {}, "left", false);
+        }
+        for (std::size_t i = 0; i < bc.attdefs.size(); ++i) {
+            const core::BlockAttDef& a = bc.attdefs[i];
+            const std::string& value = values != nullptr && i < values->size() ? (*values)[i] : a.def;
+            text(member(a.text.props, from), def, xform, a.text.pos, a.text.height, a.text.rotation, value, a.tag, align_name(a.text.justify),
+                 (a.flags & core::kAttInvisible) != 0);
+        }
+        for (const core::BlockHatch& h : bc.hatches) {
+            begin(member(h.props, from), def);
+            std::vector<std::vector<core::Vec2>> loops = h.loops;
+            for (auto& loop : loops) {
+                for (core::Vec2& v : loop) {
+                    v = xform.transform_point(v);
+                }
+            }
+            push_loops(L_, loops);
+            lua_setfield(L_, -2, "loops");
+            set_text(L_, "pattern", h.pattern_name);
+            set_number(L_, "scale", h.pattern_scale * core::length(xform.transform_vector({1.0, 0.0})));
+            const core::Vec2 turned = xform.transform_vector({std::cos(h.pattern_angle), std::sin(h.pattern_angle)});
+            set_number(L_, "angle", std::atan2(turned.y, turned.x));
+            end("hatch");
+        }
+        if (depth + 1 >= core::kMaxBlockDepth) {
+            return;
+        }
+        for (const core::BlockInsert& nested : bc.inserts) {
+            const core::BlockDef* inner = s_.block(nested.block);
+            if (inner == nullptr) {
+                continue;
+            }
+            walk(*inner, xform * core::clip::placement(nested.pos, nested.scale_x, nested.scale_y, nested.rotation, inner->base), &nested.attribs,
+                 member(nested.props, from), depth + 1);
+        }
+    }
+
+private:
+    /// As a block member shows: ByBlock, and layer 0, take the reference's.
+    Inherited member(const core::EntityProps& mp, const Inherited& from) const {
+        const core::Layer* layer = s_.layer(mp.layer);
+        Inherited out{core::resolve(mp, layer != nullptr ? *layer : core::Layer{}), mp.layer};
+        const bool zero = mp.layer == 0;
+        if (zero) {
+            out.layer = from.layer;
+        }
+        if (mp.color_by_block() || (zero && mp.color_by_layer())) {
+            out.props.color = from.props.color;
+        }
+        if (mp.lineweight_by_block() || (zero && mp.lineweight_by_layer())) {
+            out.props.lineweight = from.props.lineweight;
+        }
+        if (mp.linetype_by_block() || (zero && mp.linetype_by_layer())) {
+            out.props.linetype = from.props.linetype;
+        }
+        return out;
+    }
+    static const char* align_name(std::uint8_t justify) {
+        const auto* named = std::find(std::begin(kAlignKinds), std::end(kAlignKinds), static_cast<core::text::TextJustify>(justify));
+        return named != std::end(kAlignKinds) ? kAligns[named - std::begin(kAlignKinds)] : "left";
+    }
+    /// Starts an object: its table and its geometry table are on the stack, the geometry on top.
+    void begin(const Inherited& me, const core::BlockDef& def) {
+        if (++n_ > kLargestContents) {
+            luaL_error(L_, "the block holds more than %d objects", static_cast<int>(kLargestContents));
+        }
+        lua_createtable(L_, 0, 6);
+        const core::Layer* layer = s_.layer(me.layer);
+        set_text(L_, "layer", layer != nullptr ? layer->name : "0");
+        set_number(L_, "color", (static_cast<double>(me.props.color.r) * 256.0 + me.props.color.g) * 256.0 + me.props.color.b);
+        set_text(L_, "linetype", s_.linetype_name(me.props.linetype));
+        set_number(L_, "lineweight", me.props.lineweight / 100.0);
+        set_text(L_, "block", def.name);
+        lua_newtable(L_);
+    }
+    /// Ends it: the geometry gets its kind and goes into the object, which goes into the list.
+    void end(const char* kind) {
+        set_text(L_, "kind", kind);
+        lua_setfield(L_, -2, "geometry");
+        lua_rawseti(L_, -2, n_);
+    }
+    /// A circle or an arc, or the polyline it becomes under a scale that is not the same both ways.
+    void curve(const core::EntityProps& props, const Inherited& from, const core::BlockDef& def, const core::Mat3& xform, core::Vec2 center,
+               double radius, double start, double sweep, bool whole) {
+        const Inherited me = member(props, from);
+        const core::Vec2 ex = xform.transform_vector({1.0, 0.0});
+        const core::Vec2 ey = xform.transform_vector({0.0, 1.0});
+        const double sx = core::length(ex);
+        begin(me, def);
+        if (!even(ex, ey)) { // an ellipse: it is given as a polyline through its points
+            const int steps = std::clamp(static_cast<int>(std::ceil(sweep / 0.1)), 8, 720);
+            std::vector<core::Vec2> points;
+            for (int i = 0; i <= steps; ++i) {
+                const double a = start + sweep * i / steps;
+                points.push_back(xform.transform_point({center.x + radius * std::cos(a), center.y + radius * std::sin(a)}));
+            }
+            push_points(points, {}, whole);
+            end("polyline");
+            return;
+        }
+        const core::Vec2 c = xform.transform_point(center);
+        set_point(L_, "center", c);
+        set_number(L_, "radius", radius * sx);
+        if (!whole) {
+            core::Vec2 from_pt = xform.transform_point({center.x + radius * std::cos(start), center.y + radius * std::sin(start)}) - c;
+            core::Vec2 to_pt = xform.transform_point({center.x + radius * std::cos(start + sweep), center.y + radius * std::sin(start + sweep)}) - c;
+            if (ex.x * ey.y - ex.y * ey.x < 0.0) { // a mirror turns the arc round: it still runs counter-clockwise
+                std::swap(from_pt, to_pt);
+            }
+            set_number(L_, "from", std::atan2(from_pt.y, from_pt.x));
+            set_number(L_, "to", std::atan2(to_pt.y, to_pt.x));
+        }
+        end(whole ? "circle" : "arc");
+    }
+    /// The same size in both directions, and square: a circle stays one.
+    static bool even(core::Vec2 ex, core::Vec2 ey) {
+        const double sx = core::length(ex);
+        const double sy = core::length(ey);
+        return std::abs(sx - sy) <= 1e-9 * std::max(sx, sy) && std::abs(core::dot(ex, ey)) <= 1e-9 * sx * sy;
+    }
+    void push_points(const std::vector<core::Vec2>& points, const std::vector<double>& bulges, bool closed) {
+        lua_createtable(L_, static_cast<int>(points.size()), 0);
+        for (std::size_t i = 0; i < points.size(); ++i) {
+            push_point(L_, points[i]);
+            lua_rawseti(L_, -2, static_cast<lua_Integer>(i + 1));
+        }
+        lua_setfield(L_, -2, "points");
+        lua_createtable(L_, static_cast<int>(points.size()), 0);
+        for (std::size_t i = 0; i < points.size(); ++i) {
+            lua_pushnumber(L_, i < bulges.size() ? bulges[i] : 0.0);
+            lua_rawseti(L_, -2, static_cast<lua_Integer>(i + 1));
+        }
+        lua_setfield(L_, -2, "bulges");
+        lua_pushboolean(L_, closed ? 1 : 0);
+        lua_setfield(L_, -2, "closed");
+    }
+    void polyline(const core::BlockPolyline& pl, const Inherited& from, const core::BlockDef& def, const core::Mat3& xform) {
+        const Inherited me = member(pl.props, from);
+        const core::Vec2 ex = xform.transform_vector({1.0, 0.0});
+        const core::Vec2 ey = xform.transform_vector({0.0, 1.0});
+        const bool same = even(ex, ey);
+        const bool mirrored = ex.x * ey.y - ex.y * ey.x < 0.0;
+        std::vector<core::Vec2> points;
+        std::vector<double> bulges;
+        const std::size_t count = pl.verts.size();
+        for (std::size_t i = 0; i < count; ++i) {
+            const double bulge = i < pl.bulges.size() ? pl.bulges[i] : 0.0;
+            const bool last = i + 1 == count;
+            points.push_back(xform.transform_point(pl.verts[i]));
+            if (same || bulge == 0.0 || (last && !pl.closed)) {
+                bulges.push_back(mirrored && bulge != 0.0 ? -bulge : bulge);
+                continue;
+            }
+            // Under a scale that is not the same both ways an arc is not an arc: its points go in instead.
+            bulges.push_back(0.0);
+            const core::BulgeArc arc = core::arc_from_bulge(pl.verts[i], pl.verts[last ? 0 : i + 1], bulge);
+            const int steps = std::clamp(static_cast<int>(std::ceil(std::abs(arc.sweep) / 0.1)), 2, 360);
+            for (int k = 1; k < steps; ++k) {
+                const double a = arc.a0 + arc.sweep * k / steps;
+                points.push_back(xform.transform_point({arc.center.x + arc.radius * std::cos(a), arc.center.y + arc.radius * std::sin(a)}));
+                bulges.push_back(0.0);
+            }
+        }
+        begin(me, def);
+        push_points(points, bulges, pl.closed);
+        end("polyline");
+    }
+    void text(const Inherited& me, const core::BlockDef& def, const core::Mat3& xform, core::Vec2 at, double height, double rotation,
+              const std::string& content, const std::string& tag, const char* align, bool hidden) {
+        begin(me, def);
+        set_point(L_, "position", xform.transform_point(at));
+        set_number(L_, "height", height * core::length(xform.transform_vector({0.0, 1.0})));
+        const core::Vec2 along = xform.transform_vector({std::cos(rotation), std::sin(rotation)});
+        set_number(L_, "angle", std::atan2(along.y, along.x));
+        set_text(L_, "align", align);
+        set_text(L_, "text", content);
+        if (!tag.empty()) {
+            set_text(L_, "tag", tag);
+            lua_pushboolean(L_, hidden ? 1 : 0);
+            lua_setfield(L_, -2, "hidden");
+        }
+        end("text");
+    }
+
+    lua_State* L_;
+    const core::GeometryStore& s_;
+    lua_Integer n_ = 0;
+};
+
+/// What a block reference holds, with its own place, size, angle and mirror applied.
+int host_contents(lua_State* L) {
+    const core::InsertData* in = reference_at(L);
+    const core::GeometryStore& s = doc_at(L, 1)->store;
+    const core::BlockDef* def = s.block(in->block);
+    if (def == nullptr) {
+        return luaL_error(L, "the block of the reference is not there");
+    }
+    const core::Layer* layer = s.layer(in->props.layer);
+    const Inherited top{core::resolve(in->props, layer != nullptr ? *layer : core::Layer{}), in->props.layer};
+    const std::vector<std::string> values = s.insert_attribs(*in);
+    lua_newtable(L);
+    Contents(L, s).walk(*def, core::clip::placement(in->pos, in->scale_x, in->scale_y, in->rotation, def->base), &values, top, 0);
     return 1;
 }
 
@@ -1802,7 +2053,7 @@ constexpr luaL_Reg kHost[] = {
     {"echo", host_echo}, {"open", host_open}, {"place", host_place}, {"ask", host_ask}, {"text_width", host_text_width}, {"today", host_today},
     {"current", host_current}, {"erase", host_erase}, {"references", host_references}, {"attributes", host_attributes},
     {"reference", host_reference}, {"block_counts", host_block_counts}, {"block_name", host_block_name}, {"space", host_space}, {"add_attribute", host_add_attribute},
-    {"geometry", host_geometry}, {"nearest", host_nearest}, {"add_hatch", host_add_hatch}, {"add_dimension", host_add_dimension}, {"add_angular", host_add_angular},
+    {"geometry", host_geometry}, {"contents", host_contents}, {"nearest", host_nearest}, {"add_hatch", host_add_hatch}, {"add_dimension", host_add_dimension}, {"add_angular", host_add_angular},
     {"set_dimension", host_set_dimension}, {"set_lineweight", host_set_lineweight}, {"lineweight", host_lineweight},
     {"add_text", host_add_text}, {"add_xline", host_add_xline}, {"add_ordinate", host_add_ordinate}, {"add_hatch_at", host_add_hatch_at}, {"set_layer_options", host_set_layer}, {"layers", host_layers}, {"area_at", host_area_at}, {"annotation", host_annotation},
     {"units", host_units}, {"dimension_style", host_dimension_style}, {"set_reference", host_set_reference},

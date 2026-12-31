@@ -117,6 +117,10 @@ end
 
 --- All of a block reference's attributes: their values by their tags.
 function change:attributes() return host.attributes(self.drawing.doc, self.id) end
+--- What a block reference holds: a list of objects, each with layer, color (0xRRGGBB), linetype, lineweight (mm),
+--- block (the name of the block it is in) and geometry, in the coordinates of the drawing, as the reference places,
+--- scales, turns and mirrors it. Blocks inside it are resolved, attributes are texts with a tag, a hatch has loops.
+function change:contents() return host.contents(self.drawing.doc, self.id) end
 
 function Entity.__index(e, key)
     if key == "bounds" then return function(s) return reads.bounds(s) end end
