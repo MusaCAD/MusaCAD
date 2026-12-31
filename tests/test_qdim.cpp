@@ -4,6 +4,7 @@
 // QDIM (#60): dimensions for selected geometry at once -- Continuous, Staggered,
 // Baseline, Ordinate, Radius and Diameter.
 
+#include "test_dump.hpp"
 #include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
@@ -45,19 +46,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
     return false;
 }
 
-io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = test_temp::dir() / name;
-    // Wait for THIS save: the status alone can be a stale "Saved" from the dump before,
-    // when the command in between (an undo, say) reported nothing.
-    engine.consume_snapshot();
-    const std::uint64_t before = engine.snapshot().document_version;
-    engine.submit(SaveDocumentCommand{p.string(), false});
-    REQUIRE(wait_until(engine, [before](const auto& s) { return s.document_version > before; }));
-    io::Document doc;
-    REQUIRE(io::load_native(p.string(), doc).ok);
-    std::filesystem::remove(p);
-    return doc;
-}
+using test_dump::dump;
 
 /// What a saved dimension measures, as the dimension itself works it out.
 double measured(const io::DocDim& d) {

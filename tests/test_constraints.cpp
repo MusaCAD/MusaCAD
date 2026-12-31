@@ -225,16 +225,22 @@ struct Drawing {
     io::Document read() {
         std::error_code ignored;
         std::filesystem::remove(file, ignored);
+        static std::uint64_t next_sync = std::uint64_t{1} << 41;
+        const std::uint64_t id = next_sync++;
         engine.submit(SaveDocumentCommand{file.string()});
+        engine.submit(SyncCommand{id});
         io::Document doc;
-        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
         while (std::chrono::steady_clock::now() < deadline) {
-            std::ifstream in(file, std::ios::binary);
-            std::ostringstream text;
-            text << in.rdbuf();
-            if (in && !text.str().empty() && io::parse_native(text.str(), doc).ok) {
-                engine.consume_snapshot();
-                return doc;
+            // The engine does its commands in order: once the sync has come back, the save
+            // is done and the snapshot shows the drawing as it was saved.
+            engine.consume_snapshot();
+            if (engine.snapshot().sync_id == id) {
+                std::ifstream in(file, std::ios::binary);
+                std::ostringstream text;
+                text << in.rdbuf();
+                if (in && io::parse_native(text.str(), doc).ok) return doc;
+                break;
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         }

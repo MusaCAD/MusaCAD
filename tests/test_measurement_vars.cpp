@@ -7,6 +7,7 @@
 // and seTtings with the ordinate origin, JOIN of splines and of ends that meet, PEDIT's
 // Jointype (#41, #68, #81, #65, #49, #60, #52).
 
+#include "test_dump.hpp"
 #include "test_temp.hpp"
 #include <algorithm>
 #include <chrono>
@@ -52,17 +53,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
     return false;
 }
 
-io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = test_temp::dir() / name;
-    engine.consume_snapshot();
-    const std::uint64_t before = engine.snapshot().document_version;
-    engine.submit(SaveDocumentCommand{p.string(), false});
-    REQUIRE(wait_until(engine, [before](const auto& s) { return s.document_version > before; }));
-    io::Document doc;
-    REQUIRE(io::load_native(p.string(), doc).ok);
-    std::filesystem::remove(p);
-    return doc;
-}
+using test_dump::dump;
 
 struct Out : CommandOutput {
     std::vector<std::string> lines;

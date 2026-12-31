@@ -6,6 +6,7 @@
 // a polyline's arc end, parallel lines filleted with a half circle -- and TRIM / EXTEND's
 // hover preview of the part that would go or be added.
 
+#include "test_dump.hpp"
 #include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
@@ -46,19 +47,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 
 /// The engine's drawing saved and read back: how a test sees what it made.
-io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = test_temp::dir() / name;
-    { // wait for this save itself, not a "Saved" left by an earlier one
-        engine.consume_snapshot();
-        const std::uint64_t saved_before = engine.snapshot().document_version;
-        engine.submit(SaveDocumentCommand{p.string(), false});
-        REQUIRE(wait_until(engine, [saved_before](const auto& s) { return s.document_version > saved_before; }));
-    }
-    io::Document doc;
-    REQUIRE(io::load_native(p.string(), doc).ok);
-    std::filesystem::remove(p);
-    return doc;
-}
+using test_dump::dump;
 
 bool has_line(const io::Document& doc, Vec2 a, Vec2 b, double eps = 1e-6) {
     const auto eq = [&](Vec2 p, Vec2 q) { return std::abs(p.x - q.x) < eps && std::abs(p.y - q.y) < eps; };
