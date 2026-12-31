@@ -35,6 +35,8 @@
     {"name": "DEMOANNOT", "description": "Reads where it draws."},
     {"name": "DEMOROUND", "description": "Draws radius, diameter and angular dimensions."},
     {"name": "DEMOROUNDSET", "description": "Changes the text of the dimensions."},
+    {"name": "DEMOPARTS", "description": "Draws a block with parts."},
+    {"name": "DEMOCONTENTS", "description": "Reads what blocks hold."},
     {"name": "DEMOAREA", "description": "Reads the area round a point."},
     {"name": "DEMOHATCHLOOPS", "description": "Reads the loops of the hatches."},
     {"name": "DEMOPICK", "description": "Takes several objects."},

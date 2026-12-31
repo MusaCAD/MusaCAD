@@ -100,7 +100,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 35);
+    CHECK(m.commands.size() == 37);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 2);
@@ -662,7 +662,7 @@ TEST_CASE("A script reads the area round a point and the loops of a hatch", "[mo
     CHECK(none.out.said("\"read\""));
 
     p.type({"DEMOHATCHAT", "10,10", "DEMOHATCHLOOPS"});
-    CHECK(p.out.said("hatch other ANSI31 2 loops 2 first 4"));
+    CHECK(p.out.said("hatch ANSI31 2 loops 2 first 4"));
 }
 
 TEST_CASE("A module makes layers with a linetype, a lineweight, No plot and a description", "[modules]") {
@@ -772,6 +772,29 @@ TEST_CASE("A script draws, reads and changes radius, diameter and angular dimens
     Program drawn({true, false, false}); // drawing them needs no more than draw
     drawn.type({"DEMOROUND"});
     CHECK(drawn.now().dimensions().live_count() == 4);
+}
+
+TEST_CASE("A block reference gives what it holds, placed as the reference places it", "[modules]") {
+    Program p;
+    p.type({"DEMOPARTS", "DEMOCONTENTS"});
+    // The first plate: at 100,50, twice the size, turned a quarter. A line in the layer PARTS is dashed green.
+    CHECK(p.out.said("part1 line PARTS 00FF00 Dashed PPLATE [100,50 to 100,70]"));
+    // A circle on layer 0 takes the layer and colour of the reference (red, set on it), radius 4.
+    CHECK(p.out.said("part1 circle SHEET FF0000 Continuous PPLATE [90,60 r4 ]"));
+    CHECK(p.out.said("part1 arc SHEET FF0000 Continuous PPLATE [100,50 r8 1.5708 3.1416]"));
+    CHECK(p.out.said("part1 text SHEET FF0000 Continuous PPLATE [98,52 h2 a1.5708 HELLO]"));
+    CHECK(p.out.said("part1 text SHEET FF0000 Continuous PPLATE [106,50 h2 a1.5708 7]")); // the attribute: its value
+    // The block inside, resolved: its line from 10,0 to 11,0 of the plate.
+    CHECK(p.out.said("part1 line SHEET FF0000 Continuous PBOLT [100,70 to 100,72]"));
+    CHECK(p.out.said("part1 polyline SHEET FF0000 Continuous PPLATE [3 points false 0.0 1.0 0.0]"));
+    CHECK(p.out.said("part1 hatch SHEET FF0000 Continuous PPLATE [1 loops of 4 ANSI31 4 1.5708]"));
+    // The second, mirrored over its x axis: the arc runs counter-clockwise still, and the bulge turns.
+    CHECK(p.out.said("part2 arc SHEET 0000FF Continuous PPLATE [100,50 r4 -1.5708 "));
+    CHECK(p.out.said("part2 polyline SHEET 0000FF Continuous PPLATE [3 points false 0.0 -1.0 0.0]"));
+    CHECK(p.out.said("part2 line SHEET 0000FF Continuous PBOLT [110,50 to 111,50]"));
+    Program none({true, false, false});
+    none.type({"DEMOCONTENTS"});
+    CHECK(none.out.said("\"read\"")); // it looks at the open drawing
 }
 
 TEST_CASE("A script takes several objects with a window, a crossing or the selection", "[modules]") {

@@ -125,7 +125,7 @@ Each of these waits for the user. Esc ends the command. Enter alone gives the de
 | `ask.live_form(title, fields, draw)` | The same, with fields that depend on their values |
 
 The kinds, for `ask.object`, `ask.objects` and `d:nearest`, are `point`, `line`, `circle`, `arc`, `ellipse`,
-`polyline`, `text`, `dimension`, `block` (also written `insert`), `xline`, `ray` and `other`.
+`polyline`, `text`, `dimension`, `block` (also written `insert`), `xline`, `ray`, `hatch` and `other`.
 
 A form's field is `{key = "width", label = "Width", type = "number", default = 40}`. The type is
 `text`, `number`, `choice` (with `choices = {...}`) or `check`. In a script the fields are asked for
@@ -195,12 +195,22 @@ made of (below), and `bounds()`, `move(dx, dy)`, `rotate(angle, about)`,
 `block`, the name of its block, and `attributes()`, a table of all its values by tag.
 
 `geometry` has `kind`: `point`, `line`, `circle`, `arc`, `ellipse`, `polyline`, `text`, `dimension`,
-`block`, `xline`, `ray` or `other`, and what that kind has: `a` and `b` for a line; `center` and `radius`,
+`block`, `xline`, `ray`, `hatch` or `other`, and what that kind has: `a` and `b` for a line; `center` and `radius`,
 and `from` and `to` for an arc; `points`, `bulges` and `closed` for a polyline; `position`, `height`,
 `angle` and `align` for a text; `base`, `direction` (a unit vector) and `angle` for a construction line
 or a ray; for a dimension its `type`, `a`, `b`, `line`, `measurement`, `text`, `prefix`, `suffix`,
 `tolerance`, `upper` and `lower`. In a radius or a diameter dimension `a` is the centre, and it has `center` and `radius` (of the arc). In an angular dimension `a` is the vertex, `b` is on its first ray and `line` on its second (the dimension runs counter-clockwise from the first to the second), and it has `vertex` and `arc_radius`. The `measurement` of an angular dimension is in degrees. In an ordinate dimension `a` is the feature and `b` the end of the
-leader, and it has `axis` (`x` or `y`) and `origin` too. A construction line has no `bounds()`. A hatch is still `other`, and has `pattern`, `scale`, `angle` and `loops`: its boundary, a list of loops that are lists of points, the outer loop first and then the islands. Its arcs are chords as the hatch keeps them.
+leader, and it has `axis` (`x` or `y`) and `origin` too. A construction line has no `bounds()`. A hatch is `hatch` (a wipeout is `other`), and has `pattern`, `scale`, `angle` and `loops`: its boundary, a list of loops that are lists of points, the outer loop first and then the islands. Its arcs are chords as the hatch keeps them.
+
+A block reference has `contents()` too, to read what it holds: a list of objects, each with `layer`,
+`color` (0xRRGGBB), `linetype`, `lineweight` (in mm), `block` (the name of the block it is in) and `geometry`,
+which is made as above and is in the coordinates of the drawing: the reference's place, size, angle and mirror
+are applied. `layer`, `color`, `linetype` and `lineweight` are what the reference shows: an object on layer 0
+or ByBlock takes the reference's. Blocks inside it are opened, so a part list can be made from the lines
+and circles. An attribute is a `text` with its `tag`, its value as `text` and `hidden`; a hatch is `hatch` with
+its `loops`, `pattern`, `scale` and `angle`. A circle or an arc under a scale that differs along x and y is a
+`polyline` through its points. Clipping of a nested reference (XCLIP) is not applied. A reference gives at most 20,000
+objects. The list is a copy: it cannot change the drawing.
 
 `cad.text_width(text, height)` is the length of a text, `cad.today()` today's date as `2026-12-31`,
 and `cad.echo(text)` and `print` write a line in the command line.
