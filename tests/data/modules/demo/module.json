@@ -9,6 +9,7 @@
     {"name": "DEMOPLATE", "alias": "DPL", "description": "Draws a plate with a hole."},
     {"name": "DEMOASK", "description": "Asks one of everything."},
     {"name": "DEMOFORM", "description": "Asks in a form."},
+    {"name": "DEMOPICKFORM", "description": "Asks for a point, then a form."},
     {"name": "DEMOLIVE", "label": "Live Form", "description": "Asks in a form whose fields change."},
     {"name": "DEMOTAG", "description": "A tag with the next free number."},
     {"name": "DEMOTAGS", "description": "Lists the tags and takes them out."},

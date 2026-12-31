@@ -2420,6 +2420,7 @@ private:
             go_on(ctx, std::move(a));
             return;
         }
+        ctx.set_prompt(r.prompt + ": "); // the prompt of the step before is over
         command::Form form{r.prompt, r.fields, {}, {}};
         if (r.draw != LUA_NOREF) {
             form.preview = [this](const std::vector<command::FormField>& v) { return module_->draw(run_.request.draw, v); };

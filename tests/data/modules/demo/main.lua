@@ -29,6 +29,14 @@ function commands.DEMOFORM()
     print(string.format("%g %s %s %s", v.width, v.note, v.hole, v.red))
 end
 
+function commands.DEMOPICKFORM()
+    local at = ask.point("Select the next dimension")
+    if not at then return end
+    local v = ask.form("Dimension text", {{key = "text", label = "Text", default = "<>"}})
+    if not v then print("cancelled") return end
+    print("text " .. v.text)
+end
+
 function commands.DEMOLIVE()
     local function fields(values, key)
         local list = {{key = "shape", label = "Shape", type = "choice", choices = {"Round", "Square"}, default = values.shape or "Round", remakes = true}}
