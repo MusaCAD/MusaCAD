@@ -5,6 +5,7 @@
 // def points (plus the one extra datum each type needs), the geometry comes from the
 // single compute_dim_geometry, and the extra datum survives the native format and DXF.
 
+#include "test_dump.hpp"
 #include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
@@ -67,19 +68,7 @@ struct ProcHarness {
 };
 // Saves the engine's drawing and reads it back: the one way a test can inspect the
 // dimension the engine created, and an end-to-end check of the aux datum in v23.
-io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = test_temp::dir() / name;
-    { // wait for this save itself, not a "Saved" left by an earlier one
-        engine.consume_snapshot();
-        const std::uint64_t saved_before = engine.snapshot().document_version;
-        engine.submit(SaveDocumentCommand{p.string(), false});
-        REQUIRE(wait_until(engine, [saved_before](const auto& s) { return s.document_version > saved_before; }));
-    }
-    io::Document doc;
-    REQUIRE(io::load_native(p.string(), doc).ok);
-    std::filesystem::remove(p);
-    return doc;
-}
+using test_dump::dump;
 } // namespace
 
 TEST_CASE("#28 dim types: measured values and geometry for ordinate, jogged and arc length") {

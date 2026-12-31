@@ -4,6 +4,7 @@
 // HATCH (#41): the nine gradient shapes -- their names, how they draw and their DXF form --
 // and HATCHEDIT's Style, Draw order, Associative and Transparency.
 
+#include "test_dump.hpp"
 #include "test_temp.hpp"
 #include <chrono>
 #include <cmath>
@@ -47,18 +48,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
     return false;
 }
 
-io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = test_temp::dir() / name;
-    std::filesystem::remove(p);
-    engine.consume_snapshot();
-    const std::uint64_t before = engine.snapshot().document_version;
-    engine.submit(SaveDocumentCommand{p.string(), false});
-    REQUIRE(wait_until(engine, [&](const auto& s) { return s.document_version > before && !s.dirty; }));
-    io::Document doc;
-    REQUIRE(io::load_native(p.string(), doc).ok);
-    std::filesystem::remove(p);
-    return doc;
-}
+using test_dump::dump;
 
 struct Out : CommandOutput {
     std::vector<std::string> lines;

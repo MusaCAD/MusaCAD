@@ -4,6 +4,7 @@
 // PEDIT's vertex editor (#52): the X on the current vertex, Next and Previous, Insert,
 // Move, Straighten and Break between two vertices.
 
+#include "test_dump.hpp"
 #include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
@@ -36,17 +37,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
     return false;
 }
 
-io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = test_temp::dir() / name;
-    engine.consume_snapshot();
-    const std::uint64_t before = engine.snapshot().document_version;
-    engine.submit(SaveDocumentCommand{p.string(), false});
-    REQUIRE(wait_until(engine, [before](const auto& s) { return s.document_version > before; }));
-    io::Document doc;
-    REQUIRE(io::load_native(p.string(), doc).ok);
-    std::filesystem::remove(p);
-    return doc;
-}
+using test_dump::dump;
 
 PeditCommand vop(std::uint8_t op, std::uint64_t group, Vec2 p1 = {}, Vec2 p2 = {}) {
     return PeditCommand{{5, 0}, 0.5, op, p1, p2, group};

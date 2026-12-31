@@ -5,6 +5,7 @@
 // layers after it: the objects in the drawing, the objects inside block definitions, and
 // what the undo history would bring back. A layer used only inside a block is in use.
 
+#include "test_dump.hpp"
 #include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
@@ -35,19 +36,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
     return false;
 }
 
-io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = test_temp::dir() / name;
-    // Wait for THIS save: the status alone can be a stale "Saved" from the dump before,
-    // when the command in between (an undo, say) reported nothing.
-    engine.consume_snapshot();
-    const std::uint64_t before = engine.snapshot().document_version;
-    engine.submit(SaveDocumentCommand{p.string(), false});
-    REQUIRE(wait_until(engine, [before](const auto& s) { return s.document_version > before; }));
-    io::Document doc;
-    REQUIRE(io::load_native(p.string(), doc).ok);
-    std::filesystem::remove(p);
-    return doc;
-}
+using test_dump::dump;
 
 void add_layer(GeometryEngine& e, const char* name) {
     Layer l;

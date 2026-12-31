@@ -5,6 +5,7 @@
 // DIMCONTINUE / DIMBASELINE Select / Undo / Offset with angular and ordinate chains, and
 // DIM with its options (aliGn, Distribute, Layer).
 
+#include "test_dump.hpp"
 #include "test_temp.hpp"
 #include <chrono>
 #include <cstdint>
@@ -47,19 +48,7 @@ bool wait_until(GeometryEngine& e, Pred pred) {
 }
 
 /// The engine's drawing saved and read back: how a test sees the dimensions it made.
-io::Document dump(GeometryEngine& engine, const char* name) {
-    const std::filesystem::path p = test_temp::dir() / name;
-    { // wait for this save itself, not a "Saved" left by an earlier one
-        engine.consume_snapshot();
-        const std::uint64_t saved_before = engine.snapshot().document_version;
-        engine.submit(SaveDocumentCommand{p.string(), false});
-        REQUIRE(wait_until(engine, [saved_before](const auto& s) { return s.document_version > saved_before; }));
-    }
-    io::Document doc;
-    REQUIRE(io::load_native(p.string(), doc).ok);
-    std::filesystem::remove(p);
-    return doc;
-}
+using test_dump::dump;
 
 AddDimensionCommand linear_dim(Vec2 a, Vec2 b, Vec2 at, std::uint64_t group) {
     AddDimensionCommand d;
