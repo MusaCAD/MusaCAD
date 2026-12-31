@@ -202,7 +202,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   parts that are blocks. Text and attribute values in a block leave a box in the hatch, as text
   does in AutoCAD. Objects on a layer that is off or frozen are left out, in blocks and outside.
   A hatch is not associative with objects inside blocks, as in AutoCAD. A pick left of an island
-  no longer says "Valid hatch boundary not found." (#300).
+  no longer says "Valid hatch boundary not found." (#300). Modules' `d:hatch_at` and `d:area_at` find
+  their areas the same way, so the lines inside block references now end an area there too.
 
 ## 0.12.0 - 2026-12-27
 
