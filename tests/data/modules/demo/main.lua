@@ -354,6 +354,10 @@ function commands.DEMOCONTENTS()
     end
 end
 
+function commands.DEMOGLYPH()
+    print(string.format("glyphs %s %s %s", tostring(cad.can_draw("Bolt M6 x 10")), tostring(cad.can_draw("\u{4E2D}")), tostring(cad.can_draw(""))))
+end
+
 function commands.DEMOPICK()
     local list = ask.objects("Select blocks and circles", {"block", "circle"})
     if not list then print("none") return end

@@ -212,7 +212,7 @@ its `loops`, `pattern`, `scale` and `angle`. A circle or an arc under a scale th
 `polyline` through its points. Clipping of a nested reference (XCLIP) is not applied. A reference gives at most 20,000
 objects. The list is a copy: it cannot change the drawing.
 
-`cad.text_width(text, height)` is the length of a text, `cad.today()` today's date as `2026-12-31`,
+`cad.can_draw(text)` is true when every character of the text has a glyph in the font of the current text style (the stroke font's, or the TrueType font's; without a font engine, as in `--script`, a TrueType style counts as having every glyph), and needs `read`. `cad.text_width(text, height)` is the length of a text, `cad.today()` today's date as `2026-12-31`,
 and `cad.echo(text)` and `print` write a line in the command line.
 
 A drawing keeps one block of each name. When a block of the same name is there already, the one in

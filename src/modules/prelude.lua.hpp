@@ -444,6 +444,8 @@ function ask.form(title, fields, draw) return form(title, fields, draw) end
 function ask.live_form(title, fields, draw) return form(title, fields({}), draw, fields) end
 --- How long a text is when drawn at a height.
 function cad.text_width(text, height) return host.text_width(tostring(text), height) end
+--- True when every character of the text has a glyph in the font of the current text style of the open drawing.
+function cad.can_draw(text) return host.can_draw(tostring(text)) end
 
 return cad, ask
 )lua";

@@ -30,6 +30,7 @@
 #include "musacad/core/block_resolve.hpp"
 #include "musacad/core/dimension.hpp"
 #include "musacad/core/dynamic_block.hpp"
+#include "musacad/core/font_engine.hpp"
 #include "musacad/core/geometry_engine.hpp"
 #include "musacad/core/grips.hpp"
 #include "musacad/core/insert_clip.hpp"
@@ -1697,6 +1698,50 @@ int host_area_at(lua_State* L) {
     return 1;
 }
 
+/// Whether every character of a text has a glyph in the font of the current text style of the open drawing.
+int host_can_draw(lua_State* L) {
+    must_declare(L, Module::of(L).info().can.read, "read"); // it looks at the open drawing's text style
+    const std::string_view text = luaL_checkstring(L, 1);
+    const std::shared_ptr<const core::GeometryStore> copy = open_copy(L, run_of(L));
+    const core::GeometryStore& s = *copy;
+    const std::uint16_t style = s.current_text_style();
+    const std::string font = style < s.text_styles().size() ? s.text_styles()[style].font : std::string();
+    const core::IFontEngine* engine = s.font_engine();
+    std::string upper = font;
+    std::transform(upper.begin(), upper.end(), upper.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    // The stroke font draws a style with no font, Standard and the shape files; with a font engine it draws what is no outline font.
+    const bool stroke = engine != nullptr ? !engine->is_outline_font(font)
+                                          : (upper.empty() || upper == "STANDARD" || (upper.size() > 4 && upper.ends_with(".SHX")));
+    for (std::size_t i = 0; i < text.size();) { // UTF-8
+        const auto lead = static_cast<unsigned char>(text[i]);
+        const std::size_t len = lead < 0x80 ? 1 : lead >= 0xF0 ? 4 : lead >= 0xE0 ? 3 : 2;
+        char32_t cp = len == 1 ? lead : static_cast<char32_t>(lead & (0xFFu >> (len + 1)));
+        for (std::size_t k = 1; k < len && i + k < text.size(); ++k) {
+            cp = (cp << 6) | (static_cast<unsigned char>(text[i + k]) & 0x3Fu);
+        }
+        std::string one(text.substr(i, len));
+        i += len;
+        if (cp == U' ' || cp == U'\t') {
+            continue;
+        }
+        if (stroke) {
+            if (!core::text::has_glyph(cp)) {
+                lua_pushboolean(L, 0);
+                return 1;
+            }
+        } else if (engine != nullptr) { // an outline font that draws nothing for it does not have it
+            std::vector<core::Vec2> drawn;
+            engine->glyph_fills(font, one, {0.0, 0.0}, 1.0, 0.0, drawn);
+            if (drawn.empty()) {
+                lua_pushboolean(L, 0);
+                return 1;
+            }
+        }
+    }
+    lua_pushboolean(L, 1);
+    return 1;
+}
+
 /// How the drawing measures: its units.
 int host_units(lua_State* L) {
     const core::DrawingUnits& u = doc_at(L, 1)->store.units();
@@ -2050,7 +2095,7 @@ int host_ask(lua_State* L) {
 }
 
 constexpr luaL_Reg kHost[] = {
-    {"echo", host_echo}, {"open", host_open}, {"place", host_place}, {"ask", host_ask}, {"text_width", host_text_width}, {"today", host_today},
+    {"echo", host_echo}, {"open", host_open}, {"place", host_place}, {"ask", host_ask}, {"text_width", host_text_width}, {"can_draw", host_can_draw}, {"today", host_today},
     {"current", host_current}, {"erase", host_erase}, {"references", host_references}, {"attributes", host_attributes},
     {"reference", host_reference}, {"block_counts", host_block_counts}, {"block_name", host_block_name}, {"space", host_space}, {"add_attribute", host_add_attribute},
     {"geometry", host_geometry}, {"contents", host_contents}, {"nearest", host_nearest}, {"add_hatch", host_add_hatch}, {"add_dimension", host_add_dimension}, {"add_angular", host_add_angular},

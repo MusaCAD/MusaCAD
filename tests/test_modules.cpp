@@ -100,7 +100,7 @@ TEST_CASE("A module is read from its module.json", "[modules]") {
     REQUIRE(found.size() == 1);
     const modules::ModuleInfo& m = found[0];
     CHECK(m.id == "demo");
-    CHECK(m.commands.size() == 37);
+    CHECK(m.commands.size() == 38);
     CHECK(m.commands[0].name == "DEMOPLATE");
     CHECK(m.commands[0].alias == "DPL");
     REQUIRE(m.panels.size() == 2);
@@ -795,6 +795,15 @@ TEST_CASE("A block reference gives what it holds, placed as the reference places
     Program none({true, false, false});
     none.type({"DEMOCONTENTS"});
     CHECK(none.out.said("\"read\"")); // it looks at the open drawing
+}
+
+TEST_CASE("A script asks whether its text can be drawn in the font of the text style", "[modules]") {
+    Program p;
+    p.type({"DEMOGLYPH"});
+    CHECK(p.out.said("glyphs true false true")); // the stroke font has no Chinese character
+    Program none({true, false, false});
+    none.type({"DEMOGLYPH"});
+    CHECK(none.out.said("\"read\""));
 }
 
 TEST_CASE("A script takes several objects with a window, a crossing or the selection", "[modules]") {
