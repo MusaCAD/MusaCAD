@@ -23,6 +23,7 @@ add_library(musacad_render STATIC
     grid.cpp
     frame_stats.cpp
     dyn_layout.cpp
+    prompt_tip.cpp
     stroke_font.cpp
     viewport_renderer.cpp
     gl_backend.cpp
