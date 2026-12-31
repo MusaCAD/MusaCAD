@@ -14,12 +14,12 @@ namespace musacad::command {
 
 /// One value of a form.
 struct FormField {
-    enum class Kind : std::uint8_t { Text, Number, Choice, Check };
+    enum class Kind : std::uint8_t { Text, Number, Choice, Check, Combo }; ///< Combo: a list that can be typed into
     Kind kind = Kind::Text;
     std::string key;
     std::string label;
     std::vector<std::string> choices;
-    std::string text; ///< Text, and the choice made
+    std::string text; ///< Text, the choice made, or what a Combo holds
     double number = 0.0;
     bool checked = false;
     bool remakes = false; ///< another value of it can change the other fields: Form::remake

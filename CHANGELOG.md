@@ -67,6 +67,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   They can read what a block reference holds, placed as it places it, nested blocks, attributes and
   hatches included.
   They can ask whether a text can be drawn in the font of the current text style.
+  A form can have a combo field: a list that can be typed into as well.
 
 ### Changed
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the

@@ -38,6 +38,7 @@
     {"name": "DEMOPARTS", "description": "Draws a block with parts."},
     {"name": "DEMOCONTENTS", "description": "Reads what blocks hold."},
     {"name": "DEMOGLYPH", "description": "Asks if text can be drawn."},
+    {"name": "DEMOCOMBO", "description": "Asks with combo fields."},
     {"name": "DEMOAREA", "description": "Reads the area round a point."},
     {"name": "DEMOHATCHLOOPS", "description": "Reads the loops of the hatches."},
     {"name": "DEMOPICK", "description": "Takes several objects."},

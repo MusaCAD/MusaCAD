@@ -358,6 +358,15 @@ function commands.DEMOGLYPH()
     print(string.format("glyphs %s %s %s", tostring(cad.can_draw("Bolt M6 x 10")), tostring(cad.can_draw("\u{4E2D}")), tostring(cad.can_draw(""))))
 end
 
+function commands.DEMOCOMBO()
+    local v = ask.form("Part", {
+        {key = "material", label = "Material", type = "combo", choices = {"Steel", "Brass"}, default = "Steel"},
+        {key = "note", label = "Note", type = "combo"},
+    })
+    if not v then print("cancelled") return end
+    print("combo [" .. v.material .. "] [" .. v.note .. "]")
+end
+
 function commands.DEMOPICK()
     local list = ask.objects("Select blocks and circles", {"block", "circle"})
     if not list then print("none") return end
