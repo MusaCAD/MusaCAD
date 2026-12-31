@@ -2422,7 +2422,7 @@ std::uint64_t handle_key(EntityHandle h) {
 /// grip) of an edited one and not of the other -- a line's end where another line merely
 /// passes goes; a corner two lines share, only one of them edited, stays.
 bool point_follows(const GeometryStore& store, const SpatialGrid& grid, const NativeKernel2D& kernel, Vec2 p,
-                   std::uint8_t space, const std::unordered_set<std::uint64_t>& in_edit) {
+                   std::uint8_t space, const std::unordered_set<std::uint64_t>& in_edit, bool blocks = true) {
     const double tol = assoc_tol(p);
     std::vector<EntityHandle> cand;
     grid.query({p.x - tol, p.y - tol}, {p.x + tol, p.y + tol}, cand);
@@ -2432,7 +2432,7 @@ bool point_follows(const GeometryStore& store, const SpatialGrid& grid, const Na
     bool n = false;
     bool ng = false;
     for (const EntityHandle c : cand) {
-        if (!assoc_target(c.kind) || !store.is_valid(c)) {
+        if (!assoc_target(c.kind) || !store.is_valid(c) || (!blocks && c.kind == EntityKind::Insert)) {
             continue;
         }
         const EntityProps* cp = store.props(c);
@@ -2462,7 +2462,8 @@ bool point_follows(const GeometryStore& store, const SpatialGrid& grid, const Na
 
 GeometryEngine::Followers GeometryEngine::collect_followers(
     const std::function<bool(EntityHandle)>& skip, Vec2 lo, Vec2 hi,
-    const std::function<bool(Vec2, std::uint8_t)>& follows) const {
+    const std::function<bool(Vec2, std::uint8_t)>& follows,
+    const std::function<bool(Vec2, std::uint8_t)>& hatch_follows) const {
     Followers out;
     // Only points in the edited objects' extents can be on them.
     const auto in_reach = [&](Vec2 p) {
@@ -2505,7 +2506,7 @@ GeometryEngine::Followers GeometryEngine::collect_followers(
         HatchFollow f{hh, std::vector<bool>(verts.size(), false)};
         bool any = false;
         for (std::size_t k = 0; k < verts.size(); ++k) {
-            f.on[k] = in_reach(verts[k]) && follows(verts[k], hd.props.space());
+            f.on[k] = in_reach(verts[k]) && (hatch_follows ? hatch_follows : follows)(verts[k], hd.props.space());
             any = any || f.on[k];
         }
         if (any) {
@@ -2734,7 +2735,10 @@ std::vector<std::vector<EntityHandle>> objects_under(const GeometryStore& store,
             cand.clear();
             grid.query({p.x - tol, p.y - tol}, {p.x + tol, p.y + tol}, cand);
             for (const EntityHandle c : cand) {
-                if (!assoc_target(c.kind) || !store.is_valid(c) || std::find(on.begin(), on.end(), c) != on.end()) {
+                // Not what is in a block: a hatch is not associative with objects inside blocks, as in
+                // AutoCAD, so a reference is never one of its boundary objects.
+                if (!assoc_target(c.kind) || c.kind == EntityKind::Insert || !store.is_valid(c) ||
+                    std::find(on.begin(), on.end(), c) != on.end()) {
                     continue;
                 }
                 const EntityProps* cp = store.props(c);
@@ -2804,6 +2808,9 @@ GeometryEngine::Followers GeometryEngine::followers_on(const std::vector<EntityH
     return collect_followers([&](EntityHandle h) { return in_edit.count(handle_key(h)) != 0; }, lo, hi,
                              [&](Vec2 p, std::uint8_t space) {
                                  return point_follows(store_, grid_, kernel_, p, space, in_edit);
+                             },
+                             [&](Vec2 p, std::uint8_t space) {
+                                 return point_follows(store_, grid_, kernel_, p, space, in_edit, false);
                              });
 }
 
@@ -20513,6 +20520,86 @@ void GeometryEngine::apply_hatch_extras(AddHatchCommand& cmd, const HatchExtras&
     }
 }
 
+namespace {
+/// The area round `p` once the block references `placed` count too. A reference whose box meets
+/// nothing else (no other reference, none of `plain`'s edges, not the pick) can only be an island,
+/// so its outlines are taken as they are, in the drawing; the others join `plain`'s edges in
+/// the arrangement. `before` is the area found without any reference, if there was one: it
+/// stands while none of them joins. The texts' boxes go to `boxes` and the loose shapes to `loose`.
+std::optional<hatch::Area> blocks_in_area(const std::vector<PlacedBlockShape>& placed,
+                                          const std::vector<hatch::Segment>& plain, Vec2 p, double tol, double reach,
+                                          std::optional<hatch::Area> before,
+                                          std::vector<std::vector<Vec2>>& boxes,
+                                          std::vector<std::vector<Vec2>>& loose) {
+    const std::size_t n = placed.size();
+    double mean = 0.0;
+    for (const PlacedBlockShape& b : placed) {
+        mean += std::max(b.hi.x - b.lo.x, b.hi.y - b.lo.y);
+    }
+    SpatialGrid where(std::clamp(2.0 * mean / static_cast<double>(n), 1e-3, 1e9));
+    for (std::size_t i = 0; i < n; ++i) {
+        where.insert(EntityHandle{static_cast<std::uint32_t>(i), 0, EntityKind::Insert}, placed[i].lo, placed[i].hi);
+    }
+    std::vector<bool> joins(n, false);
+    std::vector<EntityHandle> hit;
+    const auto meets = [&](std::size_t i, Vec2 lo, Vec2 hi) {
+        return placed[i].hi.x >= lo.x - reach && placed[i].lo.x <= hi.x + reach && placed[i].hi.y >= lo.y - reach &&
+               placed[i].lo.y <= hi.y + reach;
+    };
+    for (std::size_t i = 0; i < n; ++i) {
+        hit.clear();
+        where.query({placed[i].lo.x - reach, placed[i].lo.y - reach}, {placed[i].hi.x + reach, placed[i].hi.y + reach}, hit);
+        for (const EntityHandle h : hit) {
+            if (h.index != i && meets(h.index, placed[i].lo, placed[i].hi)) {
+                joins[i] = true;
+                joins[h.index] = true;
+            }
+        }
+        if (meets(i, p, p)) {
+            joins[i] = true; // the pick is on its box
+        }
+    }
+    for (const hatch::Segment& s : plain) {
+        const Vec2 lo{std::min(s.a.x, s.b.x), std::min(s.a.y, s.b.y)};
+        const Vec2 hi{std::max(s.a.x, s.b.x), std::max(s.a.y, s.b.y)};
+        hit.clear();
+        where.query({lo.x - reach, lo.y - reach}, {hi.x + reach, hi.y + reach}, hit);
+        for (const EntityHandle h : hit) {
+            if (meets(h.index, lo, hi)) {
+                joins[h.index] = true;
+            }
+        }
+    }
+    std::vector<hatch::Segment> edges = plain;
+    bool any = false;
+    for (std::size_t i = 0; i < n; ++i) {
+        const PlacedBlockShape& b = placed[i];
+        for (const std::vector<Vec2>& box : b.shape->boxes) {
+            std::vector<Vec2> w;
+            for (const Vec2& v : box) {
+                w.push_back(b.world(v));
+            }
+            boxes.push_back(std::move(w));
+        }
+        if (joins[i]) {
+            any = true;
+            for (const hatch::Segment& e : b.shape->edges) {
+                edges.push_back({b.world(e.a), b.world(e.b)});
+            }
+        } else {
+            for (const std::vector<Vec2>& outline : b.shape->outlines) {
+                std::vector<Vec2> w;
+                for (const Vec2& v : outline) {
+                    w.push_back(b.world(v));
+                }
+                loose.push_back(std::move(w));
+            }
+        }
+    }
+    return any ? hatch::trace_area(edges, p, tol) : std::move(before);
+}
+} // namespace
+
 std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::boundary_loops(Vec2 p) {
     // The objects that can bound it: every one, or -HATCH's boundary set.
     std::vector<EntityHandle> pool;
@@ -20523,9 +20610,17 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::boundary_loops(Vec
             }
         }
     } else {
+        // What can be seen in the open space (the current viewport's objects): not another
+        // space, a layer that is off or frozen, or a hidden object.
         pool = all_live();
+        std::erase_if(pool, [&](EntityHandle h) {
+            const EntityProps* props = store_.props(h);
+            const Layer* layer = props != nullptr ? store_.layer(props->layer) : nullptr;
+            return layer == nullptr || !layer->on || layer->frozen || props->hidden() ||
+                   props->space() != store_.active_space();
+        });
     }
-    return hatch_boundary_in(store_, pool, p, hatch_extras_.gap_tolerance, kDefaultTessTolerance);
+    return hatch_boundary_in(store_, pool, p, hatch_extras_.gap_tolerance, kDefaultTessTolerance, &grid_, &block_boundary_);
 }
 
 std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::hatch_boundary(const GeometryStore& store, Vec2 p,
@@ -20542,13 +20637,15 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::hatch_boundary(con
 
 std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::hatch_boundary_in(const GeometryStore& store,
                                                                                const std::vector<EntityHandle>& pool, Vec2 p,
-                                                                               double gap_tolerance, double tess_tolerance) {
+                                                                               double gap_tolerance, double tess_tolerance,
+                                                                               const SpatialGrid* grid, BlockBoundaryCache* cache) {
     const NativeKernel2D kernel;
     // Gather candidate boundary edges from every curve-like entity (tessellated, so arcs +
     // bulged polylines follow their true shape), closing the loop for closed shapes.
     std::vector<hatch::Segment> segs;
     std::vector<Vec2> tess;
     std::vector<Vec2> ends; // the ends of the open ones (for the gap tolerance)
+    std::vector<EntityHandle> inserts;
     const auto gather = [&](EntityHandle h, bool closed) {
         tess.clear();
         kernel.tessellate(store, h, tess_tolerance, tess);
@@ -20582,8 +20679,11 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::hatch_boundary_in(
             gather(h, pl != nullptr && pl->closed);
             break;
         }
+        case EntityKind::Insert:
+            inserts.push_back(h); // taken below, by what is near
+            break;
         default:
-            break; // text/dim/leader/insert/hatch are not boundaries
+            break; // text/dim/leader/hatch are not boundaries
         }
     }
     // Gap tolerance: an end that meets nothing is joined to the nearest other such end within
@@ -20641,37 +20741,87 @@ std::optional<std::vector<std::vector<Vec2>>> GeometryEngine::hatch_boundary_in(
         }
     }
     const double tol = 1e-6; // endpoints closer than this are the same point
-    const std::optional<std::vector<Vec2>> outer = hatch::trace_boundary(segs, p, tol);
-    if (!outer) {
+    std::optional<hatch::Area> area = hatch::trace_area(segs, p, tol);
+    std::vector<std::vector<Vec2>> boxes; // the texts' boxes, islands too
+    std::vector<std::vector<Vec2>> shapes; // the closed shapes of blocks kept apart from the edges
+    if (!inserts.empty()) {
+        // Block references: their objects bound the area and are islands in it, as AutoCAD
+        // takes them. Only the references the area can reach are looked at: those whose box
+        // meets the area found without them (all of them while there is none yet).
+        BlockBoundaryCache local;
+        BlockBoundaryCache& blocks = cache != nullptr ? *cache : local;
+        const double reach = std::max(gap_tolerance, tol);
+        std::vector<EntityHandle> near = inserts;
+        if (area) {
+            Vec2 lo{1e300, 1e300};
+            Vec2 hi{-1e300, -1e300};
+            for (const Vec2& v : area->outer) {
+                lo = {std::min(lo.x, v.x), std::min(lo.y, v.y)};
+                hi = {std::max(hi.x, v.x), std::max(hi.y, v.y)};
+            }
+            if (grid != nullptr) {
+                std::unordered_set<std::uint64_t> in_pool;
+                for (const EntityHandle h : inserts) {
+                    in_pool.insert(handle_key(h));
+                }
+                std::vector<EntityHandle> hit;
+                grid->query({lo.x - reach, lo.y - reach}, {hi.x + reach, hi.y + reach}, hit);
+                near.clear();
+                for (const EntityHandle h : hit) {
+                    if (h.kind == EntityKind::Insert && in_pool.count(handle_key(h)) != 0) {
+                        near.push_back(h);
+                    }
+                }
+            }
+            std::erase_if(near, [&](EntityHandle h) { return store.insert(h) == nullptr; });
+            // Placed here, those the area does not reach go.
+            lo = {lo.x - reach, lo.y - reach};
+            hi = {hi.x + reach, hi.y + reach};
+            std::vector<PlacedBlockShape> placed;
+            for (const EntityHandle h : near) {
+                PlacedBlockShape one = blocks.place(store, *store.insert(h), tess_tolerance);
+                if (one.shape != nullptr && one.hi.x >= lo.x && one.lo.x <= hi.x && one.hi.y >= lo.y && one.lo.y <= hi.y) {
+                    placed.push_back(std::move(one));
+                }
+            }
+            if (!placed.empty()) {
+                area = blocks_in_area(placed, segs, p, tol, reach, std::move(area), boxes, shapes);
+            }
+        } else {
+            std::vector<PlacedBlockShape> placed;
+            for (const EntityHandle h : near) {
+                if (const InsertData* in = store.insert(h)) {
+                    PlacedBlockShape one = blocks.place(store, *in, tess_tolerance);
+                    if (one.shape != nullptr) {
+                        placed.push_back(std::move(one));
+                    }
+                }
+            }
+            if (!placed.empty()) {
+                area = blocks_in_area(placed, segs, p, tol, reach, std::nullopt, boxes, shapes);
+            }
+        }
+    }
+    if (!area) {
         return std::nullopt;
     }
     std::vector<std::vector<Vec2>> loops;
-    loops.push_back(*outer);
-    // Islands: closed polylines / circles fully inside the outer loop, NOT containing the
-    // pick (a loop containing the pick is the boundary, not a hole), become holes.
-    std::vector<Vec2> verts;
-    for (const EntityHandle h : pool) {
-        if (h.kind == EntityKind::Polyline) {
-            const PolylineData* pl = store.polyline(h);
-            if (pl == nullptr || !pl->closed) {
-                continue;
-            }
-        } else if (h.kind != EntityKind::Circle) {
-            continue;
+    loops.push_back(std::move(area->outer));
+    for (std::vector<Vec2>& island : area->islands) {
+        loops.push_back(std::move(island));
+    }
+    const std::vector<Vec2> outer = loops.front(); // a copy: `loops` grows below
+    // The block shapes that touch nothing: the outline of each, when it lies inside.
+    for (std::vector<Vec2>& shape : shapes) {
+        if (!shape.empty() && hatch::point_in_loops({outer}, shape.front()) && !hatch::point_in_loops({shape}, p)) {
+            loops.push_back(std::move(shape));
         }
-        kernel.tessellate(store, h, tess_tolerance, verts);
-        if (verts.size() < 3 || hatch::point_in_loops({verts}, p)) {
-            continue; // too small, or the pick is inside it (it's a boundary, not a hole)
-        }
-        bool all_in = true;
-        for (const Vec2& v : verts) {
-            if (!hatch::point_in_loops({*outer}, v)) {
-                all_in = false;
-                break;
-            }
-        }
-        if (all_in) {
-            loops.push_back(verts);
+    }
+    // Text is an island, with a box round it: kept when it lies inside and the pick is not on it.
+    for (std::vector<Vec2>& box : boxes) {
+        const bool inside = std::all_of(box.begin(), box.end(), [&](const Vec2& v) { return hatch::point_in_loops({outer}, v); });
+        if (inside && !hatch::point_in_loops({box}, p)) {
+            loops.push_back(std::move(box));
         }
     }
     return loops;

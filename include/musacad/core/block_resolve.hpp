@@ -58,4 +58,18 @@ void resolve_insert(const GeometryStore& store, const InsertData& ins, double to
 void resolve_block_shape(const GeometryStore& store, std::uint16_t block, double scale, double tolerance,
                          std::vector<InsertSeg>& out);
 
+/// What a hatch boundary takes of a reference: the edges of its lines, arcs, circles and
+/// polylines (nested references too, each placed as it is), and the boxes of its texts and
+/// attribute values (`texts`). Hatches, multilines and the strokes of letters are not edges.
+/// Members on a layer that is off or frozen, or hidden, are left out; so is what the reference's
+/// clip cuts away.
+void resolve_insert_boundary(const GeometryStore& store, const InsertData& ins, double tolerance,
+                             std::vector<InsertSeg>& out, std::vector<PlacedText>& texts);
+
+/// The same for block `block` as defined, with its base point at the origin and attribute
+/// defaults: the shape every plain reference of it shares, to be placed with the reference's
+/// own matrix.
+void resolve_block_boundary(const GeometryStore& store, std::uint16_t block, double tolerance,
+                            std::vector<InsertSeg>& out, std::vector<PlacedText>& texts);
+
 } // namespace musacad::core

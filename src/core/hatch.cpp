@@ -337,6 +337,137 @@ bool point_in_loops(const std::vector<std::vector<Vec2>>& loops, Vec2 p) {
     return inside;
 }
 
+namespace {
+
+/// Which connected piece of the arrangement each node is in.
+std::vector<std::size_t> pieces_of(const Graph& g, std::size_t& count) {
+    constexpr std::size_t kNone = static_cast<std::size_t>(-1);
+    std::vector<std::size_t> piece(g.pos.size(), kNone);
+    count = 0;
+    std::vector<std::size_t> stack;
+    for (std::size_t s = 0; s < g.pos.size(); ++s) {
+        if (piece[s] != kNone) {
+            continue;
+        }
+        piece[s] = count;
+        stack.push_back(s);
+        while (!stack.empty()) {
+            const std::size_t u = stack.back();
+            stack.pop_back();
+            for (const std::size_t v : g.adj[u]) {
+                if (piece[v] == kNone) {
+                    piece[v] = count;
+                    stack.push_back(v);
+                }
+            }
+        }
+        ++count;
+    }
+    return piece;
+}
+
+/// The smallest loop round `p`, and the piece it is of. Ray-cast +X from p: the nearest edge
+/// to the right is on the boundary of the enclosing face -- unless it is an island's, or an
+/// open piece's, which are walked past (that piece cannot enclose p) and the cast goes on.
+std::optional<std::vector<Vec2>> face_round(const Graph& g, const std::vector<std::size_t>& piece,
+                                            std::size_t piece_count, Vec2 p, std::size_t& outer_piece) {
+    std::vector<bool> passed(piece_count, false);
+    for (std::size_t round = 0; round < piece_count; ++round) {
+        std::size_t hit_u = 0;
+        std::size_t hit_v = 0;
+        bool hit = false;
+        double best_x = 1e300;
+        for (std::size_t u = 0; u < g.pos.size(); ++u) {
+            if (passed[piece[u]]) {
+                continue;
+            }
+            for (const std::size_t v : g.adj[u]) {
+                if (v <= u) {
+                    continue; // each undirected edge once
+                }
+                const Vec2 a = g.pos[u];
+                const Vec2 b = g.pos[v];
+                if ((a.y <= p.y) != (b.y <= p.y)) {
+                    const double x = a.x + (p.y - a.y) / (b.y - a.y) * (b.x - a.x);
+                    if (x > p.x && x < best_x) {
+                        best_x = x;
+                        hit_u = u;
+                        hit_v = v;
+                        hit = true;
+                    }
+                }
+            }
+        }
+        if (!hit) {
+            return std::nullopt; // p is not enclosed by any edge to its right
+        }
+        // Trace from both orientations of the hit edge and both turn senses; keep the smallest
+        // closed loop that actually contains p (robust against handedness).
+        std::optional<std::vector<Vec2>> best;
+        double best_area = 1e300;
+        const std::size_t starts[2][2] = {{hit_u, hit_v}, {hit_v, hit_u}};
+        for (const auto& st : starts) {
+            for (const double sign : {1.0, -1.0}) {
+                std::vector<Vec2> loop = walk_face(g, st[0], st[1], sign);
+                if (loop.size() < 3 || !point_in_loops({loop}, p)) {
+                    continue;
+                }
+                const double area = std::abs(signed_area(loop));
+                if (area > 1e-9 && area < best_area) {
+                    best_area = area;
+                    best = std::move(loop);
+                }
+            }
+        }
+        if (best) {
+            outer_piece = piece[hit_u];
+            return best;
+        }
+        passed[piece[hit_u]] = true;
+    }
+    return std::nullopt;
+}
+
+/// The outline of one piece of the arrangement as seen from outside: walked from its
+/// leftmost node, starting towards the west, so it is the face the piece does not enclose.
+/// Empty when the piece has no area (a line, a tree of lines).
+std::vector<Vec2> outline_of(const Graph& g, const std::vector<std::size_t>& piece, std::size_t which) {
+    std::size_t u = g.pos.size();
+    for (std::size_t i = 0; i < g.pos.size(); ++i) {
+        if (piece[i] == which && !g.adj[i].empty() &&
+            (u == g.pos.size() || g.pos[i].x < g.pos[u].x ||
+             (g.pos[i].x == g.pos[u].x && g.pos[i].y < g.pos[u].y))) {
+            u = i;
+        }
+    }
+    if (u == g.pos.size()) {
+        return {};
+    }
+    std::size_t first = g.pos.size();
+    double best_key = 1e300;
+    for (const std::size_t w : g.adj[u]) {
+        const double ang = std::atan2(g.pos[w].y - g.pos[u].y, g.pos[w].x - g.pos[u].x);
+        double d = kPi - ang;
+        while (d <= 1e-9) {
+            d += kTwoPi;
+        }
+        if (d < best_key) {
+            best_key = d;
+            first = w;
+        }
+    }
+    if (first == g.pos.size()) {
+        return {};
+    }
+    std::vector<Vec2> loop = walk_face(g, u, first, 1.0);
+    if (loop.size() < 3 || std::abs(signed_area(loop)) <= 1e-9) {
+        return {};
+    }
+    return loop;
+}
+
+} // namespace
+
 std::optional<std::vector<Vec2>> trace_boundary(const std::vector<Segment>& segs, Vec2 p,
                                                 double tol) {
     // Build a planar arrangement first: split every segment at crossings/T-junctions so a
@@ -347,55 +478,54 @@ std::optional<std::vector<Vec2>> trace_boundary(const std::vector<Segment>& segs
     if (g.pos.size() < 3) {
         return std::nullopt;
     }
-    // Ray-cast +X from p: find the nearest edge to the right that crosses the horizontal
-    // through p -- that edge is on the boundary of the enclosing face.
-    std::size_t hit_u = 0;
-    std::size_t hit_v = 0;
-    bool hit = false;
-    double best_x = 1e300;
-    for (std::size_t u = 0; u < g.pos.size(); ++u) {
-        for (const std::size_t v : g.adj[u]) {
-            if (v <= u) {
-                continue; // each undirected edge once
-            }
-            const Vec2 a = g.pos[u];
-            const Vec2 b = g.pos[v];
-            if ((a.y <= p.y) != (b.y <= p.y)) {
-                const double x = a.x + (p.y - a.y) / (b.y - a.y) * (b.x - a.x);
-                if (x > p.x && x < best_x) {
-                    best_x = x;
-                    hit_u = u;
-                    hit_v = v;
-                    hit = true;
-                }
-            }
+    std::size_t count = 0;
+    const std::vector<std::size_t> piece = pieces_of(g, count);
+    std::size_t outer_piece = 0;
+    return face_round(g, piece, count, p, outer_piece);
+}
+
+std::optional<Area> trace_area(const std::vector<Segment>& segs, Vec2 p, double tol) {
+    const std::vector<Segment> refined = split_at_intersections(segs, tol);
+    const Graph g = build_graph(refined, tol);
+    if (g.pos.size() < 3) {
+        return std::nullopt;
+    }
+    std::size_t count = 0;
+    const std::vector<std::size_t> piece = pieces_of(g, count);
+    std::size_t outer_piece = 0;
+    std::optional<std::vector<Vec2>> outer = face_round(g, piece, count, p, outer_piece);
+    if (!outer) {
+        return std::nullopt;
+    }
+    Area area;
+    // The other pieces that close a shape inside the outline are islands.
+    for (std::size_t which = 0; which < count; ++which) {
+        if (which == outer_piece) {
+            continue;
+        }
+        std::vector<Vec2> loop = outline_of(g, piece, which);
+        if (loop.empty() || point_in_loops({loop}, p) || !point_in_loops({*outer}, loop.front())) {
+            continue;
+        }
+        area.islands.push_back(std::move(loop));
+    }
+    area.outer = std::move(*outer);
+    return area;
+}
+
+std::vector<std::vector<Vec2>> outlines(const std::vector<Segment>& segs, double tol) {
+    const std::vector<Segment> refined = split_at_intersections(segs, tol);
+    const Graph g = build_graph(refined, tol);
+    std::size_t count = 0;
+    const std::vector<std::size_t> piece = pieces_of(g, count);
+    std::vector<std::vector<Vec2>> out;
+    for (std::size_t which = 0; which < count; ++which) {
+        std::vector<Vec2> loop = outline_of(g, piece, which);
+        if (!loop.empty()) {
+            out.push_back(std::move(loop));
         }
     }
-    if (!hit) {
-        return std::nullopt; // p is not enclosed by any edge to its right
-    }
-    // Trace from both orientations of the hit edge and both turn senses; keep the smallest
-    // closed loop that actually contains p (robust against handedness).
-    std::optional<std::vector<Vec2>> best;
-    double best_area = 1e300;
-    const std::size_t starts[2][2] = {{hit_u, hit_v}, {hit_v, hit_u}};
-    for (const auto& st : starts) {
-        for (const double sign : {1.0, -1.0}) {
-            std::vector<Vec2> loop = walk_face(g, st[0], st[1], sign);
-            if (loop.size() < 3) {
-                continue;
-            }
-            if (!point_in_loops({loop}, p)) {
-                continue;
-            }
-            const double area = std::abs(signed_area(loop));
-            if (area > 1e-9 && area < best_area) {
-                best_area = area;
-                best = std::move(loop);
-            }
-        }
-    }
-    return best;
+    return out;
 }
 
 namespace {

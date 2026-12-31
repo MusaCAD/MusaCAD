@@ -26,6 +26,7 @@
 #include "musacad/core/region.hpp"
 #include "musacad/core/native_kernel_2d.hpp"
 #include "musacad/core/render_snapshot.hpp"
+#include "musacad/core/block_boundary.hpp"
 #include "musacad/core/spatial_grid.hpp"
 #include "musacad/core/text/text_codes.hpp"
 #include "musacad/core/threading/jthread.hpp"
@@ -496,7 +497,8 @@ private:
     /// the islands inside it; nothing when no closed boundary encloses `p`.
     std::optional<std::vector<std::vector<Vec2>>> boundary_loops(Vec2 p);
     [[nodiscard]] static std::optional<std::vector<std::vector<Vec2>>> hatch_boundary_in(
-        const GeometryStore& store, const std::vector<EntityHandle>& pool, Vec2 p, double gap_tolerance, double tess_tolerance);
+        const GeometryStore& store, const std::vector<EntityHandle>& pool, Vec2 p, double gap_tolerance,
+        double tess_tolerance = kDefaultTessTolerance, const SpatialGrid* grid = nullptr, BlockBoundaryCache* cache = nullptr);
 
 public:
     /// The objects of the open space that a window (`crossing` false: wholly inside) or a
@@ -604,9 +606,11 @@ private:
     [[nodiscard]] std::vector<io::DocDimRef> dim_refs_for_dxf() const;
     /// DXF (#41): the objects each boundary loop of the associative hatches lies on.
     [[nodiscard]] std::vector<io::DocHatchRef> hatch_refs_for_dxf() const;
-    /// Those not `skip`ped with points in [lo, hi] that `follows` says go along.
+    /// Those not `skip`ped with points in [lo, hi] that `follows` says go along (hatches use
+    /// `hatch_follows` when given: they are not associative with what is inside blocks).
     [[nodiscard]] Followers collect_followers(const std::function<bool(EntityHandle)>& skip, Vec2 lo, Vec2 hi,
-                                              const std::function<bool(Vec2, std::uint8_t)>& follows) const;
+                                              const std::function<bool(Vec2, std::uint8_t)>& follows,
+                                              const std::function<bool(Vec2, std::uint8_t)>& hatch_follows = {}) const;
     /// After an edit that replaced objects (TRIM, EXTEND, LENGTHEN, BREAK, FILLET, CHAMFER) in
     /// undo group `group`: the associative dimensions and hatches on what it replaced go to
     /// what replaced it -- a point at a trimmed end to the new end.
@@ -878,6 +882,7 @@ private:
     NativeKernel2D kernel_;
     std::vector<std::uint8_t> layer_used_; ///< per layer: holds an entity (set on each geometry rebuild)
     HatchExtras hatch_extras_{};           ///< the hatch command in hand's Origin, LAyer and COlor
+    BlockBoundaryCache block_boundary_; ///< the shapes of blocks as HATCH and BOUNDARY see them
     std::vector<EntityHandle> hatch_boundary_set_; ///< -HATCH Advanced > Boundary set > New
     /// The hatches HATCH's picked areas made, in turn (each pick's joins the one before). Undo
     /// brings an earlier one back under a new handle, which remap_history_handle writes in.
