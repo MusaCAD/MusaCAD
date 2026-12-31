@@ -1481,6 +1481,13 @@ While a module's form is in its window (`ViewportWindow::form_open_`) the prompt
 and `ModuleCommand::ask_form` sets the prompt to the form's title, so the prompt of the step
 before does not stay behind.
 
+The prompt tip beside the cursor (`build_sub_prompt_ui`) takes its layout from two pure functions in
+`render/prompt_tip.hpp`, tested without Qt. `wrap_prompt` breaks the prompt after spaces and
+slashes into at most three lines of the tip's width, and only a prompt that needs more gives its
+long `[...]` option lists to the Down-arrow menu (`[↓]`). `place_tip` puts the box right of and
+below the cursor, moves it left at the right edge, and above the cursor at the bottom edge, so it
+never lies over the cursor.
+
 The earlier implementation notes below describe the evolution of the input routing.
 
 

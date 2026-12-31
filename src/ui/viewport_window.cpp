@@ -64,6 +64,7 @@
 
 #include "musacad/render/frame_stats.hpp"
 #include "musacad/render/gl_backend.hpp"
+#include "musacad/render/prompt_tip.hpp"
 #include "musacad/render/viewport_renderer.hpp"
 #include "musacad/core/io/dxf.hpp"
 #include "musacad/ui/translate.hpp"
@@ -4783,13 +4784,22 @@ void ViewportWindow::build_sub_prompt_ui(render::CanvasCommandUI& ui) {
     };
     const std::string prompt = processor_ != nullptr ? processor_->current_prompt() : std::string{};
     std::string label = dynprompt_.load() != 0 ? shown(prompt).toStdString() : std::string{}; // DYNPROMPT 0: no prompt
-    // Long keyword lists belong in the existing Down-arrow menu, rather than a
-    // half-visible row over the drawing. Keep short choices and trailing defaults.
-    const auto options_begin = label.find('[');
-    const auto options_end = label.find(']', options_begin);
-    if (options_begin != std::string::npos && options_end != std::string::npos &&
-        options_end - options_begin > 18) {
-        label.replace(options_begin, options_end - options_begin + 1, "[↓]");
+    // The tip shows the whole prompt, on up to three lines (as AutoCAD's does). Only a prompt
+    // that does not fit even so gives its long keyword lists to the Down-arrow menu: "[↓]".
+    constexpr std::size_t kPromptLines = 3;
+    const double maxw = std::max(1.0, std::min(440*dpr, dyn_viewport_size().x-8*dpr));
+    render::WrappedPrompt wrapped = render::wrap_prompt(label, maxw-2*padx, kPromptLines, adv);
+    if (wrapped.cut) {
+        for (std::size_t begin = label.find('['); begin != std::string::npos; begin = label.find('[', begin + 1)) {
+            const auto end = label.find(']', begin);
+            if (end == std::string::npos) {
+                break;
+            }
+            if (end - begin > 18) {
+                label.replace(begin, end - begin + 1, "[↓]");
+            }
+        }
+        wrapped = render::wrap_prompt(label, maxw-2*padx, kPromptLines, adv);
     }
     // The field: what has been typed, else the live value of a ROTATE / SCALE band (the
     // angle or the factor the cursor stands for, in the drawing's units -- AutoCAD's
@@ -4822,8 +4832,6 @@ void ViewportWindow::build_sub_prompt_ui(render::CanvasCommandUI& ui) {
     const core::Vec2 extent = dyn_viewport_size();
     const double scrw = extent.x;
     const double scrh = extent.y;
-    const double maxw = std::max(1.0, std::min(440*dpr, scrw-8*dpr));
-    const std::string prompt_text = fit_ui_text(label, h, maxw-2*padx);
     const bool has_options = prompt.find('[') != std::string::npos;
     std::string hint;
     if (dimensions) {
@@ -4834,23 +4842,32 @@ void ViewportWindow::build_sub_prompt_ui(render::CanvasCommandUI& ui) {
     }
     const double hh = 9*dpr;
     const std::string help = fit_ui_text(hint, hh, maxw-2*padx);
-    const bool show_prompt = !prompt_text.empty();
-    const double prompt_height = show_prompt ? row : 0.0;
+    const double line_step = h + 5*dpr;
+    const bool show_prompt = !wrapped.lines.empty();
+    const double prompt_height = show_prompt ? 2*pady + h + line_step*static_cast<double>(wrapped.lines.size()-1) : 0.0;
+    double prompt_width = 0.0;
+    for (const std::string& l : wrapped.lines) {
+        prompt_width = std::max(prompt_width, adv(l));
+    }
     const double help_height = help.empty() ? 0.0 : 19*dpr;
     const double value_height = dimensions ? 0.0 : row+2*dpr;
     const std::string entry = fit_ui_text(value.empty() ? Text::tr("Type a value").toStdString() : value, h, maxw-2*padx-8*dpr, true);
-    const double bw = std::min(maxw, std::max({160*dpr, adv(prompt_text)+2*padx,
+    const double bw = std::min(maxw, std::max({160*dpr, prompt_width+2*padx,
         dimensions ? 0.0 : adv(entry)+2*padx+8*dpr, cmd_advance(help,hh)+2*padx}));
     const double bh = prompt_height + value_height + help_height;
-    const double ax = std::clamp(cursor_px_x_.load(std::memory_order_relaxed)+18*dpr,
-                                 4*dpr, std::max(4*dpr,scrw-bw-4*dpr));
-    const double ay = std::clamp(cursor_px_y_.load(std::memory_order_relaxed)+(dimensions ? 38 : 18)*dpr,
-                                 4*dpr, std::max(4*dpr,scrh-bh-4*dpr));
+    // Beside the cursor, never over it: below and to the right, or above it near the bottom edge.
+    const render::TipPlacement tip = render::place_tip(
+        {cursor_px_x_.load(std::memory_order_relaxed), cursor_px_y_.load(std::memory_order_relaxed)}, {bw, bh},
+        {scrw, scrh}, 18*dpr, (dimensions ? 38 : 18)*dpr, 4*dpr);
+    const double ax = tip.x;
+    const double ay = tip.y;
     ui.bounds = {{ax,ay},{ax+bw,ay+bh}};
     ui_quad(ui.shadow_fills,ax+2*dpr,ay+2*dpr,bw,bh);
     ui_quad(ui.box_fills,ax,ay,bw,bh);
     ui_outline(ui.lines,ax,ay,bw,bh);
-    if (show_prompt) append_glyphs(prompt_text, ax+padx, ay+pady+h, h, ui.glyph_fills);
+    for (std::size_t i = 0; i < wrapped.lines.size(); ++i) {
+        append_glyphs(wrapped.lines[i], ax+padx, ay+pady+h+line_step*static_cast<double>(i), h, ui.glyph_fills);
+    }
     if (!dimensions) {
         const double vy=ay+prompt_height;
         ui_outline(ui.accent_lines,ax,vy,bw,value_height);

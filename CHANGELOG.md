@@ -193,6 +193,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `MLEDIT` Merged Cross and Merged Tee differ from Open Cross and Open Tee for a style with three lines or more. Open Cross cuts every line of the first multiline and the outer lines of the second. Merged Cross cuts every line of both except the centre lines. Open Tee opens the second multiline's near outer line. Merged Tee also opens its other lines on the stem's side of the centre, and the stem's inner lines go on to the centre line. On a style of two lines they give the same picture, as before (#277).
 - A module that asks for an object and then opens its form no longer leaves the prompt (for
   example "Select the next dimension") on the canvas behind the form and after it.
+- With Dynamic Input on, a long prompt wraps to a second or third line in the tip beside the
+  cursor, so you can read all of it. Before, the end was cut off. Only a prompt that needs more
+  than three lines moves its long option list to the Down-arrow menu. Near the bottom edge the
+  tip goes above the cursor instead of over it.
 
 ## 0.12.0 - 2026-12-27
 
