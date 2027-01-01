@@ -34,6 +34,7 @@ blocks/*.musa    optional: drawings to insert
   "author": "Your name",
   "description": "Draws plates.",
   "homepage": "https://example.org",
+  "icon": "icons/plates.svg",
   "commands": [
     {"name": "PLATE", "alias": "PLA", "description": "Draws a plate with a hole.", "icon": "icons/plate.svg"}
   ],
@@ -42,6 +43,10 @@ blocks/*.musa    optional: drawings to insert
   ]
 }
 ```
+
+`icon` is the module's picture in the Modules window, up to 32 KB. `currentColor` in it becomes white,
+on a coloured tile that the program picks. Without it the window shows the icon of the first
+command, or else the first letter of the name.
 
 A command can have a `label`, its words on the ribbon, such as `"label": "Plate with Hole"`. A panel
 can also say how its buttons look, by the names of their commands:

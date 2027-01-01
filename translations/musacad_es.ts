@@ -366,10 +366,6 @@ automáticamente</translation>
         <translation type="unfinished">Cambia el nombre de un bloque, estilo de cota, capa, estilo de texto, estilo de tabla o vista.</translation>
     </message>
     <message>
-        <source>Change the name of a named object, on the command line.</source>
-        <translation type="unfinished">Cambia el nombre de un objeto con nombre, en la línea de comandos.</translation>
-    </message>
-    <message>
         <source>Change to Current Layer</source>
         <translation type="unfinished">Cambiar a la capa actual</translation>
     </message>
@@ -936,10 +932,6 @@ restricciones</translation>
     <message>
         <source>Dynamic Input&apos;s second and next points as relative (0) or absolute (1) coordinates.</source>
         <translation type="unfinished">Segundo punto y siguientes de la entrada dinámica como coordenadas relativas (0) o absolutas (1).</translation>
-    </message>
-    <message>
-        <source>Dynamic Input: 1 pointer input, 2 dimensional input, 3 both, 0 off (negative: off, F12 turns it back on).</source>
-        <translation type="unfinished">Entrada dinámica: 1 entrada de puntero, 2 entrada de cota, 3 ambas, 0 desactivada (negativo: desactivada, F12 la vuelve a activar).</translation>
     </message>
     <message>
         <source>Dynamic UCS on (1) or off (0) (F6).</source>
@@ -1614,10 +1606,6 @@ atributos</translation>
         <translation type="unfinished">Marcado</translation>
     </message>
     <message>
-        <source>Mask what lies beneath a polygon (text still shows through); [Frames] and [Polyline].</source>
-        <translation type="unfinished">Oculta lo que hay bajo un polígono (el texto se sigue viendo); [Marcos] y [Polilínea].</translation>
-    </message>
-    <message>
         <source>Match Properties</source>
         <translation type="unfinished">Igualar propiedades</translation>
     </message>
@@ -2162,10 +2150,6 @@ puntos</translation>
         <translation type="unfinished">Quita todas las restricciones de los objetos seleccionados.</translation>
     </message>
     <message>
-        <source>Remove unused layers from the drawing.</source>
-        <translation type="unfinished">Elimina del dibujo las capas no usadas.</translation>
-    </message>
-    <message>
         <source>Repeat a command until Esc (MULTIPLE POINT places point after point).</source>
         <translation type="unfinished">Repite un comando hasta pulsar Esc (MULTIPLE POINT coloca un punto tras otro).</translation>
     </message>
@@ -2208,8 +2192,36 @@ Cloud</source>
 revisión</translation>
     </message>
     <message>
-        <source>Rollover and box preview highlighting: 0 off, 1 when no command is active, 2 when a command asks, 3 both.</source>
-        <translation type="unfinished">Resaltado al pasar el cursor y en la ventana de selección: 0 desactivado, 1 sin ningún comando activo, 2 cuando un comando lo pide, 3 ambos.</translation>
+        <source>Change the name of a block, dimension style, layer, text style, table style or view; the same prompts as RENAME.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dynamic Input: 1 pointer input, 2 dimensional input, 3 both; 0 turns it off. While it is off the value reads as a negative number, such as -3, and F12 turns it back on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Highlight the objects a selection box or lasso would select while it is dragged: 0 off, 1 when no command is active, 2 when a command asks, 3 both.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many lines of a command&apos;s answers the canvas shows for a few seconds when the command line is hidden (3; 0 shows none). F2 shows them all.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many seconds a one-line answer stays on the canvas before it fades (5); a longer text stays longer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep a spline joined to another spline, a line, an arc or a polyline with the same curvature.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mask what lies beneath a polygon (text and objects drawn after it show); [Frames] and [Polyline].</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove unused blocks, layers, styles, linetypes and other named items from the drawing.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Rotate</source>
@@ -3239,6 +3251,10 @@ visibilidad</translation>
         <translation type="unfinished">%1 &quot;%2&quot;: nombre cambiado a &quot;%3&quot;.</translation>
     </message>
     <message>
+        <source>%1 &quot;%2&quot; was not renamed: &quot;%3&quot; is taken (names do not depend on case).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 &quot;%2&quot; was not renamed: there is none by that name, &quot;%3&quot; is taken, or it keeps its name.</source>
         <translation type="unfinished">No se ha renombrado %1 &quot;%2&quot;: no existe con ese nombre, &quot;%3&quot; ya está en uso o conserva su nombre.</translation>
     </message>
@@ -4171,6 +4187,10 @@ visibilidad</translation>
         <translation type="unfinished">&lt;Ciclo de selección activado&gt;</translation>
     </message>
     <message>
+        <source>&lt;no automatic save&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&gt;&gt; Expression: </source>
         <translation type="unfinished">&gt;&gt; Expresión: </translation>
     </message>
@@ -4291,6 +4311,14 @@ visibilidad</translation>
         <translation type="unfinished">Una configuración de página se asigna a una presentación: primero haga actual una presentación.</translation>
     </message>
     <message>
+        <source>A point at the end does not break the object.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A point is at the vertex.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>A polygonal boundary needs at least three points.</source>
         <translation type="unfinished">Un contorno poligonal necesita al menos tres puntos.</translation>
     </message>
@@ -4325,6 +4353,10 @@ visibilidad</translation>
     <message>
         <source>A spline of degree %1 keeps %2 control points.</source>
         <translation type="unfinished">Una spline de grado %1 conserva %2 puntos de control.</translation>
+    </message>
+    <message>
+        <source>A style name cannot contain %1</source>
+        <translation type="unfinished">El nombre de un estilo no puede contener %1</translation>
     </message>
     <message>
         <source>A table style needs a name.</source>
@@ -4823,6 +4855,10 @@ visibilidad</translation>
         <translation type="unfinished">Prueba de bloque cerrada. Cambios de prueba descartados; el Editor de bloques no ha cambiado.</translation>
     </message>
     <message>
+        <source>Block: a block cannot hold a reference of itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Block: a name is required.</source>
         <translation type="unfinished">Bloque: se necesita un nombre.</translation>
     </message>
@@ -5177,10 +5213,6 @@ visibilidad</translation>
     <message>
         <source>Change the name of a block, dimension style, layer, text style, table style or view.</source>
         <translation type="unfinished">Cambia el nombre de un bloque, estilo de cota, capa, estilo de texto, estilo de tabla o vista.</translation>
-    </message>
-    <message>
-        <source>Change the name of a named object, on the command line.</source>
-        <translation type="unfinished">Cambia el nombre de un objeto con nombre, en la línea de comandos.</translation>
     </message>
     <message>
         <source>Characteristic (e.g. \U+2316 position, \U+27C2 perpendicularity): </source>
@@ -6433,10 +6465,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Segundo punto y siguientes de la entrada dinámica como coordenadas relativas (0) o absolutas (1).</translation>
     </message>
     <message>
-        <source>Dynamic Input: 1 pointer input, 2 dimensional input, 3 both, 0 off (negative: off, F12 turns it back on).</source>
-        <translation type="unfinished">Entrada dinámica: 1 entrada de puntero, 2 entrada de cota, 3 ambas, 0 desactivada (negativo: desactivada, F12 la vuelve a activar).</translation>
-    </message>
-    <message>
         <source>Dynamic UCS on (1) or off (0) (F6).</source>
         <translation type="unfinished">SCP dinámico activado (1) o desactivado (0) (F6).</translation>
     </message>
@@ -6531,10 +6559,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Enter 0, 1 or 2.</source>
         <translation type="unfinished">Indique 0, 1 o 2.</translation>
-    </message>
-    <message>
-        <source>Enter 0, 1, 2 or 3 (1 = groups, 2 = associative hatches, 3 = both).</source>
-        <translation type="unfinished">Indique 0, 1, 2 o 3 (1 = grupos, 2 = sombreados asociativos, 3 = ambos).</translation>
     </message>
     <message>
         <source>Enter 1, 2, 4, 8, 16, 32, 64, 128 or 256.</source>
@@ -6819,10 +6843,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Enter a base point option for scaling [Existing/Left/Center/Middle/Right/TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;Existing&gt;: </source>
         <translation type="unfinished">Indique una opción de punto base para la escala [Existente/Izquierda/Centro/Medio/Derecha/TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;Existente&gt;: </translation>
-    </message>
-    <message>
-        <source>Enter a bit sum from 0 to 255 (1 colour, 2 layer, 4 linetype, 8 linetype scale, 16 lineweight, 32 plot style, 64 object style, 128 name).</source>
-        <translation type="unfinished">Indique una suma de bits de 0 a 255 (1 color, 2 capa, 4 tipo de línea, 8 escala de tipo de línea, 16 grosor de línea, 32 estilo de trazado, 64 estilo de objeto, 128 nombre).</translation>
     </message>
     <message>
         <source>Enter a block name.</source>
@@ -7435,10 +7455,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Enter command name to repeat: </source>
         <translation type="unfinished">Indique el nombre del comando que repetir: </translation>
-    </message>
-    <message>
-        <source>Enter constraint type [Horizontal/Vertical/Perpendicular/PArallel/Tangent/COLlinear/Coincident/CONcentric/Equal/Symmetric/Fix] &lt;Coincident&gt;: </source>
-        <translation type="unfinished">Indique el tipo de restricción [Horizontal/Vertical/Perpendicular/PAralelo/Tangente/COLineal/Coincidente/CONcéntrico/Igual/Simétrico/Fijo] &lt;Coincidente&gt;: </translation>
     </message>
     <message>
         <source>Enter continuity [Tangent/Smooth] &lt;</source>
@@ -8177,10 +8193,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Indique el nuevo valor de FILLMODE &lt;1&gt;: </translation>
     </message>
     <message>
-        <source>Enter new value for IMAGEFRAME [0 hidden/1 shown and plotted/2 shown only] &lt;1&gt;: </source>
-        <translation type="unfinished">Indique el nuevo valor de IMAGEFRAME [0 oculto/1 visible y trazado/2 solo visible] &lt;1&gt;: </translation>
-    </message>
-    <message>
         <source>Enter new value for INSUNITS &lt;%1&gt;: </source>
         <translation type="unfinished">Indique el nuevo valor de INSUNITS &lt;%1&gt;: </translation>
     </message>
@@ -8849,6 +8861,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Referencias externas: enlaza o superpone un dibujo como un bloque que sigue a su archivo; unir, desenlazar, ruta, recargar, descargar, ?.</translation>
     </message>
     <message>
+        <source>F2 shows all the lines.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>FCF missing cell line</source>
         <translation type="unfinished">Falta la línea de celda de FCF</translation>
     </message>
@@ -9185,6 +9201,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Oculta los objetos designados hasta UNISOLATEOBJECTS.</translation>
     </message>
     <message>
+        <source>Highlight the objects a selection box or lasso would select while it is dragged: 0 off, 1 when no command is active, 2 when a command asks, 3 both.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Horizontal distance</source>
         <translation type="unfinished">Distancia horizontal</translation>
     </message>
@@ -9193,8 +9213,16 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Cómo se dibuja la ventana de selección: 0 clic y clic, 1 pulsar y arrastrar, 2 ambos (pulsar y arrastrar es un lazo).</translation>
     </message>
     <message>
+        <source>How many lines of a command&apos;s answers the canvas shows for a few seconds when the command line is hidden (3; 0 shows none). F2 shows them all.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>How many of a grip&apos;s fields show: 0 the length change, 1 it and the resulting length, 2 all DYNDIGRIP asks for.</source>
         <translation type="unfinished">Cuántos campos de un pinzamiento se muestran: 0 el cambio de longitud, 1 este y la longitud resultante, 2 todos los que pida DYNDIGRIP.</translation>
+    </message>
+    <message>
+        <source>How many seconds a one-line answer stays on the canvas before it fades (5); a longer text stays longer.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>How points are drawn: 0 a dot, 1 nothing, 2 a plus, 3 a cross, 4 a tick; +32 in a circle, +64 in a square.</source>
@@ -9505,6 +9533,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Mantiene un punto o un objeto donde está.</translation>
     </message>
     <message>
+        <source>Keep a spline joined to another spline, a line, an arc or a polyline with the same curvature.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Keep circles and arcs on one center.</source>
         <translation type="unfinished">Mantiene círculos y arcos con el mismo centro.</translation>
     </message>
@@ -9669,6 +9701,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Capa &quot;%1&quot; añadida.</translation>
     </message>
     <message>
+        <source>Layer &quot;%1&quot; created for the hatch.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Layer &quot;%1&quot; not found.</source>
         <translation type="unfinished">No se ha encontrado la capa &quot;%1&quot;.</translation>
     </message>
@@ -9793,8 +9829,32 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Los parámetros de directriz necesitan la ventana de dibujo.</translation>
     </message>
     <message>
+        <source>Leader added. </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leader added. The multileader has %1 leader.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leader added. The multileader has %1 leaders.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Leader placed.</source>
         <translation type="unfinished">Directriz colocada.</translation>
+    </message>
+    <message>
+        <source>Leader removed. </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leader removed. The multileader has %1 leader.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leader removed. The multileader has %1 leaders.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Left, Right and Center</source>
@@ -9931,10 +9991,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Linear units: 1 scientific, 2 decimal, 3 engineering, 4 architectural, 5 fractional</source>
         <translation type="unfinished">Unidades lineales: 1 científicas, 2 decimales, 3 de ingeniería, 4 arquitectónicas, 5 fraccionarias</translation>
-    </message>
-    <message>
-        <source>Linetype %1 created and loaded.</source>
-        <translation type="unfinished">Tipo de línea %1 creado y cargado.</translation>
     </message>
     <message>
         <source>Linetype %1 is already loaded.</source>
@@ -10221,10 +10277,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Marca los centros de círculos y arcos, con líneas de eje.</translation>
     </message>
     <message>
-        <source>Mask what lies beneath a polygon (text still shows through); [Frames] and [Polyline].</source>
-        <translation type="unfinished">Oculta lo que hay bajo un polígono (el texto se sigue viendo); [Marcos] y [Polilínea].</translation>
-    </message>
-    <message>
         <source>Match INSUNITS to drawing units? [Yes/No] &lt;Yes&gt;: </source>
         <translation type="unfinished">¿Igualar INSUNITS a las unidades del dibujo? [Sí/No] &lt;Sí&gt;: </translation>
     </message>
@@ -10333,6 +10385,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Región creada. Área = %1,  Perímetro = %2</translation>
     </message>
     <message>
+        <source>Remove unused blocks, layers, styles, linetypes and other named items from the drawing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Specify height of text or [Annotative] &lt;</source>
         <translation type="unfinished">Precise la altura del texto o [Anotativo] &lt;</translation>
     </message>
@@ -10365,8 +10421,36 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation type="unfinished">Ahora hay otro dibujo delante. No se ha cambiado nada.</translation>
     </message>
     <message>
+        <source>Change the name of a block, dimension style, layer, text style, table style or view; the same prompts as RENAME.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DIMASSOC set to %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dynamic Input: 1 pointer input, 2 dimensional input, 3 both; 0 turns it off. While it is off the value reads as a negative number, such as -3, and F12 turns it back on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter 0 (members only) or 1 (a group is picked whole).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Enter DXF version [R12/2000/2004/2007/2010/2013/2018] &lt;2000&gt;: </source>
         <translation type="unfinished">Indique la versión de DXF [R12/2000/2004/2007/2010/2013/2018] &lt;2000&gt;: </translation>
+    </message>
+    <message>
+        <source>Enter a bit sum from 0 to 255 without 32 (1 colour, 2 layer, 4 linetype, 8 linetype scale, 16 lineweight, 64 object style, 128 name).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter constraint type [Horizontal/Vertical/Perpendicular/PArallel/Tangent/SMooth/COLlinear/Coincident/CONcentric/Equal/Symmetric/Fix] &lt;Coincident&gt;: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter new value for IMAGEFRAME [0 hidden/1 shown and plotted/2 shown only] &lt;%1&gt;: </source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Extract from [Drawing/Selection/Properties] &lt;Drawing&gt;: </source>
@@ -10395,6 +10479,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Make, edit, rename, delete and list parameters at the command line.</source>
         <translation type="unfinished">Crea, edita, cambia de nombre, elimina y lista parámetros en la línea de comandos.</translation>
+    </message>
+    <message>
+        <source>Mask what lies beneath a polygon (text and objects drawn after it show); [Frames] and [Polyline].</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Mirrored.</source>
@@ -10459,6 +10547,14 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Moved.</source>
         <translation type="unfinished">Desplazado.</translation>
+    </message>
+    <message>
+        <source>Moved. %1 fixed object (GCFIX) stayed in place.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moved. %1 fixed objects (GCFIX) stayed in place.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Multileader placed.</source>
@@ -11843,10 +11939,6 @@ Diámetro = %2</translation>
         <translation type="unfinished">Quitar objetos: </translation>
     </message>
     <message>
-        <source>Remove unused layers from the drawing.</source>
-        <translation type="unfinished">Elimina del dibujo las capas no usadas.</translation>
-    </message>
-    <message>
         <source>Remove vertex: pick a vertex grip.</source>
         <translation type="unfinished">Quitar vértice: designe un pinzamiento de vértice.</translation>
     </message>
@@ -11893,6 +11985,10 @@ Diámetro = %2</translation>
     <message>
         <source>Requires -1, -3 or 0 to 211.</source>
         <translation type="unfinished">Requiere -1, -3 o de 0 a 211.</translation>
+    </message>
+    <message>
+        <source>Requires 0 (off) or 2 (on).</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Requires 0 or 1.</source>
@@ -12115,10 +12211,6 @@ Diámetro = %2</translation>
         <translation type="unfinished">Requiere un entero entre 0 y 1.</translation>
     </message>
     <message>
-        <source>Requires an integer between 0 and 15.</source>
-        <translation type="unfinished">Requiere un entero entre 0 y 15.</translation>
-    </message>
-    <message>
         <source>Requires an integer between 0 and 2.</source>
         <translation type="unfinished">Requiere un entero entre 0 y 2.</translation>
     </message>
@@ -12133,6 +12225,10 @@ Diámetro = %2</translation>
     <message>
         <source>Requires an integer between 0 and 63.</source>
         <translation type="unfinished">Requiere un entero entre 0 y 63.</translation>
+    </message>
+    <message>
+        <source>Requires an integer between 0 and 7.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Requires an integer between 3 and 1024.</source>
@@ -12277,10 +12373,6 @@ Diámetro = %2</translation>
     <message>
         <source>Revision cloud: the new stretch starts and ends at the same vertex.</source>
         <translation type="unfinished">Nube de revisión: el nuevo tramo empieza y termina en el mismo vértice.</translation>
-    </message>
-    <message>
-        <source>Rollover and box preview highlighting: 0 off, 1 when no command is active, 2 when a command asks, 3 both.</source>
-        <translation type="unfinished">Resaltado al pasar el cursor y en la ventana de selección: 0 desactivado, 1 sin ningún comando activo, 2 cuando un comando lo pide, 3 ambos.</translation>
     </message>
     <message>
         <source>Rotate arrayed items? [Yes/No] &lt;</source>
@@ -12955,6 +13047,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Seleccione el primer objeto: </translation>
     </message>
     <message>
+        <source>Select first spline curve: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Select geometry to dimension: </source>
         <translation type="unfinished">Designe la geometría que acotar: </translation>
     </message>
@@ -13237,6 +13333,10 @@ Diámetro = %2</translation>
     <message>
         <source>Select regions to subtract: </source>
         <translation type="unfinished">Seleccione las regiones que se van a quitar: </translation>
+    </message>
+    <message>
+        <source>Select second curve: </source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Select second line or shift-select to apply corner or [Distance/Angle/Method]: </source>
@@ -15763,6 +15863,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">El nombre &quot;%1&quot; ya se está usando.</translation>
     </message>
     <message>
+        <source>The object is fixed (GCFIX) and was not moved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The object must be a line, circle, arc, construction line or polyline. Circle does not exist.</source>
         <translation type="unfinished">El objeto debe ser una línea, un círculo, un arco, una línea auxiliar o una polilínea. El círculo no existe.</translation>
     </message>
@@ -15781,6 +15885,10 @@ Diámetro = %2</translation>
     <message>
         <source>The object selected is not an arc.</source>
         <translation type="unfinished">El objeto designado no es un arco.</translation>
+    </message>
+    <message>
+        <source>The objects are fixed (GCFIX) and were not moved.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>The offset puts the text past the arc&apos;s centre.</source>
@@ -15803,6 +15911,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">El modo de visualización y el tamaño de los puntos (PDMODE y PDSIZE).</translation>
     </message>
     <message>
+        <source>The point is at the centre of the circle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The point is the origin. Specify another one.</source>
         <translation type="unfinished">El punto es el origen. Precise otro.</translation>
     </message>
@@ -15817,6 +15929,10 @@ Diámetro = %2</translation>
     <message>
         <source>The radius must be greater than zero.</source>
         <translation type="unfinished">El radio debe ser mayor que cero.</translation>
+    </message>
+    <message>
+        <source>The reference object cannot be one of the objects being moved.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>The running object snaps as a bit sum (1 END, 2 MID, 4 CEN, 8 NOD, 16 QUA, 32 INT, ...).</source>
@@ -15963,6 +16079,10 @@ Diámetro = %2</translation>
         <translation type="unfinished">Ya existe un estado de visibilidad llamado &quot;%1&quot;.</translation>
     </message>
     <message>
+        <source>There is no block %1. Nothing was changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>There is no dynamic UCS here; the grid stays on the world&apos;s axes.</source>
         <translation type="unfinished">Aquí no hay SCP dinámico; la rejilla permanece en los ejes universales.</translation>
     </message>
@@ -15973,6 +16093,10 @@ Diámetro = %2</translation>
     <message>
         <source>There is no property &quot;%1&quot;; ? lists them.</source>
         <translation type="unfinished">No hay ninguna propiedad &quot;%1&quot;; ? las muestra.</translation>
+    </message>
+    <message>
+        <source>This group is not selectable. Do you want to change it? [Yes/No] &lt;N&gt;: </source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>This group is selectable. Do you want to change it? [Yes/No] &lt;N&gt;: </source>
@@ -16227,6 +16351,10 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>Units: %1, precision %2; angles %3, precision %4.</source>
         <translation type="unfinished">Unidades: %1, precisión %2; ángulos %3, precisión %4.</translation>
+    </message>
+    <message>
+        <source>Units: %1, smallest fraction 1/%2; angles %3, precision %4.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Unknown command &quot;%1&quot;.</source>
@@ -16845,6 +16973,10 @@ Base de hipervínculo: %6</translation>
         <translation type="unfinished">&quot;%1&quot; pertenece a una cota: borre la cota para eliminarlo.</translation>
     </message>
     <message>
+        <source>&quot;%1&quot; cannot be a name: it may not contain &lt; &gt; / \ &quot; : ; ? * | , = or `.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&quot;%1&quot; cannot be a parameter&apos;s name, or is used already.</source>
         <translation type="unfinished">&quot;%1&quot; no puede ser el nombre de un parámetro, o ya se está usando.</translation>
     </message>
@@ -16869,6 +17001,10 @@ Base de hipervínculo: %6</translation>
         <translation type="unfinished">&quot;%1&quot; viene integrado: guarde el espacio de trabajo con otro nombre.</translation>
     </message>
     <message>
+        <source>&quot;%1&quot; is not a number. Enter the dash (positive), gap (negative) and dot (0) lengths, separated by commas.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&quot;%1&quot; is now the current dimension style.</source>
         <translation type="unfinished">&quot;%1&quot; es ahora el estilo de cota actual.</translation>
     </message>
@@ -16887,6 +17023,10 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>&quot;%1&quot; is now the current text style.</source>
         <translation type="unfinished">&quot;%1&quot; es ahora el estilo de texto actual.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is used by %2 = %3, so it is not deleted.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>a point is [x,y]</source>
@@ -17082,6 +17222,10 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>Background mask</source>
         <translation type="unfinished">Máscara de fondo</translation>
+    </message>
+    <message>
+        <source>Backward</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Base X</source>
@@ -17850,6 +17994,10 @@ Base de hipervínculo: %6</translation>
     <message>
         <source>Uppercase</source>
         <translation type="unfinished">Mayúsculas</translation>
+    </message>
+    <message>
+        <source>Upside down</source>
+        <translation type="unfinished">Cabeza abajo</translation>
     </message>
     <message>
         <source>Vertices</source>
@@ -19246,6 +19394,10 @@ Esta es la versión Flatpak: el entorno aislado no ve los programas instalados e
     <message>
         <source>Help</source>
         <translation type="unfinished">Ayuda</translation>
+    </message>
+    <message>
+        <source>Command History</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Next isoplane</source>
@@ -21950,6 +22102,18 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
         <translation type="unfinished">Preparando trazado…</translation>
     </message>
     <message>
+        <source>The modules have changed.</source>
+        <translation type="unfinished">Los módulos han cambiado.</translation>
+    </message>
+    <message>
+        <source>Another language was chosen.</source>
+        <translation type="unfinished">Se ha elegido otro idioma.</translation>
+    </message>
+    <message>
+        <source>Restart Musa CAD to use the change. Your saved drawings open again.</source>
+        <translation type="unfinished">Reinicie Musa CAD para usar el cambio. Sus dibujos guardados se abren de nuevo.</translation>
+    </message>
+    <message>
         <source>Plot to PDF</source>
         <translation type="unfinished">Trazar a PDF</translation>
     </message>
@@ -22686,6 +22850,10 @@ Revisa, traza y convierte dibujos sin una ventana. Su Mac le pide la contraseña
         <translation type="unfinished">Configura o descarga el conversor de DWG externo.</translation>
     </message>
     <message>
+        <source>Restart to Apply</source>
+        <translation type="unfinished">Reiniciar para aplicar</translation>
+    </message>
+    <message>
         <source>Type part of a command&apos;s name or of what it does; Enter runs it.</source>
         <translation type="unfinished">Escriba parte del nombre de un comando o de lo que hace; Intro lo ejecuta.</translation>
     </message>
@@ -23022,10 +23190,6 @@ Descarga %2</translation>
         <translation type="unfinished">La actualización se ha pospuesto. El instalador está listo en %1; haga clic en Instalar para continuar.</translation>
     </message>
     <message>
-        <source>Modules published by MusaCAD. The list comes from GitHub when you open this tab.</source>
-        <translation type="unfinished">Módulos publicados por MusaCAD. La lista llega de GitHub al abrir esta pestaña.</translation>
-    </message>
-    <message>
         <source>Install</source>
         <translation type="unfinished">Instalar</translation>
     </message>
@@ -23050,6 +23214,38 @@ Descarga %2</translation>
         <translation type="unfinished">Leyendo la lista...</translation>
     </message>
     <message>
+        <source>Restart Now</source>
+        <translation type="unfinished">Reiniciar ahora</translation>
+    </message>
+    <message>
+        <source>There is no list to show.</source>
+        <translation type="unfinished">No hay ninguna lista que mostrar.</translation>
+    </message>
+    <message>
+        <source>Installed (%1)</source>
+        <translation type="unfinished">Instalados (%1)</translation>
+    </message>
+    <message>
+        <source>See What Is Available</source>
+        <translation type="unfinished">Ver los disponibles</translation>
+    </message>
+    <message>
+        <source>%1 is available</source>
+        <translation type="unfinished">%1 disponible</translation>
+    </message>
+    <message>
+        <source>By %1</source>
+        <translation type="unfinished">De %1</translation>
+    </message>
+    <message>
+        <source>Downloading...</source>
+        <translation type="unfinished">Descargando...</translation>
+    </message>
+    <message>
+        <source>Website</source>
+        <translation type="unfinished">Sitio web</translation>
+    </message>
+    <message>
         <source>The list could not be read: %1.</source>
         <translation type="unfinished">No se ha podido leer la lista: %1.</translation>
     </message>
@@ -23062,8 +23258,8 @@ Descarga %2</translation>
         <translation type="unfinished">La lista es más antigua que otra ya vista, así que no se ha usado. Vuelva a intentarlo en unos minutos.</translation>
     </message>
     <message>
-        <source>There are no modules yet.</source>
-        <translation type="unfinished">Aún no hay módulos.</translation>
+        <source>%1 is removed.</source>
+        <translation type="unfinished">%1 se ha quitado.</translation>
     </message>
     <message>
         <source>Downloading %1...</source>
@@ -23562,10 +23758,6 @@ Musa CAD se cerrará ahora.</translation>
         <translation type="unfinished">Instalar desde archivo...</translation>
     </message>
     <message>
-        <source>Start Musa CAD again to use the change.</source>
-        <translation type="unfinished">Vuelva a iniciar Musa CAD para usar el cambio.</translation>
-    </message>
-    <message>
         <source>No modules are installed.</source>
         <translation type="unfinished">No hay módulos instalados.</translation>
     </message>
@@ -23576,6 +23768,10 @@ Musa CAD se cerrará ahora.</translation>
     <message>
         <source>adds objects</source>
         <translation type="unfinished">añade objetos</translation>
+    </message>
+    <message>
+        <source>Installed (%1), updates: %2</source>
+        <translation type="unfinished">Instalados (%1), actualizaciones: %2</translation>
     </message>
     <message>
         <source>In your drawing: %1</source>

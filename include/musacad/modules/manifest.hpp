@@ -64,6 +64,7 @@ struct ModuleInfo {
     std::string author;
     std::string description;
     std::string homepage;
+    std::string icon; ///< its own picture: the .svg's full path, or empty
     int api_minor = 0; ///< of the Module API 1.x it was written for
     Capabilities can;
     std::string folder;

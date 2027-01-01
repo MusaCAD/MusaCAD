@@ -120,6 +120,17 @@ QIcon make_icon(const QString& kind) {
     return QIcon(pix);
 }
 
+QPixmap svg_pixmap(QByteArray svg, const QColor& color, int size) {
+    // The SVGs are authored with stroke="currentColor"; a pixmap has no colour context, so the
+    // colour is baked in. What is in the accent colour, written out in the file, stays as it is.
+    svg.replace("currentColor", color.name().toLatin1());
+    QBuffer buf(&svg);
+    buf.open(QIODevice::ReadOnly);
+    QImageReader reader(&buf, "svg"); // the qsvg image plugin (same as the branding logo)
+    reader.setScaledSize(QSize(size, size));
+    return QPixmap::fromImage(reader.read());
+}
+
 QIcon ribbon_icon(const QString& asset_path) {
     if (asset_path.isEmpty()) {
         return make_icon(QString()); // generic placeholder square
@@ -140,19 +151,10 @@ QIcon ribbon_icon(const QString& asset_path) {
     QIcon icon;
     QFile f(res);
     if (f.open(QIODevice::ReadOnly)) {
-        QByteArray bytes = f.readAll();
-        // The SVGs are authored with stroke="currentColor"; QIcon has no colour context,
-        // so bake the theme's icon grey in here (one theme today; future themes re-bake).
-        bytes.replace("currentColor", "#d0d0d0");
-        QBuffer buf(&bytes);
-        buf.open(QIODevice::ReadOnly);
-        QImageReader reader(&buf, "svg"); // the qsvg image plugin (same as the branding logo)
         // Rasterise generously (64px) so QIcon stays crisp when scaled to 24px (1x) or
         // 48px (2x HiDPI). The source is vector, so this is a clean downscale either way.
-        reader.setScaledSize(QSize(64, 64));
-        const QImage img = reader.read();
-        if (!img.isNull()) {
-            icon = QIcon(QPixmap::fromImage(img));
+        if (const QPixmap drawn = svg_pixmap(f.readAll(), QColor(0xd0, 0xd0, 0xd0), 64); !drawn.isNull()) {
+            icon = QIcon(drawn);
         }
     }
     if (icon.isNull()) {

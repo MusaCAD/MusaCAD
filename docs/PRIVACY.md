@@ -17,9 +17,8 @@ website and donations, is at [musacad.org/privacy](https://musacad.org/privacy/)
   Design Alliance (opendesign.com). It is their program, under their terms, and it runs on your
   computer.
 
-- **Modules.** When you open the Available tab of the Modules window, Musa CAD reads the list of
-  modules from GitHub (raw.githubusercontent.com), and it downloads a module from there when you
-  install it. The request carries only the name and version of the program.
+- **Modules.** When you open the Modules window, Musa CAD reads the list of modules from
+  GitHub (raw.githubusercontent.com), and it downloads a module from there when you install it. The request carries only the name and version of the program.
 
 Like any request on the internet, these show the server your IP address. GitHub, Flathub and the
 Open Design Alliance handle it under their own privacy policies. I don't receive it.

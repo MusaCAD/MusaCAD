@@ -6,6 +6,7 @@
 #include <chrono>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -34,6 +35,7 @@ class QTimer;
 class QDockWidget;
 class QLabel;
 class QAction;
+class QPushButton;
 class QToolButton;
 class QComboBox;
 class QEvent;
@@ -288,6 +290,8 @@ public:
     /// The program's own command line (after the program name), kept by main() so that a
     /// restart on the software renderer opens what this run was asked to (#98).
     void set_launch_arguments(const QStringList& args) { launch_arguments_ = args; }
+    /// Once the program has ended: the drawings to open when it was asked to start again, or nothing.
+    [[nodiscard]] const std::optional<QStringList>& restart_with() const noexcept { return restart_with_; }
     /// The application menu's "Save Bug Report…": a report now, with nothing crashed.
     void save_bug_report();
 
@@ -299,6 +303,10 @@ protected:
     void closeEvent(QCloseEvent* event) override;
 
 private:
+    std::optional<QStringList> restart_with_;
+    QPushButton* restart_pill_ = nullptr;
+    QStringList modules_at_start_; ///< as modules_in_folder() gave them
+    QString language_at_start_;
     QStringList launch_arguments_;
     /// No OpenGL 4.5 from the graphics driver (#98): run this program again on the software
     /// renderer -- Mesa's llvmpipe on Linux, where the process replaces itself (exec), so a
@@ -557,6 +565,11 @@ private:
     void smart_plot(); ///< SMARTPLOT: the same with the sheets found by their title block frames
     void open_plotters(); ///< PLOTTERMANAGER
     void open_modules();  ///< MODULES
+    /// The Restart button in the header, while something waits for the next start: modules that
+    /// were installed, updated or removed, or another language.
+    void update_restart_pill();
+    [[nodiscard]] bool modules_changed() const;
+    void restart_program(); ///< asks to save, closes and starts again with the saved drawings
     void open_batch_plot(bool smart);
     [[nodiscard]] std::shared_ptr<PlotDrawing> plot_drawing(); ///< a copy of the drawing in front, to plot from
     void open_page_setup_manager(); ///< PAGESETUP

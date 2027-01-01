@@ -39,7 +39,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   take several objects by a window, a crossing or the selection, change a block reference where it
   stands, read the drawing's units, dimension style and annotation scale, and see what their own
   command has placed.
-  change a dimension's text.
+- The Modules window shows each module as a card, with a picture, what it does to a drawing and its
+  commands. An installed module says when a newer version is published, and updates with one click.
+- Restart to Apply. After a module or the language is changed, an amber button in the header restarts
+  Musa CAD and opens your saved drawings again. It asks about unsaved changes first.
 - The Smooth constraint. `GCSMOOTH` (or `SMooth` in `GEOMCONSTRAINT`, or the button on the
   Parametric tab) joins a spline to another spline, a line, an arc or an open polyline: the ends
   meet, leave along one line and have the same curvature, and they stay so when either is edited
@@ -76,10 +79,10 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   handles then; the next save writes them.
 
 ### Changed
-- Windows have clearer buttons, groups and tabs, and the button that Enter presses stands out. The
-  Layer Properties Manager opens wider.
 - New ribbon icons. Every tool on a tab has a picture of its own, and the part that shows what it does
   is in colour. Many tools shared one gear before.
+- Windows have clearer buttons, groups and tabs, and the button that Enter presses stands out. The
+  Layer Properties Manager opens wider.
 - `LIST` shows the object's handle (`Handle = 2A`), the same one that is saved with the drawing.
   Before, it showed a number that changed each time the drawing was opened.
 - DXF files keep the handles of the objects. Before, they were made up when the file was written.
