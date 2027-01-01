@@ -86,6 +86,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   cut off from view.
 
 ### Fixed
+- The empty drawing of a new start no longer counts as changed, so closing it does not ask to save
+  it, and `MEASUREINIT` applies to it on every start.
 - DXF and DWG files keep their layouts. Before, only the objects of one layout came in on a sheet,
   and every layout was saved as one, without its name. Now each layout keeps its name, its place
   among the tabs, its paper size and its objects, both ways.
