@@ -147,14 +147,14 @@ void MainWindow::build_ribbon() {
                         &MainWindow::file_save_as, QKeySequence(QStringLiteral("Ctrl+Shift+S")));
             menu.addSeparator();
             QMenu* imp = menu.addMenu(ribbon_icon(QStringLiteral("assets/ribbon/import.svg")), Text::tr("Import"));
-            file_action(imp, QStringLiteral("assets/ribbon/import.svg"), QStringLiteral("DXF…"), &MainWindow::file_import_dxf);
-            file_action(imp, QStringLiteral("assets/ribbon/import.svg"), QStringLiteral("DWG…"), &MainWindow::file_import_dwg);
+            file_action(imp, QStringLiteral("assets/ribbon/file-dxf.svg"), QStringLiteral("DXF…"), &MainWindow::file_import_dxf);
+            file_action(imp, QStringLiteral("assets/ribbon/file-dwg.svg"), QStringLiteral("DWG…"), &MainWindow::file_import_dwg);
             QMenu* exp = menu.addMenu(ribbon_icon(QStringLiteral("assets/ribbon/export.svg")), Text::tr("Export"));
-            file_action(exp, QStringLiteral("assets/ribbon/export.svg"), QStringLiteral("DXF…"), &MainWindow::file_export_dxf);
-            file_action(exp, QStringLiteral("assets/ribbon/export.svg"), QStringLiteral("DWG…"), &MainWindow::file_export_dwg);
-            file_action(exp, QStringLiteral("assets/ribbon/plot.svg"), Text::tr("PDF (Plot)…"), &MainWindow::open_plot_dialog);
+            file_action(exp, QStringLiteral("assets/ribbon/file-dxf.svg"), QStringLiteral("DXF…"), &MainWindow::file_export_dxf);
+            file_action(exp, QStringLiteral("assets/ribbon/file-dwg.svg"), QStringLiteral("DWG…"), &MainWindow::file_export_dwg);
+            file_action(exp, QStringLiteral("assets/ribbon/file-pdf.svg"), Text::tr("PDF (Plot)…"), &MainWindow::open_plot_dialog);
             file_action(exp, QStringLiteral("assets/ribbon/image.svg"), Text::tr("Image…"), &MainWindow::export_image);
-            file_action(exp, QStringLiteral("assets/ribbon/export.svg"), Text::tr("SVG…"), &MainWindow::export_svg);
+            file_action(exp, QStringLiteral("assets/ribbon/file-svg.svg"), Text::tr("SVG…"), &MainWindow::export_svg);
             file_action(&menu, QStringLiteral("assets/ribbon/plot.svg"), Text::tr("Plot…"), &MainWindow::open_plot_dialog,
                         QKeySequence::Print);
             menu.addSeparator();
@@ -222,7 +222,7 @@ void MainWindow::build_ribbon() {
             const char* alias;
             const char* icon;
         } kExtras[] = {{"Plot Preview", "PREVIEW", "assets/ribbon/preview.svg"},
-                       {"Batch Plot", "PUBLISH", "assets/ribbon/plot.svg"},
+                       {"Batch Plot", "PUBLISH", "assets/ribbon/batch-plot.svg"},
                        {"Match Properties", "MA", "assets/ribbon/matchprop.svg"},
                        {"Layer", "LA", "assets/ribbon/layer-props.svg"},
                        {"Properties", "PR", "assets/ribbon/properties.svg"},
@@ -449,7 +449,7 @@ void MainWindow::build_ribbon() {
         m->addAction(holder);
         m->addSeparator();
         m->addAction(action("I", QStringLiteral("More Options...")));
-        m->addAction(macro(QStringLiteral("From Drawing..."), "-INSERT", {"~"}, "insert"));
+        m->addAction(macro(QStringLiteral("From Drawing..."), "-INSERT", {"~"}, "insert-drawing"));
         connect(m, &QMenu::aboutToShow, this, [this, list] {
             list->clear();
             const std::vector<std::string> names = viewport_->block_names();
@@ -604,10 +604,10 @@ void MainWindow::build_ribbon() {
         QWidget* out = modify->expander();
         QWidget* c1 = modify->add_column_to(out);
         small(modify, c1, QStringLiteral("Lengthen"), "LEN");
-        small(modify, c1, QStringLiteral("Edit Polyline"), "PE", "polyline");
+        small(modify, c1, QStringLiteral("Edit Polyline"), "PE");
         small(modify, c1, QStringLiteral("Break"), "BR");
         QWidget* c2 = modify->add_column_to(out);
-        small(modify, c2, QStringLiteral("Break at Point"), "BREAKATPOINT", "break");
+        small(modify, c2, QStringLiteral("Break at Point"), "BREAKATPOINT");
         small(modify, c2, QStringLiteral("Join"), "J");
         small(modify, c2, QStringLiteral("Align"), "AL");
         QWidget* c3 = modify->add_column_to(out);
@@ -712,16 +712,16 @@ void MainWindow::build_ribbon() {
     {
         QWidget* out = layers->expander();
         QWidget* c1 = layers->add_column_to(out);
-        small(layers, c1, QStringLiteral("Turn All Layers On"), "LAYON", "layer-off");
-        small(layers, c1, QStringLiteral("Thaw All Layers"), "LAYTHW", "layer-freeze");
-        small(layers, c1, QStringLiteral("Unisolate"), "LAYUNISO", "layer-iso");
+        small(layers, c1, QStringLiteral("Turn All Layers On"), "LAYON");
+        small(layers, c1, QStringLiteral("Thaw All Layers"), "LAYTHW");
+        small(layers, c1, QStringLiteral("Unisolate"), "LAYUNISO");
         QWidget* c2 = layers->add_column_to(out);
-        small(layers, c2, QStringLiteral("Lock"), "LAYLCK", "layer-props");
-        small(layers, c2, QStringLiteral("Unlock"), "LAYULK", "layer-props");
-        small(layers, c2, QStringLiteral("Change to Current Layer"), "LAYCUR", "layer-current");
+        small(layers, c2, QStringLiteral("Lock"), "LAYLCK");
+        small(layers, c2, QStringLiteral("Unlock"), "LAYULK");
+        small(layers, c2, QStringLiteral("Change to Current Layer"), "LAYCUR");
         QWidget* c3 = layers->add_column_to(out);
-        small(layers, c3, QStringLiteral("Previous"), "LAYERP", "layer-props");
-        small(layers, c3, QStringLiteral("Layer States"), "LAYERSTATE", "layer-props");
+        small(layers, c3, QStringLiteral("Previous"), "LAYERP");
+        small(layers, c3, QStringLiteral("Layer States"), "LAYERSTATE");
     }
 
     // --- Block: Insert large; Create / Edit / Define Attributes stacked.
@@ -801,7 +801,7 @@ void MainWindow::build_ribbon() {
     {
         QWidget* col = groups->add_column(/*icon_only=*/true);
         small(groups, col, QStringLiteral("Ungroup"), "UNGROUP");
-        small(groups, col, QStringLiteral("Group Edit"), "GROUPEDIT", "group");
+        small(groups, col, QStringLiteral("Group Edit"), "GROUPEDIT");
         QToolButton* pick = groups->add_small(col, asset("group-select"), QStringLiteral("Group Selection On/Off"));
         pick->setObjectName(QStringLiteral("ribbon.pickstyle"));
         pick->setToolTip(Text::tr("Whether picking one member selects its whole group (PICKSTYLE)."));
@@ -824,7 +824,7 @@ void MainWindow::build_ribbon() {
         QWidget* col = util->add_column(/*icon_only=*/true);
         small(util, col, QStringLiteral("Quick Select"), "QSELECT", "quick-select");
         small(util, col, QStringLiteral("Quick Calculator"), "QUICKCALC", "calculator");
-        small(util, col, QStringLiteral("ID Point"), "ID", "id-point");
+        small(util, col, QStringLiteral("ID Point"), "ID");
     }
 
     // --- Clipboard: Paste large; Cut / Copy Clip / Copy with Base Point stacked.
@@ -874,7 +874,7 @@ void MainWindow::build_ribbon() {
         small(iblock, col, QStringLiteral("Explode"), "X");
         // A drawing file inserted as a block (INSERT's ~), at its base point (BASE).
         QWidget* col2 = iblock->add_column();
-        QToolButton* fd = iblock->add_small(col2, asset("insert"), QStringLiteral("From Drawing"));
+        QToolButton* fd = iblock->add_small(col2, asset("insert-drawing"), QStringLiteral("From Drawing"));
         fd->setObjectName(QStringLiteral("ribbon.insert_drawing"));
         fd->setToolTip(Text::tr("<b>INSERT ~</b><br>Insert a drawing file as a block, at its base point."));
         tag(fd, "-INSERT", {"~"});
@@ -882,7 +882,7 @@ void MainWindow::build_ribbon() {
             command_widget_->focus_input();
             processor_->start_macro("-INSERT", {"~"});
         });
-        small(iblock, col2, QStringLiteral("Set Base Point"), "BASE", "insert");
+        small(iblock, col2, QStringLiteral("Set Base Point"), "BASE");
     }
     RibbonPanel* blockdef = ribbon_->add_panel(insert, QStringLiteral("Block Definition"), 55);
     blockdef->set_representative_icon(asset("attdef"));
@@ -893,9 +893,9 @@ void MainWindow::build_ribbon() {
                     menu_of({action("EATTEDIT", QStringLiteral("Single")), action("ATTEDIT", QStringLiteral("Command line")),
                              action("ATTDISP", QStringLiteral("Attribute Display"))}));
         small(blockdef, col, QStringLiteral("Manage Attributes"), "BATTMAN");
-        small(blockdef, col, QStringLiteral("Synchronize"), "ATTSYNC", "insert");
+        small(blockdef, col, QStringLiteral("Synchronize"), "ATTSYNC");
         QWidget* col2 = blockdef->add_column();
-        small(blockdef, col2, QStringLiteral("Block Editor"), "BE", "block");
+        small(blockdef, col2, QStringLiteral("Block Editor"), "BE");
         small(blockdef, col2, QStringLiteral("Edit Reference"), "REFEDIT");
     }
     RibbonPanel* reference = ribbon_->add_panel(insert, QStringLiteral("Reference"), 50);
@@ -932,9 +932,9 @@ void MainWindow::build_ribbon() {
     import_p->set_representative_icon(asset("import"));
     {
         auto* m = new QMenu(this);
-        connect(m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/import.svg")), QStringLiteral("DXF…")), &QAction::triggered,
+        connect(m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/file-dxf.svg")), QStringLiteral("DXF…")), &QAction::triggered,
                 this, &MainWindow::file_import_dxf);
-        connect(m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/import.svg")), QStringLiteral("DWG…")), &QAction::triggered,
+        connect(m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/file-dwg.svg")), QStringLiteral("DWG…")), &QAction::triggered,
                 this, &MainWindow::file_import_dwg);
         QToolButton* b = import_p->add_dropdown(asset("import"), QStringLiteral("Import"), m, /*split=*/false, RibbonTier::Primary);
         b->setObjectName(QStringLiteral("ribbon.import"));
@@ -946,17 +946,17 @@ void MainWindow::build_ribbon() {
     {
         QWidget* col = data->add_column();
         small(data, col, QStringLiteral("Table"), "TB");
-        small(data, col, QStringLiteral("Update Fields"), "UPDATEFIELD", "field");
+        small(data, col, QStringLiteral("Update Fields"), "UPDATEFIELD");
         small(data, col, QStringLiteral("Data Link"), "DATALINK", "table");
         QWidget* col2 = data->add_column();
-        small(data, col2, QStringLiteral("Extract Data"), "DX", "table");
+        small(data, col2, QStringLiteral("Extract Data"), "DX");
         // AutoCAD's Linking & Extraction: every linked table read again from its file, or
         // the tables picked written back to theirs.
-        QToolButton* down = data->add_small(col2, asset("table"), QStringLiteral("Download from Source"));
+        QToolButton* down = data->add_small(col2, asset("data-download"), QStringLiteral("Download from Source"));
         down->setToolTip(Text::tr("<b>DATALINKUPDATE</b><br>Read every linked table again from its file."));
         tag(down, "DATALINKUPDATE", {"U", "K"});
         connect(down, &QToolButton::clicked, this, [this] { processor_->start_macro("DATALINKUPDATE", {"U", "K"}); });
-        QToolButton* up = data->add_small(col2, asset("table"), QStringLiteral("Upload to Source"));
+        QToolButton* up = data->add_small(col2, asset("data-upload"), QStringLiteral("Upload to Source"));
         up->setToolTip(Text::tr("<b>DATALINKUPDATE</b><br>Write the tables you pick back to their files."));
         tag(up, "DATALINKUPDATE", {"W"});
         connect(up, &QToolButton::clicked, this, [this] {
@@ -1045,10 +1045,10 @@ void MainWindow::build_ribbon() {
         tag(ds, "D");
         ds->setToolTip(Text::tr("Create and edit dimension styles."));
         connect(ds, &QToolButton::clicked, this, [this] { open_dimstyle_dialog(); });
-        small(dims, c2, QStringLiteral("Jog Line"), "DJL", "dim");
+        small(dims, c2, QStringLiteral("Jog Line"), "DJL");
         QWidget* c3 = dims->add_column_to(out);
-        small(dims, c3, QStringLiteral("Inspect"), "DIMINSPECT", "dim");
-        small(dims, c3, QStringLiteral("Break"), "DIMBREAK", "dim");
+        small(dims, c3, QStringLiteral("Inspect"), "DIMINSPECT");
+        small(dims, c3, QStringLiteral("Break"), "DIMBREAK");
     }
     dims->set_dialog_launcher(QStringLiteral("Dimension Style"), [this] { open_dimstyle_dialog(); });
     RibbonPanel* leaders = ribbon_->add_panel(annotate, QStringLiteral("Leaders"), 40);
@@ -1070,11 +1070,11 @@ void MainWindow::build_ribbon() {
             }
         });
         col->layout()->addWidget(mleader_style_combo_);
-        small(leaders, col, QStringLiteral("Align"), "MLEADERALIGN", "leader");
+        small(leaders, col, QStringLiteral("Align"), "MLEADERALIGN");
         QWidget* edit = leaders->add_column(); // MLEADEREDIT's two halves, as AutoCAD's panel has them
-        small(leaders, edit, QStringLiteral("Add Leader"), "AIMLEADEREDITADD", "leader");
-        small(leaders, edit, QStringLiteral("Remove Leader"), "AIMLEADEREDITREMOVE", "leader");
-        small(leaders, edit, QStringLiteral("Collect"), "MLEADERCOLLECT", "leader");
+        small(leaders, edit, QStringLiteral("Add Leader"), "AIMLEADEREDITADD");
+        small(leaders, edit, QStringLiteral("Remove Leader"), "AIMLEADEREDITREMOVE");
+        small(leaders, edit, QStringLiteral("Collect"), "MLEADERCOLLECT");
     }
     leaders->set_dialog_launcher(QStringLiteral("Multileader Style"), [this] { open_mleader_style_dialog(); });
     RibbonPanel* tables = ribbon_->add_panel(annotate, QStringLiteral("Tables"), 30);
@@ -1094,7 +1094,7 @@ void MainWindow::build_ribbon() {
             }
         });
         col->layout()->addWidget(table_style_combo_);
-        small(tables, col, QStringLiteral("Table Style"), "TS", "table");
+        small(tables, col, QStringLiteral("Table Style"), "TS");
     }
     tables->set_dialog_launcher(QStringLiteral("Table Style"), [this] { open_table_style_dialog(); });
     RibbonPanel* markup = ribbon_->add_panel(annotate, QStringLiteral("Markup"), 20);
@@ -1106,7 +1106,7 @@ void MainWindow::build_ribbon() {
     const int parametric = ribbon_->add_tab(QStringLiteral("Parametric"));
     RibbonPanel* geometric = ribbon_->add_panel(parametric, QStringLiteral("Geometric"), 50);
     geometric->set_representative_icon(asset("c-coincident"));
-    large(geometric, QStringLiteral("Auto\nConstrain"), "AUTOCONSTRAIN", "c-coincident");
+    large(geometric, QStringLiteral("Auto\nConstrain"), "AUTOCONSTRAIN");
     {
         const char* names[12][3] = {{"Coincident", "GCCOINCIDENT", "c-coincident"},
                                     {"Collinear", "GCCOLLINEAR", "c-collinear"},
@@ -1138,18 +1138,18 @@ void MainWindow::build_ribbon() {
                 processor_->start_macro("CONSTRAINTBAR", {key.toStdString()});
             });
         }
-        geometric->add_small_dropdown(geometric->add_column(), asset("c-equal"), QStringLiteral("Marks"), marks, /*split=*/false);
+        geometric->add_small_dropdown(geometric->add_column(), asset("constraint-marks"), QStringLiteral("Marks"), marks, /*split=*/false);
     }
     RibbonPanel* dimensional = ribbon_->add_panel(parametric, QStringLiteral("Dimensional"), 40);
-    dimensional->set_representative_icon(asset("dim-linear"));
+    dimensional->set_representative_icon(asset("dc-linear"));
     {
         QWidget* c1 = dimensional->add_column();
-        small(dimensional, c1, QStringLiteral("Linear"), "DCLINEAR", "dim-linear");
-        small(dimensional, c1, QStringLiteral("Aligned"), "DCALIGNED", "dim-aligned");
-        small(dimensional, c1, QStringLiteral("Angular"), "DCANGULAR", "dim-angular");
+        small(dimensional, c1, QStringLiteral("Linear"), "DCLINEAR");
+        small(dimensional, c1, QStringLiteral("Aligned"), "DCALIGNED");
+        small(dimensional, c1, QStringLiteral("Angular"), "DCANGULAR");
         QWidget* c2 = dimensional->add_column();
-        small(dimensional, c2, QStringLiteral("Radius"), "DCRADIUS", "dim-radius");
-        small(dimensional, c2, QStringLiteral("Diameter"), "DCDIAMETER", "dim-diameter");
+        small(dimensional, c2, QStringLiteral("Radius"), "DCRADIUS");
+        small(dimensional, c2, QStringLiteral("Diameter"), "DCDIAMETER");
     }
     RibbonPanel* pmanage = ribbon_->add_panel(parametric, QStringLiteral("Manage"), 30);
     pmanage->set_representative_icon(asset("parameters"));
@@ -1165,13 +1165,13 @@ void MainWindow::build_ribbon() {
         QAction* ze = zoom_menu->addAction(asset("zoom-extents"), QStringLiteral("Zoom Extents"));
         tag(ze, "Z", {"E"});
         connect(ze, &QAction::triggered, this, [this] { processor_->start_macro("Z", {"E"}); });
-        zoom_menu->addAction(macro(QStringLiteral("Zoom Window"), "Z", {"W"}));
-        zoom_menu->addAction(macro(QStringLiteral("Zoom Object"), "Z", {"O"}));
-        zoom_menu->addAction(macro(QStringLiteral("Zoom Previous"), "Z", {"P"}));
+        zoom_menu->addAction(macro(QStringLiteral("Zoom Window"), "Z", {"W"}, "zoom-window"));
+        zoom_menu->addAction(macro(QStringLiteral("Zoom Object"), "Z", {"O"}, "zoom-object"));
+        zoom_menu->addAction(macro(QStringLiteral("Zoom Previous"), "Z", {"P"}, "zoom-previous"));
         zoom_menu->addSeparator();
         zoom_menu->addAction(macro(QStringLiteral("Zoom All"), "Z", {"A"}));
-        zoom_menu->addAction(macro(QStringLiteral("Zoom In"), "Z", {"2x"}));
-        zoom_menu->addAction(macro(QStringLiteral("Zoom Out"), "Z", {"0.5x"}));
+        zoom_menu->addAction(macro(QStringLiteral("Zoom In"), "Z", {"2x"}, "zoom-in"));
+        zoom_menu->addAction(macro(QStringLiteral("Zoom Out"), "Z", {"0.5x"}, "zoom-out"));
         zoom_menu->addAction(macro(QStringLiteral("Zoom Scale"), "Z", {"S"}));
         QToolButton* zoom = nav->add_dropdown(asset("zoom"), QStringLiteral("Zoom"), zoom_menu, /*split=*/true, RibbonTier::Primary);
         zoom->setObjectName(QStringLiteral("ribbon.cmd.Z"));
@@ -1189,7 +1189,7 @@ void MainWindow::build_ribbon() {
     // --- Viewport Tools: the navigation bar shown or hidden (the UCS icon and the ViewCube
     // are not there yet).
     RibbonPanel* vtools = ribbon_->add_panel(view, QStringLiteral("Viewport Tools"), 30);
-    vtools->set_representative_icon(asset("pan"));
+    vtools->set_representative_icon(asset("nav-bar"));
     {
         // The bar itself: Pan and the Zoom tools, at the drawing's right edge.
         navbar_ = new QToolBar(Text::tr("Navigation Bar"), this);
@@ -1207,24 +1207,24 @@ void MainWindow::build_ribbon() {
             processor_->start_command("P");
         });
         nav_action("zoom-extents", QStringLiteral("Zoom Extents"), [this] { processor_->start_macro("Z", {"E"}); });
-        nav_action("zoom", QStringLiteral("Zoom Window"), [this] {
+        nav_action("zoom-window", QStringLiteral("Zoom Window"), [this] {
             command_widget_->focus_input();
             processor_->start_macro("Z", {"W"});
         });
-        nav_action("zoom", QStringLiteral("Zoom Object"), [this] { processor_->start_macro("Z", {"O"}); });
-        nav_action("zoom", QStringLiteral("Zoom Previous"), [this] { processor_->start_macro("Z", {"P"}); });
-        nav_action("zoom", QStringLiteral("Zoom In"), [this] { processor_->start_macro("Z", {"2x"}); });
-        nav_action("zoom", QStringLiteral("Zoom Out"), [this] { processor_->start_macro("Z", {"0.5x"}); });
+        nav_action("zoom-object", QStringLiteral("Zoom Object"), [this] { processor_->start_macro("Z", {"O"}); });
+        nav_action("zoom-previous", QStringLiteral("Zoom Previous"), [this] { processor_->start_macro("Z", {"P"}); });
+        nav_action("zoom-in", QStringLiteral("Zoom In"), [this] { processor_->start_macro("Z", {"2x"}); });
+        nav_action("zoom-out", QStringLiteral("Zoom Out"), [this] { processor_->start_macro("Z", {"0.5x"}); });
         addToolBar(Qt::RightToolBarArea, navbar_);
         navbar_->setVisible(false);
-        navbar_toggle_ = vtools->add_button(asset("pan"), QStringLiteral("Navigation\nBar"), RibbonTier::Primary);
+        navbar_toggle_ = vtools->add_button(asset("nav-bar"), QStringLiteral("Navigation\nBar"), RibbonTier::Primary);
         navbar_toggle_->setObjectName(QStringLiteral("ribbon.navbar"));
         tag(navbar_toggle_, "NAVBAR");
         navbar_toggle_->setCheckable(true);
         navbar_toggle_->setToolTip(Text::tr("<b>NAVBAR</b><br>Show or hide the navigation bar: Pan and the Zoom tools at "
                                                   "the drawing's right edge."));
         connect(navbar_toggle_, &QToolButton::toggled, this, [this](bool on) { show_navbar(on); });
-        ucsicon_toggle_ = vtools->add_button(asset("view"), QStringLiteral("UCS\nIcon"), RibbonTier::Secondary);
+        ucsicon_toggle_ = vtools->add_button(asset("ucs-icon"), QStringLiteral("UCS\nIcon"), RibbonTier::Secondary);
         ucsicon_toggle_->setObjectName(QStringLiteral("ribbon.ucsicon"));
         tag(ucsicon_toggle_, "UCSICON");
         ucsicon_toggle_->setCheckable(true);
@@ -1234,7 +1234,7 @@ void MainWindow::build_ribbon() {
             const int v = viewport_->selection_setting("UCSICON");
             viewport_->set_selection_setting("UCSICON", on ? (v | 1) : (v & ~1));
         });
-        vtools->add_placeholder(asset("view"), QStringLiteral("View\nCube"), RibbonTier::Secondary);
+        vtools->add_placeholder(asset("view-cube"), QStringLiteral("View\nCube"), RibbonTier::Secondary);
     }
 
     RibbonPanel* coordinates = ribbon_->add_panel(view, QStringLiteral("Coordinates"), 48);
@@ -1242,8 +1242,8 @@ void MainWindow::build_ribbon() {
     large(coordinates, QStringLiteral("UCS"), "UCS", "ucs");
     {
         QWidget* col = coordinates->add_column();
-        const auto option = [&](const QString& label, const char* key, const QString& tip) {
-            QToolButton* b = coordinates->add_small(col, asset("ucs"), label);
+        const auto option = [&](const QString& label, const char* key, const char* icon, const QString& tip) {
+            QToolButton* b = coordinates->add_small(col, asset(icon), label);
             tag(b, "UCS");
             b->setToolTip(tip);
             connect(b, &QToolButton::clicked, this, [this, key] {
@@ -1251,9 +1251,9 @@ void MainWindow::build_ribbon() {
                 processor_->start_macro("UCS", {key});
             });
         };
-        option(QStringLiteral("World"), "W", Text::tr("<b>UCS World</b><br>Back to the drawing's own coordinate system."));
-        option(QStringLiteral("Object"), "OB", Text::tr("<b>UCS Object</b><br>Along a line, polyline, text or block."));
-        option(QStringLiteral("Named"), "NA", Text::tr("<b>UCS Named</b><br>Save, restore, list or delete coordinate systems."));
+        option(QStringLiteral("World"), "W", "ucs-world", Text::tr("<b>UCS World</b><br>Back to the drawing's own coordinate system."));
+        option(QStringLiteral("Object"), "OB", "ucs-object", Text::tr("<b>UCS Object</b><br>Along a line, polyline, text or block."));
+        option(QStringLiteral("Named"), "NA", "ucs-named", Text::tr("<b>UCS Named</b><br>Save, restore, list or delete coordinate systems."));
     }
 
     RibbonPanel* named = ribbon_->add_panel(view, QStringLiteral("Named Views"), 50);
@@ -1263,8 +1263,8 @@ void MainWindow::build_ribbon() {
                          macro(QStringLiteral("Delete View"), "-V", {"D"}, "view"), macro(QStringLiteral("List Views"), "-V", {"?"}, "view")}));
     {
         QWidget* col = named->add_column();
-        bind(named->add_small(col, asset("view"), QStringLiteral("New View")), "NEWVIEW");
-        bind(named->add_small(col, asset("view"), QStringLiteral("View Manager")), "V");
+        bind(named->add_small(col, asset("view-new"), QStringLiteral("New View")), "NEWVIEW");
+        bind(named->add_small(col, asset("view-manager"), QStringLiteral("View Manager")), "V");
     }
     RibbonPanel* mvp = ribbon_->add_panel(view, QStringLiteral("Model Viewports"), 45);
     mvp->set_representative_icon(asset("vports"));
@@ -1291,8 +1291,8 @@ void MainWindow::build_ribbon() {
         vp_btn->setToolTip(Text::tr("Split the model window into tiled viewports, each with its own "
                                           "view (VPORTS). Click a viewport to make it current."));
         QWidget* col = mvp->add_column();
-        small(mvp, col, QStringLiteral("Named"), "VPORTS", "vports");
-        bind(mvp->add_small(col, asset("vports"), QStringLiteral("Join")), "VPORTS");
+        small(mvp, col, QStringLiteral("Named"), "VPORTS");
+        bind(mvp->add_small(col, asset("vports-join"), QStringLiteral("Join")), "VPORTS");
     }
     RibbonPanel* palettes = ribbon_->add_panel(view, QStringLiteral("Palettes"), 40);
     palettes->set_representative_icon(asset("properties"));
@@ -1310,7 +1310,7 @@ void MainWindow::build_ribbon() {
         tag(lp, "LA");
         lp->setToolTip(Text::tr("Open the Layer Properties manager."));
         connect(lp, &QToolButton::clicked, this, [this] { open_layer_dialog(); });
-        QToolButton* tp = palettes->add_button(asset("settings"), QStringLiteral("Tool\nPalettes"), RibbonTier::Secondary);
+        QToolButton* tp = palettes->add_button(asset("tool-palettes"), QStringLiteral("Tool\nPalettes"), RibbonTier::Secondary);
         tp->setObjectName(QStringLiteral("ribbon.tool_palettes"));
         tag(tp, "TOOLPALETTES");
         tp->setToolTip(Text::tr("<b>TOOLPALETTES (Ctrl+3)</b><br>Show or hide the Tool Palettes."));
@@ -1320,11 +1320,11 @@ void MainWindow::build_ribbon() {
 
     // --- Interface: the drawing tabs, the Model/layout tabs and the status bar, shown or not.
     RibbonPanel* iface = ribbon_->add_panel(view, QStringLiteral("Interface"), 35);
-    iface->set_representative_icon(asset("view"));
+    iface->set_representative_icon(asset("file-tabs"));
     {
-        const auto toggle = [&](QWidget* col, const QString& label, const char* name, const QString& tip,
+        const auto toggle = [&](QWidget* col, const QString& label, const char* icon, const char* name, const QString& tip,
                                 std::function<QWidget*()> target) {
-            QToolButton* b = iface->add_small(col, asset("view"), label);
+            QToolButton* b = iface->add_small(col, asset(icon), label);
             b->setObjectName(QString::fromLatin1(name));
             b->setCheckable(true);
             b->setChecked(true);
@@ -1336,11 +1336,11 @@ void MainWindow::build_ribbon() {
             });
         };
         QWidget* col = iface->add_column();
-        toggle(col, QStringLiteral("File Tabs"), "ribbon.file_tabs", Text::tr("Show or hide the drawing tabs."),
+        toggle(col, QStringLiteral("File Tabs"), "file-tabs", "ribbon.file_tabs", Text::tr("Show or hide the drawing tabs."),
                [this]() -> QWidget* { return file_tabs_ != nullptr ? file_tabs_->parentWidget() : nullptr; });
-        toggle(col, QStringLiteral("Layout Tabs"), "ribbon.layout_tabs", Text::tr("Show or hide the Model and layout tabs."),
+        toggle(col, QStringLiteral("Layout Tabs"), "layout-tabs", "ribbon.layout_tabs", Text::tr("Show or hide the Model and layout tabs."),
                [this]() -> QWidget* { return layout_tabs_; });
-        toggle(col, QStringLiteral("Status Bar"), "ribbon.status_bar", Text::tr("Show or hide the status bar."),
+        toggle(col, QStringLiteral("Status Bar"), "status-bar", "ribbon.status_bar", Text::tr("Show or hide the status bar."),
                [this]() -> QWidget* { return statusBar(); });
     }
 
@@ -1351,10 +1351,10 @@ void MainWindow::build_ribbon() {
     large(cleanup, QStringLiteral("Purge"), "PU");
     large(cleanup, QStringLiteral("Audit"), "AUDIT", "audit");
     RibbonPanel* customize = ribbon_->add_panel(manage, QStringLiteral("Customization"), 40);
-    customize->set_representative_icon(asset("settings"));
-    large(customize, QStringLiteral("User\nInterface"), "CUI", "settings");
+    customize->set_representative_icon(asset("keyboard"));
+    large(customize, QStringLiteral("User\nInterface"), "CUI");
     {
-        QToolButton* tp = customize->add_button(asset("settings"), QStringLiteral("Tool\nPalettes"), RibbonTier::Secondary);
+        QToolButton* tp = customize->add_button(asset("tool-palettes"), QStringLiteral("Tool\nPalettes"), RibbonTier::Secondary);
         tag(tp, "TOOLPALETTES");
         tp->setToolTip(Text::tr("<b>TOOLPALETTES (Ctrl+3)</b><br>Show or hide the Tool Palettes."));
         connect(tp, &QToolButton::clicked, this,
@@ -1362,11 +1362,11 @@ void MainWindow::build_ribbon() {
     }
     {
         QWidget* col = customize->add_column();
-        small(customize, col, QStringLiteral("Edit Aliases"), "ALIASEDIT", "settings");
+        small(customize, col, QStringLiteral("Edit Aliases"), "ALIASEDIT");
     }
     RibbonPanel* applications = ribbon_->add_panel(manage, QStringLiteral("Applications"), 30);
-    applications->set_representative_icon(asset("script"));
-    large(applications, QStringLiteral("Modules"), "MODULES", "settings");
+    applications->set_representative_icon(asset("modules"));
+    large(applications, QStringLiteral("Modules"), "MODULES");
     large(applications, QStringLiteral("Run\nScript"), "SCRIPT", "script");
 
     // ================================================================== Output
@@ -1380,37 +1380,37 @@ void MainWindow::build_ribbon() {
         p->setToolTip(Text::tr("<b>PLOT (Ctrl+P)</b><br>Plot or print the drawing to paper or PDF."));
         connect(p, &QToolButton::clicked, this, &MainWindow::open_plot_dialog);
         QWidget* col = plot->add_column();
-        small(plot, col, QStringLiteral("Batch Plot"), "PUBLISH", "plot");
+        small(plot, col, QStringLiteral("Batch Plot"), "PUBLISH");
         small(plot, col, QStringLiteral("Preview"), "PREVIEW", "preview");
-        small(plot, col, QStringLiteral("Page Setup Manager"), "PAGESETUP", "pagesetup");
+        small(plot, col, QStringLiteral("Page Setup Manager"), "PAGESETUP");
         QWidget* more = plot->add_column();
-        small(plot, more, QStringLiteral("Smart Plot"), "SMARTPLOT", "plot");
-        small(plot, more, QStringLiteral("Plotter Manager"), "PLOTTERMANAGER", "settings");
-        small(plot, more, QStringLiteral("Plot Style Manager"), "STYLESMANAGER", "settings");
+        small(plot, more, QStringLiteral("Smart Plot"), "SMARTPLOT");
+        small(plot, more, QStringLiteral("Plotter Manager"), "PLOTTERMANAGER");
+        small(plot, more, QStringLiteral("Plot Style Manager"), "STYLESMANAGER");
     }
     RibbonPanel* export_p = ribbon_->add_panel(output, QStringLiteral("Export to DWG/DXF/PDF"), 40);
     export_p->set_representative_icon(asset("export"));
     {
         auto* m = new QMenu(this);
-        connect(m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/export.svg")), QStringLiteral("DXF…")), &QAction::triggered,
+        connect(m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/file-dxf.svg")), QStringLiteral("DXF…")), &QAction::triggered,
                 this, &MainWindow::file_export_dxf);
-        connect(m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/export.svg")), QStringLiteral("DWG…")), &QAction::triggered,
+        connect(m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/file-dwg.svg")), QStringLiteral("DWG…")), &QAction::triggered,
                 this, &MainWindow::file_export_dwg);
-        QAction* pdf = m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/plot.svg")), QStringLiteral("PDF…"));
+        QAction* pdf = m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/file-pdf.svg")), QStringLiteral("PDF…"));
         tag(pdf, "EXPORTPDF");
         connect(pdf, &QAction::triggered, this, [this] { processor_->start_command("EXPORTPDF"); });
         QAction* picture = m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/image.svg")), Text::tr("Image…"));
         tag(picture, "PNGOUT");
         connect(picture, &QAction::triggered, this, [this] { processor_->start_command("PNGOUT"); });
-        QAction* svg = m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/export.svg")), QStringLiteral("SVG…"));
+        QAction* svg = m->addAction(ribbon_icon(QStringLiteral("assets/ribbon/file-svg.svg")), QStringLiteral("SVG…"));
         tag(svg, "SVGOUT");
         connect(svg, &QAction::triggered, this, [this] { processor_->start_command("SVGOUT"); });
         QToolButton* b = export_p->add_dropdown(asset("export"), QStringLiteral("Export"), m, /*split=*/false, RibbonTier::Primary);
         b->setObjectName(QStringLiteral("ribbon.export"));
         b->setToolTip(Text::tr("Export the drawing to a DXF, DWG or PDF file, an image or SVG."));
         QWidget* col = export_p->add_column();
-        small(export_p, col, QStringLiteral("eTransmit"), "ETRANSMIT", "export");
-        QToolButton* setup = export_p->add_small(col, asset("settings"), QStringLiteral("DWG Setup"));
+        small(export_p, col, QStringLiteral("eTransmit"), "ETRANSMIT");
+        QToolButton* setup = export_p->add_small(col, asset("dwg-setup"), QStringLiteral("DWG Setup"));
         setup->setObjectName(QStringLiteral("ribbon.dwg_setup"));
         setup->setToolTip(Text::tr("Configure or download the external DWG converter."));
         connect(setup, &QToolButton::clicked, this, &MainWindow::configure_dwg_converter);

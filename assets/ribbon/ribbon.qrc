@@ -4,6 +4,7 @@
     <file>update.svg</file>
     <file>convert.svg</file>
     <file>refresh.svg</file>
+    <file>restart.svg</file>
     <file>bug.svg</file>
     <file>info.svg</file>
     <file>align.svg</file>
@@ -146,5 +147,77 @@
     <file>compare.svg</file>
     <file>zoom-extents.svg</file>
     <file>zoom.svg</file>
+    <file>aliases.svg</file>
+    <file>attsync.svg</file>
+    <file>auto-constrain.svg</file>
+    <file>base-point.svg</file>
+    <file>batch-plot.svg</file>
+    <file>block-edit.svg</file>
+    <file>break-point.svg</file>
+    <file>constraint-marks.svg</file>
+    <file>data-extract.svg</file>
+    <file>data-link.svg</file>
+    <file>insert-drawing.svg</file>
+    <file>data-download.svg</file>
+    <file>data-upload.svg</file>
+    <file>hatch-solid.svg</file>
+    <file>dc-aligned.svg</file>
+    <file>dc-angular.svg</file>
+    <file>dc-diameter.svg</file>
+    <file>dc-linear.svg</file>
+    <file>dc-radius.svg</file>
+    <file>dim-break.svg</file>
+    <file>dim-inspect.svg</file>
+    <file>dim-jogline.svg</file>
+    <file>draw-order.svg</file>
+    <file>dwg-setup.svg</file>
+    <file>etransmit.svg</file>
+    <file>file-dwg.svg</file>
+    <file>file-dxf.svg</file>
+    <file>file-pdf.svg</file>
+    <file>file-svg.svg</file>
+    <file>file-tabs.svg</file>
+    <file>group-edit.svg</file>
+    <file>keyboard.svg</file>
+    <file>layer-change.svg</file>
+    <file>layer-lock.svg</file>
+    <file>layer-on.svg</file>
+    <file>layer-previous.svg</file>
+    <file>layer-states.svg</file>
+    <file>layer-thaw.svg</file>
+    <file>layer-uniso.svg</file>
+    <file>layer-unlock.svg</file>
+    <file>layout-tabs.svg</file>
+    <file>mleader-add.svg</file>
+    <file>mleader-align.svg</file>
+    <file>mleader-collect.svg</file>
+    <file>mleader-remove.svg</file>
+    <file>mleader-style.svg</file>
+    <file>mleader.svg</file>
+    <file>modules.svg</file>
+    <file>nav-bar.svg</file>
+    <file>plot-styles.svg</file>
+    <file>plotter.svg</file>
+    <file>polyline-edit.svg</file>
+    <file>smart-plot.svg</file>
+    <file>status-bar.svg</file>
+    <file>sysvars.svg</file>
+    <file>table-style.svg</file>
+    <file>tool-palettes.svg</file>
+    <file>ucs-icon.svg</file>
+    <file>ucs-named.svg</file>
+    <file>ucs-object.svg</file>
+    <file>ucs-world.svg</file>
+    <file>update-fields.svg</file>
+    <file>view-cube.svg</file>
+    <file>view-manager.svg</file>
+    <file>view-new.svg</file>
+    <file>vports-join.svg</file>
+    <file>vports-named.svg</file>
+    <file>zoom-in.svg</file>
+    <file>zoom-object.svg</file>
+    <file>zoom-out.svg</file>
+    <file>zoom-previous.svg</file>
+    <file>zoom-window.svg</file>
   </qresource>
 </RCC>

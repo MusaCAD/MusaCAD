@@ -279,23 +279,23 @@ CommandRegistry CommandRegistry::make_default() {
         "Turn off the layer of each object picked.");
     reg({"LAYFRZ"}, [] { return std::make_unique<LayToolCommand>(LK::Freeze); }, "assets/ribbon/layer-freeze.svg",
         "Freeze the layer of each object picked.");
-    reg({"LAYLCK"}, [] { return std::make_unique<LayToolCommand>(LK::Lock); }, "",
+    reg({"LAYLCK"}, [] { return std::make_unique<LayToolCommand>(LK::Lock); }, "assets/ribbon/layer-lock.svg",
         "Lock the layer of the object picked.");
-    reg({"LAYULK"}, [] { return std::make_unique<LayToolCommand>(LK::Unlock); }, "",
+    reg({"LAYULK"}, [] { return std::make_unique<LayToolCommand>(LK::Unlock); }, "assets/ribbon/layer-unlock.svg",
         "Unlock the layer of the object picked.");
     reg({"LAYMCUR"}, [] { return std::make_unique<LayToolCommand>(LK::MakeCurrent); },
         "assets/ribbon/layer-current.svg", "Make the layer of the object picked the current layer.");
-    reg({"LAYCUR"}, [] { return std::make_unique<LayToolCommand>(LK::ToCurrent); }, "",
+    reg({"LAYCUR"}, [] { return std::make_unique<LayToolCommand>(LK::ToCurrent); }, "assets/ribbon/layer-change.svg",
         "Move the selected objects to the current layer.");
     reg({"LAYISO"}, [] { return std::make_unique<LayToolCommand>(LK::Isolate); }, "assets/ribbon/layer-iso.svg",
         "Turn off every layer but those of the selected objects.");
-    reg({"LAYUNISO"}, [] { return std::make_unique<LayToolCommand>(LK::Unisolate); }, "",
+    reg({"LAYUNISO"}, [] { return std::make_unique<LayToolCommand>(LK::Unisolate); }, "assets/ribbon/layer-uniso.svg",
         "Turn back on the layers the last LAYISO turned off.");
-    reg({"LAYON"}, [] { return std::make_unique<LayToolCommand>(LK::AllOn); }, "", "Turn on every layer.");
+    reg({"LAYON"}, [] { return std::make_unique<LayToolCommand>(LK::AllOn); }, "assets/ribbon/layer-on.svg", "Turn on every layer.");
     reg({"HELP", "?"}, [] { return std::make_unique<HelpCommand>(); }, "", "Open the command reference (F1).");
     reg({"MOCORO"}, [] { return std::make_unique<MocoroCommand>(); }, "",
         "Move, rotate and scale the selection in one command, with copies if asked.");
-    reg({"TABLESTYLE", "TS"}, [] { return std::make_unique<TableStyleUiCommand>(); }, "",
+    reg({"TABLESTYLE", "TS"}, [] { return std::make_unique<TableStyleUiCommand>(); }, "assets/ribbon/table-style.svg",
         "Create, change and set the current table style.");
     reg({"GD", "GRADIENT"}, [] { return std::make_unique<HatchCommand>(false, true); }, "assets/ribbon/gradient.svg",
         "Fill an enclosed area or selected objects with a gradient.");
@@ -327,23 +327,23 @@ CommandRegistry CommandRegistry::make_default() {
     file_cmd({"QSAVE"}, "QSAVE", "assets/ribbon/save.svg", "Save the drawing under its name (Save As the first time).");
     file_cmd({"SAVEAS", "SAVE"}, "SAVEAS", "assets/ribbon/saveas.svg", "Save the drawing under a name you choose.");
     file_cmd({"CLOSE"}, "CLOSE", "", "Close the drawing in front.");
-    file_cmd({"ALIASEDIT"}, "ALIASEDIT", "assets/ribbon/settings.svg",
+    file_cmd({"ALIASEDIT"}, "ALIASEDIT", "assets/ribbon/aliases.svg",
              "Edit your command aliases: an alias of your own for any command, kept in your PGP file.");
     file_cmd({"REINIT"}, "REINIT", "", "Read your command aliases (the PGP file) again.");
-    file_cmd({"MLEADERSTYLE", "MLS"}, "MLEADERSTYLE", "assets/ribbon/leader.svg",
+    file_cmd({"MLEADERSTYLE", "MLS"}, "MLEADERSTYLE", "assets/ribbon/mleader-style.svg",
              "Open the Multileader Style Manager: the styles new multileaders take.");
-    file_cmd({"SYSVDLG"}, "SYSVDLG", "assets/ribbon/settings.svg",
+    file_cmd({"SYSVDLG"}, "SYSVDLG", "assets/ribbon/sysvars.svg",
              "Open the System Variables window: every system variable with its value, to see and change.");
     file_cmd({"MLSTYLE"}, "MLSTYLE", "",
              "Open the Multiline Style window: the styles multilines are drawn in -- their lines, ends, joints and fill.");
-    file_cmd({"CUI"}, "CUI", "assets/ribbon/settings.svg",
+    file_cmd({"CUI"}, "CUI", "assets/ribbon/keyboard.svg",
              "Customize the user interface: keyboard shortcuts of your own for any command, and command aliases.");
-    file_cmd({"TOOLPALETTES", "TP"}, "TOOLPALETTES", "assets/ribbon/settings.svg",
+    file_cmd({"TOOLPALETTES", "TP"}, "TOOLPALETTES", "assets/ribbon/tool-palettes.svg",
              "Open the Tool Palettes: commands, hatches and the drawing's blocks a click away (Ctrl+3).");
     file_cmd({"TOOLPALETTESCLOSE"}, "TOOLPALETTESCLOSE", "", "Close the Tool Palettes.");
     reg({"UCS"}, [] { return std::make_unique<UcsUiCommand>(); }, "assets/ribbon/ucs.svg",
         "Move or turn the coordinate system you draw in.");
-    reg({"UCSICON"}, [] { return std::make_unique<UcsIconCommand>(); }, "assets/ribbon/view.svg",
+    reg({"UCSICON"}, [] { return std::make_unique<UcsIconCommand>(); }, "assets/ribbon/ucs-icon.svg",
         "Show or hide the UCS icon, at the origin or in the lower-left corner.");
     reg({"WORKSPACE"}, [] { return std::make_unique<WorkspaceCommand>(); }, "",
         "Make a workspace current, or save, rename, delete or list them.");
@@ -355,15 +355,15 @@ CommandRegistry CommandRegistry::make_default() {
     file_cmd({"QUIT", "EXIT"}, "QUIT", "", "Quit Musa CAD, asking to save what is not saved.");
     file_cmd({"IMPORT", "IMP", "DXFIN"}, "IMPORT", "assets/ribbon/import.svg", "Bring a DXF file into the drawing.");
     file_cmd({"EXPORT", "EXP", "DXFOUT"}, "EXPORT", "assets/ribbon/export.svg", "Write the drawing to a DXF file.");
-    file_cmd({"PNGOUT", "IMAGEOUT"}, "PNGOUT", "assets/ribbon/export.svg",
+    file_cmd({"PNGOUT", "IMAGEOUT"}, "PNGOUT", "assets/ribbon/image.svg",
              "Save the drawing, a part of it or the layout in front as a PNG image.");
-    file_cmd({"JPGOUT"}, "JPGOUT", "assets/ribbon/export.svg",
+    file_cmd({"JPGOUT"}, "JPGOUT", "assets/ribbon/image.svg",
              "Save the drawing, a part of it or the layout in front as a JPEG image.");
-    file_cmd({"SVGOUT"}, "SVGOUT", "assets/ribbon/export.svg",
+    file_cmd({"SVGOUT"}, "SVGOUT", "assets/ribbon/file-svg.svg",
              "Save the drawing, a part of it or the layout in front as an SVG file, in millimetres.");
-    file_cmd({"EXPORTPDF"}, "EXPORTPDF", "assets/ribbon/export.svg",
+    file_cmd({"EXPORTPDF"}, "EXPORTPDF", "assets/ribbon/file-pdf.svg",
              "Save the layout in front, or the model, as a PDF file.");
-    file_cmd({"ETRANSMIT"}, "ETRANSMIT", "assets/ribbon/export.svg",
+    file_cmd({"ETRANSMIT"}, "ETRANSMIT", "assets/ribbon/etransmit.svg",
              "Pack the drawing with every file it uses into a folder or a ZIP file.");
     file_cmd({"SPELL", "SP"}, "SPELL", "assets/ribbon/spell.svg",
              "Check the spelling of the drawing's text.");
@@ -373,19 +373,19 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"DELAY"}, [] { return std::make_unique<DelayCommand>(); }, "", "Pause a script, for a number of milliseconds.");
     reg({"-PLOT"}, [] { return std::make_unique<PlotFileCommand>(); }, "assets/ribbon/plot.svg",
         "Plot to a file at the command line: the layout, a page setup and the file name.");
-    reg({"-SMARTPLOT"}, [] { return std::make_unique<SmartPlotFileCommand>(); }, "assets/ribbon/plot.svg",
+    reg({"-SMARTPLOT"}, [] { return std::make_unique<SmartPlotFileCommand>(); }, "assets/ribbon/smart-plot.svg",
         "Plot every sheet found by its frame, from the command line: what to look for and the PDF or folder.");
     reg({"PAGESETUP"}, [] { return std::make_unique<WindowCommand>("PAGESETUP", &ViewControl::page_setup_manager); },
-        "assets/ribbon/settings.svg", "Name, change and delete page setups, and choose the one PLOT starts from.");
+        "assets/ribbon/pagesetup.svg", "Name, change and delete page setups, and choose the one PLOT starts from.");
     reg({"STYLESMANAGER"}, [] { return std::make_unique<WindowCommand>("STYLESMANAGER", &ViewControl::plot_style_manager); },
-        "assets/ribbon/settings.svg", "Make, edit and import plot style tables (.ctb), which say how each color plots.");
+        "assets/ribbon/plot-styles.svg", "Make, edit and import plot style tables (.ctb), which say how each color plots.");
     reg({"PUBLISH"}, [] { return std::make_unique<WindowCommand>("PUBLISH", &ViewControl::publish); },
-        "assets/ribbon/plot.svg", "Plot the layouts and drawings chosen in one go: to one PDF, a PDF each or a printer.");
-    file_cmd({"SMARTPLOT"}, "SMARTPLOT", "assets/ribbon/plot.svg",
+        "assets/ribbon/batch-plot.svg", "Plot the layouts and drawings chosen in one go: to one PDF, a PDF each or a printer.");
+    file_cmd({"SMARTPLOT"}, "SMARTPLOT", "assets/ribbon/smart-plot.svg",
              "Find the sheets of a drawing by their title block frames and plot them all, each at its own paper and scale.");
-    file_cmd({"MODULES"}, "MODULES", "assets/ribbon/settings.svg",
+    file_cmd({"MODULES"}, "MODULES", "assets/ribbon/modules.svg",
              "Install, see and remove modules, which add commands for one kind of work.");
-    file_cmd({"PLOTTERMANAGER"}, "PLOTTERMANAGER", "assets/ribbon/settings.svg",
+    file_cmd({"PLOTTERMANAGER"}, "PLOTTERMANAGER", "assets/ribbon/plotter.svg",
              "Make and edit plotters: a printer or PDF files, with paper sizes of its own.");
     reg({"PREVIEW", "PRE"}, [] { return std::make_unique<PlotPreviewCommand>(); }, "assets/ribbon/preview.svg",
         "Show the plot as it will come out, with the last plot's settings.");
@@ -401,15 +401,15 @@ CommandRegistry CommandRegistry::make_default() {
         "Draw an object of the kind picked, on its layer and with its colour, linetype and lineweight.");
     reg({"LAYWALK"}, [] { return std::make_unique<LayerWalkCommand>(); }, "",
         "Show only the layers chosen in a list, one or several at a time.");
-    reg({"LAYERP"}, [] { return std::make_unique<LayerPreviousCommand>(false); }, "",
+    reg({"LAYERP"}, [] { return std::make_unique<LayerPreviousCommand>(false); }, "assets/ribbon/layer-previous.svg",
         "Put the layer settings back as they were before the last change.");
     reg({"LAYERPMODE"}, [] { return std::make_unique<LayerPreviousCommand>(true); }, "",
         "Whether LAYERP keeps track of layer changes.");
     reg({"-LAYERSTATE"}, [] { return std::make_unique<LayerStateCommand>(false); }, "",
         "Named layer states at the command line.");
-    reg({"LAYERSTATE", "LAS"}, [] { return std::make_unique<LayerStateCommand>(true); }, "",
+    reg({"LAYERSTATE", "LAS"}, [] { return std::make_unique<LayerStateCommand>(true); }, "assets/ribbon/layer-states.svg",
         "Save, restore, rename and delete named layer states.");
-    reg({"LAYTHW"}, [] { return std::make_unique<LayToolCommand>(LK::AllThaw); }, "", "Thaw every layer.");
+    reg({"LAYTHW"}, [] { return std::make_unique<LayToolCommand>(LK::AllThaw); }, "assets/ribbon/layer-thaw.svg", "Thaw every layer.");
     reg({"TRIMEXTENDMODE"},
         [] { return std::make_unique<IntVarCommand>("TRIMEXTENDMODE", 0, 1, &TrimCommand::s_mode_); }, "",
         "TRIM and EXTEND's mode: 1 Quick (every object an edge), 0 Standard (edges chosen first).");
@@ -437,7 +437,7 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"BR", "BREAK"}, [] { return std::make_unique<BreakCommand>(false); },
         "assets/ribbon/break.svg", "Break a curve between two points.");
     reg({"BREAKATPOINT"}, [] { return std::make_unique<BreakCommand>(true); },
-        "assets/ribbon/break.svg", "Split a curve at one point, leaving no gap.");
+        "assets/ribbon/break-point.svg", "Split a curve at one point, leaving no gap.");
     reg({"ML", "MLINE"}, [] { return std::make_unique<MlineCommand>(); }, "",
         "Draw a multiline: parallel lines along a path, in a multiline style ([Justification/Scale/STyle]).");
     reg({"MLEDIT"}, [] { return std::make_unique<MleditCommand>(false); }, "",
@@ -479,7 +479,7 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"LAYDEL", "-LAYDEL"}, [] { return std::make_unique<LayerMergeUiCommand>(true); }, "assets/ribbon/layer-props.svg",
         "Delete the objects on layers.");
     reg({"BEDIT", "BE"}, [] { return std::make_unique<BlockEditUiCommand>(BlockEditUiCommand::Mode::Open); },
-        "assets/ribbon/block.svg", "Open the Block Editor on a block: its objects to edit, the rest of the drawing hidden.");
+        "assets/ribbon/block-edit.svg", "Open the Block Editor on a block: its objects to edit, the rest of the drawing hidden.");
     reg({"-BEDIT"}, [] { return std::make_unique<BlockEditUiCommand>(BlockEditUiCommand::Mode::OpenTyped); }, "",
         "Open the Block Editor on the block named at the command line.");
     reg({"BCLOSE"}, [] { return std::make_unique<BlockEditUiCommand>(BlockEditUiCommand::Mode::Close); }, "assets/ribbon/block-close.svg",
@@ -634,17 +634,17 @@ CommandRegistry CommandRegistry::make_default() {
         "Dimensions follow the objects they measure again.");
     reg({"DIMREASSOC"}, [] { return std::make_unique<DimReassocCommand>(); }, "",
         "Take the text overrides off dimensions so they show their measurements again.");
-    reg({"PE", "PEDIT"}, [] { return std::make_unique<PeditCommand>(); }, "",
+    reg({"PE", "PEDIT"}, [] { return std::make_unique<PeditCommand>(); }, "assets/ribbon/polyline-edit.svg",
         "Edit a polyline, or several (Multiple): close/open, join, width, vertices, fit, spline, decurve, reverse.");
     reg({"ATTREDEF"}, [] { return std::make_unique<AttRedefCommand>(); }, "assets/ribbon/insert.svg",
         "Redefine a block from objects with attribute definitions; its references keep their values by tag.");
-    reg({"DR", "DRAWORDER"}, [] { return std::make_unique<DrawOrderUiCommand>(); }, "",
+    reg({"DR", "DRAWORDER"}, [] { return std::make_unique<DrawOrderUiCommand>(); }, "assets/ribbon/draw-order.svg",
         "Draw the objects selected over or under the rest: Front, Back, or above or under objects you pick.");
     reg({"TEXTTOFRONT"}, [] { return std::make_unique<TextToFrontCommand>(false); }, "",
         "Draw the drawing's text, dimensions or leaders over everything else.");
     reg({"HATCHTOBACK"}, [] { return std::make_unique<TextToFrontCommand>(true); }, "",
         "Draw every hatch under everything else.");
-    reg({"ATTSYNC"}, [] { return std::make_unique<AttSyncCommand>(); }, "assets/ribbon/insert.svg",
+    reg({"ATTSYNC"}, [] { return std::make_unique<AttSyncCommand>(); }, "assets/ribbon/attsync.svg",
         "Give a block's references its attributes as they are now; the values they have are kept.");
     reg({"B", "BLOCK", "-BLOCK"}, [] { return std::make_unique<BlockCommand>(); },
         "assets/ribbon/block.svg", "Make the selection a block definition (replaced by an insert).");
@@ -704,7 +704,7 @@ CommandRegistry CommandRegistry::make_default() {
         "Change the name of a block, dimension style, layer, text style, table style or view; the same prompts as RENAME.");
     reg({"NCOPY"}, [] { return std::make_unique<NcopyCommand>(); }, "",
         "Copy objects out of a block reference, leaving the reference as it is.");
-    reg({"DX", "DATAEXTRACTION", "EATTEXT"}, [] { return std::make_unique<DataExtractionCommand>(); }, "",
+    reg({"DX", "DATAEXTRACTION", "EATTEXT"}, [] { return std::make_unique<DataExtractionCommand>(); }, "assets/ribbon/data-extract.svg",
         "Count blocks by their attributes, or objects by their properties, into a table or a CSV file.");
     reg({"-DATAEXTRACTION"}, [] { return std::make_unique<DataExtractionCommand>(false); }, "",
         "Data extraction on the command line.");
@@ -713,7 +713,7 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"DIMREGEN"}, [] { return std::make_unique<RegenCommand>(); }, "", "Redraw the dimensions (with the drawing).");
     reg({"SETVAR", "SET"}, [] { return std::make_unique<SetVarCommand>(); }, "",
         "Change a system variable by its name.");
-    reg({"NAVBAR"}, [] { return std::make_unique<NavBarCommand>(); }, "assets/ribbon/pan.svg",
+    reg({"NAVBAR"}, [] { return std::make_unique<NavBarCommand>(); }, "assets/ribbon/nav-bar.svg",
         "Show or hide the navigation bar: Pan and the Zoom tools at the drawing's right edge.");
     reg({"DIMEX"}, [] { return std::make_unique<DimStyleFileCommand>(false); }, "",
         "Write dimension styles to a file, for another drawing to take in with DIMIM.");
@@ -721,7 +721,7 @@ CommandRegistry CommandRegistry::make_default() {
         "Take in the dimension styles of a file DIMEX wrote.");
     reg({"TFRAMES"}, [] { return std::make_unique<ToggleFramesUiCommand>(); }, "",
         "Turn the frames of wipeouts and images off, or on again.");
-    reg({"UPDATEFIELD"}, [] { return std::make_unique<UpdateFieldCommand>(); }, "",
+    reg({"UPDATEFIELD"}, [] { return std::make_unique<UpdateFieldCommand>(); }, "assets/ribbon/update-fields.svg",
         "Work out the fields in the selected objects again.");
     reg({"IMAGEFRAME"}, [] { return std::make_unique<ImageFrameCommand>(); }, "",
         "Image frames: hidden, shown and plotted, or shown on screen only.");
@@ -739,7 +739,7 @@ CommandRegistry CommandRegistry::make_default() {
         "A viewport on the layout showing model space: two corners, Fit, a polygon or an object; ON, OFF, Scale, Center, Lock.");
     reg({"MSPACE", "MS"}, [] { return std::make_unique<MspaceCommand>(); }, "",
         "Edit model space through a viewport; PSPACE returns to the sheet with the view you leave.");
-    reg({"VPORTS", "-VPORTS", "VIEWPORTS"}, [] { return std::make_unique<VportsCommand>(); }, "",
+    reg({"VPORTS", "-VPORTS", "VIEWPORTS"}, [] { return std::make_unique<VportsCommand>(); }, "assets/ribbon/vports-named.svg",
         "Tiled model-space viewports: split the current one in 2, 3 or 4; SIngle; Join; Save, "
         "Restore, Delete and ? for named configurations.");
     reg({"VPLAYER"}, [] { return std::make_unique<VplayerCommand>(); }, "",
@@ -862,20 +862,20 @@ CommandRegistry CommandRegistry::make_default() {
         "assets/ribbon/donut.svg", "Draw a filled ring (or disc) from inside/outside diameters.");
     reg({"-V", "-VIEW"}, [] { return std::make_unique<ViewCommand>(false); }, "",
         "Named views at the command line: ?, Delete, Restore, Save, Window.");
-    reg({"NEWVIEW"}, [] { return std::make_unique<NewViewCommand>(); }, "", "Save the current view under a name.");
+    reg({"NEWVIEW"}, [] { return std::make_unique<NewViewCommand>(); }, "assets/ribbon/view-new.svg", "Save the current view under a name.");
     reg({"BURST"}, [] { return std::make_unique<ExplodeCommand>(true); }, "",
         "Explode blocks, keeping their attribute values as text.");
     reg({"TEXTMASK"}, [] { return std::make_unique<TextMaskUiCommand>(); }, "",
         "Put a wipeout behind the selected text.");
     reg({"SPLINEDIT", "SPE"}, [] { return std::make_unique<SplineEditUiCommand>(); }, "",
         "Edit a spline: its control points, reverse it, or make it a polyline.");
-    reg({"DIMINSPECT"}, [] { return std::make_unique<DimInspectUiCommand>(true); }, "",
+    reg({"DIMINSPECT"}, [] { return std::make_unique<DimInspectUiCommand>(true); }, "assets/ribbon/dim-inspect.svg",
         "Make the selected dimensions inspection dimensions: a frame, a label and an inspection rate.");
     reg({"-DIMINSPECT"}, [] { return std::make_unique<DimInspectUiCommand>(false); }, "",
         "Add or remove inspection data on dimensions from the command line.");
-    reg({"DIMBREAK"}, [] { return std::make_unique<DimBreakUiCommand>(); }, "assets/ribbon/dim.svg",
+    reg({"DIMBREAK"}, [] { return std::make_unique<DimBreakUiCommand>(); }, "assets/ribbon/dim-break.svg",
         "Break a dimension's lines where objects cross them, or take the breaks away.");
-    reg({"DIMJOGLINE", "DJL"}, [] { return std::make_unique<DimJogLineCommand>(); }, "",
+    reg({"DIMJOGLINE", "DJL"}, [] { return std::make_unique<DimJogLineCommand>(); }, "assets/ribbon/dim-jogline.svg",
         "Add a jog to a linear or aligned dimension's line, or take one away.");
     reg({"V", "VIEW"}, [] { return std::make_unique<ViewCommand>(true); },
         "assets/ribbon/view.svg", "Save, restore or delete named views.");
@@ -885,7 +885,7 @@ CommandRegistry CommandRegistry::make_default() {
         "assets/ribbon/ungroup.svg", "Dissolve a group.");
     reg({"-GROUP", "-G"}, [] { return std::make_unique<DashGroupCommand>(); }, "assets/ribbon/group.svg",
         "Group options from the command line: ?, Order, Add, Remove, Explode, REName, Selectable, Create.");
-    reg({"GROUPEDIT"}, [] { return std::make_unique<GroupEditCommand>(); }, "assets/ribbon/group.svg",
+    reg({"GROUPEDIT"}, [] { return std::make_unique<GroupEditCommand>(); }, "assets/ribbon/group-edit.svg",
         "Add objects to a group, remove objects from it, or rename it.");
     reg({"PICKSTYLE"}, [] { return std::make_unique<PickStyleCommand>(); }, "",
         "Whether picking a group member selects the whole group.");
@@ -908,11 +908,11 @@ CommandRegistry CommandRegistry::make_default() {
         "The units a unitless drawing inserted or attached is taken to be in.");
     reg({"INSUNITSDEFTARGET"}, [] { return std::make_unique<UnitsDefaultCommand>(true); }, "",
         "The units this drawing is taken to be in, when it is unitless, for inserts and xrefs.");
-    file_cmd({"DATALINK", "DL"}, "DATALINK", "assets/ribbon/table.svg",
+    file_cmd({"DATALINK", "DL"}, "DATALINK", "assets/ribbon/data-link.svg",
              "Open the Data Link Manager: links from tables to CSV files of data.");
     reg({"DATALINKUPDATE", "DLU"}, [] { return std::make_unique<DataLinkUpdateUiCommand>(); }, "assets/ribbon/table.svg",
         "Read linked tables again from their files, or write them back.");
-    reg({"BASE"}, [] { return std::make_unique<BaseCommand>(); }, "",
+    reg({"BASE"}, [] { return std::make_unique<BaseCommand>(); }, "assets/ribbon/base-point.svg",
         "Set the drawing's insertion base point: where it sits when inserted into another drawing.");
     reg({"LIMITS"}, [] { return std::make_unique<LimitsCommand>(); }, "",
         "The drawing's limits, and whether points outside them are refused.");
@@ -988,9 +988,9 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"MLEADEREDIT", "MLE"}, [] { return std::make_unique<MLeaderEditUiCommand>(); }, "assets/ribbon/leader.svg",
         "Add leaders to a multileader, or take leaders away from it.");
     reg({"AIMLEADEREDITADD"}, [] { return std::make_unique<MLeaderEditUiCommand>(false, "AIMLEADEREDITADD"); },
-        "assets/ribbon/leader.svg", "Add Leader: another leader for a multileader, to its landing.");
+        "assets/ribbon/mleader-add.svg", "Add Leader: another leader for a multileader, to its landing.");
     reg({"AIMLEADEREDITREMOVE"}, [] { return std::make_unique<MLeaderEditUiCommand>(true, "AIMLEADEREDITREMOVE"); },
-        "assets/ribbon/leader.svg", "Remove Leader: take a leader away from a multileader.");
+        "assets/ribbon/mleader-remove.svg", "Remove Leader: take a leader away from a multileader.");
     reg({"RTEXT"}, [] { return std::make_unique<RTextCommand>(); }, "assets/ribbon/text.svg",
         "Place text that shows a file's contents (read again when the file changes) or a DIESEL expression.");
     reg({"SUPERHATCH"}, [] { return std::make_unique<SuperHatchUiCommand>(); }, "assets/ribbon/hatch.svg",
@@ -1001,11 +1001,11 @@ CommandRegistry CommandRegistry::make_default() {
         "Pan and scale a layout viewport so points of the model fall on points of the sheet.");
     reg({"LAYOUTMERGE", "-LAYOUTMERGE"}, [] { return std::make_unique<LayoutMergeCommand>(); }, "",
         "Merge layouts into one: their objects onto its sheet, and the layouts deleted.");
-    reg({"MLEADERCOLLECT", "MLC"}, [] { return std::make_unique<MLeaderCollectCommand>(); }, "",
+    reg({"MLEADERCOLLECT", "MLC"}, [] { return std::make_unique<MLeaderCollectCommand>(); }, "assets/ribbon/mleader-collect.svg",
         "Collects multileaders with blocks into one, the blocks in a row, a column or rows.");
-    reg({"MLEADERALIGN", "MLA"}, [] { return std::make_unique<MLeaderAlignUiCommand>(); }, "",
+    reg({"MLEADERALIGN", "MLA"}, [] { return std::make_unique<MLeaderAlignUiCommand>(); }, "assets/ribbon/mleader-align.svg",
         "Line up the text of the selected multileaders along a direction.");
-    reg({"MLEADER", "MLD"}, [] { return std::make_unique<MLeaderCommand>(); }, "assets/ribbon/leader.svg",
+    reg({"MLEADER", "MLD"}, [] { return std::make_unique<MLeaderCommand>(); }, "assets/ribbon/mleader.svg",
         "Draw a multileader: an arrowhead, a leader line and a landing, and its text.");
     reg({"LEADER"}, [] { return std::make_unique<LeaderCommand>(); }, "assets/ribbon/leader.svg",
         "Draw a leader line with an arrowhead and annotation.");
@@ -1094,28 +1094,28 @@ CommandRegistry CommandRegistry::make_default() {
     reg({"GCVERTICAL"}, [] { return std::make_unique<ConstraintUiCommand>("GCVERTICAL", core::ConstraintKind::Vertical); },
         "assets/ribbon/c-vertical.svg", "Keep a line, or two points, vertical.");
     reg({"DCLINEAR"}, [] { return std::make_unique<ConstraintUiCommand>("DCLINEAR", core::ConstraintKind::DistanceX, true); },
-        "assets/ribbon/dim-linear.svg", "Drive the horizontal or vertical distance between two points.");
+        "assets/ribbon/dc-linear.svg", "Drive the horizontal or vertical distance between two points.");
     reg({"DCHORIZONTAL"}, [] { return std::make_unique<ConstraintUiCommand>("DCHORIZONTAL", core::ConstraintKind::DistanceX); },
         "assets/ribbon/dim-linear.svg", "Drive the horizontal distance between two points.");
     reg({"DCVERTICAL"}, [] { return std::make_unique<ConstraintUiCommand>("DCVERTICAL", core::ConstraintKind::DistanceY); },
         "assets/ribbon/dim-linear.svg", "Drive the vertical distance between two points.");
     reg({"DCALIGNED"}, [] { return std::make_unique<ConstraintUiCommand>("DCALIGNED", core::ConstraintKind::Distance); },
-        "assets/ribbon/dim-aligned.svg", "Drive the distance between two points, or the length of a line.");
+        "assets/ribbon/dc-aligned.svg", "Drive the distance between two points, or the length of a line.");
     reg({"DCRADIUS"}, [] { return std::make_unique<ConstraintUiCommand>("DCRADIUS", core::ConstraintKind::Radius); },
-        "assets/ribbon/dim-radius.svg", "Drive the radius of a circle or an arc.");
+        "assets/ribbon/dc-radius.svg", "Drive the radius of a circle or an arc.");
     reg({"DCDIAMETER"}, [] { return std::make_unique<ConstraintUiCommand>("DCDIAMETER", core::ConstraintKind::Diameter); },
-        "assets/ribbon/dim-diameter.svg", "Drive the diameter of a circle or an arc.");
+        "assets/ribbon/dc-diameter.svg", "Drive the diameter of a circle or an arc.");
     reg({"DCANGULAR"}, [] { return std::make_unique<ConstraintUiCommand>("DCANGULAR", core::ConstraintKind::Angle); },
-        "assets/ribbon/dim-angular.svg", "Drive the angle between two lines.");
+        "assets/ribbon/dc-angular.svg", "Drive the angle between two lines.");
     reg({"GCON", "GEOMCONSTRAINT"}, [] { return std::make_unique<ConstraintUiCommand>("GEOMCONSTRAINT", ConstraintUiCommand::Start::AskGeometric); },
         "assets/ribbon/c-coincident.svg", "A geometric relation that objects keep: parallel, tangent, equal and others.");
     reg({"DCON", "DIMCONSTRAINT"}, [] { return std::make_unique<ConstraintUiCommand>("DIMCONSTRAINT", ConstraintUiCommand::Start::AskDimensional); },
         "assets/ribbon/dim-linear.svg", "A dimension that drives what it measures, by a number or an expression.");
-    reg({"AUTOCONSTRAIN"}, [] { return std::make_unique<ConstraintSelectionCommand>(false); }, "",
+    reg({"AUTOCONSTRAIN"}, [] { return std::make_unique<ConstraintSelectionCommand>(false); }, "assets/ribbon/auto-constrain.svg",
         "Constrain the selected objects the way they are drawn now.");
     reg({"DELCON", "DELCONSTRAINT"}, [] { return std::make_unique<ConstraintSelectionCommand>(true); },
         "assets/ribbon/delconstraint.svg", "Remove every constraint of the selected objects.");
-    reg({"CBAR", "CONSTRAINTBAR"}, [] { return std::make_unique<ConstraintBarCommand>(); }, "",
+    reg({"CBAR", "CONSTRAINTBAR"}, [] { return std::make_unique<ConstraintBarCommand>(); }, "assets/ribbon/constraint-marks.svg",
         "Show or hide the marks of the geometric constraints.");
     reg({"PAR", "PARAMETERS"}, [] { return std::make_unique<WindowCommand>("PARAMETERS", &ViewControl::parameters_manager); },
         "assets/ribbon/parameters.svg", "The Parameters Manager: named values and expressions behind the dimensional constraints.");
@@ -1138,7 +1138,7 @@ CommandRegistry CommandRegistry::make_default() {
     // --- Inquiry (issue #30) ---
     reg({"DI", "DIST"}, [] { return std::make_unique<DistCommand>(); },
         "assets/ribbon/measure.svg", "Measure the distance and angle between two points, or along several (Multiple points).");
-    reg({"ID"}, [] { return std::make_unique<IdCommand>(); }, "assets/ribbon/measure.svg",
+    reg({"ID"}, [] { return std::make_unique<IdCommand>(); }, "assets/ribbon/id-point.svg",
         "Report the coordinates of a point.");
     reg({"AA", "AREA"}, [] { return std::make_unique<AreaCommand>(); },
         "assets/ribbon/measure.svg", "The area and perimeter of an object or of picked points (Arc, Length, Undo), with Add and Subtract running totals.");

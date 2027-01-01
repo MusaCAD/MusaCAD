@@ -669,8 +669,8 @@ description (a richer autocomplete dropdown is then a near-free follow-up).
   description in its registration row is sufficient — no separate "wire it into the
   ribbon" step. Non-command buttons (file ops, zoom, layer manager, …) set their icon by
   asset path directly, since they aren't registry commands.
-* **Icons are Musa-authored SVGs** under `assets/ribbon/*.svg` (49 files), 24×24,
-  `stroke="currentColor"`, ≤2 colours — hand-drawn as part of this LGPL codebase, **not**
+* **Icons are Musa-authored SVGs** under `assets/ribbon/*.svg`, 24×24, 1.7 wide lines in
+  `currentColor`, with what the command does in the brand teal `#0bd1b5` — hand-drawn as part of this LGPL codebase, **not**
   a third-party icon set (no new dependency / license inventory entry). They are compiled
   into the binary via `assets/ribbon/ribbon.qrc` (AUTORCC, like `branding.qrc`).
 * **Loading** — `command_icons.cpp::ribbon_icon("assets/ribbon/x.svg")` resolves the asset
@@ -678,6 +678,8 @@ description (a richer autocomplete dropdown is then a near-free follow-up).
   it crisply via the **qsvg image plugin** (the same plugin the branding logo uses — no
   `Qt6::Svg` link needed). Results are cached by path; an empty/missing/invalid asset falls
   back to the generic placeholder square (`make_icon`), so the ribbon degrades gracefully.
+* **One icon, one tool** — `MUSACAD_SELFTEST=ribbonorder` fails when two tools of a tab have the
+  same picture, and names them.
 * **Status bar** — `make_mode_action` gained a description, giving the OSNAP/GRID/ORTHO/
   SNAP/POLAR/DYN toggles the same `<b>NAME (Fn)</b><br>description` tooltips.
 
