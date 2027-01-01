@@ -76,6 +76,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   handles then; the next save writes them.
 
 ### Changed
+- New ribbon icons. Every tool on a tab has a picture of its own, and the part that shows what it does
+  is in colour. Many tools shared one gear before.
 - `LIST` shows the object's handle (`Handle = 2A`), the same one that is saved with the drawing.
   Before, it showed a number that changed each time the drawing was opened.
 - DXF files keep the handles of the objects. Before, they were made up when the file was written.

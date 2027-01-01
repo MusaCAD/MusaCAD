@@ -15,6 +15,8 @@
 #include <QPointer>
 #include <QVBoxLayout>
 #include <cstdio>
+#include <map>
+#include <utility>
 
 namespace musacad::ui {
 
@@ -32,6 +34,27 @@ bool MainWindow::selftest_ribbon_order() {
             QThread::msleep(2);
         }
     };
+    {
+        // No two tools of a tab look the same. Icons of one file share their cache key.
+        int twice = 0;
+        for (const RibbonBar::TabStructure& tab : ribbon_->structure()) {
+            std::map<qint64, std::pair<QString, QString>> seen; // the command, and the button's words
+            for (const RibbonPanel* panel : tab.panels) {
+                for (const bool slideout : {false, true}) {
+                    for (const QToolButton* b : panel->tool_buttons(slideout)) {
+                        const QString command = b->property("musacadCommand").toString();
+                        const auto [it, fresh] = seen.try_emplace(b->icon().cacheKey(), command, b->text());
+                        if (!fresh && (command.isEmpty() || it->second.first != command)) {
+                            ++twice;
+                            std::printf("  %s: %s and %s have one icon\n", qPrintable(tab.title), qPrintable(it->second.second.simplified()),
+                                        qPrintable(b->text().simplified()));
+                        }
+                    }
+                }
+            }
+        }
+        check(twice == 0, "every tool of a tab has an icon of its own");
+    }
     QSettings settings;
     const QStringList keys{QStringLiteral("ribbon/hidden_tabs"), QStringLiteral("ribbon/hidden_panels"),
                            QStringLiteral("ribbon/tab_order"), QStringLiteral("ribbon/panel_order")};

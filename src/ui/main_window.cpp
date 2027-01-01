@@ -1019,7 +1019,7 @@ void MainWindow::build_contextual_tabs() {
             set_prop(PropertyId::HatchPattern, v);
         });
         hpat->add_widget(combo);
-        QToolButton* solid = hpat->add_button(ribbon_icon(QStringLiteral("assets/ribbon/hatch.svg")),
+        QToolButton* solid = hpat->add_button(ribbon_icon(QStringLiteral("assets/ribbon/hatch-solid.svg")),
                                               QStringLiteral("Solid\nFill"), RibbonTier::Secondary);
         solid->setToolTip(Text::tr("Switch the selected hatch to a solid fill."));
         connect(solid, &QToolButton::clicked, this, [set_prop] {
