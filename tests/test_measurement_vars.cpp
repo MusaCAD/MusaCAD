@@ -198,6 +198,14 @@ TEST_CASE("MEASUREINIT starts a new drawing; a DXF's Dashed is the drawing's own
     REQUIRE(fresh.builtin_linetypes == standard_builtin_linetypes(true));
     engine.stop();
 
+    // The saved PICKSTYLE, set before it at the start, is no change to the drawing.
+    GeometryEngine second;
+    second.start();
+    second.submit(SetPickStyleCommand{true, false});
+    second.submit(init);
+    REQUIRE(dump(second, "musacad_measureinit3.musa").display_units.measurement == 1);
+    second.stop();
+
     // A drawing already drawn in keeps what it has.
     GeometryEngine drawn;
     drawn.start();

@@ -24378,6 +24378,7 @@ void GeometryEngine::apply_one(const Command& command) {
                 std::is_same_v<T, ArrayPreviewCommand> ||     // rubber band only
                 std::is_same_v<T, OffsetPreviewCommand> || // rubber band only
                 std::is_same_v<T, SetMirrtextCommand> || // a setting, not an edit
+                std::is_same_v<T, SetPickStyleCommand> || // a setting, not an edit
                 std::is_same_v<T, SetCurrentPropsCommand> ||
                 std::is_same_v<T, SetCeltscaleCommand> ||
                 std::is_same_v<T, AddConstraintCommand> ||  // these mark an edit when they make one
