@@ -290,6 +290,20 @@ QStatusBar QLabel#CoordReadout {
 QToolButton#UpdateIndicator { padding: 3px; border: 1px solid transparent; border-radius: 4px; }
 QToolButton#UpdateIndicator:hover { background: #1f4d47; }
 QToolButton#UpdateIndicator:focus { border-color: #0bd1b5; }
+/* Something waits for the next start: amber, the one warm thing in the header. */
+QPushButton#RestartPill {
+    background: #f0a63a;
+    color: #2a1c05;
+    font-weight: 600;
+    border: 1px solid #f0a63a;
+    border-radius: 11px;
+    padding: 3px 12px 3px 9px;
+    margin: 0 8px;
+}
+QPushButton#RestartPill:hover { background: #ffbd5c; border-color: #ffbd5c; }
+QPushButton#RestartPill:pressed { background: #d68f28; }
+QPushButton#RestartPill:focus { border-color: #ffffff; }
+
 /* ----- Windows: buttons, groups, tabs, lists ----- */
 QDialog QPushButton {
     background: #3a3d41;
@@ -341,6 +355,30 @@ QDialog QHeaderView::section {
 }
 QLabel#DialogTitle { font-size: 20px; font-weight: 600; color: #ffffff; }
 QLabel#DialogIntro { font-size: 12px; color: #aeb4ba; }
+
+/* ----- Modules window ----- */
+QDialog#ModulesWindow QTabWidget::pane { border: none; border-top: 1px solid #43474b; border-radius: 0; }
+QDialog#ModulesWindow QTabBar::tab { font-size: 13px; padding: 8px 16px; }
+QDialog#ModulesWindow QScrollArea, QWidget#ModulesInstalled, QWidget#ModulesAvailable { background: #2b2b2b; }
+QFrame#ModuleCard { background: #34373a; border: 1px solid #43474b; border-radius: 9px; }
+QFrame#ModuleCard:hover { border-color: #5d6369; }
+QLabel#ModuleName { font-size: 15px; font-weight: 600; color: #ffffff; }
+QLabel#ModuleVersion, QLabel#ModuleBy { color: #9aa0a6; }
+QLabel#ModuleDescription { font-size: 12px; color: #d6d6d6; }
+QLabel#ModuleNewer { background: #5a421a; color: #ffcf85; border-radius: 8px; padding: 2px 8px; }
+QLabel#ModuleHave { background: #1d4a45; color: #7fe6d6; border-radius: 8px; padding: 2px 8px; }
+QLabel#ModuleCan { background: #43474c; color: #c4c9ce; border-radius: 8px; padding: 2px 8px; }
+QLabel#ModuleProblem { color: #ffcf85; }
+QLabel#ModulesEmpty { font-size: 13px; color: #aeb4ba; }
+QPushButton#ModuleCommands, QPushButton#ModuleWebsite { color: #5fd9c9; padding: 2px 6px; }
+QPushButton#ModuleCommands:hover, QPushButton#ModuleWebsite:hover { color: #ffffff; background: #454950; }
+QPushButton#ModuleCommands:checked { color: #ffffff; background: #454950; border-color: transparent; }
+QDialog#ModulesWindow QPushButton[primary="true"]:enabled { background: #10756a; border-color: #159384; color: #ffffff; font-weight: 600; }
+QDialog#ModulesWindow QPushButton[primary="true"]:enabled:hover { background: #148a7d; border-color: #0bd1b5; }
+QFrame#RestartBanner { background: #3d3220; border: 1px solid #8a6526; border-radius: 7px; }
+QFrame#RestartBanner QLabel { color: #ffdca6; font-size: 12px; }
+QPushButton#ModulesRestart { background: #f0a63a; border-color: #f0a63a; color: #2a1c05; font-weight: 600; }
+QPushButton#ModulesRestart:hover { background: #ffbd5c; border-color: #ffbd5c; }
 )QSS");
 }
 

@@ -103,6 +103,10 @@ bool read_registry(std::string_view signed_list, std::span<const std::string_vie
         e.file = name.toStdString();
         e.sha256 = hash.toStdString();
         e.size = static_cast<std::uint64_t>(size);
+        if (const QString icon = m.value(QLatin1String("icon")).toString().trimmed();
+            icon.startsWith(QLatin1String("<svg")) && icon.size() <= static_cast<qsizetype>(kLargestIcon)) {
+            e.icon = icon.toStdString();
+        }
         out.modules.push_back(std::move(e));
     }
     return true;

@@ -3909,6 +3909,22 @@ QString MainWindow::user_pgp_path() {
     return QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + QStringLiteral("/musacaduser.pgp");
 }
 
+namespace {
+/// What is in the modules folder now, a line each. A module that was put in again counts as
+/// another one, for its files can differ.
+QStringList modules_in_folder() {
+    QStringList out;
+    for (const modules::ModuleInfo& m : modules::find_modules(modules::modules_folder())) {
+        const QFileInfo file(QString::fromStdString(m.folder) + QStringLiteral("/module.json"));
+        out << QStringLiteral("%1 %2 %3").arg(QString::fromStdString(m.id), QString::fromStdString(m.version),
+                                              QString::number(file.lastModified().toMSecsSinceEpoch()));
+    }
+    return out;
+}
+} // namespace
+
+bool MainWindow::modules_changed() const { return modules_in_folder() != modules_at_start_; }
+
 void MainWindow::load_modules() {
     // MUSACAD_MODULES: another folder, for someone writing one and for the tests.
     if (developer_hook_active() && !qEnvironmentVariableIsSet("MUSACAD_MODULES")) {
@@ -3916,6 +3932,7 @@ void MainWindow::load_modules() {
     }
     std::vector<std::string> problems;
     modules_ = modules::find_modules(modules::modules_folder(), &problems);
+    modules_at_start_ = modules_in_folder();
     for (const std::string& p : problems) {
         command_widget_->append_line(p);
     }
@@ -13199,7 +13216,7 @@ void MainWindow::close_document_tab(std::uint64_t id) {
 void MainWindow::closeEvent(QCloseEvent* event) {
     // Quit guard: prompt to save every dirty document, then flush the saves before the
     // window (and engine) tear down so nothing is silently lost.
-    if (save_all_before_quit()) {
+    if (quit_confirmed_ || save_all_before_quit()) {
         quit_confirmed_ = true;
         event->accept();
         // Closing the window ends the program (#111), even if another window of it is still
@@ -14500,6 +14517,7 @@ void MainWindow::open_options_dialog() {
     set_performance_overlay(perf->isChecked());
     if (const QString code = language_box->currentData().toString(); code != language_before) {
         choose_language(code);
+        update_restart_pill();
     }
     viewport_->set_selection_setting("SAVETIME", save_minutes->value());
 }
@@ -14639,7 +14657,37 @@ void MainWindow::open_plotters() {
     open_plotter_manager(this);
 }
 
-void MainWindow::open_modules() { (void)open_modules_window(this); }
+void MainWindow::open_modules() {
+    (void)open_modules_window(this, {[this] { update_restart_pill(); }, [this] { return modules_changed(); }, [this] { restart_program(); }});
+}
+
+void MainWindow::update_restart_pill() {
+    QStringList why;
+    if (modules_changed()) {
+        why << Text::tr("The modules have changed.");
+    }
+    if (chosen_language() != language_at_start_) {
+        why << Text::tr("Another language was chosen.");
+    }
+    restart_pill_->setVisible(!why.isEmpty());
+    why << Text::tr("Restart Musa CAD to use the change. Your saved drawings open again.");
+    restart_pill_->setToolTip(why.join(QLatin1Char('\n')));
+}
+
+void MainWindow::restart_program() {
+    if (!save_all_before_quit()) {
+        return;
+    }
+    QStringList drawings;
+    for (const core::DocumentInfo& d : viewport_->documents()) {
+        if (!d.path.empty()) {
+            drawings << QString::fromStdString(d.path);
+        }
+    }
+    restart_with_ = drawings;
+    quit_confirmed_ = true; // every drawing was asked about: closing does not ask again
+    close();
+}
 
 void MainWindow::publish() {
     open_batch_plot(false);

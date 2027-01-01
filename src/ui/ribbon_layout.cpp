@@ -1508,6 +1508,18 @@ void MainWindow::build_ribbon() {
     // Contextual tabs (hatch / text / block editor), shown reactively by the selection poll.
     build_contextual_tabs();
 
+    // ------------------------------------------------------------------ restart
+    // Shown while something waits for the next start; a click saves, closes and starts again.
+    language_at_start_ = chosen_language();
+    restart_pill_ = new QPushButton(ribbon_icon(QStringLiteral("assets/ribbon/restart.svg")), Text::tr("Restart to Apply"), this);
+    restart_pill_->setObjectName(QStringLiteral("RestartPill"));
+    restart_pill_->setIconSize(QSize(14, 14));
+    restart_pill_->setCursor(Qt::PointingHandCursor);
+    restart_pill_->setFocusPolicy(Qt::TabFocus);
+    restart_pill_->setVisible(false);
+    connect(restart_pill_, &QPushButton::clicked, this, &MainWindow::restart_program);
+    ribbon_->add_strip_widget(restart_pill_);
+
     // ------------------------------------------------------------------ command search
     // AutoCAD's InfoCenter field at the right of the strip: a few letters of a command's
     // name or of what it does list the matches; Enter or a pick runs it.

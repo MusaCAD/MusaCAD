@@ -198,6 +198,7 @@ bool parse_manifest(const QJsonObject& o, const std::string& folder, ModuleInfo&
     m.author = text_of(o, "author");
     m.description = text_of(o, "description", 1000);
     m.homepage = text_of(o, "homepage", 500);
+    m.icon = file_inside(folder, o.value(QLatin1String("icon")).toString().toStdString());
     if (!id_ok(m.id)) {
         error = "module.json: \"id\" takes small letters, digits and hyphens";
         return false;

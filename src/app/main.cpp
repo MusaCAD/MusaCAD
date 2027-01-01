@@ -6,20 +6,27 @@
 #include <clocale>
 #include <cstdio>
 #include <cstdlib>
+#include <optional>
 #include <thread>
 #include <string>
 #include <vector>
 
 #include <QApplication>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QIcon>
+#include <QProcess>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QStringList>
 #include <QTimer>
+
+#if defined(Q_OS_LINUX)
+#include <unistd.h> // execv: a restart
+#endif
 
 #include "musacad/core/crash_report.hpp"
 #include "musacad/core/io/drawing_kind.hpp"
@@ -65,9 +72,40 @@ std::vector<char*> qt_argv(const std::vector<std::string>& args) {
     }
     return v;
 }
-} // namespace
+/// What to start once this run has ended, when a restart was asked for.
+struct Restart {
+    QString program; ///< empty: no restart
+    QStringList arguments;
+};
+Restart g_restart;
 
-int main(int argc, char* argv[]) {
+/// Starts the program again. The window, its threads and the drawing locks are gone by now.
+int start_again(int rc) {
+    qputenv("MUSACAD_RESTARTED", "1"); // it opens its drawings itself, whatever else runs
+#if defined(Q_OS_LINUX)
+    // The process carries on as the new one: a Flatpak sandbox and an AppImage's files go when
+    // the process they were made for ends.
+    std::vector<QByteArray> args{QFile::encodeName(g_restart.program)};
+    for (const QString& a : g_restart.arguments) {
+        args.push_back(QFile::encodeName(a));
+    }
+    std::vector<char*> argv;
+    for (QByteArray& a : args) {
+        argv.push_back(a.data());
+    }
+    argv.push_back(nullptr);
+    std::fflush(nullptr);
+    ::execv(argv.front(), argv.data());
+    std::perror("musacad: it could not start again");
+#else
+    if (!QProcess::startDetached(g_restart.program, g_restart.arguments)) {
+        std::fputs("musacad: it could not start again\n", stderr);
+    }
+#endif
+    return rc;
+}
+
+int run(int argc, char* argv[]) {
     using namespace musacad::app;
     // Windows: a windowed program started from a console has no stdout/stderr; attach to
     // the parent's console first so the CLI modes below can print. No-op elsewhere.
@@ -244,7 +282,8 @@ int main(int argc, char* argv[]) {
     static constexpr auto needs_converter = [](const QString& path) {
         return musacad::core::io::drawing_kind(path.toStdString()) == musacad::core::io::DrawingKind::Dwg;
     };
-    if (!drawings.isEmpty() && !harness && !qEnvironmentVariableIsSet("MUSACAD_SOFTWARE_GL")) {
+    if (!drawings.isEmpty() && !harness && !qEnvironmentVariableIsSet("MUSACAD_SOFTWARE_GL") &&
+        !qEnvironmentVariableIsSet("MUSACAD_RESTARTED")) {
         if (musacad::ui::OpenRequests::hand_over(drawings)) {
             return kExitOk; // the Musa CAD already running opens them
         }
@@ -617,6 +656,13 @@ int main(int argc, char* argv[]) {
     }
 
     const int rc = app.exec();
+    if (const std::optional<QStringList>& again = window.restart_with(); again.has_value()) {
+        g_restart.program = QCoreApplication::applicationFilePath();
+        for (std::size_t i = 1; i < opts.qt_args.size(); ++i) {
+            g_restart.arguments << QString::fromStdString(opts.qt_args[i]);
+        }
+        g_restart.arguments += *again;
+    }
     // Closing ends the program (#111): the drawings are saved by now, so should tearing the
     // window and its threads down ever hang, the process still goes after a while instead of
     // staying in the background.
@@ -627,4 +673,10 @@ int main(int argc, char* argv[]) {
         std::_Exit(rc);
     }).detach();
     return rc;
+}
+} // namespace
+
+int main(int argc, char* argv[]) {
+    const int rc = run(argc, argv);
+    return g_restart.program.isEmpty() ? rc : start_again(rc);
 }

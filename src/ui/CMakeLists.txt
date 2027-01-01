@@ -37,6 +37,7 @@ add_library(musacad_ui STATIC
     module_window_tests.cpp
     module_registry.cpp
     module_windows.cpp
+    modules_window.cpp
     plotters.cpp
     parameters_dialog.cpp
     data_extraction_dialog.cpp

@@ -1115,8 +1115,9 @@ std::string module_json(const std::string& version, const std::string& can, cons
     return R"({"id":"plates","name":"Plates","version":")" + version + R"(","api":")" + api + R"(","capabilities":[)" + can +
            R"(],"commands":[{"name":"PLATE"}]})";
 }
-std::string list_of(const std::string& zip, const std::string& json, const std::string& file = "packages/plates-1.0.zip") {
-    return R"({"kind":"musacad-modules","format":1,"serial":7,"modules":[{"file":")" + file + R"(","size":)" + std::to_string(zip.size()) +
+std::string list_of(const std::string& zip, const std::string& json, const std::string& file = "packages/plates-1.0.zip",
+                    const std::string& more = "") {
+    return R"({"kind":"musacad-modules","format":1,"serial":7,"modules":[{)" + more + R"("file":")" + file + R"(","size":)" + std::to_string(zip.size()) +
            R"(,"sha256":")" + QCryptographicHash::hash(QByteArray::fromStdString(zip), QCryptographicHash::Sha256).toHex().toStdString() +
            R"(","module":)" + json + "}]}";
 }
@@ -1167,6 +1168,32 @@ TEST_CASE("The list of modules is believed only with MusaCAD's signature", "[mod
         REQUIRE(modules::read_registry(ours.sign(list_of("zip", module_json("1.0", ""), file)), keys, r, error));
         CHECK(r.modules.empty());
     }
+}
+
+TEST_CASE("A module has a picture, in its folder and in the list", "[modules]") {
+    Written place(R"({"id":"x","name":"X","version":"1","api":"1.0","icon":"x.svg","capabilities":[],"commands":[{"name":"A"}]})");
+    const auto icon_of = [&] {
+        const auto found = modules::find_modules(place.root.string());
+        REQUIRE(found.size() == 1);
+        return found[0].icon;
+    };
+    CHECK(icon_of().empty()); // named, but not there
+    std::ofstream(place.root / "one" / "x.svg") << "<svg/>";
+    CHECK(fs::path(icon_of()).filename() == "x.svg");
+
+    const SignedList ours;
+    const std::vector<std::string_view> keys{ours.key};
+    const auto listed = [&](const std::string& icon) {
+        modules::Registry r;
+        std::string error;
+        const std::string list = list_of("zip", module_json("1.0", ""), "packages/plates-1.0.zip", "\"icon\":\"" + icon + "\",");
+        REQUIRE(modules::read_registry(ours.sign(list), keys, r, error));
+        REQUIRE(r.modules.size() == 1); // a picture that is no good does not take the module away
+        return r.modules[0].icon;
+    };
+    CHECK(listed("<svg/>") == "<svg/>");
+    CHECK(listed("https://example.org/x.svg").empty());
+    CHECK(listed("<svg>" + std::string(modules::kLargestIcon, ' ') + "</svg>").empty());
 }
 
 TEST_CASE("A module from the list is installed only as the list has it", "[modules]") {

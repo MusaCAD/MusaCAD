@@ -13,20 +13,15 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
-#include <QFileDialog>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
-#include <QListWidget>
-#include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
-#include <QTabWidget>
 #include <QVBoxLayout>
 #include <QWidget>
 
-#include "musacad/modules/install.hpp"
 #include "musacad/ui/translate.hpp"
 
 namespace musacad::ui {
@@ -386,126 +381,6 @@ QString module_details(const modules::ModuleInfo& m) {
     line(m.license.empty() ? QString() : Text::tr("License: %1").arg(QString::fromStdString(m.license)));
     line(QString::fromStdString(m.homepage));
     return lines.join(QLatin1Char('\n'));
-}
-
-QDialog* open_modules_window(QWidget* parent, ModuleSource source) {
-    auto* dlg = new QDialog(parent);
-    dlg->setAttribute(Qt::WA_DeleteOnClose);
-    dlg->setObjectName(QStringLiteral("ModulesWindow"));
-    dlg->setWindowTitle(Text::tr("Modules"));
-    auto* outer = new QVBoxLayout(dlg);
-    auto* about = new QLabel(Text::tr("A module adds commands for one kind of work, with its own place on the ribbon. "
-                                      "It can draw, but it cannot reach your files or the network."),
-                             dlg);
-    about->setWordWrap(true);
-    outer->addWidget(about);
-    auto* tabs = new QTabWidget(dlg);
-    tabs->setObjectName(QStringLiteral("ModulesTabs"));
-    outer->addWidget(tabs, 1);
-    auto* own = new QWidget(tabs);
-    auto* page = new QVBoxLayout(own);
-    auto* body = new QHBoxLayout;
-    page->addLayout(body, 1);
-    auto* list = new QListWidget(dlg);
-    list->setObjectName(QStringLiteral("ModulesList"));
-    body->addWidget(list, 1);
-    auto* side = new QVBoxLayout;
-    body->addLayout(side);
-    auto* add = new QPushButton(Text::tr("Install from File..."), dlg);
-    auto* remove = new QPushButton(Text::tr("Remove"), dlg);
-    remove->setObjectName(QStringLiteral("ModulesRemove"));
-    side->addWidget(add);
-    side->addWidget(remove);
-    side->addStretch(1);
-    auto* details = new QLabel(dlg);
-    details->setObjectName(QStringLiteral("ModulesDetails"));
-    details->setTextFormat(Qt::PlainText); // its words are the module's, not ours
-    details->setWordWrap(true);
-    details->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    details->setMinimumHeight(90);
-    details->setAlignment(Qt::AlignTop | Qt::AlignLeft);
-    page->addWidget(details);
-    tabs->addTab(own, Text::tr("Installed"));
-    auto* restart = new QLabel(Text::tr("Start Musa CAD again to use the change."), dlg);
-    restart->setObjectName(QStringLiteral("ModulesRestart"));
-    restart->hide();
-    outer->addWidget(restart);
-    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, dlg);
-    outer->addWidget(buttons);
-
-    QObject::connect(list, &QListWidget::currentItemChanged, dlg, [remove, details](QListWidgetItem* item) {
-        remove->setEnabled(item != nullptr);
-        details->setText(item != nullptr ? item->data(Qt::UserRole + 1).toString() : Text::tr("No modules are installed."));
-    });
-    const auto refill = [list, details, remove](const std::string& keep) {
-        list->clear();
-        for (const modules::ModuleInfo& m : modules::find_modules(modules::modules_folder())) {
-            auto* item = new QListWidgetItem(QString::fromStdString(m.name + " " + m.version), list);
-            item->setData(Qt::UserRole, QString::fromStdString(m.id));
-            item->setData(Qt::UserRole + 1, module_details(m));
-            if (m.id == keep) {
-                list->setCurrentItem(item);
-            }
-        }
-        if (list->currentItem() == nullptr && list->count() > 0) {
-            list->setCurrentRow(0);
-        }
-        if (list->count() == 0) {
-            remove->setEnabled(false);
-            details->setText(Text::tr("No modules are installed."));
-        }
-    };
-    QObject::connect(add, &QPushButton::clicked, dlg, [dlg, refill, restart] {
-        const QString file = QFileDialog::getOpenFileName(dlg, Text::tr("Install a Module"), QString(),
-                                                          Text::tr("Modules (*.zip)"));
-        if (file.isEmpty()) {
-            return;
-        }
-        modules::ModuleInfo m;
-        std::string before;
-        std::string error;
-        const bool good = modules::inspect_module(file.toStdString(), m, error);
-        // What it does to a drawing is said before it is there, not after.
-        if (good) {
-            QMessageBox ask(QMessageBox::Question, dlg->windowTitle(),
-                            Text::tr("Install %1?").arg(QString::fromStdString(m.name + " " + m.version)) + QStringLiteral("\n\n") +
-                                module_details(m),
-                            QMessageBox::Yes | QMessageBox::No, dlg);
-            ask.setTextFormat(Qt::PlainText); // its words are the module's, not ours
-            if (ask.exec() != QMessageBox::Yes) {
-                return;
-            }
-        }
-        if (!good || !modules::install_module(file.toStdString(), modules::modules_folder(), m, before, error)) {
-            QMessageBox::warning(dlg, dlg->windowTitle(),
-                                 Text::tr("The module was not installed: %1.").arg(QString::fromStdString(error)));
-            return;
-        }
-        refill(m.id);
-        restart->show();
-    });
-    QObject::connect(remove, &QPushButton::clicked, dlg, [dlg, list, refill, restart] {
-        const QListWidgetItem* item = list->currentItem();
-        if (item == nullptr ||
-            QMessageBox::question(dlg, dlg->windowTitle(), Text::tr("Remove %1?").arg(item->text())) != QMessageBox::Yes) {
-            return;
-        }
-        std::string error;
-        if (!modules::remove_module(item->data(Qt::UserRole).toString().toStdString(), modules::modules_folder(), error)) {
-            QMessageBox::warning(dlg, dlg->windowTitle(), QString::fromStdString(error));
-        }
-        refill({});
-        restart->show();
-    });
-    QObject::connect(buttons, &QDialogButtonBox::rejected, dlg, &QDialog::close);
-    tabs->addTab(make_available_tab(tabs, std::move(source), [refill, restart](const std::string& id) {
-        refill(id);
-        restart->show();
-    }), Text::tr("Available"));
-    refill({});
-    dlg->resize(560, 460);
-    dlg->show();
-    return dlg;
 }
 
 } // namespace musacad::ui

@@ -22,6 +22,7 @@ namespace musacad::modules {
 inline constexpr std::string_view kRegistryBase = "https://raw.githubusercontent.com/MusaCAD/modules/main/";
 inline constexpr std::string_view kRegistryList = "index.signed.json";
 inline constexpr std::size_t kLargestList = std::size_t{1} << 20;
+inline constexpr std::size_t kLargestIcon = std::size_t{32} << 10;
 inline constexpr std::size_t kLargestPackage = std::size_t{100} << 20;
 
 /// The public keys (Ed25519, in hex) the list may be signed with. More than one while a key is
@@ -29,7 +30,8 @@ inline constexpr std::size_t kLargestPackage = std::size_t{100} << 20;
 [[nodiscard]] std::span<const std::string_view> registry_keys();
 
 struct RegistryEntry {
-    ModuleInfo info;     ///< the module.json; no folder and no icons
+    ModuleInfo info;     ///< the module.json; no folder, and no files of icons
+    std::string icon;    ///< its picture as the text of an .svg, or empty
     std::string file;    ///< its zip, below kRegistryBase
     std::string sha256;  ///< of the zip, in hex
     std::uint64_t size = 0;

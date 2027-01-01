@@ -3,7 +3,10 @@
 
 #pragma once
 
+#include <QByteArray>
+#include <QColor>
 #include <QIcon>
+#include <QPixmap>
 #include <QString>
 
 namespace musacad::ui {
@@ -21,5 +24,9 @@ namespace musacad::ui {
 /// plugin. Results are cached by path. An empty path, a missing resource, or an
 /// invalid SVG falls back to the generic placeholder square (graceful degradation).
 [[nodiscard]] QIcon ribbon_icon(const QString& asset_path);
+
+/// The text of an SVG drawn `size` pixels square, with `color` for its `currentColor`. Null when
+/// it cannot be read.
+[[nodiscard]] QPixmap svg_pixmap(QByteArray svg, const QColor& color, int size);
 
 } // namespace musacad::ui
