@@ -67,7 +67,7 @@ LayerDialog::LayerDialog(LayersGetter layers, CurrentGetter current, Submit subm
       filters_(std::move(filters)), linetypes_(std::move(linetypes)) {
     setWindowTitle(Text::tr("Layer Properties Manager"));
     setModal(false);
-    resize(640, 320);
+    resize(980, 420);
 
     auto* outer = new QVBoxLayout(this);
 
@@ -112,6 +112,7 @@ LayerDialog::LayerDialog(LayersGetter layers, CurrentGetter current, Submit subm
     search_ = new QLineEdit(this);
     search_->setObjectName(QStringLiteral("LayerSearch"));
     search_->setPlaceholderText(Text::tr("Search for layer"));
+    search_->setMinimumWidth(130);
     search_->setClearButtonEnabled(true);
     search_->setToolTip(Text::tr("Show the layers whose name holds this text; * and ? are wild cards."));
     toolbar->addWidget(search_);

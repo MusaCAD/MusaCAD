@@ -290,6 +290,57 @@ QStatusBar QLabel#CoordReadout {
 QToolButton#UpdateIndicator { padding: 3px; border: 1px solid transparent; border-radius: 4px; }
 QToolButton#UpdateIndicator:hover { background: #1f4d47; }
 QToolButton#UpdateIndicator:focus { border-color: #0bd1b5; }
+/* ----- Windows: buttons, groups, tabs, lists ----- */
+QDialog QPushButton {
+    background: #3a3d41;
+    border: 1px solid #55595f;
+    border-radius: 5px;
+    padding: 5px 14px;
+    min-height: 16px;
+}
+QDialog QPushButton:hover { background: #454950; border-color: #6c727a; }
+QDialog QPushButton:pressed { background: #2f3236; }
+QDialog QPushButton:focus { border-color: #0bd1b5; }
+QDialog QPushButton:default { background: #10756a; border-color: #159384; color: #ffffff; }
+QDialog QPushButton:default:hover { background: #148a7d; border-color: #0bd1b5; }
+QDialog QPushButton:checked { background: #1d5b57; border-color: #0bd1b5; }
+QDialog QPushButton:disabled { background: #303234; border-color: #3d4043; color: #737679; }
+QDialog QPushButton:flat { background: transparent; border-color: transparent; }
+QDialogButtonBox { dialogbuttonbox-buttons-have-icons: 0; }
+QDialog QGroupBox {
+    background: #2f3133;
+    border: 1px solid #43474b;
+    border-radius: 7px;
+    margin-top: 17px;
+    padding: 8px 6px 6px 6px;
+}
+QDialog QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 2px;
+    color: #aeb4ba;
+    font-weight: 600;
+}
+QDialog QTabWidget::pane { border: 1px solid #43474b; border-radius: 6px; top: -1px; }
+QDialog QTabBar::tab {
+    background: transparent;
+    color: #aeb4ba;
+    padding: 7px 14px;
+    border: none;
+    border-bottom: 2px solid transparent;
+}
+QDialog QTabBar::tab:selected { color: #ffffff; border-bottom: 2px solid #0bd1b5; }
+QDialog QTabBar::tab:hover:!selected { color: #ffffff; }
+QDialog QHeaderView::section {
+    background: #34373a;
+    color: #aeb4ba;
+    border: none;
+    border-right: 1px solid #43474b;
+    border-bottom: 1px solid #43474b;
+    padding: 4px 6px;
+}
+QLabel#DialogTitle { font-size: 20px; font-weight: 600; color: #ffffff; }
+QLabel#DialogIntro { font-size: 12px; color: #aeb4ba; }
 )QSS");
 }
 
