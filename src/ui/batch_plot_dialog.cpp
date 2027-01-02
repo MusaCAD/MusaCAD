@@ -28,6 +28,7 @@
 #include <QMessageBox>
 #include <QProgressDialog>
 #include <QPushButton>
+#include <QScreen>
 #include <QSettings>
 #include <QSignalBlocker>
 #include <QSpinBox>
@@ -247,7 +248,7 @@ BatchPlotDialog::BatchPlotDialog(std::shared_ptr<PlotDrawing> drawing, const Plo
     printing();
     fill_names();
     refresh();
-    resize(1000, 640);
+    resize(QSize(1000, 640).boundedTo(screen()->availableGeometry().size() * 0.9));
 }
 
 FrameOptions BatchPlotDialog::frame_options() const {
