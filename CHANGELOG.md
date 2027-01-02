@@ -108,6 +108,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `LIST`, `MEASUREGEOM` and `LENGTHEN` give the angle between two lines and the included angle of
   an arc as they are, also when `UNITS` has another base angle or counts clockwise. Before, a right
   angle could read 270.
+- A space can be typed in the value of an attribute (`INSERT`, `ATTEDIT`), the prompt and default
+  value in `ATTDEF`, the description in `GROUP` and the text in `TABLEEDIT`. Before, a space ended
+  the answer there.
 - The Plot window keeps a paper size it does not know, instead of changing it to A4.
 - Musa CAD no longer crashes when the cursor passes a place where an object was erased or moved away.
   It could happen after a block with attributes was exploded and its parts were edited.

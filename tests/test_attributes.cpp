@@ -278,9 +278,13 @@ TEST_CASE("#25 commands: ATTDEF flow, INSERT asks for values (Constant/Preset sk
     h.proc.submit_line("ATTDEF");
     h.proc.submit_line("V");   // toggle Verify
     h.proc.submit_line("");    // done with modes
+    CHECK_FALSE(h.proc.wants_free_text()); // a tag has no spaces
     h.proc.submit_line("no");  // tag (upper-cased)
+    CHECK(h.proc.wants_free_text()); // a space is part of the prompt, not Enter
     h.proc.submit_line("Drawing number");
+    CHECK(h.proc.wants_free_text());
     h.proc.submit_line("D-000");
+    CHECK_FALSE(h.proc.wants_free_text());
     h.proc.submit_line("5,5");
     h.proc.submit_line("3");
     h.proc.submit_line("");
@@ -308,6 +312,7 @@ TEST_CASE("#25 commands: ATTDEF flow, INSERT asks for values (Constant/Preset sk
     CHECK(h.out.prompts.back() == "Drawing number <D-000>: ");
     h.proc.submit_line("D-100");
     CHECK(h.out.prompts.back() == "BY: "); // REV (Constant) and SHEET (Preset) were skipped
+    CHECK(h.proc.wants_free_text());
     h.proc.submit_line("PK");
     const auto* ins = h.last<InsertBlockCommand>();
     REQUIRE(ins != nullptr);
@@ -323,6 +328,7 @@ TEST_CASE("#25 commands: ATTDEF flow, INSERT asks for values (Constant/Preset sk
     h.proc.submit_line("ATTEDIT");
     h.proc.submit_line("3,4");
     h.proc.submit_line("no");
+    CHECK(h.proc.wants_free_text());
     h.proc.submit_line("D-200");
     const auto* e = h.last<SetInsertAttribCommand>();
     REQUIRE(e != nullptr);
