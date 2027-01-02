@@ -13950,7 +13950,12 @@ void GeometryEngine::apply_write_block(const WriteBlockCommand& c) {
                 }
             }
         }
-        doc.layers = io::document_from_store(store_).layers;
+        // The tables the objects name by number: layers, linetypes and text styles.
+        io::Document tables = io::document_from_store(store_);
+        doc.layers = std::move(tables.layers);
+        doc.linetypes = std::move(tables.linetypes);
+        doc.builtin_linetypes = tables.builtin_linetypes;
+        doc.text_styles = std::move(tables.text_styles);
         count = doc.entity_count();
     }
     // A name without an extension gets .musa, as SAVEAS does.
