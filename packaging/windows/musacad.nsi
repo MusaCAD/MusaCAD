@@ -212,10 +212,11 @@ Section "Open drawings with Musa CAD (recommended)" SecAssoc
 SectionEnd
 
 ; Ticked by default, like the file types. Only the bin folder goes on PATH: it holds musacad.exe
-; alone, so other programs do not find Musa CAD's Qt DLLs. musacad.exe edits PATH itself, since
-; an NSIS string would cut a long one (src/app/win_launcher.cpp).
-Section "Use musacad in a terminal (recommended)" SecPath
-  nsExec::ExecToLog '"$INSTDIR\bin\musacad.exe" --add-to-path'
+; alone, so other programs do not find Musa CAD's Qt DLLs. The program edits PATH, since an NSIS
+; string would cut a long one (src/app/win_path.cpp). The timeout is for a program that cannot
+; start and waits at an error message, which a silent setup would never get past.
+Section "Add musacad to PATH (recommended)" SecPath
+  nsExec::ExecToLog /TIMEOUT=60000 '"$INSTDIR\${EXENAME}" --add-to-path'
   Pop $R0
   ${If} $R0 == 0
     WriteRegStr HKLM "Software\${APPNAME}" "TerminalCommand" "1"
@@ -234,7 +235,7 @@ SectionEnd
 
 LangString DESC_Core  ${LANG_ENGLISH} "The Musa CAD application and its Qt runtime."
 LangString DESC_Assoc ${LANG_ENGLISH} "Double-clicking a .musa drawing opens it in Musa CAD. For .dxf and .dwg files Musa CAD is added to Open With and to the Default apps settings."
-LangString DESC_Path  ${LANG_ENGLISH} "Adds the musacad command to PATH, so it works in every new Command Prompt and PowerShell window. It checks, plots and converts drawings without a window."
+LangString DESC_Path  ${LANG_ENGLISH} "Lets you type musacad in any new Command Prompt or PowerShell window to check, plot and convert drawings. Untick it to leave PATH as it is."
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${SecCore}  $(DESC_Core)
   !insertmacro MUI_DESCRIPTION_TEXT ${SecAssoc} $(DESC_Assoc)
@@ -282,7 +283,7 @@ FunctionEnd
 
 ; ---------------------------------------------------------------------------
 Section "Uninstall"
-  nsExec::Exec '"$INSTDIR\bin\musacad.exe" --remove-from-path'
+  nsExec::Exec /TIMEOUT=60000 '"$INSTDIR\${EXENAME}" --remove-from-path'
   Pop $R0
   Delete "$INSTDIR\uninstall.exe"
   RMDir /r "$INSTDIR"

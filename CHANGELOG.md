@@ -93,6 +93,9 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   cut off from view.
 
 ### Fixed
+- Windows: `musacad.exe`, which some antivirus programs flagged and blocked the installer for, no
+  longer edits PATH, and both programs show their name, publisher and version in Properties. The
+  installer has the choice as **Add musacad to PATH**, ticked by default (#312).
 - The empty drawing of a new start no longer counts as changed, so closing it does not ask to save
   it, and `MEASUREINIT` applies to it on every start.
 - DXF and DWG files keep their layouts. Before, only the objects of one layout came in on a sheet,

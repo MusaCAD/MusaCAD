@@ -272,6 +272,7 @@ set(_musacad_test_files
     test_properties.cpp
     test_linetype.cpp
     test_cli.cpp
+    test_path_list.cpp
     test_script.cpp
     test_header_hygiene.cpp
     test_batch_r.cpp

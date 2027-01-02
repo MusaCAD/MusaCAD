@@ -2573,6 +2573,9 @@ hands it the console, waits and exits with its exit code. Windows shells do not 
 windowed program: run directly, `musacad_app.exe --check part.musa` returns to the prompt at
 once, and `%ERRORLEVEL%` never sees the result. `--plot` there asks Qt for
 `offscreen;windows`, so a deployment that lost `platforms\qoffscreen.dll` still plots.
+The installer's "Add musacad to PATH" runs `musacad_app.exe --add-to-path` (`src/app/win_path.cpp`).
+`musacad.exe` only starts the application: antivirus programs flagged it when it also edited PATH
+(#312).
 
 **`--dump-wiki-data` (#84)** writes, as one JSON document, the facts the wiki generates its
 reference pages from: the commands (`CommandRegistry::commands()`, with `aliases_of`, the

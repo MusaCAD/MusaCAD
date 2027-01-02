@@ -36,6 +36,7 @@
 #include "musacad/app/wiki_data.hpp"
 #include "musacad/app/win_console.hpp"
 #include "musacad/app/win_gpu.hpp"
+#include "musacad/app/win_path.hpp"
 #include "musacad/modules/install.hpp"
 #include "musacad/ui/main_window.hpp"
 #include "musacad/ui/open_requests.hpp"
@@ -110,6 +111,9 @@ int run(int argc, char* argv[]) {
     // Windows: a windowed program started from a console has no stdout/stderr; attach to
     // the parent's console first so the CLI modes below can print. No-op elsewhere.
     attach_parent_console();
+    if (const std::optional<int> rc = run_path_option(argc, argv)) {
+        return *rc;
+    }
     // The command line is parsed BEFORE any Qt object exists, so --help/--version/
     // --check need no display, no windowing system and no GL context.
     const CliOptions opts = parse_cli(argc, argv);
