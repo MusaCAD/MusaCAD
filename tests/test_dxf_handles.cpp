@@ -88,6 +88,28 @@ TEST_CASE("DXF writes an object's handle as group 5 and reads it back") {
     }
 }
 
+TEST_CASE("DXF: no object keeps a number the file's own dictionaries use") {
+    for (std::uint64_t wanted = 0x0F; wanted <= 0x20; ++wanted) {
+        io::Document doc;
+        ObjectProps p;
+        p.handle = wanted;
+        doc.lines.push_back(io::DocLine{{0, 0}, {1, 0}, p});
+        doc.constraints.bars = false; // the drawing's constraints get an object of their own
+        const std::string text = io::serialize_dxf(doc, io::DxfVersion::R2000);
+        std::set<std::string> seen;
+        std::istringstream in(text);
+        std::string code;
+        std::string value;
+        while (std::getline(in, code) && std::getline(in, value)) {
+            if (code == "  5" || code == "5") {
+                INFO("handle " << value << ", the line asked for " << hex(wanted));
+                CHECK(seen.insert(value).second);
+            }
+        }
+        CHECK(text.find("MUSACAD_CONSTRAINTS") != std::string::npos);
+    }
+}
+
 TEST_CASE("DXF: handles that are not ours are kept, and the ones that clash are made new") {
     io::Document doc;
     ObjectProps a;
