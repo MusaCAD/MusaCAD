@@ -6117,7 +6117,7 @@ std::string GeometryEngine::list_block(EntityHandle h) const {
         std::vector<Vec2> pts;
         kernel_.tessellate(store_, h, kDefaultTessTolerance, pts);
         out += "\n             length " + fmt_len(path_length(pts, false)) + ",  included angle " +
-               fmt_ang(std::fmod(a->end_angle - a->start_angle + kTwoPi * 2.0, kTwoPi));
+               fmt_included(std::fmod(a->end_angle - a->start_angle + kTwoPi * 2.0, kTwoPi));
     }
     return out;
 }
@@ -6157,7 +6157,7 @@ void GeometryEngine::apply_measure_query(const MeasureQueryCommand& c) {
             return;
         }
         const double cosang = std::clamp((d1.x * d2.x + d1.y * d2.y) / (length(d1) * length(d2)), -1.0, 1.0);
-        report("Angle = " + fmt_ang(std::acos(cosang)));
+        report("Angle = " + fmt_included(std::acos(cosang)));
         return;
     }
     const EntityHandle h = pick_nearest(c.at, c.pick_radius);
@@ -6187,12 +6187,12 @@ void GeometryEngine::apply_measure_query(const MeasureQueryCommand& c) {
                 return;
             }
             const double cosang = std::clamp((d1.x * d2.x + d1.y * d2.y) / (length(d1) * length(d2)), -1.0, 1.0);
-            report("Angle = " + fmt_ang(std::acos(cosang)));
+            report("Angle = " + fmt_included(std::acos(cosang)));
             return;
         }
         if (h.kind == EntityKind::Arc) {
             const ArcData* a = store_.arc(h);
-            report("Angle = " + fmt_ang(std::fmod(a->end_angle - a->start_angle + kTwoPi * 2.0, kTwoPi)));
+            report("Angle = " + fmt_included(std::fmod(a->end_angle - a->start_angle + kTwoPi * 2.0, kTwoPi)));
             return;
         }
         if (h.kind != EntityKind::Line) {
@@ -6214,7 +6214,7 @@ void GeometryEngine::apply_measure_query(const MeasureQueryCommand& c) {
             return;
         }
         const double cosang = std::clamp((d1.x * d2.x + d1.y * d2.y) / len, -1.0, 1.0);
-        report("Angle = " + fmt_ang(std::acos(cosang)));
+        report("Angle = " + fmt_included(std::acos(cosang)));
         return;
     }
     // Quick: the object's own measurements.
@@ -6237,7 +6237,7 @@ void GeometryEngine::apply_measure_query(const MeasureQueryCommand& c) {
         std::vector<Vec2> pts;
         kernel_.tessellate(store_, h, kDefaultTessTolerance, pts);
         out = "Radius = " + fmt_len(a->radius) + ",  Length = " + fmt_len(path_length(pts, false)) + ",  Angle = " +
-              fmt_ang(std::fmod(a->end_angle - a->start_angle + kTwoPi * 2.0, kTwoPi));
+              fmt_included(std::fmod(a->end_angle - a->start_angle + kTwoPi * 2.0, kTwoPi));
         break;
     }
     default: {
@@ -9833,6 +9833,10 @@ std::string GeometryEngine::fmt_len(double v) const {
 
 std::string GeometryEngine::fmt_ang(double radians) const {
     return units::format_angle(radians, store_.units());
+}
+
+std::string GeometryEngine::fmt_included(double radians) const {
+    return units::format_angle_difference(radians, store_.units());
 }
 
 void GeometryEngine::collect_purge_candidates(RenderSnapshot::PurgeCandidates& out) const {
@@ -14256,7 +14260,7 @@ void GeometryEngine::apply_lengthen(const LengthenCommand& c) {
     const auto say_length = [&](double len, std::optional<double> angle) {
         std::string m = "Current length: " + units::format_length(len, store_.units());
         if (angle) {
-            m += ", included angle: " + units::format_angle(*angle, store_.units());
+            m += ", included angle: " + units::format_angle_difference(*angle, store_.units());
         }
         report(m);
     };

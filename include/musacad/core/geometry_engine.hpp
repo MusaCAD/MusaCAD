@@ -842,6 +842,7 @@ private:
     [[nodiscard]] EntityHandle viewport_at(Vec2 pick, double pick_radius) const;
     [[nodiscard]] std::string fmt_len(double v) const;
     [[nodiscard]] std::string fmt_ang(double radians) const;
+    [[nodiscard]] std::string fmt_included(double radians) const; ///< an angle between two directions
     void apply_revcloud_object(const RevcloudObjectCommand& c);
     void apply_revcloud_reverse(std::uint64_t group);
     /// With `ncopy`: NCOPY -- the selected reference left as it is, only the part nearest
