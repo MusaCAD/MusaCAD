@@ -72,6 +72,10 @@ QString libraries() {
                        .arg(Text::tr("Musa CAD uses these programs and libraries. Each has a license of its own.").toHtmlEscaped());
     html += row(QStringLiteral("Qt %1").arg(QLatin1String(qVersion())), QStringLiteral("https://www.qt.io/"),
                 QStringLiteral("LGPL-3.0"), Text::tr("Windows, text, printing and networking"));
+    html += row(QStringLiteral("Lua 5.4.9"), QStringLiteral("https://www.lua.org/"), QStringLiteral("MIT"),
+                Text::tr("Runs the commands of modules"));
+    html += row(QStringLiteral("Monocypher 4.0.3"), QStringLiteral("https://monocypher.org/"),
+                QStringLiteral("BSD-2-Clause"), Text::tr("Checks the signed list of modules"));
     html += row(QStringLiteral("ODA File Converter"), QStringLiteral("https://www.opendesign.com/guestfiles/oda_file_converter"),
                 Text::tr("Open Design Alliance terms"), Text::tr("Optional and separate: reads and writes DWG"));
     html += row(QStringLiteral("LibreDWG"), QStringLiteral("https://www.gnu.org/software/libredwg/"),
@@ -164,7 +168,9 @@ QWidget* license_page(QWidget* parent) {
                        Text::tr("It comes with no warranty. Check your work, especially dimensions and anything converted "
                                 "from another format, before anyone builds from it, and keep backups.") +
                        QStringLiteral("\n\n\n") + resource(QStringLiteral(":/legal/lgpl.txt")) + QStringLiteral("\n\n\n") +
-                       resource(QStringLiteral(":/legal/gpl.txt")));
+                       resource(QStringLiteral(":/legal/gpl.txt")) + QStringLiteral("\n\n\nLua\n\n") +
+                       resource(QStringLiteral(":/legal/lua.txt")) + QStringLiteral("\n\n\nMonocypher\n\n") +
+                       resource(QStringLiteral(":/legal/monocypher.txt")));
     return text;
 }
 

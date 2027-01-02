@@ -451,7 +451,7 @@ constexpr std::uint64_t kMlineStyleDictHandle = 0x12;
 constexpr std::uint64_t kWipeoutVarsHandle = 0x13;
 constexpr std::uint64_t kGroupDictHandle = 0x14;
 constexpr std::uint64_t kLayoutDictHandle = 0x15;
-constexpr std::uint64_t kConstraintsHandle = 0x16;
+constexpr std::uint64_t kConstraintsHandle = 0x16; // the last one: claim_handle keeps objects off them
 
 // A dimension as drawn, in an anonymous block of its own (*D1, *D2 ...): AutoCAD draws a
 // dimension from its points, but other programs show what this block holds.
@@ -567,7 +567,7 @@ std::uint64_t next_handle() { return next_handles(1); }
 
 // The handle of an object that has `wanted` of its own (0: none), else a new one.
 std::uint64_t claim_handle(std::uint64_t wanted) {
-    const bool fixed = wanted >= kRootDictHandle && wanted <= kLayoutDictHandle;
+    const bool fixed = wanted >= kRootDictHandle && wanted <= kConstraintsHandle;
     if (wanted != 0 && !fixed && g_written.insert(wanted).second) {
         return wanted;
     }

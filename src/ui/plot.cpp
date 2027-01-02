@@ -15,7 +15,7 @@
 
 #include <QBrush>
 #include <QColor>
-#include <QFileInfo>
+#include <QFile>
 #include <QFont>
 #include <QFontMetricsF>
 #include <QLineF>
@@ -73,15 +73,20 @@ double plot_tolerance(core::Vec2 amin, core::Vec2 amax, double paper_w_mm, doubl
 bool write_plot_pdf(const std::string& path, const core::RenderSnapshot& snap,
                     const PlotSpec& spec, core::Vec2 amin, core::Vec2 amax, std::string& error,
                     const ImageSource* images) {
-    const QString qpath = QString::fromStdString(path);
+    // Opened here, not by the writer: it says nothing when it cannot (a PDF that is open in
+    // another program on Windows, or read-only), and the old file would pass for the new one.
+    QFile file(QString::fromStdString(path));
+    if (!file.open(QIODevice::WriteOnly)) {
+        error = "could not write the PDF: " + path;
+        return false;
+    }
     {
-        QPdfWriter w(qpath);
+        QPdfWriter w(&file);
         w.setPageSize(QPageSize(QSizeF(spec.paper_w_mm, spec.paper_h_mm), QPageSize::Millimeter));
         w.setResolution(kPlotDpi);
         paint_plot(w, snap, spec, amin, amax, images);
     } // the writer must be destroyed before the file is complete on disk
-    const QFileInfo fi(qpath);
-    if (!fi.exists() || fi.size() == 0) {
+    if (!file.flush() || file.error() != QFileDevice::NoError || file.size() == 0) {
         error = "could not write the PDF: " + path;
         return false;
     }
@@ -588,17 +593,23 @@ PdfBook::~PdfBook() = default;
 void PdfBook::add_page(const core::RenderSnapshot& snap, const PlotSpec& spec, core::Vec2 amin, core::Vec2 amax,
                        const ImageSource* images) {
     const QPageSize size(QSizeF(spec.paper_w_mm, spec.paper_h_mm), QPageSize::Millimeter);
-    if (writer_ == nullptr) {
-        writer_ = std::make_unique<QPdfWriter>(QString::fromStdString(path_));
+    ++pages_;
+    if (file_ == nullptr) {
+        file_ = std::make_unique<QFile>(QString::fromStdString(path_));
+        if (!file_->open(QIODevice::WriteOnly)) {
+            return; // finish() says so
+        }
+        writer_ = std::make_unique<QPdfWriter>(file_.get());
         writer_->setPageSize(size);
         writer_->setResolution(kPlotDpi);
         painter_ = std::make_unique<QPainter>(writer_.get());
+    } else if (writer_ == nullptr) {
+        return;
     } else {
         writer_->setPageSize(size); // the next page's size
         writer_->newPage();
     }
     paint_plot(*painter_, *writer_, snap, spec, amin, amax, images);
-    ++pages_;
 }
 
 bool PdfBook::finish(std::string& error) {
@@ -606,9 +617,11 @@ bool PdfBook::finish(std::string& error) {
         painter_->end();
     }
     painter_.reset();
-    writer_.reset(); // the file is complete on disk once the writer is gone
-    const QFileInfo fi(QString::fromStdString(path_));
-    if (pages_ == 0 || !fi.exists() || fi.size() == 0) {
+    writer_.reset(); // the file is complete once the writer is gone
+    const bool written = file_ != nullptr && file_->isOpen() && file_->flush() &&
+                         file_->error() == QFileDevice::NoError && file_->size() > 0;
+    file_.reset();
+    if (!written) {
         error = pages_ == 0 ? std::string("nothing to publish") : "could not write the PDF: " + path_;
         return false;
     }

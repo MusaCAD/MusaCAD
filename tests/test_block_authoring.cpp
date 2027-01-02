@@ -442,6 +442,33 @@ TEST_CASE("WBLOCK writes the attribute definitions, and .musa when the name has 
     e.stop();
 }
 
+TEST_CASE("WBLOCK takes the linetypes along") {
+    namespace fs = std::filesystem;
+    GeometryEngine e;
+    e.start();
+    e.submit(LoadLinetypesCommand{{LinetypeDef{"DOTTED", "dots", {0.0, -1.0}}, LinetypeDef{"MYDASH", "", {3.0, -1.0}}}});
+    EntityProps dashed;
+    dashed.linetype = static_cast<Linetype>(kFirstLoadedLinetype + 1);
+    dashed.flags = static_cast<std::uint8_t>(dashed.flags & ~EntityProps::kLinetypeByLayer);
+    e.submit(SetCurrentPropsCommand{dashed});
+    e.submit(AddLineCommand{{0, 0}, {10, 0}, 1});
+    e.submit(SelectAllCommand{});
+    e.submit(DefineBlockCommand{"DASHED", {0, 0}, 2});
+    const fs::path file = test_temp::dir() / "musacad_wblock_linetype.musa";
+    fs::remove(file);
+    e.submit(WriteBlockCommand{"DASHED", file.string()});
+    REQUIRE(wait_until(e, [](const auto& s) { return s.status.rfind("Wrote 1 object to ", 0) == 0; }));
+    io::Document d;
+    REQUIRE(io::load_native(file.string(), d).ok);
+    REQUIRE(d.lines.size() == 1);
+    REQUIRE(d.linetypes.size() == 2);
+    REQUIRE(d.lines[0].props.linetype == dashed.linetype);
+    REQUIRE(d.linetypes[1].name == "MYDASH");
+    REQUIRE(d.linetypes[1].pattern == std::vector<double>{3.0, -1.0});
+    fs::remove(file);
+    e.stop();
+}
+
 TEST_CASE("BSAVE says the block is saved, and the editor stays open", "[block-test]") {
     GeometryEngine engine;
     engine.start();

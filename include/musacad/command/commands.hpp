@@ -1411,6 +1411,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return picked_; } // the new text may have spaces
 
 private:
     bool picked_ = false;
@@ -2977,6 +2978,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return state_ == State::Attrib; } // an attribute's value may have spaces
 
 private:
     /// AutoCAD's -INSERT: `Specify insertion point or [Scale/X/Y/Z/Rotate]:` (those set before
@@ -3020,6 +3022,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return state_ == State::Prompt || state_ == State::Default; } // both may have spaces
 
 private:
     enum class State { Modes, Tag, Prompt, Default, Point, Height, Rotation } state_ = State::Modes;
@@ -3945,6 +3948,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return state_ == State::Value; } // the value may have spaces
 
 private:
     enum class State { Pick, Tag, Value } state_ = State::Pick;
@@ -4440,6 +4444,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return state_ == State::Description; } // a description may have spaces
     bool in_selection_phase() const override { return !done_ && state_ == State::Select; }
 
 private:
@@ -4457,6 +4462,7 @@ public:
     void input(CommandContext& ctx, const std::string& text) override;
     void cancel(CommandContext& ctx) override;
     bool done() const override { return done_; }
+    bool free_text() const override { return state_ == State::Description; } // a description may have spaces
     bool in_selection_phase() const override { return !done_ && state_ == State::Select; }
     bool selection_removing() const override { return select_.removing(); }
     void selection_gesture(CommandContext& ctx) override;

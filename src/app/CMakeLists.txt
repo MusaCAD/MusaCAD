@@ -42,8 +42,20 @@ if(WIN32)
         win_console.cpp
         # Run on the dedicated GPU of a two-GPU laptop (the NVIDIA/AMD exports and Windows'
         # graphics preference).
-        win_gpu.cpp)
+        win_gpu.cpp
+        # The installer's "Add musacad to PATH".
+        win_path.cpp)
     target_link_libraries(musacad_app PRIVATE advapi32) # the registry
+
+    # Name, publisher and version of each program, as Windows shows them under Properties >
+    # Details. musacad.exe had none when antivirus programs flagged it (#312).
+    function(musacad_windows_version target file description)
+        set(MUSACAD_RC_FILE "${file}")
+        set(MUSACAD_RC_DESCRIPTION "${description}")
+        configure_file(version.rc.in "${CMAKE_CURRENT_BINARY_DIR}/${target}_version.rc" @ONLY)
+        target_sources(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/${target}_version.rc")
+    endfunction()
+    musacad_windows_version(musacad_app "musacad_app.exe" "Musa CAD")
     # A windowed program (GUI subsystem): launching it from the Start menu or Explorer must
     # not open a console window behind the CAD window. main() stays main(): Qt's entry-point
     # library supplies the WinMain shim.
@@ -53,12 +65,12 @@ if(WIN32)
     # program, so `musacad_app --check x.musa` returns before the check has run and a script
     # never sees the exit code. The front-end runs musacad_app.exe with the same command
     # line, hands it the console, waits, and exits with its exit code. Win32 only, Qt-free.
-    add_executable(musacad_launcher win_launcher.cpp)
+    add_executable(musacad_launcher win_launcher.cpp ${CMAKE_SOURCE_DIR}/assets/branding/musacad.rc)
+    musacad_windows_version(musacad_launcher "musacad.exe" "Musa CAD for the terminal")
     set_target_properties(musacad_launcher PROPERTIES
         OUTPUT_NAME musacad
         MSVC_RUNTIME_LIBRARY "MultiThreaded" # it carries no DLLs, not even the compiler's
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
-    target_link_libraries(musacad_launcher PRIVATE advapi32 user32) # the installer's PATH options
     musacad_set_warnings(musacad_launcher)
 endif()
 

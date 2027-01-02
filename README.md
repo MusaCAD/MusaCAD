@@ -158,7 +158,7 @@ for setup instructions.
 After installing, open a new terminal and try `musacad --help`. This works from version
 0.12.0:
 
-- **Windows:** the installer adds `musacad` to PATH.
+- **Windows:** the installer adds `musacad` to PATH, unless you untick it.
 - **macOS:** Musa CAD asks to add it the first time you open it from Applications.
 - **AppImage:** open it once. It adds `musacad` to `~/.local/bin`.
 - **Flatpak:** apps in a sandbox cannot add commands, so run this line once. It works with

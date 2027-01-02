@@ -106,6 +106,19 @@ jobs:
           rem and windeployqt bundles only qwindows by itself -- without it the installed
           rem `musacad --plot` cannot start.
 
+      - name: Check the version details of both programs
+        shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          foreach ($name in 'musacad_app.exe', 'musacad.exe') {
+            $info = (Get-Item "staging\$name").VersionInfo
+            if ($info.ProductName -ne 'Musa CAD' -or $info.CompanyName -ne 'Musa CAD' -or
+                $info.ProductVersion -ne $env:PACKAGE_VERSION -or $info.OriginalFilename -ne $name) {
+              throw "The version details of $name are wrong: $($info | Format-List | Out-String)"
+            }
+          }
+
       - name: Verify bundled command-line loading and plotting
         shell: pwsh
         timeout-minutes: 5

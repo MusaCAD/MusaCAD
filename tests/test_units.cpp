@@ -113,6 +113,11 @@ TEST_CASE("#30 UNITS: every angle format, base angle and clockwise") {
     nav.angular_precision = 0;
     REQUIRE(units::format_angle(0.0, nav) == "90");
     REQUIRE(units::format_angle(kHalfPi, nav) == "0");
+    // An angle between two directions is the same wherever 0 is and whichever way it is counted.
+    REQUIRE(units::format_angle_difference(kHalfPi, nav) == "90");
+    REQUIRE(units::format_angle_difference(to_radians(30.0), nav) == "30");
+    nav.angular = AngleFormat::Surveyor; // and it is no bearing
+    REQUIRE(units::format_angle_difference(to_radians(30.0), nav) == "30d");
     REQUIRE(units::format_point({1.5, 2.25}, DrawingUnits{}) == "1.5000, 2.2500");
 }
 

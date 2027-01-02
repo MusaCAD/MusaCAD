@@ -366,10 +366,6 @@ automatiska villkor</translation>
         <translation>Ändra namn på ett block, en måttstil, ett lager, en textstil, en tabellstil eller en vy.</translation>
     </message>
     <message>
-        <source>Change the name of a named object, on the command line.</source>
-        <translation>Ändra namn på ett namngivet objekt på kommandoraden.</translation>
-    </message>
-    <message>
         <source>Change to Current Layer</source>
         <translation>Ändra till aktuellt lager</translation>
     </message>
@@ -936,10 +932,6 @@ villkor</translation>
     <message>
         <source>Dynamic Input&apos;s second and next points as relative (0) or absolute (1) coordinates.</source>
         <translation>Andra och följande punkter vid dynamisk inmatning som relativa (0) eller absoluta (1) koordinater.</translation>
-    </message>
-    <message>
-        <source>Dynamic Input: 1 pointer input, 2 dimensional input, 3 both, 0 off (negative: off, F12 turns it back on).</source>
-        <translation>Dynamisk inmatning: 1 pekarinmatning, 2 måttinmatning, 3 båda, 0 av (negativt värde: av, F12 slår på igen).</translation>
     </message>
     <message>
         <source>Dynamic UCS on (1) or off (0) (F6).</source>
@@ -1614,10 +1606,6 @@ attribut</translation>
         <translation>Pålägg</translation>
     </message>
     <message>
-        <source>Mask what lies beneath a polygon (text still shows through); [Frames] and [Polyline].</source>
-        <translation>Dölj det som ligger under en polygon (text syns fortfarande igenom). [Frames] och [Polyline].</translation>
-    </message>
-    <message>
         <source>Match Properties</source>
         <translation>Matcha egenskaper</translation>
     </message>
@@ -2162,10 +2150,6 @@ punkter</translation>
         <translation>Ta bort alla begränsningar för valda objekt.</translation>
     </message>
     <message>
-        <source>Remove unused layers from the drawing.</source>
-        <translation>Ta bort oanvända lager från ritningen.</translation>
-    </message>
-    <message>
         <source>Repeat a command until Esc (MULTIPLE POINT places point after point).</source>
         <translation>Upprepa ett kommando tills Esc trycks ned (MULTIPLE POINT placerar punkt efter punkt).</translation>
     </message>
@@ -2208,8 +2192,36 @@ Cloud</source>
 moln</translation>
     </message>
     <message>
-        <source>Rollover and box preview highlighting: 0 off, 1 when no command is active, 2 when a command asks, 3 both.</source>
-        <translation>Förhandsmarkering vid hovring och fönsterval: 0 av, 1 när inget kommando är aktivt, 2 när ett kommando frågar, 3 båda.</translation>
+        <source>Change the name of a block, dimension style, layer, text style, table style or view; the same prompts as RENAME.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dynamic Input: 1 pointer input, 2 dimensional input, 3 both; 0 turns it off. While it is off the value reads as a negative number, such as -3, and F12 turns it back on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Highlight the objects a selection box or lasso would select while it is dragged: 0 off, 1 when no command is active, 2 when a command asks, 3 both.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many lines of a command&apos;s answers the canvas shows for a few seconds when the command line is hidden (3; 0 shows none). F2 shows them all.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How many seconds a one-line answer stays on the canvas before it fades (5); a longer text stays longer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep a spline joined to another spline, a line, an arc or a polyline with the same curvature.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mask what lies beneath a polygon (text and objects drawn after it show); [Frames] and [Polyline].</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove unused blocks, layers, styles, linetypes and other named items from the drawing.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Rotate</source>
@@ -3239,6 +3251,10 @@ tillstånd</translation>
         <translation>%1 &quot;%2&quot; bytte namn till &quot;%3&quot;.</translation>
     </message>
     <message>
+        <source>%1 &quot;%2&quot; was not renamed: &quot;%3&quot; is taken (names do not depend on case).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 &quot;%2&quot; was not renamed: there is none by that name, &quot;%3&quot; is taken, or it keeps its name.</source>
         <translation>%1 &quot;%2&quot; fick inget nytt namn. Namnet saknas, &quot;%3&quot; är upptaget eller namnet är oförändrat.</translation>
     </message>
@@ -4171,6 +4187,10 @@ tillstånd</translation>
         <translation>&lt;Markeringsväxling på&gt;</translation>
     </message>
     <message>
+        <source>&lt;no automatic save&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&gt;&gt; Expression: </source>
         <translation>&gt;&gt; Uttryck: </translation>
     </message>
@@ -4291,6 +4311,14 @@ tillstånd</translation>
         <translation>En sidinställning tilldelas en layout. Gör först en layout aktuell.</translation>
     </message>
     <message>
+        <source>A point at the end does not break the object.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A point is at the vertex.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>A polygonal boundary needs at least three points.</source>
         <translation>En polygonal gräns behöver minst tre punkter.</translation>
     </message>
@@ -4325,6 +4353,10 @@ tillstånd</translation>
     <message>
         <source>A spline of degree %1 keeps %2 control points.</source>
         <translation>En spline av grad %1 har %2 kontrollpunkter.</translation>
+    </message>
+    <message>
+        <source>A style name cannot contain %1</source>
+        <translation type="unfinished">Ett stilnamn får inte innehålla %1</translation>
     </message>
     <message>
         <source>A table style needs a name.</source>
@@ -4823,6 +4855,10 @@ tillstånd</translation>
         <translation>Blocktestet stängt. Teständringarna förkastades. Blockredigeraren är oförändrad.</translation>
     </message>
     <message>
+        <source>Block: a block cannot hold a reference of itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Block: a name is required.</source>
         <translation>Block: ett namn krävs.</translation>
     </message>
@@ -5177,10 +5213,6 @@ tillstånd</translation>
     <message>
         <source>Change the name of a block, dimension style, layer, text style, table style or view.</source>
         <translation>Ändra namn på en block-, mått-, lager-, text- eller tabellstil eller en vy.</translation>
-    </message>
-    <message>
-        <source>Change the name of a named object, on the command line.</source>
-        <translation>Ändra namn på ett namngivet objekt på kommandoraden.</translation>
     </message>
     <message>
         <source>Characteristic (e.g. \U+2316 position, \U+27C2 perpendicularity): </source>
@@ -6433,10 +6465,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation>Andra och följande punkter vid dynamisk inmatning som relativa (0) eller absoluta (1) koordinater.</translation>
     </message>
     <message>
-        <source>Dynamic Input: 1 pointer input, 2 dimensional input, 3 both, 0 off (negative: off, F12 turns it back on).</source>
-        <translation>Dynamisk inmatning: 1 pekarinmatning, 2 måttinmatning, 3 båda, 0 av (negativt värde: av, F12 slår på igen).</translation>
-    </message>
-    <message>
         <source>Dynamic UCS on (1) or off (0) (F6).</source>
         <translation>Dynamiskt UCS på (1) eller av (0) (F6).</translation>
     </message>
@@ -6531,10 +6559,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Enter 0, 1 or 2.</source>
         <translation>Ange 0, 1 eller 2.</translation>
-    </message>
-    <message>
-        <source>Enter 0, 1, 2 or 3 (1 = groups, 2 = associative hatches, 3 = both).</source>
-        <translation>Ange 0, 1, 2 eller 3 (1 = grupper, 2 = associativa skrafferingar, 3 = båda).</translation>
     </message>
     <message>
         <source>Enter 1, 2, 4, 8, 16, 32, 64, 128 or 256.</source>
@@ -6819,10 +6843,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Enter a base point option for scaling [Existing/Left/Center/Middle/Right/TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;Existing&gt;: </source>
         <translation>Ange ett baspunktsalternativ för skalning [Existing/Left/Center/Middle/Right/TL/TC/TR/ML/MC/MR/BL/BC/BR] &lt;Existing&gt;: </translation>
-    </message>
-    <message>
-        <source>Enter a bit sum from 0 to 255 (1 colour, 2 layer, 4 linetype, 8 linetype scale, 16 lineweight, 32 plot style, 64 object style, 128 name).</source>
-        <translation>Ange en bitsumma från 0 till 255 (1 färg, 2 lager, 4 linjetyp, 8 linjetypsskala, 16 linjetjocklek, 32 plottningsstil, 64 objektstil, 128 namn).</translation>
     </message>
     <message>
         <source>Enter a block name.</source>
@@ -7435,10 +7455,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Enter command name to repeat: </source>
         <translation>Ange kommandonamn att upprepa: </translation>
-    </message>
-    <message>
-        <source>Enter constraint type [Horizontal/Vertical/Perpendicular/PArallel/Tangent/COLlinear/Coincident/CONcentric/Equal/Symmetric/Fix] &lt;Coincident&gt;: </source>
-        <translation>Ange villkorstyp [Horizontal/Vertical/Perpendicular/PArallel/Tangent/COLlinear/Coincident/CONcentric/Equal/Symmetric/Fix] &lt;Coincident&gt;: </translation>
     </message>
     <message>
         <source>Enter continuity [Tangent/Smooth] &lt;</source>
@@ -8177,10 +8193,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation>Ange nytt värde för FILLMODE &lt;1&gt;: </translation>
     </message>
     <message>
-        <source>Enter new value for IMAGEFRAME [0 hidden/1 shown and plotted/2 shown only] &lt;1&gt;: </source>
-        <translation>Ange nytt värde för IMAGEFRAME [0 dolt/1 visas och plottas/2 visas endast] &lt;1&gt;: </translation>
-    </message>
-    <message>
         <source>Enter new value for INSUNITS &lt;%1&gt;: </source>
         <translation>Ange nytt värde för INSUNITS &lt;%1&gt;: </translation>
     </message>
@@ -8849,6 +8861,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation>Externa referenser: bifoga eller lägg över en ritning som ett block kopplat till filen. Bind, lossa, ange sökväg, läs om, läs ur, ?.</translation>
     </message>
     <message>
+        <source>F2 shows all the lines.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>FCF missing cell line</source>
         <translation>FCF saknar cellrad</translation>
     </message>
@@ -9185,6 +9201,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation>Dölj de valda objekten fram till UNISOLATEOBJECTS.</translation>
     </message>
     <message>
+        <source>Highlight the objects a selection box or lasso would select while it is dragged: 0 off, 1 when no command is active, 2 when a command asks, 3 both.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Horizontal distance</source>
         <translation>Horisontellt avstånd</translation>
     </message>
@@ -9193,8 +9213,16 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation>Hur markeringsrutan ritas: 0 klicka två gånger, 1 tryck och dra, 2 båda (tryck och dra ger en snara).</translation>
     </message>
     <message>
+        <source>How many lines of a command&apos;s answers the canvas shows for a few seconds when the command line is hidden (3; 0 shows none). F2 shows them all.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>How many of a grip&apos;s fields show: 0 the length change, 1 it and the resulting length, 2 all DYNDIGRIP asks for.</source>
         <translation>Hur många greppfält som visas: 0 längdändringen, 1 även resulterande längd, 2 alla som DYNDIGRIP begär.</translation>
+    </message>
+    <message>
+        <source>How many seconds a one-line answer stays on the canvas before it fades (5); a longer text stays longer.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>How points are drawn: 0 a dot, 1 nothing, 2 a plus, 3 a cross, 4 a tick; +32 in a circle, +64 in a square.</source>
@@ -9505,6 +9533,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation>Håll en punkt eller ett objekt på plats.</translation>
     </message>
     <message>
+        <source>Keep a spline joined to another spline, a line, an arc or a polyline with the same curvature.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Keep circles and arcs on one center.</source>
         <translation>Håll cirklar och bågar koncentriska.</translation>
     </message>
@@ -9669,6 +9701,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation>Lager &quot;%1&quot; tillagt.</translation>
     </message>
     <message>
+        <source>Layer &quot;%1&quot; created for the hatch.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Layer &quot;%1&quot; not found.</source>
         <translation>Lager &quot;%1&quot; hittades inte.</translation>
     </message>
@@ -9793,8 +9829,32 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation>Inställningarna för hänvisningar kräver ritningsfönstret.</translation>
     </message>
     <message>
+        <source>Leader added. </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leader added. The multileader has %1 leader.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leader added. The multileader has %1 leaders.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Leader placed.</source>
         <translation>Hänvisning placerad.</translation>
+    </message>
+    <message>
+        <source>Leader removed. </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leader removed. The multileader has %1 leader.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leader removed. The multileader has %1 leaders.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Left, Right and Center</source>
@@ -9931,10 +9991,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Linear units: 1 scientific, 2 decimal, 3 engineering, 4 architectural, 5 fractional</source>
         <translation>Längdenheter: 1 vetenskapliga, 2 decimala, 3 ingenjörs-, 4 arkitektur-, 5 bråktal</translation>
-    </message>
-    <message>
-        <source>Linetype %1 created and loaded.</source>
-        <translation>Linjetyp %1 skapad och inläst.</translation>
     </message>
     <message>
         <source>Linetype %1 is already loaded.</source>
@@ -10221,10 +10277,6 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation>Markera mitten av cirklar och bågar med centrumlinjer.</translation>
     </message>
     <message>
-        <source>Mask what lies beneath a polygon (text still shows through); [Frames] and [Polyline].</source>
-        <translation>Dölj det som ligger under en polygon (text syns fortfarande igenom). [Frames] och [Polyline].</translation>
-    </message>
-    <message>
         <source>Match INSUNITS to drawing units? [Yes/No] &lt;Yes&gt;: </source>
         <translation>Anpassa INSUNITS till ritningsenheterna? [Yes/No] &lt;Yes&gt;: </translation>
     </message>
@@ -10333,6 +10385,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation>Region skapad. Area = %1,  Omkrets = %2</translation>
     </message>
     <message>
+        <source>Remove unused blocks, layers, styles, linetypes and other named items from the drawing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Specify height of text or [Annotative] &lt;</source>
         <translation>Ange texthöjd eller [Annotative] &lt;</translation>
     </message>
@@ -10365,8 +10421,36 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
         <translation>En annan ritning är nu främst. Inget ändrades.</translation>
     </message>
     <message>
+        <source>Change the name of a block, dimension style, layer, text style, table style or view; the same prompts as RENAME.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DIMASSOC set to %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dynamic Input: 1 pointer input, 2 dimensional input, 3 both; 0 turns it off. While it is off the value reads as a negative number, such as -3, and F12 turns it back on.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter 0 (members only) or 1 (a group is picked whole).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Enter DXF version [R12/2000/2004/2007/2010/2013/2018] &lt;2000&gt;: </source>
         <translation>Ange DXF-version [R12/2000/2004/2007/2010/2013/2018] &lt;2000&gt;: </translation>
+    </message>
+    <message>
+        <source>Enter a bit sum from 0 to 255 without 32 (1 colour, 2 layer, 4 linetype, 8 linetype scale, 16 lineweight, 64 object style, 128 name).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter constraint type [Horizontal/Vertical/Perpendicular/PArallel/Tangent/SMooth/COLlinear/Coincident/CONcentric/Equal/Symmetric/Fix] &lt;Coincident&gt;: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter new value for IMAGEFRAME [0 hidden/1 shown and plotted/2 shown only] &lt;%1&gt;: </source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Extract from [Drawing/Selection/Properties] &lt;Drawing&gt;: </source>
@@ -10395,6 +10479,10 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Make, edit, rename, delete and list parameters at the command line.</source>
         <translation>Skapa, redigera, byt namn på, ta bort och lista parametrar på kommandoraden.</translation>
+    </message>
+    <message>
+        <source>Mask what lies beneath a polygon (text and objects drawn after it show); [Frames] and [Polyline].</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Mirrored.</source>
@@ -10459,6 +10547,14 @@ Delta X = %4,  Delta Y = %5,  Delta Z = %6</translation>
     <message>
         <source>Moved.</source>
         <translation>Flyttat.</translation>
+    </message>
+    <message>
+        <source>Moved. %1 fixed object (GCFIX) stayed in place.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moved. %1 fixed objects (GCFIX) stayed in place.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Multileader placed.</source>
@@ -11843,10 +11939,6 @@ Diameter = %2</translation>
         <translation>Ta bort objekt: </translation>
     </message>
     <message>
-        <source>Remove unused layers from the drawing.</source>
-        <translation>Ta bort oanvända lager från ritningen.</translation>
-    </message>
-    <message>
         <source>Remove vertex: pick a vertex grip.</source>
         <translation>Ta bort hörnpunkt: välj ett hörnpunktshandtag.</translation>
     </message>
@@ -11893,6 +11985,10 @@ Diameter = %2</translation>
     <message>
         <source>Requires -1, -3 or 0 to 211.</source>
         <translation>Kräver -1, -3 eller 0 till 211.</translation>
+    </message>
+    <message>
+        <source>Requires 0 (off) or 2 (on).</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Requires 0 or 1.</source>
@@ -12115,10 +12211,6 @@ Diameter = %2</translation>
         <translation>Kräver ett heltal mellan 0 och 1.</translation>
     </message>
     <message>
-        <source>Requires an integer between 0 and 15.</source>
-        <translation>Kräver ett heltal mellan 0 och 15.</translation>
-    </message>
-    <message>
         <source>Requires an integer between 0 and 2.</source>
         <translation>Kräver ett heltal mellan 0 och 2.</translation>
     </message>
@@ -12133,6 +12225,10 @@ Diameter = %2</translation>
     <message>
         <source>Requires an integer between 0 and 63.</source>
         <translation>Kräver ett heltal mellan 0 och 63.</translation>
+    </message>
+    <message>
+        <source>Requires an integer between 0 and 7.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Requires an integer between 3 and 1024.</source>
@@ -12277,10 +12373,6 @@ Diameter = %2</translation>
     <message>
         <source>Revision cloud: the new stretch starts and ends at the same vertex.</source>
         <translation>Ändringsmoln: det nya avsnittet börjar och slutar vid samma hörnpunkt.</translation>
-    </message>
-    <message>
-        <source>Rollover and box preview highlighting: 0 off, 1 when no command is active, 2 when a command asks, 3 both.</source>
-        <translation>Förhandsmarkering vid hovring och fönsterval: 0 av, 1 när inget kommando är aktivt, 2 när ett kommando frågar, 3 båda.</translation>
     </message>
     <message>
         <source>Rotate arrayed items? [Yes/No] &lt;</source>
@@ -12955,6 +13047,10 @@ Diameter = %2</translation>
         <translation>Välj första objektet: </translation>
     </message>
     <message>
+        <source>Select first spline curve: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Select geometry to dimension: </source>
         <translation>Välj geometri att måttsätta: </translation>
     </message>
@@ -13237,6 +13333,10 @@ Diameter = %2</translation>
     <message>
         <source>Select regions to subtract: </source>
         <translation>Välj områden att subtrahera: </translation>
+    </message>
+    <message>
+        <source>Select second curve: </source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Select second line or shift-select to apply corner or [Distance/Angle/Method]: </source>
@@ -15763,6 +15863,10 @@ Diameter = %2</translation>
         <translation>Namnet &quot;%1&quot; används redan.</translation>
     </message>
     <message>
+        <source>The object is fixed (GCFIX) and was not moved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The object must be a line, circle, arc, construction line or polyline. Circle does not exist.</source>
         <translation>Objektet måste vara en linje, cirkel, båge, konstruktionslinje eller polylinje. Cirkeln finns inte.</translation>
     </message>
@@ -15781,6 +15885,10 @@ Diameter = %2</translation>
     <message>
         <source>The object selected is not an arc.</source>
         <translation>Det valda objektet är ingen båge.</translation>
+    </message>
+    <message>
+        <source>The objects are fixed (GCFIX) and were not moved.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>The offset puts the text past the arc&apos;s centre.</source>
@@ -15803,6 +15911,10 @@ Diameter = %2</translation>
         <translation>Visningsläge och storlek för punkter (PDMODE och PDSIZE).</translation>
     </message>
     <message>
+        <source>The point is at the centre of the circle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The point is the origin. Specify another one.</source>
         <translation>Punkten är origo. Ange en annan.</translation>
     </message>
@@ -15817,6 +15929,10 @@ Diameter = %2</translation>
     <message>
         <source>The radius must be greater than zero.</source>
         <translation>Radien måste vara större än noll.</translation>
+    </message>
+    <message>
+        <source>The reference object cannot be one of the objects being moved.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>The running object snaps as a bit sum (1 END, 2 MID, 4 CEN, 8 NOD, 16 QUA, 32 INT, ...).</source>
@@ -15963,6 +16079,10 @@ Diameter = %2</translation>
         <translation>Det finns redan ett synlighetstillstånd med namnet &quot;%1&quot;.</translation>
     </message>
     <message>
+        <source>There is no block %1. Nothing was changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>There is no dynamic UCS here; the grid stays on the world&apos;s axes.</source>
         <translation>Det finns inget dynamiskt UCS här. Rutnätet följer världskoordinaternas axlar.</translation>
     </message>
@@ -15973,6 +16093,10 @@ Diameter = %2</translation>
     <message>
         <source>There is no property &quot;%1&quot;; ? lists them.</source>
         <translation>Det finns ingen egenskap &quot;%1&quot;. ? listar dem.</translation>
+    </message>
+    <message>
+        <source>This group is not selectable. Do you want to change it? [Yes/No] &lt;N&gt;: </source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>This group is selectable. Do you want to change it? [Yes/No] &lt;N&gt;: </source>
@@ -16227,6 +16351,10 @@ Hyperlänkbas: %6</translation>
     <message>
         <source>Units: %1, precision %2; angles %3, precision %4.</source>
         <translation>Enheter: %1, precision %2. Vinklar %3, precision %4.</translation>
+    </message>
+    <message>
+        <source>Units: %1, smallest fraction 1/%2; angles %3, precision %4.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Unknown command &quot;%1&quot;.</source>
@@ -16845,6 +16973,10 @@ Hyperlänkbas: %6</translation>
         <translation>&quot;%1&quot; tillhör ett mått. Radera måttet för att ta bort det.</translation>
     </message>
     <message>
+        <source>&quot;%1&quot; cannot be a name: it may not contain &lt; &gt; / \ &quot; : ; ? * | , = or `.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&quot;%1&quot; cannot be a parameter&apos;s name, or is used already.</source>
         <translation>&quot;%1&quot; kan inte vara ett parameternamn eller används redan.</translation>
     </message>
@@ -16869,6 +17001,10 @@ Hyperlänkbas: %6</translation>
         <translation>&quot;%1&quot; är inbyggt. Spara arbetsytan under ett annat namn.</translation>
     </message>
     <message>
+        <source>&quot;%1&quot; is not a number. Enter the dash (positive), gap (negative) and dot (0) lengths, separated by commas.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&quot;%1&quot; is now the current dimension style.</source>
         <translation>&quot;%1&quot; är nu den aktuella måttstilen.</translation>
     </message>
@@ -16887,6 +17023,10 @@ Hyperlänkbas: %6</translation>
     <message>
         <source>&quot;%1&quot; is now the current text style.</source>
         <translation>&quot;%1&quot; är nu den aktuella textstilen.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is used by %2 = %3, so it is not deleted.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>a point is [x,y]</source>
@@ -17082,6 +17222,10 @@ Hyperlänkbas: %6</translation>
     <message>
         <source>Background mask</source>
         <translation>Bakgrundsmask</translation>
+    </message>
+    <message>
+        <source>Backward</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Base X</source>
@@ -17852,6 +17996,10 @@ Hyperlänkbas: %6</translation>
         <translation>Versaler</translation>
     </message>
     <message>
+        <source>Upside down</source>
+        <translation type="unfinished">Upp och ned</translation>
+    </message>
+    <message>
         <source>Vertices</source>
         <translation>Hörnpunkter</translation>
     </message>
@@ -17925,6 +18073,14 @@ Hyperlänkbas: %6</translation>
     <message>
         <source>Windows, text, printing and networking</source>
         <translation>Fönster, text, utskrift och nätverk</translation>
+    </message>
+    <message>
+        <source>Runs the commands of modules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checks the signed list of modules</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Open Design Alliance terms</source>
@@ -19246,6 +19402,10 @@ Det här är Flatpak-versionen. Sandlådan kan inte se program som installerats 
     <message>
         <source>Help</source>
         <translation>Hjälp</translation>
+    </message>
+    <message>
+        <source>Command History</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Next isoplane</source>
@@ -21950,6 +22110,18 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
         <translation>Förbereder plottning …</translation>
     </message>
     <message>
+        <source>The modules have changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Another language was chosen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restart Musa CAD to use the change. Your saved drawings open again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Plot to PDF</source>
         <translation>Plotta till PDF</translation>
     </message>
@@ -22686,6 +22858,10 @@ Det kontrollerar, plottar och konverterar ritningar utan fönster. Din Mac fråg
         <translation>Konfigurera eller hämta den externa DWG-konverteraren.</translation>
     </message>
     <message>
+        <source>Restart to Apply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Type part of a command&apos;s name or of what it does; Enter runs it.</source>
         <translation>Skriv en del av kommandots namn eller beskrivning. Retur kör det.</translation>
     </message>
@@ -23022,10 +23198,6 @@ Hämtningar %2</translation>
         <translation>Uppdateringen sköts upp. Installationsprogrammet finns på %1. Klicka på Installera för att fortsätta.</translation>
     </message>
     <message>
-        <source>Modules published by MusaCAD. The list comes from GitHub when you open this tab.</source>
-        <translation>Moduler publicerade av MusaCAD. Listan hämtas från GitHub när du öppnar fliken.</translation>
-    </message>
-    <message>
         <source>Install</source>
         <translation>Installera</translation>
     </message>
@@ -23050,6 +23222,38 @@ Hämtningar %2</translation>
         <translation>Läser listan ...</translation>
     </message>
     <message>
+        <source>Restart Now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no list to show.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Installed (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>See What Is Available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>By %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloading...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Website</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The list could not be read: %1.</source>
         <translation>Listan kunde inte läsas: %1.</translation>
     </message>
@@ -23062,8 +23266,8 @@ Hämtningar %2</translation>
         <translation>Listan är äldre än en tidigare hämtad lista och användes därför inte. Försök igen om några minuter.</translation>
     </message>
     <message>
-        <source>There are no modules yet.</source>
-        <translation>Det finns ännu inga moduler.</translation>
+        <source>%1 is removed.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Downloading %1...</source>
@@ -23562,10 +23766,6 @@ Musa CAD stängs nu.</translation>
         <translation>Installera från fil ...</translation>
     </message>
     <message>
-        <source>Start Musa CAD again to use the change.</source>
-        <translation>Starta om Musa CAD för att använda ändringen.</translation>
-    </message>
-    <message>
         <source>No modules are installed.</source>
         <translation>Inga moduler är installerade.</translation>
     </message>
@@ -23576,6 +23776,10 @@ Musa CAD stängs nu.</translation>
     <message>
         <source>adds objects</source>
         <translation>lägger till objekt</translation>
+    </message>
+    <message>
+        <source>Installed (%1), updates: %2</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>In your drawing: %1</source>

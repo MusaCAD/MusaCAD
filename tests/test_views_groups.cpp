@@ -263,7 +263,9 @@ TEST_CASE("#33 GROUP / UNGROUP / PICKSTYLE command flows") {
         h.proc.submit_line("N");
         h.proc.submit_line("walls");
         h.proc.submit_line("D");
+        REQUIRE(h.proc.wants_free_text()); // a space is part of it, not Enter
         h.proc.submit_line("outer walls");
+        REQUIRE_FALSE(h.proc.wants_free_text());
         h.proc.submit_line("");
         const auto* g = h.last<CreateGroupCommand>();
         REQUIRE(g != nullptr);

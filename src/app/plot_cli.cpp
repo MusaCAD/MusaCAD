@@ -182,6 +182,7 @@ int run_plot(const CliOptions& o, std::string& error) {
 
     // 4. The plot area. Extents comes from a probe snapshot's bounds -- the same
     //    snapshot field ZOOM extents and the GUI's Extents plot read.
+    core::hide_unplotted(store); // layers set not to plot, as PLOT leaves them out, also of the extents
     core::NativeKernel2D kernel;
     core::RenderSnapshot snap;
     core::Vec2 amin;
@@ -204,7 +205,6 @@ int run_plot(const CliOptions& o, std::string& error) {
         spec.area = ui::PlotSpec::Area::Extents;
     }
 
-    core::hide_unplotted(store); // layers set not to plot, as PLOT leaves them out
     // 5. The plot-resolution snapshot: curves tessellated to the SHARED plot tolerance
     //    (~0.3 px at 300 DPI over the plotted region), then the shared PDF writer.
     const double tol = ui::plot_tolerance(amin, amax, spec.paper_w_mm, spec.paper_h_mm);

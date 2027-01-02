@@ -107,6 +107,17 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.13.0" date="2027-01-04">
+      <description>
+        <p>Plot every sheet of a drawing in one go with Smart Plot, publish sheets from several
+        drawings and make your own paper sizes in the Plotter Manager. Plotted PDFs have text you
+        can search and copy. Modules add commands for special work, such as mechanical drawings.
+        DXF and DWG files keep their layouts, objects keep their handles, and hatches stop at the
+        objects inside blocks. New ribbon icons, clearer windows, Swedish, and fixes across
+        drawing, dimensions, plotting and undo. New drawings use native format 55; earlier
+        drawings still open.</p>
+      </description>
+    </release>
     <release version="0.12.0" date="2026-12-27">
       <description>
         <p>Happy New Year! The biggest release so far: parametric constraints, dynamic blocks,

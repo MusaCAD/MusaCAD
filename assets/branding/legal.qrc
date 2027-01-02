@@ -3,6 +3,8 @@
   <qresource prefix="/legal">
     <file alias="lgpl.txt">../../COPYING.LESSER</file>
     <file alias="gpl.txt">../../COPYING</file>
+    <file alias="lua.txt">../../third_party/lua/LICENSE</file>
+    <file alias="monocypher.txt">../../third_party/monocypher/LICENCE.md</file>
     <file alias="privacy.md">../../docs/PRIVACY.md</file>
   </qresource>
 </RCC>

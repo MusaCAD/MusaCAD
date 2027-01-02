@@ -323,6 +323,18 @@ inline std::string format_angle(double radians, const DrawingUnits& u) {
     return buf;
 }
 
+/// An angle between two directions -- an included angle, an arc's sweep -- as the drawing units
+/// write it. It is no direction, so where angle 0 points and which way angles are counted do not
+/// come into it, and with surveyor's units it reads in degrees, not as a bearing.
+inline std::string format_angle_difference(double radians, DrawingUnits u) {
+    u.base_angle = 0.0;
+    u.clockwise = false;
+    if (u.angular == AngleFormat::Surveyor) {
+        u.angular = AngleFormat::DegMinSec;
+    }
+    return format_angle(radians, u);
+}
+
 inline std::string format_point(Vec2 p, const DrawingUnits& u) {
     return format_length(p.x, u) + ", " + format_length(p.y, u);
 }

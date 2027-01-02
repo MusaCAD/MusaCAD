@@ -150,8 +150,10 @@ End end_of(const Shape& s, std::size_t part) {
     return e;
 }
 
-/// The residuals of `c`: lengths that are 0 when it holds.
-void residuals(const Constraint& c, const ConstrainedShapes& shapes, std::vector<double>& out) {
+/// The residuals of `c`: lengths that are 0 when it holds. `sized` has the shapes an angle or a
+/// curvature is turned into a length with. The solver gives the shapes it started from: measured
+/// on the moving ones, a curve could make the joint "smooth" by shrinking to nothing.
+void residuals(const Constraint& c, const ConstrainedShapes& shapes, const ConstrainedShapes& sized, std::vector<double>& out) {
     const auto P = [&](std::size_t i) { return point_at(shapes, c.refs[i]); };
     const auto C = [&](std::size_t i) { return curve_at(shapes, c.refs[i]); };
     switch (c.kind) {
@@ -228,7 +230,8 @@ void residuals(const Constraint& c, const ConstrainedShapes& shapes, std::vector
         // (seen from the joint, one turns left where the other turns right).
         const End a = end_of(shapes.at(c.refs[0].object), c.refs[0].part);
         const End b = end_of(shapes.at(c.refs[1].object), c.refs[1].part);
-        const double size = std::min(a.span, b.span);
+        const double size = std::min(end_of(sized.at(c.refs[0].object), c.refs[0].part).span,
+                                     end_of(sized.at(c.refs[1].object), c.refs[1].part).span);
         const Vec2 d = b.at - a.at;
         out.insert(out.end(), {d.x, d.y});
         out.push_back(std::atan2(cross(a.dir, b.dir), -dot(a.dir, b.dir)) * size);
@@ -557,7 +560,7 @@ void begin_constraint(Constraint& c, const ConstrainedShapes& shapes) {
         for (std::uint8_t m = 0; m < 4; ++m) {
             c.mode = m;
             std::vector<double> r;
-            residuals(c, shapes, r);
+            residuals(c, shapes, shapes, r);
             if (std::abs(r[0]) < least - 1e-9) {
                 least = std::abs(r[0]);
                 best = m;
@@ -569,7 +572,7 @@ void begin_constraint(Constraint& c, const ConstrainedShapes& shapes) {
     if (c.kind == Kind::Tangent || c.kind == Kind::Symmetric || c.kind == Kind::DistanceX || c.kind == Kind::DistanceY) {
         const auto error = [&] {
             std::vector<double> r;
-            residuals(c, shapes, r);
+            residuals(c, shapes, shapes, r);
             double e = 0.0;
             for (const double x : r) {
                 e += x * x;
@@ -624,7 +627,7 @@ double constraint_error(const Constraint& c, const ConstrainedShapes& shapes) {
         return std::numeric_limits<double>::infinity();
     }
     std::vector<double> r;
-    residuals(c, shapes, r);
+    residuals(c, shapes, shapes, r);
     double e = 0.0;
     for (const double x : r) {
         e = std::max(e, std::abs(x));
@@ -686,7 +689,7 @@ bool solve_holding(const std::vector<Constraint>& constraints, ConstrainedShapes
     const auto all = [&](std::vector<double>& out) {
         out.clear();
         for (const Constraint& c : constraints) {
-            residuals(c, shapes, out);
+            residuals(c, shapes, before, out);
         }
     };
     const auto norm = [](const std::vector<double>& r) {
@@ -715,7 +718,7 @@ bool solve_holding(const std::vector<Constraint>& constraints, ConstrainedShapes
         std::size_t row = 0;
         for (const Constraint& c : constraints) {
             plus.clear();
-            residuals(c, shapes, plus);
+            residuals(c, shapes, before, plus);
             const std::size_t rows = plus.size();
             std::set<std::uint16_t> seen;
             for (const ConstraintRef& ref : c.refs) {
@@ -729,9 +732,9 @@ bool solve_holding(const std::vector<Constraint>& constraints, ConstrainedShapes
                     plus.clear();
                     minus.clear();
                     *u.at = was + u.step;
-                    residuals(c, shapes, plus);
+                    residuals(c, shapes, before, plus);
                     *u.at = was - u.step;
-                    residuals(c, shapes, minus);
+                    residuals(c, shapes, before, minus);
                     *u.at = was;
                     for (std::size_t i = 0; i < rows; ++i) {
                         jacobian[(row + i) * n + at->second + k] = (plus[i] - minus[i]) / (2.0 * u.step);
@@ -874,6 +877,33 @@ void turn_followers(const std::vector<Constraint>& constraints, ConstrainedShape
         }
     }
 }
+
+/// What to hold when a held spline has to join smoothly to a line, an arc or a polyline that
+/// cannot bend as its end does: the other curve, and the spline bends instead.
+std::vector<ConstraintRef> splines_give_way(const std::vector<Constraint>& constraints, const ConstrainedShapes& shapes,
+                                            std::vector<ConstraintRef> held) {
+    const auto holds = [&](std::uint16_t id) {
+        return std::any_of(held.begin(), held.end(), [&](const ConstraintRef& h) { return h.object == id; });
+    };
+    for (const Constraint& c : constraints) {
+        if (c.kind != Kind::Smooth || !all_there(c, shapes)) {
+            continue;
+        }
+        for (std::size_t k = 0; k < 2; ++k) {
+            const ConstraintRef& spline = c.refs[k];
+            const ConstraintRef& other = c.refs[1 - k];
+            const Shape::Kind kind = shapes.at(other.object).kind;
+            if (shapes.at(spline.object).kind != Shape::Kind::Spline || kind == Shape::Kind::Spline ||
+                !holds(spline.object) || holds(other.object)) {
+                continue;
+            }
+            std::erase_if(held, [&](const ConstraintRef& h) { return h.object == spline.object; });
+            const bool last = kind == Shape::Kind::Polyline && other.part > 0;
+            held.push_back({other.object, static_cast<std::uint16_t>(last ? other.part - 1 : 0), false});
+        }
+    }
+    return held;
+}
 } // namespace
 
 bool solve_constraints(const std::vector<Constraint>& constraints, ConstrainedShapes& shapes,
@@ -887,7 +917,11 @@ bool solve_constraints(const std::vector<Constraint>& constraints, ConstrainedSh
             return true;
         }
     }
-    return (!held.empty() && solve_holding(constraints, shapes, held, 0.0)) || solve_holding(constraints, shapes, held, 1e-5);
+    if (!held.empty() && solve_holding(constraints, shapes, held, 0.0)) {
+        return true;
+    }
+    const std::vector<ConstraintRef> bent = splines_give_way(constraints, shapes, held);
+    return (bent != held && solve_holding(constraints, shapes, bent, 0.0)) || solve_holding(constraints, shapes, held, 1e-5);
 }
 
 std::vector<Constraint> infer_constraints(const ConstrainedShapes& shapes, double tolerance) {

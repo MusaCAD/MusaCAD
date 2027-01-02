@@ -26,6 +26,7 @@
 #include <QPainterPath>
 #include <QPointer>
 #include <QPushButton>
+#include <QScreen>
 #include <QScrollArea>
 #include <QSettings>
 #include <QTabBar>
@@ -168,7 +169,7 @@ public:
 
         refill();
         tabs_->setCurrentIndex(installed_.empty() ? 1 : 0); // nothing installed: show what there is
-        resize(820, 660);
+        resize(QSize(820, 660).boundedTo(screen()->availableGeometry().size() * 0.9));
         load();
     }
 
