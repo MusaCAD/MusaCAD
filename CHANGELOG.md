@@ -6,7 +6,7 @@
 All notable changes to Musa CAD are recorded here. This project aims to follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 0.13.0 - 2027-01-04
 
 ### Added
 - Smart Plot. `SMARTPLOT` finds every sheet in a drawing by its title block frame and plots them
@@ -23,7 +23,6 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   `-SMARTPLOT` does it from a script.
 - The text of a plotted PDF can be searched, selected and copied, also from blocks, dimensions,
   tables and viewports. It looks the same as before.
-
 - Modules. A module adds commands and ribbon buttons for one kind of work, such as mechanical
   drawings. The Modules window (`MODULES`) lists the ones MusaCAD publishes and installs them. It
   takes a zip file too, and so does `musacad --module`. Modules are written in Lua. Each says
@@ -39,6 +38,19 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   take several objects by a window, a crossing or the selection, change a block reference where it
   stands, read the drawing's units, dimension style and annotation scale, and see what their own
   command has placed.
+  Modules can also read the area, the perimeter and the loops of the region HATCH finds round a point,
+  without drawing it, and the boundary loops of a hatch.
+  A layer a module makes can have a linetype, a lineweight, No plot and a description.
+  They can read the layers of the drawing, and whether each is on, frozen, locked or plotted.
+  Block counts can include the blocks inside other blocks.
+  A module can tell whether it draws in the model, on a sheet or through a viewport, and read the
+  viewport's scale, to size its annotation for the sheet.
+  They can draw radius, diameter and angular dimensions, read them, and change their text and
+  tolerance.
+  They can read what a block reference holds, placed as it places it, nested blocks, attributes and
+  hatches included.
+  They can ask whether a text can be drawn in the font of the current text style.
+  A form can have a combo field: a list that can be typed into as well.
 - The Modules window shows each module as a card, with a picture, what it does to a drawing and its
   commands. An installed module says when a newer version is published, and updates with one click.
 - Restart to Apply. After a module or the language is changed, an amber button in the header restarts
@@ -58,25 +70,14 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - A character the built-in font has no glyph for is drawn as an open box, so it can no longer
   disappear from a drawing without notice. The box counts in the text's length, and `--check`
   still lists the character.
-  They can also read the area, the perimeter and the loops of the region HATCH finds round a point,
-  without drawing it, and the boundary loops of a hatch.
-  A layer a module makes can have a linetype, a lineweight, No plot and a description.
-  They can read the layers of the drawing, and whether each is on, frozen, locked or plotted.
-  Block counts can include the blocks inside other blocks.
-  A module can tell whether it draws in the model, on a sheet or through a viewport, and read the
-  viewport's scale, to size its annotation for the sheet.
-  They can draw radius, diameter and angular dimensions, read them, and change their text and
-  tolerance.
-  They can read what a block reference holds, placed as it places it, nested blocks, attributes and
-  hatches included.
-  They can ask whether a text can be drawn in the font of the current text style.
-  A form can have a combo field: a list that can be typed into as well.
 - Every object has a handle, a number of its own like AutoCAD's. It stays the same when the
   object is moved, changed or restored with undo, and when the drawing is saved and opened again,
   in `.musa` and in DXF (group 5). A copy, a pasted object and a part made by `EXPLODE` get new
   handles, and a handle is never used twice in a drawing, also after an object is erased. The
   objects in a block keep theirs too. Drawings from before open as usual and their objects get
   handles then; the next save writes them.
+- Musa CAD in Swedish. It follows the language of your system, or choose it in Options. Corrections
+  are welcome, as for every language.
 
 ### Changed
 - New ribbon icons. Every tool on a tab has a picture of its own, and the part that shows what it does
@@ -86,7 +87,7 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - `LIST` shows the object's handle (`Handle = 2A`), the same one that is saved with the drawing.
   Before, it showed a number that changed each time the drawing was opened.
 - DXF files keep the handles of the objects. Before, they were made up when the file was written.
-- Drawings saved by this version need this version or a newer one to open (file format 53).
+- Drawings saved by this version need this version or a newer one to open (file format 55).
 - `PUBLISH` leaves out layouts with nothing on them, and does not go through the layouts on the
   screen any more.
 - A PDF of a part of a drawing holds only that part. Before, the rest was in the file as well,
@@ -208,8 +209,6 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
   it under every small cell it covered; it now takes a moment.
 - A circle or an arc through three points is right far from the origin. At x = 4,000,000 it came out
   about 0.001 off, in CIRCLE 3P, ARC and the arc of a polyline.
-- With `MIRRTEXT` 1, `MIRROR` makes a text a true mirror image, as AutoCAD does. Before, it only turned the text round. A TEXT or an attribute definition now has its own Backward and Upside down settings (shown in Properties, kept in `.musa` and DXF files, and followed by drawing, plotting and selection). They combine with the text style's. MTEXT is never mirrored (#244).
-- `MLEDIT` Merged Cross and Merged Tee differ from Open Cross and Open Tee for a style with three lines or more. Open Cross cuts every line of the first multiline and the outer lines of the second. Merged Cross cuts every line of both except the centre lines. Open Tee opens the second multiline's near outer line. Merged Tee also opens its other lines on the stem's side of the centre, and the stem's inner lines go on to the centre line. On a style of two lines they give the same picture, as before (#277).
 - With `MIRRTEXT` 1, `MIRROR` makes a text a true mirror image, as AutoCAD does. Before, it only turned the text round. A TEXT or an attribute definition now has its own Backward and Upside down settings (shown in Properties, kept in `.musa` and DXF files, and followed by drawing, plotting and selection). They combine with the text style's. MTEXT is never mirrored (#244).
 - `MLEDIT` Merged Cross and Merged Tee differ from Open Cross and Open Tee for a style with three lines or more. Open Cross cuts every line of the first multiline and the outer lines of the second. Merged Cross cuts every line of both except the centre lines. Open Tee opens the second multiline's near outer line. Merged Tee also opens its other lines on the stem's side of the centre, and the stem's inner lines go on to the centre line. On a style of two lines they give the same picture, as before (#277).
 - A module that asks for an object and then opens its form no longer leaves the prompt (for
