@@ -117,6 +117,12 @@ run(0 plot_scale --plot "${good}" "${WORK}/cli_scale.pdf" --scale 1:5)
 run(0 plot_win --plot "${good}" "${WORK}/cli_win.pdf" --window 0,0,50,25 --monochrome)
 run(0 plot_a3 --plot "${good}" "${WORK}/cli_a3.pdf" --paper A3 --landscape)
 
+# --- 5b: a PDF that cannot be written over is an error, not the old file passed for a new one
+file(COPY_FILE "${pdf}" "${WORK}/cli_locked.pdf")
+file(CHMOD "${WORK}/cli_locked.pdf" PERMISSIONS OWNER_READ)
+run(3 plot_locked --plot "${good}" "${WORK}/cli_locked.pdf")
+file(CHMOD "${WORK}/cli_locked.pdf" PERMISSIONS OWNER_READ OWNER_WRITE)
+
 # --- 6: plot failure modes are distinguishable by exit code ------------------------
 run(1 plot_bad_paper --plot "${good}" "${WORK}/x.pdf" --paper A9)          # usage
 run(2 plot_bad_input --plot "${WORK}/absent.musa" "${WORK}/x.pdf")         # load

@@ -111,6 +111,8 @@ All notable changes to Musa CAD are recorded here. This project aims to follow
 - A space can be typed in the value of an attribute (`INSERT`, `ATTEDIT`), the prompt and default
   value in `ATTDEF`, the description in `GROUP` and the text in `TABLEEDIT`. Before, a space ended
   the answer there.
+- Plotting to a PDF that cannot be written over, such as one that is open in another program on
+  Windows, says so. Before, the old file stayed and the plot was reported as done.
 - The Plot window keeps a paper size it does not know, instead of changing it to A4.
 - Musa CAD no longer crashes when the cursor passes a place where an object was erased or moved away.
   It could happen after a block with attributes was exploded and its parts were edited.

@@ -15,6 +15,7 @@
 #include "musacad/core/paper.hpp"
 #include "musacad/core/properties.hpp"
 
+class QFile;
 class QPaintDevice;
 class QPainter;
 class QPdfWriter;
@@ -112,6 +113,7 @@ public:
 
 private:
     std::string path_;
+    std::unique_ptr<QFile> file_; // before the writer, which writes to it until it is gone
     std::unique_ptr<QPdfWriter> writer_;
     std::unique_ptr<QPainter> painter_;
     int pages_ = 0;
