@@ -665,6 +665,37 @@ TEST_CASE("Commands: GCSMOOTH joins a spline to a line, and the spline follows t
     CHECK(d.read().constraints.constraints.size() == 1);
 }
 
+TEST_CASE("Commands: GCSMOOTH with the spline picked first does not shrink the line or the arc to nothing") {
+    // A line is straight and the spline's end is not, so the line cannot follow: the spline gives way.
+    Drawing d;
+    d.engine.submit(AddSplineCommand{{{0, 0}, {3, 6}, {7, 6}, {10, 0}}, 3, 940});
+    d.run({"LINE", "10,0", "20,-10", ""});
+    d.run({"GCSMOOTH", "0,0", "19,-9"});
+    io::Document doc = d.read();
+    REQUIRE(doc.constraints.constraints.size() == 1);
+    REQUIRE(doc.lines.size() == 1);
+    CHECK(distance(doc.lines[0].a, Vec2{10, 0}) + distance(doc.lines[0].b, Vec2{20, -10}) < 1e-6);
+    const Leaving s = leaving(doc.splines[0].control_points, 3, true);
+    CHECK(distance(doc.splines[0].control_points.back(), doc.lines[0].a) < 1e-4);
+    CHECK(distance(s.dir, normalized(doc.lines[0].a - doc.lines[0].b)) < 1e-3);
+    CHECK(std::abs(s.curvature) < 2e-3);
+
+    // An arc that bends the other way.
+    Drawing e;
+    e.engine.submit(AddSplineCommand{{{0, 0}, {3, 6}, {7, 6}, {10, 0}}, 3, 941});
+    e.run({"ARC", "10,0", "15,-3", "20,0"});
+    const auto before = e.read().arcs.at(0);
+    e.run({"GCSMOOTH", "0,0", "15,-3"});
+    doc = e.read();
+    REQUIRE(doc.constraints.constraints.size() == 1);
+    REQUIRE(doc.arcs.size() == 1);
+    CHECK(doc.arcs[0].radius == Catch::Approx(before.radius));
+    CHECK(distance(doc.arcs[0].center, before.center) < 1e-6);
+    const Vec2 start = before.center + Vec2{std::cos(before.start_angle), std::sin(before.start_angle)} * before.radius;
+    CHECK(distance(doc.splines[0].control_points.back(), start) < 1e-4);
+    CHECK(std::abs(leaving(doc.splines[0].control_points, 3, true).curvature) == Catch::Approx(1.0 / before.radius).epsilon(0.03));
+}
+
 TEST_CASE("Commands: GEOMCONSTRAINT SMooth joins a spline to an arc at the ends nearest each other") {
     Drawing d;
     d.engine.submit(AddArcCommand{{50, 40}, 40.0, -kPi / 2 - 0.6, -kPi / 2, 920});

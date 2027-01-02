@@ -2753,8 +2753,10 @@ starts and ends at its end control points (a clamped one). It has two points, it
 curves, so only point constraints and Smooth take it. Smooth (`ConstraintKind::Smooth`, a
 spline's end and the end of another spline, line, arc or polyline) has four residuals: the ends
 meet (2), the directions they leave in are opposite, and the signed curvatures seen from the joint
-add up to zero. The last two are weighed by a length of the objects so that every residual is a
-length. Native v53 has kind 18 for it.
+add up to zero. The last two are weighed by a length of the objects, as they were before the solve, so
+that every residual is a length and no curve meets them by shrinking. When a held spline has to
+join a line, an arc or a polyline that cannot bend as it does, the solver holds the other curve
+and the spline bends (`splines_give_way`). Native v53 has kind 18 for it.
 
 In DXF the constraints are not AutoCAD's `ACAD_EVALUATION_GRAPH` and `AcDbAssoc*` objects (their
 layout is not in Autodesk's DXF reference). The objects they name carry `MUSACAD` XDATA
