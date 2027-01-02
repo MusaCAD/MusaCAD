@@ -18075,6 +18075,14 @@ Base de hipervínculo: %6</translation>
         <translation type="unfinished">Ventanas, texto, impresión y redes</translation>
     </message>
     <message>
+        <source>Runs the commands of modules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checks the signed list of modules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Open Design Alliance terms</source>
         <translation type="unfinished">Términos de Open Design Alliance</translation>
     </message>
